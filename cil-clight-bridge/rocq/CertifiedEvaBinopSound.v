@@ -3,11 +3,11 @@
       pointer-arithmetic abstract evaluator in `CertifiedEvaDomain`. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
-From compcert.lib Require Import Integers Coqlib Maps.
+From compcert.lib Require Import Integers Floats Coqlib Maps.
 From compcert.common Require Import Values AST Memory.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
 From CilClightBridge Require Import
-  CilBridgeTypes MachdepLockstep ClightEmbedding CertifiedEvaDomain.
+  CilBridgeTypes MachdepLockstep ClightEmbedding CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -641,6 +641,10 @@ Proof.
   change Int.modulus with 4294967296. lia.
 Qed.
 
+Local Transparent
+  Float.of_int Float.of_intu Float.of_long Float.of_longu
+  Float32.of_int Float32.of_intu Float32.of_long Float32.of_longu.
+
 Theorem abs_eval_cast_sound : forall src_ty dst_ty av v v' m mb bs,
   abs_cast_ub_free src_ty dst_ty av = true ->
   gamma_val mb bs av v ->
@@ -648,8 +652,8 @@ Theorem abs_eval_cast_sound : forall src_ty dst_ty av v v' m mb bs,
   gamma_val mb bs (abs_eval_cast src_ty dst_ty av) v'.
 Proof.
   intros src_ty dst_ty av v v' m mb bs Hub Hg Hcast.
-  destruct av as [|lo hi|lo hi|lo hi|lo hi|bid ol oh sz|ol oh rem al| |];
-    [cbn [gamma_val] in Hg; contradiction | | | | | | | |].
+  destruct av as [|lo hi|lo hi|lo hi|lo hi|bid ol oh sz|ol oh rem al| |ol oh rem al| |lo hi| |lo hi|];
+    [cbn [gamma_val] in Hg; contradiction | | | | | | | | | | | | |].
   - (* AVInt lo hi *)
     destruct src_ty as [|ssz ssg svol|lsg lvol|fsz fvol|pet pvol| | | |];
       try (destruct lsg, lvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
@@ -660,14 +664,19 @@ Proof.
     destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
     destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
       try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate).
-    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         try (destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate).
-         destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); [|discriminate].
-         destruct Hg as [n [-> _]]. destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr to_floatsize] in Hcast;
-         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; [destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate |].
+         destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         (destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); [|discriminate]);
+         destruct Hg as [n [-> Hn]]; destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-;
+         (apply gamma_int_to_f32_sound || apply gamma_int_to_f64_sound); exact Hn. }
     3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         [destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate
-         | destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); exact I]. }
+         [destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate |].
+         apply andb_true_iff in Hub; destruct Hub as [Hz1 Hz2]; apply Z.eqb_eq in Hz1; apply Z.eqb_eq in Hz2; subst.
+         destruct Hg as [n [-> Hn]].
+         assert (Hn0 : n = Int.zero) by (rewrite <- (Int.repr_signed n); assert (Int.signed n = 0) by lia; rewrite H; reflexivity); subst.
+         destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; reflexivity. }
     all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
          destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max) eqn:Hwf;
          try (destruct dsz, dsg, dvol; discriminate);
@@ -791,14 +800,19 @@ Proof.
     destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
     destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
       try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate).
-    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         try (destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate).
-         destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); [|discriminate].
-         destruct Hg as [n [-> _]]. destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr to_floatsize] in Hcast;
-         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; [destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate |].
+         destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         (destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); [|discriminate]);
+         destruct Hg as [n [-> Hn]]; destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-;
+         (apply gamma_int_to_f32_sound || apply gamma_int_to_f64_sound); exact Hn. }
     3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         [destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate
-         | destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); exact I]. }
+         [destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate |].
+         apply andb_true_iff in Hub; destruct Hub as [Hz1 Hz2]; apply Z.eqb_eq in Hz1; apply Z.eqb_eq in Hz2; subst.
+         destruct Hg as [n [-> Hn]].
+         assert (Hn0 : n = Int.zero) by (rewrite <- (Int.repr_unsigned n); assert (Int.unsigned n = 0) by lia; rewrite H; reflexivity); subst.
+         destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; reflexivity. }
     all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
          destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max) eqn:Hwf;
          try (destruct dsz, dsg, dvol; discriminate);
@@ -924,14 +938,19 @@ Proof.
     destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
     destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
       try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate).
-    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         try (destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate).
-         destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); [|discriminate].
-         destruct Hg as [n [-> _]]. cbn [to_ctype to_signedness to_attr to_floatsize] in Hcast;
-         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; [destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate |].
+         destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         (destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); [|discriminate]);
+         destruct Hg as [n [-> Hn]]; cbn [to_ctype to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-;
+         (apply gamma_int_to_f32_sound || apply gamma_int_to_f64_sound); exact Hn. }
     3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         [destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate
-         | destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); exact I]. }
+         [destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate |].
+         apply andb_true_iff in Hub; destruct Hub as [Hz1 Hz2]; apply Z.eqb_eq in Hz1; apply Z.eqb_eq in Hz2; subst.
+         destruct Hg as [n [-> Hn]].
+         assert (Hn0 : n = Int64.zero) by (rewrite <- (Int64.repr_signed n); assert (Int64.signed n = 0) by lia; rewrite H; reflexivity); subst.
+         cbn [to_ctype to_signedness to_attr] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; reflexivity. }
     all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
          destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max) eqn:Hwf;
          try (destruct dsz, dsg, dvol; discriminate);
@@ -1055,14 +1074,19 @@ Proof.
     destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
     destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
       try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate).
-    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         try (destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate).
-         destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); [|discriminate].
-         destruct Hg as [n [-> _]]. cbn [to_ctype to_signedness to_attr to_floatsize] in Hcast;
-         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; [destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate |].
+         destruct dfsz; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         (destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); [|discriminate]);
+         destruct Hg as [n [-> Hn]]; cbn [to_ctype to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-;
+         (apply gamma_int_to_f32_sound || apply gamma_int_to_f64_sound); exact Hn. }
     3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
-         [destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate
-         | destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); exact I]. }
+         [destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate |].
+         apply andb_true_iff in Hub; destruct Hub as [Hz1 Hz2]; apply Z.eqb_eq in Hz1; apply Z.eqb_eq in Hz2; subst.
+         destruct Hg as [n [-> Hn]].
+         assert (Hn0 : n = Int64.zero) by (rewrite <- (Int64.repr_unsigned n); assert (Int64.unsigned n = 0) by lia; rewrite H; reflexivity); subst.
+         cbn [to_ctype to_signedness to_attr] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; reflexivity. }
     all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
          destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max) eqn:Hwf;
          try (destruct dsz, dsg, dvol; discriminate);
@@ -1203,22 +1227,82 @@ Proof.
     cbn [to_ctype] in Hcast. unfold Cop.sem_cast, Cop.classify_cast in Hcast.
     simpl in Hcast. injection Hcast as <-.
     exists b, ofs. split; [reflexivity | exact Hrest].
+  - (* AVNull *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct pvol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [| | | |det dvol| | | |]; try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dvol; [cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    cbn [abs_eval_cast]. cbn [gamma_val] in Hg. subst v.
+    cbn [to_ctype] in Hcast. unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; reflexivity.
+  - (* AVPtrOpt *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct pvol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [| | | |det dvol| | | |]; try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dvol; [cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    cbn [abs_eval_cast].
+    destruct Hg as [-> | [b [ofs [-> Hrest]]]];
+      cbn [to_ctype] in Hcast; unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-;
+      [left; reflexivity | right; exists b, ofs; split; [reflexivity | exact Hrest]].
+  - (* AVFloat32 *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct fsz, fvol;
+      try (destruct dst_ty as [|dsz dsg dvol| |dfsz dvol| | | | |]; try (destruct dsz, dsg, dvol); try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct Hg as [f ->].
+    destruct dst_ty as [|dsz dsg dvol| |dfsz dvol| | | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    + destruct dsz, dsg, dvol; cbn [abs_cast_ub_free abs_eval_cast] in Hub |- *; try discriminate;
+      cbn [to_ctype to_floatsize to_intsize to_signedness to_attr] in Hcast;
+      unfold Cop.sem_cast, Cop.classify_cast in Hcast; destruct (intsize_eq IBool IBool); try congruence;
+      simpl in Hcast; injection Hcast as <-;
+      (destruct (Float32.cmp Ceq f Float32.zero); simpl; [exists Int.zero | exists Int.one];
+       (split; [reflexivity | change (Int.unsigned Int.zero) with 0; change (Int.unsigned Int.one) with 1; lia])).
+    + destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast] in Hub |- *; try discriminate;
+      cbn [to_ctype to_floatsize to_attr] in Hcast;
+      unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity.
+  - (* AVFloat32Fin *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct fsz, fvol;
+      try (destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol| | | | |]; try (destruct dsz, dsg, dvol); try (destruct dsg, dvol); try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct Hg as [f [-> Hf]]. eapply abs_eval_cast_f32_fin_sound; eassumption.
   - (* AVFloat64 *)
     destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
       try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
       try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
       try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
     destruct fsz, fvol;
-      try (destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
-    destruct dst_ty as [| | |dfsz dvol| | | | |];
-      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
-    destruct dfsz, dvol;
-      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
-    cbn [abs_eval_cast].
+      try (destruct dst_ty as [|dsz dsg dvol| |dfsz dvol| | | | |]; try (destruct dsz, dsg, dvol); try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
     destruct Hg as [f ->].
-    cbn [to_ctype to_floatsize to_attr] in Hcast.
-    unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast.
-    injection Hcast as <-. exists f; reflexivity.
+    destruct dst_ty as [|dsz dsg dvol| |dfsz dvol| | | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    + destruct dsz, dsg, dvol; cbn [abs_cast_ub_free abs_eval_cast] in Hub |- *; try discriminate;
+      cbn [to_ctype to_floatsize to_intsize to_signedness to_attr] in Hcast;
+      unfold Cop.sem_cast, Cop.classify_cast in Hcast; destruct (intsize_eq IBool IBool); try congruence;
+      simpl in Hcast; injection Hcast as <-;
+      (destruct (Float.cmp Ceq f Float.zero); simpl; [exists Int.zero | exists Int.one];
+       (split; [reflexivity | change (Int.unsigned Int.zero) with 0; change (Int.unsigned Int.one) with 1; lia])).
+    + destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast] in Hub |- *; try discriminate;
+      cbn [to_ctype to_floatsize to_attr] in Hcast;
+      unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity.
+  - (* AVFloat64Fin *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct fsz, fvol;
+      try (destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol| | | | |]; try (destruct dsz, dsg, dvol); try (destruct dsg, dvol); try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct Hg as [f [-> Hf]]. eapply abs_eval_cast_f64_fin_sound; eassumption.
   - (* AVTop *)
     destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
       try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);

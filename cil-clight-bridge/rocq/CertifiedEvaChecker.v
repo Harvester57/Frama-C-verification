@@ -134,6 +134,27 @@ Fixpoint check_switch_cases (inv : inv_map) (ae : abs_env) (scrut : clight_expr)
             (fun _ => check_switch_cases inv ae scrut tl)
   end.
 
+Definition is_num_btype (t : btype) : bool :=
+  is_int_btype t ||
+  match t with
+  | BTfloat _ false => true
+  | _ => false
+  end.
+
+Definition refine_ptr_bool (b : bool) (v : abs_val) : abs_val :=
+  if b then
+    match v with
+    | AVNull => AVBot
+    | AVPtrOpt ol oh rem al => AVPtrBound ol oh rem al
+    | _ => v
+    end
+  else
+    match v with
+    | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ => AVBot
+    | AVPtrOpt _ _ _ _ => AVNull
+    | _ => v
+    end.
+
 Definition check_cfg_node_ext (slots : list mem_slot_inv) (callees : list callee_summary)
   (inv : inv_map) (nd : cfg_node) : validation_result unit :=
   match inv_lookup inv (cn_pc nd) with
@@ -160,7 +181,7 @@ Definition check_cfg_node_ext (slots : list mem_slot_inv) (callees : list callee
              abs_expr_ub_free ae lhs && abs_expr_ub_free ae rhs &&
              abs_int_binop_ub_free op t1 t2 (BTint BI32 BSigned false) av1 av2 then
             let can_refine :=
-              btype_eqb t1 t2 && is_int_btype t1 &&
+              btype_eqb t1 t2 && is_num_btype t1 &&
               match t1 with
               | BTint (BI8 | BI16 | BIBool) _ false =>
                   (match av1 with AVUInt _ h1 => Z.leb h1 i32_max | _ => true end) &&
@@ -179,7 +200,8 @@ Definition check_cfg_node_ext (slots : list mem_slot_inv) (callees : list callee
              | BTlong BSigned false, v => av_is_i64_safe v
              | BTlong BUnsigned false, v => av_is_u64_safe v
              | BTpointer _ false, _ => true
-             | BTfloat BF64 false, (AVBot | AVFloat64) => true
+             | BTfloat BF64 false, (AVBot | AVFloat64 | AVFloat64Fin _ _) => true
+             | BTfloat BF32 false, (AVBot | AVFloat32 | AVFloat32Fin _ _) => true
              | _, _ => false
              end then
             let ae_t :=
@@ -192,6 +214,8 @@ Definition check_cfg_node_ext (slots : list mem_slot_inv) (callees : list callee
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BNe (ae_get ae tid) (AVI64 0 0)) else ae
               | KETemp tid (BTlong BUnsigned false) =>
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BNe (ae_get ae tid) (AVU64 0 0)) else ae
+              | KETemp tid (BTpointer _ false) =>
+                  if Z.gtb tid 0 then ae_set ae tid (refine_ptr_bool true (ae_get ae tid)) else ae
               | _ => ae
               end in
             let ae_f :=
@@ -204,6 +228,8 @@ Definition check_cfg_node_ext (slots : list mem_slot_inv) (callees : list callee
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BEq (ae_get ae tid) (AVI64 0 0)) else ae
               | KETemp tid (BTlong BUnsigned false) =>
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BEq (ae_get ae tid) (AVU64 0 0)) else ae
+              | KETemp tid (BTpointer _ false) =>
+                  if Z.gtb tid 0 then ae_set ae tid (refine_ptr_bool false (ae_get ae tid)) else ae
               | _ => ae
               end in
             vbind (check_edge inv ae_t t_next) (fun _ => check_edge inv ae_f f_next)
@@ -483,7 +509,7 @@ Qed.
 
 Lemma cmp_sem_to_bool_val : forall ge op ty v1 v2 vb m (b : bool) mb bs av1 av2,
   is_cmp_binop op = true ->
-  is_int_btype ty = true ->
+  is_num_btype ty = true ->
   (match ty with
    | BTint (BI8 | BI16 | BIBool) _ false =>
        (match av1 with AVUInt _ h1 => h1 <= i32_max | _ => True end) /\
@@ -501,13 +527,14 @@ Lemma cmp_sem_to_bool_val : forall ge op ty v1 v2 vb m (b : bool) mb bs av1 av2,
   gamma_val mb bs (refine_av_cmp (flip_cmp_op op') av2 av1) v2.
 Proof.
   intros ge op ty v1 v2 vb m b mb bs av1 av2 Hcmp Hty Hsmall Hm1 Hm2 Hg1 Hg2 Hsem Hbv.
-  destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |];
-    destruct av2 as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+  destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | | | | |l1 h1| |l1 h1|];
+    destruct av2 as [|l2 h2|l2 h2|l2 h2|l2 h2| | | | | |l2 h2| |l2 h2|];
     simpl in Hg1, Hg2; try contradiction;
     try (split; assumption);
-    destruct ty as [|sz sg vf|sg vf| | | | | |]; simpl in Hty; try discriminate;
+    destruct ty as [|sz sg vf|sg vf|fsz vf| | | | |]; simpl in Hty; try discriminate;
     try (destruct sz, sg, vf; simpl in Hm1, Hm2, Hsmall; try contradiction; try discriminate);
     try (destruct sg, vf; simpl in Hm1, Hm2; try contradiction; try discriminate);
+    try (destruct fsz, vf; simpl in Hm1, Hm2; try contradiction; try discriminate);
     try (split; assumption);
     (eapply refine_av_cmp_sound_val; [exact Hcmp | exact Hg1 | exact Hg2 |]);
     destruct Hg1 as [n1 [-> Hn1]]; destruct Hg2 as [n2 [-> Hn2]];
@@ -523,7 +550,7 @@ Proof.
            assert (Hlt_eq21 : Int.lt n2 n1 = Int.ltu n2 n1) by (unfold Int.lt, Int.ltu; rewrite Hsg1, Hsg2; reflexivity)
          end);
     destruct op; try discriminate;
-    cbn [to_ctype to_intsize to_signedness to_attr to_clight_binop] in Hsem, Hbv;
+    cbn [to_ctype to_intsize to_signedness to_floatsize to_attr to_clight_binop cmp_of_bbinop] in Hsem, Hbv |- *;
     unfold Cop.sem_binary_operation, Cop.sem_cmp, Cop.sem_binarith, Cop.classify_cmp,
       Cop.binarith_type, Cop.sem_cast, Cop.classify_cast, Cop.bool_val, Cop.classify_bool,
       Ctypes.typeconv, Ctypes.remove_attributes, Ctypes.change_attributes in Hsem, Hbv;
@@ -537,6 +564,34 @@ Proof.
         change (Int.eq Int.zero Int.zero) with true in Hbv;
         cbv beta iota in Hbv; injection Hbv as <-; reflexivity
     end.
+Qed.
+
+Lemma refine_ptr_bool_sound : forall mb bs m et av v b,
+  gamma_val mb bs av v ->
+  Cop.bool_val v (to_ctype (BTpointer et false)) m = Some b ->
+  gamma_val mb bs (refine_ptr_bool b av) v.
+Proof.
+  intros mb bs m et av v b Hg Hbv.
+  cbn [to_ctype to_attr] in Hbv.
+  unfold Cop.bool_val, Cop.classify_bool in Hbv; change Archi.ptr64 with true in Hbv; simpl in Hbv.
+  destruct av as [| | | | |base_id ol oh sz|ol oh rem al| |ol oh rem al| | | | |];
+    destruct b; simpl in *; try exact Hg; try contradiction.
+  - destruct Hg as [ofs [-> Hrest]].
+    unfold Val.cmpu_bool in Hbv; simpl in Hbv.
+    destruct (Mem.weak_valid_pointer m (fst (mb base_id)) (Ptrofs.unsigned ofs)); discriminate.
+  - destruct Hg as [bl [ofs [-> Hrest]]].
+    unfold Val.cmpu_bool in Hbv; simpl in Hbv.
+    destruct (Mem.weak_valid_pointer m bl (Ptrofs.unsigned ofs)); discriminate.
+  - subst v. change (Int64.eq Int64.zero Int64.zero) with true in Hbv.
+    simpl in Hbv; discriminate.
+  - destruct Hg as [-> | [bl [ofs [-> Hrest]]]].
+    + change (Int64.eq Int64.zero Int64.zero) with true in Hbv.
+      simpl in Hbv; discriminate.
+    + exists bl, ofs; split; [reflexivity | exact Hrest].
+  - destruct Hg as [-> | [bl [ofs [-> Hrest]]]].
+    + reflexivity.
+    + unfold Val.cmpu_bool in Hbv; simpl in Hbv.
+      destruct (Mem.weak_valid_pointer m bl (Ptrofs.unsigned ofs)); discriminate.
 Qed.
 
 Lemma refine_switch_case_sound : forall ge e le m mb bs ae scrut vs k,
@@ -558,7 +613,7 @@ Proof.
     unfold Cop.sem_switch_arg, Cop.classify_switch in Hsw; destruct sz; simpl in Hsw;
     destruct vs; try discriminate; injection Hsw as <-;
     eapply gamma_env_refine_existing; try lia; try exact Hg; try eassumption;
-    destruct (ae_get ae tid) as [|lo hi|lo hi| | | | | |] eqn:Ev;
+    destruct (ae_get ae tid) as [|lo hi|lo hi| | | | | | | | | | |] eqn:Ev;
       try (destruct (Hg tid ltac:(lia) ltac:(rewrite Ev; discriminate)) as [v0 [Hpt Hgv]];
            rewrite Ev in Hgv;
            match goal with Hpt0 : Maps.PTree.get (pos_of_z tid) le = Some (Vint _) |- _ => rewrite Hpt0 in Hpt end;
@@ -580,7 +635,7 @@ Proof.
     unfold Cop.sem_switch_arg, Cop.classify_switch in Hsw; simpl in Hsw;
     destruct vs; try discriminate; injection Hsw as <-;
     eapply gamma_env_refine_existing; try lia; try exact Hg; try eassumption;
-    destruct (ae_get ae tid) as [| | |lo hi|lo hi| | | |] eqn:Ev;
+    destruct (ae_get ae tid) as [| | |lo hi|lo hi| | | | | | | | |] eqn:Ev;
       try (destruct (Hg tid ltac:(lia) ltac:(rewrite Ev; discriminate)) as [v0 [Hpt Hgv]];
            rewrite Ev in Hgv;
            match goal with Hpt0 : Maps.PTree.get (pos_of_z tid) le = Some (Vlong _) |- _ => rewrite Hpt0 in Hpt end;
@@ -633,7 +688,7 @@ Proof.
     unfold Cop.sem_switch_arg, Cop.classify_switch in Hsw; destruct sz; simpl in Hsw;
     destruct vs; try discriminate; injection Hsw as <-;
     eapply gamma_env_refine_existing; try lia; try exact Hg; try eassumption;
-    destruct (ae_get ae tid) as [|lo hi|lo hi| | | | | |] eqn:Ev;
+    destruct (ae_get ae tid) as [|lo hi|lo hi| | | | | | | | | | |] eqn:Ev;
       try (destruct (Hg tid ltac:(lia) ltac:(rewrite Ev; discriminate)) as [v0 [Hpt Hgv]];
            rewrite Ev in Hgv;
            match goal with Hpt0 : Maps.PTree.get (pos_of_z tid) le = Some (Vint _) |- _ => rewrite Hpt0 in Hpt end;
@@ -657,7 +712,7 @@ Proof.
     unfold Cop.sem_switch_arg, Cop.classify_switch in Hsw; simpl in Hsw;
     destruct vs; try discriminate; injection Hsw as <-;
     eapply gamma_env_refine_existing; try lia; try exact Hg; try eassumption;
-    destruct (ae_get ae tid) as [| | |lo hi|lo hi| | | |] eqn:Ev;
+    destruct (ae_get ae tid) as [| | |lo hi|lo hi| | | | | | | | |] eqn:Ev;
       try (destruct (Hg tid ltac:(lia) ltac:(rewrite Ev; discriminate)) as [v0 [Hpt Hgv]];
            rewrite Ev in Hgv;
            match goal with Hpt0 : Maps.PTree.get (pos_of_z tid) le = Some (Vlong _) |- _ => rewrite Hpt0 in Hpt end;
@@ -812,7 +867,7 @@ Proof.
                   (BTint BI32 BSigned false) (abs_eval_expr ae1 lhs) (abs_eval_expr ae1 rhs)) eqn:Hgd; [|discriminate].
       repeat rewrite andb_true_iff in Hgd. destruct Hgd as [[[Hcmp Hub1] Hub2] Hbo].
       set (can_refine :=
-        btype_eqb (clight_typeof lhs) (clight_typeof rhs) && is_int_btype (clight_typeof lhs) &&
+        btype_eqb (clight_typeof lhs) (clight_typeof rhs) && is_num_btype (clight_typeof lhs) &&
         match clight_typeof lhs with
         | BTint (BI8 | BI16 | BIBool) _ false =>
             (match abs_eval_expr ae1 lhs with AVUInt _ h1 => Z.leb h1 i32_max | _ => true end) &&
@@ -876,7 +931,8 @@ Proof.
                 | BTlong BSigned false, v => av_is_i64_safe v
                 | BTlong BUnsigned false, v => av_is_u64_safe v
                 | BTpointer _ false, _ => true
-                | BTfloat BF64 false, (AVBot | AVFloat64) => true
+                | BTfloat BF64 false, (AVBot | AVFloat64 | AVFloat64Fin _ _) => true
+                | BTfloat BF32 false, (AVBot | AVFloat32 | AVFloat32Fin _ _) => true
                 | _, _ => false
                 end) eqn:Hgd; [|discriminate].
       apply andb_true_iff in Hgd; destruct Hgd as [Hubc Htyc].
@@ -889,6 +945,7 @@ Proof.
            | KETemp tid (BTint _ BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BNe (ae_get ae1 tid) (AVUInt 0 0)) else ae1
            | KETemp tid (BTlong BSigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BNe (ae_get ae1 tid) (AVI64 0 0)) else ae1
            | KETemp tid (BTlong BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BNe (ae_get ae1 tid) (AVU64 0 0)) else ae1
+           | KETemp tid (BTpointer _ false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_ptr_bool true (ae_get ae1 tid)) else ae1
            | _ => ae1
            end
          else
@@ -897,11 +954,12 @@ Proof.
            | KETemp tid (BTint _ BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BEq (ae_get ae1 tid) (AVUInt 0 0)) else ae1
            | KETemp tid (BTlong BSigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BEq (ae_get ae1 tid) (AVI64 0 0)) else ae1
            | KETemp tid (BTlong BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BEq (ae_get ae1 tid) (AVU64 0 0)) else ae1
+           | KETemp tid (BTpointer _ false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_ptr_bool false (ae_get ae1 tid)) else ae1
            | _ => ae1
            end).
       assert (Hgpost : gamma_env mb bs ae_post le).
       { unfold ae_post. destruct cond; try (destruct b; exact Hg1).
-        destruct ty as [|sz sg vol|sg vol| | | | | |]; try (destruct b; exact Hg1).
+        destruct ty as [|sz sg vol|sg vol| |et vol| | | |]; try (destruct b; exact Hg1).
         - destruct sg, vol; try (destruct b; exact Hg1);
           destruct (Z.gtb tid 0) eqn:Ep; try (destruct b; exact Hg1);
           cbn [abs_eval_expr] in Hgvc, Htyc; rewrite Ep in Hgvc, Htyc;
@@ -909,7 +967,7 @@ Proof.
           match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) vc |- _ =>
             inversion H; subst; try (match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end) end;
           simpl in *;
-            destruct (ae_get ae1 tid) as [|lo hi|lo hi| | | | | |]; simpl in Htyc, Hgvc;
+            destruct (ae_get ae1 tid) as [|lo hi|lo hi| | | | | | | | | | |]; simpl in Htyc, Hgvc;
             try contradiction; try discriminate;
             destruct Hgvc as [n [-> Hn]];
             match goal with Hbv : Cop.bool_val (Vint n) _ m = Some b |- _ =>
@@ -935,7 +993,7 @@ Proof.
           match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) vc |- _ =>
             inversion H; subst; try (match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end) end;
           simpl in *;
-            destruct (ae_get ae1 tid) as [| | |lo hi|lo hi| | | |]; simpl in Htyc, Hgvc;
+            destruct (ae_get ae1 tid) as [| | |lo hi|lo hi| | | | | | | | |]; simpl in Htyc, Hgvc;
             try contradiction; try discriminate;
             destruct Hgvc as [n [-> Hn]];
             match goal with Hbv : Cop.bool_val (Vlong n) _ m = Some b |- _ =>
@@ -953,7 +1011,15 @@ Proof.
                  rewrite Hr; exists n; split; [reflexivity | exact Hb']);
             try (assert (Hnz_u : Int64.unsigned n <> 0) by (intro H0; apply Hsp; rewrite <- (Int64.repr_unsigned n), H0; reflexivity);
                  destruct (refine_itv_cmp_sound BNe (Int64.unsigned n) 0 lo hi 0 0 Hn ltac:(lia) Hnz_u) as [l' [h' [Hr Hb']]];
-                 rewrite Hr; exists n; split; [reflexivity | exact Hb']). }
+                 rewrite Hr; exists n; split; [reflexivity | exact Hb']).
+        - destruct vol; try (destruct b; exact Hg1);
+          destruct (Z.gtb tid 0) eqn:Ep; try (destruct b; exact Hg1);
+          cbn [abs_eval_expr] in Hgvc; rewrite Ep in Hgvc;
+          apply Z.gtb_gt in Ep;
+          match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) vc |- _ =>
+            inversion H; subst; try (match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end) end;
+          destruct b;
+          (eapply gamma_env_refine_existing; [lia | exact Hg1 | eassumption | eapply refine_ptr_bool_sound; eassumption]). }
       assert (Hged : check_edge inv ae_post (if b then t_next else f_next) = VOk tt).
       { unfold ae_post; cbv zeta in Hnd; unfold vbind in Hnd;
         destruct (check_edge inv _ t_next) as [[]|] eqn:Et; try discriminate;
@@ -986,7 +1052,7 @@ Proof.
       { unfold abs_load_result_av.
         pose proof (proj1 Hm1) as Hbsmax.
         pose proof (abs_eval_expr_sound ge e le1 m mb bs ae1 ptr (Vptr b ofs) Hbsmax Hg1 Hubp ltac:(assumption)) as Hgp.
-        destruct (abs_eval_expr ae1 ptr) as [| | | | |bid ol oh sz| | |]; simpl in Hgp; try contradiction;
+        destruct (abs_eval_expr ae1 ptr) as [| | | | |bid ol oh sz| | | | | | | |]; simpl in Hgp; try contradiction;
           try (eapply mem_load_typed_bounds; eassumption).
         destruct (Z.eqb ol oh) eqn:Eoo; [|eapply mem_load_typed_bounds; eassumption].
         destruct (lookup_mem_slot slots bid ol elem_ty) as [sav|] eqn:Elu; [|eapply mem_load_typed_bounds; eassumption].
@@ -1056,7 +1122,7 @@ Proof.
   unfold check_cfg_node_ext in Hnd; simpl in Hnd; rewrite Elu in Hnd.
   destruct (Z.gtb pvar 0 && abs_ptr_deref_safe (ae_get ae pvar) esz) eqn:Hs; [|discriminate].
   apply andb_true_iff in Hs; destruct Hs as [Hpos Hbs]. apply Z.gtb_gt in Hpos.
-  destruct (ae_get ae pvar) as [| | | | |bid ol oh sz|ol oh rem al| |] eqn:Ev; try discriminate.
+  destruct (ae_get ae pvar) as [| | | | |bid ol oh sz|ol oh rem al| | | | | | |] eqn:Ev; try discriminate.
   - destruct (Hg pvar ltac:(lia) ltac:(rewrite Ev; discriminate)) as [v0 [_ Hbot]]; rewrite Ev in Hbot; contradiction.
   - destruct (Hg pvar ltac:(lia) ltac:(rewrite Ev; discriminate)) as [v0 [Hpt Hgv]]; rewrite Ev in Hgv.
     destruct Hgv as [ofs [-> [_ [Hbsb Hrng]]]]. simpl in Hbs.

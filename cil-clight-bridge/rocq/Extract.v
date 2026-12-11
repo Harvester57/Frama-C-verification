@@ -5,19 +5,30 @@ From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From CilClightBridge Require
   CilBridgeTypes MachdepLockstep ClightEmbedding CilClightShortCircuit CilClightPostInc
   CilClightNormalize CilClightValidator ValidatorSoundness MultiTuIdExtern MultiTuLink
-  CertifiedEvaDomain CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
+  CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast
+  CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
   CertifiedEvaMemSound CertifiedEvaChecker CertifiedEvaFlowChecker
+  CertifiedEvaRelState CertifiedEvaRelTransfer CertifiedEvaRelTransferSound
+  CertifiedEvaListPool CertifiedEvaListTransfer CertifiedEvaListSound
+  CertifiedEvaListLoadSound CertifiedEvaListStoreSound CertifiedEvaListStoreMain
+  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound
   NegativeWitnesses CilClightBridgeApi.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of CilClightBridge_core (149 theorems).
+(** Axiom audit: every top-level Theorem of CilClightBridge_core (202 theorems).
     CilBridgeTypes (11), MachdepLockstep (25), ClightEmbedding (2),
     CilClightShortCircuit (2), CilClightPostInc (1), CilClightNormalize (8),
     CilClightValidator (7), ValidatorSoundness (10), MultiTuIdExtern (6),
-    MultiTuLink (7), CertifiedEvaDomain (2), CertifiedEvaBinopSound (4),
+    MultiTuLink (7), CertifiedEvaFloat (22), CertifiedEvaDomain (2),
+    CertifiedEvaFloatCast (2), CertifiedEvaBinopSound (4),
     CertifiedEvaShiftSound (3), CertifiedEvaExprSound (1),
     CertifiedEvaMemSound (3), CertifiedEvaChecker (8),
-    CertifiedEvaFlowChecker (3), NegativeWitnesses (38), CilClightBridgeApi (8). *)
+    CertifiedEvaFlowChecker (3), CertifiedEvaRelState (2),
+    CertifiedEvaRelTransfer (3), CertifiedEvaRelTransferSound (4),
+    CertifiedEvaListSound (4), CertifiedEvaListLoadSound (2),
+    CertifiedEvaListStoreSound (1), CertifiedEvaListStoreMain (1),
+    CertifiedEvaRelCheckerSound (3), NegativeWitnesses (46),
+    CilClightBridgeApi (9). *)
 (** ========================================================================= *)
 
 (* CilBridgeTypes (11 theorems) *)
@@ -119,9 +130,37 @@ Print Assumptions MultiTuLink.validate_multi_tu_compcert_link_list_sound.
 Print Assumptions MultiTuLink.validate_multi_tu_whole_program_ub_freedom.
 Print Assumptions MultiTuLink.validate_multi_tu_checked_sound.
 
+(* CertifiedEvaFloat (22 theorems) *)
+Print Assumptions CertifiedEvaFloat.f64_fin_binop_sound.
+Print Assumptions CertifiedEvaFloat.f32_fin_binop_sound.
+Print Assumptions CertifiedEvaFloat.f64_fin_to_int_sound.
+Print Assumptions CertifiedEvaFloat.f64_fin_to_intu_sound.
+Print Assumptions CertifiedEvaFloat.f64_fin_to_long_sound.
+Print Assumptions CertifiedEvaFloat.f64_fin_to_longu_sound.
+Print Assumptions CertifiedEvaFloat.f32_fin_to_int_sound.
+Print Assumptions CertifiedEvaFloat.f32_fin_to_intu_sound.
+Print Assumptions CertifiedEvaFloat.f32_fin_to_long_sound.
+Print Assumptions CertifiedEvaFloat.f32_fin_to_longu_sound.
+Print Assumptions CertifiedEvaFloat.bofz_f64_fin_sound.
+Print Assumptions CertifiedEvaFloat.bofz_f32_fin_sound.
+Print Assumptions CertifiedEvaFloat.f32_to_f64_fin_sound.
+Print Assumptions CertifiedEvaFloat.f64_to_f32_fin_sound.
+Print Assumptions CertifiedEvaFloat.f64_bits_to_fin_bounds_sound.
+Print Assumptions CertifiedEvaFloat.f32_bits_to_fin_bounds_sound.
+Print Assumptions CertifiedEvaFloat.f64_fin_cmp_refine_sound.
+Print Assumptions CertifiedEvaFloat.f32_fin_cmp_refine_sound.
+Print Assumptions CertifiedEvaFloat.f64_fin_cmp_false_neg.
+Print Assumptions CertifiedEvaFloat.f32_fin_cmp_false_neg.
+Print Assumptions CertifiedEvaFloat.f64_fin_cmp_swap.
+Print Assumptions CertifiedEvaFloat.f32_fin_cmp_swap.
+
 (* CertifiedEvaDomain (2 theorems) *)
 Print Assumptions CertifiedEvaDomain.av_le_sound.
 Print Assumptions CertifiedEvaDomain.ae_le_sound.
+
+(* CertifiedEvaFloatCast (2 theorems) *)
+Print Assumptions CertifiedEvaFloatCast.abs_eval_cast_f64_fin_sound.
+Print Assumptions CertifiedEvaFloatCast.abs_eval_cast_f32_fin_sound.
 
 (* CertifiedEvaBinopSound (4 theorems) *)
 Print Assumptions CertifiedEvaBinopSound.abs_eval_binop_i32s_sound.
@@ -157,7 +196,43 @@ Print Assumptions CertifiedEvaFlowChecker.check_cfg_fixpoint_flow_inductive.
 Print Assumptions CertifiedEvaFlowChecker.check_cfg_fixpoint_flow_sound.
 Print Assumptions CertifiedEvaFlowChecker.check_cfg_module_flow_sound.
 
-(* NegativeWitnesses (18 theorems) *)
+(* CertifiedEvaRelState (2 theorems) *)
+Print Assumptions CertifiedEvaRelState.rel_ptr_expr_aligned_valid_access.
+Print Assumptions CertifiedEvaRelState.rel_eval_expr_sound.
+
+(* CertifiedEvaRelTransfer (3 theorems) *)
+Print Assumptions CertifiedEvaRelTransfer.ptr_rel_entailed_sound.
+Print Assumptions CertifiedEvaRelTransfer.rel_bundle_le_sound.
+Print Assumptions CertifiedEvaRelTransfer.rel_transfer_branch_cmp_sound.
+
+(* CertifiedEvaRelTransferSound (4 theorems) *)
+Print Assumptions CertifiedEvaRelTransferSound.rel_transfer_set_sound.
+Print Assumptions CertifiedEvaRelTransferSound.rel_transfer_load_sound.
+Print Assumptions CertifiedEvaRelTransferSound.rel_transfer_store_sound.
+Print Assumptions CertifiedEvaRelTransferSound.rel_transfer_alloc_sound.
+
+(* CertifiedEvaListSound (4 theorems) *)
+Print Assumptions CertifiedEvaListSound.dlist_ptr_valid_access_sound.
+Print Assumptions CertifiedEvaListSound.dlist_load_u32_bounds_sound.
+Print Assumptions CertifiedEvaListSound.dlist_state_le_sound.
+Print Assumptions CertifiedEvaListSound.dlist_transfer_set_sound.
+
+(* CertifiedEvaListLoadSound (2 theorems) *)
+Print Assumptions CertifiedEvaListLoadSound.dlist_transfer_load_sound.
+Print Assumptions CertifiedEvaListLoadSound.dlist_transfer_branch_cmp_sound.
+
+(* CertifiedEvaListStoreSound (1 theorem) *)
+Print Assumptions CertifiedEvaListStoreSound.dlist_transfer_alloc_sound.
+
+(* CertifiedEvaListStoreMain (1 theorem) *)
+Print Assumptions CertifiedEvaListStoreMain.dlist_transfer_store_sound.
+
+(* CertifiedEvaRelCheckerSound (3 theorems) *)
+Print Assumptions CertifiedEvaRelCheckerSound.check_cfg_fixpoint_rel_inductive.
+Print Assumptions CertifiedEvaRelCheckerSound.check_cfg_fixpoint_rel_sound.
+Print Assumptions CertifiedEvaRelCheckerSound.check_cfg_module_rel_sound.
+
+(* NegativeWitnesses (46 theorems) *)
 Print Assumptions NegativeWitnesses.refute_naive_machdep_char_signedness.
 Print Assumptions NegativeWitnesses.validator_rejects_machdep_char_signedness.
 Print Assumptions NegativeWitnesses.refute_naive_implicit_promotion_ternary.
@@ -196,8 +271,16 @@ Print Assumptions NegativeWitnesses.refute_naive_unaudited_extern_contract.
 Print Assumptions NegativeWitnesses.validator_rejects_unaudited_extern_contract.
 Print Assumptions NegativeWitnesses.refute_naive_unrecorded_forged_symbol_id.
 Print Assumptions NegativeWitnesses.validator_rejects_unrecorded_forged_symbol_id.
+Print Assumptions NegativeWitnesses.refute_naive_forged_float_to_int_cast.
+Print Assumptions NegativeWitnesses.validator_rejects_forged_float_to_int_cast.
+Print Assumptions NegativeWitnesses.refute_naive_forged_rel_off_by_one.
+Print Assumptions NegativeWitnesses.validator_rejects_forged_rel_off_by_one.
+Print Assumptions NegativeWitnesses.refute_naive_forged_nullable_and_non_cstr.
+Print Assumptions NegativeWitnesses.validator_rejects_forged_nullable_and_non_cstr.
+Print Assumptions NegativeWitnesses.refute_naive_forged_dlist_sentinel_remove.
+Print Assumptions NegativeWitnesses.validator_rejects_forged_dlist_sentinel_remove.
 
-(* CilClightBridgeApi (8 theorems) *)
+(* CilClightBridgeApi (9 theorems) *)
 Print Assumptions CilClightBridgeApi.api_check_machdep_x86_64.
 Print Assumptions CilClightBridgeApi.api_check_machdep_aarch64.
 Print Assumptions CilClightBridgeApi.api_check_machdep_riscv64.
@@ -206,6 +289,7 @@ Print Assumptions CilClightBridgeApi.api_validate_type_sound.
 Print Assumptions CilClightBridgeApi.api_validate_program_checks_machdep.
 Print Assumptions CilClightBridgeApi.api_check_id_bijection_injective.
 Print Assumptions CilClightBridgeApi.api_validate_multi_tu_checked_checks_each_tu.
+Print Assumptions CilClightBridgeApi.api_check_cfg_module_rel_checks_each.
 
 (** ========================================================================= *)
 (** OCaml 5.5 extraction (Zarith_shim only; zero Obj.magic / assert false)    *)
@@ -299,7 +383,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* CIL_CLIGHT_BRIDGE_CORE: 34 exported verified API operations. *)
+(* CIL_CLIGHT_BRIDGE_CORE: 36 exported verified API operations. *)
 Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_x86_64_cil_machdep
   CilClightBridgeApi.api_x86_64_compcert_cfg
@@ -334,4 +418,6 @@ Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_check_cfg_fixpoint_ext
   CilClightBridgeApi.api_check_cfg_module
   CilClightBridgeApi.api_check_cfg_fixpoint_flow
-  CilClightBridgeApi.api_check_cfg_module_flow.
+  CilClightBridgeApi.api_check_cfg_module_flow
+  CilClightBridgeApi.api_check_cfg_fixpoint_rel
+  CilClightBridgeApi.api_check_cfg_module_rel.

@@ -5,30 +5,30 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:47:02Z",
+  "timestamp_utc": "2026-12-11T04:32:21Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "list.c, queue.c, main.c",
     "sha256": "abd8b00266ed305918ca407f484b3de65c724ce0b334e7247755180f29319777",
-    "preprocessed_sha256": "251da91f0b24d5b51ae56e65e25bb216aa8cb1afaa989d5b3d34e85757a49211",
+    "preprocessed_sha256": "39683f7c7c6ef542e8fa0b50bb30e2c8009b2fd872d140614f8ce12dad8d30f8",
     "multi_tu": true,
     "tu_count": 3,
     "translation_units": [
       {
         "path": "list.c",
         "sha256": "942809b7689624187450f266ef7778df216ef854949507ed30151467ba6ff20d",
-        "preprocessed_sha256": "f11d24f004f0aff7bab5da0f4260b9392e1711db3d18b7d209e3d155d874bb0a"
+        "preprocessed_sha256": "e378942f8ab5e1308c18e9f3b4b14e2bc41b2e47de8b500ab19ba4e3d101cb72"
       },
       {
         "path": "queue.c",
         "sha256": "77b34a0070ca7aae886bba8ebb754f2bb408347b47aa6326ebf8ed0cff9af6db",
-        "preprocessed_sha256": "b01cf3ec970e3b60da8edf605d53c54fdc577e0ca802a60f38d65a9c94b92458"
+        "preprocessed_sha256": "117908b12aef78345c7f794367de53e45af3452961cd80c99855c96aefc5d1aa"
       },
       {
         "path": "main.c",
         "sha256": "17c2b4aaf46e47462ff9ede2a5d370f4bd5ed89ad9ba248cc9a5cf539c37e719",
-        "preprocessed_sha256": "79b20fda7f443f188c5cace0b13d593a36d7f7fa775f6029bf4d777937493626"
+        "preprocessed_sha256": "325a5054c73e05e4f20225fa2049465261b6d813a30048519474421f53d923ca"
       }
     ]
   },
@@ -55,10 +55,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -87,13 +87,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -207,7 +207,7 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 9,
+    "certified_eva_functions": 15,
     "certified_eva_results": [
       {
         "function": "vListInitialise",
@@ -215,6 +215,7 @@
         "cfg_nodes": 7,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": true,
         "module_dag_verified": true,
         "eva_vars_exported": 1
       },
@@ -224,28 +225,38 @@
         "cfg_nodes": 5,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": true,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "vListInsertEnd",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
+        "status": "certified",
         "cfg_nodes": 11,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "vListInsertSorted",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
+        "status": "certified",
         "cfg_nodes": 29,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "uxListRemove",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
-        "cfg_nodes": 21,
+        "status": "certified",
+        "cfg_nodes": 20,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
@@ -253,64 +264,78 @@
         "status": "certified",
         "cfg_nodes": 21,
         "mem_slots": 0,
-        "flow_sensitive_slots": false,
+        "flow_sensitive_slots": true,
+        "relational_checked": true,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "xQueueSendToBack",
         "status": "certified",
-        "cfg_nodes": 20,
+        "cfg_nodes": 19,
         "mem_slots": 4,
         "flow_sensitive_slots": true,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "xQueueReceive",
         "status": "certified",
-        "cfg_nodes": 20,
+        "cfg_nodes": 19,
         "mem_slots": 4,
         "flow_sensitive_slots": true,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "xQueuePeek",
         "status": "certified",
-        "cfg_nodes": 9,
+        "cfg_nodes": 8,
         "mem_slots": 4,
-        "flow_sensitive_slots": false,
+        "flow_sensitive_slots": true,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "uxQueueMessagesWaiting",
         "status": "certified",
-        "cfg_nodes": 3,
-        "mem_slots": 4,
+        "cfg_nodes": 2,
+        "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": true,
         "module_dag_verified": true,
         "eva_vars_exported": 2
       },
       {
         "function": "xQueueRegisterWaiter",
-        "status": "outside_fragment",
-        "reason": "unverified callee: vListInsertSorted",
+        "status": "certified",
+        "cfg_nodes": 4,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "xQueueWakeNextWaiter",
-        "status": "outside_fragment",
-        "reason": "unverified callee: uxListRemove",
+        "status": "certified",
+        "cfg_nodes": 13,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "fnv1a_step",
         "status": "certified",
-        "cfg_nodes": 10,
+        "cfg_nodes": 9,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
@@ -320,13 +345,18 @@
         "cfg_nodes": 13,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "unverified callee: xQueueRegisterWaiter",
+        "status": "certified",
+        "cfg_nodes": 94,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 7
       }
     ]

@@ -1,4 +1,4 @@
-(** * NegativeWitnesses: Formal refutations of 19 naive-bridge bugs and real
+(** * NegativeWitnesses: Formal refutations of 23 naive-bridge bugs and real
       CIL-vs-CompCert semantic divergences, paired with exact validator
       rejection theorems (all Closed under the global context, zero axioms).
 
@@ -21,12 +21,21 @@
     WITNESS stem=forged_extern_contract_mismatch class=divergence
     WITNESS stem=unaudited_extern_contract class=soundness
     WITNESS stem=unrecorded_forged_symbol_id class=soundness
+    WITNESS stem=forged_float_to_int_cast class=soundness
+    WITNESS stem=forged_rel_off_by_one class=soundness
+    WITNESS stem=forged_nullable_and_non_cstr class=soundness
+    WITNESS stem=forged_dlist_sentinel_remove class=soundness
 *)
 
 From Stdlib Require Import ZArith Lia Bool List.
+From compcert.lib Require Import Integers.
+From compcert.common Require Import Values.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
-  MultiTuLink.
+  MultiTuLink
+  CertifiedEvaDomain CertifiedEvaFloat CertifiedEvaRelState
+  CertifiedEvaRelTransfer CertifiedEvaListPool CertifiedEvaListTransfer
+  CertifiedEvaChecker CertifiedEvaFlowChecker CertifiedEvaRelChecker.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -772,4 +781,189 @@ Theorem validator_rejects_unrecorded_forged_symbol_id :
     VErr (CrossTuInterfaceMismatch 10).
 Proof.
   reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 20: Forged float-to-int out-of-range / NaN cast                   *)
+(* ========================================================================= *)
+
+Definition t_u8 : btype := BTint BI8 BUnsigned false.
+
+Definition naive_float_to_int_cast_ok (_src _dst : btype) (_av : abs_val) : bool :=
+  true.
+
+Definition cfg_bad_f64_to_i32_nan : cfg_func :=
+  mk_cfg_func 0
+    [(1, AVFloat64)]
+    [mk_cfg_node 0 (CISet 2 (KECast (KETemp 1 t_f64) t_i32s) 1);
+     mk_cfg_node 1 (CIReturn (KETemp 2 t_i32s))].
+
+Definition cfg_bad_f64_to_i32_overflow : cfg_func :=
+  mk_cfg_func 0
+    [(1, AVFloat64Fin 0 (3000000000 * f_scale))]
+    [mk_cfg_node 0 (CISet 2 (KECast (KETemp 1 t_f64) t_i32s) 1);
+     mk_cfg_node 1 (CIReturn (KETemp 2 t_i32s))].
+
+Definition forged_inv_f64_nan : rel_inv_map :=
+  [(0, mk_rel_state [(1, AVFloat64)] nil empty_rel_bundle empty_dlist_state);
+   (1, mk_rel_state [(2, AVInt i32_min i32_max); (1, AVFloat64)] nil empty_rel_bundle empty_dlist_state)].
+
+Definition forged_inv_f64_ovf : rel_inv_map :=
+  [(0, mk_rel_state [(1, AVFloat64Fin 0 (3000000000 * f_scale))] nil empty_rel_bundle empty_dlist_state);
+   (1, mk_rel_state [(2, AVInt 0 i32_max); (1, AVFloat64Fin 0 (3000000000 * f_scale))] nil empty_rel_bundle empty_dlist_state)].
+
+Theorem refute_naive_forged_float_to_int_cast :
+  naive_float_to_int_cast_ok t_f64 t_i32s AVFloat64 = true /\
+  naive_float_to_int_cast_ok t_f64 t_i32s (AVFloat64Fin 0 (3000000000 * f_scale)) = true /\
+  (3000000000 > i32_max)%Z.
+Proof.
+  repeat split; try reflexivity; unfold i32_max; lia.
+Qed.
+
+Theorem validator_rejects_forged_float_to_int_cast :
+  check_cfg_fixpoint_rel cfg_bad_f64_to_i32_nan
+    (mk_rel_state [(1, AVFloat64)] nil empty_rel_bundle empty_dlist_state)
+    nil nil forged_inv_f64_nan = VErr (TypeOrSignednessMismatch 510) /\
+  check_cfg_fixpoint_rel cfg_bad_f64_to_i32_overflow
+    (mk_rel_state [(1, AVFloat64Fin 0 (3000000000 * f_scale))] nil empty_rel_bundle empty_dlist_state)
+    nil nil forged_inv_f64_ovf = VErr (TypeOrSignednessMismatch 510).
+Proof.
+  split; vm_compute; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 21: Forged relational pointer-bound off-by-one dereference        *)
+(* ========================================================================= *)
+
+Definition naive_rel_rem_deref_ok (_c _n_lo _bias _esz : Z) : bool :=
+  true.
+
+Definition cfg_bad_rel_off_by_one : cfg_func :=
+  mk_cfg_func 0
+    [(1, AVPtrBound 0 u64_max 0 1); (2, AVU64 1 10)]
+    [mk_cfg_node 0 (CILoad 3 (KETemp 1 (BTpointer t_u8 false)) t_u8 1);
+     mk_cfg_node 1 (CIReturn (KETemp 3 t_u8))].
+
+Definition forged_rb_off_by_one : rel_bundle :=
+  mk_rel_bundle [PRRemGe 1 1 2 IRU64 (-1)] nil nil nil nil nil nil.
+
+Definition forged_st_off_by_one : rel_state :=
+  mk_rel_state [(1, AVPtrBound 0 u64_max 0 1); (2, AVU64 1 10)]
+    nil forged_rb_off_by_one empty_dlist_state.
+
+Definition forged_inv_off_by_one : rel_inv_map :=
+  [(0, forged_st_off_by_one);
+   (1, mk_rel_state [(3, AVUInt 0 255); (1, AVPtrBound 0 u64_max 0 1); (2, AVU64 1 10)]
+         nil forged_rb_off_by_one empty_dlist_state)].
+
+Theorem refute_naive_forged_rel_off_by_one :
+  naive_rel_rem_deref_ok 1 1 (-1) 1 = true /\
+  (1 * 1 + (-1) < 1)%Z.
+Proof.
+  split; [reflexivity | lia].
+Qed.
+
+Theorem validator_rejects_forged_rel_off_by_one :
+  check_cfg_fixpoint_rel cfg_bad_rel_off_by_one
+    forged_st_off_by_one nil nil forged_inv_off_by_one =
+    VErr (ControlFlowMismatch 517).
+Proof.
+  vm_compute; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 22: Forged unguarded nullable pointer deref & non-cstr strcmp     *)
+(* ========================================================================= *)
+
+Definition cfg_bad_nullable_deref : cfg_func :=
+  mk_cfg_func 0
+    [(1, AVPtrOpt 0 0 8 8)]
+    [mk_cfg_node 0 (CILoad 2 (KETemp 1 (BTpointer t_u8 false)) t_u8 1);
+     mk_cfg_node 1 (CIReturn (KETemp 2 t_u8))].
+
+Definition forged_st_nullable : rel_state :=
+  mk_rel_state [(1, AVPtrOpt 0 0 8 8)] nil empty_rel_bundle empty_dlist_state.
+
+Definition forged_inv_nullable : rel_inv_map :=
+  [(0, forged_st_nullable);
+   (1, mk_rel_state [(2, AVUInt 0 255); (1, AVPtrOpt 0 0 8 8)] nil empty_rel_bundle empty_dlist_state)].
+
+Definition cstr_callee_req : rel_callee_summary :=
+  mk_rel_callee_summary 77 true [AVPtrBound 0 u64_max 1 1] (Some (AVInt i32_min i32_max))
+    None true nil nil nil nil nil [0] None.
+
+Definition cfg_bad_non_cstr_call : cfg_func :=
+  mk_cfg_func 0
+    [(1, AVPtrBound 0 u64_max 16 1)]
+    [mk_cfg_node 0 (CICall (Some 2) 77 [KETemp 1 (BTpointer t_u8 false)] 1);
+     mk_cfg_node 1 (CIReturn (KETemp 2 t_i32s))].
+
+Definition forged_st_non_cstr : rel_state :=
+  mk_rel_state [(1, AVPtrBound 0 u64_max 16 1)] nil empty_rel_bundle empty_dlist_state.
+
+Definition forged_inv_non_cstr : rel_inv_map :=
+  [(0, forged_st_non_cstr);
+   (1, mk_rel_state [(2, AVInt i32_min i32_max); (1, AVPtrBound 0 u64_max 16 1)] nil empty_rel_bundle empty_dlist_state)].
+
+Theorem refute_naive_forged_nullable_and_non_cstr :
+  av_le AVNull (AVPtrOpt 0 0 8 8) = true /\
+  av_is_nonnull_ptr (AVPtrOpt 0 0 8 8) = false.
+Proof.
+  split; reflexivity.
+Qed.
+
+Theorem validator_rejects_forged_nullable_and_non_cstr :
+  check_cfg_fixpoint_rel cfg_bad_nullable_deref
+    forged_st_nullable nil nil forged_inv_nullable = VErr (ControlFlowMismatch 517) /\
+  check_cfg_fixpoint_rel cfg_bad_non_cstr_call
+    forged_st_non_cstr nil [cstr_callee_req] forged_inv_non_cstr = VErr (ControlFlowMismatch 524).
+Proof.
+  split; vm_compute; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 23: Forged linked-list sentinel removal / dangling node call      *)
+(* ========================================================================= *)
+
+Definition ux_remove_callee_spec : rel_callee_summary :=
+  mk_rel_callee_summary 88 true
+    [AVPtrBound 0 u64_max 48 8; AVPtrBound 0 u64_max 32 8]
+    (Some (AVUInt 0 u32_max)) None false nil nil nil nil nil nil
+    (Some (mk_dlist_callee_spec [(0, 0, u32_max, false)] nil nil (Some (1, 0, true)) [(0, 0, 0)] None nil true)).
+
+Definition forged_dls_sentinel_node : dlist_state :=
+  mk_dlist_state
+    [mk_dl_list_entry 1 1 0 10 true]
+    nil nil nil
+    [mk_dl_node_var 2 [1] false 0]
+    nil nil nil nil nil DPNone.
+
+Definition cfg_bad_sentinel_remove : cfg_func :=
+  mk_cfg_func 0
+    [(1, AVPtrBound 0 u64_max 48 8); (2, AVPtrBound 0 u64_max 32 8)]
+    [mk_cfg_node 0 (CICall (Some 3) 88 [KETemp 1 (BTpointer t_u8 false); KETemp 2 (BTpointer t_u8 false)] 1);
+     mk_cfg_node 1 (CIReturn (KETemp 3 t_i32u))].
+
+Definition forged_st_sentinel_remove : rel_state :=
+  mk_rel_state [(1, AVPtrBound 0 u64_max 48 8); (2, AVPtrBound 0 u64_max 32 8)]
+    nil empty_rel_bundle forged_dls_sentinel_node.
+
+Definition forged_inv_sentinel_remove : rel_inv_map :=
+  [(0, forged_st_sentinel_remove);
+   (1, mk_rel_state [(3, AVUInt 0 u32_max); (1, AVPtrBound 0 u64_max 48 8); (2, AVPtrBound 0 u64_max 32 8)]
+         nil empty_rel_bundle (mk_dlist_state [mk_dl_list_entry 1 1 0 10 false] nil nil nil nil nil nil nil nil nil DPNone))].
+
+Theorem refute_naive_forged_dlist_sentinel_remove :
+  dnv_non_sent (mk_dl_node_var 2 [1] false 0) = false /\
+  implb true (dnv_non_sent (mk_dl_node_var 2 [1] false 0)) = false.
+Proof.
+  split; reflexivity.
+Qed.
+
+Theorem validator_rejects_forged_dlist_sentinel_remove :
+  check_cfg_fixpoint_rel cfg_bad_sentinel_remove
+    forged_st_sentinel_remove nil [ux_remove_callee_spec] forged_inv_sentinel_remove =
+    VErr (ControlFlowMismatch 528).
+Proof.
+  vm_compute; reflexivity.
 Qed.

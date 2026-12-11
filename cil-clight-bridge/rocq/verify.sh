@@ -24,13 +24,27 @@ ROCQ_FILES=(
   ValidatorSoundness.v
   MultiTuIdExtern.v
   MultiTuLink.v
+  CertifiedEvaArithAux.v
+  CertifiedEvaFloat.v
   CertifiedEvaDomain.v
+  CertifiedEvaFloatCast.v
   CertifiedEvaBinopSound.v
   CertifiedEvaShiftSound.v
   CertifiedEvaExprSound.v
   CertifiedEvaMemSound.v
   CertifiedEvaChecker.v
   CertifiedEvaFlowChecker.v
+  CertifiedEvaRelState.v
+  CertifiedEvaRelTransfer.v
+  CertifiedEvaRelTransferSound.v
+  CertifiedEvaListPool.v
+  CertifiedEvaListTransfer.v
+  CertifiedEvaListSound.v
+  CertifiedEvaListLoadSound.v
+  CertifiedEvaListStoreSound.v
+  CertifiedEvaListStoreMain.v
+  CertifiedEvaRelChecker.v
+  CertifiedEvaRelCheckerSound.v
   NegativeWitnesses.v
   CilClightBridgeApi.v
   Extract.v
@@ -211,7 +225,7 @@ cp -f dune dune-project "${ROCQ_FILES[@]}" "$WORK_DIR/"
 START_NS="$(date +%s%N)"
 (
   cd "$WORK_DIR"
-  timeout 240 dune build --build-dir "$BUILD_DIR"
+  timeout 900 dune build --build-dir "$BUILD_DIR"
 ) >"$BUILD_LOG" 2>&1 || {
   cat "$BUILD_LOG"
   exit 1
@@ -305,13 +319,27 @@ FILE_MAX_CLASS = {
     "ValidatorSoundness": "reals_compcert",
     "MultiTuIdExtern": "closed",
     "MultiTuLink": "reals_compcert",
+    "CertifiedEvaArithAux": "closed",
+    "CertifiedEvaFloat": "reals",
     "CertifiedEvaDomain": "reals",
+    "CertifiedEvaFloatCast": "reals",
     "CertifiedEvaBinopSound": "reals",
     "CertifiedEvaShiftSound": "reals",
     "CertifiedEvaExprSound": "reals",
     "CertifiedEvaMemSound": "reals",
     "CertifiedEvaChecker": "reals_compcert",
     "CertifiedEvaFlowChecker": "reals_compcert",
+    "CertifiedEvaRelState": "reals",
+    "CertifiedEvaRelTransfer": "reals",
+    "CertifiedEvaRelTransferSound": "reals",
+    "CertifiedEvaListPool": "reals",
+    "CertifiedEvaListTransfer": "closed",
+    "CertifiedEvaListSound": "reals",
+    "CertifiedEvaListLoadSound": "reals",
+    "CertifiedEvaListStoreSound": "reals",
+    "CertifiedEvaListStoreMain": "reals",
+    "CertifiedEvaRelChecker": "closed",
+    "CertifiedEvaRelCheckerSound": "reals_compcert",
     "NegativeWitnesses": "closed",
     "CilClightBridgeApi": "closed",
 }
@@ -403,6 +431,7 @@ core_not_closed = [
         or t.startswith("MultiTuLink.")
         or t.startswith("CertifiedEvaChecker.")
         or t.startswith("CertifiedEvaFlowChecker.")
+        or t.startswith("CertifiedEvaRelCheckerSound.")
     )
 ]
 
@@ -507,6 +536,7 @@ api_norm_cil_body api_norm_clight_body
 api_abs_eval_expr api_abs_expr_ub_free api_check_cfg_fixpoint
 api_check_cfg_fixpoint_ext api_check_cfg_module
 api_check_cfg_fixpoint_flow api_check_cfg_module_flow
+api_check_cfg_fixpoint_rel api_check_cfg_module_rel
 """.split()
 
 SMOKE = r"""
@@ -796,8 +826,8 @@ if not_closed_nw:
     sys.exit(f"ERROR: NegativeWitnesses theorems not Closed under global context: {not_closed_nw}")
 
 entries = re.findall(r"^\s*WITNESS\s+stem=([a-z0-9_]+)\s+class=([a-z]+)\s*$", nw_raw, re.M)
-if len(entries) < 19:
-    sys.exit(f"ERROR: Expected at least 19 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
+if len(entries) < 23:
+    sys.exit(f"ERROR: Expected at least 23 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
 
 witnesses = []
 for stem, cls in entries:

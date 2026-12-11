@@ -11,11 +11,12 @@
     - Single-base (`AVPtr`) and multi-base (`AVPtrBound`) pointer offsets + scaling
       with alignment tracking for direct CompCert `Mem.load`/`Mem.store` validity. *)
 
-From Stdlib Require Import ZArith Lia Bool List.
+From Stdlib Require Import ZArith Reals Lia Lra Bool List.
 From compcert.lib Require Import Integers Coqlib Maps.
 From compcert.common Require Import Values AST Memory.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
-From CilClightBridge Require Import CilBridgeTypes MachdepLockstep ClightEmbedding.
+From CilClightBridge Require Import CilBridgeTypes MachdepLockstep ClightEmbedding CertifiedEvaFloat.
+From CilClightBridge Require Export CertifiedEvaArithAux.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -79,7 +80,12 @@ Inductive abs_val : Type :=
   | AVU64 (lo hi : Z)
   | AVPtr (base_id : Z) (off_lo off_hi : Z) (buf_size : Z)
   | AVPtrBound (off_lo off_hi rem_lo align : Z)
+  | AVNull
+  | AVPtrOpt (off_lo off_hi rem_lo align : Z)
+  | AVFloat32
+  | AVFloat32Fin (lo hi : Z)
   | AVFloat64
+  | AVFloat64Fin (lo hi : Z)
   | AVTop.
 
 Definition abs_env : Type := list (Z * abs_val).
@@ -116,7 +122,27 @@ Definition av_le (v1 v2 : abs_val) : bool :=
   | AVPtrBound l1 h1 r1 a1, AVPtrBound l2 h2 r2 a2 =>
       Z.leb 0 l2 && Z.leb l2 l1 && Z.leb l1 h1 && Z.leb h1 h2 &&
       Z.leb r2 r1 && Z.ltb 0 a2 && Z.eqb (Z.modulo a1 a2) 0
+  | AVNull, AVNull => true
+  | AVNull, AVPtrOpt l2 h2 _ a2 =>
+      Z.leb 0 l2 && Z.leb l2 h2 && Z.ltb 0 a2
+  | AVPtr _ l1 h1 s1, AVPtrOpt l2 h2 r2 a2 =>
+      Z.leb 0 l2 && Z.leb l2 l1 && Z.leb l1 h1 && Z.leb h1 h2 &&
+      Z.leb r2 (s1 - h1) &&
+      (Z.eqb a2 1 || (Z.ltb 0 a2 && Z.eqb l1 h1 && Z.eqb (Z.modulo l1 a2) 0))
+  | AVPtrBound l1 h1 r1 a1, AVPtrOpt l2 h2 r2 a2 =>
+      Z.leb 0 l2 && Z.leb l2 l1 && Z.leb l1 h1 && Z.leb h1 h2 &&
+      Z.leb r2 r1 && Z.ltb 0 a2 && Z.eqb (Z.modulo a1 a2) 0
+  | AVPtrOpt l1 h1 r1 a1, AVPtrOpt l2 h2 r2 a2 =>
+      Z.leb 0 l2 && Z.leb l2 l1 && Z.leb l1 h1 && Z.leb h1 h2 &&
+      Z.leb r2 r1 && Z.ltb 0 a2 && Z.eqb (Z.modulo a1 a2) 0
+  | AVFloat32, AVFloat32 => true
+  | AVFloat32Fin l1 h1, AVFloat32 => Z.leb l1 h1
+  | AVFloat32Fin l1 h1, AVFloat32Fin l2 h2 =>
+      Z.leb l1 h1 && Z.leb l2 l1 && Z.leb h1 h2
   | AVFloat64, AVFloat64 => true
+  | AVFloat64Fin l1 h1, AVFloat64 => Z.leb l1 h1
+  | AVFloat64Fin l1 h1, AVFloat64Fin l2 h2 =>
+      Z.leb l1 h1 && Z.leb l2 l1 && Z.leb h1 h2
   | _, _ => false
   end.
 
@@ -454,6 +480,28 @@ Definition abs_eval_binop (op : bbinop) (v1 v2 : abs_val) : abs_val :=
     | _, _ => AVTop
     end.
 
+Definition abs_eval_float_to_int (lo hi : Z) (dst_ty : btype) : abs_val :=
+  match dst_ty with
+  | BTint BIBool _ false => AVUInt 0 1
+  | _ =>
+      match int_bounds_of_btype dst_ty with
+      | Some (is64, is_sg, dmin, dmax) =>
+          let cmin := if is64 then (if is_sg then i64_min else 0) else (if is_sg then i32_min else 0) in
+          let cmax := if is64 then (if is_sg then i64_max else u64_max) else (if is_sg then i32_max else u32_max) in
+          match f_fin_to_int_bounds lo hi cmin cmax with
+          | Some (ilo, ihi) =>
+              if Z.leb dmin ilo && Z.leb ihi dmax then
+                if is64 then (if is_sg then AVI64 ilo ihi else AVU64 ilo ihi)
+                else (if is_sg then AVInt ilo ihi else AVUInt ilo ihi)
+              else
+                if is64 then (if is_sg then AVI64 dmin dmax else AVU64 0 dmax)
+                else (if is_sg then AVInt dmin dmax else AVUInt 0 dmax)
+          | None => AVTop
+          end
+      | None => AVTop
+      end
+  end.
+
 Definition abs_eval_cast (src_ty dst_ty : btype) (v : abs_val) : abs_val :=
   match v with
   | AVBot => AVBot
@@ -461,13 +509,44 @@ Definition abs_eval_cast (src_ty dst_ty : btype) (v : abs_val) : abs_val :=
       match src_ty, dst_ty with
       | BTpointer _ false, BTpointer _ false =>
           match v with
-          | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVTop => v
+          | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVNull | AVPtrOpt _ _ _ _ | AVTop => v
           | _ => AVTop
           end
       | BTfloat BF64 false, BTfloat BF64 false =>
           match v with
-          | AVFloat64 => AVFloat64
+          | AVFloat64 | AVFloat64Fin _ _ => v
           | _ => AVTop
+          end
+      | BTfloat BF32 false, BTfloat BF32 false =>
+          match v with
+          | AVFloat32 | AVFloat32Fin _ _ => v
+          | _ => AVTop
+          end
+      | BTfloat BF32 false, BTfloat BF64 false =>
+          match v with
+          | AVFloat32 => AVFloat64
+          | AVFloat32Fin lo hi =>
+              if f_fin_in_range f64_fin_max lo hi then AVFloat64Fin lo hi else AVFloat64
+          | _ => AVTop
+          end
+      | BTfloat BF64 false, BTfloat BF32 false =>
+          match v with
+          | AVFloat64 => AVFloat32
+          | AVFloat64Fin lo hi =>
+              if f_fin_in_range f32_fin_max lo hi then AVFloat32Fin lo hi else AVFloat32
+          | _ => AVTop
+          end
+      | BTfloat BF64 false, _ =>
+          match v, dst_ty with
+          | AVFloat64, BTint BIBool _ false => AVUInt 0 1
+          | AVFloat64Fin lo hi, _ => abs_eval_float_to_int lo hi dst_ty
+          | _, _ => AVTop
+          end
+      | BTfloat BF32 false, _ =>
+          match v, dst_ty with
+          | AVFloat32, BTint BIBool _ false => AVUInt 0 1
+          | AVFloat32Fin lo hi, _ => abs_eval_float_to_int lo hi dst_ty
+          | _, _ => AVTop
           end
       | _, _ =>
           let rng_opt :=
@@ -498,9 +577,20 @@ Definition abs_eval_cast (src_ty dst_ty : btype) (v : abs_val) : abs_val :=
                   else
                     if is64 then AVI64 dmin dmax else AVInt dmin dmax
               end
-          | Some _, None =>
+          | Some (lo, hi), None =>
               match dst_ty with
-              | BTfloat BF64 false => AVFloat64
+              | BTfloat BF64 false =>
+                  match int_to_f_fin_bounds f64_fin_max lo hi with
+                  | Some (flo, fhi) => AVFloat64Fin flo fhi
+                  | None => AVFloat64
+                  end
+              | BTfloat BF32 false =>
+                  match int_to_f_fin_bounds f32_fin_max lo hi with
+                  | Some (flo, fhi) => AVFloat32Fin flo fhi
+                  | None => AVFloat32
+                  end
+              | BTpointer _ false =>
+                  if Z.eqb lo 0 && Z.eqb hi 0 then AVNull else AVTop
               | _ => AVTop
               end
           | _, _ => AVTop
@@ -527,7 +617,13 @@ Definition abs_eval_int_binop (op : bbinop) (t1 t2 ty : btype) (v1 v2 : abs_val)
             | _, BTfloat BF64 false, BTfloat BF64 false =>
                 match v1, v2 with
                 | AVBot, _ | _, AVBot => AVBot
-                | AVFloat64, AVFloat64 => AVInt 0 1
+                | (AVFloat64 | AVFloat64Fin _ _), (AVFloat64 | AVFloat64Fin _ _) => AVInt 0 1
+                | _, _ => AVTop
+                end
+            | _, BTfloat BF32 false, BTfloat BF32 false =>
+                match v1, v2 with
+                | AVBot, _ | _, AVBot => AVBot
+                | (AVFloat32 | AVFloat32Fin _ _), (AVFloat32 | AVFloat32Fin _ _) => AVInt 0 1
                 | _, _ => AVTop
                 end
             | _, _, _ => AVTop
@@ -557,7 +653,23 @@ Definition abs_eval_int_binop (op : bbinop) (t1 t2 ty : btype) (v1 v2 : abs_val)
         | (BAdd | BSub | BMul | BDiv), BTfloat BF64 false, BTfloat BF64 false, BTfloat BF64 false =>
             match v1, v2 with
             | AVBot, _ | _, AVBot => AVBot
-            | AVFloat64, AVFloat64 => AVFloat64
+            | AVFloat64Fin l1 h1, AVFloat64Fin l2 h2 =>
+                match f_fin_binop f64_fin_max op l1 h1 l2 h2 with
+                | Some (lo, hi) => AVFloat64Fin lo hi
+                | None => AVFloat64
+                end
+            | AVFloat64, AVFloat64 | AVFloat64, AVFloat64Fin _ _ | AVFloat64Fin _ _, AVFloat64 => AVFloat64
+            | _, _ => AVTop
+            end
+        | (BAdd | BSub | BMul | BDiv), BTfloat BF32 false, BTfloat BF32 false, BTfloat BF32 false =>
+            match v1, v2 with
+            | AVBot, _ | _, AVBot => AVBot
+            | AVFloat32Fin l1 h1, AVFloat32Fin l2 h2 =>
+                match f_fin_binop f32_fin_max op l1 h1 l2 h2 with
+                | Some (lo, hi) => AVFloat32Fin lo hi
+                | None => AVFloat32
+                end
+            | AVFloat32, AVFloat32 | AVFloat32, AVFloat32Fin _ _ | AVFloat32Fin _ _, AVFloat32 => AVFloat32
             | _, _ => AVTop
             end
         | _, _, _, _ => AVTop
@@ -584,16 +696,35 @@ Fixpoint abs_eval_expr (ae : abs_env) (e : clight_expr) : abs_val :=
       if Z.leb i64_min v && Z.leb v i64_max then AVI64 v v else AVTop
   | KEConstLong v (BTlong BUnsigned false) =>
       if Z.leb 0 v && Z.leb v u64_max then AVU64 v v else AVTop
-  | KEConstFloat64 _ (BTfloat BF64 false) => AVFloat64
+  | KEConstLong v (BTpointer _ false) =>
+      if Z.eqb v 0 then AVNull else AVTop
+  | KEConstFloat32 bits (BTfloat BF32 false) =>
+      match f32_bits_to_fin_bounds bits with
+      | Some (lo, hi) => AVFloat32Fin lo hi
+      | None => AVFloat32
+      end
+  | KEConstFloat64 bits (BTfloat BF64 false) =>
+      match f64_bits_to_fin_bounds bits with
+      | Some (lo, hi) => AVFloat64Fin lo hi
+      | None => AVFloat64
+      end
   | KETemp tid (BTint _ _ false)
   | KETemp tid (BTlong _ false)
   | KETemp tid (BTpointer _ false)
-  | KETemp tid (BTfloat BF64 false) =>
+  | KETemp tid (BTfloat _ false) =>
       if Z.gtb tid 0 then ae_get ae tid else AVTop
   | KEUnop BNeg a (BTfloat BF64 false) =>
       match abs_eval_expr ae a with
       | AVBot => AVBot
+      | AVFloat64Fin lo hi => if Z.leb lo hi then AVFloat64Fin (-hi) (-lo) else AVFloat64
       | AVFloat64 => AVFloat64
+      | _ => AVTop
+      end
+  | KEUnop BNeg a (BTfloat BF32 false) =>
+      match abs_eval_expr ae a with
+      | AVBot => AVBot
+      | AVFloat32Fin lo hi => if Z.leb lo hi then AVFloat32Fin (-hi) (-lo) else AVFloat32
+      | AVFloat32 => AVFloat32
       | _ => AVTop
       end
   | KEUnop BNeg a (BTint BI32 BSigned false) =>
@@ -657,8 +788,7 @@ Fixpoint abs_eval_expr (ae : abs_env) (e : clight_expr) : abs_val :=
   | KEUnop BNotbool a (BTint BI32 BSigned false) =>
       match abs_eval_expr ae a with
       | AVBot => AVBot
-      | AVInt _ _ | AVUInt _ _ | AVI64 _ _ | AVU64 _ _
-      | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVFloat64 | AVTop => AVInt 0 1
+      | _ => AVInt 0 1
       end
   | KECast a dst_ty =>
       abs_eval_cast (clight_typeof a) dst_ty (abs_eval_expr ae a)
@@ -677,6 +807,9 @@ Fixpoint abs_eval_expr (ae : abs_env) (e : clight_expr) : abs_val :=
   | KEBinop op a b (BTfloat BF64 false) =>
       abs_eval_int_binop op (clight_typeof a) (clight_typeof b)
         (BTfloat BF64 false) (abs_eval_expr ae a) (abs_eval_expr ae b)
+  | KEBinop op a b (BTfloat BF32 false) =>
+      abs_eval_int_binop op (clight_typeof a) (clight_typeof b)
+        (BTfloat BF32 false) (abs_eval_expr ae a) (abs_eval_expr ae b)
   | KEBinop op a b (BTpointer et false) =>
       let esz := btype_elem_size et in
       if Z.ltb 0 esz then abs_eval_ptr_arith op esz (abs_eval_expr ae a) (abs_eval_expr ae b)
@@ -903,7 +1036,7 @@ Definition abs_cast_ub_free (src_ty dst_ty : btype) (v : abs_val) : bool :=
       match src_ty, dst_ty with
       | BTpointer _ false, BTpointer _ false =>
           match v with
-          | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVTop => true
+          | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVNull | AVPtrOpt _ _ _ _ | AVTop => true
           | _ => false
           end
       | BTint _ BSigned false, BTpointer _ false =>
@@ -928,7 +1061,8 @@ Definition abs_cast_ub_free (src_ty dst_ty : btype) (v : abs_val) : bool :=
           end
       | _, _ =>
           match abs_eval_cast src_ty dst_ty v with
-          | AVBot | AVInt _ _ | AVUInt _ _ | AVI64 _ _ | AVU64 _ _ | AVFloat64 => true
+          | AVBot | AVInt _ _ | AVUInt _ _ | AVI64 _ _ | AVU64 _ _
+          | AVNull | AVFloat32 | AVFloat32Fin _ _ | AVFloat64 | AVFloat64Fin _ _ => true
           | _ => false
           end
       end
@@ -950,7 +1084,14 @@ Definition abs_int_binop_ub_free (op : bbinop) (t1 t2 ty : btype) (v1 v2 : abs_v
             | (BEq | BNe), BTpointer _ false, BTpointer _ false => true
             | _, BTfloat BF64 false, BTfloat BF64 false =>
                 match v1, v2 with
-                | AVBot, _ | _, AVBot | AVFloat64, AVFloat64 => true
+                | AVBot, _ | _, AVBot
+                | (AVFloat64 | AVFloat64Fin _ _), (AVFloat64 | AVFloat64Fin _ _) => true
+                | _, _ => false
+                end
+            | _, BTfloat BF32 false, BTfloat BF32 false =>
+                match v1, v2 with
+                | AVBot, _ | _, AVBot
+                | (AVFloat32 | AVFloat32Fin _ _), (AVFloat32 | AVFloat32Fin _ _) => true
                 | _, _ => false
                 end
             | _, _, _ => false
@@ -980,7 +1121,14 @@ Definition abs_int_binop_ub_free (op : bbinop) (t1 t2 ty : btype) (v1 v2 : abs_v
         match op, t1, t2, ty with
         | (BAdd | BSub | BMul | BDiv), BTfloat BF64 false, BTfloat BF64 false, BTfloat BF64 false =>
             match v1, v2 with
-            | AVBot, _ | _, AVBot | AVFloat64, AVFloat64 => true
+            | AVBot, _ | _, AVBot
+            | (AVFloat64 | AVFloat64Fin _ _), (AVFloat64 | AVFloat64Fin _ _) => true
+            | _, _ => false
+            end
+        | (BAdd | BSub | BMul | BDiv), BTfloat BF32 false, BTfloat BF32 false, BTfloat BF32 false =>
+            match v1, v2 with
+            | AVBot, _ | _, AVBot
+            | (AVFloat32 | AVFloat32Fin _ _), (AVFloat32 | AVFloat32Fin _ _) => true
             | _, _ => false
             end
         | _, _, _, _ => false
@@ -1000,6 +1148,7 @@ Fixpoint abs_expr_ub_free (ae : abs_env) (e : clight_expr) : bool :=
   | KEConstLong v (BTlong BSigned false) => Z.leb i64_min v && Z.leb v i64_max
   | KEConstLong v (BTlong BUnsigned false) => Z.leb 0 v && Z.leb v u64_max
   | KEConstLong v (BTpointer _ false) => Z.eqb v 0
+  | KEConstFloat32 _ (BTfloat BF32 false) => true
   | KEConstFloat64 _ (BTfloat BF64 false) => true
   | KETemp tid (BTint _ BSigned false) => Z.gtb tid 0 && av_is_i32_safe (ae_get ae tid)
   | KETemp tid (BTint _ BUnsigned false) => Z.gtb tid 0 && av_is_u32_safe (ae_get ae tid)
@@ -1008,20 +1157,33 @@ Fixpoint abs_expr_ub_free (ae : abs_env) (e : clight_expr) : bool :=
   | KETemp tid (BTpointer _ false) =>
       Z.gtb tid 0 &&
       match ae_get ae tid with
-      | AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVTop => true
+      | AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVNull | AVPtrOpt _ _ _ _ | AVTop => true
       | _ => false
       end
   | KETemp tid (BTfloat BF64 false) =>
       Z.gtb tid 0 &&
       match ae_get ae tid with
-      | AVBot | AVFloat64 => true
+      | AVBot | AVFloat64 | AVFloat64Fin _ _ => true
+      | _ => false
+      end
+  | KETemp tid (BTfloat BF32 false) =>
+      Z.gtb tid 0 &&
+      match ae_get ae tid with
+      | AVBot | AVFloat32 | AVFloat32Fin _ _ => true
       | _ => false
       end
   | KEUnop BNeg a (BTfloat BF64 false) =>
       btype_eqb (clight_typeof a) (BTfloat BF64 false) &&
       abs_expr_ub_free ae a &&
       match abs_eval_expr ae a with
-      | AVBot | AVFloat64 => true
+      | AVBot | AVFloat64 | AVFloat64Fin _ _ => true
+      | _ => false
+      end
+  | KEUnop BNeg a (BTfloat BF32 false) =>
+      btype_eqb (clight_typeof a) (BTfloat BF32 false) &&
+      abs_expr_ub_free ae a &&
+      match abs_eval_expr ae a with
+      | AVBot | AVFloat32 | AVFloat32Fin _ _ => true
       | _ => false
       end
   | KEUnop BNeg a (BTint BI32 BSigned false) =>
@@ -1066,7 +1228,8 @@ Fixpoint abs_expr_ub_free (ae : abs_env) (e : clight_expr) : bool :=
       | BTlong BSigned false, v => av_is_i64_safe v
       | BTlong BUnsigned false, v => av_is_u64_safe v
       | BTpointer _ false, _ => true
-      | BTfloat BF64 false, (AVBot | AVFloat64) => true
+      | BTfloat BF64 false, (AVBot | AVFloat64 | AVFloat64Fin _ _) => true
+      | BTfloat BF32 false, (AVBot | AVFloat32 | AVFloat32Fin _ _) => true
       | _, _ => false
       end
   | KECast a dst_ty =>
@@ -1091,6 +1254,10 @@ Fixpoint abs_expr_ub_free (ae : abs_env) (e : clight_expr) : bool :=
       abs_expr_ub_free ae a && abs_expr_ub_free ae b &&
       abs_int_binop_ub_free op (clight_typeof a) (clight_typeof b)
         (BTfloat BF64 false) (abs_eval_expr ae a) (abs_eval_expr ae b)
+  | KEBinop op a b (BTfloat BF32 false) =>
+      abs_expr_ub_free ae a && abs_expr_ub_free ae b &&
+      abs_int_binop_ub_free op (clight_typeof a) (clight_typeof b)
+        (BTfloat BF32 false) (abs_eval_expr ae a) (abs_eval_expr ae b)
   | KEBinop op a b (BTpointer et false) =>
       btype_eqb (clight_typeof a) (BTpointer et false) &&
       is_int_btype (clight_typeof b) &&
@@ -1128,7 +1295,18 @@ Definition gamma_val (mb : Z -> block * Z) (blk_size : block -> Z)
         0 <= ol /\ ol <= Ptrofs.unsigned ofs <= oh /\
         Ptrofs.unsigned ofs + rem <= blk_size b /\
         0 < al /\ (al | Ptrofs.unsigned ofs)
+  | AVNull => v = Vlong Int64.zero
+  | AVPtrOpt ol oh rem al =>
+      v = Vlong Int64.zero \/
+      exists b ofs,
+        v = Vptr b ofs /\
+        0 <= ol /\ ol <= Ptrofs.unsigned ofs <= oh /\
+        Ptrofs.unsigned ofs + rem <= blk_size b /\
+        0 < al /\ (al | Ptrofs.unsigned ofs)
+  | AVFloat32 => exists f, v = Vsingle f
+  | AVFloat32Fin lo hi => exists f, v = Vsingle f /\ f32_in_bounds lo hi f
   | AVFloat64 => exists f, v = Vfloat f
+  | AVFloat64Fin lo hi => exists f, v = Vfloat f /\ f64_in_bounds lo hi f
   end.
 
 Definition gamma_env (mb : Z -> block * Z) (blk_size : block -> Z)
@@ -1212,6 +1390,21 @@ Proof.
       exists (fst (mb base_id)), ofs. repeat split; try assumption; try lia.
       replace (Ptrofs.unsigned ofs) with off_lo by lia.
       apply Z.mod_divide; [lia | exact Hmod].
+  - (* AVPtr / AVPtrOpt *)
+    right.
+    repeat rewrite andb_true_iff in Hle. destruct Hle as [[[[[Hz Hl] _] Hh] Hr] Ha].
+    apply Z.leb_le in Hz. apply Z.leb_le in Hl. apply Z.leb_le in Hh.
+    apply Z.leb_le in Hr.
+    destruct Hg as [ofs [Hv [Hsz [Hbs [H1 H2]]]]].
+    apply orb_true_iff in Ha. destruct Ha as [Ha1 | Ha2].
+    + apply Z.eqb_eq in Ha1. subst.
+      exists (fst (mb base_id)), ofs. repeat split; try assumption; try lia.
+      apply Z.divide_1_l.
+    + repeat rewrite andb_true_iff in Ha2. destruct Ha2 as [[Hpos Heq] Hmod].
+      apply Z.ltb_lt in Hpos. apply Z.eqb_eq in Heq. apply Z.eqb_eq in Hmod.
+      exists (fst (mb base_id)), ofs. repeat split; try assumption; try lia.
+      replace (Ptrofs.unsigned ofs) with off_lo by lia.
+      apply Z.mod_divide; [lia | exact Hmod].
   - (* AVPtrBound / AVPtrBound *)
     repeat rewrite andb_true_iff in Hle. destruct Hle as [[[[[[Hz Hl] _] Hh] Hr] Ha] Hmod].
     apply Z.leb_le in Hz. apply Z.leb_le in Hl. apply Z.leb_le in Hh.
@@ -1220,8 +1413,59 @@ Proof.
     exists b, ofs. repeat split; try assumption; try lia.
     eapply Z.divide_trans; [| exact Hdiv].
     apply Z.mod_divide; [lia | exact Hmod].
+  - (* AVPtrBound / AVPtrOpt *)
+    right.
+    repeat rewrite andb_true_iff in Hle. destruct Hle as [[[[[[Hz Hl] _] Hh] Hr] Ha] Hmod].
+    apply Z.leb_le in Hz. apply Z.leb_le in Hl. apply Z.leb_le in Hh.
+    apply Z.leb_le in Hr. apply Z.ltb_lt in Ha. apply Z.eqb_eq in Hmod.
+    destruct Hg as [b [ofs [Hv [H0 [[H1 H2] [Hrem [Ha1 Hdiv]]]]]]].
+    exists b, ofs. repeat split; try assumption; try lia.
+    eapply Z.divide_trans; [| exact Hdiv].
+    apply Z.mod_divide; [lia | exact Hmod].
+  - (* AVNull / AVNull *)
+    exact Hg.
+  - (* AVNull / AVPtrOpt *)
+    left. exact Hg.
+  - (* AVPtrOpt / AVPtrOpt *)
+    destruct Hg as [Hnull | [b [ofs [Hv [H0 [[H1 H2] [Hrem [Ha1 Hdiv]]]]]]]].
+    + left. exact Hnull.
+    + right.
+      repeat rewrite andb_true_iff in Hle. destruct Hle as [[[[[[Hz Hl] _] Hh] Hr] Ha] Hmod].
+      apply Z.leb_le in Hz. apply Z.leb_le in Hl. apply Z.leb_le in Hh.
+      apply Z.leb_le in Hr. apply Z.ltb_lt in Ha. apply Z.eqb_eq in Hmod.
+      exists b, ofs. repeat split; try assumption; try lia.
+      eapply Z.divide_trans; [| exact Hdiv].
+      apply Z.mod_divide; [lia | exact Hmod].
+  - (* AVFloat32 / AVFloat32 *)
+    exact Hg.
+  - (* AVFloat32Fin / AVFloat32 *)
+    destruct Hg as [f [Hv _]]. exists f. exact Hv.
+  - (* AVFloat32Fin / AVFloat32Fin *)
+    repeat rewrite andb_true_iff in Hle. destruct Hle as [[_ Hl] Hh].
+    apply Z.leb_le in Hl. apply Z.leb_le in Hh.
+    destruct Hg as [f [Hv [Hfin [Hb1 Hb2]]]].
+    exists f. split; [exact Hv | split; [exact Hfin |]].
+    assert (Hs : (0 < IZR f_scale)%R) by (unfold f_scale; lra).
+    assert (Hl' : (IZR lo0 / IZR f_scale <= IZR lo / IZR f_scale)%R)
+      by (apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; exact Hs | apply IZR_le; exact Hl]).
+    assert (Hh' : (IZR hi / IZR f_scale <= IZR hi0 / IZR f_scale)%R)
+      by (apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; exact Hs | apply IZR_le; exact Hh]).
+    lra.
   - (* AVFloat64 / AVFloat64 *)
     exact Hg.
+  - (* AVFloat64Fin / AVFloat64 *)
+    destruct Hg as [f [Hv _]]. exists f. exact Hv.
+  - (* AVFloat64Fin / AVFloat64Fin *)
+    repeat rewrite andb_true_iff in Hle. destruct Hle as [[_ Hl] Hh].
+    apply Z.leb_le in Hl. apply Z.leb_le in Hh.
+    destruct Hg as [f [Hv [Hfin [Hb1 Hb2]]]].
+    exists f. split; [exact Hv | split; [exact Hfin |]].
+    assert (Hs : (0 < IZR f_scale)%R) by (unfold f_scale; lra).
+    assert (Hl' : (IZR lo0 / IZR f_scale <= IZR lo / IZR f_scale)%R)
+      by (apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; exact Hs | apply IZR_le; exact Hl]).
+    assert (Hh' : (IZR hi / IZR f_scale <= IZR hi0 / IZR f_scale)%R)
+      by (apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; exact Hs | apply IZR_le; exact Hh]).
+    lra.
 Qed.
 
 Lemma ae_le_lookup : forall ae1 ae2 k,
@@ -1249,204 +1493,3 @@ Proof.
   destruct (ae_get ae2 id) eqn:E2; try discriminate; contradiction.
 Qed.
 
-(* ========================================================================= *)
-(* 6. Arithmetic & bitwise helper lemmas for CompCert Int / Int64 / Cop      *)
-(* ========================================================================= *)
-
-Lemma z_mul_bounds : forall x y l1 h1 l2 h2,
-  l1 <= x <= h1 -> l2 <= y <= h2 ->
-  Z.min (Z.min (l1 * l2) (l1 * h2)) (Z.min (h1 * l2) (h1 * h2)) <= x * y <=
-  Z.max (Z.max (l1 * l2) (l1 * h2)) (Z.max (h1 * l2) (h1 * h2)).
-Proof.
-  intros x y l1 h1 l2 h2 [Hl1 Hh1] [Hl2 Hh2].
-  assert (Hstep : forall a b c, b <= c ->
-    Z.min (a * b) (a * c) <= a * y <= Z.max (a * b) (a * c) \/ ~ (b <= y <= c)).
-  { intros a b c Hbc.
-    destruct (Z_le_gt_dec b y); destruct (Z_le_gt_dec y c); try (right; lia).
-    left. destruct (Z_le_gt_dec 0 a); split; nia. }
-  assert (Hx1 : Z.min (x * l2) (x * h2) <= x * y <= Z.max (x * l2) (x * h2)).
-  { destruct (Z_le_gt_dec 0 x); split; nia. }
-  assert (Hl2b : Z.min (l1 * l2) (h1 * l2) <= x * l2 <= Z.max (l1 * l2) (h1 * l2)).
-  { destruct (Z_le_gt_dec 0 l2); split; nia. }
-  assert (Hh2b : Z.min (l1 * h2) (h1 * h2) <= x * h2 <= Z.max (l1 * h2) (h1 * h2)).
-  { destruct (Z_le_gt_dec 0 h2); split; nia. }
-  lia.
-Qed.
-
-(* Clean bit-by-bit proof of Z.land x y <= y for y >= 0 *)
-Lemma z_land_le_r_aux : forall n x y,
-  0 <= y < 2 ^ Z.of_nat n ->
-  0 <= Z.land x y <= y.
-Proof.
-  induction n as [|n IH]; intros x y [Hy1 Hy2].
-  - simpl in Hy2. assert (y = 0) by lia. subst. rewrite Z.land_0_r. lia.
-  - rewrite Nat2Z.inj_succ, Z.pow_succ_r in Hy2 by lia.
-    assert (Hdiv : 0 <= Z.div2 y < 2 ^ Z.of_nat n)
-      by (rewrite Z.div2_div; split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
-    pose proof (IH (Z.div2 x) (Z.div2 y) Hdiv) as [H1 H2].
-    assert (Hland_div : Z.div2 (Z.land x y) = Z.land (Z.div2 x) (Z.div2 y)).
-    { apply Z.bits_inj'. intros k Hk.
-      rewrite !Z.div2_div. change 2 with (2 ^ 1).
-      rewrite Z.div_pow2_bits, Z.land_spec, Z.land_spec, !Z.div_pow2_bits by lia. reflexivity. }
-    assert (Hland_odd : Z.odd (Z.land x y) = andb (Z.odd x) (Z.odd y)).
-    { rewrite <- !Z.bit0_odd. apply Z.land_spec. }
-    pose proof (Z.div2_odd (Z.land x y)) as Hd1.
-    pose proof (Z.div2_odd y) as Hd2.
-    rewrite Hland_div, Hland_odd in Hd1.
-    destruct (Z.odd x) eqn:Ex, (Z.odd y) eqn:Ey; rewrite ?Ex, ?Ey in Hd1, Hd2;
-      cbv [Z.b2z andb] in Hd1, Hd2; lia.
-Qed.
-
-Lemma z_land_nonneg_le_r : forall x y,
-  0 <= y -> 0 <= Z.land x y <= y.
-Proof.
-  intros x y Hy.
-  destruct (Z.eq_dec y 0) as [->|Hnz].
-  - rewrite Z.land_0_r. lia.
-  - apply z_land_le_r_aux with (n := Z.to_nat (Z.succ (Z.log2 y))).
-    split; [exact Hy |].
-    rewrite Z2Nat.id by (pose proof (Z.log2_nonneg y); lia).
-    apply Z.log2_spec. lia.
-Qed.
-
-Lemma z_lor_lxor_upper_aux : forall n x y,
-  0 <= x < 2 ^ Z.of_nat n ->
-  0 <= y < 2 ^ Z.of_nat n ->
-  0 <= Z.lor x y < 2 ^ Z.of_nat n /\
-  0 <= Z.lxor x y < 2 ^ Z.of_nat n.
-Proof.
-  induction n as [|n IH]; intros x y [Hx1 Hx2] [Hy1 Hy2].
-  - simpl in *. assert (x = 0) by lia. assert (y = 0) by lia. subst.
-    rewrite Z.lor_0_l, Z.lxor_0_l. lia.
-  - rewrite Nat2Z.inj_succ, Z.pow_succ_r in Hx2, Hy2 by lia.
-    assert (Hdx : 0 <= Z.div2 x < 2 ^ Z.of_nat n)
-      by (rewrite Z.div2_div; split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
-    assert (Hdy : 0 <= Z.div2 y < 2 ^ Z.of_nat n)
-      by (rewrite Z.div2_div; split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
-    destruct (IH (Z.div2 x) (Z.div2 y) Hdx Hdy) as [[Ho1 Ho2] [Hxo1 Hxo2]].
-    assert (Hlor_d : Z.div2 (Z.lor x y) = Z.lor (Z.div2 x) (Z.div2 y)).
-    { apply Z.bits_inj'. intros k Hk.
-      rewrite !Z.div2_div. change 2 with (2 ^ 1).
-      rewrite Z.div_pow2_bits, Z.lor_spec, Z.lor_spec, !Z.div_pow2_bits by lia. reflexivity. }
-    assert (Hlxor_d : Z.div2 (Z.lxor x y) = Z.lxor (Z.div2 x) (Z.div2 y)).
-    { apply Z.bits_inj'. intros k Hk.
-      rewrite !Z.div2_div. change 2 with (2 ^ 1).
-      rewrite Z.div_pow2_bits, Z.lxor_spec, Z.lxor_spec, !Z.div_pow2_bits by lia. reflexivity. }
-    pose proof (Z.div2_odd (Z.lor x y)) as Hdo.
-    pose proof (Z.div2_odd (Z.lxor x y)) as Hdxo.
-    rewrite Hlor_d in Hdo. rewrite Hlxor_d in Hdxo.
-    rewrite Nat2Z.inj_succ, Z.pow_succ_r by lia.
-    destruct (Z.odd (Z.lor x y)) eqn:Eo, (Z.odd (Z.lxor x y)) eqn:Exo;
-      rewrite ?Eo, ?Exo in Hdo, Hdxo; cbv [Z.b2z] in Hdo, Hdxo; lia.
-Qed.
-
-Lemma z_lor_lxor_nonneg_upper : forall x y,
-  0 <= x -> 0 <= y ->
-  0 <= Z.lor x y <= Z.max x y * 2 + 1 /\
-  0 <= Z.lxor x y <= Z.max x y * 2 + 1.
-Proof.
-  intros x y Hx Hy.
-  set (m := Z.max x y).
-  destruct (Z.eq_dec m 0) as [Hm0|Hmnz].
-  - assert (x = 0 /\ y = 0) by lia. destruct H as [-> ->].
-    rewrite Z.lor_0_l, Z.lxor_0_l. lia.
-  - assert (Hmpos : 0 < m) by lia.
-    pose proof (Z.log2_spec m Hmpos) as [Hlo Hhi].
-    pose proof (z_lor_lxor_upper_aux (Z.to_nat (Z.succ (Z.log2 m))) x y) as Hres.
-    rewrite Z2Nat.id in Hres by (pose proof (Z.log2_nonneg m); lia).
-    destruct Hres as [[Ho1 Ho2] [Hx1 Hx2]]; try lia.
-    rewrite Z.pow_succ_r in Ho2, Hx2 by (apply Z.log2_nonneg).
-    split; lia.
-Qed.
-
-Lemma z_shiftl_mono : forall l1 x h1 l2 y h2,
-  0 <= l1 <= x -> x <= h1 -> 0 <= l2 <= y -> y <= h2 ->
-  Z.shiftl l1 l2 <= Z.shiftl x y <= Z.shiftl h1 h2.
-Proof.
-  intros l1 x h1 l2 y h2 [H0 H1] H2 [H3 H4] H5.
-  rewrite !Z.shiftl_mul_pow2 by lia.
-  assert (Hp1 : 2 ^ l2 <= 2 ^ y) by (apply Z.pow_le_mono_r; lia).
-  assert (Hp2 : 2 ^ y <= 2 ^ h2) by (apply Z.pow_le_mono_r; lia).
-  assert (Hp0 : 0 < 2 ^ l2) by (apply Z.pow_pos_nonneg; lia).
-  nia.
-Qed.
-
-Lemma z_shiftr_mono : forall l1 x h1 l2 y h2,
-  0 <= l1 <= x -> x <= h1 -> 0 <= l2 <= y -> y <= h2 ->
-  Z.shiftr l1 h2 <= Z.shiftr x y <= Z.shiftr h1 l2.
-Proof.
-  intros l1 x h1 l2 y h2 [H0 H1] H2 [H3 H4] H5.
-  rewrite !Z.shiftr_div_pow2 by lia.
-  assert (Hp1 : 0 < 2 ^ l2) by (apply Z.pow_pos_nonneg; lia).
-  assert (Hp2 : 0 < 2 ^ y) by (apply Z.pow_pos_nonneg; lia).
-  assert (Hp3 : 0 < 2 ^ h2) by (apply Z.pow_pos_nonneg; lia).
-  assert (Hle1 : 2 ^ l2 <= 2 ^ y) by (apply Z.pow_le_mono_r; lia).
-  assert (Hle2 : 2 ^ y <= 2 ^ h2) by (apply Z.pow_le_mono_r; lia).
-  split.
-  - apply Z.le_trans with (m := l1 / 2 ^ y).
-    + apply Z.div_le_compat_l; lia.
-    + apply Z.div_le_mono; lia.
-  - apply Z.le_trans with (m := h1 / 2 ^ y).
-    + apply Z.div_le_mono; lia.
-    + apply Z.div_le_compat_l; lia.
-Qed.
-
-Lemma z_quot_bounds : forall x y l1 h1 l2 h2,
-  l1 <= x <= h1 -> 0 < l2 -> l2 <= y <= h2 ->
-  Z.min (Z.quot l1 l2) (Z.quot l1 h2) <= Z.quot x y <=
-  Z.max (Z.quot h1 l2) (Z.quot h1 h2).
-Proof.
-  intros x y l1 h1 l2 h2 [Hx1 Hx2] Hl2 [Hy1 Hy2].
-  split.
-  - apply Z.le_trans with (m := Z.quot l1 y).
-    + destruct (Z_le_gt_dec 0 l1).
-      * apply Z.le_trans with (m := Z.quot l1 h2); [apply Z.le_min_r |].
-        rewrite !Z.quot_div_nonneg by lia. apply Z.div_le_compat_l; lia.
-      * apply Z.le_trans with (m := Z.quot l1 l2); [apply Z.le_min_l |].
-        rewrite <- (Z.opp_involutive l1).
-        rewrite (Z.quot_opp_l (- l1) l2 ltac:(lia)), (Z.quot_opp_l (- l1) y ltac:(lia)).
-        rewrite <- Z.opp_le_mono. rewrite !Z.quot_div_nonneg by lia.
-        apply Z.div_le_compat_l; [lia | split; lia].
-    + apply Z.quot_le_mono; lia.
-  - apply Z.le_trans with (m := Z.quot h1 y).
-    + apply Z.quot_le_mono; lia.
-    + destruct (Z_le_gt_dec 0 h1).
-      * apply Z.le_trans with (m := Z.quot h1 l2); [| apply Z.le_max_l].
-        rewrite !Z.quot_div_nonneg by lia. apply Z.div_le_compat_l; lia.
-      * apply Z.le_trans with (m := Z.quot h1 h2); [| apply Z.le_max_r].
-        rewrite <- (Z.opp_involutive h1).
-        rewrite (Z.quot_opp_l (- h1) y ltac:(lia)), (Z.quot_opp_l (- h1) h2 ltac:(lia)).
-        rewrite <- Z.opp_le_mono. rewrite !Z.quot_div_nonneg by lia.
-        apply Z.div_le_compat_l; [lia | split; lia].
-Qed.
-
-Lemma z_rem_bounds : forall x y h2,
-  0 < y <= h2 -> -(h2 - 1) <= Z.rem x y <= h2 - 1.
-Proof.
-  intros x y h2 [Hy1 Hy2].
-  pose proof (Z.rem_bound_pos (Z.abs x) y (Z.abs_nonneg x) Hy1) as [H1 H2].
-  destruct (Z_le_gt_dec 0 x).
-  - rewrite Z.abs_eq in H1, H2 by lia. lia.
-  - rewrite Z.abs_neq in H1, H2 by lia.
-    rewrite <- (Z.opp_involutive x). rewrite Z.rem_opp_l by lia. lia.
-Qed.
-
-Lemma sem_cast_i32s_id : forall n m,
-  Cop.sem_cast (Vint n) (Ctypes.Tint Ctypes.I32 Ctypes.Signed (to_attr false))
-               (Ctypes.Tint Ctypes.I32 Ctypes.Signed Ctypes.noattr) m = Some (Vint n).
-Proof. intros n m. unfold Cop.sem_cast, Cop.classify_cast. simpl. reflexivity. Qed.
-
-Lemma sem_cast_i32u_id : forall n m,
-  Cop.sem_cast (Vint n) (Ctypes.Tint Ctypes.I32 Ctypes.Unsigned (to_attr false))
-               (Ctypes.Tint Ctypes.I32 Ctypes.Unsigned Ctypes.noattr) m = Some (Vint n).
-Proof. intros n m. unfold Cop.sem_cast, Cop.classify_cast. simpl. reflexivity. Qed.
-
-Lemma sem_cast_i64s_id : forall n m,
-  Cop.sem_cast (Vlong n) (Ctypes.Tlong Ctypes.Signed (to_attr false))
-               (Ctypes.Tlong Ctypes.Signed Ctypes.noattr) m = Some (Vlong n).
-Proof. intros n m. unfold Cop.sem_cast, Cop.classify_cast. simpl. reflexivity. Qed.
-
-Lemma sem_cast_i64u_id : forall n m,
-  Cop.sem_cast (Vlong n) (Ctypes.Tlong Ctypes.Unsigned (to_attr false))
-               (Ctypes.Tlong Ctypes.Unsigned Ctypes.noattr) m = Some (Vlong n).
-Proof. intros n m. unfold Cop.sem_cast, Cop.classify_cast. simpl. reflexivity. Qed.

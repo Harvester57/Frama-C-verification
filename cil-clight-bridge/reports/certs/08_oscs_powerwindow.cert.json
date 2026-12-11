@@ -5,20 +5,20 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:47:01Z",
+  "timestamp_utc": "2026-12-11T04:32:20Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "powerwindow_harness.c",
     "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668",
-    "preprocessed_sha256": "af111aacaa2ff3043279d02668ae9b56c9c194e63aa3bb0856be912ca5abfaba",
+    "preprocessed_sha256": "8360c706dc9cc59695cc9b5f2158c15075ebc386fa33df7db2810c13263c1b1c",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "powerwindow_harness.c",
         "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668",
-        "preprocessed_sha256": "af111aacaa2ff3043279d02668ae9b56c9c194e63aa3bb0856be912ca5abfaba"
+        "preprocessed_sha256": "8360c706dc9cc59695cc9b5f2158c15075ebc386fa33df7db2810c13263c1b1c"
       }
     ]
   },
@@ -45,10 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -77,13 +77,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -126,21 +126,25 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 4,
+    "certified_eva_functions": 7,
     "certified_eva_results": [
       {
         "function": "wcclib_memset",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
-        "cfg_nodes": 12,
+        "status": "certified",
+        "cfg_nodes": 11,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "powerwindow_debounce_Init",
         "status": "certified",
         "cfg_nodes": 6,
-        "mem_slots": 6,
+        "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 2
       },
@@ -148,23 +152,29 @@
         "function": "powerwindow_debounce_Start",
         "status": "certified",
         "cfg_nodes": 2,
-        "mem_slots": 5,
-        "flow_sensitive_slots": false,
+        "mem_slots": 0,
+        "flow_sensitive_slots": true,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 1
       },
       {
         "function": "powerwindow_debounce_initialize",
-        "status": "outside_fragment",
-        "reason": "unverified callee: wcclib_memset",
+        "status": "certified",
+        "cfg_nodes": 5,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       },
       {
         "function": "powerwindow_debounce_main",
         "status": "certified",
         "cfg_nodes": 73,
-        "mem_slots": 7,
+        "mem_slots": 1,
         "flow_sensitive_slots": true,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 7
       },
@@ -174,14 +184,19 @@
         "cfg_nodes": 14,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "unverified callee: powerwindow_debounce_initialize",
-        "eva_vars_exported": 6
+        "status": "certified",
+        "cfg_nodes": 34,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
+        "eva_vars_exported": 7
       }
     ]
   },

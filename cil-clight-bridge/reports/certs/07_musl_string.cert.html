@@ -29,7 +29,7 @@
       &nbsp;|&nbsp; Target: <code>x86_64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>gcc_x86_64</code>
       &nbsp;|&nbsp; TUs: <code>1</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-10T20:47:00Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-11T04:32:19Z</code>
     </div>
   </div>
   <div class="card">
@@ -37,10 +37,10 @@
     <table><tbody>
       <tr><th>Source Entry</th><td><code>musl_string_harness.c</code></td></tr>
       <tr><th>Combined Source SHA-256</th><td><code>37be5ef7f4084793291c67b476f773820b51fc621fc30bee740af3f009b93221</code></td></tr>
-      <tr><th>Preprocessed SHA-256</th><td><code>2518196551188d6aaf37a5db1d9081c75e67e55b6b8e266577fe145054b6c7b5</code></td></tr>
+      <tr><th>Preprocessed SHA-256</th><td><code>387036fe6ffdb461db6442d3c87371f808aa0284bf1b2341ab4bccb3a9322d54</code></td></tr>
       <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
       <tr><th>Output Binary</th><td><code>07_musl_string.ccomp.bin</code></td></tr>
-      <tr><th>Binary SHA-256</th><td><code>91e720f01ef3a14fa14078eb8417b09c5b34b37bc096553bd13ebb89ae2458dd</code></td></tr>
+      <tr><th>Binary SHA-256</th><td><code>9ffe8167ceb72e650ddc4b66b77463c56f9d8a4f376b7ad71a9876b66d4bd71e</code></td></tr>
       <tr><th>Target ELF Machine</th><td><code>Advanced Micro Devices X86-64</code> (expected <code>EM_X86_64</code>; verified: <code>True</code>)</td></tr>
       
     </tbody></table>
@@ -61,8 +61,8 @@
     <h2>3. Machine-Checked CIL &lt;-&gt; CompCert Clight &amp; Multi-TU Bridge (Rocq 9.2)</h2>
     <table><tbody>
       <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
-      <tr><th>Proved Statements</th><td>149 Theorems + 276 Lemmas = 425 (Admitted: 0 | Custom axioms: 0)</td></tr>
-      <tr><th>Print Assumptions Audit</th><td>104 Closed, 18 Stdlib.Reals-only, 27 Stdlib.Reals + CompCert Events</td></tr>
+      <tr><th>Proved Statements</th><td>202 Theorems + 460 Lemmas = 662 (Admitted: 0 | Custom axioms: 0)</td></tr>
+      <tr><th>Print Assumptions Audit</th><td>112 Closed, 61 Stdlib.Reals-only, 29 Stdlib.Reals + CompCert Events</td></tr>
       <tr><th>Machdep Lockstep</th><td><span class='pill ok'>ok</span></td></tr>
       <tr><th>Composite Layout Check</th><td><span class='pill ok'>ok</span> (0 composites)</td></tr>
       <tr><th>Program Translation Validation</th><td><span class='pill ok'>ok</span> </td></tr>
@@ -71,7 +71,7 @@
     <h3>Per-Function Validation Verdicts</h3>
     <table><thead><tr><th>Function</th><th>Verdict</th><th>Diagnostic</th></tr></thead><tbody><tr><td><code>musl_memcmp</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>musl_strcmp</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>musl_strncmp</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>main</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr></tbody></table>
     <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
-    <table><thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead><tbody><tr><td><code>musl_memcmp</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)</td></tr><tr><td><code>musl_strcmp</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)</td></tr><tr><td><code>musl_strncmp</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: musl_strcmp</td></tr></tbody></table>
+    <table><thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead><tbody><tr><td><code>musl_memcmp</code></td><td><span class='pill ok'>certified</span></td><td>19</td></tr><tr><td><code>musl_strcmp</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>musl_strncmp</code></td><td><span class='pill ok'>certified</span></td><td>27</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill ok'>certified</span></td><td>41</td></tr></tbody></table>
     <h3>Machine-Checked Bridge Theorems</h3>
     <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_aarch64_ok</code></li><li><code>MachdepLockstep.check_machdep_riscv64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_machdep_aarch64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_machdep_riscv64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>MultiTuLink.validate_multi_tu_checks_each_tu</code></li><li><code>MultiTuLink.validate_multi_tu_no_dup_exports</code></li><li><code>MultiTuLink.validate_multi_tu_resolves_imports</code></li><li><code>MultiTuLink.validate_multi_tu_compcert_link_list_sound</code></li><li><code>MultiTuLink.validate_multi_tu_whole_program_ub_freedom</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>
   </div>

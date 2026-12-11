@@ -80,20 +80,28 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 149
+    assert theorems >= 202
     assert total == theorems + lemmas
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
-    assert int(report["negative_witness_count"]) >= 19
-    assert int(report["exported_operations_count"]) == 34
+    assert int(report["negative_witness_count"]) >= 23
+    assert int(report["exported_operations_count"]) == 36
     assert "MultiTuIdExtern.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["MultiTuIdExtern.v"]) >= 6
     assert "MultiTuLink.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["MultiTuLink.v"]) >= 7
+    assert "CertifiedEvaFloat.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaFloat.v"]) >= 22
+    assert "CertifiedEvaFloatCast.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaFloatCast.v"]) >= 2
     assert "CertifiedEvaShiftSound.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["CertifiedEvaShiftSound.v"]) >= 3
     assert "CertifiedEvaFlowChecker.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["CertifiedEvaFlowChecker.v"]) >= 3
+    assert "CertifiedEvaRelCheckerSound.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaRelCheckerSound.v"]) >= 3
+    assert "CertifiedEvaListSound.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaListSound.v"]) >= 4
     assert int(report["theorems_by_file"]["MachdepLockstep.v"]) >= 25
 
 
@@ -118,6 +126,8 @@ def test_extracted_ocaml_hygiene() -> None:
         "val api_validate_multi_tu_checked :",
         "val api_check_cfg_fixpoint_flow :",
         "val api_check_cfg_module_flow :",
+        "val api_check_cfg_fixpoint_rel :",
+        "val api_check_cfg_module_rel :",
     ):
         assert required_api in mli_text, f"Missing extracted API {required_api!r}"
 
@@ -190,17 +200,17 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
 
     cert_eva = report["certified_eva_summary"]
     assert isinstance(cert_eva, dict)
-    assert int(cert_eva["certified_eva_functions"]) >= 23
+    assert int(cert_eva["certified_eva_functions"]) == 30
     assert int(cert_eva["total_functions_validated"]) == 30
 
     rw_cert_eva = report["realworld_certified_eva_summary"]
     assert isinstance(rw_cert_eva, dict)
-    assert int(rw_cert_eva["certified_eva_functions"]) >= 14
+    assert int(rw_cert_eva["certified_eva_functions"]) == 29
     assert int(rw_cert_eva["total_functions_validated"]) == 29
 
     mt_cert_eva = report["multitu_certified_eva_summary"]
     assert isinstance(mt_cert_eva, dict)
-    assert int(mt_cert_eva["certified_eva_functions"]) >= 19
+    assert int(mt_cert_eva["certified_eva_functions"]) == 25
     assert int(mt_cert_eva["total_functions_validated"]) == 25
 
     # Real-world open-source C modules (TweetNaCl, musl string, OSCS)
@@ -267,10 +277,10 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
         assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
 
-    # Adversarial suite (>= 25 cases: 6 UB + 11 single-TU bridge + 6 Multi-TU + 2 cross-arch)
-    assert int(report["adversarial_total"]) >= 25
+    # Adversarial suite (>= 29 cases: 10 UB + 11 single-TU bridge + 6 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) >= 29
     assert report["adversarial_passed"] == report["adversarial_total"]
-    assert int(report["adversarial_ub_gate_passed"]) >= 6
+    assert int(report["adversarial_ub_gate_passed"]) >= 10
     assert int(report["adversarial_bridge_gate_passed"]) >= 11
     assert int(report["adversarial_multitu_gate_passed"]) >= 6
     assert int(report["adversarial_cross_arch_gate_passed"]) >= 2
@@ -278,6 +288,15 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
     cases = report["adversarial_cases"]
     assert isinstance(cases, list)
     case_map = {str(c["id"]): c for c in cases}
+    for req_ub in (
+        "ub_07_rel_buffer_oob",
+        "ub_08_null_ptr_deref",
+        "ub_09_non_nul_cstr",
+        "ub_10_dlist_null_deref",
+    ):
+        assert req_ub in case_map, f"Missing adversarial UB case {req_ub}"
+        assert case_map[req_ub]["actual_gate"] == "ub_and_spec_gate"
+        assert case_map[req_ub]["no_binary_produced"] is True
     for req_id, req_diag in (
         ("bridge_08_extra_compcert_global", "GlobalInitMismatch"),
         ("bridge_09_extra_compcert_func", "ControlFlowMismatch"),
@@ -450,6 +469,9 @@ def test_docs_consistency_and_markdown_links() -> None:
         "MultiTuIdExtern.v",
         "MultiTuLink.v",
         "CertifiedEvaFlowChecker.v",
+        "CertifiedEvaRelChecker.v",
+        "CertifiedEvaFloatCast.v",
+        "CertifiedEvaListPool.v",
         "48-Core",
         "qemu-aarch64",
     ):

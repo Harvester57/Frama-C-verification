@@ -152,7 +152,7 @@ Definition update_flow_slot_by_store (ptr_av rhs_av : abs_val) (elem_ty : btype)
       else
         let ptr_rhs_ok :=
           match elem_ty, rhs_av with
-          | BTpointer _ false, (AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVTop) => true
+          | BTpointer _ false, (AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVNull | AVPtrOpt _ _ _ _ | AVTop) => true
           | BTpointer _ false, _ => false
           | _, _ => true
           end in
@@ -168,15 +168,33 @@ Definition update_flow_slot_by_store (ptr_av rhs_av : abs_val) (elem_ty : btype)
   | _ => None
   end.
 
-Fixpoint update_flow_slots_by_store (fslots : list flow_slot) (ptr_av rhs_av : abs_val)
+Fixpoint update_flow_slots_by_store_list (fslots : list flow_slot) (ptr_av rhs_av : abs_val)
   (elem_ty : btype) : list flow_slot :=
   match fslots with
   | nil => nil
   | s :: tl =>
       match update_flow_slot_by_store ptr_av rhs_av elem_ty s with
-      | Some s' => s' :: update_flow_slots_by_store tl ptr_av rhs_av elem_ty
-      | None => update_flow_slots_by_store tl ptr_av rhs_av elem_ty
+      | Some s' => s' :: update_flow_slots_by_store_list tl ptr_av rhs_av elem_ty
+      | None => update_flow_slots_by_store_list tl ptr_av rhs_av elem_ty
       end
+  end.
+
+Definition update_flow_slots_by_store (fslots : list flow_slot) (ptr_av rhs_av : abs_val)
+  (elem_ty : btype) : list flow_slot :=
+  let updated := update_flow_slots_by_store_list fslots ptr_av rhs_av elem_ty in
+  match ptr_av with
+  | AVPtr bid ol oh _ =>
+      let ptr_rhs_ok :=
+        match elem_ty, rhs_av with
+        | BTpointer _ false, (AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVNull | AVPtrOpt _ _ _ _ | AVTop) => true
+        | BTpointer _ false, _ => false
+        | _, _ => true
+        end in
+      if Z.eqb ol oh && ptr_rhs_ok && av_le rhs_av (av_of_loaded_btype elem_ty) &&
+         match lookup_flow_slot updated bid ol elem_ty with None => true | Some _ => false end
+      then mk_flow_slot bid ol elem_ty rhs_av None :: updated
+      else updated
+  | _ => updated
   end.
 
 Fixpoint check_flow_switch_cases (inv : flow_inv_map) (ae : abs_env) (fs : list flow_slot)
@@ -223,7 +241,7 @@ Definition check_cfg_node_flow (callees : list callee_summary)
                (BTint BI32 BSigned false) (abs_eval_expr ae lhs) (abs_eval_expr ae rhs) then
             let can_refine :=
               btype_eqb (clight_typeof lhs) (clight_typeof rhs) &&
-              is_int_btype (clight_typeof lhs) &&
+              is_num_btype (clight_typeof lhs) &&
               match clight_typeof lhs with
               | BTint (BI8 | BI16 | BIBool) _ false =>
                   (match abs_eval_expr ae lhs with AVUInt _ h1 => Z.leb h1 i32_max | _ => true end) &&
@@ -245,7 +263,8 @@ Definition check_cfg_node_flow (callees : list callee_summary)
              | BTlong BSigned false, v => av_is_i64_safe v
              | BTlong BUnsigned false, v => av_is_u64_safe v
              | BTpointer _ false, _ => true
-             | BTfloat BF64 false, (AVBot | AVFloat64) => true
+             | BTfloat BF64 false, (AVBot | AVFloat64 | AVFloat64Fin _ _) => true
+             | BTfloat BF32 false, (AVBot | AVFloat32 | AVFloat32Fin _ _) => true
              | _, _ => false
              end then
             let ae_t :=
@@ -258,6 +277,8 @@ Definition check_cfg_node_flow (callees : list callee_summary)
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BNe (ae_get ae tid) (AVI64 0 0)) else ae
               | KETemp tid (BTlong BUnsigned false) =>
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BNe (ae_get ae tid) (AVU64 0 0)) else ae
+              | KETemp tid (BTpointer _ false) =>
+                  if Z.gtb tid 0 then ae_set ae tid (refine_ptr_bool true (ae_get ae tid)) else ae
               | _ => ae
               end in
             let ae_f :=
@@ -270,6 +291,8 @@ Definition check_cfg_node_flow (callees : list callee_summary)
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BEq (ae_get ae tid) (AVI64 0 0)) else ae
               | KETemp tid (BTlong BUnsigned false) =>
                   if Z.gtb tid 0 then ae_set ae tid (refine_av_cmp BEq (ae_get ae tid) (AVU64 0 0)) else ae
+              | KETemp tid (BTpointer _ false) =>
+                  if Z.gtb tid 0 then ae_set ae tid (refine_ptr_bool false (ae_get ae tid)) else ae
               | _ => ae
               end in
             let fs_t := refine_flow_slots_from_env ae_t fs in
@@ -530,7 +553,7 @@ Lemma record_flow_load_alias_sound : forall mb bs m le dst ptr_av elem_ty b ofs 
 Proof.
   intros mb bs m le dst ptr_av elem_ty b ofs vl fs Hdst Hgf Hgp Hld.
   unfold record_flow_load_alias.
-  destruct ptr_av as [| | | | |bid ol oh sz| | |]; try (apply clear_flow_alias_sound; assumption).
+  destruct ptr_av as [| | | | |bid ol oh sz| | | | | | | |]; try (apply clear_flow_alias_sound; assumption).
   destruct (Z.eqb ol oh) eqn:Eo; [| apply clear_flow_alias_sound; assumption].
   apply Z.eqb_eq in Eo.
   destruct Hgp as [ofs0 [Heq [_ [_ Hro]]]]; injection Heq as -> ->.
@@ -571,7 +594,7 @@ Qed.
 Lemma val_load_result_gamma_self : forall ty mb bs rhs_av v,
   is_supported_mem_btype ty = true ->
   (match ty, rhs_av with
-   | BTpointer _ false, (AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVTop) => True
+   | BTpointer _ false, (AVBot | AVPtr _ _ _ _ | AVPtrBound _ _ _ _ | AVNull | AVPtrOpt _ _ _ _ | AVTop) => True
    | BTpointer _ false, _ => False
    | _, _ => True
    end) ->
@@ -584,6 +607,7 @@ Proof.
     try (destruct fsz); destruct vol; try discriminate.
   - rewrite (val_load_result_exact (BTint sz sg false) mb bs rhs_av v eq_refl I Hle Hg); exact Hg.
   - rewrite (val_load_result_exact (BTlong sg false) mb bs rhs_av v eq_refl I Hle Hg); exact Hg.
+  - rewrite (val_load_result_exact (BTfloat BF32 false) mb bs rhs_av v eq_refl I Hle Hg); exact Hg.
   - rewrite (val_load_result_exact (BTfloat BF64 false) mb bs rhs_av v eq_refl I Hle Hg); exact Hg.
   - destruct rhs_av; simpl in Hps, Hg; try contradiction; try exact I.
     + destruct Hg as [ofs [-> Hrest]].
@@ -594,9 +618,13 @@ Proof.
       change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vptr b ofs))
         with (Vptr b ofs).
       exists b, ofs; split; [reflexivity | exact Hrest].
+    + subst v. change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vlong Int64.zero)) with (Vlong Int64.zero); reflexivity.
+    + destruct Hg as [-> | [b [ofs [-> Hrest]]]].
+      * change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vlong Int64.zero)) with (Vlong Int64.zero); left; reflexivity.
+      * change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vptr b ofs)) with (Vptr b ofs); right; exists b, ofs; split; [reflexivity | exact Hrest].
 Qed.
 
-Lemma update_flow_slots_by_store_sound : forall mb bs m m' le fs ptr_av rhs_av ty b ofs v_wr,
+Lemma update_flow_slots_by_store_list_sound : forall mb bs m m' le fs ptr_av rhs_av ty b ofs v_wr,
   mb_injective mb ->
   is_supported_mem_btype ty = true ->
   flow_slots_supported fs = true ->
@@ -604,7 +632,7 @@ Lemma update_flow_slots_by_store_sound : forall mb bs m m' le fs ptr_av rhs_av t
   gamma_val mb bs ptr_av (Vptr b ofs) ->
   gamma_val mb bs rhs_av v_wr ->
   Mem.store (chunk_of_btype ty) m b (Ptrofs.unsigned ofs) v_wr = Some m' ->
-  gamma_flow_slots mb bs m' le (update_flow_slots_by_store fs ptr_av rhs_av ty).
+  gamma_flow_slots mb bs m' le (update_flow_slots_by_store_list fs ptr_av rhs_av ty).
 Proof.
   intros mb bs m m' le fs ptr_av rhs_av ty b ofs v_wr Hinj Hsup Hfsup Hgf Hgp Hgr Hst.
   pose proof (chunk_size_align_eq ty Hsup) as [Hsz_ty _].
@@ -617,7 +645,7 @@ Proof.
     pose proof (Hgf s (or_introl eq_refl)) as [v0 [Hld0 [Hgv0 Hali0]]].
     pose proof (chunk_size_align_eq (fs_ty s) Hssup) as [Hsz_s _].
     unfold update_flow_slot_by_store in Eup.
-    destruct ptr_av as [| | | | |bid ol oh sz|ol oh rem al| |]; simpl in Hgp; try contradiction; try discriminate.
+    destruct ptr_av as [| | | | |bid ol oh sz|ol oh rem al| | | | | | |]; simpl in Hgp; try contradiction; try discriminate.
     + (* AVPtr *)
       destruct Hgp as [ofs0 [Heq [_ [_ Hro]]]]; injection Heq as -> ->.
       destruct (negb (Z.eqb bid (fs_base s))) eqn:Ebase.
@@ -657,6 +685,36 @@ Proof.
       apply orb_true_iff in Edisj; destruct Edisj as [E1|E2];
         [apply Z.leb_le in E1; right | apply Z.leb_le in E2; left]; lia.
   - apply IH; [exact Htsup | intros x Hx; apply Hgf; right; exact Hx | exact Htl].
+Qed.
+
+Lemma update_flow_slots_by_store_sound : forall mb bs m m' le fs ptr_av rhs_av ty b ofs v_wr,
+  mb_injective mb ->
+  is_supported_mem_btype ty = true ->
+  flow_slots_supported fs = true ->
+  gamma_flow_slots mb bs m le fs ->
+  gamma_val mb bs ptr_av (Vptr b ofs) ->
+  gamma_val mb bs rhs_av v_wr ->
+  Mem.store (chunk_of_btype ty) m b (Ptrofs.unsigned ofs) v_wr = Some m' ->
+  gamma_flow_slots mb bs m' le (update_flow_slots_by_store fs ptr_av rhs_av ty).
+Proof.
+  intros mb bs m m' le fs ptr_av rhs_av ty b ofs v_wr Hinj Hsup Hfsup Hgf Hgp Hgr Hst.
+  pose proof (update_flow_slots_by_store_list_sound mb bs m m' le fs ptr_av rhs_av ty b ofs v_wr
+                Hinj Hsup Hfsup Hgf Hgp Hgr Hst) as Hlist.
+  unfold update_flow_slots_by_store.
+  destruct ptr_av as [| | | | |bid ol oh sz| | | | | | | |]; try exact Hlist.
+  match goal with
+  | |- gamma_flow_slots _ _ _ _ (if ?c then _ else _) => destruct c eqn:Eadd; [| exact Hlist]
+  end.
+  repeat rewrite andb_true_iff in Eadd; destruct Eadd as [[[Eol Hpr] Hle] _].
+  apply Z.eqb_eq in Eol.
+  intros s' [<- | Htl]; [| apply Hlist; exact Htl].
+  simpl in Hgp; destruct Hgp as [ofs0 [Heq [_ [_ Hro]]]]; injection Heq as -> ->.
+  assert (Hofs_eq : Ptrofs.unsigned ofs0 = ol) by lia.
+  exists (Val.load_result (chunk_of_btype ty) v_wr); simpl.
+  rewrite <- Hofs_eq; split; [eapply Mem.load_store_same; exact Hst | split; [| exact I]].
+  eapply val_load_result_gamma_self; [exact Hsup | | exact Hle | exact Hgr].
+  destruct ty as [| | | |? v0f| | | |]; try exact I; destruct v0f; try exact I;
+    destruct rhs_av; simpl in Hpr; try exact I; discriminate.
 Qed.
 
 Lemma flow_inv_slots_supported_lookup : forall inv pc ae fs,
@@ -826,7 +884,7 @@ Proof.
                   (BTint BI32 BSigned false) (abs_eval_expr ae1 lhs) (abs_eval_expr ae1 rhs)) eqn:Hgd; [|discriminate].
       repeat rewrite andb_true_iff in Hgd; destruct Hgd as [[[Hcmp Hub1] Hub2] Hbo].
       set (can_refine :=
-        btype_eqb (clight_typeof lhs) (clight_typeof rhs) && is_int_btype (clight_typeof lhs) &&
+        btype_eqb (clight_typeof lhs) (clight_typeof rhs) && is_num_btype (clight_typeof lhs) &&
         match clight_typeof lhs with
         | BTint (BI8 | BI16 | BIBool) _ false =>
             (match abs_eval_expr ae1 lhs with AVUInt _ h1 => Z.leb h1 i32_max | _ => true end) &&
@@ -890,7 +948,8 @@ Proof.
                 | BTlong BSigned false, v => av_is_i64_safe v
                 | BTlong BUnsigned false, v => av_is_u64_safe v
                 | BTpointer _ false, _ => true
-                | BTfloat BF64 false, (AVBot | AVFloat64) => true
+                | BTfloat BF64 false, (AVBot | AVFloat64 | AVFloat64Fin _ _) => true
+                | BTfloat BF32 false, (AVBot | AVFloat32 | AVFloat32Fin _ _) => true
                 | _, _ => false
                 end) eqn:Hgd; [|discriminate].
       apply andb_true_iff in Hgd; destruct Hgd as [Hubc Htyc].
@@ -902,6 +961,7 @@ Proof.
            | KETemp tid (BTint _ BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BNe (ae_get ae1 tid) (AVUInt 0 0)) else ae1
            | KETemp tid (BTlong BSigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BNe (ae_get ae1 tid) (AVI64 0 0)) else ae1
            | KETemp tid (BTlong BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BNe (ae_get ae1 tid) (AVU64 0 0)) else ae1
+           | KETemp tid (BTpointer _ false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_ptr_bool true (ae_get ae1 tid)) else ae1
            | _ => ae1
            end
         else
@@ -910,12 +970,13 @@ Proof.
            | KETemp tid (BTint _ BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BEq (ae_get ae1 tid) (AVUInt 0 0)) else ae1
            | KETemp tid (BTlong BSigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BEq (ae_get ae1 tid) (AVI64 0 0)) else ae1
            | KETemp tid (BTlong BUnsigned false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_av_cmp BEq (ae_get ae1 tid) (AVU64 0 0)) else ae1
+           | KETemp tid (BTpointer _ false) => if Z.gtb tid 0 then ae_set ae1 tid (refine_ptr_bool false (ae_get ae1 tid)) else ae1
            | _ => ae1
            end) in *.
       assert (Hgpost : gamma_env mb bs ae_post le).
       { unfold ae_post.
         destruct cond; try (destruct b; exact Hg1).
-        destruct ty as [|sz sg vol|sg vol| | | | | |]; try (destruct b; exact Hg1).
+        destruct ty as [|sz sg vol|sg vol| |et vol| | | |]; try (destruct b; exact Hg1).
         - destruct sg, vol; try (destruct b; exact Hg1);
           destruct (Z.gtb tid 0) eqn:Ep; try (destruct b; exact Hg1);
           cbn [abs_eval_expr] in Hgvc, Htyc; rewrite Ep in Hgvc, Htyc;
@@ -923,7 +984,7 @@ Proof.
           match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) vc |- _ =>
             inversion H; subst; try (match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end) end;
           simpl in *;
-            destruct (ae_get ae1 tid) as [|lo hi|lo hi| | | | | |]; simpl in Htyc, Hgvc;
+            destruct (ae_get ae1 tid) as [|lo hi|lo hi| | | | | | | | | | |]; simpl in Htyc, Hgvc;
             try contradiction; try discriminate;
             destruct Hgvc as [n [-> Hn]];
             match goal with Hbv : Cop.bool_val (Vint n) _ m = Some b |- _ =>
@@ -949,7 +1010,7 @@ Proof.
           match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) vc |- _ =>
             inversion H; subst; try (match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end) end;
           simpl in *;
-            destruct (ae_get ae1 tid) as [| | |lo hi|lo hi| | | |]; simpl in Htyc, Hgvc;
+            destruct (ae_get ae1 tid) as [| | |lo hi|lo hi| | | | | | | | |]; simpl in Htyc, Hgvc;
             try contradiction; try discriminate;
             destruct Hgvc as [n [-> Hn]];
             match goal with Hbv : Cop.bool_val (Vlong n) _ m = Some b |- _ =>
@@ -967,7 +1028,15 @@ Proof.
                  rewrite Hr; exists n; split; [reflexivity | exact Hb']);
             try (assert (Hnz_u : Int64.unsigned n <> 0) by (intro H0; apply Hsp; rewrite <- (Int64.repr_unsigned n), H0; reflexivity);
                  destruct (refine_itv_cmp_sound BNe (Int64.unsigned n) 0 lo hi 0 0 Hn ltac:(lia) Hnz_u) as [l' [h' [Hr Hb']]];
-                 rewrite Hr; exists n; split; [reflexivity | exact Hb']). }
+                 rewrite Hr; exists n; split; [reflexivity | exact Hb']).
+        - destruct vol; try (destruct b; exact Hg1);
+          destruct (Z.gtb tid 0) eqn:Ep; try (destruct b; exact Hg1);
+          cbn [abs_eval_expr] in Hgvc; rewrite Ep in Hgvc;
+          apply Z.gtb_gt in Ep;
+          match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) vc |- _ =>
+            inversion H; subst; try (match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end) end;
+          destruct b;
+          (eapply gamma_env_refine_existing; [lia | exact Hg1 | eassumption | eapply refine_ptr_bool_sound; eassumption]). }
       assert (Hged : check_flow_edge inv ae_post (refine_flow_slots_from_env ae_post fs1) (if b then t_next else f_next) = VOk tt).
       { unfold ae_post; cbv zeta in Hnd; unfold vbind in Hnd;
         destruct (check_flow_edge inv _ _ t_next) as [[]|] eqn:Et; try discriminate;
@@ -1005,7 +1074,7 @@ Proof.
       pose proof (abs_eval_expr_sound ge e le1 m mb bs ae1 ptr (Vptr b ofs) (proj1 Hm1) Hg1 Hub ltac:(assumption)) as Hgp.
       assert (Hgvl : gamma_val mb bs (flow_load_result_av fs1 (abs_eval_expr ae1 ptr) elem_ty) vl).
       { unfold flow_load_result_av.
-        destruct (abs_eval_expr ae1 ptr) as [| | | | |bid ol oh sz| | |]; simpl in Hgp; try contradiction;
+        destruct (abs_eval_expr ae1 ptr) as [| | | | |bid ol oh sz| | | | | | | |]; simpl in Hgp; try contradiction;
           try (eapply mem_load_typed_bounds; eassumption).
         destruct (Z.eqb ol oh) eqn:Eo; [| eapply mem_load_typed_bounds; eassumption].
         apply Z.eqb_eq in Eo.
@@ -1099,7 +1168,7 @@ Proof.
     unfold check_cfg_node_flow in Hnd; simpl in Hnd; rewrite Elu in Hnd.
     destruct (Z.gtb pvar 0 && abs_ptr_deref_safe (ae_get ae pvar) esz) eqn:Hgd; [|discriminate].
     apply andb_true_iff in Hgd; destruct Hgd as [Hpos Hsf]. apply Z.gtb_gt in Hpos.
-    destruct (ae_get ae pvar) as [| | | | |bid ol oh sz|ol oh rem al| |] eqn:Ev; simpl in Hsf; try discriminate.
+    destruct (ae_get ae pvar) as [| | | | |bid ol oh sz|ol oh rem al| | | | | | |] eqn:Ev; simpl in Hsf; try discriminate.
     + destruct (Hge pvar Hpos ltac:(rewrite Ev; discriminate)) as [v [_ Hgv]]; rewrite Ev in Hgv; contradiction.
     + repeat rewrite andb_true_iff in Hsf; destruct Hsf as [[[Hesz Hz] Hoh] Hhi].
       apply Z.leb_le in Hz; apply Z.leb_le in Hhi.

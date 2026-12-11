@@ -5,30 +5,30 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:47:27Z",
+  "timestamp_utc": "2026-12-11T04:32:47Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "chacha20_core.c, tlv_framing.c, main.c",
     "sha256": "c7cad9198244ae6be65c10f00df60c5028d0cd2561f09097b2edf8e7e057357f",
-    "preprocessed_sha256": "6b3f73819a10200f66c2df73bf3c05a24e19c89111fdd943bbe369614f19b31e",
+    "preprocessed_sha256": "40d6f755f5d159078a2012be7dbcfbae7457161dec9f0634abcd8a17a34b7bef",
     "multi_tu": true,
     "tu_count": 3,
     "translation_units": [
       {
         "path": "chacha20_core.c",
         "sha256": "5684d676c5fb3c9e3e9f527a32b4464429479f28b6aba2b19bf9acf7bdb2c6a1",
-        "preprocessed_sha256": "523a9b438fc921b84119f10bef5e4f74bc4b66d53414facf27d08e24f5f05bba"
+        "preprocessed_sha256": "414cd168e4ced251d586de34cbd18e7c14c5f713fe55a77044a102728617f75a"
       },
       {
         "path": "tlv_framing.c",
         "sha256": "bb88d0c676b596533eb5a8adee7810956e06b2c9dd185ad8f8b11b2e14609bef",
-        "preprocessed_sha256": "53f57830fadfdf57340dbc0b9921e50702b23587f0a52b0c547de3c37c452507"
+        "preprocessed_sha256": "cb75b83a4db0813ef411aae4e0022f6cc7a1143a4542b9ae15f40094f47ffcbd"
       },
       {
         "path": "main.c",
         "sha256": "b3690a40e5bab41df2d2d69ab965e1a2005333976554d08b8ad906ffb920fe2f",
-        "preprocessed_sha256": "7eb087d8420f210d5255d7b8c1645c59e297b2bf7d4392dc90f92d147551b4f5"
+        "preprocessed_sha256": "a3165023cb925d7ddc007ad3b689f2d8b61f4e4fc4fc9820a90ecccdae574aac"
       }
     ]
   },
@@ -55,10 +55,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -87,13 +87,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -192,9 +192,10 @@
       {
         "function": "cc_rotl32",
         "status": "certified",
-        "cfg_nodes": 4,
+        "cfg_nodes": 3,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 5
       },
@@ -204,6 +205,7 @@
         "cfg_nodes": 29,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 5
       },
@@ -213,6 +215,7 @@
         "cfg_nodes": 58,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
@@ -222,42 +225,47 @@
         "cfg_nodes": 19,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 9
       },
       {
         "function": "tlv_compute_tag",
         "status": "certified",
-        "cfg_nodes": 16,
+        "cfg_nodes": 15,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "tlv_encode_encrypted",
         "status": "certified",
-        "cfg_nodes": 42,
+        "cfg_nodes": 41,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 8
       },
       {
         "function": "tlv_decode_encrypted",
         "status": "certified",
-        "cfg_nodes": 54,
+        "cfg_nodes": 53,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 11
       },
       {
         "function": "fnv1a_u32",
         "status": "certified",
-        "cfg_nodes": 10,
+        "cfg_nodes": 9,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
@@ -267,15 +275,17 @@
         "cfg_nodes": 13,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
         "status": "certified",
-        "cfg_nodes": 95,
+        "cfg_nodes": 94,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 8
       }
