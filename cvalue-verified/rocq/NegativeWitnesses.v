@@ -36,15 +36,26 @@
       9. [bug_ival_widen_int_float] ([ival.ml:140]):
          [Ival.widen] crashes with [Assert_failure] ([project_float]) when
          widening a non-zero integer [Ival] against a [Float] [Ival], whereas
-         [Cvalue_core] returns [None] (cleanly topified at [Cvalue.V]). *)
+         [Cvalue_core] returns [None] (cleanly topified at [Cvalue.V]).
+     10. [bug_ival_intersects_bottom_nan_signed_zero] ([ival.ml:340-352]):
+         [Ival.intersects] begins with [v1 == v2 || ...] and dispatches float
+         pairs to [Fval.forward_comp Req f1 f2 <> False]:
+           (a) [intersects Bottom Bottom] returns [true] when physically shared
+               (violating empty concretization);
+           (b) [intersects (Float NaN) (Float NaN)] returns [false] on distinct
+               allocations (unsound: misses concrete [NaN] and disagrees with
+               [meet = Float NaN]) yet [true] on physically identical values
+               (pointer-identity dependent);
+           (c) [intersects (Float {-0.0}) (Float {+0.0})] returns [true] via
+               IEEE equality [-0.0 == +0.0], disagreeing with [meet = Bottom]. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From IvalVerified Require Import IvalSpec IvalLattice IvalBackward.
-From FvalVerified Require Import FvalFloat FvalSpec.
+From FvalVerified Require Import FvalFloat FvalSpec FvalBackward.
 From CvalueVerified Require Import
   CvalTypes IntSet IvalUnified CvalSpec CvalLattice
-  CvalPointerArith CvalForwardBackward.
+  CvalPointerArith CvalForwardBackward IntValExt IvalExt.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -711,4 +722,110 @@ Proof.
     inversion Heq; subst r.
     exact (IvalUnified.iv_widen_sound sc hints v1 v2 v H1 H2 Hw c Hc).
   - intros sc hints. reflexivity.
+Qed.
+
+(** ========================================================================= *)
+(** Part 10: Bug 10 - Frama-C 34.0~beta ival.ml:340-352                       *)
+(**   Ival.intersects: Bottom==Bottom, NaN pointer-identity / unsoundness,    *)
+(**   and {-0.0} vs {+0.0} inconsistency with bit-exact Ival.meet             *)
+(** ========================================================================= *)
+
+Definition fval_nan_f32 : FvalSpec.fval 24 128 := FvalSpec.nan 24 128.
+Definition fval_pos_zero_f32 : FvalSpec.fval 24 128 :=
+  FvalSpec.singleton 24 128 (flt_pos_zero 24 128).
+
+Definition iv_nan_f32 : ival := IFloat32 fval_nan_f32.
+Definition iv_pos_zero_f32 : ival := IFloat32 fval_pos_zero_f32.
+
+(** Faithful model of Frama-C 34.0~beta [ival.ml:340-352] parameterized by
+    whether the two OCaml operands are physically identical ([v1 == v2]). *)
+Definition buggy_ival_intersects (phys_eq : bool) (v1 v2 : ival) : bool :=
+  if phys_eq then true
+  else
+    match v1, v2 with
+    | ISet [], _ | _, ISet [] => false
+    | (ISet _ | ITop _), (ISet _ | ITop _) => iv_intersects v1 v2
+    | IFloat32 f1, IFloat32 f2 =>
+        match FvalBackward.forward_comp 24 128 FvalFloat.Eq f1 f2 with
+        | FvalSpec.False => false
+        | FvalSpec.True | FvalSpec.Unknown => true
+        end
+    | IFloat64 f1, IFloat64 f2 =>
+        match FvalBackward.forward_comp 53 1024 FvalFloat.Eq f1 f2 with
+        | FvalSpec.False => false
+        | FvalSpec.True | FvalSpec.Unknown => true
+        end
+    | IFloat32 _, IFloat64 _ | IFloat64 _, IFloat32 _ => false
+    | IFloat32 f, o | o, IFloat32 f =>
+        IvalExt.iv_is_top o || (FvalSpec.contains_pos_zero 24 128 f && iv_contains_zero o)
+    | IFloat64 f, o | o, IFloat64 f =>
+        IvalExt.iv_is_top o || (FvalSpec.contains_pos_zero 53 1024 f && iv_contains_zero o)
+    end.
+
+(** Exact specification of [Ival.intersects]: [fn v1 v2 = true] iff [v1] and
+    [v2] share at least one concrete scalar in [gamma_ival]. *)
+Definition ival_intersects_spec (fn : ival -> ival -> bool) : Prop :=
+  forall sc v1 v2,
+    wf_ival sc v1 -> wf_ival sc v2 ->
+    (fn v1 v2 = true <-> exists c, gamma_ival v1 c /\ gamma_ival v2 c).
+
+(** 10a: When [v1 == v2] holds (as for the shared singleton [Ival.bottom]),
+    [Ival.intersects Bottom Bottom] returns [true], violating emptiness. *)
+Theorem refute_buggy_ival_intersects_bottom :
+  ~ ival_intersects_spec (buggy_ival_intersects true).
+Proof.
+  intro Hspec.
+  specialize (Hspec default_small_cardinal iv_bottom iv_bottom
+                    (iv_bottom_wf default_small_cardinal ltac:(unfold default_small_cardinal; lia))
+                    (iv_bottom_wf default_small_cardinal ltac:(unfold default_small_cardinal; lia))).
+  destruct Hspec as [Hfwd _].
+  destruct (Hfwd eq_refl) as [c [Hc _]].
+  exact (iv_bottom_sound c Hc).
+Qed.
+
+(** 10b: On two distinct [Float Fval.nan] allocations ([phys_eq = false]),
+    [Ival.intersects (Float NaN) (Float NaN)] returns [false] (because
+    [Fval.forward_comp Req NaN NaN = False]), missing the shared concrete
+    [NaN] value — a soundness defect relative to [Ival.meet = Float NaN]. *)
+Theorem refute_buggy_ival_intersects_nan_unsound :
+  ~ ival_intersects_spec (buggy_ival_intersects false).
+Proof.
+  intro Hspec.
+  assert (Hwf_nan : wf_ival default_small_cardinal iv_nan_f32) by exact I.
+  specialize (Hspec default_small_cardinal iv_nan_f32 iv_nan_f32 Hwf_nan Hwf_nan).
+  destruct Hspec as [_ Hbwd].
+  assert (Hres : buggy_ival_intersects false iv_nan_f32 iv_nan_f32 = true).
+  { apply Hbwd. exists (CSFloat32 (flt_nan 24 128)).
+    split; simpl; reflexivity. }
+  vm_compute in Hres. discriminate.
+Qed.
+
+(** 10c: On [{-0.0}] vs [{+0.0}], [Ival.intersects] returns [true] via IEEE
+    equality [-0.0 == +0.0], even though their bit-exact concretizations are
+    disjoint ([Ival.meet {-0.0} {+0.0} = Bottom]). *)
+Theorem refute_buggy_ival_intersects_signed_zeros :
+  ~ ival_intersects_spec (buggy_ival_intersects false).
+Proof.
+  intro Hspec.
+  assert (Hwf_nz : wf_ival default_small_cardinal iv_neg_zero_f32)
+    by (simpl; repeat split; discriminate || reflexivity).
+  assert (Hwf_pz : wf_ival default_small_cardinal iv_pos_zero_f32)
+    by (simpl; repeat split; discriminate || reflexivity).
+  specialize (Hspec default_small_cardinal iv_neg_zero_f32 iv_pos_zero_f32 Hwf_nz Hwf_pz).
+  destruct Hspec as [Hfwd _].
+  assert (Htrue : buggy_ival_intersects false iv_neg_zero_f32 iv_pos_zero_f32 = true)
+    by (vm_compute; reflexivity).
+  destruct (Hfwd Htrue) as [[z | f | f] [H1 H2]]; simpl in *; try contradiction.
+  apply (proj1 (FvalSpec.singleton_sound 24 128 (flt_neg_zero 24 128) f ltac:(lia) ltac:(lia))) in H1.
+  apply (proj1 (FvalSpec.singleton_sound 24 128 (flt_pos_zero 24 128) f ltac:(lia) ltac:(lia))) in H2.
+  rewrite H1 in H2. discriminate H2.
+Qed.
+
+(** 10d: Our verified [IvalExt.ival_intersects_v2] satisfies the exact
+    concretization-intersection specification (closed under global context). *)
+Theorem fixed_ival_intersects_satisfies_spec :
+  ival_intersects_spec IvalExt.ival_intersects_v2.
+Proof.
+  intros sc v1 v2 H1 H2.
+  exact (IvalExt.ival_intersects_v2_exact sc v1 v2 H1 H2).
 Qed.

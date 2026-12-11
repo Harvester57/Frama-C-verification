@@ -126,6 +126,71 @@ REQUIRED_CVALUE_OPS: tuple[str, ...] = (
     "api_backward_cast",
 )
 
+WAVE2_EXTENDED_CVALUE_OPS: tuple[str, ...] = (
+    # 33 extended Int_val ops
+    "api_iv_join_v2",
+    "api_iv_join_int_v2",
+    "api_iv_diff_if_one",
+    "api_iv_diff",
+    "api_iv_backward_comp_int_left_full",
+    "api_iv_widen_full",
+    "api_iv_cardinal",
+    "api_iv_intersects",
+    "api_iv_link",
+    "api_iv_add_under",
+    "api_iv_add_singleton",
+    "api_iv_neg",
+    "api_iv_abs",
+    "api_iv_scale",
+    "api_iv_scale_div",
+    "api_iv_scale_div_under",
+    "api_iv_scale_rem",
+    "api_iv_subdivide",
+    "api_iv_extract_bits",
+    "api_iv_create_all_values",
+    "api_iv_all_values",
+    "api_iv_complement_under",
+    "api_iv_add_int_v2",
+    "api_iv_sub_int_v2",
+    "api_iv_mul_v2",
+    "api_iv_div_v2",
+    "api_iv_ediv_v2",
+    "api_iv_c_rem_v2",
+    "api_iv_shift_left_v2",
+    "api_iv_shift_right_v2",
+    "api_iv_bitwise_and_precise",
+    "api_iv_bitwise_or_precise",
+    "api_iv_bitwise_xor_precise",
+    # 7 extended Ival ops
+    "api_ival_narrow_full",
+    "api_ival_intersects_v2",
+    "api_ival_reinterpret_as_int_v2",
+    "api_ival_extract_bits_v2",
+    "api_ival_subdivide",
+    "api_ival_cardinal",
+    "api_ival_cardinal_zero_or_one",
+    # 19 extended Cvalue.V ops
+    "api_cv_contains_zero_v2",
+    "api_cv_cardinal_zero_or_one_v2",
+    "api_cv_intersects_v2",
+    "api_cv_forward_comp_int_v2",
+    "api_cv_diff_if_one",
+    "api_cv_backward_comp_int_left_v2",
+    "api_cv_cast_int_to_int_v2",
+    "api_cv_reinterpret_as_int_v2",
+    "api_cv_add_untyped_v2",
+    "api_cv_add_untyped_under",
+    "api_cv_sub_untyped_pointwise_v2",
+    "api_cv_bitwise_or_v2",
+    "api_cv_bitwise_and_v2",
+    "api_cv_bitwise_xor_v2",
+    "api_cv_extract_bits_v2",
+    "api_cv_shift_bits_v2",
+    "api_cv_merge_distinct_bits_v2",
+    "api_cv_all_values_v2",
+    "api_cv_anisotropic_cast_v2",
+)
+
 KNOWN_CVALUE_BUG_IDS: tuple[str, ...] = (
     "bug_int_val_forward_comp",
     "bug_ival_narrow_zero_neg_zero",
@@ -247,7 +312,7 @@ def _assert_rocq_report_valid(rdata: dict[str, object]) -> None:
     assert rdata["zero_assert_false"] is True
     assert rdata["zero_physical_equality"] is True
     assert rdata["zero_mutable_refs"] is True
-    assert rdata["exported_operations_count"] == len(REQUIRED_CVALUE_OPS)
+    assert rdata["exported_operations_count"] == len(REQUIRED_CVALUE_OPS) + len(WAVE2_EXTENDED_CVALUE_OPS)
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
 
@@ -256,14 +321,20 @@ def _assert_rocq_report_valid(rdata: dict[str, object]) -> None:
     reals_count = rdata["stdlib_reals_only_count"]
     theorem_count = rdata["theorem_count"]
     total_stmts = rdata["total_proved_statements"]
-    assert isinstance(assumptions_checked, int) and assumptions_checked >= 429
+    assert isinstance(assumptions_checked, int) and assumptions_checked >= 569
     assert isinstance(closed_count, int) and closed_count > 0
     assert isinstance(reals_count, int) and reals_count == assumptions_checked - closed_count
-    assert isinstance(theorem_count, int) and theorem_count >= 429
-    assert isinstance(total_stmts, int) and total_stmts >= 619
+    assert isinstance(theorem_count, int) and theorem_count >= 569
+    assert isinstance(total_stmts, int) and total_stmts >= 800
 
     witnesses = rdata["negative_witnesses"]
-    assert isinstance(witnesses, dict) and len(witnesses) >= 9
+    assert isinstance(witnesses, dict) and len(witnesses) >= 12
+    for expected_w in (
+        "refute_buggy_ival_intersects_bottom",
+        "refute_buggy_ival_intersects_nan_unsound",
+        "refute_buggy_ival_intersects_signed_zeros",
+    ):
+        assert expected_w in witnesses, f"Missing Bug 10 negative witness: {expected_w}"
     for name, status in witnesses.items():
         assert status == "refuted", f"Negative witness {name} was not refuted (status={status!r})"
 
@@ -295,6 +366,11 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/CvalApi.v",
         "rocq/CvalCompCertBridge.v",
         "rocq/CvalOffsetmapBridge.v",
+        "rocq/IntValExt.v",
+        "rocq/IntValBitwise.v",
+        "rocq/IvalExt.v",
+        "rocq/CvalExt.v",
+        "rocq/CvalApiExt.v",
         "rocq/NegativeWitnesses.v",
         "rocq/Extract.v",
         "rocq/zarith_shim.ml",
@@ -402,10 +478,18 @@ def test_diff_probe_defines_all_106_ops_and_known_bugs() -> None:
 
 
 @pytest.mark.unit
+def test_extracted_mli_defines_all_wave2_extended_ops() -> None:
+    assert len(WAVE2_EXTENDED_CVALUE_OPS) == 59
+    mli_src = (PROTO_ROOT / "rocq" / "extracted" / "cvalue_core_rocq.mli").read_text(encoding="utf-8")
+    for op in WAVE2_EXTENDED_CVALUE_OPS:
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_src), f"cvalue_core_rocq.mli missing Wave 2 op: {op}"
+
+
+@pytest.mark.unit
 def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     rocq_dir = PROTO_ROOT / "rocq"
     v_files = sorted(rocq_dir.glob("*.v"))
-    assert len(v_files) >= 12, "Expected 12 .v files in cvalue-verified/rocq/"
+    assert len(v_files) >= 17, "Expected at least 17 .v files in cvalue-verified/rocq/"
 
     forbidden_patterns = (
         r"\bAdmitted\s*\.",
