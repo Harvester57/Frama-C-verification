@@ -7,7 +7,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | **Verified stages** | `50` (`33` Eva, `8` Kernel/CIL/Parser/ACSL/RTE, `5` WP/Qed/Region, `2` E-ACSL, `2` Slicing & Plugins) | [Verified Stages](#verified-stages-50) |
 | **Exported operations** | `3,955` (`3,409` verified + `546` upstream/buggy models) | Per-stage `rocq_report.json` |
 | **Machine-checked statements** | `15,982` (`8,870` Theorems + `7,112` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
-| **Confirmed live defects** | `462` (`356` soundness, `69` crash/UB, `7` hangs, `26` precision, `4` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
+| **Confirmed live defects** | `463` (`357` soundness, `69` crash/UB, `7` hangs, `26` precision, `4` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live Frama-C integration** | `48` extracted cores wired live across `16` layers, eliminating `437` GitHub issues (`0` regressions) | [Drop-In Integration](./dropin-integration/README.md) · [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
 | **Upstream regression suites** | `3,041 / 3,313` upstream `ptests` byte-identical across `73` suites (`+218` soundness fixes, `+54` precision) | [Coverage Map](./docs/verification_map.html) |
 
@@ -18,6 +18,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 - **Live Drop-In Integration & Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Wires **48 extracted Rocq cores** across **16 layers** (including Layer 16 [`kernel_v11_patch`](./dropin-integration/kernel_v11_patch/README.md), expanding Track 2 `abstract_interp/` verified coverage from `72 -> 297` operations at `0.833x` wall median vs. Layer 15) into live Frama-C `35.0~~dev`, eliminating **437 confirmed live issues** (plus `bug_stale_status_after_tuning_revert` and `2` `Cvalue_core` forward/backward probe defects, with `0` residual structural glue across `eva_ext_patch` and `non_eva_patch`, `0` crashes, and `0` unexpected regressions across `73` upstream suites). Published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
 - **Built-in Verified Eva Domains** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Eight `Hptmap_core`-backed Eva domains (`sign`, `equality`, `taint`, `symbolic-locs`, `octagon`, `gauges`, `bitwise`, `multidim`) backed by verified `*Cexp.v` modules and thin adapters, running at `1.01x`–`1.03x` median per-domain overhead.
 - **CompCert `3.18` Translation Validator (`fc-certc` v4)** ([`./cil-clight-bridge/README.md`](./cil-clight-bridge/README.md)): Connects `frama-c-verified` to stock CompCert `3.18` (`x86_64`, `aarch64`, `riscv64`) via `CilClightBridge_core` (`662` proved statements, `36` exported ops, verified cross-TU ID bijection & audited typed extern-spec table, unified relational/list-pool `CertifiedEvaRelChecker` certifying `84/84` (100%) functions across flagship, real-world, and Multi-TU suites, strict fail-closed `parse_clight.ml`), with `29/29` fail-closed adversarial rejections.
+- **Proof-Checked WP / Why3 Certification (`wp-why3-proofcheck`)** ([`./wp-why3-proofcheck/README.md`](./wp-why3-proofcheck/README.md)): Mechanically realizes all `12/12` `frama_c_wp/*.mlw` Why3 background theories in Rocq `9.2` (`1,102/1,102` Why3 obligations across `1,280` audited theorems, `0` `Admitted`, `0` custom axioms, uncovering live soundness defect `#441` in `cfloat.mlw`), enforces a fail-closed SHA-256 + AST drift gate, and certifies `19/19` WP benchmarks (`108/108` emitted VCs: `88/108` direct Rocq `9.2` replay with zero SMT trust + `20/108` CVC5 ALF/CPC & Z3 proof-DAG checked; `7/7` fail-closed adversarial rejections).
 - **Real-World C Benchmark** ([`./realworld-benchmark/README.md`](./realworld-benchmark/README.md)): Offline comparison of vanilla vs. verified Frama-C across **19 open-source C codebases** (`270k` LoC). Canonical `Hptmap_core` trees eliminated all OOMs (`oscs_microstrain`: `32.8 GiB` OOM -> `569 MiB`), sped up `sqlite_core_50k` by `15.6x`, and brought `full-domains-eva` median overhead to `1.95x` (`1.12x` RSS) with `0` soundness regressions.
 
 ---
@@ -130,19 +131,19 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | 48 | **`KernelStdlibAux_core`** | Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/` | 203 | 516 | 38 | [README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md) |
 | 49 | **`WpGap_core`** | Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers | 48 | 330 | 8 | [README](./wp-gap-verified/README.md) · [TCB](./wp-gap-verified/TCB_AUDIT.md) |
 
-*Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s defects without double-counting. Four integration-level defects (`#180`, `#298`, `#420`, `#421`) are included in the 462-defect total in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).*
+*Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s defects without double-counting. Five integration/proofcheck-level defects (`#180`, `#298`, `#420`, `#421`, `#441`) are included in the 463-defect total in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).*
 
 </details>
 
 ---
 
-## Confirmed Live Defects (462)
+## Confirmed Live Defects (463)
 
-Across all 50 stages and live drop-in integration, formal specification and differential testing uncovered and reproduced **462 unique live defects** in Frama-C (`34.0~beta` / `35.0~~dev`), each tracked on GitHub (`Harvester57/Frama-C-verification`) and refuted by a Rocq negative-witness or unification-soundness theorem:
+Across all 50 stages, live drop-in integration, and `wp-why3-proofcheck`, formal specification and differential testing uncovered and reproduced **463 unique live defects** in Frama-C (`34.0~beta` / `35.0~~dev`), each tracked on GitHub (`Harvester57/Frama-C-verification`) and refuted by a Rocq negative-witness or unification-soundness theorem:
 
 | Failure Class | Count | Representative Examples |
 | :--- | ---: | :--- |
-| **Soundness** | `356` | `Ival.c_rem` returns `Bottom` (`#2`); `Fc_float.of_integer` double-rounding (`#440`); `Int_interval.reduce_sign`/`link` (`#442`); `Ival.intersects` NaN/`Bottom` (`#444`); `WP` `cfloat.mlw` derives `False` on `NaN` (`#165`); `Hptmap.replace` breaks Patricia canonicality (`#416`); `-pp-annot` comment-to-code injection (`#336`). |
+| **Soundness** | `357` | `Ival.c_rem` returns `Bottom` (`#2`); `Fc_float.of_integer` double-rounding (`#440`); `Int_interval.reduce_sign`/`link` (`#442`); `Ival.intersects` NaN/`Bottom` (`#444`); `WP` `cfloat.mlw` derives `False` on `NaN` (`#165`, `#441`); `Hptmap.replace` breaks Patricia canonicality (`#416`); `-pp-annot` comment-to-code injection (`#336`). |
 | **Fatal crashes / UB** | `69` | `Fval.backward_add` `NaN` abort (`#5`); `Symbolic_locs` `Mem_exec` crash (`#58`); `Hptmap` `initial_values` abort (`#418`); `E-ACSL` `INT_MIN % -1` SIGFPE (`#189`). |
 | **Non-termination hangs** | `7` | Partitioning/Traces/Numerors fixpoint hangs (`#69`, `#70`, `#76`, `#134`); `Logic_typing` occurs-check loop (`#298`); `Variadic` wide-char loop (`#413`). |
 | **Precision / functional** | `26` | `Int_val.forward_comp` `intersects i2 i2` typo (`#11`); `RTE` flags `INT_MAX << 0` as error (`#196`); `Hptmap.pretty_prefix` drops valid leaves (`#419`). |
@@ -167,12 +168,12 @@ Full per-stage axiom counts, CompCert bridges, and caveats live in [`./docs/TCB_
 
 ### 1. Host Unit Tests & Linters
 
-Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 50 stages, `dropin-integration`, `cil-clight-bridge`, and `realworld-benchmark`:
+Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 50 stages, `dropin-integration`, `cil-clight-bridge`, `wp-why3-proofcheck`, and `realworld-benchmark`:
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
 python -m pytest -n auto
-$tests = (Resolve-Path "*-verified/tests","dropin-integration/tests","cil-clight-bridge/tests","realworld-benchmark/tests").Path
+$tests = (Resolve-Path "*-verified/tests","dropin-integration/tests","cil-clight-bridge/tests","wp-why3-proofcheck/tests","realworld-benchmark/tests").Path
 python -m ruff check $tests
 python -m ruff format --check $tests
 python -m mypy $tests

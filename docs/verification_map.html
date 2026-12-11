@@ -569,13 +569,13 @@
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
       upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 50 Stages Merged · Unified Drop-In v11 (16-Layer Stack)",
-      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages and wiring Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch (48 active cores live across 16 layers, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 437 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions) plus fc-certc v4 Multi-TU, unified relational/list-pool CertifiedEvaRelChecker (84/84, 100%), and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
+      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages, wiring Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch (48 active cores live across 16 layers, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 437 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions), fc-certc v4 Multi-TU + unified relational/list-pool CertifiedEvaRelChecker (84/84, 100%) + ARM64/RISC-V certification, and wp-why3-proofcheck (12/12 frama_c_wp .mlw Rocq realizations across 1,280 audited theorems, #441 refuted, 108/108 proof-checked WP VCs). Click any module to inspect verified stages, defects, and remaining work.",
       stages: 50,
       stageSplit: "33 Eva · 5 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
       statements: 15982,
       ops: 3955,
-      defects: 462,
-      soundnessDefects: 356,
+      defects: 463,
+      soundnessDefects: 357,
       defectSplit: "69 crash/UB · 7 hangs · 26 precision · 4 valid C99 rejected",
       liveCores: 48,
       liveFixesSummary: "437 live GitHub issues (+ stale_status + 2 Cvalue fwd/bwd) fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7 + 47 WP/Alias v8a + 17 CIL/ACSL v8b + 8 WP Gap v9a + 10 Eva Gap v9b + 10 Eva Tail v10 + #180 in Glue v10b + 4 Track 2 Kernel v11 #440/#442/#443/#444; 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq; 0 regressions)",
@@ -625,20 +625,20 @@
         stagesCount: 5,
         statements: 1440,
         ops: 363,
-        defects: 76,
-        dropinSummary: "100% of soundness-critical WP/Qed/Region/Why3 surface verified AND 5/5 stages wired live across non_eva_patch + v4_patch + wp_full_v8_patch (v8a) + wp_gap_v9_patch (v9a), eliminating all 76 live defects (#154-#179, #219-#221, #227-#235, #282-#291, #299-#310, #420-#429 + #288 Typed; 0 crashes, 414/440 WP/Region ptests identical + 22 soundness + 4 precision on v9a, 0 unexpected regressions).",
+        defects: 77,
+        dropinSummary: "100% of soundness-critical WP/Qed/Region/Why3 surface verified AND 5/5 stages wired live across non_eva_patch + v4_patch + wp_full_v8_patch (v8a) + wp_gap_v9_patch (v9a), eliminating 76 live defects (#154-#179, #219-#221, #227-#235, #282-#291, #299-#310, #420-#429 + #288 Typed), plus wp-why3-proofcheck mechanically realizing all 12/12 frama_c_wp/*.mlw theories in Rocq 9.2 (1,280 audited theorems, uncovering #441 in cfloat.mlw) and certifying 108/108 WP VCs (88/108 direct Rocq replay + 20/108 CVC5/Z3 proof-DAG checked; 0 unexpected regressions).",
         submodules: [
           { name: "Qed + WP Arith, Bitwise, Float & Memory Models (Stage 32 WpQed_core)", loc: 18365, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: lib/qed (8,431) + 13 wp/src modules (9,314) + cfloat.mlw — all 26 live defects (#154-#179) + #421 fixed" },
           { name: "WP VC Generator & Logic Compiler (Stage 38 WpVc_core)", loc: 19380, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: cfgWP, cfgCalculus, cfgInfos, LogicCompiler, Conditions, Filtering — all VC defects (#219-#221, #227-#228) fixed" },
           { name: "WP Interactive Tacticals (Stage 38 WpVc_core + Stage 49 WpGap_core)", loc: 5001, status: "live", note: "Stage 38 + Stage 49 wired live (TacOverflow..TacLemma #229-#235 + TacBitrange #425 via api_bitrange_land_leq_cond, plus 11 remaining tacticals, ProofScript replay, and infinite-carrier Z quantifiers)" },
           { name: "WP Region Analysis & Secondary Memory Models (Stage 39 WpRegionWhy3_core + Stage 49 WpGap_core)", loc: 7997, status: "live", note: "Stage 39 + Stage 49 wired live (#283-#291, #420, Caveat nullable separation #422, Cvalues #423, LogicSemantics #424, wpRTE #426, RefUsage #427 + #288 Typed, Why3Import #428, driver #429)" },
-          { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core + Stage 49 WpGap_core)", loc: 7131, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch (149 axioms, membytes #282 fixed); Stage 49 WpGap_core proves remaining cmath.mlw & membytes_{le,be}.mlw lemmas and audits MemBytes.ml Admit axioms" },
+          { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core + Stage 49 WpGap_core + wp-why3-proofcheck)", loc: 7131, status: "live", note: "12/12 frama_c_wp/*.mlw theories mechanically realized in Rocq 9.2 (1,102/1,102 obligations across 1,280 audited theorems, 0 Admitted, 0 custom axioms), fail-closed SHA-256 + AST drift gate, #282 & #441 fixed in canonical .mlw, and 108/108 WP VCs proof-checked (88/108 zero-SMT-trust Rocq replay + 20/108 CVC5/Z3 cert checked)" },
           { name: "WP Backend Export, Proof Pipeline, Nested Tacticals & CFG (Stage 42 WpBackend_core + Stage 49 WpGap_core)", loc: 6453, status: "live", note: "Stage 42 + Stage 49 wired live (#299-#310 + unstructured goto/variant cycle termination and constructor CFG control flow)" },
           { name: "Prover Drivers, Strategy, Stats, Server & UI", loc: 11000, status: "infra", note: "ProverWhy3 driver glue, Strategy, Stats, GUI/server API" }
         ],
         nextActions: [
-          "100% of WP/Qed/Region/Why3/Backend/Gap defects (#422-#429 + #288 Typed) wired live in wp_gap_v9_patch",
-          "Package 76 WP/Region/Why3/Backend/Gap defects cleanly into cohesive upstream reports"
+          "Propagate canonical #441 cfloat.mlw is_finite guard into drop-in / frama-c-verified",
+          "Package 77 WP/Region/Why3/Backend/Gap defects cleanly into cohesive upstream reports"
         ]
       },
       {
@@ -778,16 +778,16 @@
         module: "Fork Synchronization & Upstream Defect Packaging",
         loc: 0,
         impact: "Production Impact (All 6 Soundness-Critical Pillars 100% Live + Track 2 Closure + 0 Residual Structural Glue)",
-        files: "dropin-integration/ (48 of 50 cores live across 16 layers; 437 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 0 unexpected upstream ptests regressions; fc-certc v4 Multi-TU + 84/84 CertifiedEvaRelChecker + ARM64/RISC-V)",
+        files: "dropin-integration/ (48 of 50 cores live across 16 layers; 437 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 0 unexpected upstream ptests regressions; fc-certc v4 Multi-TU + 84/84 CertifiedEvaRelChecker + ARM64/RISC-V; wp-why3-proofcheck 12/12 .mlw Rocq realizations + 108/108 proof-checked WP VCs)",
         why: "All 48 active verified cores (including Layer 16 kernel_v11_patch closing all 10 Track 2 abstract_interp/ files with 297 verified ops and fixing #440/#442/#443/#444 + residual #7) are live with 0 crashes and 0 unexpected ptests regressions."
       },
       {
         rank: "Parallel Track",
         stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 50 Verified Stages (462 Confirmed Live Defects)",
+        module: "All 50 Verified Stages + wp-why3-proofcheck (463 Confirmed Live Defects)",
         loc: 0,
         impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (356 soundness, 69 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
+        files: "docs/DEFECT_CATALOG.md (357 soundness, 69 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
         why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
