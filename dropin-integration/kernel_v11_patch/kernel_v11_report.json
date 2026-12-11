@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "layer": "kernel_v11_patch",
+  "layer_index": 16,
+  "stack_description": "Additive Layer 16 on top of Layers 1..15 (50-core unified stack through glue_v10_patch), wiring all Wave 1 + Wave 2 Track 2 verified Rocq cores across all 10 files under src/kernel/services/abstract_interp/.",
+  "framac_base_commit": "438c6df4c2",
+  "subpatches": {
+    "int_interval_v11": [
+      "src/kernel/services/abstract_interp/int_interval.ml"
+    ],
+    "int_val_ival_v11": [
+      "src/kernel/services/abstract_interp/int_val.ml",
+      "src/kernel/services/abstract_interp/ival.ml"
+    ],
+    "fval_v11": [
+      "src/kernel/services/abstract_interp/float_interval.ml",
+      "src/kernel/services/abstract_interp/fval.ml"
+    ],
+    "cvalue_offsetmap_v11": [
+      "src/kernel/services/abstract_interp/cvalue.ml",
+      "src/kernel/services/abstract_interp/offsetmap.ml"
+    ],
+    "model_lmap_v11": [
+      "src/kernel/services/abstract_interp/lmap.ml",
+      "src/kernel/services/abstract_interp/lmap_bitwise.ml",
+      "src/kernel/services/abstract_interp/locations.ml"
+    ]
+  },
+  "composition_audit": {
+    "ok": true,
+    "target_file_count": 10,
+    "pairwise_disjoint": true,
+    "vendored_extracted_files": 0,
+    "dummy_glue_count": 0,
+    "extraction_hygiene": {
+      "Ival_core_rocq": {"obj_magic": 0, "assert_false": 0, "phys_eq": 0, "mutable_ref": 0},
+      "Fval_core_rocq": {"obj_magic": 0, "assert_false": 0, "phys_eq": 0, "mutable_ref": 0},
+      "Offsetmap_core_rocq": {"obj_magic": 0, "assert_false": 0, "phys_eq": 0, "mutable_ref": 0},
+      "Cvalue_core_rocq": {"obj_magic": 0, "assert_false": 0, "phys_eq": 0, "mutable_ref": 0},
+      "Model_core_rocq": {"obj_magic": 0, "assert_false": 0, "phys_eq": 0, "mutable_ref": 0}
+    }
+  },
+  "replacement_counts": [
+    {
+      "file": "src/kernel/services/abstract_interp/int_interval.ml",
+      "subpatch": "int_interval_v11",
+      "verified_cores": ["Ival_core_rocq"],
+      "verified_ops_before_l15": 17,
+      "verified_ops_after_l16": 33,
+      "net_new_ops": 16,
+      "remaining_scope_boundary": "Datatype/Structural_descr/pretty-printing, Z.Set widen threshold assembly, fold_int/fold_enum/to_seq OCaml iterators"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/int_val.ml",
+      "subpatch": "int_val_ival_v11",
+      "verified_cores": ["Cvalue_core_rocq"],
+      "verified_ops_before_l15": 8,
+      "verified_ops_after_l16": 45,
+      "net_new_ops": 37,
+      "remaining_scope_boundary": "Datatype/Structural_descr/pretty/hash/compare, fold_int/fold_enum/to_seq iterators, bitwise_signed_not/bitwise_unsigned_not thin wrappers over verified add/neg/cast"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/ival.ml",
+      "subpatch": "int_val_ival_v11",
+      "verified_cores": ["Cvalue_core_rocq"],
+      "verified_ops_before_l15": 3,
+      "verified_ops_after_l16": 13,
+      "net_new_ops": 10,
+      "remaining_scope_boundary": "Datatype/pretty/hash/compare, Long_Double float casts/reinterpretations (outside IEEE-754 binary32/binary64 scope), fold/to_seq iterators, thin dispatchers to verified Int_val and Fval"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/float_interval.ml",
+      "subpatch": "fval_v11",
+      "verified_cores": ["Fval_core_rocq", "Builtins_float_core_rocq"],
+      "verified_ops_before_l15": 41,
+      "verified_ops_after_l16": 62,
+      "net_new_ops": 21,
+      "remaining_scope_boundary": "Long_Double and Real precisions (fall back to Fc_native), Datatype/pretty/hash/compare, Fc_native.backward_mul/div/sqrt and Float32 libm transcendentals"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/fval.ml",
+      "subpatch": "fval_v11",
+      "verified_cores": ["Fval_core_rocq"],
+      "verified_ops_before_l15": 0,
+      "verified_ops_after_l16": 2,
+      "net_new_ops": 2,
+      "notes": "Direct F.next_float and F.prev_float wired to Fval_core_rocq.{next,prev}_float_frama; additionally inherits all 62 verified operations via include Float_interval.Fc_verified (round_to_single_precision_float, bits_of_float32/64_list, inject, inject_singleton, floor/ceil/trunc/round, subdiv_float_interval).",
+      "remaining_scope_boundary": "C FFI float_compare_total (noalloc), pretty-printing, Long_Double/Real next_float/prev_float identity"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/offsetmap.ml",
+      "subpatch": "cvalue_offsetmap_v11",
+      "verified_cores": ["Offsetmap_core_rocq", "Model_core_rocq"],
+      "verified_ops_before_l15": 0,
+      "verified_ops_after_l16": 43,
+      "net_new_ops": 43,
+      "remaining_scope_boundary": "Hash-consed AVL tree navigation/zippers/NewoHashconsTbl/Binary_cache (Option B architecture preserving O(log N) sharing), Datatype/pretty_generic/Bit_utils formatting, OCaml iter/fold combinators"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/cvalue.ml",
+      "subpatch": "cvalue_offsetmap_v11",
+      "verified_cores": ["Cvalue_core_rocq", "Offsetmap_core_rocq", "Model_core_rocq"],
+      "verified_ops_before_l15": 0,
+      "verified_ops_after_l16": 54,
+      "net_new_ops": 54,
+      "remaining_scope_boundary": "CIL-dependent pretty_typ/pretty_base_offsets_typ/pretty_enumitem_set, Datatype/Structural_descr, State_builder StringOffsetmaps cache, weak-base cardinality/comparison guards, thin Cvalue.Model wrappers over verified Lmap"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/locations.ml",
+      "subpatch": "model_lmap_v11",
+      "verified_cores": ["Model_core_rocq"],
+      "verified_ops_before_l15": 1,
+      "verified_ops_after_l16": 10,
+      "net_new_ops": 9,
+      "remaining_scope_boundary": "CIL-dependent of_varinfo/of_type_offset/size_of_varinfo/is_volatile, Datatype/pretty_loc/pretty_english, Addresses.Bits.to_bytes absolute-address conversion"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/lmap.ml",
+      "subpatch": "model_lmap_v11",
+      "verified_cores": ["Model_core_rocq"],
+      "verified_ops_before_l15": 1,
+      "verified_ops_after_l16": 21,
+      "net_new_ops": 20,
+      "remaining_scope_boundary": "Layer 6 Hptmap O(log N) patricia-tree container & persistent caches, Base.update_variable_validity mutable widening side effect, Datatype/pretty/pretty_diff/filter_by_shape"
+    },
+    {
+      "file": "src/kernel/services/abstract_interp/lmap_bitwise.ml",
+      "subpatch": "model_lmap_v11",
+      "verified_cores": ["Model_core_rocq"],
+      "verified_ops_before_l15": 1,
+      "verified_ops_after_l16": 14,
+      "net_new_ops": 13,
+      "remaining_scope_boundary": "Layer 6 Hptmap O(log N) container, Datatype/pretty/pretty_debug, fold_join_zone/fold_base/iter_base OCaml iterators"
+    }
+  ],
+  "totals": {
+    "files_patched": 10,
+    "verified_ops_before_l15": 72,
+    "verified_ops_after_l16": 297,
+    "net_new_verified_ops": 225
+  },
+  "validation": {
+    "build_and_install_ok": true,
+    "probes": {
+      "l15_passed": 25,
+      "l15_failed": 5,
+      "l15_failed_names": [
+        "int_interval_diff_if_one",
+        "defect_440_single_rounding_int_to_float",
+        "trap13_cvalue_cast_physical_sharing",
+        "defect_443_lmap_oob_paste_returns_bottom",
+        "trap15_lmap_bitwise_canonical_join"
+      ],
+      "l16_passed": 30,
+      "l16_failed": 0,
+      "all_passed": true
+    },
+    "c99_reproducers": {
+      "defect_440_double_rounding.c": "hit_exact = {1}, no double-rounding",
+      "control_440_exact_int_to_float.c": "ok = {1}",
+      "defect_443_oob_paste.c": "NON TERMINATING FUNCTION (Bottom)",
+      "control_443_inbounds_paste.c": "res = {33}",
+      "precision_trap8_and_residual7.c": "c_and = {0..7}, c_or = {8..11}, c_xor = {4..7}, x tightened to {0; 1; 256; 257}"
+    },
+    "ptests": {
+      "suites": [
+        "plugins/eva/tests/value",
+        "plugins/eva/tests/float",
+        "plugins/eva/tests/builtins",
+        "plugins/eva/tests/idct",
+        "tests/misc",
+        "tests/spec",
+        "tests/syntax"
+      ],
+      "l15_logs": 3258,
+      "l16_logs": 3258,
+      "total_diffs": 5,
+      "new_crashes": 0,
+      "unexpected_regressions": 0,
+      "l15_seconds": 40.091,
+      "l16_seconds": 34.37,
+      "ptests_wall_ratio": 0.8573
+    },
+    "performance_benchmark": {
+      "workloads": [
+        "idct",
+        "bitwise",
+        "shift",
+        "big_struct",
+        "array_bounds",
+        "float_conv",
+        "cast_float",
+        "builtins_mem",
+        "from_inout"
+      ],
+      "iterations": 5,
+      "warmup_runs": 1,
+      "l15_median_seconds": 3.4014,
+      "l15_min_seconds": 3.0342,
+      "l16_median_seconds": 2.8332,
+      "l16_min_seconds": 2.6319,
+      "wall_median_ratio": 0.833,
+      "wall_min_ratio": 0.8674,
+      "budget_max_ratio": 1.05,
+      "within_budget": true
+    }
+  }
+}
