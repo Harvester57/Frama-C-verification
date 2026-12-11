@@ -1,19 +1,21 @@
-"""Host QA test suite for cil-clight-bridge and fc-certc v3.
+"""Host QA test suite for cil-clight-bridge and fc-certc v4.
 
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
   fresh extraction reproducibility, zarith_shim parity with fval-verified,
-  149/149 audited theorems, 19 negative witnesses, 34 exported ops)
+  202/202 audited theorems, 23 negative witnesses, 36 exported ops)
 - certc_report.json (5/5 flagship showcase + 3/3 real-world open-source C modules
   + 2/2 Multi-TU projects + 12/12 3-architecture cross-compilation matrix with
-  ELF header verification and QEMU/cross-GCC bit-exact parity + 25/25 adversarial
-  rejections at exact gate with 0 binaries emitted; strictly higher v3
-  CertifiedEvaChecker coverage across all three suites)
+  ELF header verification and QEMU/cross-GCC bit-exact parity + adversarial
+  rejections at exact gate with 0 binaries emitted + positive tmp_user check;
+  84/84 CertifiedEvaRelChecker coverage across all three suites)
+- Static hygiene and regression guards over hardened OCaml glue
+  (export_cil_sexp.ml, parse_clight.ml, cil_clight_validator.ml) and fc_certc.py
 - Pinned SHA-256 provenance of all real-world sources in showcase/realworld/SOURCES.json
 - All generated JSON and self-contained offline HTML Assurance Certificates
   (single-TU, Multi-TU, aarch64-linux, riscv64-linux)
-- README.md, TCB_AUDIT.md, and FORK_SYNC_NOTES.md numerical consistency and
-  explicit ./ or ../ relative Markdown links
+- README.md, TCB_AUDIT.md, and FORK_SYNC_NOTES.md numerical consistency,
+  honest TCB boundary accounting, and explicit ./ or ../ relative Markdown links
 - Repository hygiene: LF line endings, zero emojis, zero solver caches or stray
   build outputs.
 """
@@ -21,9 +23,11 @@ Validates:
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 from typing import Any
 
 BRIDGE_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -277,13 +281,13 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
         assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
 
-    # Adversarial suite (>= 29 cases: 10 UB + 11 single-TU bridge + 6 Multi-TU + 2 cross-arch)
-    assert int(report["adversarial_total"]) >= 29
-    assert report["adversarial_passed"] == report["adversarial_total"]
-    assert int(report["adversarial_ub_gate_passed"]) >= 10
-    assert int(report["adversarial_bridge_gate_passed"]) >= 11
-    assert int(report["adversarial_multitu_gate_passed"]) >= 6
-    assert int(report["adversarial_cross_arch_gate_passed"]) >= 2
+    # Adversarial suite (35 cases: 10 UB + 17 bridge + 6 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) == 35
+    assert report["adversarial_passed"] == 35
+    assert int(report["adversarial_ub_gate_passed"]) == 10
+    assert int(report["adversarial_bridge_gate_passed"]) == 17
+    assert int(report["adversarial_multitu_gate_passed"]) == 6
+    assert int(report["adversarial_cross_arch_gate_passed"]) == 2
 
     cases = report["adversarial_cases"]
     assert isinstance(cases, list)
@@ -314,6 +318,30 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert req_id in case_map, f"Missing adversarial case {req_id}"
         assert case_map[req_id]["actual_diagnostic"] == req_diag
         assert case_map[req_id]["no_binary_produced"] is True
+
+    for req_id, req_diag, req_sub in (
+        ("bridge_12_int128", "ExportCilError", "export_cil:"),
+        ("bridge_13_long_double", "ExportCilError", "FLongDouble"),
+        ("bridge_14_strlit_clight", "ParseClightError", "parse_clight:"),
+        ("bridge_15_undeclared_temp_clight", "ParseClightError", "$99"),
+        ("bridge_16_unknown_cil_json_kind", "ValidateGlueError", "validate_glue:"),
+        ("bridge_17_const_cast_truncation", "ImplicitCastMismatch", None),
+    ):
+        assert req_id in case_map, f"Missing hardened adversarial case {req_id}"
+        assert case_map[req_id]["actual_diagnostic"] == req_diag
+        assert case_map[req_id]["no_binary_produced"] is True
+        if req_sub is not None:
+            assert req_sub in str(case_map[req_id].get("error_detail", ""))
+
+    tmp_pos = report.get("tmp_user_positive_check")
+    assert isinstance(tmp_pos, dict), "Missing tmp_user_positive_check in certc_report.json"
+    assert tmp_pos["passed"] is True
+    assert tmp_pos["certified"] is True
+    assert tmp_pos["locals_temp_flags"]["tmp_user"] is False
+    assert tmp_pos["locals_temp_flags"]["tmp"] is False
+    assert tmp_pos["body_var_kinds"]["tmp_user"] == ["var"]
+    assert tmp_pos["body_var_kinds"]["tmp"] == ["var"]
+    assert tmp_pos["run_exit_code"] == 0
 
     for case in cases:
         assert isinstance(case, dict)
@@ -457,7 +485,9 @@ def test_docs_consistency_and_markdown_links() -> None:
             resolved = (md_path.parent / rel_file).resolve()
             assert resolved.exists(), f"Broken relative link {target!r} in {md_path.name} -> {resolved}"
 
-    # Ensure honest TCB sections are present
+    # Ensure honest TCB sections are present and dishonest claims stay absent
+    assert "zero soundness decisions" not in readme.lower()
+    assert "zero soundness decisions" not in tcb.lower()
     for required_topic in (
         "export_cil_sexp.ml",
         "parse_clight.ml",
@@ -474,8 +504,192 @@ def test_docs_consistency_and_markdown_links() -> None:
         "CertifiedEvaListPool.v",
         "48-Core",
         "qemu-aarch64",
+        "lower_stmt",
+        "addr_taken_vars",
+        "init_st",
+        "no_hoisted_set",
+        "ValidateGlueError",
+        "ExportCilError",
+        "int_in_range_of_cl_type",
+        "z_in_btype_range",
+        "alloc_cl_fresh_temp",
     ):
         assert required_topic in tcb
+
+
+def _load_py_module(name: str, path: pathlib.Path) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_glue_hardening_static_hygiene() -> None:
+    exporter_ml = (FC_CERTC_DIR / "export_cil_sexp.ml").read_text(encoding="utf-8")
+    parser_ml = (FC_CERTC_DIR / "parse_clight.ml").read_text(encoding="utf-8")
+    validator_ml = (FC_CERTC_DIR / "cil_clight_validator.ml").read_text(encoding="utf-8")
+    driver_py = (FC_CERTC_DIR / "fc_certc.py").read_text(encoding="utf-8")
+
+    # 1. export_cil_sexp.ml: no silent IInt128/IUInt128/FLongDouble coercions; strict is_cil_temp
+    for forbidden_export in (
+        'IInt128 -> ("i64"',
+        'IUInt128 -> ("i64"',
+        "FDouble | FFloat64 | FLongDouble",
+    ):
+        assert forbidden_export not in exporter_ml, (
+            f"Silent coercion regression in export_cil_sexp.ml: {forbidden_export!r}"
+        )
+    for required_export in (
+        'IInt128 -> failwith "export_cil:',
+        'IUInt128 -> failwith "export_cil:',
+        'FLongDouble -> failwith "export_cil:',
+        "export_cil: unsupported variadic",
+        "export_cil: unsupported type TBuiltin_va_list",
+        "export_cil: unsupported top-level inline assembly",
+    ):
+        assert required_export in exporter_ml, f"Missing fail-closed guard in export_cil_sexp.ml: {required_export!r}"
+
+    m_temp = re.search(r"let is_cil_temp[^\n]*\n(.*?)\n\n", exporter_ml, re.DOTALL)
+    assert m_temp is not None, "Missing is_cil_temp definition in export_cil_sexp.ml"
+    is_cil_temp_body = m_temp.group(1)
+    assert '"tmp"' not in is_cil_temp_body and '"tmp_"' not in is_cil_temp_body, (
+        f"is_cil_temp must not match user local prefix tmp/tmp_: {is_cil_temp_body!r}"
+    )
+    assert "vi.vtemp" in is_cil_temp_body and "vi.vdescr" in is_cil_temp_body
+
+    # 2. parse_clight.ml: range-guarded constant casts, fail-closed string literals & undeclared temps
+    assert "let int_in_range_of_cl_type" in parser_ml
+    assert "int_in_range_of_cl_type z src_ty && int_in_range_of_cl_type z ty" in parser_ml
+    assert "| TStrLit _ -> EConstInt" not in parser_ml
+    assert "parse_clight: unsupported string literal" in parser_ml
+    assert "parse_clight: undeclared temporary" in parser_ml
+
+    # 3. cil_clight_validator.ml: no silent JSON wildcards, no 900001 temp fabrication,
+    #    range-guarded constant retagging, and structured ValidateGlueError emission
+    assert "900001" not in validator_ml, "Hardcoded 900001 call-return temp ID regression"
+    assert "let z_in_btype_range" in validator_ml
+    assert "let alloc_cl_fresh_temp" in validator_ml
+    for deleted_wildcard in (
+        "| _ -> BTvoid",
+        "| _ -> IDSpace (z 0)",
+        "| _ -> BAbsfloat",
+        "| _ -> CEConstInt (z 0, ty)",
+        "| _ -> CLVar (z 0, ty)",
+        "| _ -> CSSkip",
+    ):
+        assert deleted_wildcard not in validator_ml, (
+            f"Deleted silent wildcard reappeared in cil_clight_validator.ml: {deleted_wildcard!r}"
+        )
+    for required_val in (
+        '"ValidateGlueError"',
+        '"glue_error"',
+        'String.starts_with ~prefix:"validate_glue:"',
+        "validate_glue: unknown CIL statement kind:",
+        "validate_glue: unknown CIL expression kind:",
+        "validate_glue: unknown btype kind:",
+    ):
+        assert required_val in validator_ml, (
+            f"Missing ValidateGlueError guard in cil_clight_validator.ml: {required_val!r}"
+        )
+
+    # 4. fc_certc.py: handles both ValidateGlueError and ExportCilError / export_cil:
+    for required_driver in (
+        "ValidateGlueError",
+        "glue_error",
+        "validate_glue:",
+        "ExportCilError",
+        "export_error",
+        "export_cil:",
+    ):
+        assert required_driver in driver_py, f"Missing glue error handling in fc_certc.py: {required_driver!r}"
+
+    # 5. All 6 new adversarial fixtures + positive_tmp_user exist and are registered in run_showcase.py
+    adv_dir = SHOWCASE_DIR / "adversarial"
+    for rel_fixture in (
+        "bridge_12_int128.c",
+        "bridge_13_long_double.c",
+        "bridge_14_strlit_clight/valid.c",
+        "bridge_14_strlit_clight/strlit.light.c",
+        "bridge_15_undeclared_temp_clight/valid.c",
+        "bridge_15_undeclared_temp_clight/undeclared_temp.light.c",
+        "bridge_16_unknown_cil_json_kind/malformed_cil.json",
+        "bridge_16_unknown_cil_json_kind/valid.light.c",
+        "bridge_17_const_cast_truncation/valid.c",
+        "bridge_17_const_cast_truncation/const_cast_truncation.light.c",
+        "positive_tmp_user.c",
+    ):
+        assert (adv_dir / rel_fixture).is_file(), f"Missing regression fixture: {rel_fixture}"
+
+    showcase_mod = _load_py_module("run_showcase_mod", SHOWCASE_DIR / "run_showcase.py")
+    adv_cases: list[dict[str, Any]] = showcase_mod.ADVERSARIAL_CASES
+    assert len(adv_cases) == 35
+    reg_ids = {str(c["id"]) for c in adv_cases}
+    for req_id in (
+        "bridge_12_int128",
+        "bridge_13_long_double",
+        "bridge_14_strlit_clight",
+        "bridge_15_undeclared_temp_clight",
+        "bridge_16_unknown_cil_json_kind",
+        "bridge_17_const_cast_truncation",
+    ):
+        assert req_id in reg_ids, f"Adversarial case {req_id!r} not registered in run_showcase.py"
+
+
+def test_fc_certc_glue_error_classification(tmp_path: pathlib.Path) -> None:
+    fc_mod = _load_py_module("fc_certc_mod", FC_CERTC_DIR / "fc_certc.py")
+
+    # ExportCilError extraction from Frama-C stderr/stdout
+    err = fc_mod.extract_export_cil_error(
+        '[kernel] Unexpected error (Failure("export_cil: unsupported integer kind IInt128")).\n',
+        "",
+    )
+    assert err == "export_cil: unsupported integer kind IInt128"
+    assert fc_mod.extract_export_cil_error("[kernel] syntax error\n", "") is None
+
+    # ValidateGlueError from structured verdict JSON
+    verdict_json = tmp_path / "verdict.json"
+    verdict_json.write_text(
+        json.dumps(
+            {
+                "status": "error",
+                "mode": "single_tu",
+                "target": "x86_64-linux",
+                "machdep_check": "error",
+                "composite_env_check": "error",
+                "program_validation": "error",
+                "error_kind": "ValidateGlueError",
+                "glue_error": "validate_glue: unknown CIL statement kind: bogus_stmt_kind",
+            }
+        ),
+        encoding="utf-8",
+    )
+    dummy_res = subprocess.CompletedProcess(args=["validator"], returncode=1, stdout="", stderr="")
+    parsed = fc_mod.parse_validator_verdict(verdict_json, dummy_res, mode="single_tu")
+    assert parsed["error_kind"] == "ValidateGlueError"
+    assert parsed["glue_error"] == "validate_glue: unknown CIL statement kind: bogus_stmt_kind"
+
+    # ValidateGlueError and ParseClightError from stderr fallback (no verdict JSON file)
+    missing = tmp_path / "missing_verdict.json"
+    glue_res = subprocess.CompletedProcess(
+        args=["validator"],
+        returncode=1,
+        stdout="",
+        stderr='Fatal error: exception Failure("validate_glue: unknown btype kind: foo")',
+    )
+    parsed_glue = fc_mod.parse_validator_verdict(missing, glue_res, mode="single_tu")
+    assert parsed_glue["error_kind"] == "ValidateGlueError"
+    assert "validate_glue: unknown btype kind: foo" in parsed_glue["glue_error"]
+
+    parse_res = subprocess.CompletedProcess(
+        args=["validator"],
+        returncode=1,
+        stdout="",
+        stderr="Fatal error: exception Failure(\"parse_clight: undeclared temporary '$99'\")",
+    )
+    parsed_cl = fc_mod.parse_validator_verdict(missing, parse_res, mode="multi_tu")
+    assert parsed_cl["error_kind"] == "ParseClightError"
+    assert "parse_clight: undeclared temporary '$99'" in parsed_cl["parser_error"]
 
 
 def test_repo_hygiene_lf_no_emoji_no_caches() -> None:

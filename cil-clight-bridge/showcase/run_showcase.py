@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Offline runner for the fc-certc v3 showcase, real-world corpus, Multi-TU projects,
-3-architecture cross-compilation matrix, and 25-case adversarial suite.
+"""Offline runner for the fc-certc v4 showcase, real-world corpus, Multi-TU projects,
+3-architecture cross-compilation matrix, 35-case adversarial suite, and
+positive glue regression checks.
 
 Runs strictly offline inside framac-certc:local (--network=none):
   - 5 flagship single-TU C99 modules (x86_64-linux, 4-way oracle parity)
@@ -10,7 +11,8 @@ Runs strictly offline inside framac-certc:local (--network=none):
     riscv64-linux) across 4 modules with ELF verification, QEMU user-mode
     execution, and bit-exact cross-architecture parity against native 4-way
     and cross-GCC oracles
-  - 25 adversarial rejection cases (0 binaries emitted)
+  - 35 adversarial rejection cases (0 binaries emitted)
+  - Positive `tmp_user` local-variable classification & certification check
 Writes cil-clight-bridge/reports/certc_report.json and Assurance Certificates.
 """
 
@@ -349,6 +351,80 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "ParseClightError",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_12_int128",
+        "sources": ["adversarial/bridge_12_int128.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ExportCilError",
+        "expected_error_substring": "export_cil: unsupported integer kind IInt128",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_13_long_double",
+        "sources": ["adversarial/bridge_13_long_double.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ExportCilError",
+        "expected_error_substring": "FLongDouble",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_14_strlit_clight",
+        "sources": ["adversarial/bridge_14_strlit_clight/valid.c"],
+        "clight_fixture": "adversarial/bridge_14_strlit_clight/strlit.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ParseClightError",
+        "expected_error_substring": "parse_clight: unsupported string literal",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_15_undeclared_temp_clight",
+        "sources": ["adversarial/bridge_15_undeclared_temp_clight/valid.c"],
+        "clight_fixture": "adversarial/bridge_15_undeclared_temp_clight/undeclared_temp.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ParseClightError",
+        "expected_error_substring": "parse_clight: undeclared temporary '$99'",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_16_unknown_cil_json_kind",
+        "sources": ["adversarial/bridge_16_unknown_cil_json_kind/malformed_cil.json"],
+        "cil_fixture": "adversarial/bridge_16_unknown_cil_json_kind/malformed_cil.json",
+        "clight_fixture": "adversarial/bridge_16_unknown_cil_json_kind/valid.light.c",
+        "mode": "malformed_cil_json",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ValidateGlueError",
+        "expected_error_substring": "validate_glue: unknown CIL statement kind: bogus_stmt_kind",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_17_const_cast_truncation",
+        "sources": ["adversarial/bridge_17_const_cast_truncation/valid.c"],
+        "clight_fixture": "adversarial/bridge_17_const_cast_truncation/const_cast_truncation.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ImplicitCastMismatch",
         "target": "x86_64-linux",
         "machdep": "gcc_x86_64",
         "wp": False,
@@ -784,6 +860,7 @@ def run_adversarial_case(
 
     actual_gate: str | None = None
     actual_diag: str | None = None
+    actual_error_detail: str | None = None
     rc = 0
     stderr = ""
 
@@ -835,15 +912,58 @@ def run_adversarial_case(
             if rc != 0:
                 actual_gate = "bridge_gate"
                 if verdict_json.is_file():
-                    actual_diag = json.loads(verdict_json.read_text(encoding="utf-8")).get("error_kind")
+                    vdata = json.loads(verdict_json.read_text(encoding="utf-8"))
+                    actual_diag = vdata.get("error_kind")
+                    actual_error_detail = vdata.get("parser_error") or vdata.get("glue_error")
                 elif "parse_clight:" in stderr:
                     actual_diag = "ParseClightError"
+                    actual_error_detail = stderr
+                elif "validate_glue:" in stderr:
+                    actual_diag = "ValidateGlueError"
+                    actual_error_detail = stderr
                 else:
                     actual_diag = "ControlFlowMismatch"
         else:
             rc = fc_res.returncode
             stderr = (fc_res.stderr or fc_res.stdout or "").strip()
             actual_gate = "ub_and_spec_gate"
+    elif mode == "malformed_cil_json":
+        case_dir = tmp / cid
+        case_dir.mkdir(parents=True, exist_ok=True)
+        verdict_json = case_dir / "verdict.json"
+        cil_fixture = showcase_dir / str(case["cil_fixture"])
+        clight_path = showcase_dir / str(case["clight_fixture"])
+        res = subprocess.run(
+            [
+                str(validator_exe),
+                "--cil",
+                str(cil_fixture),
+                "--clight",
+                str(clight_path),
+                "--target",
+                str(case["target"]),
+                "--out",
+                str(verdict_json),
+            ],
+            cwd=str(case_dir),
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        rc = res.returncode
+        stderr = (res.stderr or res.stdout or "").strip()
+        if rc != 0:
+            actual_gate = "bridge_gate"
+            if verdict_json.is_file():
+                vdata = json.loads(verdict_json.read_text(encoding="utf-8"))
+                actual_diag = vdata.get("error_kind")
+                actual_error_detail = vdata.get("glue_error") or vdata.get("parser_error")
+            elif "validate_glue:" in stderr:
+                actual_diag = "ValidateGlueError"
+                actual_error_detail = stderr
+            else:
+                actual_diag = "ControlFlowMismatch"
     elif mode == "forged_id_table":
         case_dir = tmp / cid
         case_dir.mkdir(parents=True, exist_ok=True)
@@ -939,23 +1059,33 @@ def run_adversarial_case(
         stderr = res.stderr.strip()
         cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
         actual_gate = cert_data.get("failed_gate")
-        actual_diag = cert_data.get("bridge_validation", {}).get("error_kind")
+        br_val = cert_data.get("bridge_validation", {})
+        actual_diag = br_val.get("error_kind")
+        actual_error_detail = (
+            br_val.get("export_error")
+            or br_val.get("glue_error")
+            or br_val.get("parser_error")
+            or cert_data.get("framac_verification", {}).get("export_error")
+        )
 
     no_binary = not out_bin.exists()
     gate_match = actual_gate == case["expected_gate"]
     diag_match = case["expected_diagnostic"] is None or actual_diag == case["expected_diagnostic"]
-    case_passed = rc != 0 and no_binary and gate_match and diag_match
+    exp_sub = case.get("expected_error_substring")
+    sub_match = exp_sub is None or (isinstance(actual_error_detail, str) and str(exp_sub) in actual_error_detail)
+    case_passed = rc != 0 and no_binary and gate_match and diag_match and sub_match
     if not case_passed:
         print(
             f"  [FAIL] {cid}: rc={rc} no_bin={no_binary} "
             f"gate={actual_gate} (exp {case['expected_gate']}) "
             f"diag={actual_diag} (exp {case['expected_diagnostic']}) "
+            f"detail={actual_error_detail} (exp_sub {exp_sub}) "
             f"stderr={stderr}"
         )
     else:
         print(f"  [REJECTED OK] {cid}: gate={actual_gate} diag={actual_diag or 'ub_alarm'} no_binary=True")
 
-    return case_passed, {
+    result_entry: dict[str, Any] = {
         "id": cid,
         "source": str(case["sources"][0]),
         "sources": list(case["sources"]),
@@ -967,6 +1097,122 @@ def run_adversarial_case(
         "no_binary_produced": no_binary,
         "exit_code": rc,
         "passed": case_passed,
+    }
+    if actual_error_detail is not None:
+        result_entry["error_detail"] = actual_error_detail
+    return case_passed, result_entry
+
+
+def _collect_var_kinds(node: Any, target_names: set[str], found: dict[str, set[str]]) -> None:
+    if isinstance(node, dict):
+        nm = node.get("name")
+        kd = node.get("kind")
+        if isinstance(nm, str) and nm in target_names and isinstance(kd, str):
+            found.setdefault(nm, set()).add(kd)
+        for v in node.values():
+            _collect_var_kinds(v, target_names, found)
+    elif isinstance(node, list):
+        for item in node:
+            _collect_var_kinds(item, target_names, found)
+
+
+def run_tmp_user_positive_check(
+    *,
+    showcase_dir: pathlib.Path,
+    fc_certc_py: pathlib.Path,
+    tools_dir: pathlib.Path,
+    rocq_report: pathlib.Path,
+    tmp: pathlib.Path,
+) -> tuple[bool, dict[str, Any]]:
+    src = showcase_dir / "adversarial" / "positive_tmp_user.c"
+    case_dir = tmp / "positive_tmp_user"
+    case_dir.mkdir(parents=True, exist_ok=True)
+    cil_json = case_dir / "tmp_user.cil.json"
+    out_bin = case_dir / "tmp_user.bin"
+    cert_json = case_dir / "tmp_user.cert.json"
+    exporter_cmxs = tools_dir / "export_cil_sexp.cmxs"
+    framac_bin = shutil.which("frama-c-verified") or "frama-c-verified"
+
+    fc_env = os.environ.copy()
+    fc_env["FC_CERTC_EXPORT_JSON"] = str(cil_json)
+    fc_res = subprocess.run(
+        [framac_bin, "-machdep", "gcc_x86_64", "-load-module", str(exporter_cmxs), str(src)],
+        cwd=str(case_dir),
+        env=fc_env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+
+    checked_vars = ("tmp_user", "tmp")
+    local_temp_flags: dict[str, bool | None] = {name: None for name in checked_vars}
+    body_kinds: dict[str, set[str]] = {}
+    export_ok = fc_res.returncode == 0 and cil_json.is_file()
+    if export_ok:
+        cil_data = json.loads(cil_json.read_text(encoding="utf-8"))
+        for fn in cil_data.get("functions", []):
+            if fn.get("name") == "compute_with_tmp_user":
+                for loc in fn.get("locals", []):
+                    lname = loc.get("name")
+                    if lname in local_temp_flags:
+                        local_temp_flags[str(lname)] = bool(loc.get("temp"))
+                _collect_var_kinds(fn.get("body"), set(checked_vars), body_kinds)
+
+    locals_not_temp = all(local_temp_flags[v] is False for v in checked_vars)
+    refs_are_var = all(body_kinds.get(v) == {"var"} for v in checked_vars)
+
+    cmd = [
+        sys.executable,
+        str(fc_certc_py),
+        "--target",
+        "x86_64-linux",
+        "--cert-eva",
+        "--tools-dir",
+        str(tools_dir),
+        "--rocq-report",
+        str(rocq_report),
+        "-o",
+        str(out_bin),
+        "--cert",
+        str(cert_json),
+        str(src),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+    cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
+    certified = res.returncode == 0 and out_bin.is_file() and cert_data.get("status") == "certified"
+    run_rc = -1
+    if certified:
+        exec_res = subprocess.run([str(out_bin)], capture_output=True, text=True, timeout=30, check=False)
+        run_rc = exec_res.returncode
+
+    body_kinds_sorted = {k: sorted(v) for k, v in sorted(body_kinds.items())}
+    passed = export_ok and locals_not_temp and refs_are_var and certified and run_rc == 0
+    if passed:
+        print(
+            "  [PASS] positive_tmp_user: "
+            f"locals_temp={local_temp_flags} body_kinds={body_kinds_sorted} "
+            f"certified=True run_rc={run_rc}"
+        )
+    else:
+        print(
+            "  [FAIL] positive_tmp_user: "
+            f"export_ok={export_ok} locals_temp={local_temp_flags} "
+            f"body_kinds={body_kinds_sorted} "
+            f"certified={certified} run_rc={run_rc} stderr={res.stderr.strip()}"
+        )
+
+    return passed, {
+        "id": "positive_tmp_user",
+        "source": "adversarial/positive_tmp_user.c",
+        "passed": passed,
+        "export_ok": export_ok,
+        "locals_temp_flags": local_temp_flags,
+        "body_var_kinds": body_kinds_sorted,
+        "certified": certified,
+        "bridge_status": cert_data.get("bridge_validation", {}).get("status", "error"),
+        "certified_eva_functions": cert_data.get("bridge_validation", {}).get("certified_eva_functions", 0),
+        "run_exit_code": run_rc,
     }
 
 
@@ -1109,6 +1355,17 @@ def main() -> int:
                 all_ok = False
             adversarial_results.append(adv_entry)
 
+        print("\n=== Running Positive Glue Regression Checks (tmp_user) ===")
+        tmp_user_ok, tmp_user_entry = run_tmp_user_positive_check(
+            showcase_dir=showcase_dir,
+            fc_certc_py=fc_certc_py,
+            tools_dir=tools_dir,
+            rocq_report=rocq_report,
+            tmp=tmp,
+        )
+        if not tmp_user_ok:
+            all_ok = False
+
     total_fns = sum(int(m["functions_validated"]) for m in showcase_results)
     total_cert_eva = sum(int(m["certified_eva_functions"]) for m in showcase_results)
     rw_total_fns = sum(int(m["functions_validated"]) for m in realworld_results)
@@ -1183,6 +1440,7 @@ def main() -> int:
         "adversarial_multitu_gate_passed": sum(1 for c in mt_cases if c["passed"]),
         "adversarial_cross_arch_gate_total": len(xa_cases),
         "adversarial_cross_arch_gate_passed": sum(1 for c in xa_cases if c["passed"]),
+        "tmp_user_positive_check": tmp_user_entry,
         "showcase_modules": showcase_results,
         "realworld_modules": realworld_results,
         "multitu_modules": multitu_results,

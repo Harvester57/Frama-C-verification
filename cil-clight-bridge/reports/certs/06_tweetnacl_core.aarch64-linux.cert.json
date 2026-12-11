@@ -5,7 +5,7 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-11T04:32:36Z",
+  "timestamp_utc": "2026-12-11T19:46:08Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
@@ -45,7 +45,7 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
+    "rocq_report_sha256": "46bcba401644d9b7ec661bbdc719505c2caefcd515d2c6055c5d442c1436dc39",
     "extracted_sha256": {
       "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
       "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
@@ -349,7 +349,7 @@
     ],
     "compiled": true,
     "output_path": "06_tweetnacl_core.aarch64-linux.ccomp.bin",
-    "binary_sha256": "4917d0daf7b15cdf5c6830e82b02cbb182b0666a45a17f83c0103953950be9e3",
+    "binary_sha256": "171e359cb9bea6a525b8139bfe12b344c246a9a0dc64687ed4e93b6c86b0989c",
     "binary_size_bytes": 71160,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",

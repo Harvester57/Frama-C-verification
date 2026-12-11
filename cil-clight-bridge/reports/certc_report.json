@@ -129,16 +129,38 @@
   "cross_arch_matrix_total": 12,
   "cross_arch_matrix_passed": 12,
   "cross_arch_parity_all_ok": true,
-  "adversarial_total": 29,
-  "adversarial_passed": 29,
+  "adversarial_total": 35,
+  "adversarial_passed": 35,
   "adversarial_ub_gate_total": 10,
   "adversarial_ub_gate_passed": 10,
-  "adversarial_bridge_gate_total": 11,
-  "adversarial_bridge_gate_passed": 11,
+  "adversarial_bridge_gate_total": 17,
+  "adversarial_bridge_gate_passed": 17,
   "adversarial_multitu_gate_total": 6,
   "adversarial_multitu_gate_passed": 6,
   "adversarial_cross_arch_gate_total": 2,
   "adversarial_cross_arch_gate_passed": 2,
+  "tmp_user_positive_check": {
+    "id": "positive_tmp_user",
+    "source": "adversarial/positive_tmp_user.c",
+    "passed": true,
+    "export_ok": true,
+    "locals_temp_flags": {
+      "tmp_user": false,
+      "tmp": false
+    },
+    "body_var_kinds": {
+      "tmp": [
+        "var"
+      ],
+      "tmp_user": [
+        "var"
+      ]
+    },
+    "certified": true,
+    "bridge_status": "ok",
+    "certified_eva_functions": 2,
+    "run_exit_code": 0
+  },
   "showcase_modules": [
     {
       "id": "01_chacha20_crypto",
@@ -151,7 +173,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.527,
+      "pipeline_seconds": 3.601,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -224,11 +246,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_median_ms": 3.311,
-      "gcc_o2_median_ms": 1.982,
-      "clang_o2_median_ms": 0.97,
-      "ccomp_vs_gcc_o2_ratio": 1.671,
-      "ccomp_vs_clang_o2_ratio": 3.413,
+      "ccomp_median_ms": 3.114,
+      "gcc_o2_median_ms": 1.721,
+      "clang_o2_median_ms": 0.897,
+      "ccomp_vs_gcc_o2_ratio": 1.809,
+      "ccomp_vs_clang_o2_ratio": 3.472,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -236,28 +258,28 @@
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 8.348
+          "median_ms": 8.472
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 1.982
+          "median_ms": 1.721
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 10.374
+          "median_ms": 10.494
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 0.97
+          "median_ms": 0.897
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -265,7 +287,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/01_chacha20_crypto.cert.json",
       "cert_html": "certs/01_chacha20_crypto.cert.html",
-      "binary_sha256": "7848a5571cb501ddf82c220e182378394815fe83aa089d532b93761d79baa8f7"
+      "binary_sha256": "b882e9f4ef9e841d020e15bdf08245e68bbc61e636df4ff38ddabf8b807b2000"
     },
     {
       "id": "02_tlv_packet_parser",
@@ -278,7 +300,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.8,
+      "pipeline_seconds": 0.802,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -351,11 +373,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "8c0bac32",
-      "ccomp_median_ms": 1.277,
-      "gcc_o2_median_ms": 0.803,
-      "clang_o2_median_ms": 0.561,
-      "ccomp_vs_gcc_o2_ratio": 1.59,
-      "ccomp_vs_clang_o2_ratio": 2.276,
+      "ccomp_median_ms": 1.231,
+      "gcc_o2_median_ms": 0.853,
+      "clang_o2_median_ms": 0.536,
+      "ccomp_vs_gcc_o2_ratio": 1.443,
+      "ccomp_vs_clang_o2_ratio": 2.297,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -363,28 +385,28 @@
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 2.127
+          "median_ms": 2.11
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 0.803
+          "median_ms": 0.853
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 6.406
+          "median_ms": 6.926
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 0.561
+          "median_ms": 0.536
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -392,7 +414,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/02_tlv_packet_parser.cert.json",
       "cert_html": "certs/02_tlv_packet_parser.cert.html",
-      "binary_sha256": "b4a2b9231849d987914165e15e5cc6fda75c75ce3a4c4b72a6412c5fd126b4b0"
+      "binary_sha256": "1aba7c2215eeac15d5f9ce36023c7229a2270e1695350e6baa0b8ddf783da6ac"
     },
     {
       "id": "03_flight_pid_controller",
@@ -405,7 +427,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.874,
+      "pipeline_seconds": 0.834,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -468,11 +490,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_median_ms": 1.294,
-      "gcc_o2_median_ms": 1.037,
-      "clang_o2_median_ms": 1.046,
-      "ccomp_vs_gcc_o2_ratio": 1.248,
-      "ccomp_vs_clang_o2_ratio": 1.237,
+      "ccomp_median_ms": 1.239,
+      "gcc_o2_median_ms": 1.133,
+      "clang_o2_median_ms": 0.983,
+      "ccomp_vs_gcc_o2_ratio": 1.094,
+      "ccomp_vs_clang_o2_ratio": 1.26,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -480,28 +502,28 @@
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 2.715
+          "median_ms": 2.712
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 1.037
+          "median_ms": 1.133
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 6.171
+          "median_ms": 6.311
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 1.046
+          "median_ms": 0.983
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -522,7 +544,7 @@
       "wp_enabled": true,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.132,
+      "pipeline_seconds": 1.121,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 62,
@@ -595,11 +617,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "c34c2ae0",
-      "ccomp_median_ms": 0.736,
-      "gcc_o2_median_ms": 0.563,
-      "clang_o2_median_ms": 0.637,
-      "ccomp_vs_gcc_o2_ratio": 1.307,
-      "ccomp_vs_clang_o2_ratio": 1.155,
+      "ccomp_median_ms": 0.685,
+      "gcc_o2_median_ms": 0.55,
+      "clang_o2_median_ms": 0.586,
+      "ccomp_vs_gcc_o2_ratio": 1.245,
+      "ccomp_vs_clang_o2_ratio": 1.169,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -607,28 +629,28 @@
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.951
+          "median_ms": 0.896
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.563
+          "median_ms": 0.55
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 6.756
+          "median_ms": 8.496
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.637
+          "median_ms": 0.586
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -649,7 +671,7 @@
       "wp_enabled": true,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.708,
+      "pipeline_seconds": 3.726,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 83,
@@ -732,11 +754,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "a99b1880",
-      "ccomp_median_ms": 2.302,
-      "gcc_o2_median_ms": 0.814,
-      "clang_o2_median_ms": 0.703,
-      "ccomp_vs_gcc_o2_ratio": 2.828,
-      "ccomp_vs_clang_o2_ratio": 3.275,
+      "ccomp_median_ms": 1.898,
+      "gcc_o2_median_ms": 0.985,
+      "clang_o2_median_ms": 0.659,
+      "ccomp_vs_gcc_o2_ratio": 1.927,
+      "ccomp_vs_clang_o2_ratio": 2.88,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -744,28 +766,28 @@
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 3.572
+          "median_ms": 3.426
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 0.814
+          "median_ms": 0.985
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 8.668
+          "median_ms": 11.667
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 0.703
+          "median_ms": 0.659
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -788,7 +810,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 5.455,
+      "pipeline_seconds": 5.466,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -971,11 +993,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_median_ms": 0.538,
-      "gcc_o2_median_ms": 0.522,
-      "clang_o2_median_ms": 0.53,
-      "ccomp_vs_gcc_o2_ratio": 1.031,
-      "ccomp_vs_clang_o2_ratio": 1.015,
+      "ccomp_median_ms": 0.537,
+      "gcc_o2_median_ms": 0.524,
+      "clang_o2_median_ms": 0.546,
+      "ccomp_vs_gcc_o2_ratio": 1.025,
+      "ccomp_vs_clang_o2_ratio": 0.984,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -983,28 +1005,28 @@
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 0.546
+          "median_ms": 0.551
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 0.522
+          "median_ms": 0.524
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 11.514
+          "median_ms": 5.699
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 0.53
+          "median_ms": 0.546
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1012,7 +1034,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/06_tweetnacl_core.cert.json",
       "cert_html": "certs/06_tweetnacl_core.cert.html",
-      "binary_sha256": "c7bd94485ab9743e40659df33766c5b33a95e1a83f7a6d536149c62f4f14da88",
+      "binary_sha256": "be4f31c104889ca179ba999f0637ec1ef63215f3a303a24c89de72ddce0ff217",
       "upstream": "TweetNaCl 20140427"
     },
     {
@@ -1026,7 +1048,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.904,
+      "pipeline_seconds": 0.897,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1089,11 +1111,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "9cbb87f0",
-      "ccomp_median_ms": 0.584,
-      "gcc_o2_median_ms": 0.566,
-      "clang_o2_median_ms": 0.581,
-      "ccomp_vs_gcc_o2_ratio": 1.032,
-      "ccomp_vs_clang_o2_ratio": 1.005,
+      "ccomp_median_ms": 0.645,
+      "gcc_o2_median_ms": 0.674,
+      "clang_o2_median_ms": 0.715,
+      "ccomp_vs_gcc_o2_ratio": 0.957,
+      "ccomp_vs_clang_o2_ratio": 0.902,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1101,28 +1123,28 @@
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 0.676
+          "median_ms": 0.81
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 0.566
+          "median_ms": 0.674
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 5.893
+          "median_ms": 5.522
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 0.581
+          "median_ms": 0.715
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1130,7 +1152,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/07_musl_string.cert.json",
       "cert_html": "certs/07_musl_string.cert.html",
-      "binary_sha256": "9ffe8167ceb72e650ddc4b66b77463c56f9d8a4f376b7ad71a9876b66d4bd71e",
+      "binary_sha256": "254fb472fbdbb47e394ba50f561a1ad09835d2ab8de964f3bb3ea092492c1f74",
       "upstream": "musl 1.2.5"
     },
     {
@@ -1144,7 +1166,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.738,
+      "pipeline_seconds": 0.766,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1227,11 +1249,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "11fa930a",
-      "ccomp_median_ms": 0.568,
-      "gcc_o2_median_ms": 0.553,
-      "clang_o2_median_ms": 1.698,
-      "ccomp_vs_gcc_o2_ratio": 1.027,
-      "ccomp_vs_clang_o2_ratio": 0.335,
+      "ccomp_median_ms": 0.585,
+      "gcc_o2_median_ms": 0.53,
+      "clang_o2_median_ms": 0.522,
+      "ccomp_vs_gcc_o2_ratio": 1.104,
+      "ccomp_vs_clang_o2_ratio": 1.121,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1239,28 +1261,28 @@
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 0.58
+          "median_ms": 0.632
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 0.553
+          "median_ms": 0.53
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 8.895
+          "median_ms": 12.009
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 1.698
+          "median_ms": 0.522
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1286,7 +1308,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.601,
+      "pipeline_seconds": 1.679,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1449,11 +1471,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "c78155f4",
-      "ccomp_median_ms": 1.677,
-      "gcc_o2_median_ms": 1.715,
-      "clang_o2_median_ms": 0.724,
-      "ccomp_vs_gcc_o2_ratio": 0.978,
-      "ccomp_vs_clang_o2_ratio": 2.316,
+      "ccomp_median_ms": 1.732,
+      "gcc_o2_median_ms": 1.661,
+      "clang_o2_median_ms": 0.55,
+      "ccomp_vs_gcc_o2_ratio": 1.043,
+      "ccomp_vs_clang_o2_ratio": 3.149,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1461,28 +1483,28 @@
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 1.656
+          "median_ms": 1.665
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 1.715
+          "median_ms": 1.661
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 8.234
+          "median_ms": 5.521
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 0.724
+          "median_ms": 0.55
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1506,7 +1528,7 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.493,
+      "pipeline_seconds": 2.398,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1619,11 +1641,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_median_ms": 0.579,
-      "gcc_o2_median_ms": 0.53,
-      "clang_o2_median_ms": 1.686,
-      "ccomp_vs_gcc_o2_ratio": 1.092,
-      "ccomp_vs_clang_o2_ratio": 0.343,
+      "ccomp_median_ms": 0.59,
+      "gcc_o2_median_ms": 0.504,
+      "clang_o2_median_ms": 0.527,
+      "ccomp_vs_gcc_o2_ratio": 1.171,
+      "ccomp_vs_clang_o2_ratio": 1.12,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1631,28 +1653,28 @@
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 0.564
+          "median_ms": 0.582
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 0.53
+          "median_ms": 0.504
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 5.798
+          "median_ms": 8.233
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 1.686
+          "median_ms": 0.527
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1672,7 +1694,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.527,
+      "pipeline_seconds": 3.601,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -1681,13 +1703,13 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_median_ms": 3.311,
+      "ccomp_median_ms": 3.114,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
       "cert_json": "certs/01_chacha20_crypto.cert.json",
       "cert_html": "certs/01_chacha20_crypto.cert.html",
-      "binary_sha256": "7848a5571cb501ddf82c220e182378394815fe83aa089d532b93761d79baa8f7"
+      "binary_sha256": "b882e9f4ef9e841d020e15bdf08245e68bbc61e636df4ff38ddabf8b807b2000"
     },
     {
       "module_id": "01_chacha20_crypto",
@@ -1696,7 +1718,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.619,
+      "pipeline_seconds": 3.539,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -1706,15 +1728,15 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_qemu_median_ms": 49.239,
+      "ccomp_qemu_median_ms": 52.773,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "2cc21f6c",
-      "cross_gcc_qemu_median_ms": 23.287,
+      "cross_gcc_qemu_median_ms": 28.246,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/01_chacha20_crypto.aarch64-linux.cert.json",
       "cert_html": "certs/01_chacha20_crypto.aarch64-linux.cert.html",
-      "binary_sha256": "2a009f82eda5acb955656adad0475506d7c51c7d630901f64892e3bb1b00f5a7"
+      "binary_sha256": "324420b59db6c974672d4bfdd686fc5a373208d25131dda8823152516b8684d3"
     },
     {
       "module_id": "01_chacha20_crypto",
@@ -1723,7 +1745,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.638,
+      "pipeline_seconds": 3.724,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -1733,15 +1755,15 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_qemu_median_ms": 47.086,
+      "ccomp_qemu_median_ms": 48.757,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "2cc21f6c",
-      "cross_gcc_qemu_median_ms": 21.78,
+      "cross_gcc_qemu_median_ms": 21.355,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/01_chacha20_crypto.riscv64-linux.cert.json",
       "cert_html": "certs/01_chacha20_crypto.riscv64-linux.cert.html",
-      "binary_sha256": "b31710800a283fbfda11f6114bb91467576b65db6a173371efe10af5a94e97e6"
+      "binary_sha256": "003d64e56351a3e5111d2fd1f5251f65c2762fdc699899c773162a5244f71da8"
     },
     {
       "module_id": "03_flight_pid_controller",
@@ -1750,7 +1772,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.874,
+      "pipeline_seconds": 0.834,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -1759,7 +1781,7 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_median_ms": 1.294,
+      "ccomp_median_ms": 1.239,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
@@ -1774,7 +1796,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.887,
+      "pipeline_seconds": 0.907,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -1784,15 +1806,15 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_qemu_median_ms": 22.989,
+      "ccomp_qemu_median_ms": 22.802,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "113c2d40",
-      "cross_gcc_qemu_median_ms": 19.453,
+      "cross_gcc_qemu_median_ms": 20.535,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/03_flight_pid_controller.aarch64-linux.cert.json",
       "cert_html": "certs/03_flight_pid_controller.aarch64-linux.cert.html",
-      "binary_sha256": "36fdb20340a7eeab85a21b8d66070470009eea6191dc5087e7e3e419b0a79759"
+      "binary_sha256": "8501322703003086c14f447530b65190d03cf3f4157d36b1cb783df4c2844e17"
     },
     {
       "module_id": "03_flight_pid_controller",
@@ -1801,7 +1823,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.864,
+      "pipeline_seconds": 0.859,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -1811,15 +1833,15 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_qemu_median_ms": 19.537,
+      "ccomp_qemu_median_ms": 20.752,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "113c2d40",
-      "cross_gcc_qemu_median_ms": 16.361,
+      "cross_gcc_qemu_median_ms": 15.963,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/03_flight_pid_controller.riscv64-linux.cert.json",
       "cert_html": "certs/03_flight_pid_controller.riscv64-linux.cert.html",
-      "binary_sha256": "bce172fdea352c333ef165943b0734b7beed3274673a254ad6f2c5662e784cf1"
+      "binary_sha256": "cc22b32884cb52b23c6d69c86f11b5ebfb4482a33f58662897717f09c1d56fd5"
     },
     {
       "module_id": "06_tweetnacl_core",
@@ -1828,7 +1850,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 5.455,
+      "pipeline_seconds": 5.466,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -1837,13 +1859,13 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_median_ms": 0.538,
+      "ccomp_median_ms": 0.537,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
       "cert_json": "certs/06_tweetnacl_core.cert.json",
       "cert_html": "certs/06_tweetnacl_core.cert.html",
-      "binary_sha256": "c7bd94485ab9743e40659df33766c5b33a95e1a83f7a6d536149c62f4f14da88"
+      "binary_sha256": "be4f31c104889ca179ba999f0637ec1ef63215f3a303a24c89de72ddce0ff217"
     },
     {
       "module_id": "06_tweetnacl_core",
@@ -1852,7 +1874,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 5.471,
+      "pipeline_seconds": 5.881,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -1862,15 +1884,15 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_qemu_median_ms": 15.382,
+      "ccomp_qemu_median_ms": 15.445,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "cb48b9fc",
-      "cross_gcc_qemu_median_ms": 15.706,
+      "cross_gcc_qemu_median_ms": 15.887,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/06_tweetnacl_core.aarch64-linux.cert.json",
       "cert_html": "certs/06_tweetnacl_core.aarch64-linux.cert.html",
-      "binary_sha256": "4917d0daf7b15cdf5c6830e82b02cbb182b0666a45a17f83c0103953950be9e3"
+      "binary_sha256": "171e359cb9bea6a525b8139bfe12b344c246a9a0dc64687ed4e93b6c86b0989c"
     },
     {
       "module_id": "06_tweetnacl_core",
@@ -1879,7 +1901,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 5.5,
+      "pipeline_seconds": 5.408,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -1889,15 +1911,15 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_qemu_median_ms": 12.38,
+      "ccomp_qemu_median_ms": 12.032,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "cb48b9fc",
-      "cross_gcc_qemu_median_ms": 11.98,
+      "cross_gcc_qemu_median_ms": 11.919,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/06_tweetnacl_core.riscv64-linux.cert.json",
       "cert_html": "certs/06_tweetnacl_core.riscv64-linux.cert.html",
-      "binary_sha256": "c716201396f30e41a5fc732996e40b5d4c8b8ffe23423b8e5d439f6acfe5ce78"
+      "binary_sha256": "108bafb0af136c4caf5fbc8cb9955ac27420239f1dd9b066beda0e8fc9e37d3b"
     },
     {
       "module_id": "10_multitu_crypto_pipeline",
@@ -1906,7 +1928,7 @@
       "tu_count": 3,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.493,
+      "pipeline_seconds": 2.398,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -1915,7 +1937,7 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_median_ms": 0.579,
+      "ccomp_median_ms": 0.59,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
@@ -1930,7 +1952,7 @@
       "tu_count": 3,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.46,
+      "pipeline_seconds": 2.522,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -1940,10 +1962,10 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_qemu_median_ms": 15.214,
+      "ccomp_qemu_median_ms": 17.663,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "f4abb5b4",
-      "cross_gcc_qemu_median_ms": 15.33,
+      "cross_gcc_qemu_median_ms": 16.008,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/10_multitu_crypto_pipeline.aarch64-linux.cert.json",
@@ -1957,7 +1979,7 @@
       "tu_count": 3,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.435,
+      "pipeline_seconds": 2.557,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -1967,10 +1989,10 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_qemu_median_ms": 12.504,
+      "ccomp_qemu_median_ms": 11.781,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "f4abb5b4",
-      "cross_gcc_qemu_median_ms": 12.5,
+      "cross_gcc_qemu_median_ms": 12.107,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/10_multitu_crypto_pipeline.riscv64-linux.cert.json",
@@ -2290,6 +2312,102 @@
       "actual_gate": "bridge_gate",
       "expected_diagnostic": "ParseClightError",
       "actual_diagnostic": "ParseClightError",
+      "no_binary_produced": true,
+      "exit_code": 1,
+      "passed": true,
+      "error_detail": "parse_clight: unsupported/dropped volatile builtin at token 21"
+    },
+    {
+      "id": "bridge_12_int128",
+      "source": "adversarial/bridge_12_int128.c",
+      "sources": [
+        "adversarial/bridge_12_int128.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ExportCilError",
+      "actual_diagnostic": "ExportCilError",
+      "no_binary_produced": true,
+      "exit_code": 22,
+      "passed": true,
+      "error_detail": "export_cil: unsupported integer kind IInt128"
+    },
+    {
+      "id": "bridge_13_long_double",
+      "source": "adversarial/bridge_13_long_double.c",
+      "sources": [
+        "adversarial/bridge_13_long_double.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ExportCilError",
+      "actual_diagnostic": "ExportCilError",
+      "no_binary_produced": true,
+      "exit_code": 22,
+      "passed": true,
+      "error_detail": "export_cil: unsupported float constant kind FLongDouble"
+    },
+    {
+      "id": "bridge_14_strlit_clight",
+      "source": "adversarial/bridge_14_strlit_clight/valid.c",
+      "sources": [
+        "adversarial/bridge_14_strlit_clight/valid.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ParseClightError",
+      "actual_diagnostic": "ParseClightError",
+      "no_binary_produced": true,
+      "exit_code": 1,
+      "passed": true,
+      "error_detail": "parse_clight: unsupported string literal in expression at token 20"
+    },
+    {
+      "id": "bridge_15_undeclared_temp_clight",
+      "source": "adversarial/bridge_15_undeclared_temp_clight/valid.c",
+      "sources": [
+        "adversarial/bridge_15_undeclared_temp_clight/valid.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ParseClightError",
+      "actual_diagnostic": "ParseClightError",
+      "no_binary_produced": true,
+      "exit_code": 1,
+      "passed": true,
+      "error_detail": "parse_clight: undeclared temporary '$99' at token 18"
+    },
+    {
+      "id": "bridge_16_unknown_cil_json_kind",
+      "source": "adversarial/bridge_16_unknown_cil_json_kind/malformed_cil.json",
+      "sources": [
+        "adversarial/bridge_16_unknown_cil_json_kind/malformed_cil.json"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ValidateGlueError",
+      "actual_diagnostic": "ValidateGlueError",
+      "no_binary_produced": true,
+      "exit_code": 1,
+      "passed": true,
+      "error_detail": "validate_glue: unknown CIL statement kind: bogus_stmt_kind"
+    },
+    {
+      "id": "bridge_17_const_cast_truncation",
+      "source": "adversarial/bridge_17_const_cast_truncation/valid.c",
+      "sources": [
+        "adversarial/bridge_17_const_cast_truncation/valid.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ImplicitCastMismatch",
+      "actual_diagnostic": "ImplicitCastMismatch",
       "no_binary_produced": true,
       "exit_code": 1,
       "passed": true
