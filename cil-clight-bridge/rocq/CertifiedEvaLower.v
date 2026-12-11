@@ -532,6 +532,7 @@ Fixpoint lower_expr (cfg : lower_config) (mem_vars : list Z)
                   else VErr (TypeOrSignednessMismatch 633)))
   | KECast a ty =>
       if btype_volatile ty then VErr (VolatileMismatch 634)
+      else if is_agg_btype ty then VErr (TypeOrSignednessMismatch 634)
       else
         vbind (lower_expr cfg mem_vars a st)
           (fun '(ka, loads, st1) =>
@@ -1063,6 +1064,7 @@ Proof.
     | (* KECast expr *)
       intros ke loads st' H; cbn [lower_expr] in H;
       destruct (btype_volatile ty) eqn:Hvol; [discriminate|];
+      destruct (is_agg_btype ty); [discriminate|];
       destruct (lower_expr cfg mem_vars e st) as [[[ka loads1] st1]|] eqn:El; [|discriminate]; cbn [vbind] in H;
       destruct IHe as [IHe _]; apply IHe in El; destruct El as [Hext1 [Hfr1 [Hvol_ka _]]];
       destruct (clight_typeof ka) eqn:Ek; simpl in Hvol_ka; try subst vol; cbn iota beta zeta in H;
