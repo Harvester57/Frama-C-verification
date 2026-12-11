@@ -255,3 +255,10 @@ def test_wp_v8_files_hygiene_lf_ascii_and_explicit_links() -> None:
                 continue
             assert target.startswith(("./", "../")), f"{md}: link {target} must start with ./ or ../"
             assert (md.parent / target).resolve().exists(), f"{md}: broken link {target}"
+
+
+@pytest.mark.unit
+def test_wp_v8_cfloat_mlw_guards_issue_441() -> None:
+    patch_text = (WP_V8 / "patches" / "wp_qed_full.patch").read_text(encoding="utf-8")
+    assert "+  lemma real_0_is_zero_f32: forall f:f32. is_finite_f32 f -> 0.0 = of_f32 f -> F32.is_zero f" in patch_text
+    assert "+  lemma real_0_is_zero_f64: forall f:f64. is_finite_f64 f -> 0.0 = of_f64 f -> F64.is_zero f" in patch_text

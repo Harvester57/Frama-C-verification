@@ -767,12 +767,14 @@ def test_unpromoted_membytes_and_host_drift_detection(tmp_path: Path) -> None:
     assert any(f.file == "membytes_le.mlw" and f.category == "sha256_drift" for f in report.findings)
     assert any(f.file == "membytes_be.mlw" and f.category == "sha256_drift" for f in report.findings)
 
-    # If the real live host repo exists on this machine, verify live check flags #282 and #441 cleanly.
+    # If the real live host repo exists on this machine, verify cfloat.mlw (#441) is synced clean
+    # and only un-promoted build-generated membytes_{le,be}.mlw (#282) remain flagged in source.
     if DEFAULT_LIVE_HOST_MLW_DIR.is_dir():
         live_report = audit_live_host_mlw(DEFAULT_LIVE_HOST_MLW_DIR)
         assert live_report.ok is False
         live_files_with_errors = {f.file for f in live_report.findings}
-        assert {"membytes_le.mlw", "membytes_be.mlw", "cfloat.mlw"} <= live_files_with_errors
+        assert "cfloat.mlw" not in live_files_with_errors
+        assert {"membytes_le.mlw", "membytes_be.mlw"} <= live_files_with_errors
 
 
 @pytest.mark.unit
