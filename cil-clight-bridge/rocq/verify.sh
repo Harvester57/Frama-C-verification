@@ -45,6 +45,10 @@ ROCQ_FILES=(
   CertifiedEvaListStoreMain.v
   CertifiedEvaRelChecker.v
   CertifiedEvaRelCheckerSound.v
+  CertifiedEvaLower.v
+  CertifiedEvaLowerExprSound.v
+  CertifiedEvaLowerWitnesses.v
+  CertifiedEvaLowerStmtSound.v
   NegativeWitnesses.v
   CilClightBridgeApi.v
   Extract.v
@@ -340,6 +344,10 @@ FILE_MAX_CLASS = {
     "CertifiedEvaListStoreMain": "reals",
     "CertifiedEvaRelChecker": "closed",
     "CertifiedEvaRelCheckerSound": "reals_compcert",
+    "CertifiedEvaLower": "closed",
+    "CertifiedEvaLowerExprSound": "reals_compcert",
+    "CertifiedEvaLowerWitnesses": "closed",
+    "CertifiedEvaLowerStmtSound": "reals_compcert",
     "NegativeWitnesses": "closed",
     "CilClightBridgeApi": "closed",
 }
@@ -432,6 +440,8 @@ core_not_closed = [
         or t.startswith("CertifiedEvaChecker.")
         or t.startswith("CertifiedEvaFlowChecker.")
         or t.startswith("CertifiedEvaRelCheckerSound.")
+        or t.startswith("CertifiedEvaLowerExprSound.")
+        or t.startswith("CertifiedEvaLowerStmtSound.")
     )
 ]
 
@@ -537,6 +547,7 @@ api_abs_eval_expr api_abs_expr_ub_free api_check_cfg_fixpoint
 api_check_cfg_fixpoint_ext api_check_cfg_module
 api_check_cfg_fixpoint_flow api_check_cfg_module_flow
 api_check_cfg_fixpoint_rel api_check_cfg_module_rel
+api_collect_addr_taken_stmt api_lower_clight_function
 """.split()
 
 SMOKE = r"""
@@ -715,6 +726,23 @@ let () =
     (match api_check_cfg_fixpoint cfg bad_inv with VErr _ -> true | VOk _ -> false);
   check "error code" (zeq (api_error_code (MachdepMismatch (z 3))) (z 1));
   check "error detail" (zeq (api_error_detail (MachdepMismatch (z 3))) (z 3));
+  (* 6. Verified Clight -> CFG lowering *)
+  let lcfg = Mk_lower_config (api_x86_64_cil_machdep, [comp_ok], [], [], []) in
+  let lfn = Mk_clight_function (z 1, t_i32s, [(z 2, t_i32s)], [(z 3, t_i32s)], [],
+    KSSeq (KSAssign (KEVar (z 3, t_i32s), KEVar (z 2, t_i32s)),
+           KSReturn (Some (KEVar (z 3, t_i32s))))) in
+  check "lower_clight_function ok"
+    (match api_lower_clight_function lcfg [] lfn with
+     | VOk f -> zeq (cg_entry f) (z 0) && List.length (cg_nodes f) >= 3
+     | VErr _ -> false);
+  let bad_fn = Mk_clight_function (z 2, BTvoid, [], [], [], KSBreak) in
+  check "lower_clight_function rejects break outside loop"
+    (match api_lower_clight_function lcfg [] bad_fn with
+     | VErr (ControlFlowMismatch d) -> zeq d (z 601)
+     | _ -> false);
+  let at_stmt = KSSet (z 10, KEAddrof (KEVar (z 5, t_i32s), BTpointer (t_i32s, false))) in
+  check "collect_addr_taken_stmt finds vid"
+    (List.exists (fun v -> zeq v (z 5)) (api_collect_addr_taken_stmt at_stmt));
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 """
