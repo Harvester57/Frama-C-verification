@@ -5,20 +5,20 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:47:14Z",
+  "timestamp_utc": "2026-12-11T04:32:34Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "flight_pid.c",
     "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-    "preprocessed_sha256": "cd4977e043e8e60f2ef716f00b09f2fa83371ed82e52b6c9414359f561e1c056",
+    "preprocessed_sha256": "fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "flight_pid.c",
         "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-        "preprocessed_sha256": "cd4977e043e8e60f2ef716f00b09f2fa83371ed82e52b6c9414359f561e1c056"
+        "preprocessed_sha256": "fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e"
       }
     ]
   },
@@ -45,10 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -77,13 +77,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -118,31 +118,37 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 3,
+    "certified_eva_functions": 5,
     "certified_eva_results": [
       {
         "function": "pwm_microseconds",
         "status": "certified",
-        "cfg_nodes": 5,
+        "cfg_nodes": 4,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "clamp_real",
         "status": "certified",
-        "cfg_nodes": 9,
+        "cfg_nodes": 8,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
-        "eva_vars_exported": 0
+        "eva_vars_exported": 4
       },
       {
         "function": "pid_step",
-        "status": "outside_fragment",
-        "reason": "floating-point cast",
-        "eva_vars_exported": 2
+        "status": "certified",
+        "cfg_nodes": 18,
+        "mem_slots": 5,
+        "flow_sensitive_slots": true,
+        "relational_checked": false,
+        "module_dag_verified": true,
+        "eva_vars_exported": 10
       },
       {
         "function": "emit_hex32",
@@ -150,14 +156,19 @@
         "cfg_nodes": 14,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "unverified callee: pid_step",
-        "eva_vars_exported": 5
+        "status": "certified",
+        "cfg_nodes": 32,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
+        "eva_vars_exported": 8
       }
     ]
   },
@@ -170,7 +181,7 @@
     ],
     "compiled": true,
     "output_path": "03_flight_pid_controller.aarch64-linux.ccomp.bin",
-    "binary_sha256": "fb72eaf185b471e02fcf098182b59a01ee26f1b1bc33e76338c9b7ab5b70af0b",
+    "binary_sha256": "36fdb20340a7eeab85a21b8d66070470009eea6191dc5087e7e3e419b0a79759",
     "binary_size_bytes": 70696,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",

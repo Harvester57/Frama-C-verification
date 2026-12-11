@@ -5,20 +5,20 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:47:22Z",
+  "timestamp_utc": "2026-12-11T04:32:42Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
     "path": "tweetnacl_harness.c",
     "sha256": "0c380f9aefd967518d9ee519af215c4a5c40fdfb13e11d235ec4a41900109acc",
-    "preprocessed_sha256": "8720d273c909f7ccc78cd6b1f21fbfa30b4dca0b303aa38f5ba560d02c8ac189",
+    "preprocessed_sha256": "2b7e7dee0ae02a6f79278a6d261a53ca5823cb360c7a0751f90a1e97a36c6129",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "tweetnacl_harness.c",
         "sha256": "0c380f9aefd967518d9ee519af215c4a5c40fdfb13e11d235ec4a41900109acc",
-        "preprocessed_sha256": "8720d273c909f7ccc78cd6b1f21fbfa30b4dca0b303aa38f5ba560d02c8ac189"
+        "preprocessed_sha256": "2b7e7dee0ae02a6f79278a6d261a53ca5823cb360c7a0751f90a1e97a36c6129"
       }
     ]
   },
@@ -45,10 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -77,13 +77,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -166,32 +166,35 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 9,
+    "certified_eva_functions": 17,
     "certified_eva_results": [
       {
         "function": "L32",
         "status": "certified",
-        "cfg_nodes": 2,
+        "cfg_nodes": 1,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "ld32",
         "status": "certified",
-        "cfg_nodes": 9,
+        "cfg_nodes": 8,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "dl64",
         "status": "certified",
-        "cfg_nodes": 11,
+        "cfg_nodes": 10,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
@@ -201,6 +204,7 @@
         "cfg_nodes": 9,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
@@ -210,77 +214,108 @@
         "cfg_nodes": 9,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "vn",
         "status": "certified",
-        "cfg_nodes": 12,
+        "cfg_nodes": 11,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "crypto_verify_16_tweet",
         "status": "certified",
-        "cfg_nodes": 3,
+        "cfg_nodes": 2,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "crypto_verify_32_tweet",
         "status": "certified",
-        "cfg_nodes": 3,
+        "cfg_nodes": 2,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "core",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "status": "certified",
         "cfg_nodes": 124,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 14
       },
       {
         "function": "crypto_core_salsa20_tweet",
-        "status": "outside_fragment",
-        "reason": "unverified callee: core",
+        "status": "certified",
+        "cfg_nodes": 2,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       },
       {
         "function": "crypto_core_hsalsa20_tweet",
-        "status": "outside_fragment",
-        "reason": "unverified callee: core",
+        "status": "certified",
+        "cfg_nodes": 2,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       },
       {
         "function": "crypto_stream_salsa20_tweet_xor",
-        "status": "outside_fragment",
-        "reason": "unverified callee: crypto_core_salsa20_tweet",
+        "status": "certified",
+        "cfg_nodes": 69,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 10
       },
       {
         "function": "crypto_stream_salsa20_tweet",
-        "status": "outside_fragment",
-        "reason": "unverified callee: crypto_stream_salsa20_tweet_xor",
+        "status": "certified",
+        "cfg_nodes": 2,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       },
       {
         "function": "crypto_stream_xsalsa20_tweet",
-        "status": "outside_fragment",
-        "reason": "unverified callee: crypto_core_hsalsa20_tweet",
+        "status": "certified",
+        "cfg_nodes": 4,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       },
       {
         "function": "crypto_stream_xsalsa20_tweet_xor",
-        "status": "outside_fragment",
-        "reason": "unverified callee: crypto_core_hsalsa20_tweet",
+        "status": "certified",
+        "cfg_nodes": 4,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
@@ -289,13 +324,18 @@
         "cfg_nodes": 14,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "unverified callee: crypto_core_salsa20_tweet",
+        "status": "certified",
+        "cfg_nodes": 85,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 7
       }
     ]
@@ -309,7 +349,7 @@
     ],
     "compiled": true,
     "output_path": "06_tweetnacl_core.riscv64-linux.ccomp.bin",
-    "binary_sha256": "bbb8f8e73aef916bde6f43d7ad67ec04f700e8a8cb3b73033934453077021727",
+    "binary_sha256": "c716201396f30e41a5fc732996e40b5d4c8b8ffe23423b8e5d439f6acfe5ce78",
     "binary_size_bytes": 13456,
     "elf_machine_expected": "EM_RISCV",
     "elf_machine_observed": "RISC-V",

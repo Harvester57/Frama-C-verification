@@ -7,7 +7,7 @@ From compcert.common Require Import Values AST Memory.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding
-  CertifiedEvaDomain CertifiedEvaBinopSound CertifiedEvaShiftSound.
+  CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaBinopSound CertifiedEvaShiftSound.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -307,22 +307,33 @@ Qed.
 Lemma abs_eval_cast_matches : forall src_ty dst_ty av,
   av_matches_btype dst_ty (abs_eval_cast src_ty dst_ty av).
 Proof.
-  intros src_ty dst_ty av. unfold abs_eval_cast. cbv zeta.
-  destruct av as [|lo hi|lo hi|lo hi|lo hi| | | |]; cbv iota; try exact I;
+  intros src_ty dst_ty av. unfold abs_eval_cast, abs_eval_float_to_int. cbv zeta.
+  destruct av as [|lo hi|lo hi|lo hi|lo hi| | | | | |lo hi| |lo hi|]; cbv iota; try exact I;
     destruct src_ty as [|? sg v|sg v|fsz fvol|? pvol| | | |]; cbv iota; try exact I;
-    try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbv iota; exact I);
     try (destruct pvol; destruct dst_ty as [| | | |? dvol| | | |]; try (destruct dvol); cbv iota; exact I);
+    try (destruct fsz, fvol; destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol| | | | |];
+         try (destruct dsz, dsg, dvol); try (destruct dsg, dvol); try (destruct dfsz, dvol);
+         cbv [int_bounds_of_btype]; cbv iota; try exact I;
+         repeat match goal with
+         | |- context [match f_fin_to_int_bounds ?a ?b ?c ?d with _ => _ end] =>
+             destruct (f_fin_to_int_bounds a b c d) as [[? ?]|]; cbv iota; try exact I
+         | |- context [if ?b then _ else _] => destruct b; cbv iota; try exact I
+         end; exact I);
     destruct sg, v; cbv iota; try exact I;
     match goal with
     | |- context [if ?b then Some _ else None] => destruct b; cbv iota; try exact I
     end;
-    destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol| | | | |]; cbv [int_bounds_of_btype]; cbv iota; try exact I;
+    destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|? dvol| | | |]; cbv [int_bounds_of_btype]; cbv iota; try exact I;
     try (destruct dsz, dsg, dvol; cbv iota; try exact I;
          try (destruct (Z.eqb lo 0 && Z.eqb hi 0); try exact I; destruct (Z.ltb 0 lo || Z.ltb hi 0); exact I);
          match goal with |- context [if ?b then _ else _] => destruct b; exact I end);
     try (destruct dsg, dvol; cbv iota; try exact I;
          match goal with |- context [if ?b then _ else _] => destruct b; exact I end);
-    destruct dfsz, dvol; cbv iota; exact I.
+    try (destruct dfsz, dvol; cbv iota; try exact I;
+         match goal with |- context [match int_to_f_fin_bounds ?m ?a ?b with _ => _ end] =>
+           destruct (int_to_f_fin_bounds m a b) as [[? ?]|]; exact I end);
+    destruct dvol; cbv iota; try exact I;
+    destruct (Z.eqb lo 0 && Z.eqb hi 0); exact I.
 Qed.
 
 Lemma abs_eval_shift_matches : forall op ty v1 v2,
@@ -351,7 +362,7 @@ Qed.
 Lemma abs_eval_int_binop_matches : forall op t1 t2 ty v1 v2,
   (ty = BTint BI32 BSigned false \/ ty = BTint BI32 BUnsigned false \/
    ty = BTlong BSigned false \/ ty = BTlong BUnsigned false \/
-   ty = BTfloat BF64 false) ->
+   ty = BTfloat BF64 false \/ ty = BTfloat BF32 false) ->
   av_matches_btype t1 v1 ->
   av_matches_btype t2 v2 ->
   av_matches_btype ty (abs_eval_int_binop op t1 t2 ty v1 v2).
@@ -367,8 +378,8 @@ Proof.
       pose proof (abs_eval_cast_homog_matches t1 tc v1 Htc Hm1) as M1.
       pose proof (abs_eval_cast_homog_matches t2 tc v2 Htc Hm2) as M2.
       unfold abs_eval_binop; rewrite Hns.
-      destruct (if btype_eqb t1 tc then v1 else abs_eval_cast t1 tc v1) as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |];
-      destruct (if btype_eqb t2 tc then v2 else abs_eval_cast t2 tc v2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+      destruct (if btype_eqb t1 tc then v1 else abs_eval_cast t1 tc v1) as [|l1 h1|l1 h1|l1 h1|l1 h1| | | | | | | | |];
+      destruct (if btype_eqb t2 tc then v2 else abs_eval_cast t2 tc v2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | | | | | | | |];
       try exact I; destruct Htc as [->|[->|[->| ->]]]; simpl in M1, M2; try contradiction;
         match goal with |- context [if ?c then _ else AVTop] => destruct c; [|exact I] end.
       * apply abs_eval_binop_itv_matches.
@@ -397,8 +408,8 @@ Proof.
         pose proof (abs_eval_cast_homog_matches t1 ty v1 Htc Hm1) as M1.
         pose proof (abs_eval_cast_homog_matches t2 ty v2 Htc Hm2) as M2.
         unfold abs_eval_binop; rewrite Esh.
-        destruct (if btype_eqb t1 ty then v1 else abs_eval_cast t1 ty v1) as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |];
-        destruct (if btype_eqb t2 ty then v2 else abs_eval_cast t2 ty v2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+        destruct (if btype_eqb t1 ty then v1 else abs_eval_cast t1 ty v1) as [|l1 h1|l1 h1|l1 h1|l1 h1| | | | | | | | |];
+        destruct (if btype_eqb t2 ty then v2 else abs_eval_cast t2 ty v2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | | | | | | | |];
         try exact I; destruct Htc as [->|[->|[->| ->]]]; simpl in M1, M2; try contradiction;
           match goal with |- context [if ?c then _ else AVTop] => destruct c; [|exact I] end.
         -- apply abs_eval_binop_itv_matches.
@@ -409,7 +420,11 @@ Proof.
         destruct t1 as [| | |f1 v1f| | | | |]; try exact I; destruct f1, v1f; try exact I;
         destruct t2 as [| | |f2 v2f| | | | |]; try exact I; destruct f2, v2f; try exact I;
         destruct ty as [| | |ft vf| | | | |]; try exact I; destruct ft, vf; try exact I;
-        destruct v1; destruct v2; exact I.
+        destruct v1; destruct v2; try exact I;
+        match goal with
+        | |- context [match f_fin_binop ?m ?o ?a ?b ?c ?d with _ => _ end] =>
+            destruct (f_fin_binop m o a b c d) as [[? ?]|]; exact I
+        end.
 Qed.
 
 Lemma abs_expr_ub_free_matches_btype : forall ae e,
@@ -425,10 +440,15 @@ Proof.
   - (* KEConstLong *)
     destruct ty as [| |sg vol| |et vol| | | |]; try discriminate;
       [ destruct sg, vol; try discriminate; rewrite Hub; exact I
-      | destruct vol; try discriminate; exact I ].
+      | destruct vol; try discriminate; rewrite Hub; exact I ].
+  - (* KEConstFloat32 *)
+    destruct ty as [| | |fsz vol| | | | |]; try discriminate.
+    destruct fsz, vol; try discriminate.
+    destruct (f32_bits_to_fin_bounds bits) as [[? ?]|]; exact I.
   - (* KEConstFloat64 *)
     destruct ty as [| | |fsz vol| | | | |]; try discriminate.
-    destruct fsz, vol; try discriminate; exact I.
+    destruct fsz, vol; try discriminate.
+    destruct (f64_bits_to_fin_bounds bits) as [[? ?]|]; exact I.
   - (* KETemp *)
     destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; try discriminate.
     + destruct sz, sg, vol; try discriminate;
@@ -457,6 +477,8 @@ Proof.
                destruct c; [exact I | destruct d; exact I]
            | |- context [if ?c then AVUInt _ _ else _] => destruct c; exact I
            | |- context [if ?c then AVU64 _ _ else _] => destruct c; exact I
+           | |- context [if ?c then AVFloat64Fin _ _ else _] => destruct c; exact I
+           | |- context [if ?c then AVFloat32Fin _ _ else _] => destruct c; exact I
            end).
   - (* KEBinop *)
     destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; try discriminate.
@@ -471,7 +493,7 @@ Proof.
     + (* BTfloat *)
       destruct fsz, vol; try discriminate;
         repeat rewrite andb_true_iff in Hub; destruct Hub as [[Hu1 Hu2] _];
-        apply abs_eval_int_binop_matches; auto.
+        apply abs_eval_int_binop_matches; auto 6.
     + (* BTpointer *)
       destruct vol; try discriminate.
       destruct (Z.ltb 0 (btype_elem_size et)); [apply abs_eval_ptr_arith_matches | exact I].
@@ -516,8 +538,8 @@ Proof.
   simpl in Hub. apply Z.ltb_lt in Hesz.
   pose proof (ctype_sizeof_elem_eq cenv et Hesz) as Hsz_eq.
   set (esz := btype_elem_size et) in *.
-  destruct avp as [| | | | |bid ol oh sz|ol oh rem al| |];
-    destruct avi as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+  destruct avp as [| | | | |bid ol oh sz|ol oh rem al| | | | | | |];
+    destruct avi as [|l2 h2|l2 h2|l2 h2|l2 h2| | | | | | | | |];
     simpl in Hub, Hgp, Hgi; try contradiction; try discriminate;
     destruct ity as [|isz isg ivol|isg ivol| | | | | |]; simpl in Hity; try discriminate;
     try (destruct isz, isg, ivol; simpl in Hmt; try contradiction; try discriminate);
@@ -627,12 +649,21 @@ Proof.
         exists (Int64.repr v); split; try reflexivity;
         first [ rewrite Int64.signed_repr by (change Int64.min_signed with (-9223372036854775808); change Int64.max_signed with 9223372036854775807; lia); lia
               | rewrite Int64.unsigned_repr by (change Int64.max_unsigned with 18446744073709551615; lia); lia ]
-      | destruct vol; try discriminate; exact I ].
+      | destruct vol; try discriminate; rewrite Hub; apply Z.eqb_eq in Hub; subst v; reflexivity ].
+  - (* KEConstFloat32 *)
+    inversion Heval; subst; try (inversion H).
+    destruct ty as [| | |fsz vol| | | | |]; try discriminate.
+    destruct fsz, vol; try discriminate.
+    destruct (f32_bits_to_fin_bounds bits) as [[lo hi]|] eqn:Hdec.
+    + eexists; split; [reflexivity | apply f32_bits_to_fin_bounds_sound; exact Hdec].
+    + eexists; reflexivity.
   - (* KEConstFloat64 *)
     inversion Heval; subst; try (inversion H).
     destruct ty as [| | |fsz vol| | | | |]; try discriminate.
     destruct fsz, vol; try discriminate.
-    eexists; reflexivity.
+    destruct (f64_bits_to_fin_bounds bits) as [[lo hi]|] eqn:Hdec.
+    + eexists; split; [reflexivity | apply f64_bits_to_fin_bounds_sound; exact Hdec].
+    + eexists; reflexivity.
   - (* KETemp *)
     inversion Heval; subst; try (inversion H).
     destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; try discriminate;
@@ -675,7 +706,7 @@ Proof.
       repeat rewrite andb_true_iff in Hub; destruct Hub as [[Ht Hub1] Hs];
       apply btype_eqb_eq in Ht; rewrite Ht in Hsem_u;
       specialize (IHexpr _ Hbsmax Hge Hub1 Hev_u);
-      destruct (abs_eval_expr ae expr) as [|lo hi|lo hi| | | | | |];
+      destruct (abs_eval_expr ae expr) as [|lo hi|lo hi| | | | | | | | | | |];
         cbn [gamma_val av_is_i32_safe av_is_u32_safe] in Hs, IHexpr; try contradiction; try discriminate;
         repeat rewrite andb_true_iff in Hs; destruct Hs as [[H1 H2s] H3s];
         try rewrite H1; try rewrite H2s; try rewrite H3s; cbv [andb]; cbv iota; unfold gamma_val;
@@ -691,7 +722,7 @@ Proof.
       repeat rewrite andb_true_iff in Hub; destruct Hub as [[Ht Hub1] Hs];
       apply btype_eqb_eq in Ht; rewrite Ht in Hsem_u;
       specialize (IHexpr _ Hbsmax Hge Hub1 Hev_u);
-      destruct (abs_eval_expr ae expr) as [| | |lo hi|lo hi| | | |];
+      destruct (abs_eval_expr ae expr) as [| | |lo hi|lo hi| | | | | | | | |];
         cbn [gamma_val av_is_i64_safe av_is_u64_safe] in Hs, IHexpr; try contradiction; try discriminate;
         repeat rewrite andb_true_iff in Hs; destruct Hs as [[H1 H2s] H3s];
         try rewrite H1; try rewrite H2s; try rewrite H3s; cbv [andb]; cbv iota; unfold gamma_val;
@@ -707,7 +738,7 @@ Proof.
       repeat rewrite andb_true_iff in Hub; destruct Hub as [[Ht Hub1] Hs];
       apply btype_eqb_eq in Ht; rewrite Ht in Hsem_u;
       specialize (IHexpr _ Hbsmax Hge Hub1 Hev_u);
-      destruct (abs_eval_expr ae expr) as [|lo hi|lo hi| | | | | |];
+      destruct (abs_eval_expr ae expr) as [|lo hi|lo hi| | | | | | | | | | |];
         cbn [gamma_val av_is_i32_safe av_is_u32_safe] in Hs, IHexpr; try contradiction; try discriminate;
         destruct IHexpr as [n [-> Hn]];
         cbv [Cop.sem_unary_operation Cop.sem_neg Cop.classify_neg
@@ -737,7 +768,7 @@ Proof.
       repeat rewrite andb_true_iff in Hub; destruct Hub as [[Ht Hub1] Hs];
       apply btype_eqb_eq in Ht; rewrite Ht in Hsem_u;
       specialize (IHexpr _ Hbsmax Hge Hub1 Hev_u);
-      destruct (abs_eval_expr ae expr) as [| | |lo hi|lo hi| | | |];
+      destruct (abs_eval_expr ae expr) as [| | |lo hi|lo hi| | | | | | | | |];
         cbn [gamma_val av_is_i64_safe av_is_u64_safe] in Hs, IHexpr; try contradiction; try discriminate;
         destruct IHexpr as [n [-> Hn]];
         cbv [Cop.sem_unary_operation Cop.sem_neg Cop.classify_neg
@@ -750,15 +781,21 @@ Proof.
       * unfold gamma_val; exists (Int64.neg n); split; [reflexivity |].
         pose proof (Int64.unsigned_range (Int64.neg n)); change Int64.modulus with 18446744073709551616 in H; unfold u64_max; lia.
     + (* BNeg BTfloat *)
-      destruct fsz, vol; try discriminate.
-      repeat rewrite andb_true_iff in Hub; destruct Hub as [[Ht Hub1] Hs].
-      apply btype_eqb_eq in Ht; rewrite Ht in Hsem_u.
-      specialize (IHexpr _ Hbsmax Hge Hub1 Hev_u).
-      destruct (abs_eval_expr ae expr); cbn [gamma_val] in Hs, IHexpr; try contradiction; try discriminate.
-      destruct IHexpr as [fl ->].
-      cbv [Cop.sem_unary_operation Cop.sem_neg Cop.classify_neg
-           to_ctype to_floatsize to_attr to_clight_unop] in Hsem_u.
-      cbv beta iota in Hsem_u; injection Hsem_u as <-. eexists; reflexivity.
+      destruct fsz, vol; try discriminate;
+      repeat rewrite andb_true_iff in Hub; destruct Hub as [[Ht Hub1] Hs];
+      apply btype_eqb_eq in Ht; rewrite Ht in Hsem_u;
+      specialize (IHexpr _ Hbsmax Hge Hub1 Hev_u);
+      destruct (abs_eval_expr ae expr) as [| | | | | | | | | |lo hi| |lo hi|];
+        cbn [gamma_val] in Hs, IHexpr; try contradiction; try discriminate;
+        cbv [Cop.sem_unary_operation Cop.sem_neg Cop.classify_neg
+             to_ctype to_floatsize to_attr to_clight_unop] in Hsem_u;
+        cbv beta iota in Hsem_u.
+      * destruct IHexpr as [fl ->]; injection Hsem_u as <-; eexists; reflexivity.
+      * destruct IHexpr as [fl [-> Hfl]]; injection Hsem_u as <-.
+        destruct (Z.leb lo hi); [eexists; split; [reflexivity | apply f32_fin_neg_sound; exact Hfl] | eexists; reflexivity].
+      * destruct IHexpr as [fl ->]; injection Hsem_u as <-; eexists; reflexivity.
+      * destruct IHexpr as [fl [-> Hfl]]; injection Hsem_u as <-.
+        destruct (Z.leb lo hi); [eexists; split; [reflexivity | apply f64_fin_neg_sound; exact Hfl] | eexists; reflexivity].
   - (* KEBinop *)
     inversion Heval; subst;
       try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).

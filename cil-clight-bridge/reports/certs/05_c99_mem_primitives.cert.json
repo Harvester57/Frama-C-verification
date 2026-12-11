@@ -5,20 +5,20 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:46:51Z",
+  "timestamp_utc": "2026-12-11T04:32:09Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "mem_primitives.c",
     "sha256": "dd2ea9a58057e534b3beddcaed2986f9f232f5ff12d97b5fcd0b5e7f9e8b8e43",
-    "preprocessed_sha256": "f82831b0cba4ecfea342a20525293ea7c922fb4345ec7788743b091a9bfaf9b3",
+    "preprocessed_sha256": "3bfec14b9162796b3ec7ccf8459e4d2313ddc41e5a7469a2f8028db42221b3c1",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "mem_primitives.c",
         "sha256": "dd2ea9a58057e534b3beddcaed2986f9f232f5ff12d97b5fcd0b5e7f9e8b8e43",
-        "preprocessed_sha256": "f82831b0cba4ecfea342a20525293ea7c922fb4345ec7788743b091a9bfaf9b3"
+        "preprocessed_sha256": "3bfec14b9162796b3ec7ccf8459e4d2313ddc41e5a7469a2f8028db42221b3c1"
       }
     ]
   },
@@ -45,10 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -77,13 +77,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -126,22 +126,26 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 5,
+    "certified_eva_functions": 7,
     "certified_eva_results": [
       {
         "function": "mem_span_end",
         "status": "certified",
-        "cfg_nodes": 3,
+        "cfg_nodes": 2,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": true,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "fc_memset",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "status": "certified",
         "cfg_nodes": 8,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
@@ -150,24 +154,27 @@
         "cfg_nodes": 21,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "fc_memcmp",
         "status": "certified",
-        "cfg_nodes": 18,
+        "cfg_nodes": 17,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 7
       },
       {
         "function": "fc_strnlen",
         "status": "certified",
-        "cfg_nodes": 13,
+        "cfg_nodes": 12,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
@@ -177,13 +184,18 @@
         "cfg_nodes": 14,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "unverified callee: fc_memset",
+        "status": "certified",
+        "cfg_nodes": 44,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 8
       }
     ]

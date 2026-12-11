@@ -8,7 +8,7 @@ From compcert.common Require Import Values AST Memory.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding
-  CertifiedEvaDomain CertifiedEvaBinopSound.
+  CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaBinopSound.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -32,7 +32,12 @@ Definition av_matches_btype (t : btype) (av : abs_val) : Prop :=
   | AVU64 _ _, BTlong BUnsigned false => True
   | AVPtr _ _ _ _, BTpointer _ false => True
   | AVPtrBound _ _ _ _, BTpointer _ false => True
+  | AVNull, BTpointer _ false => True
+  | AVPtrOpt _ _ _ _, BTpointer _ false => True
+  | AVFloat32, BTfloat BF32 false => True
+  | AVFloat32Fin _ _, BTfloat BF32 false => True
   | AVFloat64, BTfloat BF64 false => True
+  | AVFloat64Fin _ _, BTfloat BF64 false => True
   | _, _ => False
   end.
 
@@ -259,7 +264,7 @@ Lemma shift_amt_bounds_int : forall t2 av2 l2 h2 v2 mb bs,
   exists n2, v2 = Vint n2 /\ 0 <= l2 <= h2 /\ l2 <= Int.unsigned n2 <= h2.
 Proof.
   intros t2 av2 l2 h2 v2 mb bs [sz [sg ->]] Hmt Hsa Hg.
-  destruct av2 as [|la ha|la ha| | | | | |]; simpl in Hmt, Hsa, Hg; try contradiction; try discriminate.
+  destruct av2 as [|la ha|la ha| | | | | | | | | | |]; simpl in Hmt, Hsa, Hg; try contradiction; try discriminate.
   - destruct (Z.leb 0 la && Z.leb la ha && Z.leb ha i32_max) eqn:Hw; [|discriminate].
     injection Hsa as <- <-. repeat rewrite andb_true_iff in Hw. destruct Hw as [[H0 H1] H2].
     apply Z.leb_le in H0; apply Z.leb_le in H1; apply Z.leb_le in H2.
@@ -279,7 +284,7 @@ Lemma shift_amt_bounds_long : forall t2 av2 l2 h2 v2 mb bs,
   exists n2, v2 = Vlong n2 /\ 0 <= l2 <= h2 /\ l2 <= Int64.unsigned n2 <= h2.
 Proof.
   intros t2 av2 l2 h2 v2 mb bs [sg ->] Hmt Hsa Hg.
-  destruct av2 as [| | |la ha|la ha| | | |]; simpl in Hmt, Hsa, Hg; try contradiction; try discriminate.
+  destruct av2 as [| | |la ha|la ha| | | | | | | | |]; simpl in Hmt, Hsa, Hg; try contradiction; try discriminate.
   - destruct (Z.leb 0 la && Z.leb la ha && Z.leb ha i64_max) eqn:Hw; [|discriminate].
     injection Hsa as <- <-. repeat rewrite andb_true_iff in Hw. destruct Hw as [[H0 H1] H2].
     apply Z.leb_le in H0; apply Z.leb_le in H1; apply Z.leb_le in H2.
@@ -445,12 +450,14 @@ Proof.
   intros t1 tc av1 Htc Hm1.
   destruct (btype_eqb t1 tc) eqn:Eeq.
   - apply btype_eqb_eq in Eeq; subst; exact Hm1.
-  - unfold abs_eval_cast; cbv zeta.
+  - unfold abs_eval_cast, abs_eval_float_to_int; cbv zeta.
     destruct av1; try exact I;
     destruct Htc as [->|[->|[->| ->]]];
-    destruct t1 as [|? sg1 v1|sg1 v1| |? v1| | | |]; try (destruct sg1, v1); try (destruct v1);
+    destruct t1 as [|? sg1 v1|sg1 v1|f1 v1|? v1| | | |]; try (destruct sg1, v1); try (destruct f1, v1); try (destruct v1);
     cbv [int_bounds_of_btype]; cbv iota; try exact I;
     repeat match goal with
+    | |- context [match f_fin_to_int_bounds ?a ?b ?c ?d with _ => _ end] =>
+        destruct (f_fin_to_int_bounds a b c d) as [[? ?]|]; cbv iota; try exact I
     | |- context [if ?c then _ else _] => destruct c; cbv iota; try exact I
     end.
 Qed.
@@ -475,7 +482,9 @@ Proof.
   assert (Hav2_nb : av2 <> AVBot) by (intro H; subst; exact Hg2).
   assert (Hv1_shape : match t1, v1 with BTint _ _ false, Vint _ => True | BTlong _ false, Vlong _ => True | _, _ => False end /\
                       gamma_val mb bs (if btype_eqb t1 ty then av1 else abs_eval_cast t1 ty av1) v1).
-  { destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |]; simpl in Hm1, Hg1; try contradiction.
+  { destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | | | | | | | |]; simpl in Hm1, Hg1; try contradiction;
+      try (destruct t1 as [| | | |? vf| | | |]; simpl in Hm1, Hsl; try contradiction; discriminate);
+      try (destruct t1 as [| | |f1 vf| | | | |]; simpl in Hm1, Hsl; try contradiction; discriminate).
     - destruct t1 as [|sz1 sg1 v1f| | | | | | |]; simpl in Hm1; try contradiction;
         destruct sz1, sg1, v1f; simpl in Hsl, Hm1; try contradiction; try discriminate;
         injection Hsl as <-; destruct Hg1 as [n1 [-> Hn1]];
@@ -498,9 +507,6 @@ Proof.
         destruct sg1, v1f; simpl in Hsl, Hm1; try contradiction; try discriminate;
         injection Hsl as <-; destruct Hg1 as [n1 [-> Hn1]];
         (split; [exact I | simpl; exists n1; split; [reflexivity | exact Hn1]]).
-    - destruct t1 as [| | | |? vf| | | |]; simpl in Hm1, Hsl; try contradiction; discriminate.
-    - destruct t1 as [| | | |? vf| | | |]; simpl in Hm1, Hsl; try contradiction; discriminate.
-    - destruct t1 as [| | |f1 vf| | | | |]; simpl in Hm1, Hsl; try contradiction; discriminate.
     - destruct t1 as [|sz1 sg1 v1f|sg1 v1f| | | | | |];
         try (destruct sz1, sg1, v1f); try (destruct sg1, v1f);
         simpl in Hsl; try discriminate; injection Hsl as <-;
@@ -520,8 +526,9 @@ Proof.
   destruct (av_shift_amt av2) as [[l2 h2]|] eqn:Hsa;
     [| unfold abs_shift_ub_free in Hub; rewrite Hsa in Hub;
        destruct av1'; destruct av2; simpl in Hg1', Hg2, Hub; try contradiction; discriminate].
-  destruct av1' as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |]; simpl in Hg1'; try contradiction;
-    (destruct av2 as [| | | | | | | |]; [simpl in Hg2; contradiction | .. | simpl in Hsa; discriminate | simpl in Hsa; discriminate | simpl in Hsa; discriminate | simpl in Hsa; discriminate]);
+  destruct av1' as [|l1 h1|l1 h1|l1 h1|l1 h1| | | | | | | | |]; simpl in Hg1'; try contradiction;
+    (destruct av2; [simpl in Hg2; contradiction | ..]);
+    try (simpl in Hsa; discriminate);
     unfold abs_shift_ub_free in Hub; rewrite Hsa in Hub; try discriminate;
     unfold abs_eval_shift; rewrite Hsa.
   all: destruct Hg1' as [n1 [-> Hn1]].
@@ -740,8 +747,7 @@ Proof.
   intros cenv op tc av1 av2 v1 v2 v m mb bs Hns Htc Hm1 Hm2 Hbo Hg1 Hg2 Hsem.
   unfold abs_binop_ub_free in Hbo; rewrite Hns in Hbo.
   destruct Htc as [->|[->|[->| ->]]];
-    destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |];
-    destruct av2 as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+    destruct av1; destruct av2;
     simpl in Hm1, Hm2, Hbo, Hg1, Hg2; try contradiction; try discriminate.
   - eapply abs_eval_binop_i32s_wrap; eauto.
   - eapply abs_eval_binop_u32_wrap; eauto.
@@ -772,7 +778,7 @@ Qed.
 Theorem abs_eval_int_binop_sound : forall cenv op t1 t2 ty av1 av2 v1 v2 v m mb bs,
   (ty = BTint BI32 BSigned false \/ ty = BTint BI32 BUnsigned false \/
    ty = BTlong BSigned false \/ ty = BTlong BUnsigned false \/
-   ty = BTfloat BF64 false) ->
+   ty = BTfloat BF64 false \/ ty = BTfloat BF32 false) ->
   av_matches_btype t1 av1 ->
   av_matches_btype t2 av2 ->
   abs_int_binop_ub_free op t1 t2 ty av1 av2 = true ->
@@ -797,13 +803,16 @@ Proof.
       * apply abs_eval_cast_homog_matches; assumption.
       * eapply gamma_cast_or_id; eauto.
       * eapply gamma_cast_or_id; eauto.
-    + (* Pointer BEq / BNe or Float64 comparison *)
+    + (* Pointer BEq / BNe or Float32/Float64 comparison *)
       destruct t1 as [| | |f1 v1f|et1 v1f| | | |]; try (destruct op; discriminate).
-      * destruct f1, v1f; try (destruct op; discriminate).
-        destruct t2 as [| | |f2 v2f| | | | |]; try (destruct op; discriminate).
-        destruct f2, v2f; try (destruct op; discriminate).
-        destruct av1; destruct av2; simpl in Hm1, Hm2, Hg1, Hg2, Hub; try contradiction; try (destruct op; discriminate).
-        destruct Hg1 as [fl1 ->]; destruct Hg2 as [fl2 ->].
+      * destruct f1, v1f; try (destruct op; discriminate);
+        destruct t2 as [| | |f2 v2f| | | | |]; try (destruct op; discriminate);
+        destruct f2, v2f; try (destruct op; discriminate);
+        destruct av1; destruct av2; simpl in Hm1, Hm2, Hg1, Hg2, Hub; try contradiction; try (destruct op; discriminate);
+        repeat match goal with
+        | H : exists f, _ = _ /\ _ |- _ => destruct H as [? [-> _]]
+        | H : exists f, _ = _ |- _ => destruct H as [? ->]
+        end;
         destruct op; try discriminate;
         cbn [to_ctype to_floatsize to_attr to_clight_binop] in Hsem;
         unfold Cop.sem_binary_operation, Cop.sem_cmp, Cop.classify_cmp, Cop.sem_binarith,
@@ -844,18 +853,36 @@ Proof.
         -- apply abs_eval_cast_homog_matches; assumption.
         -- eapply gamma_cast_or_id; eauto.
         -- eapply gamma_cast_or_id; eauto.
-      * (* Float64 arithmetic: BAdd, BSub, BMul, BDiv *)
+      * (* Float32 / Float64 arithmetic: BAdd, BSub, BMul, BDiv *)
         destruct op; try discriminate;
         destruct t1 as [| | |f1 v1f| | | | |]; try discriminate; destruct f1, v1f; try discriminate;
         destruct t2 as [| | |f2 v2f| | | | |]; try discriminate; destruct f2, v2f; try discriminate;
         destruct ty as [| | |ft vf| | | | |]; try discriminate; destruct ft, vf; try discriminate;
-        destruct av1; simpl in Hm1, Hg1, Hub; try contradiction; try discriminate;
-        destruct av2; simpl in Hm2, Hg2, Hub; try contradiction; try discriminate;
-        destruct Hg1 as [fl1 ->]; destruct Hg2 as [fl2 ->];
+        destruct av1 as [| | | | | | | | | |l1 h1| |l1 h1|]; simpl in Hm1, Hg1, Hub; try contradiction; try discriminate;
+        destruct av2 as [| | | | | | | | | |l2 h2| |l2 h2|]; simpl in Hm2, Hg2, Hub; try contradiction; try discriminate;
         cbn [to_ctype to_floatsize to_attr to_clight_binop] in Hsem;
         unfold Cop.sem_binary_operation, Cop.sem_add, Cop.sem_sub, Cop.sem_mul, Cop.sem_div,
                Cop.classify_add, Cop.classify_sub, Cop.sem_binarith, Cop.classify_binarith,
                Cop.binarith_type, Cop.sem_cast, Cop.classify_cast,
                Ctypes.typeconv, Ctypes.remove_attributes, Ctypes.change_attributes in Hsem;
-        cbv beta iota in Hsem; injection Hsem as <-; eexists; reflexivity.
+        (match goal with
+         | H1 : exists f, v1 = Vsingle f /\ _, H2 : exists f, v2 = Vsingle f /\ _ |- _ =>
+             destruct H1 as [fl1 [-> Hf1]]; destruct H2 as [fl2 [-> Hf2]];
+             cbv beta iota in Hsem; injection Hsem as <-;
+             destruct (f_fin_binop f32_fin_max _ l1 h1 l2 h2) as [[lo hi]|] eqn:Hfb;
+             [ eexists; split; [reflexivity | eapply (f32_fin_binop_sound _ l1 h1 l2 h2 lo hi fl1 fl2 Hfb Hf1 Hf2)]
+             | eexists; reflexivity ]
+         | H1 : exists f, v1 = Vfloat f /\ _, H2 : exists f, v2 = Vfloat f /\ _ |- _ =>
+             destruct H1 as [fl1 [-> Hf1]]; destruct H2 as [fl2 [-> Hf2]];
+             cbv beta iota in Hsem; injection Hsem as <-;
+             destruct (f_fin_binop f64_fin_max _ l1 h1 l2 h2) as [[lo hi]|] eqn:Hfb;
+             [ eexists; split; [reflexivity | eapply (f64_fin_binop_sound _ l1 h1 l2 h2 lo hi fl1 fl2 Hfb Hf1 Hf2)]
+             | eexists; reflexivity ]
+         | _ =>
+             repeat match goal with
+             | H : exists f, _ = _ /\ _ |- _ => destruct H as [? [-> _]]
+             | H : exists f, _ = _ |- _ => destruct H as [? ->]
+             end;
+             cbv beta iota in Hsem; injection Hsem as <-; eexists; reflexivity
+         end).
 Qed.

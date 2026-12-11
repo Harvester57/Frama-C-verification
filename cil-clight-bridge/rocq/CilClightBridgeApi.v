@@ -7,7 +7,10 @@ From Stdlib Require Import ZArith Bool List.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
   MultiTuIdExtern MultiTuLink CertifiedEvaDomain CertifiedEvaMemSound
-  CertifiedEvaChecker CertifiedEvaFlowChecker.
+  CertifiedEvaChecker CertifiedEvaFlowChecker
+  CertifiedEvaRelState CertifiedEvaRelTransfer
+  CertifiedEvaListPool CertifiedEvaListTransfer
+  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -135,6 +138,15 @@ Definition api_check_cfg_module_flow (entries : list cfg_flow_module_entry)
   : validation_result unit :=
   check_cfg_module_flow entries.
 
+Definition api_check_cfg_fixpoint_rel (f : cfg_func) (init_st : rel_state)
+  (plans : alloc_plan_map) (callees : list rel_callee_summary) (inv : rel_inv_map)
+  : validation_result unit :=
+  check_cfg_fixpoint_rel f init_st plans callees inv.
+
+Definition api_check_cfg_module_rel (entries : list cfg_rel_module_entry)
+  : validation_result unit :=
+  check_cfg_module_rel entries.
+
 (* API faithfulness theorems (Closed under global context) *)
 
 Theorem api_check_machdep_x86_64 :
@@ -200,4 +212,16 @@ Proof.
   destruct (check_tu_ids_covered gsyms gcomps tus) as [[]|]; [|discriminate].
   destruct (validate_extern_spec_table gsyms especs) as [wl|]; [|discriminate].
   eapply validate_multi_tu_checks_each_tu; eassumption.
+Qed.
+
+Theorem api_check_cfg_module_rel_checks_each : forall entries e,
+  api_check_cfg_module_rel entries = VOk tt ->
+  In e entries ->
+  exists pref,
+    api_check_cfg_fixpoint_rel (crme_func e) (crme_init_state e)
+      (crme_alloc_plans e) pref (crme_inv e) = VOk tt.
+Proof.
+  intros entries e Hchk Hin.
+  destruct (check_cfg_module_rel_sound entries Hchk e Hin) as [pref [_ Hfp]].
+  exists pref; exact Hfp.
 Qed.

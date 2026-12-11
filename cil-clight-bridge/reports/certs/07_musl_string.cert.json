@@ -5,20 +5,20 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T20:47:00Z",
+  "timestamp_utc": "2026-12-11T04:32:19Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "musl_string_harness.c",
     "sha256": "37be5ef7f4084793291c67b476f773820b51fc621fc30bee740af3f009b93221",
-    "preprocessed_sha256": "2518196551188d6aaf37a5db1d9081c75e67e55b6b8e266577fe145054b6c7b5",
+    "preprocessed_sha256": "387036fe6ffdb461db6442d3c87371f808aa0284bf1b2341ab4bccb3a9322d54",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "musl_string_harness.c",
         "sha256": "37be5ef7f4084793291c67b476f773820b51fc621fc30bee740af3f009b93221",
-        "preprocessed_sha256": "2518196551188d6aaf37a5db1d9081c75e67e55b6b8e266577fe145054b6c7b5"
+        "preprocessed_sha256": "387036fe6ffdb461db6442d3c87371f808aa0284bf1b2341ab4bccb3a9322d54"
       }
     ]
   },
@@ -45,10 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
+    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
-      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
+      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -77,13 +77,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 149,
-    "lemma_count": 276,
-    "total_proved_statements": 425,
-    "assumptions_checked": 149,
-    "closed_under_global_context_count": 104,
-    "stdlib_reals_only_count": 18,
-    "stdlib_reals_and_compcert_count": 27
+    "theorem_count": 202,
+    "lemma_count": 460,
+    "total_proved_statements": 662,
+    "assumptions_checked": 202,
+    "closed_under_global_context_count": 112,
+    "stdlib_reals_only_count": 61,
+    "stdlib_reals_and_compcert_count": 29
   },
   "bridge_validation": {
     "status": "ok",
@@ -118,27 +118,36 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 1,
+    "certified_eva_functions": 5,
     "certified_eva_results": [
       {
         "function": "musl_memcmp",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
-        "cfg_nodes": 20,
+        "status": "certified",
+        "cfg_nodes": 19,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "musl_strcmp",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
-        "cfg_nodes": 15,
+        "status": "certified",
+        "cfg_nodes": 14,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "musl_strncmp",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
-        "cfg_nodes": 28,
+        "status": "certified",
+        "cfg_nodes": 27,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": true,
+        "module_dag_verified": true,
         "eva_vars_exported": 7
       },
       {
@@ -147,13 +156,18 @@
         "cfg_nodes": 14,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
+        "relational_checked": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "unverified callee: musl_strcmp",
+        "status": "certified",
+        "cfg_nodes": 41,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "relational_checked": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 10
       }
     ]
@@ -167,7 +181,7 @@
     ],
     "compiled": true,
     "output_path": "07_musl_string.ccomp.bin",
-    "binary_sha256": "91e720f01ef3a14fa14078eb8417b09c5b34b37bc096553bd13ebb89ae2458dd",
+    "binary_sha256": "9ffe8167ceb72e650ddc4b66b77463c56f9d8a4f376b7ad71a9876b66d4bd71e",
     "binary_size_bytes": 16136,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",
