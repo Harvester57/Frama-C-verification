@@ -53,14 +53,14 @@ Verified offline on Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9
 - **Print Assumptions Audit (202/202 theorems)**: `112` Closed under the global context, `61` `Stdlib.Reals`-only, `29` `Stdlib.Reals` + CompCert's 2 upstream `Events` parameters (`Events.external_functions_sem`, `Events.inline_assembly_sem`); `0` unexpected axioms.
 - **Extraction Hygiene**: [cil_clight_bridge_core_rocq.ml](./rocq/extracted/cil_clight_bridge_core_rocq.ml) (`62465` LoC) and [cil_clight_bridge_core_rocq.mli](./rocq/extracted/cil_clight_bridge_core_rocq.mli) (`2077` LoC) contain `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, `0` `Rdefinitions`, `0` `Classical`; [zarith_shim.ml](./rocq/zarith_shim.ml) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
 
-## 2. Live `fc-certc` v4 Pipeline Architecture (Untrusted Glue: 5,814 LoC; Zero Soundness Decisions in OCaml)
+## 2. Live `fc-certc` v4 Pipeline Architecture (Hardened Fail-Closed Glue: 6,470 LoC)
 
 All driver components live under [fc_certc/](./fc_certc/):
 
-- [export_cil_sexp.ml](./fc_certc/export_cil_sexp.ml) (`849` LoC): Audited Frama-C 35.0 plugin exporting post-CIL AST, `Machine` machdep parameters, `GCompTag` layout tables, Multi-TU `exports`/`imports`, consolidated `Property_status.Feedback` verdicts, and converged `Eva.Results` post-fixpoint intervals, float bounds, and pointer/nullable-pointer bounds to JSON.
-- [parse_clight.ml](./fc_certc/parse_clight.ml) (`1,331` LoC): Strict fail-closed pure OCaml lexer and parser for stock CompCert 3.18 `-dclight` (`.light.c`) output across `x86_64`, `aarch64`, and `riscv64` targets (rejects unclosed comments/strings, unbalanced delimiters, unknown attributes, unknown volatile builtins/dropped expression statements, excess global initializers, and unnamed/malformed declarations fail-closed; zero CompCert modifications).
-- [cil_clight_validator.ml](./fc_certc/cil_clight_validator.ml) (`2,744` LoC): Native OCaml executable linking `zarith_shim.ml`, the Rocq-extracted `Cil_clight_bridge_core_rocq` (`36` `api_*` ops), and `parse_clight.ml` to execute single-TU (`api_validate_program`), Multi-TU (`--multi-tu` -> `api_validate_multi_tu_checked`), `api_check_machdep`, `api_check_composite_env`, and untrusted candidate witness synthesis verified fail-closed by Rocq `CertifiedEvaRelChecker` (`api_check_cfg_fixpoint_rel`, `api_check_cfg_module_rel`).
-- [fc_certc.py](./fc_certc/fc_certc.py) (`890` LoC) and [fc-certc](./fc_certc/fc-certc): End-to-end Multi-TU & cross-architecture CLI orchestrator, ELF header verifier, offline QEMU user-mode execution digest runner, and offline HTML/JSON Assurance Certificate generator.
+- [export_cil_sexp.ml](./fc_certc/export_cil_sexp.ml) (`1,006` LoC): Fail-closed Frama-C 35.0 plugin exporting post-CIL AST, `Machine` machdep parameters, `GCompTag` layout tables, Multi-TU `exports`/`imports`, consolidated `Property_status.Feedback` verdicts, and converged `Eva.Results` post-fixpoint intervals, float bounds, and pointer/nullable-pointer bounds to JSON (rejects `__int128`, `long double`, variadics, `TBuiltin_va_list`, and top-level `asm` with `export_cil:` -> `ExportCilError`; strict `is_cil_temp` avoids misclassifying user locals such as `tmp_user`).
+- [parse_clight.ml](./fc_certc/parse_clight.ml) (`1,517` LoC): Strict fail-closed pure OCaml lexer and parser for stock CompCert 3.18 `-dclight` (`.light.c`) output across `x86_64`, `aarch64`, and `riscv64` targets (rejects unclosed comments/strings, unbalanced delimiters, string literal expressions, undeclared `$k` temporaries, out-of-range integer literals, unknown attributes, unknown volatile builtins/dropped expression statements, excess global initializers, and unnamed/malformed declarations with `parse_clight:` -> `ParseClightError`; guards constant-cast retagging with `int_in_range_of_cl_type`; zero CompCert modifications).
+- [cil_clight_validator.ml](./fc_certc/cil_clight_validator.ml) (`2,978` LoC): Native OCaml executable linking `zarith_shim.ml`, the Rocq-extracted `Cil_clight_bridge_core_rocq` (`36` `api_*` ops), and `parse_clight.ml` with fail-closed CIL JSON ingestion (`validate_glue:` -> `ValidateGlueError`), `z_in_btype_range` constant-cast guards, collision-free `alloc_cl_fresh_temp`, `Clight -> CFG` lowering (`lower_stmt`, `addr_taken_vars`, `init_st` — documented as an explicit OCaml TCB boundary in [TCB_AUDIT.md](./TCB_AUDIT.md)), and candidate fixpoint witness synthesis independently verified fail-closed by Rocq `CertifiedEvaRelChecker` (`api_check_cfg_fixpoint_rel`, `api_check_cfg_module_rel`).
+- [fc_certc.py](./fc_certc/fc_certc.py) (`969` LoC) and [fc-certc](./fc_certc/fc-certc): End-to-end Multi-TU & cross-architecture CLI orchestrator classifying `ExportCilError`, `ParseClightError`, `ValidateGlueError`, and Rocq `bridge_error` diagnostics with `0` emitted binaries on failure, ELF header verification, offline QEMU user-mode execution digest runner, and offline HTML/JSON Assurance Certificate generator.
 - [Dockerfile](./fc_certc/Dockerfile) and [FORK_SYNC_NOTES.md](./fc_certc/FORK_SYNC_NOTES.md): Offline `framac-certc:local` toolchain and fork synchronization guide for `../frama-c-verified` (Drop-In v9, 48 cores).
 
 Usage inside `framac-certc:local`:
@@ -118,7 +118,7 @@ Four modules (including single-TU cryptographic, IEEE-754 floating-point, verbat
 | `06_tweetnacl_core` | `gcc_x86_64` / `ccomp` | `aarch64` / `ccomp-aarch64` (QEMU `15.382ms`) | `riscv64` / `ccomp-riscv64` (QEMU `12.380ms`) | `cb48b9fc` | [ARM64 JSON](./reports/certs/06_tweetnacl_core.aarch64-linux.cert.json) / [HTML](./reports/certs/06_tweetnacl_core.aarch64-linux.cert.html) \| [RV64 JSON](./reports/certs/06_tweetnacl_core.riscv64-linux.cert.json) / [HTML](./reports/certs/06_tweetnacl_core.riscv64-linux.cert.html) |
 | `10_multitu_crypto_pipeline` (3 TUs) | `gcc_x86_64` / `ccomp` | `aarch64` / `ccomp-aarch64` (QEMU `15.214ms`) | `riscv64` / `ccomp-riscv64` (QEMU `12.504ms`) | `f4abb5b4` | [ARM64 JSON](./reports/certs/10_multitu_crypto_pipeline.aarch64-linux.cert.json) / [HTML](./reports/certs/10_multitu_crypto_pipeline.aarch64-linux.cert.html) \| [RV64 JSON](./reports/certs/10_multitu_crypto_pipeline.riscv64-linux.cert.json) / [HTML](./reports/certs/10_multitu_crypto_pipeline.riscv64-linux.cert.html) |
 
-## 7. Adversarial Rejection Suite (29/29 Rejected, 0 Binaries Emitted)
+## 7. Adversarial Rejection Suite (35/35 Rejected, 0 Binaries Emitted)
 
 Every negative test aborted at the exact expected gate and emitted **no** binary:
 
@@ -133,7 +133,7 @@ Every negative test aborted at the exact expected gate and emitted **no** binary
   8. [ub_08_null_ptr_deref.c](./showcase/adversarial/ub_08_null_ptr_deref.c): unchecked nullable pointer dereference on a stream path.
   9. [ub_09_non_nul_cstr.c](./showcase/adversarial/ub_09_non_nul_cstr.c): non-NUL-terminated char buffer scanned as a C-string.
   10. [ub_10_dlist_null_deref.c](./showcase/adversarial/ub_10_dlist_null_deref.c): circular doubly-linked-list dereference through NULL `pxNext` link.
-- **Single-TU Rocq Bridge & Strict Parser Gate (11/11 rejected at `bridge_gate`)**:
+- **Single-TU Rocq Bridge, Exporter & Strict Parser Gate (17/17 rejected at `bridge_gate`)**:
   11. [bridge_01_machdep_char_signedness.c](./showcase/adversarial/bridge_01_machdep_char_signedness.c) -> `MachdepMismatch`.
   12. [bridge_02_packed_bitfield.c](./showcase/adversarial/bridge_02_packed_bitfield.c) -> `BitfieldUnsupported`.
   13. [bridge_03_dropped_volatile.c](./showcase/adversarial/bridge_03_dropped_volatile.c) -> `VolatileMismatch`.
@@ -145,20 +145,28 @@ Every negative test aborted at the exact expected gate and emitted **no** binary
   19. [bridge_09_extra_compcert_func.c](./showcase/adversarial/bridge_09_extra_compcert_func.c) -> `ControlFlowMismatch`.
   20. [bridge_10_extra_compcert_struct.c](./showcase/adversarial/bridge_10_extra_compcert_struct.c) -> `MachdepMismatch`.
   21. [bridge_11_malformed_clight/valid.c](./showcase/adversarial/bridge_11_malformed_clight/valid.c) + [malformed.light.c](./showcase/adversarial/bridge_11_malformed_clight/malformed.light.c) -> `ParseClightError` (strict fail-closed rejection of unknown volatile builtin and dropped expression statement).
+  22. [bridge_12_int128.c](./showcase/adversarial/bridge_12_int128.c) -> `ExportCilError` (`export_cil:` fail-closed rejection of `__int128` / `IInt128`).
+  23. [bridge_13_long_double.c](./showcase/adversarial/bridge_13_long_double.c) -> `ExportCilError` (`export_cil:` fail-closed rejection of `long double` / `FLongDouble`).
+  24. [bridge_14_strlit_clight/valid.c](./showcase/adversarial/bridge_14_strlit_clight/valid.c) + [strlit.light.c](./showcase/adversarial/bridge_14_strlit_clight/strlit.light.c) -> `ParseClightError` (`parse_clight:` fail-closed rejection of string literal expression in `.light.c`).
+  25. [bridge_15_undeclared_temp_clight/valid.c](./showcase/adversarial/bridge_15_undeclared_temp_clight/valid.c) + [undeclared_temp.light.c](./showcase/adversarial/bridge_15_undeclared_temp_clight/undeclared_temp.light.c) -> `ParseClightError` (`parse_clight:` fail-closed rejection of undeclared temporary `$99`).
+  26. [bridge_16_unknown_cil_json_kind/malformed_cil.json](./showcase/adversarial/bridge_16_unknown_cil_json_kind/malformed_cil.json) + [valid.light.c](./showcase/adversarial/bridge_16_unknown_cil_json_kind/valid.light.c) -> `ValidateGlueError` (`validate_glue:` fail-closed rejection of unknown CIL statement kind).
+  27. [bridge_17_const_cast_truncation/valid.c](./showcase/adversarial/bridge_17_const_cast_truncation/valid.c) + [const_cast_truncation.light.c](./showcase/adversarial/bridge_17_const_cast_truncation/const_cast_truncation.light.c) -> `ImplicitCastMismatch` (out-of-range `(unsigned char) 300` cast preserved via `int_in_range_of_cl_type` / `z_in_btype_range` and rejected cleanly by Rocq instead of silently retagged).
 - **Multi-TU Rocq Linking & ID-Bijection Gate (6/6 rejected at `bridge_gate`)**:
-  22. [multitu_01_extern_signedness/tu_def.c](./showcase/adversarial/multitu_01_extern_signedness/tu_def.c) + [tu_use.c](./showcase/adversarial/multitu_01_extern_signedness/tu_use.c) -> `CrossTuInterfaceMismatch` (`int32_t` vs `uint32_t` cross-TU parameter).
-  23. [multitu_02_struct_layout/tu_a.c](./showcase/adversarial/multitu_02_struct_layout/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_02_struct_layout/tu_b.c) -> `CrossTuCompositeMismatch` (divergent cross-TU `struct Packet` field order/padding).
-  24. [multitu_03_dup_strong_symbol/tu_a.c](./showcase/adversarial/multitu_03_dup_strong_symbol/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_03_dup_strong_symbol/tu_b.c) -> `DuplicateStrongSymbol`.
-  25. [multitu_04_unresolved_extern/tu_a.c](./showcase/adversarial/multitu_04_unresolved_extern/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_04_unresolved_extern/tu_b.c) -> `UnresolvedExtern` (unlisted `unverified_hw_read`).
-  26. [multitu_05_extern_contract_mismatch/tu_helper.c](./showcase/adversarial/multitu_05_extern_contract_mismatch/tu_helper.c) + [tu_main.c](./showcase/adversarial/multitu_05_extern_contract_mismatch/tu_main.c) -> `CrossTuInterfaceMismatch` (forged unsigned `putchar` contract).
-  27. [multitu_06_forged_id_bijection/tu_a.c](./showcase/adversarial/multitu_06_forged_id_bijection/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_06_forged_id_bijection/tu_b.c) + [forged_id_collision.json](./showcase/adversarial/multitu_06_forged_id_bijection/forged_id_collision.json) -> `CrossTuInterfaceMismatch` (forged symbol ID collision rejected by Rocq `check_id_bijection`).
+  28. [multitu_01_extern_signedness/tu_def.c](./showcase/adversarial/multitu_01_extern_signedness/tu_def.c) + [tu_use.c](./showcase/adversarial/multitu_01_extern_signedness/tu_use.c) -> `CrossTuInterfaceMismatch` (`int32_t` vs `uint32_t` cross-TU parameter).
+  29. [multitu_02_struct_layout/tu_a.c](./showcase/adversarial/multitu_02_struct_layout/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_02_struct_layout/tu_b.c) -> `CrossTuCompositeMismatch` (divergent cross-TU `struct Packet` field order/padding).
+  30. [multitu_03_dup_strong_symbol/tu_a.c](./showcase/adversarial/multitu_03_dup_strong_symbol/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_03_dup_strong_symbol/tu_b.c) -> `DuplicateStrongSymbol`.
+  31. [multitu_04_unresolved_extern/tu_a.c](./showcase/adversarial/multitu_04_unresolved_extern/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_04_unresolved_extern/tu_b.c) -> `UnresolvedExtern` (unlisted `unverified_hw_read`).
+  32. [multitu_05_extern_contract_mismatch/tu_helper.c](./showcase/adversarial/multitu_05_extern_contract_mismatch/tu_helper.c) + [tu_main.c](./showcase/adversarial/multitu_05_extern_contract_mismatch/tu_main.c) -> `CrossTuInterfaceMismatch` (forged unsigned `putchar` contract).
+  33. [multitu_06_forged_id_bijection/tu_a.c](./showcase/adversarial/multitu_06_forged_id_bijection/tu_a.c) + [tu_b.c](./showcase/adversarial/multitu_06_forged_id_bijection/tu_b.c) + [forged_id_collision.json](./showcase/adversarial/multitu_06_forged_id_bijection/forged_id_collision.json) -> `CrossTuInterfaceMismatch` (forged symbol ID collision rejected by Rocq `check_id_bijection`).
 - **Cross-Architecture Machdep Gate (2/2 rejected at `bridge_gate`)**:
-  28. [cross_01_aarch64_wrong_machdep.c](./showcase/adversarial/cross_01_aarch64_wrong_machdep.c) (`--target aarch64-linux --machdep gcc_x86_64`) -> `MachdepMismatch`.
-  29. [cross_02_riscv64_wrong_machdep.c](./showcase/adversarial/cross_02_riscv64_wrong_machdep.c) (`--target riscv64-linux --machdep gcc_x86_64`) -> `MachdepMismatch`.
+  34. [cross_01_aarch64_wrong_machdep.c](./showcase/adversarial/cross_01_aarch64_wrong_machdep.c) (`--target aarch64-linux --machdep gcc_x86_64`) -> `MachdepMismatch`.
+  35. [cross_02_riscv64_wrong_machdep.c](./showcase/adversarial/cross_02_riscv64_wrong_machdep.c) (`--target riscv64-linux --machdep gcc_x86_64`) -> `MachdepMismatch`.
+- **Positive Glue Regression Check (`tmp_user`)**:
+  - [positive_tmp_user.c](./showcase/adversarial/positive_tmp_user.c): verifies `export_cil_sexp.cmxs` classifies user locals `tmp_user` and `tmp` as normal variables (`temp: false`, `kind: "var"`) and certifies end-to-end through `fc-certc`.
 
 ## 8. Honest Trusted Computing Base (TCB) Accounting
 
-See [TCB_AUDIT.md](./TCB_AUDIT.md) for a complete, explicit boundary between what is machine-checked in Rocq 9.2 and what remains in the TCB.
+See [TCB_AUDIT.md](./TCB_AUDIT.md) for a complete, explicit boundary between what is machine-checked in Rocq 9.2 and what remains in the TCB (including `Clight -> CFG` lowering in `cil_clight_validator.ml`, textual `.light.c` parsing in `parse_clight.ml`, and `ValidatorSoundness.no_hoisted_set`).
 
 ## 9. Reproducing Verification and Host QA Tests
 
@@ -166,12 +174,12 @@ See [TCB_AUDIT.md](./TCB_AUDIT.md) for a complete, explicit boundary between wha
 # 1. Verify Rocq proofs and extraction (inside cil-rocq:local, --network=none)
 bash cil-clight-bridge/rocq/verify.sh
 
-# 2. Run flagship showcase, 3 real-world modules, 2 Multi-TU projects, 3-arch matrix, and 29 adversarial cases (--network=none)
+# 2. Run flagship showcase, 3 real-world modules, 2 Multi-TU projects, 3-arch matrix, 35 adversarial cases, and tmp_user positive check (--network=none)
 bash cil-clight-bridge/showcase/run_showcase.sh
 
 # 3. Host QA checks
 python -m pytest cil-clight-bridge/tests
-python -m ruff check cil-clight-bridge/tests
-python -m ruff format --check cil-clight-bridge/tests
-python -m mypy cil-clight-bridge/tests
+python -m ruff check cil-clight-bridge/fc_certc cil-clight-bridge/showcase cil-clight-bridge/tests
+python -m ruff format --check cil-clight-bridge/fc_certc cil-clight-bridge/showcase cil-clight-bridge/tests
+python -m mypy cil-clight-bridge/tests cil-clight-bridge/fc_certc
 ```

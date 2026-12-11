@@ -1,0 +1,34 @@
+{
+  "machdep": {
+    "ptr_size": 8,
+    "big_endian": false,
+    "char_signed": true,
+    "sizeof_short": 2,
+    "sizeof_int": 4,
+    "sizeof_long": 8,
+    "sizeof_longlong": 8,
+    "sizeof_float": 4,
+    "sizeof_double": 8,
+    "alignof_short": 2,
+    "alignof_int": 4,
+    "alignof_long": 8,
+    "alignof_longlong": 8,
+    "alignof_float": 4,
+    "alignof_double": 8,
+    "alignof_ptr": 8
+  },
+  "composites": [],
+  "globals": [],
+  "exports": [],
+  "imports": [],
+  "functions": [
+    {
+      "name": "main",
+      "return_type": { "kind": "int", "size": "i32", "signed": "signed", "volatile": false },
+      "params": [],
+      "locals": [],
+      "body": { "kind": "bogus_stmt_kind" }
+    }
+  ],
+  "eva_invariants": []
+}
