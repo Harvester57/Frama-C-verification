@@ -1,0 +1,124 @@
+{
+ "core": "Partitioning_core",
+ "differences_from_self_report": [
+  "extraction roots 64 vs self-reported exported_operations_count 60"
+ ],
+ "dir": "partitioning-verified",
+ "number": 21,
+ "operations": {
+  "interface": [
+   "partitioning-verified/rocq/extracted/partitioning_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 64,
+  "roots_not_in_interface": [],
+  "source": [
+   "partitioning-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "mini_type_to_clight",
+   "mini_expr_to_clight",
+   "mini_stmt_to_clight",
+   "api_p_policy",
+   "api_p_actx",
+   "api_p_sanitize_flow",
+   "api_p_sanitize_store",
+   "api_p_init_flow",
+   "api_p_init_store",
+   "api_p_flow_empty",
+   "api_p_flow_top",
+   "api_p_store_empty",
+   "api_p_store_top",
+   "api_p_store_add",
+   "api_p_store_join",
+   "api_p_store_widen",
+   "api_p_store_narrow",
+   "api_p_store_is_included",
+   "api_p_store_collapse",
+   "api_p_store_enforce_slevel",
+   "api_p_store_card",
+   "api_p_store_is_empty",
+   "api_p_flow_add",
+   "api_p_flow_union",
+   "api_p_flow_widen",
+   "api_p_flow_narrow",
+   "api_p_flow_is_included",
+   "api_p_flow_collapse",
+   "api_p_flow_enforce_slevel",
+   "api_p_flow_ration",
+   "api_p_flow_split_branch",
+   "api_p_flow_split_on_expr",
+   "api_p_flow_merge_split",
+   "api_p_flow_merge_all",
+   "api_p_flow_merge_after_loop",
+   "api_p_flow_tag_return",
+   "api_p_flow_card",
+   "api_p_flow_is_empty",
+   "api_p_flow_to_store",
+   "api_p_store_to_flow",
+   "api_p_auto_loop_unroll",
+   "api_p_compute_trip_count",
+   "api_p_no_wraparound",
+   "api_p_should_widen",
+   "api_p_wto_fixpoint_flow",
+   "api_p_wto_eval",
+   "api_p_transfer_stmt",
+   "api_p_analyze",
+   "api_p_analyze_part",
+   "api_p_out_normal",
+   "api_p_out_break",
+   "api_p_out_continue",
+   "api_p_out_return",
+   "api_p_out_alarms",
+   "api_p_obs_flow_temp",
+   "api_p_obs_flow_buckets_temp",
+   "api_p_obs_flow_cell",
+   "api_p_key_empty",
+   "api_p_as_is_empty",
+   "api_p_as_only_true",
+   "api_p_as_find",
+   "api_p_alarm_key",
+   "api_p_alarm_list",
+   "api_p_exported_ops"
+  ],
+  "target": [
+   "partitioning_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 137,
+  "exported_operations_count": 60,
+  "lemma_count": 111,
+  "path": "partitioning-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 14,
+  "stdlib_reals_only_count": 11,
+  "theorem_count": 162
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 111,
+   "Theorem": 162
+  },
+  "ended_by": {
+   "Qed": 273
+  },
+  "files": 8,
+  "lines": 6993,
+  "no_quantifier_or_binder": 15,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 273
+ }
+}

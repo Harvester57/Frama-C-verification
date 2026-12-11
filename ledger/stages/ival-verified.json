@@ -1,0 +1,102 @@
+{
+ "core": "Ival_core",
+ "differences_from_self_report": [
+  "rocq_report.json has no exported_operations_count"
+ ],
+ "dir": "ival-verified",
+ "number": 1,
+ "operations": {
+  "interface": [
+   "ival-verified/rocq/extracted/ival_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 45,
+  "roots_not_in_interface": [],
+  "source": [
+   "ival-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "top",
+   "inject_singleton",
+   "inject_range",
+   "make",
+   "mem",
+   "is_included",
+   "join",
+   "narrow",
+   "widen",
+   "neg",
+   "abs",
+   "add_singleton_int",
+   "add",
+   "sub",
+   "scale",
+   "mul",
+   "div",
+   "ediv",
+   "c_rem",
+   "complement_under",
+   "cast",
+   "forward_comp",
+   "backward_comp_left",
+   "backward_mult_int_left",
+   "bitwise_signed_not",
+   "bitwise_unsigned_not",
+   "bitwise_and",
+   "bitwise_or",
+   "bitwise_xor",
+   "shift_left",
+   "shift_right",
+   "extract_bits",
+   "wf_bool",
+   "make_or_bottom",
+   "cardinal",
+   "cardinal_zero_or_one",
+   "intersects",
+   "link",
+   "add_under",
+   "scale_div",
+   "scale_div_under",
+   "scale_rem",
+   "subdivide",
+   "reduce_sign",
+   "reduce_bit"
+  ],
+  "target": [
+   "ival_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "lemma_count": 193,
+  "path": "ival-verified/rocq/rocq_report.json",
+  "theorem_count": 174
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 193,
+   "Remark": 1,
+   "Theorem": 174
+  },
+  "ended_by": {
+   "Qed": 368
+  },
+  "files": 10,
+  "lines": 9425,
+  "no_quantifier_or_binder": 26,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 368
+ }
+}

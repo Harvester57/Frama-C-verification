@@ -1,0 +1,78 @@
+{
+ "core": "RichEngine_core",
+ "differences_from_self_report": [
+  "extraction roots 18 vs self-reported exported_operations_count 12"
+ ],
+ "dir": "rich-engine-verified",
+ "number": 9,
+ "operations": {
+  "interface": [
+   "rich-engine-verified/rocq/extracted/rich_engine_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 18,
+  "roots_not_in_interface": [],
+  "source": [
+   "rich-engine-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "rtype_to_clight",
+   "rexpr_to_clight",
+   "rstmt_to_clight",
+   "rich_funcs",
+   "rich_cenv",
+   "rich_analyze",
+   "rich_main",
+   "rich_ret_obs",
+   "rich_ret_signed",
+   "rich_ret_defined",
+   "rich_no_return",
+   "rich_mem_top",
+   "rich_alarms",
+   "rich_alarms_all_but",
+   "rich_alarm_key_site",
+   "rich_alarm_key_kind",
+   "rich_alarm_kinds",
+   "rich_exported_ops"
+  ],
+  "target": [
+   "rich_engine_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 34,
+  "exported_operations_count": 12,
+  "lemma_count": 234,
+  "path": "rich-engine-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 12,
+  "stdlib_reals_only_count": 58,
+  "theorem_count": 104
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 234,
+   "Theorem": 104
+  },
+  "ended_by": {
+   "Qed": 338
+  },
+  "files": 10,
+  "lines": 7550,
+  "no_quantifier_or_binder": 8,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 338
+ }
+}

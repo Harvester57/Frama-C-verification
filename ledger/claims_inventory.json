@@ -1,0 +1,618 @@
+{
+ "generated_figures": {
+  "catalog.distinct_issues_cited": {
+   "formula": "distinct `#<number>` references",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 411
+  },
+  "catalog.label.crash_or_undefined_behaviour": {
+   "formula": "rows whose failure-class cell starts with this label",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 68
+  },
+  "catalog.label.non_termination": {
+   "formula": "rows whose failure-class cell starts with this label",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 7
+  },
+  "catalog.label.other_label": {
+   "formula": "rows whose failure-class cell starts with this label",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 3
+  },
+  "catalog.label.precision_or_functional": {
+   "formula": "rows whose failure-class cell starts with this label",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 24
+  },
+  "catalog.label.rejects_valid_code": {
+   "formula": "rows whose failure-class cell starts with this label",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 4
+  },
+  "catalog.label.soundness": {
+   "formula": "rows whose failure-class cell starts with this label",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 355
+  },
+  "catalog.rows": {
+   "formula": "data rows of the catalog table",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 461
+  },
+  "catalog.rows_citing_an_issue": {
+   "formula": "rows containing `#<number>`",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 411
+  },
+  "catalog.rows_citing_no_issue": {
+   "formula": "rows containing no `#<number>`",
+   "source": "docs/DEFECT_CATALOG.md",
+   "value": 50
+  },
+  "github.issues": {
+   "formula": "issues in the snapshot",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": 444
+  },
+  "github.issues_cited_by_no_row": {
+   "formula": "snapshot issues whose number appears in no catalog row",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": 33
+  },
+  "github.label.soundness": {
+   "formula": "issues labelled `soundness`",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": 357
+  },
+  "github.label.upstream-drafted": {
+   "formula": "issues labelled `upstream-drafted`",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": 357
+  },
+  "github.label.upstream-filed": {
+   "formula": "issues labelled `upstream-filed`",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": 87
+  },
+  "github.open": {
+   "formula": "issues whose state is open",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": 444
+  },
+  "github.snapshot_date": {
+   "formula": "snapshot_date field",
+   "source": "ledger/snapshots/github_issues.json",
+   "value": "2026-12-11"
+  },
+  "integration.patch_files": {
+   "formula": "tracked .patch files",
+   "source": "dropin-integration/",
+   "value": 71
+  },
+  "integration.patch_layers": {
+   "formula": "directories holding at least one tracked .patch file",
+   "source": "dropin-integration/",
+   "value": 16
+  },
+  "operations.roots": {
+   "formula": "identifiers named in each stage's Extraction command",
+   "source": "*/rocq/Extract.v",
+   "value": 4021
+  },
+  "operations.stage_operation_roots": {
+   "formula": "roots minus upstream-model roots",
+   "source": "*/rocq/Extract.v",
+   "value": 3476
+  },
+  "operations.upstream_model_roots": {
+   "formula": "roots whose name contains `upstream` or `buggy`",
+   "source": "*/rocq/Extract.v",
+   "value": 545
+  },
+  "stage.acsl-typing-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/acsl-typing-verified.json",
+   "value": {
+    "ops": "47 (8)",
+    "statements": "109 + 53"
+   }
+  },
+  "stage.apron-glue-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/apron-glue-verified.json",
+   "value": {
+    "ops": "43",
+    "statements": "78 + 58"
+   }
+  },
+  "stage.bitwise-offsm-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/bitwise-offsm-verified.json",
+   "value": {
+    "ops": "105 (8)",
+    "statements": "167 + 79"
+   }
+  },
+  "stage.builtins-float-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/builtins-float-verified.json",
+   "value": {
+    "ops": "36 (3)",
+    "statements": "84 + 187"
+   }
+  },
+  "stage.builtins-mem-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/builtins-mem-verified.json",
+   "value": {
+    "ops": "49",
+    "statements": "148 + 273 + 12"
+   }
+  },
+  "stage.cil-transform-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/cil-transform-verified.json",
+   "value": {
+    "ops": "42 (10)",
+    "statements": "72 + 145"
+   }
+  },
+  "stage.cil-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/cil-verified.json",
+   "value": {
+    "ops": "47 (11)",
+    "statements": "121 + 109"
+   }
+  },
+  "stage.cvalue-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/cvalue-verified.json",
+   "value": {
+    "ops": "165",
+    "statements": "587 + 305"
+   }
+  },
+  "stage.domain-product-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/domain-product-verified.json",
+   "value": {
+    "ops": "48 (4)",
+    "statements": "96 + 37"
+   }
+  },
+  "stage.eacsl-ext-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/eacsl-ext-verified.json",
+   "value": {
+    "ops": "72 (29)",
+    "statements": "131 + 15"
+   }
+  },
+  "stage.eacsl-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/eacsl-verified.json",
+   "value": {
+    "ops": "68 (14)",
+    "statements": "168 + 88"
+   }
+  },
+  "stage.engine-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/engine-verified.json",
+   "value": {
+    "ops": "68",
+    "statements": "175 + 457"
+   }
+  },
+  "stage.equality-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/equality-verified.json",
+   "value": {
+    "ops": "131 (6)",
+    "statements": "306 + 236"
+   }
+  },
+  "stage.eva-gap-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/eva-gap-verified.json",
+   "value": {
+    "ops": "148 (13)",
+    "statements": "295 + 118"
+   }
+  },
+  "stage.eva-glue-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/eva-glue-verified.json",
+   "value": {
+    "ops": "54 (6)",
+    "statements": "93 + 60 + 2"
+   }
+  },
+  "stage.eva-infra-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/eva-infra-verified.json",
+   "value": {
+    "ops": "63 (23)",
+    "statements": "107 + 14"
+   }
+  },
+  "stage.eval-transfer-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/eval-transfer-verified.json",
+   "value": {
+    "ops": "29",
+    "statements": "40 + 148"
+   }
+  },
+  "stage.from-pdg-slicing-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/from-pdg-slicing-verified.json",
+   "value": {
+    "ops": "75 (28)",
+    "statements": "87 + 108"
+   }
+  },
+  "stage.fval-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/fval-verified.json",
+   "value": {
+    "ops": "54",
+    "statements": "242 + 249"
+   }
+  },
+  "stage.gauges-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/gauges-verified.json",
+   "value": {
+    "ops": "125 (6)",
+    "statements": "379 + 310 + 3"
+   }
+  },
+  "stage.hptmap-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/hptmap-verified.json",
+   "value": {
+    "ops": "94 (4)",
+    "statements": "130 + 61"
+   }
+  },
+  "stage.init-scoping-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/init-scoping-verified.json",
+   "value": {
+    "ops": "44",
+    "statements": "109 + 128"
+   }
+  },
+  "stage.inout-sign-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/inout-sign-verified.json",
+   "value": {
+    "ops": "113 (7)",
+    "statements": "228 + 112"
+   }
+  },
+  "stage.ival-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/ival-verified.json",
+   "value": {
+    "ops": "45",
+    "statements": "174 + 193 + 1"
+   }
+  },
+  "stage.kernel-spec-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/kernel-spec-verified.json",
+   "value": {
+    "ops": "34 (10)",
+    "statements": "73 + 62"
+   }
+  },
+  "stage.kernel-stdlib-aux-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/kernel-stdlib-aux-verified.json",
+   "value": {
+    "ops": "203 (87)",
+    "statements": "412 + 104"
+   }
+  },
+  "stage.logic-eval-ext-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/logic-eval-ext-verified.json",
+   "value": {
+    "ops": "59 (7)",
+    "statements": "84 + 50"
+   }
+  },
+  "stage.logic-eval-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/logic-eval-verified.json",
+   "value": {
+    "ops": "64 (14)",
+    "statements": "151 + 69"
+   }
+  },
+  "stage.memexec-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/memexec-verified.json",
+   "value": {
+    "ops": "35 (3)",
+    "statements": "76 + 45"
+   }
+  },
+  "stage.model-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/model-verified.json",
+   "value": {
+    "ops": "167",
+    "statements": "405 + 403"
+   }
+  },
+  "stage.mthread-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/mthread-verified.json",
+   "value": {
+    "ops": "111 (13)",
+    "statements": "164 + 47"
+   }
+  },
+  "stage.multidim-glue-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/multidim-glue-verified.json",
+   "value": {
+    "ops": "108",
+    "statements": "175 + 108"
+   }
+  },
+  "stage.multidim-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/multidim-verified.json",
+   "value": {
+    "ops": "63",
+    "statements": "124 + 267 + 9"
+   }
+  },
+  "stage.numerors-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/numerors-verified.json",
+   "value": {
+    "ops": "51 (6)",
+    "statements": "89 + 114"
+   }
+  },
+  "stage.octagons-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/octagons-verified.json",
+   "value": {
+    "ops": "137",
+    "statements": "299 + 211"
+   }
+  },
+  "stage.offsetmap-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/offsetmap-verified.json",
+   "value": {
+    "ops": "117",
+    "statements": "269 + 323"
+   }
+  },
+  "stage.parser-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/parser-verified.json",
+   "value": {
+    "ops": "93 (37)",
+    "statements": "213 + 53"
+   }
+  },
+  "stage.partitioning-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/partitioning-verified.json",
+   "value": {
+    "ops": "64",
+    "statements": "162 + 111"
+   }
+  },
+  "stage.rich-engine-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/rich-engine-verified.json",
+   "value": {
+    "ops": "18",
+    "statements": "104 + 234"
+   }
+  },
+  "stage.rte-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/rte-verified.json",
+   "value": {
+    "ops": "45 (10)",
+    "statements": "80 + 192 + 1"
+   }
+  },
+  "stage.specialized-plugins-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/specialized-plugins-verified.json",
+   "value": {
+    "ops": "116 (52)",
+    "statements": "193 + 204 + 19"
+   }
+  },
+  "stage.subdivided-eval-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/subdivided-eval-verified.json",
+   "value": {
+    "ops": "35",
+    "statements": "78 + 67"
+   }
+  },
+  "stage.symbolic-locs-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/symbolic-locs-verified.json",
+   "value": {
+    "ops": "121 (6)",
+    "statements": "222 + 202"
+   }
+  },
+  "stage.taint-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/taint-verified.json",
+   "value": {
+    "ops": "141 (6)",
+    "statements": "287 + 129"
+   }
+  },
+  "stage.traces-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/traces-verified.json",
+   "value": {
+    "ops": "111 (16)",
+    "statements": "172 + 25"
+   }
+  },
+  "stage.wp-backend-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/wp-backend-verified.json",
+   "value": {
+    "ops": "47 (15)",
+    "statements": "138 + 143"
+   }
+  },
+  "stage.wp-gap-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/wp-gap-verified.json",
+   "value": {
+    "ops": "48 (15)",
+    "statements": "171 + 158 + 1"
+   }
+  },
+  "stage.wp-qed-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/wp-qed-verified.json",
+   "value": {
+    "ops": "148 (37)",
+    "statements": "353 + 95"
+   }
+  },
+  "stage.wp-region-why3-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/wp-region-why3-verified.json",
+   "value": {
+    "ops": "55 (18)",
+    "statements": "147 + 43"
+   }
+  },
+  "stage.wp-vc-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "source": "ledger/stages/wp-vc-verified.json",
+   "value": {
+    "ops": "65 (13)",
+    "statements": "81 + 110"
+   }
+  },
+  "stages": {
+   "formula": "number of [[stage]] entries",
+   "source": "ledger/stages.toml",
+   "value": 50
+  },
+  "statements.admitted": {
+   "formula": "occurrences of `Admitted.` outside comments",
+   "source": "*-verified/**/*.v",
+   "value": 0
+  },
+  "statements.axiom_like": {
+   "formula": "`Axiom`, `Parameter` and `Conjecture` commands outside comments",
+   "source": "*-verified/**/*.v",
+   "value": 0
+  },
+  "statements.context_commands": {
+   "formula": "`Context` commands outside comments",
+   "source": "*-verified/**/*.v",
+   "value": 7
+  },
+  "statements.hypothesis_commands": {
+   "formula": "`Hypothesis`/`Hypotheses` commands outside comments",
+   "source": "*-verified/**/*.v",
+   "value": 21
+  },
+  "statements.lemmas": {
+   "formula": "statements introduced by `Lemma`",
+   "source": "*-verified/**/*.v",
+   "value": 7112
+  },
+  "statements.lines": {
+   "formula": "lines of the tracked .v files under the stage directories",
+   "source": "*-verified/**/*.v",
+   "value": 392136
+  },
+  "statements.no_quantifier_or_binder": {
+   "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
+   "source": "*-verified/**/*.v",
+   "value": 1735
+  },
+  "statements.no_quantifier_or_binder_percent": {
+   "formula": "no_quantifier_or_binder / total",
+   "source": "ledger/summary.json",
+   "value": "10.8%"
+  },
+  "statements.other_kinds": {
+   "formula": "total minus Theorems and Lemmas",
+   "source": "*-verified/**/*.v",
+   "value": 48
+  },
+  "statements.theorems": {
+   "formula": "statements introduced by `Theorem`",
+   "source": "*-verified/**/*.v",
+   "value": 8848
+  },
+  "statements.total": {
+   "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
+   "source": "*-verified/**/*.v",
+   "value": 16008
+  },
+  "statements.variable_commands": {
+   "formula": "`Variable`/`Variables` commands outside comments",
+   "source": "*-verified/**/*.v",
+   "value": 67
+  }
+ },
+ "status": "partial: generated blocks only",
+ "surfaces_not_inventoried": [
+  "README.md outside the generated blocks",
+  "*-verified/README.md and *-verified/TCB_AUDIT.md",
+  "docs/TCB_AND_BRIDGES.md",
+  "docs/verification_map.html",
+  "docs/DEFECT_CATALOG.md table rows",
+  "dropin-integration/**/README.md and TCB_AUDIT.md",
+  "Harvester57/Frama-C-verified-fork README.md",
+  "GitHub issue labels and bodies",
+  "upstream report packages (../frama-c/docs/upstream/frama-c/)"
+ ],
+ "withdrawn_baseline_claims": [
+  {
+   "claim": "3,955 exported operations (3,409 verified + 546 upstream models)",
+   "reason": "hand-summed per-stage figures; replaced by extraction roots",
+   "status": "unsupported"
+  },
+  {
+   "claim": "15,982 machine-checked statements",
+   "reason": "replaced by a keyword census of the stage sources",
+   "status": "unsupported"
+  },
+  {
+   "claim": "463 confirmed live defects",
+   "reason": "no per-defect evidence record; Phase 3",
+   "status": "unsupported"
+  },
+  {
+   "claim": "48 extracted cores wired live, eliminating 438 GitHub issues",
+   "reason": "no per-operation liveness measurement and no issue-to-fix list; Phases 2 and 3",
+   "status": "unsupported"
+  },
+  {
+   "claim": "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)",
+   "reason": "no committed aggregate; categories come from hand-written allowlists; Phase 3",
+   "status": "unsupported"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "core": "BuiltinsMem_core",
+ "differences_from_self_report": [
+  "extraction roots 49 vs self-reported exported_operations_count 48"
+ ],
+ "dir": "builtins-mem-verified",
+ "number": 17,
+ "operations": {
+  "interface": [
+   "builtins-mem-verified/rocq/extracted/builtins_mem_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 49,
+  "roots_not_in_interface": [],
+  "source": [
+   "builtins-mem-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_reduce_to_valid_loc",
+   "api_char_location",
+   "api_compute_memcpy",
+   "api_builtin_memcpy",
+   "api_builtin_memmove",
+   "api_memset_byte_val",
+   "api_compute_memset",
+   "api_builtin_memset",
+   "api_builtin_is_base_aligned",
+   "api_builtin_offset",
+   "api_builtin_interval_split",
+   "api_builtin_ungarble",
+   "api_read_exact_char",
+   "api_check_limit",
+   "api_return_length",
+   "api_return_pointer",
+   "api_return_top",
+   "api_reduce_by_validity",
+   "api_do_search",
+   "api_builtin_strlen",
+   "api_builtin_strnlen",
+   "api_builtin_memchr",
+   "api_builtin_memchr_off",
+   "api_builtin_rawmemchr",
+   "api_builtin_strchr",
+   "api_builtin_wcslen",
+   "api_builtin_wcschr",
+   "api_builtin_wmemchr",
+   "api_builtin_wmemchr_off",
+   "api_heap_model_env",
+   "api_extract_size",
+   "api_zero_to_max_bytes",
+   "api_alloc_size_ok",
+   "api_make_escaping_model",
+   "api_freeable",
+   "api_resolve_bases_to_free",
+   "api_free_bases",
+   "api_builtin_malloc",
+   "api_builtin_vla_alloc",
+   "api_builtin_alloca",
+   "api_builtin_calloc",
+   "api_builtin_free",
+   "api_builtin_vla_free",
+   "api_builtin_free_automatic_bases",
+   "api_builtin_realloc",
+   "api_builtin_reallocarray",
+   "api_check_if_base_is_leaked",
+   "api_builtin_check_leak",
+   "api_exported_ops"
+  ],
+  "target": [
+   "builtins_mem_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 148,
+  "exported_operations_count": 48,
+  "lemma_count": 273,
+  "path": "builtins-mem-verified/rocq/rocq_report.json",
+  "stdlib_reals_only_count": 0,
+  "theorem_count": 148
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Corollary": 12,
+   "Lemma": 273,
+   "Theorem": 148
+  },
+  "ended_by": {
+   "Qed": 433
+  },
+  "files": 8,
+  "lines": 14294,
+  "no_quantifier_or_binder": 30,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 433
+ }
+}

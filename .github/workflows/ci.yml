@@ -1,0 +1,53 @@
+name: CI
+
+# Host checks only: no Docker, no network beyond installing the Python tools. The Docker-gated
+# proof replays and live differentials are not run here (see docs/ALIGNMENT_PLAN.md, Phase 6).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host:
+    name: Host tests, lint and ledger gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The root-file guard test compares against main, and the ledger enumerates tracked files.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install tools
+        run: python -m pip install --disable-pip-version-check "pytest>=8.0,<10.0" pytest-xdist ruff==0.17.6 mypy==2.4.1
+      # Generated blocks sit in root files, which change only on main and on align/* branches, so the
+      # freshness gates run there. A feature branch is refreshed and checked when it is merged.
+      - name: Ledger is current
+        if: github.ref_name == 'main' || startsWith(github.ref_name, 'align/')
+        run: python tools/ledger/build_ledger.py --check
+      - name: Generated documents are current
+        if: github.ref_name == 'main' || startsWith(github.ref_name, 'align/')
+        run: python tools/ledger/render_docs.py --check
+      # Same paths as the Quick Start in README.md, plus the ledger tools. Other Python scripts in
+      # the repository are not lint-clean yet (208 findings at the baseline tag) and are not gated.
+      - name: Ruff
+        run: |
+          paths="tools/ledger *-verified/tests dropin-integration/tests cil-clight-bridge/tests wp-why3-proofcheck/tests realworld-benchmark/tests aes128-case-study/tests"
+          python -m ruff check $paths
+          python -m ruff format --check $paths
+      # The test directories have 10 import-not-found errors at the baseline tag and are not gated.
+      - name: Mypy (ledger tools)
+        run: python -m mypy tools/ledger
+      - name: Host test suite
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m pytest -n auto

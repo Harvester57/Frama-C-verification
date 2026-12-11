@@ -1,0 +1,116 @@
+{
+ "core": "WpRegionWhy3_core",
+ "differences_from_self_report": [],
+ "dir": "wp-region-why3-verified",
+ "number": 39,
+ "operations": {
+  "interface": [
+   "wp-region-why3-verified/rocq/extracted/wp_region_why3_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 55,
+  "roots_not_in_interface": [],
+  "source": [
+   "wp-region-why3-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_to_uint",
+   "api_to_sint",
+   "api_cdiv",
+   "api_cmod",
+   "api_land",
+   "api_lor",
+   "api_lxor",
+   "api_lnot",
+   "api_lsl",
+   "api_lsr",
+   "api_bit_test",
+   "api_separated",
+   "api_included",
+   "api_memval_init",
+   "api_memval_valid_base",
+   "api_valid_rw",
+   "api_decode",
+   "api_encode",
+   "api_decode_be",
+   "api_memcpy_read",
+   "api_vrepeat",
+   "api_vnth",
+   "api_region_included",
+   "api_region_separated",
+   "api_exec_target",
+   "api_may_alias",
+   "api_region_may_alias",
+   "api_contract_may_alias",
+   "api_check",
+   "api_alias_lval_vertex",
+   "api_alias_inst_summary",
+   "api_alias_incl",
+   "api_region_node",
+   "api_obj_path",
+   "api_bind_targets",
+   "api_alias_fsucc",
+   "api_alias_lhost_mem"
+  ],
+  "target": [
+   "wp_region_why3_core_rocq.ml"
+  ],
+  "upstream_model_roots": 18,
+  "upstream_models": [
+   "api_sep_memval_upstream",
+   "api_sep_memval_range_upstream",
+   "api_memval_init_upstream",
+   "api_memval_valid_base_upstream",
+   "api_memcpy_read_upstream",
+   "api_region_included_upstream",
+   "api_region_separated_upstream",
+   "api_may_alias_upstream",
+   "api_region_may_alias_upstream",
+   "api_contract_may_alias_upstream",
+   "api_alias_lval_vertex_upstream",
+   "api_alias_inst_summary_upstream",
+   "api_alias_incl_upstream",
+   "api_region_node_upstream",
+   "api_obj_path_upstream",
+   "api_bind_targets_upstream",
+   "api_alias_fsucc_upstream",
+   "api_alias_lhost_mem_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 142,
+  "exported_operations_count": 55,
+  "lemma_count": 43,
+  "path": "wp-region-why3-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 0,
+  "stdlib_reals_only_count": 5,
+  "theorem_count": 147,
+  "upstream_operations_count": 18,
+  "verified_operations_count": 37
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 43,
+   "Theorem": 147
+  },
+  "ended_by": {
+   "Qed": 190
+  },
+  "files": 10,
+  "lines": 3625,
+  "no_quantifier_or_binder": 62,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 4
+  },
+  "total": 190
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "core": "DomainProduct_core",
+ "differences_from_self_report": [
+  "extraction roots 48 vs self-reported exported_operations_count 47"
+ ],
+ "dir": "domain-product-verified",
+ "number": 24,
+ "operations": {
+  "interface": [
+   "domain-product-verified/rocq/extracted/domain_product_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 48,
+  "roots_not_in_interface": [],
+  "source": [
+   "domain-product-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_status_inter",
+   "api_merge_ival",
+   "api_eval_pred",
+   "api_vp_narrow_cs",
+   "api_vp_join_cs",
+   "api_narrow_truth_cs",
+   "api_reduce_cs",
+   "api_ival_const",
+   "api_ival_range",
+   "api_ival_join",
+   "api_ival_narrow",
+   "api_ival_mem",
+   "api_sign_of_z",
+   "api_ce_join",
+   "api_ce_narrow",
+   "api_ce_incl",
+   "api_ce_extract",
+   "api_ce_assign",
+   "api_ce_havoc",
+   "api_ce_relate",
+   "api_ce_reuse",
+   "api_eq_copy",
+   "api_ct_assign",
+   "api_ct_join",
+   "api_taint_mem",
+   "api_taint_havoc_fixed",
+   "api_store_get_prod_ce",
+   "api_store_get_cv",
+   "api_store_set_cv",
+   "api_mode_join",
+   "api_mode_narrow",
+   "api_mode_of_chars",
+   "api_mode_to_chars",
+   "api_fmode_parse",
+   "api_fmode_print_fixed",
+   "api_rt_assign_fixed",
+   "api_rt_finalize",
+   "api_rc_start_call",
+   "api_rc_extract",
+   "api_re_start_call",
+   "api_re_extract",
+   "api_mode_lookup",
+   "api_cfg_fixed",
+   "api_exported_ops"
+  ],
+  "target": [
+   "domain_product_core_rocq.ml"
+  ],
+  "upstream_model_roots": 4,
+  "upstream_models": [
+   "api_taint_havoc_upstream",
+   "api_fmode_print_upstream",
+   "api_rt_assign_upstream",
+   "api_cfg_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 89,
+  "exported_operations_count": 47,
+  "lemma_count": 37,
+  "path": "domain-product-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 4,
+  "stdlib_reals_only_count": 3,
+  "theorem_count": 96
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 37,
+   "Theorem": 96
+  },
+  "ended_by": {
+   "Qed": 133
+  },
+  "files": 9,
+  "lines": 3289,
+  "no_quantifier_or_binder": 21,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 133
+ }
+}

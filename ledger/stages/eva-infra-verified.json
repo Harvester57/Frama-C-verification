@@ -1,0 +1,122 @@
+{
+ "core": "EvaInfra_core",
+ "differences_from_self_report": [],
+ "dir": "eva-infra-verified",
+ "number": 31,
+ "operations": {
+  "interface": [
+   "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 63,
+  "roots_not_in_interface": [],
+  "source": [
+   "eva-infra-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_rel_of_code",
+   "api_rel_to_code",
+   "api_invert_relation",
+   "api_eval_norm_float_cond",
+   "api_const_fold_land_val",
+   "api_int_to_f32_single",
+   "api_build_field_typedef",
+   "api_build_lval_const_typ_match",
+   "api_wto_priority",
+   "api_is_back_edge",
+   "api_wto_index_diff",
+   "api_loop_stmt",
+   "api_range_lower_bound_opt",
+   "api_range_upper_bound_opt",
+   "api_range_inclusion",
+   "api_ik_attrs_range",
+   "api_need_cast_ptr",
+   "api_need_cast_ulong_to_ptr",
+   "api_compatible_functions_nonfun_safe",
+   "api_insert_sorted_z",
+   "api_next_upper_threshold",
+   "api_dynamic_bases_top",
+   "api_split_roundtrip_str0_is_cases",
+   "api_res_top_is_empty",
+   "api_res_cvalue_is_empty",
+   "api_res_by_callstack_cvalue",
+   "api_res_eval_bot_is_bottom",
+   "api_res_callee",
+   "api_eva_results_preserves_dead",
+   "api_red_kglobal_is_red",
+   "api_backward_padded_struct",
+   "api_inconsistent_typedef_fn",
+   "api_dispatch_extra_args_ok",
+   "api_result_preserves_clobbered",
+   "api_assert_verdict_code",
+   "api_assert_arg_of_code",
+   "api_frama_c_assert",
+   "api_abstract_cardinal_range",
+   "api_abstract_min_range",
+   "api_abstract_max_range"
+  ],
+  "target": [
+   "eva_infra_core_rocq.ml"
+  ],
+  "upstream_model_roots": 23,
+  "upstream_models": [
+   "api_eval_norm_float_cond_upstream",
+   "api_const_fold_land_val_upstream",
+   "api_int_to_f32_double_upstream",
+   "api_build_field_typedef_upstream",
+   "api_build_lval_const_typ_match_upstream",
+   "api_wto_priority_upstream",
+   "api_ik_attrs_range_upstream",
+   "api_need_cast_ptr_upstream",
+   "api_need_cast_ulong_to_ptr_upstream",
+   "api_dynamic_bases_top_upstream",
+   "api_split_roundtrip_str0_is_cases_upstream",
+   "api_res_top_is_empty_upstream",
+   "api_res_cvalue_is_empty_upstream",
+   "api_res_by_callstack_cvalue_upstream",
+   "api_res_eval_bot_is_bottom_upstream",
+   "api_res_callee_upstream",
+   "api_eva_results_preserves_dead_upstream",
+   "api_red_kglobal_is_red_upstream",
+   "api_backward_padded_struct_upstream",
+   "api_inconsistent_typedef_fn_upstream",
+   "api_dispatch_extra_args_ok_upstream",
+   "api_result_preserves_clobbered_upstream",
+   "api_frama_c_assert_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 100,
+  "exported_operations_count": 63,
+  "lemma_count": 14,
+  "path": "eva-infra-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 2,
+  "stdlib_reals_only_count": 5,
+  "theorem_count": 107
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 14,
+   "Theorem": 107
+  },
+  "ended_by": {
+   "Qed": 121
+  },
+  "files": 9,
+  "lines": 3521,
+  "no_quantifier_or_binder": 11,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 121
+ }
+}

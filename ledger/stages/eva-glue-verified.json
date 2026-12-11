@@ -1,0 +1,118 @@
+{
+ "core": "EvaGlue_core",
+ "differences_from_self_report": [
+  "Theorem statements 93 vs self-reported theorem_count 95"
+ ],
+ "dir": "eva-glue-verified",
+ "number": 36,
+ "operations": {
+  "interface": [
+   "eva-glue-verified/rocq/extracted/eva_glue_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 54,
+  "roots_not_in_interface": [],
+  "source": [
+   "eva-glue-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_none",
+   "api_all",
+   "api_find",
+   "api_set",
+   "api_singleton",
+   "api_is_empty",
+   "api_union",
+   "api_inter",
+   "api_combine",
+   "api_status_join",
+   "api_status_inter",
+   "api_dangling",
+   "api_uninit",
+   "api_close_deref",
+   "api_copy_flags",
+   "api_product_alarms",
+   "api_emitted_expr",
+   "api_emitted_lval",
+   "api_exec_c",
+   "api_run_c",
+   "api_run_eq",
+   "api_dangb",
+   "api_cv_status",
+   "api_in_class",
+   "api_eq_coop",
+   "api_read_alarms",
+   "api_kernel_defaults",
+   "api_kind_enabled",
+   "api_precision_domains",
+   "api_slevel_of_precision",
+   "api_prec_set",
+   "api_user_set",
+   "api_lhs_shift_msg",
+   "api_help_refers",
+   "api_registered",
+   "api_view_of_bits",
+   "api_intern",
+   "api_empty_itab",
+   "api_byte_itv",
+   "api_over",
+   "api_under",
+   "api_covers_base",
+   "api_hull",
+   "api_int_itv_to_core",
+   "api_int_itv_of_core",
+   "api_fval_to",
+   "api_fval_of",
+   "api_stub_mode"
+  ],
+  "target": [
+   "eva_glue_core_rocq.ml"
+  ],
+  "upstream_model_roots": 6,
+  "upstream_models": [
+   "api_eq_coop_upstream",
+   "api_read_alarms_upstream",
+   "api_prec_set_upstream",
+   "api_user_set_upstream",
+   "api_lhs_shift_msg_upstream",
+   "api_help_refers_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 82,
+  "exported_operations_count": 54,
+  "lemma_count": 60,
+  "path": "eva-glue-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 2,
+  "stdlib_reals_only_count": 11,
+  "theorem_count": 95,
+  "upstream_operations_count": 6,
+  "verified_operations_count": 48
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Corollary": 2,
+   "Lemma": 60,
+   "Theorem": 93
+  },
+  "ended_by": {
+   "Qed": 155
+  },
+  "files": 10,
+  "lines": 2944,
+  "no_quantifier_or_binder": 36,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 3,
+   "Variable": 10
+  },
+  "total": 155
+ }
+}

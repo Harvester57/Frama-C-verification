@@ -1,0 +1,96 @@
+{
+ "core": "BuiltinsFloat_core",
+ "differences_from_self_report": [
+  "extraction roots 36 vs self-reported exported_operations_count 35"
+ ],
+ "dir": "builtins-float-verified",
+ "number": 25,
+ "operations": {
+  "interface": [
+   "builtins-float-verified/rocq/extracted/builtins_float_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 36,
+  "roots_not_in_interface": [],
+  "source": [
+   "builtins-float-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_exp",
+   "api_atan",
+   "api_log",
+   "api_log10",
+   "api_asin",
+   "api_acos",
+   "api_cos",
+   "api_sin",
+   "api_pow",
+   "api_fmod",
+   "api_atan2",
+   "api_sqrt",
+   "api_fabs",
+   "api_floor",
+   "api_ceil",
+   "api_trunc",
+   "api_round",
+   "api_next_float",
+   "api_prev_float",
+   "api_pi_up",
+   "api_remove_special",
+   "api_builtin_arity1_double",
+   "api_builtin_arity2_double",
+   "api_builtin_arity1_float",
+   "api_builtin_arity2_float",
+   "api_split_v",
+   "api_aux_split",
+   "api_add_watch",
+   "api_abstract_min",
+   "api_abstract_max",
+   "api_interval_contract",
+   "api_float_interval_contract",
+   "api_exported_ops"
+  ],
+  "target": [
+   "builtins_float_core_rocq.ml"
+  ],
+  "upstream_model_roots": 3,
+  "upstream_models": [
+   "api_pow_upstream",
+   "api_aux_split_upstream",
+   "api_add_watch_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 52,
+  "exported_operations_count": 35,
+  "lemma_count": 187,
+  "path": "builtins-float-verified/rocq/rocq_report.json",
+  "stdlib_reals_only_count": 32,
+  "theorem_count": 84
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 187,
+   "Theorem": 84
+  },
+  "ended_by": {
+   "Qed": 271
+  },
+  "files": 12,
+  "lines": 5673,
+  "no_quantifier_or_binder": 18,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 271
+ }
+}

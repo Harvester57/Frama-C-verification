@@ -1,0 +1,128 @@
+{
+ "core": "Engine_core",
+ "differences_from_self_report": [
+  "extraction roots 68 vs self-reported exported_operations_count 64"
+ ],
+ "dir": "engine-verified",
+ "number": 7,
+ "operations": {
+  "interface": [
+   "engine-verified/rocq/extracted/engine_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 68,
+  "roots_not_in_interface": [],
+  "source": [
+   "engine-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "mini_type_to_clight",
+   "mini_expr_to_clight",
+   "mini_stmt_to_clight",
+   "api_menv",
+   "api_actx",
+   "api_sanitize",
+   "api_cv_range",
+   "api_init_temps",
+   "api_init_mem",
+   "api_init_state",
+   "api_state_bottom",
+   "api_state_top",
+   "api_transfer_stmt",
+   "api_analyze",
+   "api_transfer_set",
+   "api_transfer_assign",
+   "api_transfer_if",
+   "api_transfer_seq",
+   "api_transfer_loop",
+   "api_transfer_return",
+   "api_fixpoint_loop",
+   "api_st_join",
+   "api_st_widen",
+   "api_st_narrow",
+   "api_st_is_included",
+   "api_out_join",
+   "api_out_bottom",
+   "api_out_top",
+   "api_eval_expr",
+   "api_eval_lvalue",
+   "api_eval_cast",
+   "api_reduce_by_cond",
+   "api_as_none",
+   "api_as_all",
+   "api_as_is_empty",
+   "api_as_only_true",
+   "api_as_singleton",
+   "api_as_set",
+   "api_as_union",
+   "api_as_inter",
+   "api_as_combine",
+   "api_as_is_included",
+   "api_as_status_join",
+   "api_as_status_narrow",
+   "api_as_status_narrow_total",
+   "api_as_status_is_included",
+   "api_as_find",
+   "api_alarm_key",
+   "api_out_normal",
+   "api_out_break",
+   "api_out_continue",
+   "api_out_return",
+   "api_out_alarms",
+   "api_state_is_bottom",
+   "api_state_temp",
+   "api_state_alarms",
+   "api_state_mem_find",
+   "api_obs_cval",
+   "api_obs_temp",
+   "api_obs_cell",
+   "api_alarm_list",
+   "api_alarm_is_all_but",
+   "api_alarm_key_site",
+   "api_alarm_key_kind",
+   "api_state_is_top",
+   "api_mem_is_bottom",
+   "api_mem_is_top",
+   "api_exported_ops"
+  ],
+  "target": [
+   "engine_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 111,
+  "exported_operations_count": 64,
+  "lemma_count": 457,
+  "path": "engine-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 14,
+  "stdlib_reals_only_count": 50,
+  "theorem_count": 175
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 457,
+   "Theorem": 175
+  },
+  "ended_by": {
+   "Qed": 632
+  },
+  "files": 8,
+  "lines": 12645,
+  "no_quantifier_or_binder": 41,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 632
+ }
+}

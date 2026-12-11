@@ -1,0 +1,97 @@
+{
+ "core": "ApronGlue_core",
+ "differences_from_self_report": [
+  "rocq_report.json has no exported_operations_count"
+ ],
+ "dir": "apron-glue-verified",
+ "number": 28,
+ "operations": {
+  "interface": [
+   "apron-glue-verified/rocq/extracted/apron_glue_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 43,
+  "roots_not_in_interface": [],
+  "source": [
+   "apron-glue-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_apron_mk_range",
+   "api_apron_mk_cfg",
+   "api_apron_default_cfg",
+   "api_apron_range_inf",
+   "api_apron_range_sup",
+   "api_apron_range_size",
+   "api_apron_range_inclusion",
+   "api_apron_c99_wrap",
+   "api_apron_reduce",
+   "api_apron_coerce",
+   "api_apron_translate_expr",
+   "api_apron_constraint_expr",
+   "api_apron_truncate_interval",
+   "api_apron_ival_to_aitv",
+   "api_apron_aitv_to_ival",
+   "api_apron_reduce_itv",
+   "api_apron_box_top",
+   "api_apron_box_bottom",
+   "api_apron_box_env",
+   "api_apron_box_is_bottom",
+   "api_apron_box_bound",
+   "api_apron_box_compare",
+   "api_apron_is_included",
+   "api_apron_join",
+   "api_apron_widen",
+   "api_apron_narrow",
+   "api_apron_enter_scope",
+   "api_apron_leave_scope",
+   "api_apron_kill_location",
+   "api_apron_logic_assign",
+   "api_apron_update",
+   "api_apron_assign",
+   "api_apron_assume",
+   "api_apron_start_call",
+   "api_apron_finalize_call",
+   "api_apron_memexec_overwrite",
+   "api_ctx_prod_top",
+   "api_ctx_prod_narrow",
+   "api_loc_prod_size_checked",
+   "api_loc_prod_is_volatile",
+   "api_loc_prod_assume_no_overlap",
+   "api_loc_prod_assume_valid_loc",
+   "api_loc_prod_to_value"
+  ],
+  "target": [
+   "apron_glue_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "path": "apron-glue-verified/rocq/rocq_report.json"
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 58,
+   "Theorem": 78
+  },
+  "ended_by": {
+   "Qed": 136
+  },
+  "files": 9,
+  "lines": 5008,
+  "no_quantifier_or_binder": 26,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 136
+ }
+}

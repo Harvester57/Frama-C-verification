@@ -1,0 +1,126 @@
+{
+ "core": "WpVc_core",
+ "differences_from_self_report": [],
+ "dir": "wp-vc-verified",
+ "number": 38,
+ "operations": {
+  "interface": [
+   "wp-vc-verified/rocq/extracted/wp_vc_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 65,
+  "roots_not_in_interface": [],
+  "source": [
+   "wp-vc-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_genv_of_list",
+   "api_mem_of_list",
+   "api_mem_read",
+   "api_fenv_of_list",
+   "api_eval",
+   "api_binop",
+   "api_norm_label",
+   "api_norm_label_here",
+   "api_prelabel_norm",
+   "api_compile_asg",
+   "api_tflat",
+   "api_tformals",
+   "api_wp",
+   "api_fvc",
+   "api_wf",
+   "api_pqf",
+   "api_pdec",
+   "api_vc_at",
+   "api_wf_fd",
+   "api_swrites",
+   "api_call_alocs",
+   "api_select",
+   "api_frame",
+   "api_dead_exit",
+   "api_case_values",
+   "api_sig",
+   "api_fdec",
+   "api_seq_holds",
+   "api_seq_qf",
+   "api_letify",
+   "api_simp",
+   "api_clean_var",
+   "api_filter_var",
+   "api_split_goal",
+   "api_split_branch",
+   "api_tac_cut",
+   "api_tac_clear",
+   "api_tac_split",
+   "api_tac_nf_xor",
+   "api_tac_range",
+   "api_tac_induction",
+   "api_tac_rewrite",
+   "api_tac_shift_left",
+   "api_tac_shift_right",
+   "api_tac_modmask",
+   "api_tac_overflow",
+   "api_tac_congruence",
+   "api_tac_compute_ite",
+   "api_tac_separated",
+   "api_tac_filter_var",
+   "api_tac_lemma",
+   "api_refuted_at"
+  ],
+  "target": [
+   "wp_vc_core_rocq.ml"
+  ],
+  "upstream_model_roots": 13,
+  "upstream_models": [
+   "api_frame_upstream",
+   "api_dead_exit_upstream",
+   "api_case_values_upstream",
+   "api_sig_upstream",
+   "api_filter_var_upstream",
+   "api_tac_split_upstream",
+   "api_tac_nf_xor_upstream",
+   "api_tac_overflow_upstream",
+   "api_tac_congruence_upstream",
+   "api_tac_compute_ite_upstream",
+   "api_tac_separated_upstream",
+   "api_tac_filter_var_upstream",
+   "api_tac_lemma_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 76,
+  "exported_operations_count": 65,
+  "lemma_count": 110,
+  "path": "wp-vc-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 1,
+  "stdlib_reals_only_count": 4,
+  "theorem_count": 81,
+  "upstream_operations_count": 13,
+  "verified_operations_count": 52
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 110,
+   "Theorem": 81
+  },
+  "ended_by": {
+   "Qed": 191
+  },
+  "files": 10,
+  "lines": 4643,
+  "no_quantifier_or_binder": 33,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 1,
+   "Variable": 2
+  },
+  "total": 191
+ }
+}

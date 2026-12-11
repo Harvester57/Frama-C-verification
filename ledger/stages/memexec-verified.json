@@ -1,0 +1,96 @@
+{
+ "core": "MemExec_core",
+ "differences_from_self_report": [
+  "extraction roots 35 vs self-reported exported_operations_count 34"
+ ],
+ "dir": "memexec-verified",
+ "number": 12,
+ "operations": {
+  "interface": [
+   "memexec-verified/rocq/extracted/memexec_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 35,
+  "roots_not_in_interface": [],
+  "source": [
+   "memexec-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_val_validity_empty",
+   "api_val_validity_var",
+   "api_val_validity_known",
+   "api_diff_base_full_zone",
+   "api_expand_relations_vm",
+   "api_expand_relations_rs",
+   "api_expand_relations_prod",
+   "api_cache_empty",
+   "api_store_call_prod",
+   "api_reuse_call_prod",
+   "api_acc_bottom",
+   "api_acc_is_bottom",
+   "api_acc_is_included",
+   "api_acc_join",
+   "api_acc_make",
+   "api_acc_add_read",
+   "api_acc_add_write",
+   "api_acc_keep_globals",
+   "api_stmt_access",
+   "api_use_spec",
+   "api_analysis_target",
+   "api_merge_status",
+   "api_rec_make",
+   "api_rec_revert",
+   "api_rec_start_mem",
+   "api_rec_finalize_mem",
+   "api_rec_finalize_oct_fixed",
+   "api_rec_start_taint_fixed",
+   "api_rec_finalize_taint_fixed",
+   "api_taint_memexec_store_fixed",
+   "api_taint_memexec_reuse",
+   "memexec_exported_ops"
+  ],
+  "target": [
+   "memexec_core_rocq.ml"
+  ],
+  "upstream_model_roots": 3,
+  "upstream_models": [
+   "api_rec_finalize_oct_upstream",
+   "api_rec_finalize_taint_upstream",
+   "api_taint_memexec_store_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 62,
+  "exported_operations_count": 34,
+  "lemma_count": 45,
+  "path": "memexec-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 4,
+  "stdlib_reals_only_count": 10,
+  "theorem_count": 76
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 45,
+   "Theorem": 76
+  },
+  "ended_by": {
+   "Qed": 121
+  },
+  "files": 7,
+  "lines": 3899,
+  "no_quantifier_or_binder": 16,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 121
+ }
+}

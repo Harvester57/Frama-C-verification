@@ -1,0 +1,108 @@
+{
+ "core": "AcslTyping_core",
+ "differences_from_self_report": [],
+ "dir": "acsl-typing-verified",
+ "number": 40,
+ "operations": {
+  "interface": [
+   "acsl-typing-verified/rocq/extracted/acsl_typing_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 47,
+  "roots_not_in_interface": [],
+  "source": [
+   "acsl-typing-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_ik_min",
+   "api_ik_max",
+   "api_wrap",
+   "api_in_range",
+   "api_unify",
+   "api_is_instance",
+   "api_apply_subst",
+   "api_env_of_list",
+   "api_teval",
+   "api_peval",
+   "api_pand",
+   "api_por",
+   "api_pnot",
+   "api_pxor",
+   "api_pimplies",
+   "api_pif",
+   "api_piff",
+   "api_pforall",
+   "api_pexists",
+   "api_fold",
+   "api_fsem",
+   "api_c_literal",
+   "api_suffixed_literal",
+   "api_denote",
+   "api_numeric_coerce",
+   "api_qeq",
+   "api_is_same_behavior",
+   "api_merge_behavior",
+   "api_merge_allocation",
+   "api_check_def",
+   "api_implicit_int",
+   "api_arith_binop_type",
+   "api_elab_cast",
+   "api_run_cast",
+   "api_type_ptr_sub",
+   "api_lookup",
+   "api_psubst",
+   "api_label_ok",
+   "api_default_label"
+  ],
+  "target": [
+   "acsl_typing_core_rocq.ml"
+  ],
+  "upstream_model_roots": 8,
+  "upstream_models": [
+   "api_pxor_upstream",
+   "api_fold_upstream",
+   "api_numeric_coerce_upstream",
+   "api_is_same_behavior_upstream",
+   "api_merge_behavior_upstream",
+   "api_check_def_upstream",
+   "api_implicit_int_upstream",
+   "api_type_ptr_sub_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 103,
+  "exported_operations_count": 47,
+  "lemma_count": 53,
+  "path": "acsl-typing-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 0,
+  "stdlib_reals_only_count": 6,
+  "theorem_count": 109,
+  "upstream_operations_count": 8,
+  "verified_operations_count": 39
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 53,
+   "Theorem": 109
+  },
+  "ended_by": {
+   "Qed": 162
+  },
+  "files": 14,
+  "lines": 3798,
+  "no_quantifier_or_binder": 29,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 8,
+   "Variable": 1
+  },
+  "total": 162
+ }
+}

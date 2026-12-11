@@ -1,0 +1,113 @@
+{
+ "core": "Fval_core",
+ "differences_from_self_report": [
+  "rocq_report.json has no exported_operations_count"
+ ],
+ "dir": "fval-verified",
+ "number": 2,
+ "operations": {
+  "interface": [
+   "fval-verified/rocq/extracted/fval_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 54,
+  "roots_not_in_interface": [],
+  "source": [
+   "fval-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "nan",
+   "pos_infinity",
+   "neg_infinity",
+   "singleton",
+   "inject",
+   "top",
+   "top_finite",
+   "is_included",
+   "join",
+   "narrow",
+   "widen",
+   "is_finite",
+   "is_infinite",
+   "is_not_nan",
+   "is_negative",
+   "contains_a_zero",
+   "contains_pos_zero",
+   "contains_neg_zero",
+   "contains_non_zero",
+   "contains_pos_infinity",
+   "contains_neg_infinity",
+   "contains_nan",
+   "neg",
+   "abs",
+   "add",
+   "sub",
+   "mul",
+   "div",
+   "sqrt",
+   "floor",
+   "ceil",
+   "trunc",
+   "round",
+   "forward_comp",
+   "backward_comp_left_true",
+   "backward_comp_left_false",
+   "backward_is_finite",
+   "backward_is_infinite",
+   "backward_is_nan",
+   "backward_add",
+   "backward_sub",
+   "forward_cast",
+   "backward_cast",
+   "cast_int_to_float",
+   "cast_float_to_int",
+   "is_singleton",
+   "has_greater_min_bound",
+   "has_smaller_max_bound",
+   "next_float_frama",
+   "prev_float_frama",
+   "widen_hints",
+   "subdivide",
+   "bits_of_float32_list",
+   "bits_of_float64_list"
+  ],
+  "target": [
+   "fval_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 113,
+  "lemma_count": 249,
+  "path": "fval-verified/rocq/rocq_report.json",
+  "stdlib_reals_only_count": 90,
+  "theorem_count": 242
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 249,
+   "Theorem": 242
+  },
+  "ended_by": {
+   "Defined": 1,
+   "Qed": 490
+  },
+  "files": 12,
+  "lines": 12493,
+  "no_quantifier_or_binder": 5,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 491
+ }
+}

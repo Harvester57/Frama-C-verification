@@ -1,0 +1,95 @@
+{
+ "core": "SubdividedEval_core",
+ "differences_from_self_report": [
+  "extraction roots 35 vs self-reported exported_operations_count 34"
+ ],
+ "dir": "subdivided-eval-verified",
+ "number": 15,
+ "operations": {
+  "interface": [
+   "subdivided-eval-verified/rocq/extracted/subdivided_eval_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 35,
+  "roots_not_in_interface": [],
+  "source": [
+   "subdivided-eval-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_split_int_set",
+   "api_split_itv",
+   "api_split_fval32",
+   "api_split_fval64",
+   "api_split_ival",
+   "api_split_cval",
+   "api_can_subdivide_cval",
+   "api_split_env_list",
+   "api_enumerate_ival",
+   "api_enumerate_cval",
+   "api_select_nonlinear_vars",
+   "api_select_influential_vars",
+   "api_is_enumerable_cval",
+   "api_scale_budget",
+   "api_subdiv_evaluate",
+   "api_flatten_disjuncts",
+   "api_cv_contains_zero",
+   "api_cv_contains_non_zero",
+   "api_cond_may_hold_cval",
+   "api_reduce_by_enumeration",
+   "api_mini_temp_occs",
+   "api_subdiv_eval_mini",
+   "api_reduce_enum_mini",
+   "api_cv_range",
+   "api_cv_f64_range",
+   "api_cv_f32_range",
+   "api_cv_is_bottom",
+   "api_cv_int_min",
+   "api_cv_int_max",
+   "api_disjunct_val",
+   "api_disjunct_alarms",
+   "api_disjunct_hyps",
+   "api_make_state",
+   "api_empty_actx",
+   "api_exported_ops"
+  ],
+  "target": [
+   "subdivided_eval_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 33,
+  "exported_operations_count": 34,
+  "lemma_count": 67,
+  "path": "subdivided-eval-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 0,
+  "stdlib_reals_only_count": 45,
+  "theorem_count": 78
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 67,
+   "Theorem": 78
+  },
+  "ended_by": {
+   "Qed": 145
+  },
+  "files": 6,
+  "lines": 4467,
+  "no_quantifier_or_binder": 11,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 145
+ }
+}
