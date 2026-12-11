@@ -84,12 +84,12 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 202
+    assert theorems >= 255
     assert total == theorems + lemmas
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
     assert int(report["negative_witness_count"]) >= 23
-    assert int(report["exported_operations_count"]) == 36
+    assert int(report["exported_operations_count"]) == 38
     assert "MultiTuIdExtern.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["MultiTuIdExtern.v"]) >= 6
     assert "MultiTuLink.v" in report["theorems_by_file"]
@@ -106,6 +106,14 @@ def test_rocq_report_integrity() -> None:
     assert int(report["theorems_by_file"]["CertifiedEvaRelCheckerSound.v"]) >= 3
     assert "CertifiedEvaListSound.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["CertifiedEvaListSound.v"]) >= 4
+    assert "CertifiedEvaLower.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaLower.v"]) >= 25
+    assert "CertifiedEvaLowerExprSound.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaLowerExprSound.v"]) >= 6
+    assert "CertifiedEvaLowerWitnesses.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaLowerWitnesses.v"]) >= 15
+    assert "CertifiedEvaLowerStmtSound.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaLowerStmtSound.v"]) >= 5
     assert int(report["theorems_by_file"]["MachdepLockstep.v"]) >= 25
 
 
@@ -132,6 +140,8 @@ def test_extracted_ocaml_hygiene() -> None:
         "val api_check_cfg_module_flow :",
         "val api_check_cfg_fixpoint_rel :",
         "val api_check_cfg_module_rel :",
+        "val api_collect_addr_taken_stmt :",
+        "val api_lower_clight_function :",
     ):
         assert required_api in mli_text, f"Missing extracted API {required_api!r}"
 
