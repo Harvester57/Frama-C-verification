@@ -1,0 +1,112 @@
+{
+  "note": "Rules wiring_audit must report inside each top-level value of cases.ml, how it must describe the values that call a core (results: core/native), and what it must count for some of them (references).",
+  "sites": {
+    "probe_ok": [
+      "constant_probe",
+      "unit_argument"
+    ],
+    "check_foo": [
+      "constant_probe"
+    ],
+    "ignored": [
+      "result_ignored"
+    ],
+    "piped": [
+      "result_ignored"
+    ],
+    "discarded": [
+      "result_discarded"
+    ],
+    "same_branches": [
+      "identical_branches"
+    ],
+    "used": [],
+    "nb_calls": [
+      "constant_arguments"
+    ],
+    "service_roots": [
+      "constant_arguments",
+      "result_discarded"
+    ],
+    "typed_discard": [
+      "result_discarded"
+    ],
+    "same_arms": [
+      "identical_arms"
+    ],
+    "unused": [
+      "result_unused"
+    ],
+    "dummy_state": [
+      "dummy_identifier"
+    ],
+    "synthetic": [
+      "constant_arguments"
+    ],
+    "through_a_constant": [
+      "constant_arguments"
+    ],
+    "forward": [
+      "shadowed_binding"
+    ],
+    "thin": [],
+    "through_an_alias": [],
+    "converted": [],
+    "made_up": [
+      "synthetic_arguments"
+    ],
+    "partly_made_up": [
+      "partly_synthetic_arguments"
+    ],
+    "one_live_field": [
+      "partly_constant_record"
+    ],
+    "passed_on": []
+  },
+  "results": {
+    "thin": {
+      "core": 1,
+      "native": 0
+    },
+    "through_an_alias": {
+      "core": 1,
+      "native": 0
+    },
+    "used": {
+      "core": 1,
+      "native": 1
+    },
+    "converted": {
+      "core": 1,
+      "native": 1
+    },
+    "forward": {
+      "core": 1,
+      "native": 0
+    },
+    "nb_calls": {
+      "core": 0,
+      "native": 2
+    }
+  },
+  "references": {
+    "passed_on": {
+      "Rte_core_rocq.api_f2i": {
+        "sites": 0,
+        "references": 1
+      }
+    },
+    "thin": {
+      "Rte_core_rocq.api_f2i": {
+        "sites": 1,
+        "references": 1
+      }
+    },
+    "nb_calls": {
+      "Specialized_plugins_core_rocq.api_cg_nb_calls": {
+        "sites": 1,
+        "references": 1
+      }
+    }
+  }
+}
