@@ -24,6 +24,7 @@
   "executed_run",
   "runs_dropped_as_stale",
   "stage_run",
+  "stage_script_calls",
   "root_cause_group",
   "rocq",
   "upstream"
@@ -67,7 +68,7 @@
   },
   "evidence_tier": {"enum": [null, "cli", "probe", "proof"]},
   "evidence_state": {
-   "enum": ["met", "met-only-by-absence", "check-not-met", "no-control-run", "no-committed-expected-output", "not-run", "not-runnable-as-written", "no-reproducer-entry"]
+   "enum": ["met", "met-only-by-absence", "stage-replay", "run-by-the-stage-script", "check-not-met", "no-control-run", "no-committed-expected-output", "not-run", "not-runnable-as-written", "no-reproducer-entry"]
   },
   "evidence_note": {"type": "string"},
   "confirmed": {"enum": [true, null]},
@@ -175,6 +176,21 @@
   },
   "runs_dropped_as_stale": {"type": "integer", "minimum": 0},
   "stage_run": {"type": ["object", "null"]},
+  "stage_script_calls": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["files", "calls", "exit_codes", "ended_by_a_signal", "without_an_end"],
+    "properties": {
+     "files": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+     "calls": {"type": "integer", "minimum": 1},
+     "exit_codes": {"type": "array", "items": {"type": "integer"}},
+     "ended_by_a_signal": {"type": "integer", "minimum": 0},
+     "without_an_end": {"type": "integer", "minimum": 0}
+    }
+   }
+  },
   "root_cause_group": {"type": ["string", "null"]},
   "rocq": {
    "type": "object",

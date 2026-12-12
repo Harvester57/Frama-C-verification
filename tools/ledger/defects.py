@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import re
 import shlex
 import tomllib
@@ -44,6 +45,7 @@ from pathlib import Path
 from typing import Any
 
 import ledgerlib
+import replays
 
 CONFIG = "ledger/defects.toml"
 RUNS = "ledger/reproducer_runs.json"
@@ -67,6 +69,8 @@ NOT_INPUTS = ("manifest.json", "diff_report.json")
 STATES = (
     "met",
     "met-only-by-absence",
+    "stage-replay",
+    "run-by-the-stage-script",
     "check-not-met",
     "no-control-run",
     "no-committed-expected-output",
@@ -415,8 +419,7 @@ _CATALOG_ROW = re.compile(r"^\| (?!:)(?!Domain )")
 
 
 def catalog_rows(root: Path) -> list[str]:
-    path = root / ledgerlib.CATALOG_PATH.relative_to(ledgerlib.REPO_ROOT)
-    return [line for line in ledgerlib.read_text(path).split("\n") if _CATALOG_ROW.match(line)]
+    return [line for line in ledgerlib.catalog_lines(root) if _CATALOG_ROW.match(line)]
 
 
 def catalog_citation(rows: list[str], identifier: str) -> tuple[int | None, list[str]]:
@@ -530,6 +533,134 @@ def evidence_of(commands: list[dict[str, Any]], runs: list[dict[str, Any]]) -> t
     return "cli", "met", note
 
 
+def named_sources(record: dict[str, Any]) -> dict[str, set[str]]:
+    """The source files a row names in its commands and executions: for each file name, the names of
+    the folders the row names it in (an empty name where it gives none)."""
+    named: dict[str, set[str]] = {}
+    paths = [
+        posixpath.join(command.get("cwd") or "", file)
+        for command in record["reproducer"]["commands"]
+        for file in command["files"]
+    ]
+    for path in paths + [execution["file"] for execution in record["reproducer"]["exec"]]:
+        path = posixpath.normpath(path.replace("\\", "/"))
+        named.setdefault(posixpath.basename(path), set()).add(posixpath.basename(posixpath.dirname(path)))
+    return named
+
+
+def attribute(records: list[dict[str, Any]], calls: list[dict[str, Any]]) -> dict[str, int]:
+    """Give each recorded call of the stage's script to the one row that names its source files.
+
+    A call goes to a row only when every row that names one of the call's source files is that row.
+    Where the script ran a file name in more than one directory, the name alone does not say which
+    file a call read: the call then goes to the row only from a folder the row names the file in.
+    The row keeps what does not change from one replay to the next: the files, how many calls named
+    them and how the calls ended. The calls themselves (temporary directories, hashes, seconds) stay
+    in the record of calls. Returns how many calls were left, by reason.
+    """
+    owners: dict[str, set[str]] = {}
+    folders: dict[tuple[str, str], set[str]] = {}
+    for record in records:
+        for name, parents in named_sources(record).items():
+            owners.setdefault(name, set()).add(record["id"])
+            folders[record["id"], name] = parents
+    ran_in: dict[str, set[str]] = {}
+    for call in calls:
+        for path in replays.source_paths_of(call):
+            ran_in.setdefault(posixpath.basename(path), set()).add(posixpath.dirname(path))
+    grouped: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    left: Counter[str] = Counter()
+    for call in calls:
+        paths = replays.source_paths_of(call)
+        sources = sorted({posixpath.basename(path) for path in paths})
+        rows = {row for source in sources for row in owners.get(source, ())}
+        elsewhere = len(rows) == 1 and any(
+            posixpath.basename(path) in owners
+            and len(ran_in[posixpath.basename(path)]) > 1
+            and posixpath.basename(posixpath.dirname(path)) not in folders[next(iter(rows)), posixpath.basename(path)]
+            for path in paths
+        )
+        if not sources:
+            left["names no source file"] += 1
+        elif not rows:
+            left["names a source file that no row names"] += 1
+        elif len(rows) > 1:
+            left["names source files of more than one row"] += 1
+        elif elsewhere:
+            left["names a file run in several directories, from a folder its row does not name"] += 1
+        else:
+            seen = grouped.setdefault(
+                (rows.pop(), tuple(sources)),
+                {"files": sources, "calls": 0, "exit_codes": set(), "ended_by_a_signal": 0, "without_an_end": 0},
+            )
+            seen["calls"] += 1
+            if call.get("exit_code") is not None:
+                seen["exit_codes"].add(call["exit_code"])
+            elif call.get("ended"):
+                seen["ended_by_a_signal"] += 1
+            else:
+                seen["without_an_end"] += 1
+    by_id = {record["id"]: record for record in records}
+    for (row, _files), seen in sorted(grouped.items()):
+        by_id[row]["stage_script_calls"].append(dict(seen, exit_codes=sorted(seen["exit_codes"])))
+    return dict(sorted(left.items()))
+
+
+def verdicts_computed(root: Path, stage: str, rules: dict[str, Any]) -> bool | None:
+    """True when the stage's entry names the file in which its script computes the mark of each row, and
+    that file is the one that was read. None without such an entry; False once the file has changed.
+    An entry that does not say what was read is refused: the reading is printed with the tier.
+    """
+    entry = rules.get("verdicts")
+    if not entry:
+        return None
+    if not str(entry.get("reading", "")).strip():
+        raise SystemExit(f"{CONFIG}: the `verdicts` entry of {stage} does not say what was read")
+    return replays.blob_of(root, f"{stage}/{entry['computed_in']}") == entry["blob"]
+
+
+def under_a_replay_record(record: dict[str, Any]) -> bool:
+    """The stage's differential script passed a recorded replay of its current inputs, and the report in the
+    tree is the one that run wrote."""
+    run = record["stage_run"] or {}
+    return (
+        run.get("status") == "passed"
+        and run.get("inputs_unchanged_since") is True
+        and run.get("report_written_by_the_replay") is True
+    )
+
+
+def stage_evidence(record: dict[str, Any], script: dict[str, Any]) -> None:
+    """What the stage's own replay adds for a row the ledger ran no command line of.
+
+    Tier `probe`, never more: the stage's script was replayed, ran no `frama-c` on a source file (so what
+    it compared, it compared by calling the code directly), and wrote the committed report, which marks
+    the row reproduced; and the file in which the script computes that mark was read, and is unchanged
+    since (`verdicts` in the stage's entry). A mark that the script only copies into its report is a
+    declaration whatever ran. The ledger read none of the output itself. A row whose files the script
+    gave to `frama-c` has a run, and no tier: the row commits no output the ledger can hold the run to.
+    """
+    if record["evidence_tier"] is not None or record["executed_run"]:
+        return
+    claimed = record["claimed"]
+    marked = bool(claimed["reproduced"]) and all(claimed["reproduced"].values()) and all(claimed["controls"].values())
+    run = record["stage_run"] or {}
+    computed = script["verdicts_computed_by_the_run"] is True
+    if under_a_replay_record(record) and script["runs_no_frama_c_on_a_source_file"] is True and marked and computed:
+        record["evidence_tier"], record["evidence_state"] = "probe", "stage-replay"
+        record["evidence_note"] = (
+            f"the stage's differential script was replayed on {run['taken_on']}, passed, ran no frama-c on a source "
+            "file and wrote the committed report, which marks the row reproduced; the ledger read no output of it"
+        )
+    elif record["stage_script_calls"]:
+        count = sum(seen["calls"] for seen in record["stage_script_calls"])
+        record["evidence_state"] = "run-by-the-stage-script"
+        record["evidence_note"] = (
+            f"{count} call{'s' if count != 1 else ''} of frama-c by the stage's script, in its replay of "
+            f"{script['taken_on']}, name a source file that only this row names; the row commits no expected output"
+        )
+
+
 def record_of(
     stage: str,
     list_path: str,
@@ -639,6 +770,7 @@ def record_of(
         "executed_run": executed,
         "runs_dropped_as_stale": stale,
         "stage_run": stage_run,
+        "stage_script_calls": [],
         "root_cause_group": None,
         "rocq": {
             "cited_by_the_catalog": sorted(name for name in cited_names if name in statements),
@@ -663,6 +795,8 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         for issue in json.loads(ledgerlib.read_text(snapshot_path)).get("issues", []):
             labels_by_issue[issue["number"]] = sorted(issue.get("labels", []))
     runs = load_runs(root)
+    recorded_calls = replays.load_calls(root)
+    scripts: dict[str, dict[str, Any]] = {}
     files: dict[str, dict[str, Any]] = {}
     by_stage: dict[str, dict[str, Any]] = {}
     skipped: dict[str, str] = {}
@@ -707,9 +841,24 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         if absent:
             raise SystemExit(f"{stage}: {rules['manifest']} has defects with no row in the report: {absent}")
         records.sort(key=lambda r: r["id"])
+        script = replays.calls_of(root, stage, recorded_calls)
+        script["verdicts_computed_by_the_run"] = verdicts_computed(root, stage, rules)
+        if script["verdicts_computed_by_the_run"]:
+            # What was read, in the words of the entry: it goes to the rendered section with the tier.
+            script["marks"] = {
+                "computed_in": f"{stage}/{rules['verdicts']['computed_in']}",
+                "reading": " ".join(rules["verdicts"]["reading"].split()),
+            }
+        left = attribute(records, script.pop("calls"))
+        for record in records:
+            stage_evidence(record, script)
+        script["calls_given_to_a_row"] = sum(seen["calls"] for r in records for seen in r["stage_script_calls"])
+        script["calls_given_to_no_row"] = left
+        scripts[stage] = script
         files[f"{OUTPUT_DIR}/{stage}.json"] = {
             "note": f"Generated by tools/ledger/build_ledger.py from {stage}/diff/diff_report.json. See {SCHEMA}.",
             "stage": stage,
+            "stage_script": script,
             "defects": records,
         }
         by_stage[stage] = totals_of(records)
@@ -737,6 +886,43 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
             "rows_marked_not_reproduced_by_the_stage_script": sorted(
                 f"{r['stage']}:{r['id']}" for r in every if any(v is False for v in r["claimed"]["reproduced"].values())
             ),
+            "stage_scripts": {
+                "path": replays.CALLS,
+                "stages_with_recorded_calls": sum(1 for s in scripts.values() if s["recorded"] and s["current"]),
+                "stages_without_current_recorded_calls": sorted(
+                    stage for stage, s in scripts.items() if not (s["recorded"] and s["current"])
+                ),
+                "stages_with_no_recorded_call": sorted(
+                    stage for stage, s in scripts.items() if s["current"] and not s["calls_recorded"]
+                ),
+                "calls_without_an_end": sum(s.get("calls_without_an_end", 0) for s in scripts.values() if s["current"]),
+                "calls_whose_program_may_have_run_on": sum(
+                    s.get("calls_whose_program_may_have_run_on", 0) for s in scripts.values() if s["current"]
+                ),
+                "stages_whose_marks_are_computed_by_the_run_as_read": sorted(
+                    stage for stage, s in scripts.items() if s["verdicts_computed_by_the_run"] is True
+                ),
+                "how_the_marks_are_computed_as_read": {
+                    stage: s["marks"] for stage, s in sorted(scripts.items()) if "marks" in s
+                },
+                "stages_whose_file_of_marks_changed_since_it_was_read": sorted(
+                    stage for stage, s in scripts.items() if s["verdicts_computed_by_the_run"] is False
+                ),
+                "stages_seen_to_run_no_frama_c_on_a_source_file": sorted(
+                    stage for stage, s in scripts.items() if s["runs_no_frama_c_on_a_source_file"] is True
+                ),
+                "stages_whose_script_can_go_round_the_recorder": sorted(
+                    stage for stage, s in scripts.items() if s.get("scripts_that_can_go_round_the_recorder")
+                ),
+                "calls_recorded": sum(s.get("calls_recorded", 0) for s in scripts.values() if s["current"]),
+                "calls_on_a_source_file": sum(
+                    s.get("calls_on_a_source_file", 0) for s in scripts.values() if s["current"]
+                ),
+                "calls_given_to_a_row": sum(s["calls_given_to_a_row"] for s in scripts.values()),
+                "calls_given_to_no_row": dict(
+                    sorted(sum((Counter(s["calls_given_to_no_row"]) for s in scripts.values()), Counter()).items())
+                ),
+            },
             "reproducer_runs": {
                 "path": RUNS,
                 "present": bool(runs),
@@ -796,6 +982,16 @@ def totals_of(records: list[dict[str, Any]]) -> dict[str, Any]:
             len(r["executed_run"]["commands"]) for r in records if r["executed_run"]
         ),
         "rows_with_an_executed_run": sum(1 for r in records if r["executed_run"] and r["executed_run"]["commands"]),
+        # Three kinds of record of a run, counted apart: a command line the ledger ran and read; a call the
+        # stage's script made, which the ledger only saw pass by; the replay of the whole script.
+        "rows_by_record_of_a_run": {
+            "a_command_line_run_by_the_ledger": sum(1 for r in records if r["executed_run"]),
+            "a_call_of_the_stage_script_given_to_the_row": sum(1 for r in records if r["stage_script_calls"]),
+            "the_replay_of_the_stage_script_that_wrote_the_report": sum(1 for r in records if under_a_replay_record(r)),
+            "none_of_the_three": sum(
+                1 for r in records if not (r["executed_run"] or r["stage_script_calls"] or under_a_replay_record(r))
+            ),
+        },
         # A command that ran says nothing by itself: what counts is what its stage commits about the output.
         "command_lines_run_by_what_the_stage_commits": dict(
             sorted(Counter(_committed_checks(run) for run in ran).items())

@@ -217,6 +217,12 @@
      "cli": 18
     },
     "rows": 7,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 7,
+     "a_command_line_run_by_the_ledger": 7,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 7
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "cli: cli": 7
     },
@@ -254,6 +260,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 5,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 5
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 5
     },
@@ -285,6 +297,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 8,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 8
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 8
     },
@@ -316,6 +334,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 5,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 5,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 5
     },
@@ -351,6 +375,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 8,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 8
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 8
     },
@@ -387,6 +417,12 @@
      "file-only": 11
     },
     "rows": 11,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 11
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 11
     },
@@ -407,7 +443,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 12
+     "run-by-the-stage-script": 12
     },
     "evidence_tier": {
      "None": 12
@@ -420,6 +456,12 @@
      "file-only": 12
     },
     "rows": 12,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 12,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 12
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 12
     },
@@ -456,6 +498,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 8,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 8
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 8
     },
@@ -487,6 +535,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 2,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 2
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 2
     },
@@ -518,6 +572,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 28,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 28
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 28
     },
@@ -538,7 +598,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 10
+     "run-by-the-stage-script": 10
     },
     "evidence_tier": {
      "None": 10
@@ -551,6 +611,12 @@
      "file-only": 18
     },
     "rows": 10,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 10,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 10
     },
@@ -575,7 +641,8 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 2
+     "not-runnable-as-written": 1,
+     "run-by-the-stage-script": 1
     },
     "evidence_tier": {
      "None": 2
@@ -589,6 +656,12 @@
      "other": 1
     },
     "rows": 2,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 1,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 1,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1,
      "None: other": 1
@@ -610,7 +683,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 4
+     "run-by-the-stage-script": 4
     },
     "evidence_tier": {
      "None": 4
@@ -623,6 +696,12 @@
      "file-only": 4
     },
     "rows": 4,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 4,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 4
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 4
     },
@@ -661,6 +740,12 @@
      "probe": 4
     },
     "rows": 10,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 7,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: probe": 3,
      "cli: cli": 6,
@@ -702,6 +787,12 @@
      "other": 2
     },
     "rows": 8,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 7,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 8
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 7,
      "None: other": 1
@@ -734,6 +825,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 14,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 14
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 14
     },
@@ -772,6 +869,12 @@
      "cli": 3
     },
     "rows": 3,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 3,
+     "a_command_line_run_by_the_ledger": 3,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 3
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 3
     },
@@ -796,7 +899,7 @@
     "evidence_state": {
      "met": 14,
      "met-only-by-absence": 3,
-     "not-runnable-as-written": 3
+     "run-by-the-stage-script": 3
     },
     "evidence_tier": {
      "None": 6,
@@ -811,6 +914,12 @@
      "probe": 5
     },
     "rows": 20,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 20,
+     "a_command_line_run_by_the_ledger": 17,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 20
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 2,
      "None: cli+probe": 1,
@@ -836,10 +945,10 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "no-reproducer-entry": 3
+     "stage-replay": 3
     },
     "evidence_tier": {
-     "None": 3
+     "probe": 3
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -847,8 +956,14 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 3,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 3
+    },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 3
+     "probe: none": 3
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
     "rows_with_a_concrete_execution": 0,
@@ -871,7 +986,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 2
+     "run-by-the-stage-script": 2
     },
     "evidence_tier": {
      "None": 2
@@ -885,6 +1000,12 @@
      "other": 2
     },
     "rows": 2,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 2,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 2
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli+other": 2
     },
@@ -916,6 +1037,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 4,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 4,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 4
     },
@@ -950,6 +1077,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 6,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 6
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 6
     },
@@ -970,7 +1103,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 4
+     "run-by-the-stage-script": 4
     },
     "evidence_tier": {
      "None": 4
@@ -983,6 +1116,12 @@
      "file-only": 4
     },
     "rows": 4,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 4,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 4
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 4
     },
@@ -1003,10 +1142,10 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "no-reproducer-entry": 3
+     "stage-replay": 3
     },
     "evidence_tier": {
-     "None": 3
+     "probe": 3
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -1014,8 +1153,14 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 3,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 3
+    },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 3
+     "probe: none": 3
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
     "rows_with_a_concrete_execution": 0,
@@ -1040,7 +1185,8 @@
     "confirmed": 0,
     "evidence_state": {
      "no-committed-expected-output": 9,
-     "not-runnable-as-written": 2
+     "not-runnable-as-written": 1,
+     "run-by-the-stage-script": 1
     },
     "evidence_tier": {
      "None": 11
@@ -1055,6 +1201,12 @@
      "probe": 3
     },
     "rows": 11,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 10,
+     "a_command_line_run_by_the_ledger": 9,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 11
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 8,
      "None: cli+probe": 2,
@@ -1098,6 +1250,12 @@
      "other": 3
     },
     "rows": 38,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 35,
+     "a_command_line_run_by_the_ledger": 38,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 38
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 4,
      "None: other": 3,
@@ -1125,7 +1283,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 7
+     "run-by-the-stage-script": 7
     },
     "evidence_tier": {
      "None": 7
@@ -1138,6 +1296,12 @@
      "file-only": 7
     },
     "rows": 7,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 7,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 7
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 7
     },
@@ -1161,7 +1325,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 13
+     "run-by-the-stage-script": 13
     },
     "evidence_tier": {
      "None": 13
@@ -1174,6 +1338,12 @@
      "file-only": 13
     },
     "rows": 13,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 13,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 13
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 13
     },
@@ -1205,6 +1375,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 3,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 3
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 3
     },
@@ -1243,6 +1419,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 18,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 18,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 18
     },
@@ -1263,7 +1445,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 9
+     "run-by-the-stage-script": 9
     },
     "evidence_tier": {
      "None": 9
@@ -1276,6 +1458,12 @@
      "file-only": 9
     },
     "rows": 9,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 9,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 9
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 9
     },
@@ -1299,7 +1487,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 10
+     "run-by-the-stage-script": 10
     },
     "evidence_tier": {
      "None": 10
@@ -1312,6 +1500,12 @@
      "file-only": 10
     },
     "rows": 10,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 10,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 10
     },
@@ -1352,6 +1546,12 @@
      "other": 10
     },
     "rows": 10,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 10,
+     "a_command_line_run_by_the_ledger": 10,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli+other": 10
     },
@@ -1383,6 +1583,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 12,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 12,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 12
     },
@@ -1414,6 +1620,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 3,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 3
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 3
     },
@@ -1434,10 +1646,10 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "no-reproducer-entry": 4
+     "stage-replay": 4
     },
     "evidence_tier": {
-     "None": 4
+     "probe": 4
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -1445,8 +1657,14 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 4,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 4
+    },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 4
+     "probe: none": 4
     },
     "rows_claimed_reproduced_by_the_stage_script": 4,
     "rows_with_a_concrete_execution": 0,
@@ -1480,6 +1698,12 @@
      "cli": 34
     },
     "rows": 11,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 11,
+     "a_command_line_run_by_the_ledger": 11,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 11
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "cli: cli": 11
     },
@@ -1507,7 +1731,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 4
+     "run-by-the-stage-script": 4
     },
     "evidence_tier": {
      "None": 4
@@ -1521,6 +1745,12 @@
      "other": 2
     },
     "rows": 4,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 4,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 4
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 2,
      "None: other": 2
@@ -1542,7 +1772,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 6
+     "run-by-the-stage-script": 6
     },
     "evidence_tier": {
      "None": 6
@@ -1555,6 +1785,12 @@
      "file-only": 8
     },
     "rows": 6,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 6,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 6
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 6
     },
@@ -1592,6 +1828,12 @@
     },
     "reproducer_entries_by_kind": {},
     "rows": 36,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 36
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 36
     },
@@ -1615,7 +1857,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 1
+     "run-by-the-stage-script": 1
     },
     "evidence_tier": {
      "None": 1
@@ -1628,6 +1870,12 @@
      "cli": 1
     },
     "rows": 1,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 1,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 1
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1
     },
@@ -1648,7 +1896,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 5
+     "run-by-the-stage-script": 5
     },
     "evidence_tier": {
      "None": 5
@@ -1661,6 +1909,12 @@
      "file-only": 5
     },
     "rows": 5,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 5,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 5
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 5
     },
@@ -1681,7 +1935,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 8
+     "run-by-the-stage-script": 8
     },
     "evidence_tier": {
      "None": 8
@@ -1695,6 +1949,12 @@
      "other": 1
     },
     "rows": 8,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 8,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 7,
      "None: other": 1
@@ -1716,7 +1976,8 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 10
+     "not-runnable-as-written": 4,
+     "run-by-the-stage-script": 6
     },
     "evidence_tier": {
      "None": 10
@@ -1730,6 +1991,12 @@
      "other": 5
     },
     "rows": 10,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 6,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 5,
      "None: other": 5
@@ -1769,6 +2036,12 @@
      "other": 1
     },
     "rows": 12,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 12,
+     "a_command_line_run_by_the_ledger": 12,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 12
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: other": 1,
      "cli: cli": 11
@@ -1809,6 +2082,12 @@
      "cli": 11
     },
     "rows": 9,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 9,
+     "a_command_line_run_by_the_ledger": 9,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 9
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1,
      "cli: cli": 8
@@ -1837,7 +2116,7 @@
     "confirmed": 0,
     "evidence_state": {
      "no-reproducer-entry": 10,
-     "not-runnable-as-written": 24
+     "run-by-the-stage-script": 24
     },
     "evidence_tier": {
      "None": 34
@@ -1851,6 +2130,12 @@
      "file-only": 24
     },
     "rows": 34,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 24,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 10,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 24,
      "None: none": 10
@@ -1887,6 +2172,12 @@
      "cli": 26
     },
     "rows": 16,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 16,
+     "a_command_line_run_by_the_ledger": 16,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 16
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "cli: cli": 16
     },
@@ -1924,6 +2215,12 @@
      "cli": 19
     },
     "rows": 12,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 12,
+     "a_command_line_run_by_the_ledger": 12,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 12
+    },
     "rows_by_tier_and_reproducer_kinds": {
      "cli: cli": 12
     },
@@ -2140,6 +2437,57 @@
    "numerors-verified:live_sterbenz_zero_endpoint"
   ],
   "schema": "ledger/schema/defect.json",
+  "stage_scripts": {
+   "calls_given_to_a_row": 697,
+   "calls_given_to_no_row": {
+    "names a file run in several directories, from a folder its row does not name": 4,
+    "names a source file that no row names": 3056,
+    "names no source file": 392
+   },
+   "calls_on_a_source_file": 3757,
+   "calls_recorded": 4149,
+   "calls_whose_program_may_have_run_on": 0,
+   "calls_without_an_end": 5,
+   "how_the_marks_are_computed_as_read": {
+    "fval-verified": {
+     "computed_in": "fval-verified/diff/diff_probe.ml",
+     "reading": "`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row."
+    },
+    "ival-verified": {
+     "computed_in": "ival-verified/diff/diff_probe.ml",
+     "reading": "`check_bug` calls the kernel's `Int_interval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and the script passes only when the mark holds for every row."
+    },
+    "offsetmap-verified": {
+     "computed_in": "offsetmap-verified/diff/diff_probe.ml",
+     "reading": "Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized` function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function; `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test of the stage's own extracted core. The script passes only when the mark holds for every row."
+    }
+   },
+   "path": "ledger/frama_c_calls.json",
+   "stages_seen_to_run_no_frama_c_on_a_source_file": [
+    "fval-verified",
+    "ival-verified",
+    "offsetmap-verified"
+   ],
+   "stages_whose_file_of_marks_changed_since_it_was_read": [],
+   "stages_whose_marks_are_computed_by_the_run_as_read": [
+    "fval-verified",
+    "ival-verified",
+    "offsetmap-verified"
+   ],
+   "stages_whose_script_can_go_round_the_recorder": [
+    "eva-gap-verified",
+    "eva-glue-verified"
+   ],
+   "stages_with_no_recorded_call": [
+    "eva-gap-verified",
+    "eva-glue-verified"
+   ],
+   "stages_with_recorded_calls": 47,
+   "stages_without_current_recorded_calls": [
+    "cil-transform-verified",
+    "hptmap-verified"
+   ]
+  },
   "stages_skipped": {
    "rich-engine-verified": "its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a defect report"
   },
@@ -2181,12 +2529,15 @@
     "met": 117,
     "met-only-by-absence": 7,
     "no-committed-expected-output": 30,
-    "no-reproducer-entry": 180,
-    "not-runnable-as-written": 155
+    "no-reproducer-entry": 170,
+    "not-runnable-as-written": 25,
+    "run-by-the-stage-script": 130,
+    "stage-replay": 10
    },
    "evidence_tier": {
-    "None": 372,
-    "cli": 117
+    "None": 362,
+    "cli": 117,
+    "probe": 10
    },
    "impact_computed": 0,
    "issue_taken_from": {
@@ -2201,16 +2552,23 @@
     "probe": 12
    },
    "rows": 489,
+   "rows_by_record_of_a_run": {
+    "a_call_of_the_stage_script_given_to_the_row": 271,
+    "a_command_line_run_by_the_ledger": 158,
+    "none_of_the_three": 50,
+    "the_replay_of_the_stage_script_that_wrote_the_report": 406
+   },
    "rows_by_tier_and_reproducer_kinds": {
     "None: cli": 29,
     "None: cli+other": 12,
     "None: cli+probe": 3,
     "None: file-only": 127,
-    "None: none": 180,
+    "None: none": 170,
     "None: other": 14,
     "None: probe": 7,
     "cli: cli": 116,
-    "cli: cli+probe": 1
+    "cli: cli+probe": 1,
+    "probe: none": 10
    },
    "rows_claimed_reproduced_by_the_stage_script": 488,
    "rows_with_a_concrete_execution": 87,

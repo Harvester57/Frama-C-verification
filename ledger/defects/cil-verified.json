@@ -15,8 +15,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_const_subst_volatile",
@@ -78,10 +78,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_const_subst_volatile.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_const_subst_volatile.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -114,8 +142,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_const_subst_zero_fallback",
@@ -177,10 +205,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_const_subst_zero_fallback.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_const_subst_zero_fallback.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -213,8 +269,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constexpr_lnot_logic_rejected",
@@ -276,10 +332,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "bug_constexpr_lnot_logic_rejected.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_constexpr_lnot_logic_rejected.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -311,8 +395,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constfold_absorb_ub",
@@ -374,10 +458,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_constfold_absorb_ub.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_constfold_absorb_ub.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -410,8 +522,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constfold_int_to_float_double_round",
@@ -473,10 +585,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_constfold_int_to_float_double_round.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_constfold_int_to_float_double_round.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -509,8 +649,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constfold_logical_unnormalized",
@@ -572,10 +712,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_constfold_logical_unnormalized.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_constfold_logical_unnormalized.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -608,8 +776,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constfold_overflow_wrap",
@@ -671,10 +839,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_constfold_overflow_wrap.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_constfold_overflow_wrap.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -707,8 +903,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_desig_brace_reinit_stale",
@@ -770,10 +966,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_desig_brace_reinit_stale.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_desig_brace_reinit_stale.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -806,8 +1030,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_hexfloat_single_double_round",
@@ -869,10 +1093,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_hexfloat_single_double_round.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_hexfloat_single_double_round.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -905,8 +1157,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_packed_zero_width_bitfield_layout",
@@ -968,10 +1220,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_packed_zero_width_bitfield_layout.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_packed_zero_width_bitfield_layout.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1004,8 +1284,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_sizeof_vla_call_rejected",
@@ -1067,10 +1347,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "bug_sizeof_vla_call_rejected.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_sizeof_vla_call_rejected.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1102,8 +1410,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_union_multi_designator_rejected",
@@ -1165,10 +1473,38 @@
    "stage": "cil-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "bug_union_multi_designator_rejected.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_union_multi_designator_rejected.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1187,5 +1523,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from cil-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "cil-verified"
+ "stage": "cil-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 48,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 100,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 148,
+  "calls_recorded": 149,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

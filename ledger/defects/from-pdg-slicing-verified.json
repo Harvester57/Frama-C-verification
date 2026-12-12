@@ -203,10 +203,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps01.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps01.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "From local array CompoundInit overwrites explicit initializers with Deps.bottom (\\result FROM \\nothing)",
    "upstream": {
     "github_labels": [
@@ -398,10 +426,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps02.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps02.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "From prototype assigns clobbers overlapping clauses via sequential strong updates (drops a)",
    "upstream": {
     "github_labels": [
@@ -595,10 +651,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps03.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps03.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "From -deps drops recursive dependency y on 0-alarm unrolled recursion",
    "upstream": {
     "github_labels": [
@@ -781,10 +865,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps04.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps04.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "From ignores volatile on strong update (\\result FROM \\nothing)",
    "upstream": {
     "github_labels": [
@@ -985,10 +1097,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps05.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps05.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "From -calldeps merges indirect calls per callsite, leaking dead callee formals p1 and q2",
    "upstream": {
     "github_labels": [
@@ -1226,10 +1366,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps06.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps06.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PDG PdgPostdom.preds drops outer-loop entry on nested loops; -slice-return deletes if(cond) and returns 1 instead of 0",
    "upstream": {
     "github_labels": [
@@ -1463,10 +1631,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps07.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps07.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PDG process_init ignores implicit zero-init in partial array CompoundInit; -slice-return drops initializer (UB)",
    "upstream": {
     "github_labels": [
@@ -1670,10 +1866,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps08.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps08.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PDG indirect-call CallCtrl drops func_dpds and VarDecl; -slice-assert emits (*p)() with undeclared p",
    "upstream": {
     "github_labels": [
@@ -1869,10 +2093,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps09.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps09.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PDG finalize_pdg for spec-only functions resolves \\result in post-assigns state, dropping In(g)",
    "upstream": {
     "github_labels": [
@@ -1899,8 +2151,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "FPS-10",
@@ -1996,10 +2248,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps10.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps10.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PDG Sets.find_location_nodes_at_stmt ~before:false reads entry stmt.succs on Block, missing writes inside block",
    "upstream": {
     "github_labels": [
@@ -2026,8 +2306,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "FPS-11",
@@ -2119,10 +2399,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps11.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps11.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PdgIndex.Signature.merge crashes (Assert_failure) when implicit_inputs <> [] in merge_slices",
    "upstream": {
     "github_labels": [
@@ -2308,10 +2616,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps12.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps12.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Sparecode mutates signature of address-taken function f(int a, int b) to f(int a)",
    "upstream": {
     "github_labels": [
@@ -2519,10 +2855,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps13.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps13.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Sparecode ignores -sparecode-no-annot: deletes x = 5 while keeping assert x == 5",
    "upstream": {
     "github_labels": [
@@ -2739,10 +3103,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps14.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps14.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Slicing apply_change_call filters InImpl via C-only Inout, deleting g = 42 while keeping assert g == 42",
    "upstream": {
     "github_labels": [
@@ -2965,10 +3357,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps15.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps15.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Slicing -slice-rd misses return x and Slicing.Api.Mark.is_data/is_addr are swapped",
    "upstream": {
     "github_labels": [
@@ -3155,10 +3575,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps16.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps16.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Impact filter unconditionally drops callee InCtrl entry node, missing G = 1 inside if(x) callee()",
    "upstream": {
     "github_labels": [
@@ -3345,10 +3793,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps17.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps17.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Impact misses downward InImpl propagation when no SigCallKey is impacted",
    "upstream": {
     "github_labels": [
@@ -3544,10 +4020,38 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps18.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps18.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Impact add_to_do_aux overwrites cur.zone on indirect callsite, dropping ua = s.a",
    "upstream": {
     "github_labels": [
@@ -3854,10 +4358,49 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps19.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps19_asm.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps19.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Scope Datascope (-eva-remove-redundant-alarms) ignores AAssert behavior guards and inline asm outputs, marking FALSE assertions Valid",
    "upstream": {
     "github_labels": [
@@ -3884,8 +4427,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "FPS-20",
@@ -4013,10 +4556,49 @@
    "stage": "from-pdg-slicing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps20.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fps20_bw.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fps20.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Scope Zones drops CompoundInit defs and BackwardScope swallows Modif on non-Instr",
    "upstream": {
     "github_labels": [
@@ -4036,5 +4618,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from from-pdg-slicing-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "from-pdg-slicing-verified"
+ "stage": "from-pdg-slicing-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 43,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 160,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 203,
+  "calls_recorded": 204,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

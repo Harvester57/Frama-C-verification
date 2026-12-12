@@ -10,7 +10,7 @@ Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`)
 | **Use inside Frama-C** | Measured in the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) on `2026-12-12`, while its own assessment and the upstream test suites ran. Of the `3,476` stage operations: `161` class A1 (called by analyses in the default configuration, with no hand-written result beside the extracted one in the calling function), `57` class A2 (the same inside a verified Eva domain that an analysis must ask for), `520` class B (called by analyses, next to hand-written logic or from a flagged call site), `2,544` class C (not called by any analysis across their module's interface, or only with constants; their stage has a differential report) and `0` class D. `194` have no class: constants, which a call counter cannot see. The classes describe what those suites exercise ([method, limits and per-stage table](./docs/TCB_AND_BRIDGES.md#use-of-the-extracted-code-inside-the-verified-fork)) | [`./ledger/live_coverage.json`](./ledger/live_coverage.json), [`./ledger/wiring_audit.json`](./ledger/wiring_audit.json) |
 | **Proved statements** | `16,007` in the stage directories: `8,847` Theorems + `7,112` Lemmas + `48` Corollaries, Examples and Remarks. `1,735` (`10.8%`) have no quantifier or binder in their statement; that is a text heuristic, which does not see assumptions taken from an enclosing section. Separately, the stages' own reports say they passed `8,973` statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Proof hygiene** | `0` `Admitted` and `0` `Axiom`/`Parameter`/`Conjecture` commands in `391,581` lines of `.v`. `21` `Hypothesis`, `67` `Variable` and `7` `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |
-| **Defect reports** | `461` catalog rows citing `411` distinct issues; `444` GitHub issues (`444` open), `357` labelled `soundness` (snapshot `2026-12-11`). Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
+| **Defect reports** | `461` catalog rows citing `411` distinct issues; `444` GitHub issues (`444` open), `357` labelled `soundness` (snapshot `2026-12-11`). Classes are this project's own labels. Of the `489` rows of the stages' differential reports, the ledger ran the reproducer and the control of `117` on stock Frama-C with each meeting an output its stage commits; `10` rest on a replay of their stage's script and `362` have no tier ([evidence](./docs/DEFECT_CATALOG.md#evidence-on-record)) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Replay of the stage scripts** | Last offline replay: `50` of `50` proof scripts passed (`0` changed since, `0` not replayed); `44` of `50` differential scripts passed against stock Frama-C `35.0~~dev (Bromine)`; not passing: `Model_core`, `Engine_core`, `Taint_core`, `BuiltinsFloat_core`, `Numerors_core`, `WpQed_core` (`0` changed since, `0` not replayed) | [`./ledger/replay.json`](./ledger/replay.json) ([details](./docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)) |
 | **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Drop-In Integration](./dropin-integration/README.md) |
 
@@ -155,7 +155,17 @@ Ops: extraction roots, with models of upstream behaviour in parentheses. Classes
 
 The [defect catalog](./docs/DEFECT_CATALOG.md) has `461` rows; `411` cite a GitHub issue (`411` distinct issues) and `50` cite none. On GitHub (`Harvester57/Frama-C-verification`, snapshot `2026-12-11`) there are `444` issues, `444` of them open: `357` labelled `soundness`, `87` `upstream-filed` and `357` `upstream-drafted`. `33` of these issues are cited by no catalog row.
 
-These are reports, not graded evidence. The failure class is the label this project gave each row. `upstream-filed` records that a report was packaged or filed upstream and says nothing about its acceptance. Whether a defect reproduces from a C file on stock Frama-C, and under which options it is reachable, is computed in Phase 3 of [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md).
+The failure class is the label this project gave each row. `upstream-filed` records that a report was packaged or filed upstream and says nothing about its acceptance.
+
+The ledger grades the rows of the stages' differential reports, which are not the catalog rows. A row is `cli` when the ledger itself ran its reproducer and its control on stock Frama-C and each met an output that the stage commits, one of them being something the output must show. A row is `probe` when its stage's script was replayed, gave no source file to `frama-c`, and computes the mark of the row in a file that was read. No impact (soundness, crash, precision) is computed for any row.
+
+| Evidence on record | Rows of the stage reports |
+| :--- | ---: |
+| Tier `cli` | `117` |
+| Tier `probe` | `10` |
+| No tier | `362` |
+
+`158` rows have a command line the ledger ran, and `271` have a call that their stage's own script made on a file only they name; the two are counted apart in the [evidence section](./docs/DEFECT_CATALOG.md#evidence-on-record) of the catalog.
 
 | Catalog label | Rows |
 | :--- | ---: |

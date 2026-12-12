@@ -2625,6 +2625,1376 @@
     "upstream_models": 13
    }
   },
+  "defects.calls_given_to_a_row": {
+   "formula": "recorded calls naming a source file only one row names",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 697
+  },
+  "defects.calls_given_to_no_row": {
+   "formula": "recorded calls given to no row",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 3452
+  },
+  "defects.calls_recorded": {
+   "formula": "recorded calls of frama-c by stage scripts",
+   "kind": "computed",
+   "source": "ledger/frama_c_calls.json",
+   "value": 4149
+  },
+  "defects.calls_whose_program_may_have_run_on": {
+   "formula": "calls with no end whose program was not set to be killed with its recorder",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 0
+  },
+  "defects.calls_without_an_end": {
+   "formula": "recorded calls with no line for their end",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 5
+  },
+  "defects.command_lines_exit_only": {
+   "formula": "run command lines with exit checks only",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 1
+  },
+  "defects.command_lines_no_check": {
+   "formula": "run command lines with no committed check",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 72
+  },
+  "defects.command_lines_run": {
+   "formula": "command lines with a current run",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 424
+  },
+  "defects.command_lines_with_expected_output": {
+   "formula": "run command lines with a committed output check",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 351
+  },
+  "defects.frama_c": {
+   "formula": "version printed by frama-c in the image",
+   "kind": "relayed",
+   "source": "ledger/reproducer_runs.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "defects.issues_in_the_snapshot": {
+   "formula": "issues of the snapshot",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 444
+  },
+  "defects.issues_reached": {
+   "formula": "issues of the snapshot named by a row",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 379
+  },
+  "defects.issues_reached_by_no_row": {
+   "formula": "issues of the snapshot named by no row",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 65
+  },
+  "defects.issues_reached_by_no_row.numbers": {
+   "formula": "numbers of the issues of the snapshot that no row names",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": {
+    "numbers": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 23 24 25 26 27 28 29 30 31 57 58 59 60 61 114 115 116 117 157 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 180 181 211 298 420 421 440 441 442 444"
+   }
+  },
+  "defects.record.both": {
+   "formula": "rows with that record",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 141
+  },
+  "defects.record.either": {
+   "formula": "rows with that record",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 288
+  },
+  "defects.record.ledger": {
+   "formula": "rows with that record",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 158
+  },
+  "defects.record.neither": {
+   "formula": "rows with that record",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 201
+  },
+  "defects.record.stage_script": {
+   "formula": "rows with that record",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 271
+  },
+  "defects.rows": {
+   "formula": "rows of the stages' differential reports",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 489
+  },
+  "defects.rows.acsl-typing-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/acsl-typing-verified.json",
+   "value": {
+    "identifiers": "bug_constfold_div_mod_euclid bug_inductive_positivity_ite_xor bug_numeric_coerce_bool_cast bug_numeric_coerce_inexact_literal bug_ptr_minus_incompatible bug_pxor_true bug_same_behavior_allocation",
+    "issues": "238 241 240 236 242 237 239",
+    "labels": "      "
+   }
+  },
+  "defects.rows.apron-glue-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/apron-glue-verified.json",
+   "value": {
+    "identifiers": "DEF-APRON-01 DEF-APRON-02 DEF-APRON-03 DEF-APRON-04 DEF-APRON-05",
+    "issues": "118 119 120 121 122",
+    "labels": "soundness soundness soundness crash crash_contract"
+   }
+  },
+  "defects.rows.bitwise-offsm-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/bitwise-offsm-verified.json",
+   "value": {
+    "identifiers": "offsm_bnot_float_crash offsm_cast_signed_uninit_botvalue offsm_domain_store_size0_garbled_dst offsm_domain_store_top_size_crash offsm_merge_list_negative_rem offsm_merge_list_size_mismatch_crash offsm_read_bit_uninit_to_zero offsm_shift_cast_no_strengthen",
+    "issues": "38 37 17 40 35 39 36 41",
+    "labels": "       "
+   }
+  },
+  "defects.rows.builtins-float-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/builtins-float-verified.json",
+   "value": {
+    "identifiers": "live_ieee754_elementary_threshold live_ieee754_exactness_on_reals live_pow_nan_special_values live_split_level_overflow live_watch_outside_fatal",
+    "issues": "108 109 106 107 110",
+    "labels": "    "
+   }
+  },
+  "defects.rows.builtins-mem-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/builtins-mem-verified.json",
+   "value": {
+    "identifiers": "bug_calloc_reallocarray_off_by_one_max_bytes bug_is_base_aligned_div_by_zero bug_memset_imprecise_extra_oob_bottom bug_realloc_imprecise_loses_data bug_string_read_exact_char_truncate bug_string_return_pointer_null_overwrite bug_string_return_top_crash bug_vla_free_strong_on_weak_base",
+    "issues": "56 50 49 55 51 52 53 54",
+    "labels": "crash_and_soundness crash soundness soundness soundness soundness crash soundness"
+   }
+  },
+  "defects.rows.cil-transform-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/cil-transform-verified.json",
+   "value": {
+    "identifiers": "bug_bool_call_collapse bug_cond_assign_tresult bug_inline_pre_label bug_inline_requires_dropped bug_simplify_cfg_default bug_special_float_merge_assigns bug_special_float_negated_requires bug_ulevel_copy_name_capture bug_ulevel_goto_loop_label bug_ulevel_invariant_residual_only bug_ulevel_residual_loopentry",
+    "issues": "244 243 247 253 245 249 248 251 252 250 246",
+    "labels": "soundness soundness soundness soundness soundness soundness soundness printed code printed code soundness soundness"
+   }
+  },
+  "defects.rows.cil-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/cil-verified.json",
+   "value": {
+    "identifiers": "bug_const_subst_volatile bug_const_subst_zero_fallback bug_constexpr_lnot_logic_rejected bug_constfold_absorb_ub bug_constfold_int_to_float_double_round bug_constfold_logical_unnormalized bug_constfold_overflow_wrap bug_desig_brace_reinit_stale bug_hexfloat_single_double_round bug_packed_zero_width_bitfield_layout bug_sizeof_vla_call_rejected bug_union_multi_designator_rejected",
+    "issues": "204 203 208 200 201 210 199 205 202 209 207 206",
+    "labels": "           "
+   }
+  },
+  "defects.rows.cvalue-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/cvalue-verified.json",
+   "value": {
+    "identifiers": "bug_cvalue_backward_binop_float bug_cvalue_cast_int_to_float_inverse_int bug_cvalue_cast_int_to_int_float bug_cvalue_forward_assume_pointer_float bug_cvalue_forward_binop_int_float bug_cvalue_merge_distinct_bits_float bug_int_val_forward_comp bug_ival_narrow_zero_neg_zero",
+    "issues": "",
+    "labels": "crash crash crash soundness_alarm_defect crash crash precision_defect soundness_lattice_violation"
+   }
+  },
+  "defects.rows.domain-product-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/domain-product-verified.json",
+   "value": {
+    "identifiers": "live_cvalue_mode_scope live_taint_mode_havoc",
+    "issues": "105 104",
+    "labels": " "
+   }
+  },
+  "defects.rows.eacsl-ext-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/eacsl-ext-verified.json",
+   "value": {
+    "identifiers": "bug_at_gmp_memo_stale bug_at_multivar_transpose bug_at_pred_struct_eq bug_bittree_init_no_bounds bug_bittree_safeloc_missing bug_call_full_init_before bug_continue_switch_leak bug_contract_partial_count bug_freeable_safeloc bug_global_const_mark_ro bug_inductive_div_invert bug_inductive_hyp_order bug_interlang_strip_coerce bug_libc_memcpy_init bug_libc_strncat_non_nul bug_logic_array_gmp_only bug_logic_fn_memo_ival bug_logic_norm_skip_fun bug_mtracking_main_contract bug_mtracking_rec_memo bug_object_pointer_spec bug_patricia_lookup_uninit bug_rte_array_cmp_skip bug_stdio_zero_flag_argno bug_string_memcmp_overlap bug_temporal_fp_launder bug_temporal_lifo_vla bug_temporal_one_past_end",
+    "issues": "257 256 255 275 276 259 258 254 273 268 261 262 265 278 279 264 260 263 267 266 277 274 269 280 281 272 271 270",
+    "labels": "                           "
+   }
+  },
+  "defects.rows.eacsl-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/eacsl-verified.json",
+   "value": {
+    "identifiers": "bug_exists_conjunct_dropped bug_float_literal_trunc bug_initialized_empty_range bug_quantif_guard_stale_bound bug_range_size_stale_n2 bug_real_cast_arith_crash bug_rem_int_min_overflow bug_runtime_shadow_misaligned bug_tif_register_unguarded bug_ull_bitfield_gmp_crash",
+    "issues": "191 182 183 186 185 187 189 190 184 188",
+    "labels": "         "
+   }
+  },
+  "defects.rows.engine-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/engine-verified.json",
+   "value": {
+    "identifiers": "bug_alarmset_combine_noncanonical bug_stale_status_after_tuning_revert",
+    "issues": "",
+    "labels": "precision_defect soundness"
+   }
+  },
+  "defects.rows.equality-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/equality-verified.json",
+   "value": {
+    "identifiers": "live_addr_field_stale live_addr_index_stale live_rec_unscope_modified_zone live_startof_stale",
+    "issues": "",
+    "labels": "   "
+   }
+  },
+  "defects.rows.eva-gap-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/eva-gap-verified.json",
+   "value": {
+    "identifiers": "bug_base_alignof_abs_bits bug_convert_abs_adjacent_oob bug_domain_mode_missing_pretty_crash bug_final_empty_struct_nested_and_union bug_inout_domain_volatile_and_overwrite bug_int_set_complement_under_unclamped bug_mthread_trylock_and_join bug_rational_of_string_hex_and_zero_exp bug_recursion_check_spec_skips_unknown_requires bug_simple_memory_remove_top_crash",
+    "issues": "430 432 438 431 436 433 434 439 435 437",
+    "labels": "         "
+   }
+  },
+  "defects.rows.eva-glue-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/eva-glue-verified.json",
+   "value": {
+    "identifiers": "bug_59_free_dangling bug_eq_free bug_eq_inconsistent_bottom bug_eq_scope bug_help_unknown_option bug_precision3 bug_precision_then_override bug_shift_lhs_message_direction",
+    "issues": "198 198 198 198 218 198 216 217",
+    "labels": "       "
+   }
+  },
+  "defects.rows.eva-infra-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/eva-infra-verified.json",
+   "value": {
+    "identifiers": "build_field_typedef_crash builtins_misc_assert_struct builtins_result_drops_clobbered builtins_typedef_fn_and_extra_args const_fold_land_and_double_round cvalue_queries_backward_aggregate_padding eva_annotations_cases_collision eva_results_roundtrip_dead_to_valid eval_typ_bitfield_and_funptr_crash eval_typ_need_cast_pointer_alarms normalize_condition_nan red_statuses_kglobal_and_at_label results_queries_bottom_empty_top_callee widen_dynamic_top_crash",
+    "issues": "142 153 151 152 141 147 146 148 144 143 140 150 149 145",
+    "labels": "             "
+   }
+  },
+  "defects.rows.eval-transfer-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/eval-transfer-verified.json",
+   "value": {
+    "identifiers": "bug_asm_written_formal bug_eq_bitfield_trunc bug_f2u128_overflow",
+    "issues": "112 111 113",
+    "labels": "soundness soundness crash"
+   }
+  },
+  "defects.rows.from-pdg-slicing-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/from-pdg-slicing-verified.json",
+   "value": {
+    "identifiers": "FPS-01 FPS-02 FPS-03 FPS-04 FPS-05 FPS-06 FPS-07 FPS-08 FPS-09 FPS-10 FPS-11 FPS-12 FPS-13 FPS-14 FPS-15 FPS-16 FPS-17 FPS-18 FPS-19 FPS-20",
+    "issues": "311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330",
+    "labels": "                   "
+   }
+  },
+  "defects.rows.fval-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/fval-verified.json",
+   "value": {
+    "identifiers": "bug_fval_backward_add bug_fval_backward_cast bug_fval_backward_sub",
+    "issues": "",
+    "labels": "  "
+   }
+  },
+  "defects.rows.gauges-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/gauges-verified.json",
+   "value": {
+    "identifiers": "bug_gauges_absolute_pointer_wrap bug_gauges_pointer_narrow_cast",
+    "issues": "",
+    "labels": "soundness_outside_iso_c soundness"
+   }
+  },
+  "defects.rows.hptmap-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/hptmap-verified.json",
+   "value": {
+    "identifiers": "HPT-01 HPT-02 HPT-03 HPT-04",
+    "issues": "416 417 418 419",
+    "labels": "   "
+   }
+  },
+  "defects.rows.init-scoping-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/init-scoping-verified.json",
+   "value": {
+    "identifiers": "bug_cvalue_init_float_ignores_special_float bug_lib_entry_fc_mutable_strinit_crash bug_lib_entry_union_const_overwrite bug_memset_drops_clobbered_locals bug_recursion_clob_base_rename bug_union_volatile_init",
+    "issues": "65 64 63 67 66 62",
+    "labels": "soundness crash soundness soundness soundness soundness"
+   }
+  },
+  "defects.rows.inout-sign-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/inout-sign-verified.json",
+   "value": {
+    "identifiers": "live_hcexprs_signed_zero live_inout_call_args live_inout_entry_initializers live_inout_recursive_copies",
+    "issues": "",
+    "labels": "   "
+   }
+  },
+  "defects.rows.ival-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/ival-verified.json",
+   "value": {
+    "identifiers": "bug_backward_mult_int_left bug_c_rem bug_complement_under",
+    "issues": "",
+    "labels": "  "
+   }
+  },
+  "defects.rows.kernel-spec-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/kernel-spec-verified.json",
+   "value": {
+    "identifiers": "bug_callsite_fptr_proxy bug_classify_invalid_under_hyp bug_cycle_memo_order bug_false_reachable_dead bug_ghost_builtin_write bug_ghost_nonterm_call bug_reduc_congruence_negative bug_reduc_float_bound_inward bug_reduc_nan_false design_asm_memory_clobber design_infer_assigns_ptr_to_ptr",
+    "issues": "214 213 212 215 222 223 226 225 224",
+    "labels": "bug bug bug bug bug bug bug bug bug design design"
+   }
+  },
+  "defects.rows.kernel-stdlib-aux-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/kernel-stdlib-aux-verified.json",
+   "value": {
+    "identifiers": "KSA_ANA_01 KSA_ANA_02 KSA_ANA_03 KSA_ANA_04 KSA_ANA_05 KSA_ANA_06 KSA_ATOMIC_01 KSA_FENV_01 KSA_LIBC_CORE_01 KSA_LIBC_CORE_02 KSA_LIBC_CORE_03 KSA_LIBC_CORE_04 KSA_LIBC_CORE_05 KSA_LIBC_CORE_06 KSA_LIBC_CORE_07 KSA_LIBC_CORE_08 KSA_MATH_01 KSA_MATH_02 KSA_MATH_03 KSA_MATH_04 KSA_MATH_05 KSA_POSIX_01 KSA_POSIX_02 KSA_POSIX_03 KSA_POSIX_04 KSA_POSIX_05 KSA_PRINT_01 KSA_PRINT_02 KSA_PRINT_03 KSA_PRINT_04 KSA_PRINT_05 KSA_PRINT_06 KSA_VAR_01 KSA_VAR_02 KSA_VAR_03 KSA_VAR_04 KSA_VAR_05 KSA_VAR_06",
+    "issues": "390 391 392 393 394 395 384 383 396 397 398 399 401 403 405 407 378 379 380 381 382 385 386 387 388 389 400 402 404 406 408 409 410 411 412 413 414 415",
+    "labels": "                                     "
+   }
+  },
+  "defects.rows.logic-eval-ext-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/logic-eval-ext-verified.json",
+   "value": {
+    "identifiers": "live_extremum_real_empty_range_crash live_for_behavior_annot_raw_status live_freeable_ignores_free live_from_verify_under_assigns_zone live_offsm_under_interval_misaligned live_per_behavior_unknown_assumes_active live_use_spec_post_valid_without_hyps",
+    "issues": "128 126 127 123 129 125 124",
+    "labels": "crash soundness soundness soundness soundness soundness soundness"
+   }
+  },
+  "defects.rows.logic-eval-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/logic-eval-verified.json",
+   "value": {
+    "identifiers": "live_block_length_etype_crash live_bnot_unsigned_etype live_bool_cast_noop live_comprehension_under_separated live_float_to_int_cast_range live_inactive_behavior_invalid live_integer_var_real_narrow_crash live_nexists_positive_reduce live_not_aligned_reduce live_not_initialized_aggregate live_subset_maybe_empty live_valid_const_empty live_valid_label_ignored",
+    "issues": "88 82 87 94 89 93 90 83 84 86 85 91 92",
+    "labels": "crash soundness soundness soundness soundness soundness crash soundness soundness soundness soundness soundness soundness"
+   }
+  },
+  "defects.rows.memexec-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/memexec-verified.json",
+   "value": {
+    "identifiers": "live_oct_rec_finalize live_taint_memexec_acsl live_taint_rec_unscope",
+    "issues": "32 34 33",
+    "labels": "  "
+   }
+  },
+  "defects.rows.model-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/model-verified.json",
+   "value": {
+    "identifiers": "bug_base_offset_for_validity_bitfield_false bug_lmap_add_binding_exact_multibase bug_lmap_bitwise_add_binding_loc_exact_imprecise bug_lmap_bitwise_bottom_top_zone bug_lmap_bitwise_is_included_fast_path bug_lmap_merge_into_top bug_lmap_paste_all_invalid_unchanged bug_lmap_paste_size0_garbled_dst bug_lmap_write_empty_base bug_locations_overlaps_partial_prefix bug_memory_zone_of_bases_extra_bit design_bits_to_bytes_under_unaligned design_cvalue_missing_var_is_bottom design_lmap_narrow_allocated_bottom precond_cvalue_reduce_imprecise_loc precond_lmap_bitwise_invalid_base precond_lmap_replace_base_size_mismatch precond_lmap_widen_not_included",
+    "issues": "443",
+    "labels": "crash soundness soundness precision_defect soundness soundness precision_defect soundness precision_defect soundness precision_defect design_assumption design_assumption design_assumption precondition precondition precondition precondition"
+   }
+  },
+  "defects.rows.mthread-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/mthread-verified.json",
+   "value": {
+    "identifiers": "live_cfg_context_state_after_hides_call_arg_race live_imprecise_thread_create_start_ignored live_interference_is_included_ignores_access live_local_stack_ptr_shared_ignored live_self_replicated_thread_no_interference live_unlock_error_keeps_locked live_unlock_missing_domain_interference_injection live_weak_update_strong_lock_suspend live_write_only_shared_var_dropped",
+    "issues": "102 103 98 100 97 96 101 95 99",
+    "labels": "        "
+   }
+  },
+  "defects.rows.multidim-glue-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/multidim-glue-verified.json",
+   "value": {
+    "identifiers": "bug_multidim_copy_loses_referers bug_multidim_linearity_addrof bug_multidim_memexec_stale_bounds bug_multidim_oracle_addrof_crash bug_multidim_partition_empty_crash bug_multidim_pointer_index_range bug_multidim_scope_drops_referers bug_multidim_union_padding bug_multidim_unsigned_wrap_bound bug_multidim_unsigned_wrap_incr",
+    "issues": "",
+    "labels": "soundness soundness soundness crash crash soundness soundness soundness soundness soundness"
+   }
+  },
+  "defects.rows.multidim-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/multidim-verified.json",
+   "value": {
+    "identifiers": "bug_multidim_copy_loses_referers bug_multidim_linearity_addrof bug_multidim_memexec_stale_bounds bug_multidim_oracle_addrof_crash bug_multidim_partition_empty_crash bug_multidim_pointer_index_range bug_multidim_scope_drops_referers bug_multidim_union_padding bug_multidim_unsigned_wrap_bound bug_multidim_unsigned_wrap_incr",
+    "issues": "",
+    "labels": "soundness soundness soundness crash crash soundness soundness soundness soundness soundness"
+   }
+  },
+  "defects.rows.numerors-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/numerors-verified.json",
+   "value": {
+    "identifiers": "live_backward_compare_on_reals live_backward_compare_on_reals_ne live_cast_singleton_real_rounding live_double_interval_real_bounds live_elementary_log2_zero live_int_to_float_cast_exact live_pow2_scaling_underflow live_represents_double_rounding live_sqrt_absolute_scale live_sqrt_infinite_bound_hang live_sqrt_relative_top_hang live_sterbenz_zero_endpoint",
+    "issues": "132 132 138 136 130 133 131 137 135 134 134 139",
+    "labels": "           "
+   }
+  },
+  "defects.rows.octagons-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/octagons-verified.json",
+   "value": {
+    "identifiers": "bug_octagon_eval_ne_missing bug_octagon_minuspp_unscaled bug_octagon_self_indirect_sub_delta",
+    "issues": "",
+    "labels": "  "
+   }
+  },
+  "defects.rows.offsetmap-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/offsetmap-verified.json",
+   "value": {
+    "identifiers": "bug_paste_slice_bottom bug_update_itv_isotropic bug_update_under_overlap bug_v_or_uninit_widen",
+    "issues": "",
+    "labels": "   "
+   }
+  },
+  "defects.rows.parser-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/parser-verified.json",
+   "value": {
+    "identifiers": "bug_clexer_comment_eat bug_clexer_wide_hex_escape bug_cparser_param_typedef bug_cparser_spec_drop_misattach bug_lexerhack_context_desync bug_logic_lexer_check_merge_stack bug_logic_lexer_hex_oct_ucn bug_logic_parser_loop_ext_drop bug_logic_parser_unary_plus bug_logic_preprocess_oneline_inject bug_logic_preprocess_sentinels_linedrop",
+    "issues": "331 332 333 334 335 339 338 340 341 336 337",
+    "labels": "          "
+   }
+  },
+  "defects.rows.partitioning-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/partitioning-verified.json",
+   "value": {
+    "identifiers": "bug_find_next_branches_cycle_diverge bug_hierarchical_convergence_stale_index bug_skip_annot_loop_head_never_widens bug_widen_hint_non_c_lval_crash",
+    "issues": "70 68 69 71",
+    "labels": "non_termination soundness non_termination crash"
+   }
+  },
+  "defects.rows.rte-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/rte-verified.json",
+   "value": {
+    "identifiers": "bug_f2i_enum_dst bug_f2i_real_arith_pred bug_f2i_typedef_dst bug_shift_trivial_false_invalid bug_shift_trivial_zoverflow_crash bug_zero_length_var_unguarded",
+    "issues": "193 194 192 196 197 195",
+    "labels": "     "
+   }
+  },
+  "defects.rows.specialized-plugins-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/specialized-plugins-verified.json",
+   "value": {
+    "identifiers": "SP-01 SP-02 SP-03 SP-04 SP-05 SP-06 SP-07 SP-08 SP-09 SP-10 SP-11 SP-12 SP-13 SP-14 SP-15 SP-16 SP-17 SP-18 SP-19 SP-20 SP-21 SP-22 SP-23 SP-24 SP-25 SP-26 SP-27 SP-28 SP-29 SP-30 SP-31 SP-32 SP-33 SP-34 SP-35 SP-36",
+    "issues": "342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377",
+    "labels": "Soundness Soundness Soundness Soundness Soundness Soundness Soundness Soundness Soundness / Crash Soundness Soundness Soundness Soundness Soundness / Crash Soundness Soundness Crash / Hang Soundness Soundness Soundness Soundness Soundness / Crash Soundness / Spec Soundness Soundness Soundness Hang / Crash Soundness Soundness / Spec Soundness Soundness / Crash Soundness Soundness / Crash Soundness Soundness Soundness / Crash"
+   }
+  },
+  "defects.rows.subdivided-eval-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/subdivided-eval-verified.json",
+   "value": {
+    "identifiers": "bug_subdiv_volatile_lvalue_unsound",
+    "issues": "42",
+    "labels": "soundness"
+   }
+  },
+  "defects.rows.symbolic-locs-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/symbolic-locs-verified.json",
+   "value": {
+    "identifiers": "live_free_dangling live_memexec_merge_crash live_memexec_stale_reuse live_recursive_finalize_stale live_recursive_start_stale",
+    "issues": "",
+    "labels": "    "
+   }
+  },
+  "defects.rows.taint-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/taint-verified.json",
+   "value": {
+    "identifiers": "bug_taint_auto_taint_arg_only_first_byte bug_taint_is_included_ignores_assume_stmts bug_taint_logic_assign_drops_control_and_lhs_taint bug_taint_logic_assign_misclassifies_indirect_as_direct bug_taint_memexec_acsl_taint_dropped bug_taint_recursive_unscope_drops_caller_taint bug_taint_slevel_one_sided_branch_drops_taint bug_taint_start_call_ignores_callee_fnptr",
+    "issues": "47 43 45 46 34 33 48 44",
+    "labels": "       "
+   }
+  },
+  "defects.rows.traces-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/traces-verified.json",
+   "value": {
+    "identifiers": "traces_backward_epsilon_path traces_base_is_included_drops_branch traces_copy_edges_empty_exit_not_found traces_is_included_top_false traces_join_not_same_origin_crash traces_post_analysis_bottom_top_crash traces_rec_call_scope_shadowing traces_top_loop_ops_crash traces_unify_loop_rec_divergence traces_unroll_open_join_corrupts_trace",
+    "issues": "81 72 78 73 75 80 77 79 76 74",
+    "labels": "         "
+   }
+  },
+  "defects.rows.wp-backend-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/wp-backend-verified.json",
+   "value": {
+    "identifiers": "bug_cfg_asm_goto_edges bug_cfg_goto_cycle_terminates bug_cfg_init_constructor bug_cfloat_hex_literal bug_logic_overload_collision bug_multi_behavior_shared_proof bug_session_script_json_crash bug_tac_nested_step_global bug_tac_split_forall_if bug_why3_builtin_theory_clash bug_why3_trigger_set_typo bug_why3_trigger_unbound_var",
+    "issues": "308 309 310 305 301 306 307 299 300 302 303 304",
+    "labels": "           "
+   }
+  },
+  "defects.rows.wp-gap-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/wp-gap-verified.json",
+   "value": {
+    "identifiers": "bug_caveat_nullable_missing_sep bug_driver_boolean_kind bug_refusage_param_byaddr bug_tac_bitrange_land_any bug_why3import_recursive_ddata bug_wp_from_nothing_typed bug_wp_pointer_comparable bug_wp_subset_union bug_wprte_special_float_status",
+    "issues": "422 429 427 425 428 288 424 423 426",
+    "labels": "        "
+   }
+  },
+  "defects.rows.wp-qed-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/wp-qed-verified.json",
+   "value": {
+    "identifiers": "arith_pow_neg_zero bug_cfloat_neg_zero_fold bug_cfloat_round_of_real_uncond bug_cint_bittest_neg_k bug_cint_lsl_cmp_nonzero bug_cint_lsl_cst_unconstrained_shift bug_cint_shift_overflow_crash bug_memaddr_int_of_addr_trunc bug_qed_acst_aset_eq bug_qed_acst_subst_alpha bug_qed_consequence_or_imply bw_lsl_cmp_nonzero bw_lsl_cst_neg_shift bw_shift_overflow_crash flt_bool_if_why3_error flt_cfloat_mlw_nan_false flt_cfloat_mlw_neg0_false flt_cfloat_mlw_overflow_false flt_cfloat_mlw_sign_nan_false flt_neg_zero_div flt_neg_zero_mul flt_round_rtz_overflow mem_2d_array_reversal mem_addr_range_drop_offset mem_array_oob_framed_false mem_chunk_rank_u128_f32 mem_layout_fits_ptr_ptr mem_layout_fits_tail_pad mem_ref_always_init_false mem_typed_cast_type_pun mem_typed_obj_drops_len mem_var_2d_range_check mem_var_const_local_valid mem_var_loc_compare_lt",
+    "issues": "162 163 159 158 160 161 179 154 156 155",
+    "labels": "soundness soundness soundness soundness soundness soundness crash soundness soundness soundness soundness soundness soundness crash why3_type_error soundness soundness soundness soundness soundness soundness soundness soundness soundness soundness why3_type_error soundness soundness soundness soundness soundness soundness soundness soundness"
+   }
+  },
+  "defects.rows.wp-region-why3-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/wp-region-why3-verified.json",
+   "value": {
+    "identifiers": "bug_alias_crashes bug_alias_first_member_cast bug_alias_global_summary bug_alias_loop_fixpoint bug_alias_struct_copy bug_alias_union_fields bug_membytes_memcpy_length bug_memval_may_must bug_region_bytecopy_pointer bug_region_crashes bug_region_field_included bug_region_formals_separated bug_region_global_init bug_region_uintptr_roundtrip bug_wp_from_nothing bug_zeroalias_array_crash",
+    "issues": "292 297 295 296 293 294 282 289 287 290 283 284 285 286 288 291",
+    "labels": "               "
+   }
+  },
+  "defects.rows.wp-vc-verified": {
+   "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
+   "kind": "computed",
+   "source": "ledger/defects/wp-vc-verified.json",
+   "value": {
+    "identifiers": "bug_filter_branch_condition bug_guarded_assigns_havoc bug_indirect_call_dead_exit bug_rec_logic_label_permutation bug_switch_case_int64_crash bug_tac_cnf_xor bug_tac_compute_if_split bug_tac_congruence_div bug_tac_lemma_circular bug_tac_overflow_lower bug_tac_separated_empty bug_tac_split_xor",
+    "issues": "227 219 220 228 221 233 231 230 235 229 234 232",
+    "labels": "           "
+   }
+  },
+  "defects.rows_under_a_replay_record": {
+   "formula": "rows of stages whose script passed a recorded replay of its current inputs and wrote the report in the tree",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 406
+  },
+  "defects.rows_with_an_issue": {
+   "formula": "rows that name an issue, or that one catalog row names",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 388
+  },
+  "defects.rows_without_an_issue": {
+   "formula": "rows with no issue",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 101
+  },
+  "defects.run_dates": {
+   "formula": "days of the runs",
+   "kind": "relayed",
+   "source": "ledger/reproducer_runs.json",
+   "value": "2026-12-12"
+  },
+  "defects.stage.acsl-typing-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/acsl-typing-verified.json",
+   "value": {
+    "call_of_the_stage_script": 7,
+    "cli": 7,
+    "none": 0,
+    "probe": 0,
+    "rows": 7,
+    "run_by_the_ledger": 7,
+    "with_an_issue": 7
+   }
+  },
+  "defects.stage.apron-glue-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/apron-glue-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 5,
+    "probe": 0,
+    "rows": 5,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 5
+   }
+  },
+  "defects.stage.bitwise-offsm-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/bitwise-offsm-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 8,
+    "probe": 0,
+    "rows": 8,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 8
+   }
+  },
+  "defects.stage.builtins-float-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/builtins-float-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 5,
+    "probe": 0,
+    "rows": 5,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 5
+   }
+  },
+  "defects.stage.builtins-mem-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/builtins-mem-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 8,
+    "probe": 0,
+    "rows": 8,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 8
+   }
+  },
+  "defects.stage.cil-transform-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/cil-transform-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 11,
+    "probe": 0,
+    "rows": 11,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 11
+   }
+  },
+  "defects.stage.cil-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/cil-verified.json",
+   "value": {
+    "call_of_the_stage_script": 12,
+    "cli": 0,
+    "none": 12,
+    "probe": 0,
+    "rows": 12,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 12
+   }
+  },
+  "defects.stage.cvalue-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/cvalue-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 8,
+    "probe": 0,
+    "rows": 8,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.domain-product-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/domain-product-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 2,
+    "probe": 0,
+    "rows": 2,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 2
+   }
+  },
+  "defects.stage.eacsl-ext-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/eacsl-ext-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 28,
+    "probe": 0,
+    "rows": 28,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 28
+   }
+  },
+  "defects.stage.eacsl-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/eacsl-verified.json",
+   "value": {
+    "call_of_the_stage_script": 10,
+    "cli": 0,
+    "none": 10,
+    "probe": 0,
+    "rows": 10,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 10
+   }
+  },
+  "defects.stage.engine-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/engine-verified.json",
+   "value": {
+    "call_of_the_stage_script": 1,
+    "cli": 0,
+    "none": 2,
+    "probe": 0,
+    "rows": 2,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.equality-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/equality-verified.json",
+   "value": {
+    "call_of_the_stage_script": 4,
+    "cli": 0,
+    "none": 4,
+    "probe": 0,
+    "rows": 4,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.eva-gap-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/eva-gap-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 7,
+    "none": 3,
+    "probe": 0,
+    "rows": 10,
+    "run_by_the_ledger": 7,
+    "with_an_issue": 10
+   }
+  },
+  "defects.stage.eva-glue-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/eva-glue-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 8,
+    "probe": 0,
+    "rows": 8,
+    "run_by_the_ledger": 7,
+    "with_an_issue": 8
+   }
+  },
+  "defects.stage.eva-infra-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/eva-infra-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 14,
+    "probe": 0,
+    "rows": 14,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 14
+   }
+  },
+  "defects.stage.eval-transfer-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/eval-transfer-verified.json",
+   "value": {
+    "call_of_the_stage_script": 3,
+    "cli": 0,
+    "none": 3,
+    "probe": 0,
+    "rows": 3,
+    "run_by_the_ledger": 3,
+    "with_an_issue": 3
+   }
+  },
+  "defects.stage.from-pdg-slicing-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/from-pdg-slicing-verified.json",
+   "value": {
+    "call_of_the_stage_script": 20,
+    "cli": 14,
+    "none": 6,
+    "probe": 0,
+    "rows": 20,
+    "run_by_the_ledger": 17,
+    "with_an_issue": 20
+   }
+  },
+  "defects.stage.fval-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/fval-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 0,
+    "probe": 3,
+    "rows": 3,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.gauges-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/gauges-verified.json",
+   "value": {
+    "call_of_the_stage_script": 2,
+    "cli": 0,
+    "none": 2,
+    "probe": 0,
+    "rows": 2,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.hptmap-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/hptmap-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 4,
+    "probe": 0,
+    "rows": 4,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 4
+   }
+  },
+  "defects.stage.init-scoping-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/init-scoping-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 6,
+    "probe": 0,
+    "rows": 6,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 6
+   }
+  },
+  "defects.stage.inout-sign-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/inout-sign-verified.json",
+   "value": {
+    "call_of_the_stage_script": 4,
+    "cli": 0,
+    "none": 4,
+    "probe": 0,
+    "rows": 4,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.ival-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/ival-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 0,
+    "probe": 3,
+    "rows": 3,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.kernel-spec-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/kernel-spec-verified.json",
+   "value": {
+    "call_of_the_stage_script": 10,
+    "cli": 0,
+    "none": 11,
+    "probe": 0,
+    "rows": 11,
+    "run_by_the_ledger": 9,
+    "with_an_issue": 9
+   }
+  },
+  "defects.stage.kernel-stdlib-aux-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/kernel-stdlib-aux-verified.json",
+   "value": {
+    "call_of_the_stage_script": 35,
+    "cli": 31,
+    "none": 7,
+    "probe": 0,
+    "rows": 38,
+    "run_by_the_ledger": 38,
+    "with_an_issue": 38
+   }
+  },
+  "defects.stage.logic-eval-ext-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/logic-eval-ext-verified.json",
+   "value": {
+    "call_of_the_stage_script": 7,
+    "cli": 0,
+    "none": 7,
+    "probe": 0,
+    "rows": 7,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 7
+   }
+  },
+  "defects.stage.logic-eval-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/logic-eval-verified.json",
+   "value": {
+    "call_of_the_stage_script": 13,
+    "cli": 0,
+    "none": 13,
+    "probe": 0,
+    "rows": 13,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 13
+   }
+  },
+  "defects.stage.memexec-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/memexec-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 3,
+    "probe": 0,
+    "rows": 3,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 3
+   }
+  },
+  "defects.stage.model-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/model-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 18,
+    "probe": 0,
+    "rows": 18,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 1
+   }
+  },
+  "defects.stage.mthread-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/mthread-verified.json",
+   "value": {
+    "call_of_the_stage_script": 9,
+    "cli": 0,
+    "none": 9,
+    "probe": 0,
+    "rows": 9,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 9
+   }
+  },
+  "defects.stage.multidim-glue-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/multidim-glue-verified.json",
+   "value": {
+    "call_of_the_stage_script": 10,
+    "cli": 0,
+    "none": 10,
+    "probe": 0,
+    "rows": 10,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.multidim-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/multidim-verified.json",
+   "value": {
+    "call_of_the_stage_script": 10,
+    "cli": 0,
+    "none": 10,
+    "probe": 0,
+    "rows": 10,
+    "run_by_the_ledger": 10,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.numerors-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/numerors-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 12,
+    "probe": 0,
+    "rows": 12,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 12
+   }
+  },
+  "defects.stage.octagons-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/octagons-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 3,
+    "probe": 0,
+    "rows": 3,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.offsetmap-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/offsetmap-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 0,
+    "probe": 4,
+    "rows": 4,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.parser-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/parser-verified.json",
+   "value": {
+    "call_of_the_stage_script": 11,
+    "cli": 11,
+    "none": 0,
+    "probe": 0,
+    "rows": 11,
+    "run_by_the_ledger": 11,
+    "with_an_issue": 11
+   }
+  },
+  "defects.stage.partitioning-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/partitioning-verified.json",
+   "value": {
+    "call_of_the_stage_script": 4,
+    "cli": 0,
+    "none": 4,
+    "probe": 0,
+    "rows": 4,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 4
+   }
+  },
+  "defects.stage.rte-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/rte-verified.json",
+   "value": {
+    "call_of_the_stage_script": 6,
+    "cli": 0,
+    "none": 6,
+    "probe": 0,
+    "rows": 6,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 6
+   }
+  },
+  "defects.stage.specialized-plugins-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/specialized-plugins-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 36,
+    "probe": 0,
+    "rows": 36,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 36
+   }
+  },
+  "defects.stage.subdivided-eval-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/subdivided-eval-verified.json",
+   "value": {
+    "call_of_the_stage_script": 1,
+    "cli": 0,
+    "none": 1,
+    "probe": 0,
+    "rows": 1,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 1
+   }
+  },
+  "defects.stage.symbolic-locs-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/symbolic-locs-verified.json",
+   "value": {
+    "call_of_the_stage_script": 5,
+    "cli": 0,
+    "none": 5,
+    "probe": 0,
+    "rows": 5,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
+  "defects.stage.taint-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/taint-verified.json",
+   "value": {
+    "call_of_the_stage_script": 8,
+    "cli": 0,
+    "none": 8,
+    "probe": 0,
+    "rows": 8,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 8
+   }
+  },
+  "defects.stage.traces-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/traces-verified.json",
+   "value": {
+    "call_of_the_stage_script": 6,
+    "cli": 0,
+    "none": 10,
+    "probe": 0,
+    "rows": 10,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 10
+   }
+  },
+  "defects.stage.wp-backend-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/wp-backend-verified.json",
+   "value": {
+    "call_of_the_stage_script": 12,
+    "cli": 11,
+    "none": 1,
+    "probe": 0,
+    "rows": 12,
+    "run_by_the_ledger": 12,
+    "with_an_issue": 12
+   }
+  },
+  "defects.stage.wp-gap-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/wp-gap-verified.json",
+   "value": {
+    "call_of_the_stage_script": 9,
+    "cli": 8,
+    "none": 1,
+    "probe": 0,
+    "rows": 9,
+    "run_by_the_ledger": 9,
+    "with_an_issue": 9
+   }
+  },
+  "defects.stage.wp-qed-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/wp-qed-verified.json",
+   "value": {
+    "call_of_the_stage_script": 24,
+    "cli": 0,
+    "none": 34,
+    "probe": 0,
+    "rows": 34,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 10
+   }
+  },
+  "defects.stage.wp-region-why3-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/wp-region-why3-verified.json",
+   "value": {
+    "call_of_the_stage_script": 16,
+    "cli": 16,
+    "none": 0,
+    "probe": 0,
+    "rows": 16,
+    "run_by_the_ledger": 16,
+    "with_an_issue": 16
+   }
+  },
+  "defects.stage.wp-vc-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/wp-vc-verified.json",
+   "value": {
+    "call_of_the_stage_script": 12,
+    "cli": 12,
+    "none": 0,
+    "probe": 0,
+    "rows": 12,
+    "run_by_the_ledger": 12,
+    "with_an_issue": 12
+   }
+  },
+  "defects.stages_run": {
+   "formula": "stages with command lines run by the ledger",
+   "kind": "computed",
+   "source": "ledger/reproducer_runs.json",
+   "value": 13
+  },
+  "defects.stages_running_no_frama_c_on_a_source_file": {
+   "formula": "stages whose recorded replay made calls of frama-c, none of them on a source file",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 3
+  },
+  "defects.stages_whose_marks_were_read": {
+   "formula": "stages with a `verdicts` entry whose file is unchanged",
+   "kind": "computed",
+   "source": "ledger/defects.toml",
+   "value": 3
+  },
+  "defects.stages_with_recorded_calls": {
+   "formula": "stages with current recorded calls",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 47
+  },
+  "defects.stages_with_rows": {
+   "formula": "stages whose report lists at least one row",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 49
+  },
+  "defects.tier.cli": {
+   "formula": "rows whose reproducer and control the ledger ran on stock Frama-C, each meeting an output its stage commits",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 117
+  },
+  "defects.tier.none": {
+   "formula": "rows with no tier",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 362
+  },
+  "defects.tier.probe": {
+   "formula": "rows under a replay of their stage's script that computes their mark",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 10
+  },
   "extraction.directives": {
    "formula": "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
    "kind": "computed",

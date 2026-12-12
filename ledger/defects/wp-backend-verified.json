@@ -292,10 +292,49 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "asmgoto.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "asmgoto2.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_asmgoto.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "code reached only through asm goto is unreachable for WP: assert \\false proved Valid",
    "upstream": {
     "github_labels": [
@@ -448,10 +487,27 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "spin.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
    "upstream": {
     "github_labels": [
@@ -668,10 +724,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_ctor.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctor.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "main assumes the initializer of a global a constructor overwrites: check proved, run-time value differs",
    "upstream": {
     "github_labels": [
@@ -890,10 +974,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_hexfloat.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "hexfloat.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "-wp-model real parses 0x1.8p1f as 0: ensures \\result == 0.0 proved although g() returns 3",
    "upstream": {
     "github_labels": [
@@ -1156,10 +1268,49 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_overload.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "overload.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "overload_lemma.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "overloads f(integer), f(real) are exported as f_1_, f_2_ and collide with a user symbol f_1_: a false ensures and a false lemma are proved",
    "upstream": {
     "github_labels": [
@@ -1448,10 +1599,49 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bhv.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bhv_loop.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_bhv.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "for A,B: assert / loop invariant reported Valid while the goal of behavior B is not proved",
    "upstream": {
     "github_labels": [
@@ -1659,10 +1849,28 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      125
+     ],
+     "files": [
+      "s.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "a malformed session script aborts Frama-C with an uncaught Fclib.Json.Error",
    "upstream": {
     "github_labels": [
@@ -2110,10 +2318,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 4,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ab.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 4,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "rw.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Wp.rewrite / Wp.absurd / Wp.contrapose applied by a session script to a hypothesis nested in a branch use it globally: ensures proved although the run-time witness violates it",
    "upstream": {
     "github_labels": [
@@ -2428,10 +2664,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "n.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "n2.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Wp.split on forall x. (c ? p : q) re-binds x with exists: goals the provers prove become unprovable",
    "upstream": {
     "github_labels": [
@@ -2623,10 +2887,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_minmax.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "minmax.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
    "upstream": {
     "github_labels": [
@@ -2829,10 +3121,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_trigger_set.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "trigger_set.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "a trigger on an array update exports the Why3 symbol mapMap.set",
    "upstream": {
     "github_labels": [
@@ -3035,10 +3355,38 @@
    "stage": "wp-backend-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_trigger_unbound.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "trigger_unbound.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "a trigger on a variable removed by simplification: Why3 anomaly Unbound variable",
    "upstream": {
     "github_labels": [
@@ -3057,5 +3405,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from wp-backend-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "wp-backend-verified"
+ "stage": "wp-backend-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 43,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 49,
+   "names no source file": 7
+  },
+  "calls_on_a_source_file": 92,
+  "calls_recorded": 99,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

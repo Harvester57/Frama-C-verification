@@ -17,8 +17,46 @@
 #   common_flags "eva": the manifest's `common_eva_flags` go after `frama-c` when the command has
 #                no `-eva`.
 #
-# The last three transcribe `run_case` of each stage's `diff/diff_driver.py`. Read by
+#   verdicts     { computed_in, blob, reading }: the file of the stage, relative to it, in which the
+#                script computes the mark of each row (`reproduced` and the like) from what it ran,
+#                the git blob id of that file as it was read, and what was read, in words that are
+#                printed with the tier. Only then can the replay of the stage's script give its rows
+#                tier `probe`. A script that copies the mark into its report gets no such entry.
+#                Once the file changes the entry stops counting.
+#
+# `wp_common`, `common_flags` and the reading of a manifest transcribe `run_case` of each stage's
+# `diff/diff_driver.py`. Read by
 # tools/ledger/defects.py. A stage with no entry and no conventional list fails the build.
+
+# Read on 2026-12-12, in the three stages whose recorded replay gave no source file to `frama-c`.
+# Each probe is loaded into `frama-c` and calls the kernel's own functions on one input per row.
+[stages.ival-verified.verdicts]
+computed_in = "diff/diff_probe.ml"
+blob = "4353afd5785f4770a7eae7c054fc7b577e8ed3385e5f83d0f279431e94a674ed"
+reading = """
+`check_bug` calls the kernel's `Int_interval` function on one input per row, tests that the result is well
+formed and tests it against a check written in the probe; a call that raises counts as not sound. The
+mark is that the kernel's result fails and that the results of both extracted cores pass, and the script
+passes only when the mark holds for every row."""
+
+[stages.fval-verified.verdicts]
+computed_in = "diff/diff_probe.ml"
+blob = "80717780aed63892a67d2107ddf9ed4f44106d4c7200d1556025bdee9c6a0de8"
+reading = """
+`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed
+and tests it against a check written in the probe; a call that raises counts as not sound, and that is
+what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's
+result fails and that the extracted core's result passes, and the script passes only when the mark holds
+for every row."""
+
+[stages.offsetmap-verified.verdicts]
+computed_in = "diff/diff_probe.ml"
+blob = "f86fe14c25f2e5e64e6cf5d5477d55aaf583503893026953fb4c9c6817bbcf9c"
+reading = """
+Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized`
+function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function;
+`bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test
+of the stage's own extracted core. The script passes only when the mark holds for every row."""
 
 [stages.bitwise-offsm-verified]
 lists = ["part_d_direct_ocaml_and_live_defects.live_defects"]

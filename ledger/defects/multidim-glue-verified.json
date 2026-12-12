@@ -11,8 +11,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_copy_loses_referers",
@@ -58,10 +58,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "copy_loses_referers.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -86,8 +103,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_linearity_addrof",
@@ -133,10 +150,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "linearity_addrof.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -161,8 +195,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_memexec_stale_bounds",
@@ -208,10 +242,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "memexec_stale_bounds.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -236,8 +287,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_oracle_addrof_crash",
@@ -283,10 +334,28 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      4
+     ],
+     "files": [
+      "oracle_addrof_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -311,8 +380,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_partition_empty_crash",
@@ -358,10 +427,28 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      125
+     ],
+     "files": [
+      "partition_empty_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -386,8 +473,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_pointer_index_range",
@@ -433,10 +520,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "pointer_index_range.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -461,8 +565,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_scope_drops_referers",
@@ -508,10 +612,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "scope_drops_referers.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -536,8 +657,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_union_padding",
@@ -583,10 +704,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "union_padding.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -611,8 +749,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_unsigned_wrap_bound",
@@ -658,10 +796,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "unsigned_wrap_bound.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -686,8 +841,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_multidim_unsigned_wrap_incr",
@@ -733,10 +888,27 @@
    "stage": "multidim-glue-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "unsigned_wrap_incr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -752,5 +924,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from multidim-glue-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "multidim-glue-verified"
+ "stage": "multidim-glue-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 30,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 10,
+   "names no source file": 2
+  },
+  "calls_on_a_source_file": 40,
+  "calls_recorded": 42,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

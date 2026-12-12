@@ -23,6 +23,11 @@ result, so a changed extraction is never taken silently.
 `--diff` runs the stage's differential script instead, in an image that holds stock Frama-C, and
 brings back `diff/diff_report.json` when the script passes. Besides the folders above it copies
 every stage directory (and `dropin-integration`) that a file of the stage's `diff/` folder names.
+During that run a `frama-c` placed first on `PATH` writes down each call the script makes
+(`frama_c_recorder.py`: arguments, directory, exit code, a hash of the output) and passes it on to
+the program of the image. The script is not edited. A script that sets `PATH` again (`opam env`)
+or creates its own containers goes round the recorder; `replays.py` says for which stages that
+can happen.
 
 `--dependents` adds every directory whose build reads a named stage (its theory, or a file its
 script compares with): a change to a theory can leave the committed extraction of the stages built
@@ -34,7 +39,9 @@ writes its reports in place, and a host shell that could not start a process is 
 
 `--record` writes the status of every stage replayed to `ledger/replay.json` with the day, the
 image ids and a digest of the script's inputs (`replays.py`). It is refused together with
-`--refresh-extracted`: the record is of a run that changes nothing.
+`--refresh-extracted`: the record is of a run that changes nothing. For a differential script
+that passed, the entry also holds the git blob id of the report the run wrote, and the calls of
+`frama-c` are written to `ledger/frama_c_calls.json`.
 
 `--all` takes every directory that has the script. A directory with an extraction file and no
 such script is named on the output.
@@ -73,6 +80,16 @@ set -u
 stage="$1"; limit="$2"
 mkdir -p /tmp/out
 cp -r /tmp/src /tmp/work
+real="$(command -v frama-c || true)"
+if [ -n "$real" ] && [ -f /tmp/frama_c_recorder.py ] && command -v python3 > /dev/null; then
+  # A `frama-c` first on PATH that writes each call down and passes it on to the real one.
+  mkdir -p /tmp/recorder
+  printf '#!/bin/sh\nexec python3 /tmp/frama_c_recorder.py "%s" /tmp/out/frama_c_calls.jsonl "$@"\n' "$real" \
+    > /tmp/recorder/frama-c
+  chmod +x /tmp/recorder/frama-c
+  export PATH="/tmp/recorder:$PATH"
+  echo "$real" > /tmp/out/frama_c_path
+fi
 cd "/tmp/work/$stage/diff"
 timeout "$limit" bash ./run_diff.sh > /tmp/out/diff.log 2>&1
 echo "$?" > /tmp/out/rc
@@ -170,6 +187,43 @@ def mentioned_directories(root: Path, stage: str) -> list[str]:
     return sorted(found)
 
 
+def read_calls(text: str, work: str = "/tmp/work/") -> list[dict[str, Any]]:
+    """The calls of `frama-c` a run made, from the lines its recorder wrote, in the order they started.
+
+    A call with no line for its end was killed together with its recorder: it is kept, with no
+    exit code, and `dies_with_the_recorder` says whether the program was killed at that moment
+    too. Directories are given from the copy of the repository the run worked in.
+    """
+    calls: dict[str, dict[str, Any]] = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        if entry["event"] == "start":
+            cwd = entry["cwd"]
+            calls[entry["call"]] = {
+                "argv": entry["argv"],
+                "cwd": cwd[len(work) :] if cwd.startswith(work) else cwd,
+                "exit_code": None,
+                "signal": None,
+                "ended": False,
+                "dies_with_the_recorder": bool(entry.get("dies_with_the_recorder")),
+            }
+        elif entry["call"] in calls:
+            calls[entry["call"]].update(
+                {
+                    "exit_code": entry["exit_code"],
+                    "signal": entry["signal"],
+                    "ended": True,
+                    "seconds": entry["seconds"],
+                    "streams": entry["streams"],
+                    "output_bytes": entry["output_bytes"],
+                    "output_sha256": entry["output_sha256"],
+                }
+            )
+    return list(calls.values())
+
+
 def _ignore(_folder: str, names: list[str]) -> set[str]:
     return {name for name in names if name in _SKIP}
 
@@ -244,6 +298,8 @@ def replay_on_host(root: Path, stage: str, script: str, limit: int, logs: Path) 
     result["last_line"] = (kept or [""])[-1][:200]
     after = _outputs(root, stage)
     result["changed"] = sorted(path for path in after if before.get(path) != after[path])
+    if result["status"] == "passed":
+        result["report"] = replays.report_blob(root, stage)
     result["seconds"] = round(time.monotonic() - started, 1)
     return result
 
@@ -274,6 +330,9 @@ def replay(
             if sibling not in whole:
                 shutil.copytree(root / sibling / "rocq", staging / "src" / sibling / "rocq", ignore=_ignore)
         (staging / "inner.sh").write_bytes((_INNER_DIFF if diff else _INNER).encode("utf-8"))
+        inside_files = [(staging / "src", "/tmp/src"), (staging / "inner.sh", "/tmp/inner.sh")]
+        if diff:
+            inside_files.append((Path(__file__).with_name("frama_c_recorder.py"), "/tmp/frama_c_recorder.py"))
         created = _run(
             [
                 "docker",
@@ -289,7 +348,7 @@ def replay(
         if created.returncode != 0:
             return dict(result, detail="docker create failed: " + created.stderr.strip()[-300:])
         container = created.stdout.strip()
-        for source, inside in ((staging / "src", "/tmp/src"), (staging / "inner.sh", "/tmp/inner.sh")):
+        for source, inside in inside_files:
             copied = _run(["docker", "cp", str(source), f"{container}:{inside}"])
             if copied.returncode != 0:
                 return dict(result, detail="docker cp failed: " + copied.stderr.strip()[-300:])
@@ -307,6 +366,14 @@ def replay(
         result["refreshed"] = (out / "refreshed").read_text().strip() == "1"
         log_text = (out / ("diff.log" if diff else "verify.log")).read_text(encoding="utf-8", errors="replace")
         result["last_line"] = (log_text.strip().split("\n") or [""])[-1][:200]
+        if diff and (out / "frama_c_path").is_file():
+            # Also after a run that did not pass: the calls it made are calls that ran.
+            written = out / "frama_c_calls.jsonl"
+            result["frama_c"] = {
+                "recorder": replays.blob_of(root, replays.RECORDER),
+                "recorder_in_front_of": (out / "frama_c_path").read_text().strip(),
+                "calls": read_calls(written.read_text(encoding="utf-8") if written.is_file() else ""),
+            }
         if code == 0:
             result["status"] = "passed"
         elif code == 124:
@@ -350,6 +417,9 @@ def replay(
                 if fresh.is_file() and (not target.is_file() or fresh.read_bytes() != target.read_bytes()):
                     target.write_bytes(fresh.read_bytes())
                     result["changed"].append(target.relative_to(root).as_posix())
+            if diff and (out / "diff_report.json").is_file():
+                # The report in the tree is now the one this run wrote.
+                result["report"] = replays.report_blob(root, stage)
         return result
     except subprocess.TimeoutExpired:
         return dict(result, status="timeout", detail="docker start exceeded the outer limit")
@@ -394,6 +464,7 @@ def record(root: Path, kind: str, results: list[dict[str, Any]], image: str) -> 
         return ""
 
     by_kind: dict[str, dict[str, dict[str, Any]]] = {kind: {}}
+    calls: dict[str, dict[str, Any] | None] = {}
     for result in results:
         stage = result["stage"]
         names = [name for name in result["image"].split(", ") if name]
@@ -407,6 +478,15 @@ def record(root: Path, kind: str, results: list[dict[str, Any]], image: str) -> 
         }
         if result["status"] != "passed":
             entry["last_line"] = result.get("last_line") or result.get("detail", "")
+        calls[stage] = None
+        if "frama_c" in result:
+            calls[stage] = {
+                "taken_on": today,
+                "image": {"name": names[0], "id": ids[names[0]]},
+                "script_status": result["status"],
+                "inputs": replays.inputs_digest(root, stage, "differential"),
+                **result["frama_c"],
+            }
         covered = [kind]
         if "host_script" in result:
             # One script of the host may be the stage's script of both kinds.
@@ -414,6 +494,8 @@ def record(root: Path, kind: str, results: list[dict[str, Any]], image: str) -> 
         for k in covered:
             located = replays.script_of(root, stage, k)
             written = dict(entry, script=located, inputs=replays.inputs_digest(root, stage, k))
+            if k == "differential" and result.get("report"):
+                written["report"] = result["report"]
             # A host script names its images itself; a container run uses the one image it was given.
             version = stock(names if "host_script" in result else [image]) if k == "differential" else ""
             if version:
@@ -424,6 +506,8 @@ def record(root: Path, kind: str, results: list[dict[str, Any]], image: str) -> 
         print(f"not recorded: {stage} is not a registered stage", flush=True)
     for k, entries in by_kind.items():
         replays.merge(root, k, entries, registered)
+    if kind == "differential":
+        replays.merge_calls(root, {s: c for s, c in calls.items() if s in registered}, registered)
 
 
 def main() -> int:
@@ -486,15 +570,29 @@ def main() -> int:
             if directory not in stages and not replays.script_of(root, directory, kind):
                 print(f"not replayed: {directory} has no {kind} script", flush=True)
     results = []
+
+    def show(result: dict[str, Any]) -> None:
+        results.append(result)
+        shown = dict(result)
+        if "frama_c" in shown:
+            shown["frama_c"] = {"calls": len(result["frama_c"]["calls"])}
+        print(json.dumps(shown, sort_keys=True), flush=True)
+
+    # A script that creates its own containers copies its results out through the host's shell, and
+    # some of them go on when that copy fails. Beside other jobs it has failed; alone it has not. Such
+    # scripts are replayed after the others, one at a time.
+    located = {st: replays.script_of(root, st, kind) for st in stages}
+    alone = [st for st, script in located.items() if script is not None and replays.drives_docker(root, script)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = [
             pool.submit(replay, root, stage, args.image, args.timeout, args.refresh_extracted, args.logs, args.diff)
             for stage in stages
+            if stage not in alone
         ]
         for future in concurrent.futures.as_completed(futures):
-            result = future.result()
-            results.append(result)
-            print(json.dumps(result, sort_keys=True), flush=True)
+            show(future.result())
+    for stage in alone:
+        show(replay(root, stage, args.image, args.timeout, args.refresh_extracted, args.logs, args.diff))
     results.sort(key=lambda r: r["stage"])
     if args.results:
         args.results.write_bytes((json.dumps(results, indent=1, sort_keys=True) + "\n").encode("utf-8"))

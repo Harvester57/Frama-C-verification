@@ -1,0 +1,136 @@
+"""The evidence section of the defect catalog and of the README says what the ledger files say."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import defects
+import ledgerlib
+import render_defects
+import render_docs
+from ledgerlib import REPO_ROOT
+
+ROW = re.compile(r"^\| `([^`|]+)` \| (none|\[#\d+\]\([^)]*\)) \| ([^|]*) \| (`cli`|`probe`|none) \| ([^|]+) \|$", re.M)
+
+
+def _summary() -> dict[str, Any]:
+    summary: dict[str, Any] = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger/summary.json"))["defects"]
+    return summary
+
+
+def _rows(stage: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = json.loads(ledgerlib.read_text(REPO_ROOT / f"ledger/defects/{stage}.json"))["defects"]
+    return rows
+
+
+@pytest.mark.unit
+def test_every_row_of_the_ledger_is_listed_once_with_its_tier_its_state_and_its_issue() -> None:
+    section = render_docs.render_blocks()[0]["docs/DEFECT_CATALOG.md"]["catalog-evidence"]
+    summary = _summary()
+    listed = ROW.findall(section)
+    wanted = []
+    for stage in ledgerlib.load_registry():
+        if stage["dir"] in summary["stages_skipped"]:
+            continue
+        for row in _rows(stage["dir"]):
+            issue = render_defects.issue_link(row["issue"]) if row["issue"] else "none"
+            tier = f"`{row['evidence_tier']}`" if row["evidence_tier"] else "none"
+            wanted.append((row["id"], issue, tier, render_defects.STATE_WORDING[row["evidence_state"]]))
+    assert [(name, issue, tier, state) for name, issue, _label, tier, state in listed] == wanted
+    assert len(listed) == summary["totals"]["rows"]
+    # A state the ledger can give and the section cannot word would be a row printed without what is on record.
+    schema = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger/schema/defect.json"))
+    assert set(schema["properties"]["evidence_state"]["enum"]) == set(render_defects.STATE_WORDING)
+
+
+@pytest.mark.unit
+def test_the_tier_counts_are_those_of_the_ledger_in_the_catalog_and_in_the_readme() -> None:
+    blocks = render_docs.render_blocks()[0]
+    tiers = _summary()["totals"]["evidence_tier"]
+    cli, probe, none = tiers.get("cli", 0), tiers.get("probe", 0), tiers.get("None", 0)
+    assert cli + probe + none == _summary()["totals"]["rows"]
+    section = blocks["docs/DEFECT_CATALOG.md"]["catalog-evidence"]
+    for tier, count in (("`cli`", cli), ("`probe`", probe), ("none", none)):
+        assert re.search(rf"^\| {tier} \| [^|]+ \| `{count:,}` \|$", section, re.M), tier
+    readme = blocks["README.md"]["defects"]
+    for title, count in (("Tier `cli`", cli), ("Tier `probe`", probe), ("No tier", none)):
+        assert f"| {title} | `{count:,}` |" in readme, title
+    # The word is kept for the one tier the ledger counts as such, and it is said once.
+    assert section.count("confirmed") == 1 and "confirmed" not in readme
+
+
+@pytest.mark.unit
+def test_the_two_records_of_a_row_are_counted_apart_and_the_issues_of_no_row_are_all_listed() -> None:
+    section = render_docs.render_blocks()[0]["docs/DEFECT_CATALOG.md"]["catalog-evidence"]
+    summary = _summary()
+    rows = [row for stage in summary["by_stage"] for row in _rows(stage)]
+    by_ledger = sum(1 for row in rows if row["executed_run"])
+    by_script = sum(1 for row in rows if row["stage_script_calls"])
+    neither = sum(1 for row in rows if not row["executed_run"] and not row["stage_script_calls"])
+    kinds = summary["totals"]["rows_by_record_of_a_run"]
+    assert (by_ledger, by_script) == (
+        kinds["a_command_line_run_by_the_ledger"],
+        kinds["a_call_of_the_stage_script_given_to_the_row"],
+    )
+    for wording, count in (("A command line run by the ledger", by_ledger), ("A call of `frama-c`", by_script)):
+        assert re.search(rf"^\| {re.escape(wording)}[^|]*\| `{count:,}` \|$", section, re.M), wording
+    assert f"| Neither of the two | `{neither:,}` |" in section
+    # A row with both records is one row: the figure for "a row with a record of its own" is not the sum.
+    both = sum(1 for row in rows if row["executed_run"] and row["stage_script_calls"])
+    assert f"| At least one of the two | `{len(rows) - neither:,}` |" in section
+    assert f"| Both | `{both:,}` |" in section
+    assert by_ledger + by_script - both == len(rows) - neither
+    unreached = summary["issues"]["of_the_snapshot_reached_by_no_row"]
+    listed = section[section.index("<summary>Issues of the snapshot") : section.index("### By stage")]
+    assert [int(n) for n in re.findall(r"\[#(\d+)\]", listed)] == unreached
+
+
+@pytest.mark.unit
+def test_a_probe_tier_is_printed_with_what_was_read_in_the_file_that_computes_its_mark() -> None:
+    """Tier `probe` rests on a reading of the stage's script: the reading is on the page, not in a comment."""
+    section = render_docs.render_blocks()[0]["docs/DEFECT_CATALOG.md"]["catalog-evidence"]
+    summary = _summary()
+    read = summary["stage_scripts"]["how_the_marks_are_computed_as_read"]
+    with_probe = {
+        stage for stage in summary["by_stage"] if any(row["evidence_tier"] == "probe" for row in _rows(stage))
+    }
+    assert with_probe <= set(read)
+    config = tomllib.loads(ledgerlib.read_text(REPO_ROOT / "ledger/defects.toml"))["stages"]
+    for stage, entry in read.items():
+        assert entry["reading"] == " ".join(config[stage]["verdicts"]["reading"].split())
+        assert entry["reading"] in section and f"(../{entry['computed_in']})" in section
+    # No row gets the tier from a command line or a file the ledger could have run itself.
+    for stage in with_probe:
+        for row in _rows(stage):
+            if row["evidence_tier"] == "probe":
+                assert not row["reproducer"]["commands"] and not row["executed_run"], row["id"]
+
+
+@pytest.mark.unit
+def test_the_ledger_does_not_read_back_what_is_rendered_into_the_catalog(tmp_path: Path) -> None:
+    """The rendered section has a table row per ledger row, each naming its identifier and its issue."""
+    catalog = tmp_path / "docs" / "DEFECT_CATALOG.md"
+    catalog.parent.mkdir()
+    row = "| `Core` | `bug_x` | Soundness | text | [#7](u) |"
+    rendered = "| `bug_x` | [#9](u) | soundness | `cli` | met |"
+    catalog.write_bytes(
+        (
+            "<!-- BEGIN GENERATED: catalog-header (tool) -->\n| a | b | c |\n<!-- END GENERATED: catalog-header -->\n"
+            "| Domain | Defect | Class | Text | Issue |\n| :--- | :--- | :--- | :--- | :--- |\n"
+            f"{row}\n"
+            f"<!-- BEGIN GENERATED: catalog-evidence (tool) -->\n{rendered}\n<!-- END GENERATED: catalog-evidence -->\n"
+        ).encode()
+    )
+    assert defects.catalog_rows(tmp_path) == [row]
+    assert defects.catalog_citation(defects.catalog_rows(tmp_path), "bug_x")[0] == 7
+    parsed = ledgerlib.parse_catalog(tmp_path, ["Core"])
+    assert (parsed["rows"], parsed["issues_cited"]) == (1, [7])

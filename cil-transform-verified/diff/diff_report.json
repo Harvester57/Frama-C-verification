@@ -1448,7 +1448,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_terminates (Qed 1ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_terminates (Qed 0.91ms) (Alt-Ergo)",
       "[wp] Proved goals:    7 / 8",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
@@ -1491,7 +1491,7 @@
      "framac_rc": 0,
      "key_lines": [
       "[wp] [Unknown] typed_main_terminates (Alt-Ergo)",
-      "[wp] [Timeout] typed_main_assert_entry (Qed 0.86ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_main_assert_entry (Qed 0.97ms) (Alt-Ergo)",
       "[wp] Proved goals:    4 / 6",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
@@ -1823,8 +1823,8 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_f_assigns (Qed 0.57ms) (Alt-Ergo)",
-      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.89ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_f_assigns (Qed 0.90ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.79ms) (Alt-Ergo)",
       "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
       "[wp] Proved goals:    8 / 11",
       "[    -    ] Assigns nothing",
@@ -2380,7 +2380,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_call_dv_requires (Qed 1ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_call_dv_requires (Alt-Ergo)",
       "[wp] Proved goals:    6 / 7",
       "[    -    ] Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)",
       "[    -    ] Instance of 'Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)' at initialization of 'r' (\"ctl_inline_requires_dropped.c\", line 7)"
