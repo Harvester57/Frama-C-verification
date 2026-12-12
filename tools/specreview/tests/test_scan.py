@@ -38,9 +38,15 @@ Definition helper (o : option nat) : Prop :=
   end.
 Definition pre (n : nat) : Prop := n > 0.
 Definition op (a : av) : av := a.
+Definition run (a : av) (n : nat) : nat := n.
+Definition run_ok (a : av) : Prop := forall n, run a n = n.
+Definition good (a : av) : Prop := a = Top.
 
 Theorem op_sound : forall a n, pre n -> gamma (op a) n.
 Proof. intros. destruct a; simpl; auto. Qed.
+
+Theorem both : forall a n, (run_ok a -> run a n = n) /\\ (good a -> gamma a n).
+Proof. intros. split; intros H; [apply H | rewrite H; exact I]. Qed.
 
 Example two : 1 + 1 = 2.
 Proof. reflexivity. Qed.
@@ -48,6 +54,7 @@ Proof. reflexivity. Qed.
 Section S.
 Variable f : nat -> nat.
 Variable R : nat -> nat -> Prop.
+Variable ok : pre 1.
 Hypothesis f_mono : forall x y, x <= y -> f x <= f y.
 Definition twice (x : nat) := f (f x).
 Lemma same : forall x, twice x = twice x.
@@ -59,6 +66,7 @@ Proof. intros. lia. Qed.
 End S.
 """
 EXTRACT = """
+Print Assumptions A.both.
 Print Assumptions A.main.
 Print Assumptions A.op_sound.
 Print Assumptions A.same.
@@ -88,37 +96,90 @@ def hits(result: dict[str, Any], kind: str) -> list[dict[str, Any]]:
     return [h for h in result["hits"] if h["kind"] == kind]
 
 
-def test_a_statement_is_split_at_the_arrows_outside_brackets() -> None:
-    parts = scan.split_statement("(a : A) (H : P a) : forall x y, (x -> y) -> Q x <-> R y -> S (fun z => z -> z)")
+def clause(premises: list[str], conclusion: str) -> dict[str, Any]:
+    return {"premises": premises, "conclusion": conclusion}
+
+
+def test_a_statement_is_read_as_clauses() -> None:
+    parts = scan.clauses_of("(a : A) (H : P a) : forall x y, (x -> y) -> Q x <-> R y -> S (fun z => z -> z)")
     assert parts["binder_types"] == ["A", "P a"]
-    assert parts["premises"] == ["x -> y", "Q x <-> R y"]
-    assert parts["conclusion"] == "S (fun z => z -> z)"
-    # An existential or a negation ends the split: what follows is inside its scope.
-    assert (
-        scan.split_statement(": forall n, n > 0 -> exists m, m < n -> False")["conclusion"]
-        == "exists m, m < n -> False"
-    )
-    assert scan.split_statement(": P -> ~ Q -> R")["conclusion"] == "~ Q -> R"
-    assert scan.split_statement(": match x with A => P -> Q | B => R end -> T")["premises"] == [
-        "match x with A => P -> Q | B => R end"
+    assert parts["clauses"] == [clause(["x -> y", "Q x <-> R y"], "S (fun z => z -> z)")]
+    # An `exists` is read through; a negation ends the reading: what follows is inside its scope.
+    assert scan.clauses_of(": forall n, n > 0 -> exists m, m < n -> Q m")["clauses"] == [
+        clause(["n > 0", "m < n"], "Q m")
+    ]
+    assert scan.clauses_of(": P -> ~ Q -> R")["clauses"] == [clause(["P"], "~ Q -> R")]
+    assert scan.clauses_of(": match x with A => P -> Q | B => R end -> T")["clauses"] == [
+        clause(["match x with A => P -> Q | B => R end"], "T")
+    ]
+
+
+def test_a_conjunction_gives_one_clause_per_conjunct() -> None:
+    # The shape of `constant_propagation_sound`: each conjunct has its own premise.
+    parts = scan.clauses_of(": forall a n, W a -> (A a -> B a n) /\\ (forall m, C m -> D a m /\\ E m)")
+    assert parts["clauses"] == [
+        clause(["W a", "A a"], "B a n"),
+        clause(["W a", "C m"], "D a m"),
+        clause(["W a", "C m"], "E m"),
+    ]
+    # A premise that is a plain conjunction counts as its conjuncts; one under a quantifier or an arrow does not.
+    assert scan.premise_atoms(clause(["P x /\\ Q x", "forall y, R y /\\ S y", "(T -> U) /\\ V"], "Z")) == [
+        "P x",
+        "Q x",
+        "forall y, R y /\\ S y",
+        "T -> U",
+        "V",
+    ]
+    # Only an applied name is a predicate premise: an implication or a quantified premise is not.
+    assert [scan.predicate_head(atom) for atom in ("P x", "T -> U", "forall y, R y", "x = y", "~ P x")] == [
+        "P",
+        None,
+        None,
+        None,
+        None,
     ]
 
 
 @pytest.mark.parametrize(
-    ("statement", "verdict"),
+    ("conclusion", "heads"),
     [
-        (": forall x, f x = f x", "same_text_on_both_sides"),
-        (": forall x, (P x) <-> P x", "same_text_on_both_sides"),
-        (": forall x, P x -> True", "conclusion_true"),
-        (": forall x, P x -> Q -> P x", "conclusion_is_a_premise"),
-        ("(H : P) : P", "conclusion_is_a_premise"),
-        (": forall x, f x = g x", None),
-        (": forall x, x <= x", None),
-        (": forall a b, a = b -> b = a", None),
+        ("gamma (op a) n", {"gamma"}),
+        ("run a n = n", {"run", "n"}),
+        ("f x <= g y", {"f", "g"}),
+        ("P x <-> Q x", {"P", "Q"}),
+        ("P x \\/ Q x", {"P", "Q"}),
+        ("~ P x", set()),
     ],
 )
-def test_tautologies_are_found_from_the_text(statement: str, verdict: str | None) -> None:
-    assert scan.tautology(scan.split_statement(statement)) == verdict
+def test_the_names_a_conclusion_is_about(conclusion: str, heads: set[str]) -> None:
+    assert scan.conclusion_heads(conclusion) == heads
+
+
+@pytest.mark.parametrize(
+    ("statement", "why", "whole"),
+    [
+        (": forall x, f x = f x", ["same_text_on_both_sides"], True),
+        (": forall x, (P x) <-> P x", ["same_text_on_both_sides"], True),
+        (": forall x, P x -> True", ["conclusion_true"], True),
+        (": forall x, P x -> Q -> P x", ["conclusion_is_a_premise"], True),
+        (": forall x, P x /\\ Q x -> Q x", ["conclusion_is_a_premise"], True),
+        ("(H : P) : P", ["conclusion_is_a_premise"], True),
+        # One clause of two holds whatever the definitions are: listed, and not a finding.
+        (": forall x, P x -> P x /\\ Q x", ["conclusion_is_a_premise"], False),
+        (": forall x, (A x -> f x = f x) /\\ (B x -> True)", ["conclusion_true", "same_text_on_both_sides"], True),
+        (": forall x, f x = g x", None, None),
+        (": forall x, x <= x", None, None),
+        (": forall a b, a = b -> b = a", None, None),
+        # The conjunct of a quantified premise says nothing by itself.
+        (": forall x, (forall y, P y /\\ Q x) -> Q x", None, None),
+    ],
+)
+def test_tautologies_are_found_from_the_text(statement: str, why: list[str] | None, whole: bool | None) -> None:
+    verdict = scan.tautology(scan.clauses_of(statement))
+    if why is None:
+        assert verdict is None
+    else:
+        assert verdict is not None and (verdict["why"], verdict["whole"]) == (why, whole)
 
 
 @pytest.mark.parametrize(
@@ -146,13 +207,14 @@ def test_the_class_of_a_pattern(pattern: str, expected: str) -> None:
 
 def test_a_stage_is_scanned_as_the_rules_say(stage: Path) -> None:
     result = scan.scan_stage(stage, "s-verified")
-    assert result["statements"] == 5
+    assert result["statements"] == 6
     assert result["closed_statements"] == 1
-    assert result["audited_statements_found"] == 3
+    assert result["audited_statements_found"] == 4
 
     assert [(h["name"], h["why"], h["audited"]) for h in hits(result, "tautology")] == [
-        ("same", "same_text_on_both_sides", True)
+        ("same", ["same_text_on_both_sides"], True)
     ]
+    assert result["tautological_clauses"] == []
 
     # `gamma` is concluded by `op_sound`; its `Top` branch is a top element, `Bot => False` is no default.
     assert [(h["name"], h["pattern"], h["pattern_class"]) for h in hits(result, "default_true_branch")] == [
@@ -167,21 +229,42 @@ def test_a_stage_is_scanned_as_the_rules_say(stage: Path) -> None:
         "not_concluded:absent": 1,
         "not_concluded:base": 1,
     }
+    # Each branch that needs no decision is listed with what cleared it.
+    assert [(b["name"], b["pattern"], b["cleared_as"]) for b in result["default_true_branches_cleared_by_rule"]] == [
+        ("gamma", "Top", "top"),
+        ("all_ok", "[]", "not_concluded"),
+        ("helper", "None", "not_concluded"),
+    ]
 
     (section,) = result["sections_with_assumptions"]
     bound = {b["name"]: b for b in section["bound"]}
     assert section["section"] == "S" and section["statements"] == 3
     assert not bound["f"]["assumption_like"] and not bound["R"]["assumption_like"]
     assert bound["f_mono"]["assumption_like"]
+    # `ok` is a `Variable`, and its type applies a proposition of the stage: it is an assumption.
+    assert bound["ok"]["assumption_like"]
+    assert result["section_commands"] == {"Hypothesis": 1, "Variable": 3}
     # `same` depends on `f` through the section's definition `twice`; `apart` depends on nothing.
     assert bound["f"]["statements_depending"] == 2
     assert bound["f_mono"]["audited_depending"] == ["main"]
     assert bound["f_mono"]["restated_by"] == ["main"]
     # `same` is stated after `f_mono` and does not name it: a proof could still use it, so it is listed.
     assert bound["f_mono"]["audited_stated_after"] == ["main", "same"]
-    assert [(h["name"], h["audited_depending"]) for h in hits(result, "section_hypothesis")] == [("S.f_mono", ["main"])]
+    assert [(h["name"], h["audited_depending"]) for h in hits(result, "section_hypothesis")] == [
+        ("S.ok", []),
+        ("S.f_mono", ["main"]),
+    ]
 
-    assert [(a["name"], a["audited_statements_assuming"]) for a in result["assumed_never_concluded"]] == [("pre", 1)]
+    # `run_ok` and `good` are premises inside the conjuncts of `both`. No statement establishes them, and
+    # `run_ok` is about `run`, the function its conjunct concludes on.
+    assert [(a["name"], a["about_the_conclusion"]) for a in result["assumed_never_concluded"]] == [
+        ("good", False),
+        ("pre", False),
+        ("run_ok", True),
+    ]
+    assert [(h["name"], h["shares"], h["first"]) for h in hits(result, "premise_about_the_conclusion")] == [
+        ("run_ok", ["run"], ["A.both"])
+    ]
 
 
 def test_a_decision_is_attached_and_a_decision_with_no_finding_is_refused(stage: Path) -> None:
@@ -194,10 +277,19 @@ def test_a_decision_is_attached_and_a_decision_with_no_finding_is_refused(stage:
         encoding="utf-8",
     )
     data = scan.build(stage)
-    assert data["totals"]["hits"] == {"tautology": 1, "default_true_branch": 2, "section_hypothesis": 1}
-    assert data["totals"]["decided"] == {"tautology": 1, "default_true_branch": 1, "section_hypothesis": 0}
-    assert data["totals"]["undecided"] == {"tautology": 0, "default_true_branch": 1, "section_hypothesis": 1}
-    assert data["totals"]["closed_statements"] == 1 and data["totals"]["assumed_never_concluded"] == 1
+
+    def counts(tautology: int, branch: int, section: int, premise: int) -> dict[str, int]:
+        return {
+            "tautology": tautology,
+            "default_true_branch": branch,
+            "section_hypothesis": section,
+            "premise_about_the_conclusion": premise,
+        }
+
+    assert data["totals"]["hits"] == counts(1, 2, 2, 1)
+    assert data["totals"]["decided"] == counts(1, 1, 0, 0)
+    assert data["totals"]["undecided"] == counts(0, 1, 2, 1)
+    assert data["totals"]["closed_statements"] == 1 and data["totals"]["assumed_never_concluded"] == 3
 
     decisions.write_text(entry.format(kind="tautology", name="gone", extra="", res="example"), encoding="utf-8")
     with pytest.raises(SystemExit, match="match no finding"):
@@ -221,7 +313,7 @@ def test_the_committed_scan_is_current_and_counts_what_the_ledger_counts() -> No
         assert result["statements"] == ledger_stage["statements"]["total"], directory
         assert result["closed_statements"] == ledger_stage["statements"]["no_quantifier_or_binder"], directory
     assert data["totals"]["statements"] == sum(s["statements"] for s in data["stages"].values())
-    assert summary["stages"] == data["totals"]["stages"] if "stages" in summary else True
+    assert summary["stages"] == data["totals"]["stages"] == len(stages)
     # Every finding carries the key a decision is matched on, and that key is unique.
     keys = [scan.hit_key(d, h) for d, s in data["stages"].items() for h in s["hits"]]
     assert len(keys) == len(set(keys))
