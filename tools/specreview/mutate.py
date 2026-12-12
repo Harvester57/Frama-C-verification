@@ -795,13 +795,15 @@ def read_witness(
     compared: list[str] | None = None,
     left_out: dict[str, str] | None = None,
     not_searchable: dict[str, str] | None = None,
+    statements: list[str] | None = None,
 ) -> dict[str, Any]:
     """What a generated witness file printed: validity, the differences and the refuted statements.
 
     `compared` is what the file was to compare (the definition, then the operations that use it),
-    `left_out` the ones among them whose control did not pass, with what the control said, and
-    `not_searchable` the statements about them that were left out for the same reason. A mutant with
-    an operation that was not compared is never called the same as the original.
+    `left_out` the ones among them whose control did not pass, with what the control said,
+    `not_searchable` the statements about them that were left out for the same reason, and
+    `statements` every statement about them. A mutant with an operation that was not compared is
+    never called the same as the original, and a search the file did not reach is counted as one.
     """
     left_out = left_out or {}
     not_searchable = not_searchable or {}
@@ -818,9 +820,12 @@ def read_witness(
     refuted = []
     searches: Counter[str] = Counter()
     not_searched = []
+    reached = set()
     for label, content in _BLOCK.findall(log):
         content = squeeze(content)
         kind, _, subject = label.partition(" ")
+        if kind == "refute":
+            reached.add(subject)
         if kind == "diff":
             verdict = re.match(r"\(?\s*(" + "|".join(VERDICTS) + r")\b", content)
             if verdict:
@@ -859,6 +864,11 @@ def read_witness(
     if not_searchable:
         searches["left_out_by_its_control"] += len(not_searchable)
         not_searched += sorted(not_searchable)
+    # A file that ends before its last block (its limit of time or of memory) leaves searches unrun.
+    unreached = sorted(set(statements or []) - reached - set(not_searchable))
+    if unreached:
+        searches["not_reached_by_the_file"] += len(unreached)
+        not_searched += unreached
     result: dict[str, Any] = {
         "valid": True,
         "difference": difference,
@@ -1202,7 +1212,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
             first,
             {f"C_{name}.v": copy_source(stage, name) for name in involved},
             compiler,
-            2 * args.witness_timeout,
+            args.copy_timeout,
             witness_jobs,
         )
         restatable = {name: copies[f"C_{name}.v"][0] == 0 for name in involved}
@@ -1274,6 +1284,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
                     compared,
                     {name: identity[name] for name in compared if name not in computable},
                     {key: searched[key] for key in mentioned if key not in searchable},
+                    mentioned,
                 )
                 witness[mutant.id]["witness_seconds"] = spent
                 if code in (124, 137):
@@ -1387,6 +1398,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
                 "rebuild_timeout_seconds": timeouts,
                 "rebuild_seconds": spread_of([r["seconds"] for r in rows if "seconds" in r]),
                 "witness_timeout_seconds": args.witness_timeout,
+                "copy_timeout_seconds": args.copy_timeout,
                 "generated_file_memory_limit_kb": FILE_MEMORY_KB,
                 "witness_files_at_once": witness_jobs,
                 "docker_host_memory_bytes": host_memory,
@@ -1395,7 +1407,12 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
             },
             "operators": OPERATORS,
             "controls": controls,
-            "definitions_not_restatable": sorted(name for name, ok in restatable.items() if not ok),
+            # With the exit code of the file that restates each: 1 is a statement Rocq refused, 124 its limit of time.
+            "definitions_not_restatable": {
+                name: f"exit {copies[f'C_{name}.v'][0]} after {copies[f'C_{name}.v'][2]} s"
+                for name, ok in sorted(restatable.items())
+                if not ok
+            },
             "totals": totals_of(rows),
             "by_operation": by_operation(stage, rows, identity),
             "mutants": rows,
@@ -1577,6 +1594,9 @@ def main() -> int:
     run_parser.add_argument("--min-timeout", type=int, default=120)
     run_parser.add_argument(
         "--witness-timeout", type=int, default=60, help="seconds for one generated file; one computation in it gets 20"
+    )
+    run_parser.add_argument(
+        "--copy-timeout", type=int, default=300, help="seconds for the file that restates one definition and its users"
     )
     run_parser.add_argument("--witness-jobs", type=int, default=0, help="0: derived from the Docker host's memory")
     run_parser.add_argument("--log", help="file that receives one line per step, with timings, as the run goes")
