@@ -1,0 +1,176 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precision_defect",
+     "class": "known_bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_alarmset_combine_noncanonical",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": "Eva__Alarmset",
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "let s = combine (set a True all) none in (find a s, is_empty s, equal s none), with a = Alarms.Division_by_zero (zero)"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "engine-verified/diff/diff_report.json"
+   },
+   "stage": "engine-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Alarmset.combine can return a closed map (Just) with an alarm explicitly bound to True, its default status. Such a set can denote the same statuses as none for every alarm, but is_empty is false and equal with none is false, while alarmset.mli (lines 56-57) documents is_empty by the statuses ('Is th",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/alarmset.ml:124-128 (merge: with ~combine:true a binding present in one map only is returned as is, without the normalisation 'return' that drops bindings equal to the default status), observed through is_empty (lines 72-74) and equal (lines 65-68), both structural"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_stale_status_after_tuning_revert",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "m1",
+       "repro_stale_status.c",
+       "-then",
+       "-eva-slevel",
+       "40",
+       "-then",
+       "-eva-slevel",
+       "0",
+       "-then",
+       "-main",
+       "m2",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_stale_status.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -main m1 repro_stale_status.c -then -eva-slevel 40 -then -eva-slevel 0 -then -main m2 -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "engine-verified/diff/diff_report.json"
+   },
+   "stage": "engine-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "After a tuning parameter of Eva (here -eva-slevel) is set back to a value it had during an earlier analysis, the statuses emitted by that earlier analysis are stored under a key whose hash has changed. They are neither replaced by later emissions nor removed when a correctness parameter (here -main)",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/ast_data/property_status.ml:65 (Emitter_with_properties.hash is the structural hash of the usable emitter, a record with the mutable fields used and version) together with src/kernel/services/plugin_entry_points/emitter.ml:266-295 and 334-346 (update_parameter returns an earlier usable emitter when a tuning parameter is set back to a value it had, and register_tuning_parameter then assigns it a new version); these line numbers are those of a local Frama-C source checkout (HEAD 6c188cdf51, a development branch on top of upstream master) and were not compared with the 34.0~beta sources; the cause was found by reading that source and the -kernel-msg-key emitter:clear,prop-status:emit traces of the reproducer, and is not confirmed by a patch"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from engine-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "engine-verified"
+}

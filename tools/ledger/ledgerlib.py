@@ -785,6 +785,11 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     summary["companions"] = companion_reports(root)
     summary["replay"] = {"path": replayed["path"], "kinds": replayed["kinds"]}
     summary["liveness"] = {key: value for key, value in lived.items() if key != "by_stage"}
+    import defects  # imported here: `defects` itself imports this module
+
+    reported = defects.build(root, [s["dir"] for s in registry], replayed)
+    files.update(reported["files"])
+    summary["defects"] = {**reported["summary"], "by_stage": reported["by_stage"]}
     summary["hook_tables"] = {
         "path": hooked["source"],
         "totals": hooked["totals"],
@@ -800,7 +805,7 @@ def stale_files(root: Path = REPO_ROOT) -> list[str]:
     """Ledger files whose committed content differs from a fresh build (or that should not exist)."""
     fresh = {path: dump_json(obj) for path, obj in build_all(root).items()}
     stale = [path for path, text in fresh.items() if not (root / path).exists() or read_text(root / path) != text]
-    for rel in tracked_files(root, "ledger/stages/*.json"):
+    for rel in tracked_files(root, "ledger/stages/*.json", "ledger/defects/*.json"):
         if rel not in fresh:
             stale.append(rel)
     return sorted(stale)

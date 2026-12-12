@@ -1,0 +1,647 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_auto_taint_arg_only_first_byte",
+   "impact": null,
+   "issue": 47,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_7_auto_taint_fgets.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_7_auto_taint_fgets.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:506-513,552-589"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_is_included_ignores_assume_stmts",
+   "impact": null,
+   "issue": 43,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_3_is_included.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_3_is_included.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:232-235"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_logic_assign_drops_control_and_lhs_taint",
+   "impact": null,
+   "issue": 45,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_5a_logic_assign_ctrl.c",
+       "repro_5b_logic_assign_lhs.c"
+      ],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_5a_logic_assign_ctrl.c + repro_5b_logic_assign_lhs.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:708-731"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_logic_assign_misclassifies_indirect_as_direct",
+   "impact": null,
+   "issue": 46,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_6_logic_assign_indirect.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_6_logic_assign_indirect.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:708-731"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_memexec_acsl_taint_dropped",
+   "impact": null,
+   "issue": 34,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_2_memexec_acsl.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_2_memexec_acsl.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "mem_exec.ml:183,217-232; taint_domain.ml:787-805"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_recursive_unscope_drops_caller_taint",
+   "impact": null,
+   "issue": 33,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_1_rec_unscope.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_1_rec_unscope.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:476-488,544-548,773-775"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_slevel_one_sided_branch_drops_taint",
+   "impact": null,
+   "issue": 48,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_8_slevel_one_sided.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_8_slevel_one_sided.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:417-436,444-459"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_taint_start_call_ignores_callee_fnptr",
+   "impact": null,
+   "issue": 44,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_4_fnptr_call.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_4_fnptr_call.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_live_defects.defects",
+    "path": "taint-verified/diff/diff_report.json"
+   },
+   "stage": "taint-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "taint_domain.ml:476-488"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from taint-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "taint-verified"
+}

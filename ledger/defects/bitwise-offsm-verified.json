@@ -1,0 +1,482 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_bnot_float_crash",
+   "impact": null,
+   "issue": 38,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_cast_signed_uninit_botvalue",
+   "impact": null,
+   "issue": 37,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_domain_store_size0_garbled_dst",
+   "impact": null,
+   "issue": 17,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_domain_store_top_size_crash",
+   "impact": null,
+   "issue": 40,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_merge_list_negative_rem",
+   "impact": null,
+   "issue": 35,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_merge_list_size_mismatch_crash",
+   "impact": null,
+   "issue": 39,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_read_bit_uninit_to_zero",
+   "impact": null,
+   "issue": 36,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "offsm_shift_cast_no_strengthen",
+   "impact": null,
+   "issue": 41,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "part_d_direct_ocaml_and_live_defects.live_defects",
+    "path": "bitwise-offsm-verified/diff/diff_report.json"
+   },
+   "stage": "bitwise-offsm-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from bitwise-offsm-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "bitwise-offsm-verified"
+}

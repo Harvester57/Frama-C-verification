@@ -1,0 +1,606 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_f2i_enum_dst",
+   "impact": null,
+   "issue": 193,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_enum_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_enum_dst.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_f2i_enum_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_f2i_enum_dst.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_f2i_real_arith_pred",
+   "impact": null,
+   "issue": 194,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_real_arith_pred.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_real_arith_pred.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_real_arith_pred_ll.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_real_arith_pred_ll.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_f2i_real_arith_pred.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_f2i_real_arith_pred.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_f2i_typedef_dst",
+   "impact": null,
+   "issue": 192,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_typedef_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_typedef_dst.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_f2i_typedef_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_f2i_typedef_dst.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_shift_trivial_false_invalid",
+   "impact": null,
+   "issue": 196,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_shift_trivial_false_invalid.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_shift_trivial_false_invalid.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_shift_trivial_false_invalid.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_shift_trivial_false_invalid.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_shift_trivial_zoverflow_crash",
+   "impact": null,
+   "issue": 197,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_shift_trivial_zoverflow_crash.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_shift_trivial_zoverflow_crash.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_shift_trivial_zoverflow_crash_int.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_shift_trivial_zoverflow_crash_int.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_shift_trivial_zoverflow_crash.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_shift_trivial_zoverflow_crash.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_zero_length_var_unguarded",
+   "impact": null,
+   "issue": 195,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_zero_length_var_unguarded.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_zero_length_var_unguarded.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_zero_length_var_unguarded.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_zero_length_var_unguarded.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from rte-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "rte-verified"
+}

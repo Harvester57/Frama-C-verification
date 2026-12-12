@@ -1,0 +1,200 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "ledger/schema/defect.json",
+ "title": "One defect report of the ledger",
+ "description": "Written by tools/ledger/defects.py from a row of a stage's differential report. `claimed` copies what the stage's own script wrote and is no evidence. `evidence_tier`, `confirmed` and `reproducer.ub_clean` come only from runs recorded by tools/ledger/run_reproducers.py; `impact` and `reachability` are null until an oracle computes them. No tool fills any of them from a label.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "stage",
+  "id",
+  "title",
+  "source",
+  "issue",
+  "issue_source",
+  "upstream_site",
+  "claimed",
+  "impact",
+  "evidence_tier",
+  "evidence_state",
+  "evidence_note",
+  "confirmed",
+  "reachability",
+  "reproducer",
+  "executed_run",
+  "runs_dropped_as_stale",
+  "stage_run",
+  "root_cause_group",
+  "rocq",
+  "upstream"
+ ],
+ "properties": {
+  "stage": {"type": "string", "pattern": "-verified$"},
+  "id": {"type": "string", "minLength": 1},
+  "title": {"type": ["string", "null"]},
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["path", "list"],
+   "properties": {"path": {"type": "string"}, "list": {"type": "string"}}
+  },
+  "issue": {"type": ["integer", "null"], "minimum": 1},
+  "issue_source": {"enum": ["report", "catalog", null]},
+  "upstream_site": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["text", "file", "function", "line", "commit"],
+   "properties": {
+    "text": {"type": ["string", "null"]},
+    "file": {"type": ["string", "null"]},
+    "function": {"type": ["string", "null"]},
+    "line": {"type": ["string", "null"]},
+    "commit": {"type": ["string", "null"]}
+   }
+  },
+  "claimed": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["labels", "reproduced", "controls"],
+   "properties": {
+    "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+    "reproduced": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "controls": {"type": "object", "additionalProperties": {"type": "boolean"}}
+   }
+  },
+  "impact": {
+   "enum": [null, "soundness", "crash", "hang", "precision", "rejects-valid-code", "api-invariant", "spec-disagreement", "cosmetic"]
+  },
+  "evidence_tier": {"enum": [null, "cli", "probe", "proof"]},
+  "evidence_state": {
+   "enum": ["met", "check-not-met", "no-control-run", "no-committed-expected-output", "not-run", "not-runnable-as-written", "no-reproducer-entry"]
+  },
+  "evidence_note": {"type": "string"},
+  "confirmed": {"enum": [true, null]},
+  "reachability": {"enum": [null, "default", "non-default", "api-only", "dead-code"]},
+  "reproducer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["commands", "exec", "oracle", "ub_clean"],
+   "properties": {
+    "commands": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "kind", "source", "text", "argv", "env", "cwd", "copy_root", "files", "checks", "limit_seconds"],
+      "properties": {
+       "role": {"enum": ["reproducer", "control"]},
+       "kind": {"enum": ["cli", "probe", "macro", "file-only", "other"]},
+       "source": {"enum": ["manifest", "report"]},
+       "text": {"type": ["string", "null"]},
+       "argv": {"type": ["array", "null"], "items": {"type": "string"}},
+       "env": {"type": "object", "additionalProperties": {"type": "string"}},
+       "cwd": {"type": ["string", "null"]},
+       "copy_root": {"type": ["string", "null"]},
+       "files": {"type": "array", "items": {"type": "string"}},
+       "checks": {"type": "array", "items": {"type": "object", "required": ["kind"]}},
+       "limit_seconds": {"type": ["integer", "null"], "minimum": 1},
+       "inputs_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+       "not_runnable": {"type": "string"}
+      }
+     }
+    },
+    "exec": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "dir", "defines", "compile_flags", "checks", "inputs_sha256"],
+      "properties": {
+       "file": {"type": "string"},
+       "dir": {"type": "string"},
+       "defines": {"type": "array", "items": {"type": "string"}},
+       "compile_flags": {"type": "array", "items": {"type": "string"}},
+       "checks": {"type": "array", "items": {"type": "object", "required": ["kind"]}},
+       "inputs_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+     }
+    },
+    "oracle": {"type": ["object", "null"]},
+    "ub_clean": {"type": ["boolean", "null"]}
+   }
+  },
+  "executed_run": {
+   "type": ["object", "null"],
+   "additionalProperties": false,
+   "required": ["image", "frama_c", "date", "source_tree", "commands", "exec", "verified"],
+   "properties": {
+    "image": {"type": "string", "pattern": "^sha256:"},
+    "frama_c": {"type": "string"},
+    "date": {"type": "string"},
+    "source_tree": {
+     "type": ["object", "null"],
+     "additionalProperties": false,
+     "required": ["path", "head", "tracked_files_modified"],
+     "properties": {
+      "path": {"type": "string"},
+      "head": {"type": "string", "pattern": "^[0-9a-f]{40,64}$"},
+      "tracked_files_modified": {"type": "integer", "minimum": 0}
+     }
+    },
+    "commands": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "text", "inputs_sha256", "limit_seconds", "exit_code", "seconds", "output_sha256", "checks", "tail"],
+      "properties": {
+       "role": {"enum": ["reproducer", "control"]},
+       "text": {"type": "string"},
+       "inputs_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+       "limit_seconds": {"type": "integer", "minimum": 1},
+       "exit_code": {"type": "integer"},
+       "seconds": {"type": "number"},
+       "output_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+       "checks": {"type": "array", "items": {"type": "object", "required": ["kind", "met"]}},
+       "tail": {"type": "array", "items": {"type": "string"}}
+      }
+     }
+    },
+    "exec": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "inputs_sha256", "configs"],
+      "properties": {
+       "file": {"type": "string"},
+       "inputs_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+       "configs": {"type": "object"}
+      }
+     }
+    },
+    "verified": {"type": "null"}
+   }
+  },
+  "runs_dropped_as_stale": {"type": "integer", "minimum": 0},
+  "stage_run": {"type": ["object", "null"]},
+  "root_cause_group": {"type": ["string", "null"]},
+  "rocq": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["cited_by_the_catalog", "refutation", "fix", "model_fidelity"],
+   "properties": {
+    "cited_by_the_catalog": {"type": "array", "items": {"type": "string"}},
+    "refutation": {"type": "array", "items": {"type": "string"}},
+    "fix": {"type": "array", "items": {"type": "string"}},
+    "model_fidelity": {"enum": [null, "transcription", "paraphrase", "toy"]}
+   }
+  },
+  "upstream": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["github_labels", "tracking_label"],
+   "properties": {
+    "github_labels": {"type": ["array", "null"], "items": {"type": "string"}},
+    "tracking_label": {"enum": [null, "upstream-pending", "upstream-drafted", "upstream-filed"]}
+   }
+  }
+ }
+}

@@ -1,0 +1,248 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness_outside_iso_c",
+     "class": "known_bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder; not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_gauges_absolute_pointer_wrap",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "gauges",
+       "-warn-unsigned-overflow",
+       "repro_ptr_wrap.c"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_ptr_wrap.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-domains gauges -warn-unsigned-overflow repro_ptr_wrap.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "stdint.h"
+      ],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "#include <stdint.h>"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-warn-unsigned-overflow",
+       "repro_ptr_wrap.c"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_ptr_wrap.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -warn-unsigned-overflow repro_ptr_wrap.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "gauges-verified/diff/diff_report.json"
+   },
+   "stage": "gauges-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "With -warn-unsigned-overflow the range check of pointer-typed results is skipped, but Eva emits no alarm for pointer arithmetic and wraps absolute addresses modulo 2^64 in the cvalue domain. The gauge of a pointer stepped below address 0 denotes negative integers, its intersection with the wrapped c",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/gauges/gauges_domain.ml:1035-1039 (fits_in_type returns the gauge unchecked for TSPtr when Kernel.UnsignedOverflow is set, although pointer arithmetic raises no unsigned-overflow alarm) with 1011-1014 (PlusPI, MinusPI)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder; not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_gauges_pointer_narrow_cast",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "gauges",
+       "repro_ptr_narrow.c"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_ptr_narrow.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-domains gauges  repro_ptr_narrow.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "stdint.h"
+      ],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "#include <stdint.h>"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_ptr_narrow.c"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_ptr_narrow.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva  repro_ptr_narrow.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "gauges-verified/diff/diff_report.json"
+   },
+   "stage": "gauges-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "A cast of a tracked pointer to an integer type narrower than a pointer keeps the gauge of the pointer: the narrow variable is given the value &a + offset. A later widening conversion then yields the full address again, so a comparison of the truncated value with the pointer is evaluated as always tr",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/gauges/gauges_domain.ml:1031-1051 (fits_in_type: 'else g (* we consider pointers offsets never overflow *)' is taken for every destination type, casts to narrower integer types included) with 992-993 (CastE) and 1241-1253 (extract_lval returns the stored pointer value for the narrow variable)"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from gauges-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "gauges-verified"
+}

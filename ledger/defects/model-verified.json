@@ -1,0 +1,1071 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_base_offset_for_validity_bitfield_false",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Locations.valid_part ~bitfield:false on a base of validity Known(1,6) with a 1-bit read: the byte-aligned valid offset set is empty, and reducing [1..6] to a multiple of 8 trips an assertion in Int_val. Witness: base dh_k16 = Base.register_memory_var with validity Known(1,6); Locations.valid_part Re",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/base.ml:358 (offset_for_validity ~bitfield:false) -> int_val.ml:77"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_add_binding_exact_multibase",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.Model.add_binding ~exact:true keeps the strong update for an imprecise location (lmap.ml add_binding never intersects exact with Locations.cardinal_zero_or_one, unlike paste_offsetmap): on {g32+0, l32+0} the untouched base reads {5} although it concretely still holds 1; on g32+{0,8} byte 1 re",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:131-166 (add_binding passes ~exact to every base, Offsetmap.update at :146); contract lmap_sig.ml:107-115"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_bitwise_add_binding_loc_exact_imprecise",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Lmap_bitwise.add_binding_loc ~exact:true writes strongly through imprecise locations: from a state where every bit of g64 and g32 is true, writing false through g64+[0..32] (32 bits), {g32+0, g64+0} (8 bits) or g64+{0,32} (8 bits) clears bits that a concrete execution leaves untouched. Witness: Make",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap_bitwise.ml:269-277 (add_binding_loc passes ~exact unchanged)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precision_defect"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_bitwise_bottom_top_zone",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Lmap_bitwise.find on the Bottom state with a Top zone returns V.top instead of Bottom, and add_binding on Bottom with a Top zone returns Top: an unreachable state becomes reachable. Witness: Make_bitwise(bool, default false, default_is_bottom true): find bottom Memory_zone.top; add_binding ~exact:fa",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap_bitwise.ml:289 (find) and :265 (add_binding)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_bitwise_is_included_fast_path",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "With default_is_bottom = false (default = true) a missing base means all bits true, but the Hptmap fast path decide_fast_inclusion answers true whenever the left subtree is empty, so decide_snd (default <= right binding) is never called for bases bound only on the right: is_included empty {g32 = fal",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap_bitwise.ml:323-331 (is_included_map, decide_fast:LBase.decide_fast_inclusion)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_merge_into_top",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Lmap.merge ~into:Top t returns t: merging an empty map into Top yields the empty map (every Var base uninitialized), dropping every state Top described (lmap_sig.ml: merge adds the bindings of t into into). Witness: Cvalue.Model.merge ~into:Cvalue.Model.top Cvalue.Model.empty_map",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:703-705"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precision_defect"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_paste_all_invalid_unchanged",
+   "impact": null,
+   "issue": 443,
+   "issue_source": "catalog",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Lmap.paste_offsetmap sets had_non_bottom before checking the paste result, so pasting only at invalid offsets (g32 + 800 bits) returns the state unchanged, while add_binding on the same location returns Bottom. Witness: a reachable state binding every valid base of the universe; paste_offsetmap ~fro",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:468-494 (paste_offsetmap: had_non_bottom := true at :484 before the paste result is checked)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_paste_size0_garbled_dst",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Pasting a 0-bit offsetmap (memcpy of 0 bytes, a no-op in C) through a garbled destination Top({g32,g64}) makes the whole state Bottom: find_imprecise on the 0-size validity returns Bottom and the result is reported as unreachable. Witness: a reachable state binding every valid base; paste_offsetmap ",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:496-506 (paste_offsetmap, Top destination: find_imprecise on validity_from_size 0)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precision_defect"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_lmap_write_empty_base",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Writing 8 bits into a base of validity Empty (size 0) has no valid target: the result must be Bottom. Witness: base dh_empty = Base.register_memory_var with validity Empty; on a reachable state binding every valid base, add_binding ~exact:true value 5 at dh_empty bit offset 0, size 8",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:131-166 (add_binding) on an Empty base"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_locations_overlaps_partial_prefix",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Locations.overlaps ~partial:true returns false for bits 0..7 vs bits 0..15 of the same base, which overlap without being equal (locations.mli: partial must return true when the locations may overlap without being equal). Witness: Locations.overlaps ~partial:true (g32, bit offset 0, size 8) (g32, bit",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/addresses.ml:292 (partial: minimal distance 1, sizes ignored) via locations.ml:275"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precision_defect"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_memory_zone_of_bases_extra_bit",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Memory_zone.of_bases binds Int_Intervals.inject_bounds 0 size (inclusive): one bit past the end of every base. Witness: Memory_zone.of_bases {g32} (g32 = global char[4], 32 bits): expected bits [0..31]",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/memory_zone.ml:72"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "design_assumption"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "design_bits_to_bytes_under_unaligned",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Bits.to_bytes_under {bit 1} returns byte {0}: Frama-C under-approximates {o e_div 8} (ival.mli:236-241), which contains 0, so this meets its own contract; the model's contract is stronger (byte ob only if bit 8*ob is in the input, the byte address of an access starting at a byte boundary). Divergent",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/addresses.ml:443-445 (Bits.to_bytes_under -> Ival.scale_div_under)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "design_assumption"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "design_cvalue_missing_var_is_bottom",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.Model treats a missing Var base as Bottom in join/is_included although find_or_default reads it as UNINITIALIZED; joining {g32=1} with the empty map reads g32 as initialized {1}, and empty_map is_included {g32=1}. Documented design choice (cvalue.ml comment), not a bug under Eva's usage",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/cvalue.ml:987 (Default_offsetmap.default_contents = Lmap.Bottom)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "design_assumption"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "design_lmap_narrow_allocated_bottom",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Narrowing two states whose allocated base heap_strong64 holds {1} vs {2} returns Bottom: an allocated base may be dead (unallocated), so the states still share concrete states; Eva relies on this to cut paths",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:692-699 (narrow) and cvalue.ml:944-947 (NarrowReturnsBottom)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precondition"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "precond_cvalue_reduce_imprecise_loc",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.Model.reduce_{indeterminate,previous}_binding assert Locations.cardinal_zero_or_one (documented: the location must be exact); the model returns the state unchanged",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/cvalue.ml:1024 and :1029"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precondition"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "precond_lmap_bitwise_invalid_base",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Lmap_bitwise (default_is_bottom = false): add_binding on a zone over NULL (Invalid validity) is handled, but once NULL is bound explicitly with add_base, join / is_included raise Invalid_base. Binding an invalid base is outside the model's contract too (wf_lmb requires a valid size), so this is a pr",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap_bitwise.ml:101 (raise Invalid_base)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precondition"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "precond_lmap_replace_base_size_mismatch",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.Model.replace_base with a substitution g32 -> g64 (offsetmaps of different sizes) joins the two offsetmaps and trips an assertion in Offsetmap.merge; the same-size substitution g32 -> l32 works. Undocumented precondition (lmap_sig.ml only says conflated offsetmaps are joined); the model retur",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/offsetmap.ml:936 (merge) via lmap.ml:645-650 (replace_base)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precondition"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "precond_lmap_widen_not_included",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "model-verified/diff/diff_report.json"
+   },
+   "stage": "model-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Lmap.widen asserts false when its first argument is not included in the second (Map vs Bottom): documented precondition m1 <= m2; the model's widen is total",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/lmap.ml:729"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from model-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "model-verified"
+}

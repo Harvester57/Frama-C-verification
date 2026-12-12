@@ -1,0 +1,406 @@
+"""The defect records: their shape, what moves an evidence tier, and what does not."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from typing import Any, cast
+
+import defects
+import ledgerlib
+import pytest
+import replays
+
+ROOT = ledgerlib.REPO_ROOT
+
+
+@pytest.fixture(scope="module")
+def built() -> dict[str, Any]:
+    stages = [s["dir"] for s in ledgerlib.load_registry()]
+    return defects.build(ROOT, stages, replays.build(ROOT, stages))
+
+
+def violations(value: Any, schema: dict[str, Any], where: str = "$") -> list[str]:
+    """The part of JSON Schema that `ledger/schema/defect.json` uses, with no dependency."""
+    found: list[str] = []
+    if "enum" in schema and value not in schema["enum"]:
+        return [f"{where}: {value!r} is not one of {schema['enum']}"]
+    kinds = schema.get("type")
+    if kinds is not None:
+        names: dict[str, Any] = {
+            "object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "boolean": bool,
+            "null": type(None),
+        }  # fmt: skip
+        allowed = [kinds] if isinstance(kinds, str) else kinds
+        fits = any(
+            isinstance(value, names[k]) and not (k in ("integer", "number") and isinstance(value, bool))
+            for k in allowed
+        )
+        if not fits:
+            return [f"{where}: {type(value).__name__} is not {allowed}"]
+    if isinstance(value, str):
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            found.append(f"{where}: {value!r} does not match {schema['pattern']}")
+        if len(value) < schema.get("minLength", 0):
+            found.append(f"{where}: shorter than {schema['minLength']}")
+    if isinstance(value, int) and not isinstance(value, bool) and value < schema.get("minimum", value):
+        found.append(f"{where}: below {schema['minimum']}")
+    if isinstance(value, dict):
+        properties = schema.get("properties", {})
+        found += [f"{where}: no `{key}`" for key in schema.get("required", []) if key not in value]
+        extra = schema.get("additionalProperties", True)
+        for key, item in value.items():
+            if key in properties:
+                found += violations(item, properties[key], f"{where}.{key}")
+            elif extra is False:
+                found.append(f"{where}: unexpected `{key}`")
+            elif isinstance(extra, dict):
+                found += violations(item, extra, f"{where}.{key}")
+    if isinstance(value, list) and isinstance(schema.get("items"), dict):
+        for index, item in enumerate(value):
+            found += violations(item, schema["items"], f"{where}[{index}]")
+    return found
+
+
+def test_every_record_fits_the_schema(built: dict[str, Any]) -> None:
+    schema = json.loads(ledgerlib.read_text(ROOT / defects.SCHEMA))
+    bad = [
+        f"{record['stage']}:{record['id']} {problem}"
+        for file in built["files"].values()
+        for record in file["defects"]
+        for problem in violations(record, schema)
+    ]
+    assert bad[:10] == []
+
+
+def test_the_schema_checker_rejects_what_the_schema_forbids(built: dict[str, Any]) -> None:
+    schema = json.loads(ledgerlib.read_text(ROOT / defects.SCHEMA))
+    record = next(iter(built["files"].values()))["defects"][0]
+    assert violations(record, schema) == []
+    assert violations({**record, "impact": "severe"}, schema)
+    assert violations({**record, "confirmed": False}, schema)
+    assert violations({**record, "extra": 1}, schema)
+    assert violations({k: v for k, v in record.items() if k != "issue"}, schema)
+
+
+def test_every_stage_is_read_or_skipped_with_a_reason(built: dict[str, Any]) -> None:
+    stages = {s["dir"] for s in ledgerlib.load_registry()}
+    summary = built["summary"]
+    assert set(built["by_stage"]) | set(summary["stages_skipped"]) == stages
+    assert all(reason for reason in summary["stages_skipped"].values())
+    assert all(totals["rows"] > 0 for totals in built["by_stage"].values())
+
+
+def test_a_tier_exists_only_where_a_run_is_on_record(built: dict[str, Any]) -> None:
+    for file in built["files"].values():
+        for record in file["defects"]:
+            if record["evidence_tier"] is not None:
+                run = record["executed_run"]
+                assert run and run["image"].startswith("sha256:"), record["id"]
+                roles = {r["role"] for r in run["commands"]}
+                assert roles == {"reproducer", "control"}, record["id"]
+                assert all(c["met"] is True for r in run["commands"] for c in r["checks"]), record["id"]
+            assert (record["confirmed"] is True) == (record["evidence_tier"] == "cli")
+            assert record["impact"] is None and record["reachability"] is None
+
+
+def test_issues_are_reconciled_with_the_snapshot(built: dict[str, Any]) -> None:
+    issues = built["summary"]["issues"]
+    assert issues["reached_by_a_row"] + len(issues["of_the_snapshot_reached_by_no_row"]) == issues["in_the_snapshot"]
+    assert len(issues["rows_without_an_issue"]) == sum(
+        totals["rows"] - totals["rows_with_an_issue"] for totals in built["by_stage"].values()
+    )
+
+
+# ----------------------------------------------------------------------------- a row in isolation
+
+ROW = {
+    "id": "bug_x",
+    "github_issue": 7,
+    "failure_class": "soundness",
+    "reproduced_live": True,
+    "controls_ok": True,
+    "passed": True,
+    "reproducers": [".: frama-c -eva bug_x.c"],
+    "controls": [".: frama-c -eva ctl_x.c"],
+}
+
+
+class FakeFolders:
+    present = {"diff/live/bug_x.c", "diff/live/ctl_x.c"}
+
+    def inputs_of(self, folder: str, what: Any) -> str:
+        return "0" * 64
+
+
+def record(row: dict[str, Any], runs: dict[str, Any] | None = None, committed: dict[str, Any] | None = None) -> Any:
+    folders = cast(defects.Folders, FakeFolders())
+    return defects.record_of("s-verified", "live_defects", row, {}, folders, committed, [], set(), {}, None, runs or {})
+
+
+def run_of(role: str, text: str, checks: list[dict[str, Any]], code: int = 0) -> dict[str, Any]:
+    return {
+        "role": role, "text": text, "inputs_sha256": "0" * 64, "exit_code": code, "seconds": 1.0,
+        "output_sha256": "1" * 64, "checks": checks, "tail": [],
+    }  # fmt: skip
+
+
+def manifest(checks: list[dict[str, Any]], control: list[dict[str, Any]]) -> dict[str, Any]:
+    rules = {"manifest": "diff/live/manifest.json"}
+    entry = {
+        "id": "bug_x",
+        "reproducers": [{"cmd": ["frama-c", "-eva", "bug_x.c"], "checks": checks}],
+        "controls": [{"cmd": ["frama-c", "-eva", "ctl_x.c"], "checks": control}],
+    }
+    return defects.manifest_entries(rules, {"defects": [entry]})["bug_x"]
+
+
+def runs_for(reproducer: list[dict[str, Any]], control: list[dict[str, Any]] | None, code: int = 0) -> dict[str, Any]:
+    commands = [run_of("reproducer", "frama-c -eva bug_x.c", reproducer, code)]
+    if control is not None:
+        commands.append(run_of("control", "frama-c -eva ctl_x.c", control))
+    return {
+        "stages": {
+            "s-verified": {
+                "image": {"name": "i", "id": "sha256:" + "a" * 64},
+                "frama_c": "35.0",
+                "date": "2026-12-12",
+                "defects": {"bug_x": {"commands": commands, "exec": []}},
+            }
+        }
+    }
+
+
+def test_labels_are_copied_as_claims_and_move_nothing() -> None:
+    first = record(ROW)
+    second = record({**ROW, "failure_class": "cosmetic", "reproduced_live": False, "status": "confirmed_live"})
+    assert first["claimed"]["labels"] == {"failure_class": "soundness"}
+    assert first["claimed"]["reproduced"] == {"reproduced_live": True}
+    assert "passed" not in first["claimed"]["reproduced"]
+    for field in ("impact", "evidence_tier", "evidence_state", "confirmed", "reachability"):
+        assert first[field] == second[field]
+    assert first["impact"] is None and first["evidence_tier"] is None and first["confirmed"] is None
+
+
+def test_a_run_without_a_committed_expected_output_gives_no_tier() -> None:
+    plain = record(ROW, runs_for([], []))
+    assert plain["executed_run"] is not None and len(plain["executed_run"]["commands"]) == 2
+    assert (plain["evidence_tier"], plain["evidence_state"]) == (None, "no-committed-expected-output")
+    exit_only = [{"kind": "exit", "expect": 0}]
+    committed = manifest(exit_only, exit_only)
+    met = [{"kind": "exit", "expect": 0, "met": True}]
+    assert record(ROW, runs_for(met, met), committed)["evidence_state"] == "no-committed-expected-output"
+
+
+def test_the_tier_needs_every_check_met_and_a_control() -> None:
+    reads: list[dict[str, Any]] = [{"kind": "exit", "expect": 0}, {"kind": "contains", "text": "0 alarms"}]
+    committed = manifest(reads, [{"kind": "absent", "text": "0 alarms"}])
+    met = [{**c, "met": True} for c in reads]
+    control = [{"kind": "absent", "text": "0 alarms", "met": True}]
+    good = record(ROW, runs_for(met, control), committed)
+    assert (good["evidence_tier"], good["evidence_state"], good["confirmed"]) == ("cli", "met", True)
+    missed = [met[0], {**reads[1], "met": False}]
+    assert record(ROW, runs_for(missed, control), committed)["evidence_state"] == "check-not-met"
+    unread = [met[0], {**reads[1], "met": None}]
+    assert record(ROW, runs_for(unread, control), committed)["evidence_state"] == "check-not-met"
+    assert record(ROW, runs_for(met, None), committed)["evidence_state"] == "no-control-run"
+    failed_control = [{"kind": "absent", "text": "0 alarms", "met": False}]
+    assert record(ROW, runs_for(met, failed_control), committed)["evidence_tier"] is None
+    assert record(ROW, runs_for(met, control, code=127), committed)["evidence_tier"] is None
+    assert record(ROW, None, committed)["evidence_state"] == "not-run"
+
+
+def test_a_run_of_changed_inputs_is_dropped() -> None:
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    committed = manifest(reads, reads)
+    met = [{**reads[0], "met": True}]
+    runs = runs_for(met, met)
+    for entry in runs["stages"]["s-verified"]["defects"]["bug_x"]["commands"]:
+        entry["inputs_sha256"] = "f" * 64
+    stale = record(ROW, runs, committed)
+    assert stale["executed_run"] is None and stale["runs_dropped_as_stale"] == 2
+    assert stale["evidence_state"] == "not-run"
+
+
+def test_commands_are_taken_as_written_or_not_at_all() -> None:
+    def kinds(row: dict[str, Any]) -> list[tuple[str, str, bool]]:
+        return [(c["role"], c["kind"], defects.is_runnable(c)) for c in record(row)["reproducer"]["commands"]]
+
+    assert kinds(ROW) == [("reproducer", "cli", True), ("control", "cli", True)]
+    assert kinds({"id": "a", "file": "bug_x.c", "framac_options": "-eva"}) == [("reproducer", "file-only", False)]
+    assert kinds({"id": "a", "command": "frama-c @WP60 bug_x.c"}) == [("reproducer", "macro", False)]
+    assert kinds({"id": "a", "command": "X=1 frama-c -load-module p.cmxs bug_x.c"}) == [("reproducer", "probe", False)]
+    assert kinds({"id": "a", "command": "frama-c bug_x.c; rm -rf /"}) == [("reproducer", "other", False)]
+    assert kinds({"id": "a", "command": "frama-c -eva absent.c"}) == [("reproducer", "cli", False)]
+    mapping = {"id": "a", "controls": ["live/ctl_x.c"], "commands": {
+        "live/bug_x.c": ["frama-c -eva bug_x.c"], "live/ctl_x.c": ["frama-c -eva ctl_x.c"]}}  # fmt: skip
+    assert kinds(mapping) == [("reproducer", "cli", True), ("control", "cli", True)]
+
+
+def test_manifest_commands_follow_the_rules_of_the_stage_scripts() -> None:
+    data = {
+        "wp_common": ["-wp-cache", "none"],
+        "macros": {"@WP5": ["-wp", "-wp-timeout", "5"]},
+        "common_eva_flags": ["-no-unicode", "-eva"],
+        "defects": [
+            {
+                "id": "d",
+                "reproducers": [
+                    {"cwd": "sub", "cmd": ["frama-c", "-wp", "a.c"], "checks": [{"kind": "all_proved"}]},
+                    {"cmd": ["frama-c", "@WP5", "a.c"], "checks": []},
+                    {"cmd": ["env", "K=v", "frama-c", "-load-module", "./p.cmxs"], "checks": []},
+                    {"cmd": ["bash", "-c", "frama-c a.c; true"], "checks": []},
+                ],
+                "controls": [],
+                "exec": [{"file": "exec_a.c", "checks": [{"kind": "exit_nonzero"}]}],
+            }
+        ],
+    }
+
+    def argv(rules: dict[str, Any]) -> list[Any]:
+        entry = defects.manifest_entries({"manifest": "diff/live/manifest.json", **rules}, data)["d"]
+        return [(c["argv"], c["kind"], c["cwd"]) for c in entry["commands"]]
+
+    appended = argv({"wp_common": "append"})
+    assert appended[0] == (["frama-c", "-wp", "a.c", "-wp-cache", "none"], "cli", "diff/live/sub")
+    assert appended[1][0] == ["frama-c", "-wp", "-wp-timeout", "5", "a.c", "-wp-cache", "none"]
+    assert appended[2][1] == "probe" and appended[3][1] == "other"
+    assert argv({"wp_common": "after-wp"})[0][0] == ["frama-c", "-wp", "-wp-cache", "none", "a.c"]
+    assert argv({"common_flags": "eva"})[0][0] == ["frama-c", "-no-unicode", "-eva", "-wp", "a.c"]
+    entry = defects.manifest_entries({"manifest": "diff/live/manifest.json"}, data)["d"]
+    assert entry["commands"][2]["env"] == {"K": "v"}
+    assert entry["exec"][0]["dir"] == "diff/live"
+
+
+@pytest.mark.parametrize(
+    ("check", "code", "output", "expected"),
+    [
+        ({"kind": "exit", "expect": 0}, 0, "", True),
+        ({"kind": "exit_eq", "expect": 3}, 0, "", False),
+        ({"kind": "exit_code", "code": 2}, 2, "", True),
+        ({"kind": "exit_zero"}, 1, "", False),
+        ({"kind": "exit_nonzero"}, 1, "", True),
+        ({"kind": "exit_nonzero"}, 124, "", False),
+        ({"kind": "exit_nonzero"}, 127, "", False),
+        ({"kind": "timeout"}, 124, "", True),
+        ({"kind": "contains", "text": "a  b"}, 0, "x a\n b y", True),
+        ({"kind": "stdout_contains", "text": "zz"}, 0, "x", False),
+        ({"kind": "absent", "text": "a b"}, 0, "a\nb", False),
+        ({"kind": "stdout_not_contains", "text": "q"}, 0, "a", True),
+        ({"kind": "regex", "pattern": "^b$"}, 0, "a\nb\n", True),
+        ({"kind": "all_proved"}, 0, "[wp] Proved goals:    3 / 3", True),
+        ({"kind": "all_proved"}, 0, "Proved goals: 2 / 3\nProved goals: 3 / 3", False),
+        ({"kind": "all_proved"}, 0, "Proved goals: 0 / 0", False),
+        ({"kind": "all_proved"}, 0, "no line", False),
+        ({"kind": "not_all_proved"}, 0, "Proved goals: 2 / 3", True),
+        ({"kind": "not_all_proved"}, 0, "Proved goals: 2 / 3\nProved goals: 3 / 3", False),
+        ({"kind": "not_all_proved"}, 0, "no line", False),
+        ({"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}, 0, "[  Valid  ] Assertion 'A'", True),
+        ({"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}, 0, "[ Unknown ] Assertion 'A'", False),
+        ({"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}, 0, "[ Unknown ] Assertion 'A'", True),
+        ({"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}, 0, "nothing", False),
+        ({"kind": "something_new"}, 0, "", None),
+    ],
+)
+def test_checks_are_read_the_strict_way(check: dict[str, Any], code: int, output: str, expected: bool | None) -> None:
+    assert defects.evaluate_check(check, code, output) is expected
+
+
+def test_alias_sets_and_exact_output_are_read() -> None:
+    output = "x\nMay-aliases at the end of function main: {a; b} {c}\n[alias] done"
+    together = {"kind": "alias_together", "a": "a", "b": "b", "expect": True}
+    assert defects.evaluate_check(together, 0, output) is True
+    assert defects.evaluate_check({**together, "b": "c"}, 0, output) is False
+    assert defects.evaluate_check({**together, "b": "c", "expect": False}, 0, output) is True
+    assert defects.evaluate_check(together, 0, "no alias section") is False
+    exact = {"kind": "stdout_eq", "text": "g=1\n"}
+    assert defects.evaluate_check(exact, 0, "g=1\n\nwarning", "g=1\n") is True
+    assert defects.evaluate_check(exact, 0, "g=2\n\n", "g=2\n") is False
+    assert defects.sanitizer_clean("ok\n") and not defects.sanitizer_clean("x.c:3: runtime error: signed overflow")
+
+
+def test_the_reproducer_runner_plans_only_what_can_be_run() -> None:
+    import run_reproducers
+
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    committed = manifest(reads, reads)
+    committed["commands"].append({**committed["commands"][0], "kind": "probe", "not_runnable": "x", "text": "p"})
+    committed["exec"] = [{"file": "exec_x.c", "dir": "diff/live", "defines": [], "compile_flags": [], "checks": []}]
+    planned = run_reproducers.jobs_of([record(ROW, None, committed)], 30)
+    assert [job["argv"] for job in planned["jobs"]["commands"]] == [
+        ["frama-c", "-eva", "bug_x.c"],
+        ["frama-c", "-eva", "ctl_x.c"],
+    ]
+    assert planned["jobs"]["commands"][0]["copy_root"] == "diff/live"
+    assert planned["jobs"]["commands"][0]["cwd_in_copy"] == ""
+    assert [job["file"] for job in planned["jobs"]["exec"]] == ["exec_x.c"]
+
+
+class HashingFolders(FakeFolders):
+    def inputs_of(self, folder: str, what: Any) -> str:
+        return hashlib.sha256(json.dumps([folder, what], sort_keys=True).encode()).hexdigest()
+
+
+def test_the_time_a_stage_allows_a_command_is_part_of_what_it_commits() -> None:
+    """A check on a timeout means nothing without the limit: the limit is run, recorded and hashed."""
+    import run_reproducers
+
+    def committed_with(limit: int | None) -> dict[str, Any]:
+        reproducer: dict[str, Any] = {"cmd": ["frama-c", "bug_x.c"], "checks": [{"kind": "exit_code", "code": 124}]}
+        if limit is not None:
+            reproducer["timeout_sec"] = limit
+        entry = {"id": "bug_x", "reproducers": [reproducer], "controls": [{"cmd": ["frama-c", "ctl_x.c"]}]}
+        return defects.manifest_entries({"manifest": "diff/live/manifest.json"}, {"defects": [entry]})["bug_x"]
+
+    def built_with(limit: int | None) -> dict[str, Any]:
+        folders = cast(defects.Folders, HashingFolders())
+        return defects.record_of(
+            "s-verified", "live_defects", ROW, {}, folders, committed_with(limit), [], set(), {}, None, {}
+        )
+
+    three, five, none = built_with(3), built_with(5), built_with(None)
+    limits = [[c["limit_seconds"] for c in r["reproducer"]["commands"]] for r in (three, five, none)]
+    assert limits == [[3, None], [5, None], [None, None]]
+    hashes = [r["reproducer"]["commands"][0]["inputs_sha256"] for r in (three, five, none)]
+    assert len(set(hashes)) == 3
+    # A command with no committed limit keeps the hash it had before limits were read.
+    assert len({r["reproducer"]["commands"][1]["inputs_sha256"] for r in (three, five, none)}) == 1
+    planned = run_reproducers.jobs_of([three], 300)["jobs"]
+    assert [job["limit"] for job in planned["commands"]] == [3, 300]
+    # A timeout that was the committed expectation still gives no tier: an exit code is not an output.
+    timed_out = run_of("reproducer", "frama-c bug_x.c", [{"kind": "exit_code", "code": 124, "met": True}], 124)
+    timed_out["inputs_sha256"] = hashes[0]
+    runs = runs_for([], None)
+    runs["stages"]["s-verified"]["defects"]["bug_x"]["commands"] = [timed_out]
+    folders = cast(defects.Folders, HashingFolders())
+    seen = defects.record_of(
+        "s-verified", "live_defects", ROW, {}, folders, committed_with(3), [], set(), {}, None, runs
+    )
+    assert (seen["evidence_tier"], seen["evidence_state"]) == (None, "no-committed-expected-output")
+
+
+def test_runs_are_counted_by_what_their_stage_commits_about_the_output() -> None:
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    with_output = record(
+        ROW, runs_for([{**reads[0], "met": True}], [{**reads[0], "met": True}]), manifest(reads, reads)
+    )
+    exit_only = [{"kind": "exit", "expect": 0}]
+    met = [{**exit_only[0], "met": True}]
+    with_exit = record(ROW, runs_for(met, met), manifest(exit_only, exit_only))
+    with_none = record(ROW, runs_for([], []))
+    totals = defects.totals_of([with_output, with_exit, with_none])
+    assert totals["command_lines_run_by_what_the_stage_commits"] == {
+        "exit_code_only": 2,
+        "expected_output": 2,
+        "no_committed_check": 2,
+    }
+    assert totals["command_lines_run_that_met_a_committed_expected_output"] == 2
+    assert totals["rows_by_tier_and_reproducer_kinds"] == {"None: cli": 2, "cli: cli": 1}
+    assert totals["evidence_tier"] == {"None": 2, "cli": 1}
+
+
+def test_the_driver_that_runs_in_the_image_needs_only_the_standard_library() -> None:
+    source = ledgerlib.read_text(ROOT / "tools" / "ledger" / "reproducer_driver.py")
+    imported = set(re.findall(r"(?m)^(?:import|from)\s+([\w.]+)", source))
+    assert imported == {"json", "os", "shutil", "subprocess", "time", "pathlib"}

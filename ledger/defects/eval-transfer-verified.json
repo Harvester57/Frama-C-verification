@@ -1,0 +1,342 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -eva repro/bug_asm_written_formal.c",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "c70db3991e94094fff0dba5e6095a6ce2add37e29ee87407a17795b24ef751ad",
+      "limit_seconds": 300,
+      "output_sha256": "42f52d722c40ab9e52aa7ac84dff231ba1acfaa5cc6320841bf29b51ccefbc00",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -eva repro/bug_asm_written_formal.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_asm_written_formal",
+   "impact": null,
+   "issue": 112,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-eva",
+       "repro/bug_asm_written_formal.c"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "repro/bug_asm_written_formal.c"
+      ],
+      "inputs_sha256": "c70db3991e94094fff0dba5e6095a6ce2add37e29ee87407a17795b24ef751ad",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -eva repro/bug_asm_written_formal.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "eval-transfer-verified/diff/diff_report.json"
+   },
+   "stage": "eval-transfer-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "e5cf0da4c3b5aacc5fc50dd12e6455d2c097ef3fa31e16c9ffe6b624e02ccf28",
+      "limit_seconds": 300,
+      "output_sha256": "55344083a1ec47992237eee551e08443a150b3353cd7900fd04a72e3c9b67d45",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_eq_bitfield_trunc",
+   "impact": null,
+   "issue": 111,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-eva",
+       "-eva-domains",
+       "equality",
+       "repro/bug_eq_bitfield_trunc.c"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "repro/bug_eq_bitfield_trunc.c"
+      ],
+      "inputs_sha256": "e5cf0da4c3b5aacc5fc50dd12e6455d2c097ef3fa31e16c9ffe6b624e02ccf28",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "eval-transfer-verified/diff/diff_report.json"
+   },
+   "stage": "eval-transfer-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "crash"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 125,
+      "inputs_sha256": "5f5146bd52ecb97c15e8db89f4488ed48a8538606d27e12665c8ea9011b40a36",
+      "limit_seconds": 300,
+      "output_sha256": "e2a55a4f30ca2d72dcdc5314e1860f825f07e95ab045ae042da6f20eec12be58",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_f2u128_overflow",
+   "impact": null,
+   "issue": 113,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-machdep",
+       "gcc_x86_64",
+       "-eva",
+       "repro/bug_f2u128_overflow.c"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "repro/bug_f2u128_overflow.c"
+      ],
+      "inputs_sha256": "5f5146bd52ecb97c15e8db89f4488ed48a8538606d27e12665c8ea9011b40a36",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "eval-transfer-verified/diff/diff_report.json"
+   },
+   "stage": "eval-transfer-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from eval-transfer-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "eval-transfer-verified"
+}
