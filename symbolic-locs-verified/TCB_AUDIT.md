@@ -32,9 +32,9 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | 403 | 22 | 0 | Exported non-dependent `SYMBOLIC_LOCS_CORE` API (121 `api_*` values) and API-level theorems |
 | [`./rocq/SymLocCompCertBridge.v`](./rocq/SymLocCompCertBridge.v) | 1,202 | 33 | 30 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 497 | 24 | 20 | 8 catalogued negative witnesses (5 live bugs, 2 preconditions, 1 candidate) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 592 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 578 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `8,167` lines, `222` Theorems, `202` Lemmas, `424` proved statements, `0` `Admitted`.
+Total: `8,153` lines, `222` Theorems, `202` Lemmas, `424` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
@@ -70,7 +70,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `121` `SymLocApi.api_*` values to [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml) (`4,937` lines) and its `.mli` (`1,297` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `121` `SymLocApi.api_*` values to [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml) (`5,105` lines) and its `.mli` (`1,313` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shims
 

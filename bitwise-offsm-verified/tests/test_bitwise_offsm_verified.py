@@ -270,7 +270,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     """Validate mandatory invariants of bitwise-offsm-verified/diff/diff_report.json."""
     assert data["status"] == "passed"
     assert data["passed"] is True
-    assert data["frama_c_version"] == "34.0~beta"
+    assert data["frama_c_version"] == "35.0~~dev"
     assert data["unparsed_values"] == 0
 
     part_a = data["part_a_c99_oracle"]

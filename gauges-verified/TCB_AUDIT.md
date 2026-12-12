@@ -33,9 +33,9 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 669 | 29 | 0 | Exported API (`125` ops including `*_hc` and `pset`) |
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | 2,259 | 73 | 42 | CompCert bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 838 | 42 | 5 | Negative witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 713 | 0 | 0 | Assumption audit and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 689 | 0 | 0 | Assumption audit and extraction |
 
-Total: `12,819` lines, `379` Theorems, `310` Lemmas, `689` proved statements, `0` `Admitted`.
+Total: `12,795` lines, `379` Theorems, `310` Lemmas, `689` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
@@ -71,7 +71,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 125 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`3,251` lines) and its `.mli` (`1,045` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 125 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`3,452` lines) and its `.mli` (`1,068` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
 
 ### 2.2 Shim
 

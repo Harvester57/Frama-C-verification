@@ -36,8 +36,8 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`29.599` s offline cl
 | [`./rocq/TracesApi.v`](./rocq/TracesApi.v) | 319 | 12 | 0 | `111` exported `api_*` operations + API soundness wrapper theorems |
 | [`./rocq/TracesCompCertBridge.v`](./rocq/TracesCompCertBridge.v) | 1,446 | 30 | 8 | Upstream CompCert `3.18` `ClightBigstep` execution-trace bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 657 | 37 | 5 | Closed refutation + fixed-spec theorems for `10` live defects (`#72`-`#81`) + `7` design defects |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 405 | 0 | 0 | `Print Assumptions` audit (`172` Theorems) and OCaml extraction directives |
-| **Total** | **5,605** | **172** | **25** | **`197` proved statements, `0` `Admitted`, `142` closed, `30` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 398 | 0 | 0 | `Print Assumptions` audit (`172` Theorems) and OCaml extraction directives |
+| **Total** | **5,598** | **172** | **25** | **`197` proved statements, `0` `Admitted`, `142` closed, `30` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms** |
 
 ### 1.4 CompCert `3.18` Bridge Boundary
 
@@ -53,7 +53,7 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`29.599` s offline cl
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Extracted Files:** [`./rocq/extracted/traces_core_rocq.ml`](./rocq/extracted/traces_core_rocq.ml) (`2,187` lines) and [`./rocq/extracted/traces_core_rocq.mli`](./rocq/extracted/traces_core_rocq.mli) (`602` lines), exporting `111` `api_*` operations.
+- **Extracted Files:** [`./rocq/extracted/traces_core_rocq.ml`](./rocq/extracted/traces_core_rocq.ml) (`2,210` lines) and [`./rocq/extracted/traces_core_rocq.mli`](./rocq/extracted/traces_core_rocq.mli) (`602` lines), exporting `111` `api_*` operations.
 - **Shim:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is SHA-256 identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked mechanically by both `verify.sh` and [`./tests/test_traces_verified.py`](./tests/test_traces_verified.py)). No float shim and no C FFI stubs are used.
 - **Trusted Components:** Rocq `9.2.0` kernel and extraction mechanism, upstream CompCert `3.18` definitions, OCaml `5.5.2` compiler/runtime (`ocamlopt`), Zarith `1.14` / GMP, [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), and the faithfulness of `gamma_trace` and `_upstream` models to Frama-C `34.0~beta`'s `traces_domain.ml`.
 - **Outside the Proof TCB:** [`./diff/c99_traces_oracle.c`](./diff/c99_traces_oracle.c), [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), and [`./tests/test_traces_verified.py`](./tests/test_traces_verified.py) are independent checking harnesses; a bug in them cannot invalidate a Rocq theorem.

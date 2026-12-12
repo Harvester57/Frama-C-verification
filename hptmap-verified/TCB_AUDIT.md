@@ -41,7 +41,7 @@ checker and extraction rely on, and what remains outside the formal boundary.
 ## 2. Axiom Audit Summary
 
 - **130 / 130 `Theorem`s** (`+ 61` helper `Lemma`s = `191` proved statements
-  across `6,192` LoC in `10` `.v` files) are **Closed under the global
+  across `6,189` LoC in `10` `.v` files) are **Closed under the global
   context** (zero axioms of any kind -- no `Stdlib.Reals`, no classical logic,
   no functional extensionality, no custom axioms).
 - **0 `Admitted`**, **0 `admit`/`Abort`**, **0 top-level

@@ -32,9 +32,9 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/EqApi.v`](./rocq/EqApi.v) | 880 | 61 | 0 | Exported non-dependent `EQUALITY_CORE` API (131 `api_*` values) and soundness/equivalence theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,755 | 42 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 668 | 17 | 1 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 640 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 616 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `13,863` lines, `306` Theorems, `236` Lemmas, `542` proved statements, `0` `Admitted`.
+Total: `13,839` lines, `306` Theorems, `236` Lemmas, `542` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
@@ -69,7 +69,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `131` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`4,039` lines) and its `.mli` (`1,163` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `131` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`4,071` lines) and its `.mli` (`1,166` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 

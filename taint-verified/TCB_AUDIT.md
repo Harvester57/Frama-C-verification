@@ -50,7 +50,7 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`43.63` s offline cle
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Extracted Files:** [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml) (`4,829` lines) and [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) (`1,672` lines), exporting `140` `api_*` operations plus `api_exported_ops`.
+- **Extracted Files:** [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml) (`4,895` lines) and [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) (`1,679` lines), exporting `140` `api_*` operations plus `api_exported_ops`.
 - **Shim:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is SHA-256 identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked mechanically by [`./tests/test_taint_verified.py`](./tests/test_taint_verified.py)). No float shim and no C FFI stubs are used.
 - **Trusted Components:** Rocq `9.2.0` kernel and extraction mechanism, upstream CompCert `3.18` definitions, OCaml `5.5.2` compiler/runtime (`ocamlopt`), Zarith `1.14` / GMP, [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), and the faithfulness of the relational concretization `gamma_single_rel` / `gamma_multi_rel` and `_upstream` models to Frama-C `34.0~beta`'s `taint_domain.ml`.
 - **Outside the Proof TCB:** [`./diff/c99_taint_oracle.c`](./diff/c99_taint_oracle.c), [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), and [`./tests/test_taint_verified.py`](./tests/test_taint_verified.py) are independent checking harnesses; a bug in them cannot invalidate a Rocq theorem.

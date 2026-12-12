@@ -20,14 +20,14 @@ Axiom, shim, extraction and oracle audit for the formally verified `RichEngine_c
 | [`./rocq/RichMemTypes.v`](./rocq/RichMemTypes.v) | 506 | 6 | 37 | 4 | 2 | 0 |
 | [`./rocq/RichOffsetmap.v`](./rocq/RichOffsetmap.v) | 936 | 19 | 28 | 8 | 11 | 0 |
 | [`./rocq/RichModel.v`](./rocq/RichModel.v) | 973 | 24 | 23 | 10 | 14 | 0 |
-| [`./rocq/OctProduct.v`](./rocq/OctProduct.v) | 827 | 16 | 32 | 3 | 13 | 0 |
+| [`./rocq/OctProduct.v`](./rocq/OctProduct.v) | 830 | 16 | 32 | 3 | 13 | 0 |
 | [`./rocq/RichEval.v`](./rocq/RichEval.v) | 803 | 4 | 21 | 0 | 4 | 0 |
 | [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v) | 2,046 | 7 | 87 | 1 | 1 | 5 |
 | [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v) | 499 | 6 | 3 | 1 | 4 | 1 |
 | [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v) | 460 | 15 | 3 | 1 | 8 | 6 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 90 | 7 | 0 | 6 | 1 | 0 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 410 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **7,550** | **104** | **234** | **34** | **58** | **12** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 398 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **7,541** | **104** | **234** | **34** | **58** | **12** |
 
 Only `Theorem` statements are under `Print Assumptions`; the `234` Lemmas are not audited one by one. A lemma that depended on a foreign axiom would show in the theorems that use it; a lemma that no theorem uses is not covered by the audit, and whether such lemmas exist was not checked. The sources declare no axiom (gate 1), so an uncovered lemma could only inherit the axioms of the libraries.
 
@@ -53,10 +53,10 @@ The third class is a property of the upstream semantics: the two parameters are 
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Size:** [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) `14,164` LoC and [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) `3,346` LoC. The closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types) because the AST is translated to Clight inside the extracted module, and the code of the sibling theories it uses.
+- **Size:** [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) `15,037` LoC and [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) `3,613` LoC. The closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types) because the AST is translated to Clight inside the extracted module, and the code of the sibling theories it uses.
 - **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`; enforced by gate 4 and by the host tests on the comment-stripped code.
 - **Operation count:** `rich_exported_ops` is extracted as a binary literal that the host tests decode to `12` and compare with the `Extraction` command of [`./rocq/Extract.v`](./rocq/Extract.v), the `Definition` in [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v) and the Rocq report. The `.mli` exposes the whole closure, not only these 12 values; the other values are reachable by a client but are not part of the documented interface.
-- **No runtime module outside the pure core:** no reference to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array` or `Bytes`. The only direct references to OCaml or Zarith library values outside the shims are `Stdlib.succ` (realization of `nat`) and `Stdlib.ldexp`, `Stdlib.Float.neg`, `Q.of_bigint`, `Q.to_float`, `Q.to_int` (the realization of `B754_finite`); the host tests pin this set.
+- **No runtime module outside the pure core:** no reference to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array` or `Bytes`. The only direct references to OCaml library values outside the shims are `Stdlib.succ` (realization of `nat`) and `Stdlib.Int32.shift_left`, `Stdlib.Int32.logor`, `Stdlib.Int32.float_of_bits`, `Stdlib.Int64.shift_left`, `Stdlib.Int64.logor`, `Stdlib.Int64.float_of_bits` (the realizations of `IvalUnified.flt32_of_bits` and `IvalUnified.flt64_of_bits`, as in `Engine_core`); the realization of `B754_finite` is not reached by the extracted code. The host tests pin this set.
 - **Shims:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) and [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) are byte-identical to the files of [`../fval-verified/rocq/`](../fval-verified/README.md) (host test); their audit is in [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) and [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md). The extracted code references `22` `Float_shim` names, including the directed rounding modes `DN` and `UP` and `f_is_finite`, which the `Engine_core` extraction does not use.
 - **Extraction directives:** the directive block of [`./rocq/Extract.v`](./rocq/Extract.v) is the block of [`../engine-verified/rocq/Extract.v`](../engine-verified/rocq/Extract.v), audited in [`../engine-verified/TCB_AUDIT.md`](../engine-verified/TCB_AUDIT.md) (including the hand-written realization of `B754_finite`, used at one place), plus three directives added for this closure: an inline realization of `Z.odd`, and `IvalSpec.ediv_eucl` / `IvalSpec.erem_eucl` mapped to `Zarith_shim.z_ediv` / `Zarith_shim.z_erem`. These three are trusted (OCaml text and shim functions with the intended meaning of the Rocq functions); they are not covered by a proof. The float pattern-matching stub `(fun _ _ _ _ _ -> Float_shim.f_nan)` does not occur in the extracted `.ml` (`0` occurrences), so no extracted function matches on a float; the check must be repeated after any change of the closure.
 - **Trusted toolchain:** the Rocq `9.2.0` kernel and extractor; upstream `coq-compcert.3.18`; Flocq `4.2.2`; OCaml `5.5.2`; Zarith `1.14` / GMP; GCC and glibc for the float stubs; and the seven sibling theories, audited in their own documents.

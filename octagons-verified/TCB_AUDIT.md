@@ -24,8 +24,8 @@ All figures below were independently verified offline (`--network=none`) from cl
 | [`./rocq/OctApi.v`](./rocq/OctApi.v) | 685 | 19 | 0 | 19 |
 | [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) | 1,220 | 54 | 10 | 54 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 419 | 8 | 4 | 8 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 691 | 0 | 0 | *(audit & extraction driver)* |
-| **Total** | **14,626** | **299** | **211** | **299** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 667 | 0 | 0 | *(audit & extraction driver)* |
+| **Total** | **14,602** | **299** | **211** | **299** |
 
 ### Exact `Print Assumptions` Audit (299 Top-Level Theorems -- 0 Custom Axioms)
 
@@ -63,7 +63,7 @@ All figures below were independently verified offline (`--network=none`) from cl
 
 ### Extracted Code Hygiene ([`./rocq/extracted/octagons_core_rocq.ml`](./rocq/extracted/octagons_core_rocq.ml))
 
-- **Size:** `5,336` LoC `.ml` + `1,497` LoC `.mli`.
+- **Size:** `5,536` LoC `.ml` + `1,519` LoC `.mli`.
 - **Zero unsafe constructs:** **`0` `Obj.magic`** (`zero_obj_magic: true`), **`0` `assert false`** (`zero_assert_false: true`), **`0` physical equality (`==`)** (`zero_physical_equality: true`), **`0` mutable references (`ref`, `:=`, `mutable`)** (`zero_mutable_refs: true`) -- achieved by exporting clean non-dependent types in [`./rocq/OctApi.v`](./rocq/OctApi.v) and pruning unreachable Stdlib/Flocq helpers in [`./rocq/Extract.v`](./rocq/Extract.v).
 - **Compile-time signature check:** Compiles cleanly with `ocamlfind ocamlopt -package zarith` on OCaml `5.5.2` linked against `float_shim_stubs.o` (`-lm`), passing the full 137-op `OCTAGONS_CORE` signature & `*_hc` `(==)` runtime smoke check in [`./rocq/verify.sh`](./rocq/verify.sh) (`ocaml_compile_ok: true`, `signature_check_ok: true`).
 

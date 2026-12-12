@@ -24,8 +24,8 @@ Independent axiom, shim, extraction, and oracle audit for the formally verified 
 | [`./rocq/PartitionApi.v`](./rocq/PartitionApi.v) | 881 | 15 | 1 | 8 | 7 | 0 |
 | [`./rocq/PartitionCompCertBridge.v`](./rocq/PartitionCompCertBridge.v) | 1,556 | 35 | 22 | 17 | 4 | 14 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 315 | 12 | 0 | 12 | 0 | 0 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 482 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6,993** | **162** | **111** | **137** | **11** | **14** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 469 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **6,980** | **162** | **111** | **137** | **11** | **14** |
 
 ### Axiom Partition (`Print Assumptions` Audit)
 
@@ -61,10 +61,10 @@ Each defect has a concrete witness theorem, a refutation of the buggy upstream m
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Size:** [`./rocq/extracted/partitioning_core_rocq.ml`](./rocq/extracted/partitioning_core_rocq.ml) (`14,345` LoC) + [`./rocq/extracted/partitioning_core_rocq.mli`](./rocq/extracted/partitioning_core_rocq.mli) (`3,364` LoC).
+- **Size:** [`./rocq/extracted/partitioning_core_rocq.ml`](./rocq/extracted/partitioning_core_rocq.ml) (`14,592` LoC) + [`./rocq/extracted/partitioning_core_rocq.mli`](./rocq/extracted/partitioning_core_rocq.mli) (`3,393` LoC).
 - **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable` (enforced by gate 4 and host test `test_extracted_ocaml_hygiene`).
 - **Operation count:** `api_p_exported_ops` decodes to `60`, matching [`./rocq/PartitionApi.v`](./rocq/PartitionApi.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/extracted/partitioning_core_rocq.mli`](./rocq/extracted/partitioning_core_rocq.mli), [`./rocq/rocq_report.json`](./rocq/rocq_report.json), and [`./diff/diff_report.json`](./diff/diff_report.json).
-- **Runtime boundary:** zero references to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array`, or `Bytes`. Direct runtime references are pinned to `{Stdlib.succ, Stdlib.ldexp, Stdlib.Float.neg, Q.of_bigint, Q.to_float, Q.to_int}` (`Stdlib.ldexp` occurs once in `Binary.b2BSN`); the float match stub `(fun _ _ _ _ _ -> Float_shim.f_nan)` has `0` occurrences in the extracted `.ml`.
+- **Runtime boundary:** zero references to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array`, or `Bytes`. Direct runtime references are pinned to `{Stdlib.succ, Stdlib.Int32.shift_left, Stdlib.Int32.logor, Stdlib.Int32.float_of_bits, Stdlib.Int64.shift_left, Stdlib.Int64.logor, Stdlib.Int64.float_of_bits}` (the realizations of `IvalUnified.flt32_of_bits` and `IvalUnified.flt64_of_bits`, as in `Engine_core`; `Binary.b2BSN` is not reached); the float match stub `(fun _ _ _ _ _ -> Float_shim.f_nan)` has `0` occurrences in the extracted `.ml`.
 - **Shims:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), and [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) are byte-identical to [`../fval-verified/rocq/`](../fval-verified/README.md) (host test `test_shim_parity_with_fval_verified`).
 - **Extraction directives:** [`./rocq/Extract.v`](./rocq/Extract.v) reuses the audited directive block of [`../engine-verified/rocq/Extract.v`](../engine-verified/rocq/Extract.v) (documented in [`../engine-verified/TCB_AUDIT.md`](../engine-verified/TCB_AUDIT.md)).
 - **Trusted toolchain:** Rocq `9.2.0` kernel and extractor; upstream `coq-compcert.3.18`; Flocq `4.2.2`; OCaml `5.5.2`; Zarith `1.14` / GMP; GCC and glibc for [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c); and the six sibling theories audited in their own `TCB_AUDIT.md` files.

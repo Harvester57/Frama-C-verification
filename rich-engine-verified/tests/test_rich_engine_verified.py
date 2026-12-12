@@ -151,8 +151,17 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
 
 # Direct references of the extracted code to OCaml / Zarith library values outside the shims: the
 # realization of nat (Stdlib.succ) and the hand-written realization of B754_finite in Extract.v.
+# The float conversions are those of Engine_core: bit patterns through Stdlib.Int32 / Stdlib.Int64.
 ALLOWED_DIRECT_RUNTIME_REFS: frozenset[str] = frozenset(
-    {"Stdlib.succ", "Stdlib.ldexp", "Stdlib.Float.neg", "Q.of_bigint", "Q.to_float", "Q.to_int"}
+    {
+        "Stdlib.succ",
+        "Stdlib.Int32.shift_left",
+        "Stdlib.Int32.logor",
+        "Stdlib.Int32.float_of_bits",
+        "Stdlib.Int64.shift_left",
+        "Stdlib.Int64.logor",
+        "Stdlib.Int64.float_of_bits",
+    }
 )
 
 PRECISION_KEYS: tuple[str, ...] = ("equal", "rich_engine_more_precise", "frama_c_more_precise", "incomparable")
@@ -397,7 +406,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 
     diff_summary = rdata["diff_report"]
     assert diff_summary["status"] == "passed"
-    assert str(diff_summary["frama_c_version"]).startswith("34.0~beta")
+    assert str(diff_summary["frama_c_version"]).startswith("35.0~~dev")
     assert diff_summary["known_bug_ids"] == []
     assert diff_summary["documented_precondition_ids"] == []
 
@@ -426,7 +435,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     """Validate the mandatory invariants of rich-engine-verified/diff/diff_report.json."""
     assert data["status"] == "passed"
     assert data["passed"] is True
-    assert str(data["frama_c_version"]).startswith("34.0~beta")
+    assert str(data["frama_c_version"]).startswith("35.0~~dev")
     assert data["failures"] == []
     assert data["known_bugs"] == []
     assert data["documented_preconditions"] == []
@@ -692,14 +701,12 @@ def test_extracted_ocaml_hygiene() -> None:
     assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
     assert "Zarith_shim." in ml_code
     assert "Float_shim." in ml_code
-    direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z_.]+", ml_code))
+    direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z0-9_.]+", ml_code))
     assert direct == ALLOWED_DIRECT_RUNTIME_REFS, f"Unexpected direct runtime references: {sorted(direct)}"
-    # The hand-written realization of B754_finite is used at exactly one place (Binary.B2BSN).
-    assert ml_code.count("Stdlib.ldexp") == 1
-    # Float cells are encoded by extracted Flocq code, not by OCaml bit-level float primitives; the
-    # pattern-matching stub of the float type is not used either.
-    inherited = sorted(set(re.findall(r"\bInt(?:32|64)\.(?:bits_of_float|float_of_bits)\b", ml_code)))
-    assert not inherited, f"Unexpected OCaml bit-level float primitives: {inherited}"
+    # As in Engine_core, a float is built from its bit pattern (Stdlib.Int32 / Stdlib.Int64
+    # float_of_bits): Binary.B2BSN and the hand-written realization of B754_finite are not reached,
+    # and the pattern-matching stub of the float type is not used either.
+    assert "Stdlib.ldexp" not in ml_code and "b2BSN" not in ml_code
     assert "fun _ _ _ _ _ -> Float_shim.f_nan" not in ml_code
 
 

@@ -33,7 +33,7 @@
 5. [`../partitioning-verified/rocq/PartitionApi.v`](../partitioning-verified/rocq/PartitionApi.v) (`881` LoC, `15` Theorems, `1` Lemma): Non-dependent `60`-op `PARTITIONING_CORE` extraction API over `EngineVerified`.
 6. [`../partitioning-verified/rocq/PartitionCompCertBridge.v`](../partitioning-verified/rocq/PartitionCompCertBridge.v) (`1,556` LoC, `35` Theorems, `22` Lemmas): End-to-end soundness against upstream CompCert `3.18` `Clight` / `ClightBigstep`.
 7. [`../partitioning-verified/rocq/NegativeWitnesses.v`](../partitioning-verified/rocq/NegativeWitnesses.v) (`315` LoC, `12` Theorems, `0` Lemmas): Closed negative witnesses for live upstream defects `#68`..`#71`.
-8. [`../partitioning-verified/rocq/Extract.v`](../partitioning-verified/rocq/Extract.v) (`482` LoC): `Print Assumptions` audit on all `162` top-level `Theorem`s and OCaml extraction directives.
+8. [`../partitioning-verified/rocq/Extract.v`](../partitioning-verified/rocq/Extract.v) (`469` LoC): `Print Assumptions` audit on all `162` top-level `Theorem`s and OCaml extraction directives.
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 3. Final Shipped Results
 
-- **Rocq proof stack ([`../partitioning-verified/rocq/rocq_report.json`](../partitioning-verified/rocq/rocq_report.json)):** `6,993` LoC across `8` `.v` files; `273` proved statements (`162` Theorems + `111` Lemmas), `0` `Admitted`, `0` custom axioms, `6/6` `verify.sh` gates passed (`72.037s` clean offline build).
+- **Rocq proof stack ([`../partitioning-verified/rocq/rocq_report.json`](../partitioning-verified/rocq/rocq_report.json)):** `6,980` LoC across `8` `.v` files; `273` proved statements (`162` Theorems + `111` Lemmas), `0` `Admitted`, `0` custom axioms, `6/6` `verify.sh` gates passed (`72.037s` clean offline build).
 - **Axiom audit (`162`/`162`):** `137` `Closed under the global context`, `11` `Stdlib.Reals`-only, `14` `Stdlib.Reals` + CompCert `Events` parameters (`exec_stmt`), `0` unexpected axioms.
-- **Extraction:** `60` exported `api_p_*` ops extracted to `partitioning_core_rocq.ml` (`14,345` LoC) + `.mli` (`3,364` LoC) with `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, byte-identical to fresh extraction.
+- **Extraction:** `60` exported `api_p_*` ops extracted to `partitioning_core_rocq.ml` (`14,592` LoC) + `.mli` (`3,393` LoC) with `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, byte-identical to fresh extraction.
 - **Differential campaign ([`../partitioning-verified/diff/diff_report.json`](../partitioning-verified/diff/diff_report.json)):** `status: "passed"` (`3.242s`, `seed=42`), `16,404` Part A API checks + `7,077` Part B oracle checks + `8,316` Part C snippet checks (`0` unexpected failures), plus `4/4` live defect reproducers (`#68`..`#71`).

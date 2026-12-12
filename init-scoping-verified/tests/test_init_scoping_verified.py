@@ -368,7 +368,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 
     diff_summary = rdata["diff_report"]
     assert diff_summary["status"] == "passed"
-    assert str(diff_summary["frama_c_version"]).startswith("34.0~beta")
+    assert str(diff_summary["frama_c_version"]).startswith("35.0~~dev")
     assert sorted(diff_summary["known_bug_ids"]) == sorted(BUG_IDS)
     assert diff_summary["documented_precondition_ids"] == []
 
@@ -386,7 +386,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     assert data["status"] == "passed"
     assert data["passed"] is True
     assert data["domain"] == "InitScoping_core"
-    assert str(data["frama_c_version"]).startswith("34.0~beta")
+    assert str(data["frama_c_version"]).startswith("35.0~~dev")
     assert data["failures"] == []
     assert data["documented_preconditions"] == []
     assert data["init_scoping_core_sound"] is True

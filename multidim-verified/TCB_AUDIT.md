@@ -33,9 +33,9 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/MultidimApi.v`](./rocq/MultidimApi.v) | 123 | 0 | 0 | Exported API |
 | [`./rocq/MultidimCompCertBridge.v`](./rocq/MultidimCompCertBridge.v) | 1,727 | 29 | 63 | CompCert bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 690 | 28 | 4 | Negative witnesses, with the reduced models of the glue |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 387 | 0 | 0 | Assumption audit and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 363 | 0 | 0 | Assumption audit and extraction |
 
-Total: `9,698` lines, `124` Theorems, `267` Lemmas, `391` proved statements, `0` `Admitted`.
+Total: `9,674` lines, `124` Theorems, `267` Lemmas, `391` proved statements, `0` `Admitted`.
 
 The comment at the head of `Extract.v` gives the same counts per file and the total of `124` (the report and the test suite count the directives, not the comment).
 
@@ -78,7 +78,7 @@ Four points have to be read with care:
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 63 `MultidimApi.api_*` values to [`./rocq/extracted/multidim_core_rocq.ml`](./rocq/extracted/multidim_core_rocq.ml) (`3,319` lines) and its `.mli` (`939` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 63 `MultidimApi.api_*` values to [`./rocq/extracted/multidim_core_rocq.ml`](./rocq/extracted/multidim_core_rocq.ml) (`3,510` lines) and its `.mli` (`959` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
 
 ### 2.2 Shim
 

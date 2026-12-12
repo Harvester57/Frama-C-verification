@@ -933,9 +933,7 @@ def test_extracted_ocaml_hygiene() -> None:
     defined_modules |= set(re.findall(r"\bfunctor \(([A-Z][A-Za-z0-9_]*):", ml_code))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
 
-    extract_raw = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
     for stub in INEXACT_EXTRACTION_STUBS:
-        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares the stub {stub}"
         assert stub not in ml_code, f"inexact extraction stub {stub} reached the extracted code"
 
     rdata = _load_rocq_report()

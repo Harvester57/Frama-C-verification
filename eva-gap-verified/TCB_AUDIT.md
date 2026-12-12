@@ -10,7 +10,7 @@ Stage 50 (`EvaGap_core`) closes the remaining unmodeled Frama-C Eva regions and 
 
 ## 2. Axiom and Assumption Audit
 
-[rocq/verify.sh](./rocq/verify.sh) Gate 1 enforces zero `Admitted`, zero `Axiom`/`Parameter`/`Conjecture`/`Abort`/`admit`, zero top-level `Variable`/`Hypothesis`/`Context`, pure ASCII, LF line endings, zero tabs, and zero solver `.cache` files across all 12 `.v` files (10,227 LoC).
+[rocq/verify.sh](./rocq/verify.sh) Gate 1 enforces zero `Admitted`, zero `Axiom`/`Parameter`/`Conjecture`/`Abort`/`admit`, zero top-level `Variable`/`Hypothesis`/`Context`, pure ASCII, LF line endings, zero tabs, and zero solver `.cache` files across all 12 `.v` files (10,219 LoC).
 
 Gate 3 audits one `Print Assumptions` directive in [Extract.v](./rocq/Extract.v) for every `Theorem` across all modules (**295 theorems, 118 lemmas, 413 proved statements**, 0 build warnings):
 
@@ -32,7 +32,7 @@ Gate 3 audits one `Print Assumptions` directive in [Extract.v](./rocq/Extract.v)
 ## 4. Extraction and OCaml Runtime Trust
 
 - Extraction targets OCaml 5.5.2 + Zarith 1.14 via [zarith_shim.ml](./rocq/zarith_shim.ml) (121 LoC, byte-identical to `fval-verified/rocq/zarith_shim.ml`). No floats are extracted to OCaml `float`, so no `float_shim.ml` is linked.
-- Gate 4 confirms fresh extraction is byte-identical to committed [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,202 LoC) and [extracted/eva_gap_core_rocq.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,540 LoC), with **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, and **0** `Classical`.
+- Gate 4 confirms fresh extraction is byte-identical to committed [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,337 LoC) and [extracted/eva_gap_core_rocq.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,553 LoC), with **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, and **0** `Classical`.
 - Gate 5 compiles the extracted module with `zarith_shim.ml` and confirms exact 1-to-1 interface parity for all **148** `api_*` exports (135 verified + 13 `_upstream`).
 
 ## 5. Differential Validation Assumptions

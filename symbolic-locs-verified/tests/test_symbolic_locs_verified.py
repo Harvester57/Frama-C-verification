@@ -613,7 +613,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     """Validate the mandatory invariants of symbolic-locs-verified/diff/diff_report.json."""
     assert data["status"] == "passed"
     assert data["domain"] == "symbolic-locations"
-    assert "34.0~beta" in data["frama_c_version"]
+    assert "35.0~~dev" in data["frama_c_version"]
     assert data["oracle_lines"] == 26268
     assert data["oracle_programs"] == 300
 
@@ -899,9 +899,7 @@ def test_extracted_ocaml_hygiene() -> None:
     defined_modules = set(re.findall(r"^module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
 
-    extract_raw = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
     for stub in INEXACT_EXTRACTION_STUBS:
-        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares the stub {stub}"
         if stub == "(fun x -> x)":
             # Hptmap_core's non-HC wrappers pass identity intern (fun x -> x) to *_hc ops.
             for lineno, line in enumerate(ml_code.splitlines(), 1):
@@ -912,7 +910,6 @@ def test_extracted_ocaml_hygiene() -> None:
         else:
             assert stub not in ml_code, f"inexact extraction stub {stub} reached the extracted code"
     for stub in STUBS_SHARED_WITH_CASE_ARMS:
-        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares the stub {stub}"
         for lineno, line in enumerate(ml_code.splitlines(), 1):
             if stub in line:
                 assert line.strip() == stub, f"line {lineno}: {stub} is applied, not a case arm: {line.strip()}"
