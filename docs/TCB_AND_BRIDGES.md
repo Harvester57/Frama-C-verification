@@ -90,6 +90,101 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 | `zarith_shim.ml` | `121` | `c6ddc1f09aa2` | `1` |
 <!-- END GENERATED: stage-audits -->
 
+<!-- BEGIN GENERATED: self-reports (python tools/ledger/render_docs.py) -->
+### Counts stated by the stage reports
+
+The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,612` against `4,021` extraction roots. The `21` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
+
+| # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
+| :-: | :--- | ---: | ---: | ---: | ---: |
+| 1 | **`Ival_core`** | 45 | not stated | 174 | 174 |
+| 2 | **`Fval_core`** | 54 | not stated | 242 | 242 |
+| 6 | **`Model_core`** | 167 | 166 | 405 | 405 |
+| 7 | **`Engine_core`** | 68 | 64 | 175 | 175 |
+| 9 | **`RichEngine_core`** | 18 | 12 | 104 | 104 |
+| 12 | **`MemExec_core`** | 35 | 34 | 76 | 76 |
+| 13 | **`MultidimGlue_core`** | 108 | not stated | 175 | not stated |
+| 14 | **`BitwiseOffsm_core`** | 105 | 63 | 167 | 167 |
+| 15 | **`SubdividedEval_core`** | 35 | 34 | 78 | 78 |
+| 17 | **`BuiltinsMem_core`** | 49 | 48 | 148 | 148 |
+| 20 | **`InitScoping_core`** | 44 | 43 | 109 | 109 |
+| 21 | **`Partitioning_core`** | 64 | 60 | 162 | 162 |
+| 24 | **`DomainProduct_core`** | 48 | 47 | 96 | 96 |
+| 25 | **`BuiltinsFloat_core`** | 36 | 35 | 84 | 84 |
+| 26 | **`EvalTransfer_core`** | 29 | 28 | 40 | 40 |
+| 28 | **`ApronGlue_core`** | 43 | not stated | 78 | not stated |
+| 30 | **`Numerors_core`** | 51 | 50 | 89 | 89 |
+| 36 | **`EvaGlue_core`** | 54 | 54 | 93 | 95 |
+| 46 | **`SpecializedPlugins_core`** | 116 | 116 | 193 | 212 |
+| 47 | **`Hptmap_core`** | 94 | not stated | 130 | 130 |
+| 49 | **`WpGap_core`** | 48 | 48 | 171 | 172 |
+<!-- END GENERATED: self-reports -->
+
+<!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->
+### Extraction realizations
+
+An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `6,184` directives of the `51` extraction files (the stages and `cil-clight-bridge`) and gives each of the `222` distinct realizations one verdict:
+
+| Verdict | Realizations | Meaning |
+| :--- | ---: | :--- |
+| `checked` | `102` | A standard-library function over `positive`, `N`, `Z` or `nat`. The probe compared the realization with Rocq's own evaluation on a fixed grid of arguments and found no difference. A grid is not a proof. |
+| `differs` | `16` | The same comparison found arguments on which the realization and Rocq disagree. |
+| `trusted` | `44` | Reviewed by hand: a floating-point or bit-level primitive of a shim. No tool compares it with the Rocq definition. |
+| `mapping` | `49` | Reviewed by hand: a constructor or the match function of a datatype mapped by `Extract Inductive`. |
+| `placeholder` | `11` | Reviewed by hand: does not compute the Rocq definition. It stands for a definition the extracted code is expected not to use. |
+
+The probe run is recorded in [`../ledger/extraction_probe.json`](../ledger/extraction_probe.json): image `rte-rocq:local`, `The Rocq Prover, version 9.2`, OCaml `5.5.2`, `317` cases. The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image).
+
+The `27` realizations that are not accepted (`differs` or `placeholder`). *Declared in* counts extraction files. *Use* reads the committed extracted OCaml of those files: *applied* means the text is applied to an argument and realizes nothing else in that file; *text shared* means the text occurs, but an accepted realization of the same file has the same text, so the OCaml alone does not show which Rocq definition an occurrence stands for; *absent* means the text is never applied or passed as a value.
+
+| Rocq definition | Realized by | Verdict | Declared in | Use in the extracted OCaml | Evidence |
+| :--- | :--- | :--- | ---: | :--- | :--- |
+| `Z.modulo` | `(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)` | `differs` | 3 | applied in 3 | 20 of 441 grid points differ; at (-9, 0) Rocq gives -9 and the realization gives 0 |
+| `Z.div_eucl` | `(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)` | `differs` | 3 | applied in 2; absent from 1 | 20 of 441 grid points differ; at (-9, 0) Rocq gives 0 -9 and the realization gives 0 0 |
+| `N.sub` | `Zarith_shim.z_sub` | `differs` | 27 | text shared in 25; absent from 2 | 91 of 196 grid points differ; at (0, 1) Rocq gives 0 and the realization gives -1 |
+| `Pos.sub` | `Zarith_shim.z_sub` | `differs` | 26 | text shared in 24; absent from 2 | 91 of 169 grid points differ; at (1, 1) Rocq gives 1 and the realization gives 0 |
+| `N.pos_div_eucl` | `Zarith_shim.z_fdiv_rem` | `differs` | 50 | text shared in 8; absent from 42 | 12 of 182 grid points differ; at (2, 0) Rocq gives 1 2 and the realization gives 0 2 |
+| `Z.pos_div_eucl` | `Zarith_shim.z_fdiv_rem` | `differs` | 48 | text shared in 8; absent from 40 | 143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives -1 -8 |
+| `Pos.double_mask` | `(fun x -> x)` | `placeholder` | 11 | text shared in 5; absent from 6 | hand review |
+| `Pos.double_pred_mask` | `(fun x -> x)` | `placeholder` | 11 | text shared in 5; absent from 6 | hand review |
+| `Pos.succ_double_mask` | `(fun x -> x)` | `placeholder` | 11 | text shared in 5; absent from 6 | hand review |
+| `Z.to_pos` | `(fun x -> x)` | `differs` | 15 | text shared in 5; absent from 10 | 11 of 21 grid points differ; at (-9) Rocq gives 1 and the realization gives -9 |
+| `Pos.div2` | `(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)` | `differs` | 42 | text shared in 3; absent from 39 | 1 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0 |
+| `Pos.compare_cont` | `(fun _ a b -> Zarith_shim.z_compare a b)` | `differs` | 32 | absent from 32 | 26 of 507 grid points differ; at (-1, 1, 1) Rocq gives -1 and the realization gives 0 |
+| `Pos.gcdn` | `(fun _ a b -> Zarith_shim.z_gcd a b)` | `differs` | 32 | absent from 32 | 118 of 1352 grid points differ; at (0, 2, 2) Rocq gives 1 and the realization gives 2 |
+| `Pos.iter` | `(fun _ x _ -> x)` | `differs` | 27 | absent from 27 | 189 of 189 grid points differ; at (-9, 1) Rocq gives -8 and the realization gives -9 |
+| `Pos.size` | `(fun _ -> Zarith_shim.z_zero)` | `differs` | 22 | absent from 22 | 13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0 |
+| `Pos.size_nat` | `(fun _ -> 0)` | `differs` | 32 | absent from 32 | 13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0 |
+| `Pos.sqrtrem` | `(fun a -> (a, a))` | `placeholder` | 23 | absent from 23 | hand review |
+| `Pos.sqrtrem_step` | `(fun _ _ p -> p)` | `placeholder` | 23 | absent from 23 | hand review |
+| `Pos.sub_mask` | `(fun _ _ -> assert false)` | `placeholder` | 12 | absent from 12 | hand review |
+| `Pos.sub_mask_carry` | `(fun _ _ -> assert false)` | `placeholder` | 12 | absent from 12 | hand review |
+| `Z.even` | `(fun _ -> false)` | `differs` | 8 | absent from 8 | 11 of 21 grid points differ; at (-8) Rocq gives 1 and the realization gives 0 |
+| `Z.pos_div_eucl` | `(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)` | `differs` | 3 | absent from 3 | 143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives 0 0 |
+| `Z.sqrtrem` | `(fun a -> (a, a))` | `differs` | 23 | absent from 23 | 20 of 21 grid points differ; at (-9) Rocq gives 0 0 and the realization gives -9 -9 |
+| `binary_float (constructor 4)` | `(fun _ _ _ -> Float_shim.f_nan)` | `placeholder` | 5 | absent from 5 | hand review |
+| `binary_float (constructor 4)` | `(fun _ _ _ -> assert false)` | `placeholder` | 4 | absent from 4 | hand review |
+| `binary_float (match)` | `(fun _ _ _ _ _ -> Float_shim.f_nan)` | `placeholder` | 7 | absent from 7 | hand review |
+| `binary_float (match)` | `(fun _ _ _ _ _ -> assert false)` | `placeholder` | 4 | absent from 4 | hand review |
+
+Recorded uses. `8` uses of `3` of these definitions, in `6` stages, reach committed extracted OCaml. On the arguments where the realization and Rocq disagree, the proofs of those stages do not describe what the extracted code computes. None of these realizations has been changed: that needs a re-extraction of the stage. *Sites* and *Note* are the reviewer's reading of the code.
+
+| Core | Rocq definition | Sites | Established by | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `AcslTyping_core` | `Z.modulo` | extracted `zerem` (`a mod \|b\|`) and a wrap-around helper | occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 2 (computed) | Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established. |
+| `KernelStdlibAux_core` | `Z.modulo` | extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders | occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 10 (computed) | Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established. |
+| `Parser_core` | `Z.modulo` | `eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte` | occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 5 (computed) | Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant. |
+| `AcslTyping_core` | `Z.div_eucl` | extracted Flocq division code | occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 1 (computed) | Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established. |
+| `KernelStdlibAux_core` | `Z.div_eucl` | extracted CompCert `divmodu2` | occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 1 (computed) | Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call. |
+| `EvaGap_core` | `Z.to_pos` | `z_pos_pow` | quotations checked against the tree: [`../eva-gap-verified/rocq/EvaGapFloatField.v`](../eva-gap-verified/rocq/EvaGapFloatField.v) contains `Z.to_pos (Z.pow base e)` | Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established. |
+| `LogicEvalExt_core` | `Z.to_pos` | `api_q` | quotations checked against the tree: [`../logic-eval-ext-verified/rocq/LogicEvalExtApi.v`](../logic-eval-ext-verified/rocq/LogicEvalExtApi.v) contains `Qmake num (Z.to_pos den)` | Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument. |
+| `Numerors_core` | `Z.to_pos` | `qnorm`, `pow2q`, `qsqrt_pair` | quotations checked against the tree: [`../numerors-verified/rocq/NumScalar.v`](../numerors-verified/rocq/NumScalar.v) contains `Z.to_pos (Z.div d g)`; [`../numerors-verified/rocq/NumScalar.v`](../numerors-verified/rocq/NumScalar.v) contains `Z.to_pos (Z.pow 2 (- e))`; [`../numerors-verified/rocq/FieldInterval.v`](../numerors-verified/rocq/FieldInterval.v) contains `Z.to_pos (Zpos (Qden q) * sqrt_scale)` | Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed. |
+
+Not settled. In `88` cases a not-accepted realization shares its text with an accepted one in a file whose OCaml uses that text; for `85` of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. Re-extracting each stage with a distinct marker text per definition would settle them; that has not been done.
+
+[`../tools/ledger/check_extraction.py`](../tools/ledger/check_extraction.py) runs in CI on every push. It fails when a directive has no verdict, when a probed directive has no probe record, when a directive names a shim function the shim does not define, when the extracted OCaml applies a not-accepted realization that is not in the table of recorded uses, and when a recorded use or one of its quotations is no longer in the tree. It passes today because the uses above are recorded, not because they are accepted.
+<!-- END GENERATED: extraction-realizations -->
+
 ---
 
 ## 2. Logical Axiom Footprint, Toolchain, Shims, and C99 Assumptions
@@ -107,7 +202,7 @@ Formal verification narrows what you have to trust; it does not remove the need 
    - Every stage links its extracted code with hand-written OCaml, and some stages with C, that is trusted and not proved. The shim table of Section 1 gives the files, their line counts and their digests, and the *Shim lines* column of the stage table gives the total per stage. Copies that share a digest are byte-identical; a digest held by a single stage is that stage's own variant.
    - `zarith_shim.ml` maps the extracted `Z` and `positive` operations to Zarith. Its `z_pow` and shift functions convert the exponent or the shift count with `Z.to_int`. `Ival_core` defines a cap on shift counts in Rocq (`shift_cap` in [`../ival-verified/rocq/IvalBitwise.v`](../ival-verified/rocq/IvalBitwise.v)).
    - `float_shim_stubs.c` runs native `float` (`binary32`) and `double` (`binary64`) operations through `volatile` variables: it saves the rounding mode with `fegetround()`, sets it with `fesetround()`, and restores the saved mode before returning to OCaml. The `verify.sh` and `run_diff.sh` scripts of `fval-verified` compile it with `-frounding-math`. In `float_shim.ml`, the integer-to-float conversion `f_of_Z` is computed in OCaml over Zarith integers and calls no C stub.
-   - Extraction directives are trusted too. The `Extract.v` files of `Engine_core` and `RichEngine_core` realize `Z.to_pos`, `Z.even`, `Pos.div2`, `Pos.iter` and `Pos.size` by hand. [`../rich-engine-verified/rocq/Extract.v`](../rich-engine-verified/rocq/Extract.v) also realizes the Flocq constructor `B754_finite` with `Stdlib.ldexp`, realizes `Z.odd`, and maps `IvalSpec.ediv_eucl`/`erem_eucl` to `Zarith_shim.z_ediv`/`z_erem`. Many `Extract.v` files also carry stub realizations that do not compute the Rocq function (for example `Pos.size_nat` as a constant function); their comments describe them as pruning stubs for functions the extracted code does not call. No gate checks the realizations of all stages against a reviewed list yet.
+   - Extraction directives are trusted too: each one replaces a Rocq definition by OCaml text that no proof covers. [`../ledger/extraction_realizations.json`](../ledger/extraction_realizations.json) lists every directive of every stage with a verdict, and the table *Extraction realizations* of Section 1 gives the realizations that do not compute their Rocq definition and where the extracted code uses them. The reviewed entries are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml).
    - The probes and oracles under each stage's `diff/` directory (adapters from CIL or C text to the stage's AST, glue that registers extracted code as an Eva domain, C printers, concrete interpreters, C99 oracles) are unverified and used for testing only.
    - The drop-in patch layers carry their own audits under [`../dropin-integration/`](../dropin-integration/README.md). How much of the extracted code those patches run on live data is not measured yet; see the headline table of the [repository overview](../README.md).
 4. **ISO C99 Semantic Assumptions**

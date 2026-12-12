@@ -71,7 +71,7 @@ def scan(text: str) -> dict[str, list[dict[str, Any]]]:
     return {"figures": figures, "flagged_wording": flagged}
 
 
-# Hand-written Markdown at the root and under docs/: (pattern, how it is recorded, what a reader should know).
+# Hand-written Markdown of the repository: (pattern, how it is recorded, what a reader should know).
 #   "none"    the document must carry no figure and no flagged wording outside its generated blocks (a test enforces it)
 #   "listed"  every figure and flagged wording is listed with its line
 #   "prose"   as "listed" for the prose; the lines of Markdown tables are only counted
@@ -94,11 +94,46 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
         "counted",
         "plans written when each stage was built; their statuses and figures are historical and are not recomputed",
     ),
+    (
+        "*-verified/**/*.md",
+        "counted",
+        "stage READMEs, audit documents and comparisons, written when each stage was built; their figures and statuses "
+        "are not recomputed, and no scope box is generated for them yet",
+    ),
+    (
+        "dropin-integration/**/*.md",
+        "counted",
+        "drop-in layer READMEs, audits and notes; which operations run on live data and which issue a patch fixes is "
+        "not computed before Phases 2 and 3",
+    ),
+    (
+        "cil-clight-bridge/**/*.md",
+        "counted",
+        "the root README relays named fields of this directory's committed report; its own documents are not recomputed",
+    ),
+    (
+        "wp-why3-proofcheck/**/*.md",
+        "counted",
+        "the root README relays named fields of this directory's committed reports; its own documents are not recomputed",
+    ),
+    (
+        "realworld-benchmark/**/*.md",
+        "counted",
+        "the root README relays named fields of one committed report; the triage of property flips in these documents "
+        "is written by hand",
+    ),
+    (
+        "*-case-study/**/*.md",
+        "counted",
+        "the root README relays named fields of a case study's committed reports once they are registered; the case "
+        "study's own documents are not recomputed",
+    ),
 )
 
 # Markdown that is not a claims surface, with the reason.
 EXCLUDED: tuple[tuple[str, str], ...] = (
     ("AGENTS.md", "workspace rules; its numbers are versions, limits and dates"),
+    (".agents/**/*.md", "instructions for agent sessions; they make no claim about the project"),
     ("docs/ALIGNMENT_PLAN.md", "the plan of this alignment work; its figures are dated findings of the assessment"),
 )
 
@@ -115,7 +150,7 @@ def _totals(results: list[dict[str, list[dict[str, Any]]]]) -> dict[str, Any]:
 
 
 def scan_surfaces(root: Path, texts: dict[str, str] | None = None) -> dict[str, Any]:
-    """The inventory of hand-written claims for the root and docs/ Markdown.
+    """The inventory of hand-written claims for every tracked Markdown file.
 
     `texts` replaces the content on disk for the paths it names (a document about to be rendered).
     """
@@ -139,8 +174,8 @@ def scan_surfaces(root: Path, texts: dict[str, str] | None = None) -> dict[str, 
                 entry["table_rows"] = _totals([rows])
             entry.update(only)
         out[pattern] = entry
-    excluded = {path for path, _ in EXCLUDED}
-    unlisted = [f for f in tracked_files(root, ":(glob)*.md", ":(glob)docs/*.md") if f not in covered | excluded]
+    excluded = {f for pattern, _ in EXCLUDED for f in tracked_files(root, f":(glob){pattern}")}
+    unlisted = [f for f in tracked_files(root, "*.md") if f not in covered | excluded]
     if unlisted:
         raise SystemExit(f"claims inventory: no rule for {', '.join(unlisted)} (add it to SURFACES or EXCLUDED)")
     return out

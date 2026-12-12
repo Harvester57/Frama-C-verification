@@ -3,12 +3,16 @@ and check that the gates really fail when a document or the ledger is tampered w
 
 from __future__ import annotations
 
+import ast
+import copy
+import fnmatch
 import json
 import re
 from pathlib import Path
 from typing import Any
 
 import claims
+import extraction
 import ledgerlib
 import pytest
 import render_docs
@@ -231,9 +235,13 @@ def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> N
     documents = "\n".join(ledgerlib.read_text(REPO_ROOT / p) for p in render_docs.render_blocks()[0])
     for key, entry in inventory["generated_figures"].items():
         assert entry["source"] and entry["formula"], key
-        assert entry["kind"] in ("computed", "relayed"), key
+        assert entry["kind"] in ("computed", "relayed", "recorded"), key
         if entry["kind"] == "relayed":
-            assert "rocq_report.json" in entry["source"], f"{key}: only a stage proof report may be relayed"
+            assert any(fnmatch.fnmatchcase(entry["source"], allowed) for allowed in render_docs.RELAYED_SOURCES), (
+                f"{key}: {entry['source']} is not a report a figure may be relayed from"
+            )
+        if entry["kind"] == "recorded":
+            assert entry["source"] == extraction.ALLOWLIST, f"{key}: only the reviewed realization list is recorded"
         if isinstance(entry["value"], int):
             assert f"`{entry['value']:,}`" in documents, f"{key} = {entry['value']} is not printed"
     for claim in inventory["withdrawn_baseline_claims"]:
@@ -331,10 +339,13 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
         values = entry["value"].values() if isinstance(entry["value"], dict) else [entry["value"]]
         for value in values:
             registered.update(
-                re.findall(r"\d[\d,]*(?:\.\d+)?%?", f"{value:,}" if isinstance(value, int) else str(value))
+                number.rstrip(",")
+                for number in re.findall(
+                    r"\d[\d,]*(?:\.\d+)?%?", f"{value:,}" if isinstance(value, int) else str(value)
+                )
             )
-    # Tool versions, the `#verified-stages-50` anchor, "Phase 3", "SHA-256".
-    allowed = {"9.2", "34.0", "35.0", "50", "3", "256"}
+    # Tool versions, the `#verified-stages-50` anchor, "Phase 3", "SHA-256", "AES-128".
+    allowed = {"9.2", "34.0", "35.0", "3.18", "50", "3", "256", "128"}
     stage_numbers = {str(s["number"]) for s in ledgerlib.load_registry()}
     for doc_blocks in blocks.values():
         for block_id, text in doc_blocks.items():
@@ -361,6 +372,9 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
         ("README.md", r"`(\d[\d,]*)` extraction roots", "`9,999` extraction roots"),
         ("docs/DEFECT_CATALOG.md", r"`(\d[\d,]*)` rows", "`9,999` rows"),
         ("docs/TCB_AND_BRIDGES.md", r"\*\*Sum\*\* \| \| `(\d[\d,]*)`", "**Sum** | | `9,999`"),
+        ("docs/TCB_AND_BRIDGES.md", r"reads the `(\d[\d,]*)` directives", "reads the `9,999` directives"),
+        ("docs/TCB_AND_BRIDGES.md", r"\| `differs` \| (\d+) \| applied in (\d+)", "| `differs` | 3 | applied in 0"),
+        ("README.md", r"benchmarks certified `(\d+)` of", "benchmarks certified `99` of"),
         (DASHBOARD, r'"roots": (\d+)', '"roots": 9999'),
     ],
 )
@@ -427,7 +441,7 @@ def test_root_readme_carries_no_figure_outside_its_generated_blocks() -> None:
 
 
 @pytest.mark.unit
-def test_inventory_has_a_rule_for_every_root_and_docs_markdown_file() -> None:
+def test_inventory_has_a_rule_for_every_markdown_file() -> None:
     surfaces = claims.scan_surfaces(REPO_ROOT)  # raises SystemExit on a Markdown file with no rule
     assert set(surfaces) == {pattern for pattern, _, _ in claims.SURFACES}
     for pattern, mode, _ in claims.SURFACES:
@@ -440,3 +454,328 @@ def test_inventory_has_a_rule_for_every_root_and_docs_markdown_file() -> None:
             assert all({"line", "text", "context"} <= set(item) for item in entry["figures"])
     committed = json.loads(ledgerlib.read_text(REPO_ROOT / render_docs.INVENTORY_PATH))
     assert committed["surfaces_not_inventoried"], "drop this assertion when every surface is inventoried"
+
+
+# ---------------------------------------------------------------------------- extraction realizations
+
+_DEMO_DIRECTIVES = """
+(* Extract Constant hidden => "nothing". *)
+Extract Inductive positive => "Zarith_shim.z" [ "Zarith_shim.z_2p1" "Zarith_shim.z_2p" "Zarith_shim.z_one" ]
+  "(fun f2p1 f2p f1 p -> Zarith_shim.z_case p f2p1 f2p f1)".
+Extract Inlined Constant Z.add => "Zarith_shim.z_add".
+Extract Constant Z.modulo =>
+  "(fun a b -> if b = 0 then 0 else a mod b)".
+Extract Constant Demo.label => "(fun _ -> ""a.b"")".
+Extraction "demo_core_rocq.ml" api_f.
+"""
+
+_DEMO_ALLOW: dict[str, Any] = {
+    "generic_lambdas": ["(fun x -> x)"],
+    "constants": [{"verdict": "trusted", "why": "demo", "pairs": [["Demo.label", '(fun _ -> "a.b")']]}],
+    "inductives": [
+        {
+            "rocq": "positive",
+            "constructors": 3,
+            "ocaml": [
+                "Zarith_shim.z",
+                "Zarith_shim.z_2p1",
+                "Zarith_shim.z_2p",
+                "Zarith_shim.z_one",
+                "(fun f2p1 f2p f1 p -> Zarith_shim.z_case p f2p1 f2p f1)",
+            ],
+            "why": "demo",
+        }
+    ],
+}
+
+_DEMO_MODULO = "(fun a b -> if b = 0 then 0 else a mod b)"
+
+
+def _demo_probe(shim: str = "s1") -> dict[str, Any]:
+    return {
+        "signatures": {"Z.add": "ZZ>Z", "Z.modulo": "ZZ>Z", "Z.to_pos": "Z>P", "Z.of_N": "N>Z"},
+        "cases": [
+            {
+                "rocq": "Z.add",
+                "ocaml": "Zarith_shim.z_add",
+                "shim": shim,
+                "points": 4,
+                "differences": 0,
+                "examples": [],
+            },
+            {"rocq": "Z.of_N", "ocaml": "(fun x -> x)", "shim": shim, "points": 4, "differences": 0, "examples": []},
+            *(
+                {
+                    "rocq": name,
+                    "ocaml": text,
+                    "shim": shim,
+                    "points": 4,
+                    "differences": 1,
+                    "examples": [{"arguments": ["1", "0"], "rocq": "1", "ocaml": "0"}],
+                }
+                for name, text in (("Z.modulo", _DEMO_MODULO), ("Z.to_pos", "(fun x -> x)"))
+            ),
+        ],
+    }
+
+
+def _demo_unit(ocaml: str, directives: str = _DEMO_DIRECTIVES) -> dict[str, Any]:
+    return {
+        "file": "demo-verified/rocq/Extract.v",
+        "stage": "demo-verified",
+        "directives": extraction.parse_directives(directives),
+        "ocaml": ocaml,
+        "shim": "s1",
+        "shim_definitions": {"Zarith_shim": {"z", "z_2p1", "z_2p", "z_one", "z_case", "z_add"}, "Float_shim": None},
+    }
+
+
+def _problems(report: dict[str, Any]) -> dict[str, int]:
+    return {name: len(found) for name, found in report["problems"].items() if found}
+
+
+@pytest.mark.unit
+def test_extraction_directives_are_parsed_in_every_form() -> None:
+    got = extraction.parse_directives(_DEMO_DIRECTIVES)
+    assert [(d["kind"], d["name"], len(d["strings"])) for d in got] == [
+        ("Inductive", "positive", 5),
+        ("Inlined Constant", "Z.add", 1),
+        ("Constant", "Z.modulo", 1),
+        ("Constant", "Demo.label", 1),
+    ]
+    assert got[2]["strings"] == [_DEMO_MODULO]
+    assert got[3]["strings"] == ['(fun _ -> "a.b")'], (
+        "a doubled quote is one quote, and a dot inside a string ends nothing"
+    )
+    assert extraction.directive_starts(_DEMO_DIRECTIVES) == len(got)
+    assert extraction.short_name("Corelib.BinNums.IntDef.Z.add") == "Z.add"
+
+
+@pytest.mark.unit
+def test_extraction_occurrences_tell_application_value_and_match_arm() -> None:
+    lam = "(fun x -> x)"
+    match_fn = "(fun f2p1 f2p f1 p -> Zarith_shim.z_case p f2p1 f2p f1)"
+    count = extraction.occurrences
+    assert count("let f y = (fun x -> x) (g y)", lam) == {"applied": 1}
+    assert count("let f = List.map (fun x -> x) l", lam) == {"value": 1}
+    assert count("let f = (fun x -> x)", lam) == {"value": 1}
+    assert count(f"let f p = {match_fn} (fun x -> x) (fun x -> x) (fun _ -> 0) p", lam, frozenset({match_fn})) == {
+        "arm": 2
+    }
+    assert count("let f = Zarith_shim.z_sub2 a b", "Zarith_shim.z_sub") == {}, "a longer identifier is another name"
+    assert count("let f = Zarith_shim.z_sub a b", "Zarith_shim.z_sub") == {"applied": 1}
+    blanked = extraction.blank_ocaml('let s = "(fun x -> x) y" (* (fun x -> x) y *) in s')
+    assert count(blanked, lam) == {} and len(blanked) == len('let s = "(fun x -> x) y" (* (fun x -> x) y *) in s')
+
+
+@pytest.mark.unit
+def test_extraction_review_gives_verdicts_and_passes_when_the_bad_realization_is_unused() -> None:
+    report = extraction.review([_demo_unit("let api_f a b = Zarith_shim.z_add a b")], _DEMO_ALLOW, _demo_probe())
+    assert report["directives"] == 4
+    assert report["verdicts"] == {"checked": 1, "differs": 1, "mapping": 4, "trusted": 1}
+    assert _problems(report) == {}
+    (bad,) = [r for r in report["realizations"] if r["verdict"] == "differs"]
+    assert bad["rocq"] == "Z.modulo" and bad["use"] == {"absent": ["demo-verified"]}
+
+
+@pytest.mark.unit
+def test_extraction_gate_rejects_an_unreviewed_stub() -> None:
+    """Negative test named by the plan: one `Extract Constant` stub that nobody reviewed."""
+    stub = _DEMO_DIRECTIVES + 'Extract Constant Demo.sqrtrem => "(fun a -> (a, a))".\n'
+    report = extraction.review([_demo_unit("let api_f a = a", stub)], _DEMO_ALLOW, _demo_probe())
+    assert _problems(report) == {"unreviewed": 1}
+    assert "Demo.sqrtrem" in extraction.problem_lines(report)[0]
+    changed = _DEMO_DIRECTIVES.replace('"Zarith_shim.z_one" ]', '"Zarith_shim.z_2p" ]')
+    assert _problems(extraction.review([_demo_unit("", changed)], _DEMO_ALLOW, _demo_probe())) == {
+        "unreviewed": 1,
+        "allowlist_entry_without_directive": 1,
+    }, "an inductive mapping is accepted only with the exact reviewed texts"
+
+
+@pytest.mark.unit
+def test_extraction_gate_rejects_a_use_that_is_not_recorded_and_a_record_without_use() -> None:
+    using = _demo_unit(f"let api_f a b = {_DEMO_MODULO} a b")
+    report = extraction.review([using], _DEMO_ALLOW, _demo_probe())
+    assert _problems(report) == {"use_not_listed": 1}
+    finding = {
+        "stage": "demo-verified",
+        "rocq": "Z.modulo",
+        "ocaml": _DEMO_MODULO,
+        "basis": "text",
+        "sites": "",
+        "note": "",
+    }
+    recorded = dict(_DEMO_ALLOW, findings=[finding])
+    report = extraction.review([using], recorded, _demo_probe())
+    assert _problems(report) == {}
+    assert [(f["how"], f["applied"], f["live"]) for f in report["findings"]] == [("applied", 1, True)]
+    unused = extraction.review([_demo_unit("let api_f a b = Zarith_shim.z_add a b")], recorded, _demo_probe())
+    assert _problems(unused) == {"finding_without_use": 1}
+
+
+@pytest.mark.unit
+def test_extraction_gate_checks_the_quotations_of_a_shared_text_finding() -> None:
+    directives = _DEMO_DIRECTIVES + (
+        'Extract Inlined Constant Z.to_pos => "(fun x -> x)".\nExtract Inlined Constant Z.of_N => "(fun x -> x)".\n'
+    )
+    unit = _demo_unit("let api_q d =\n  (fun x -> x)   d", directives)
+    assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe())) == {}, (
+        "a shared text settles nothing by itself"
+    )
+    evidence = {"source": "demo-verified/rocq/Api.v", "contains": "Z.to_pos d", "extracted": "(fun x -> x) d"}
+    finding = {
+        "stage": "demo-verified",
+        "rocq": "Z.to_pos",
+        "ocaml": "(fun x -> x)",
+        "basis": "source",
+        "sites": "",
+        "note": "",
+    }
+    sources = {"demo-verified/rocq/Api.v": "Definition api_q d := Z.to_pos d."}
+
+    def run(finding: dict[str, Any], files: dict[str, str] = sources) -> dict[str, int]:
+        return _problems(extraction.review([unit], dict(_DEMO_ALLOW, findings=[finding]), _demo_probe(), files.get))
+
+    assert run(dict(finding, evidence=[evidence])) == {}
+    assert run(finding) == {"finding_evidence_missing": 1}
+    assert run(dict(finding, evidence=[evidence]), {}) == {"finding_evidence_missing": 1}
+    assert run(dict(finding, evidence=[dict(evidence, extracted="(fun x -> x) e")])) == {"finding_evidence_missing": 1}
+
+
+@pytest.mark.unit
+def test_extraction_gate_needs_a_probe_record_for_the_shim_in_the_tree() -> None:
+    unit = _demo_unit("let api_f a b = Zarith_shim.z_add a b")
+    assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe(shim="another shim"))) == {"probe_missing": 2}
+    unit["shim_definitions"]["Zarith_shim"].discard("z_add")
+    assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe())) == {"shim_identifier_missing": 1}
+
+
+@pytest.mark.unit
+def test_extraction_gate_passes_on_the_tree_and_fails_when_a_record_is_dropped() -> None:
+    units = extraction.collect(REPO_ROOT)
+    allow, probe = extraction.load_allowlist(REPO_ROOT), extraction.load_probe(REPO_ROOT)
+
+    def read(path: str) -> str | None:
+        return ledgerlib.read_text(REPO_ROOT / path) if (REPO_ROOT / path).is_file() else None
+
+    report = extraction.review(units, allow, probe, read)
+    assert extraction.problem_lines(report) == []
+    assert report["directives"] == sum(len(unit["directives"]) for unit in units)
+    assert all(f["live"] for f in report["findings"])
+
+    fewer = copy.deepcopy(allow)
+    dropped = fewer["findings"].pop(0)
+    assert dropped["basis"] == "text"
+    lines = extraction.problem_lines(extraction.review(units, fewer, probe, read))
+    assert len(lines) == 1 and dropped["stage"] in lines[0] and dropped["rocq"] in lines[0]
+
+    fewer = copy.deepcopy(allow)
+    fewer["constants"][0]["pairs"].pop(0)
+    assert _problems(extraction.review(units, fewer, probe, read)).keys() == {"unreviewed"}
+
+
+@pytest.mark.unit
+def test_companion_figures_stop_the_build_when_a_report_or_field_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _git_repo(tmp_path, {"demo/reports/r.json": '{"status": "passed", "summary": {"total": 3, "cases": []}}'})
+    monkeypatch.setattr(ledgerlib, "COMPANION_REPORTS", {"demo": {"demo/reports/r.json": ["status", "summary.total"]}})
+    assert ledgerlib.companion_reports(root) == {
+        "demo": {"demo/reports/r.json": {"status": "passed", "summary.total": 3}}
+    }
+    for fields, message in (
+        (["summary.passed"], "is missing"),
+        (["summary.cases"], "is not a plain value"),
+    ):
+        monkeypatch.setattr(ledgerlib, "COMPANION_REPORTS", {"demo": {"demo/reports/r.json": fields}})
+        with pytest.raises(SystemExit, match=message):
+            ledgerlib.companion_reports(root)
+    monkeypatch.setattr(ledgerlib, "COMPANION_REPORTS", {"demo": {"demo/reports/absent.json": ["status"]}})
+    with pytest.raises(SystemExit, match="not a tracked file"):
+        ledgerlib.companion_reports(root)
+
+
+@pytest.mark.unit
+def test_every_registered_companion_field_is_printed_once() -> None:
+    worded = {path: wording for _, _, _, reports in render_docs.COMPANIONS for path, wording in reports}
+    registered = {path: fields for reports in ledgerlib.COMPANION_REPORTS.values() for path, fields in reports.items()}
+    assert worded.keys() == registered.keys()
+    for path, fields in registered.items():
+        assert sorted(render_docs._FIELD.findall(worded[path])) == sorted(fields), path
+    for _, _, description, reports in render_docs.COMPANIONS:
+        for text in (description, *(render_docs._FIELD.sub("", wording) for _, wording in reports)):
+            assert claims.scan(text) == {"figures": [], "flagged_wording": []}, text
+
+
+# ---------------------------------------------------------------------------- root documents in other tests
+
+_ROOT_DOCUMENT = re.compile(
+    r"REPO_ROOT / '(?:README\.md|docs' / '(?:DEFECT_CATALOG\.md|TCB_AND_BRIDGES\.md|verification_map\.html))'"
+)
+_STAGE_ROW = re.compile(r"^\| \d+ \| \*\*`\w+`\*\* \|$")
+
+
+def _needles_checked_against_root_documents(source: str) -> list[str]:
+    """String literals that a test function compares with the text of a root document."""
+    needles: list[str] = []
+    for function in (n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.FunctionDef)):
+        documents = {
+            node.targets[0].id
+            for node in ast.walk(function)
+            if isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and _ROOT_DOCUMENT.search(ast.unparse(node.value))
+        }
+        if not documents:
+            continue
+        loops = {
+            node.target.id: [
+                c.value for c in ast.walk(node.iter) if isinstance(c, ast.Constant) and isinstance(c.value, str)
+            ]
+            for node in ast.walk(function)
+            if isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+        }
+        for node in ast.walk(function):
+            if not (isinstance(node, ast.Compare) and isinstance(node.ops[0], (ast.In, ast.NotIn))):
+                continue
+            if not (isinstance(node.comparators[0], ast.Name) and node.comparators[0].id in documents):
+                continue
+            if isinstance(node.left, ast.Name):
+                needles += loops.get(node.left.id, [])
+            needles += [
+                c.value for c in ast.walk(node.left) if isinstance(c, ast.Constant) and isinstance(c.value, str)
+            ]
+    return needles
+
+
+@pytest.mark.unit
+def test_no_test_pins_a_figure_of_a_root_document() -> None:
+    """The plan's grep gate: a test may check that a root document names a stage or links a file,
+    never that it prints a figure. Figures are checked against their sources by the ledger gates."""
+    sample = (
+        "def test_x():\n"
+        "    readme = (REPO_ROOT / 'README.md').read_text()\n"
+        "    for needle in ('| 8 | **`Gauges_core`** |', '`3,955` exported operations'):\n"
+        "        assert needle in readme\n"
+        "    assert '[TCB](./docs/TCB_AND_BRIDGES.md)' in readme\n"
+        "    other = (PROTO_ROOT / 'README.md').read_text()\n"
+        "    assert '12 theorems' in other\n"
+    )
+    assert sorted(_needles_checked_against_root_documents(sample)) == [
+        "[TCB](./docs/TCB_AND_BRIDGES.md)",
+        "`3,955` exported operations",
+        "| 8 | **`Gauges_core`** |",
+    ]
+    readers = 0
+    for path in ledgerlib.tracked_files(REPO_ROOT, "*/tests/test_*.py", "*/tests/**/test_*.py"):
+        if path.startswith("tools/ledger/"):
+            continue
+        needles = _needles_checked_against_root_documents(ledgerlib.read_text(REPO_ROOT / path))
+        readers += bool(needles)
+        for needle in needles:
+            found = claims.scan("" if _STAGE_ROW.match(needle) else needle)
+            assert found == {"figures": [], "flagged_wording": []}, f"{path} pins {needle!r} of a root document"
+    assert readers, (
+        "no test reads a root document any more: check that this detector still recognises how they are read"
+    )

@@ -462,6 +462,122 @@ def load_issue_snapshot() -> dict[str, Any]:
 # --------------------------------------------------------------------------- assembling
 
 
+# Companion directories (not stages) whose committed reports the root README relays:
+# {companion: {report path: [fields read, as dotted paths]}}. A report or a field that is missing
+# stops the build, so a figure cannot outlive the report that states it.
+COMPANION_REPORTS: dict[str, dict[str, list[str]]] = {
+    "cil-clight-bridge": {
+        "cil-clight-bridge/reports/certc_report.json": [
+            "status",
+            "showcase_passed",
+            "showcase_total",
+            "realworld_passed",
+            "realworld_total",
+            "multitu_passed",
+            "multitu_total",
+            "cross_arch_matrix_passed",
+            "cross_arch_matrix_total",
+            "adversarial_passed",
+            "adversarial_total",
+            "certified_eva_summary.certified_eva_functions",
+            "certified_eva_summary.total_functions_validated",
+            "realworld_certified_eva_summary.certified_eva_functions",
+            "realworld_certified_eva_summary.total_functions_validated",
+            "multitu_certified_eva_summary.certified_eva_functions",
+            "multitu_certified_eva_summary.total_functions_validated",
+        ],
+    },
+    "wp-why3-proofcheck": {
+        "wp-why3-proofcheck/rocq/rocq_report.json": [
+            "status",
+            "mlw_files_covered",
+            "mlw_files_total",
+            "why3_obligations.total",
+            "audited_theorems_total",
+            "closed_under_global_context",
+            "stdlib_reals_only",
+            "admitted_count",
+        ],
+        "wp-why3-proofcheck/reports/wp_proofcheck_report.json": [
+            "status",
+            "summary.benchmarks_certified",
+            "summary.benchmarks_total",
+            "summary.vcs_emitted_total",
+            "summary.vcs_rocq_replayed",
+            "summary.vcs_smt_proof_checked",
+            "summary.vcs_uncertified",
+            "summary.negative_cases_rejected",
+            "summary.negative_cases_total",
+        ],
+    },
+    "realworld-benchmark": {
+        "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json": [
+            "metadata.target_count",
+            "metadata.paired_runs_count",
+            "metadata.skipped_runs_count",
+            "axis1_soundness.soundness_direction_pairs",
+            "axis1_soundness.total_soundness_property_flips",
+            "axis1_soundness.reverse_direction_pairs",
+            "axis1_soundness.total_reverse_property_flips",
+            "axis2_stability.vanilla_failures",
+            "axis2_stability.verified_failures",
+            "axis2_stability.verified_new_crashes",
+            *(
+                f"axis3_scaling.by_profile.{profile}.{field}"
+                for profile in ("core-eva-rte", "full-domains-eva", "full-domains-eva-no-multidim", "wp-and-slicing")
+                for field in ("completed_pairs", "wall_ratio_median", "rss_ratio_median")
+            ),
+        ],
+    },
+    "aes128-case-study": {
+        "aes128-case-study/reports/aes128_case_study_report.json": [
+            "status",
+            "pillars.rocq.theorems_audited",
+            "pillars.rocq.admitted_count",
+            "pillars.wp_replay.goals_valid_json",
+            "pillars.wp_replay.goals_total_json",
+            "pillars.wp_replay.log_proved",
+            "pillars.wp_replay.log_total",
+            "pillars.mutants.mutants_total",
+            "pillars.mutants.wp_rejected_count",
+            "pillars.mutants.kat_rejected_count",
+            "pillars.compcert_cert.kat_matrix_passed",
+            "pillars.compcert_cert.kat_matrix_total",
+            "pillars.compcert_cert.fc_certc_passed",
+            "pillars.compcert_cert.fc_certc_total",
+        ],
+        "aes128-case-study/reports/wp_upstream_cross_replay_report.json": [
+            "status",
+            "goals_valid_json",
+            "goals_total_json",
+        ],
+    },
+}
+
+
+def companion_reports(root: Path) -> dict[str, dict[str, dict[str, Any]]]:
+    """The registered fields of the registered companion reports, copied as they are."""
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for companion, reports in COMPANION_REPORTS.items():
+        out[companion] = {}
+        for rel, fields in reports.items():
+            if rel not in tracked_files(root, rel):
+                raise SystemExit(f"companion report {rel} is not a tracked file")
+            data = json.loads(read_text(root / rel))
+            values: dict[str, Any] = {}
+            for field in fields:
+                node: Any = data
+                for part in field.split("."):
+                    if not isinstance(node, dict) or part not in node:
+                        raise SystemExit(f"{rel}: field `{field}` is missing")
+                    node = node[part]
+                if isinstance(node, (dict, list)) or node is None:
+                    raise SystemExit(f"{rel}: field `{field}` is not a plain value")
+                values[field] = node
+            out[companion][rel] = values
+    return out
+
+
 def build_stage(root: Path, stage: dict[str, Any], dropin: dict[str, str]) -> dict[str, Any]:
     stage_dir = stage["dir"]
     ops = extraction_roots(root, stage_dir)
@@ -607,6 +723,26 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
             "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports",
         },
     }
+    import extraction  # imported here: `extraction` itself imports this module
+
+    realizations = extraction.build(root)
+    files["ledger/extraction_realizations.json"] = realizations
+    uses: Counter[str] = Counter()
+    for r in realizations["realizations"]:
+        for how, where in r.get("use", {}).items():
+            uses[how] += len(where)
+    summary["extraction_realizations"] = {
+        "path": "ledger/extraction_realizations.json",
+        "extraction_files": realizations["extraction_files"],
+        "directives": realizations["directives"],
+        "distinct": len(realizations["realizations"]),
+        "verdicts": realizations["verdicts"],
+        "not_accepted_by_use": dict(sorted(uses.items())),
+        "findings": len(realizations["findings"]),
+        "stages_with_findings": sorted({f["stage"] for f in realizations["findings"]}),
+        "gate_problems": sum(len(v) for v in realizations["problems"].values()),
+    }
+    summary["companions"] = companion_reports(root)
     files["ledger/summary.json"] = summary
     return files
 

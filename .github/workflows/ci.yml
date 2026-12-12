@@ -39,6 +39,11 @@ jobs:
       - name: Generated documents are current
         if: github.ref_name == 'main' || startsWith(github.ref_name, 'align/') || startsWith(github.head_ref, 'align/')
         run: python tools/ledger/render_docs.py --check
+      # Every extraction directive needs a verdict, and extracted OCaml must not apply a realization that
+      # does not compute its Rocq definition unless the use is recorded (docs/TCB_AND_BRIDGES.md). This
+      # reads only committed files, so it runs on every branch.
+      - name: Extraction realizations are reviewed
+        run: python tools/ledger/check_extraction.py
       # Same paths as the Quick Start in README.md, plus the ledger tools. Other Python scripts in
       # the repository are not lint-clean yet (208 findings at the baseline tag) and are not gated.
       - name: Ruff

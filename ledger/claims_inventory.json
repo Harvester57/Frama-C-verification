@@ -1268,6 +1268,444 @@
    "source": "docs/DEFECT_CATALOG.md",
    "value": 50
   },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
+   "formula": "field `pillars.compcert_cert.fc_certc_passed`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 3
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.fc_certc_total": {
+   "formula": "field `pillars.compcert_cert.fc_certc_total`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 3
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.kat_matrix_passed": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_passed`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 7
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.kat_matrix_total": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_total`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 7
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.mutants.kat_rejected_count": {
+   "formula": "field `pillars.mutants.kat_rejected_count`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 7
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.mutants.mutants_total": {
+   "formula": "field `pillars.mutants.mutants_total`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 7
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.mutants.wp_rejected_count": {
+   "formula": "field `pillars.mutants.wp_rejected_count`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 7
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.rocq.admitted_count": {
+   "formula": "field `pillars.rocq.admitted_count`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 0
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.rocq.theorems_audited": {
+   "formula": "field `pillars.rocq.theorems_audited`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 34
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.wp_replay.goals_total_json": {
+   "formula": "field `pillars.wp_replay.goals_total_json`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 726
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.wp_replay.goals_valid_json": {
+   "formula": "field `pillars.wp_replay.goals_valid_json`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 726
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.wp_replay.log_proved": {
+   "formula": "field `pillars.wp_replay.log_proved`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 744
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.wp_replay.log_total": {
+   "formula": "field `pillars.wp_replay.log_total`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": 744
+  },
+  "companion.aes128-case-study/reports/aes128_case_study_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/aes128_case_study_report.json",
+   "value": "passed"
+  },
+  "companion.aes128-case-study/reports/wp_upstream_cross_replay_report.json:goals_total_json": {
+   "formula": "field `goals_total_json`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 726
+  },
+  "companion.aes128-case-study/reports/wp_upstream_cross_replay_report.json:goals_valid_json": {
+   "formula": "field `goals_valid_json`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 726
+  },
+  "companion.aes128-case-study/reports/wp_upstream_cross_replay_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "aes128-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": "passed"
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:adversarial_passed": {
+   "formula": "field `adversarial_passed`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 35
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:adversarial_total": {
+   "formula": "field `adversarial_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 35
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:certified_eva_summary.certified_eva_functions": {
+   "formula": "field `certified_eva_summary.certified_eva_functions`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 30
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:certified_eva_summary.total_functions_validated": {
+   "formula": "field `certified_eva_summary.total_functions_validated`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 30
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:cross_arch_matrix_passed": {
+   "formula": "field `cross_arch_matrix_passed`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 12
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:cross_arch_matrix_total": {
+   "formula": "field `cross_arch_matrix_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 12
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:multitu_certified_eva_summary.certified_eva_functions": {
+   "formula": "field `multitu_certified_eva_summary.certified_eva_functions`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 25
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:multitu_certified_eva_summary.total_functions_validated": {
+   "formula": "field `multitu_certified_eva_summary.total_functions_validated`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 25
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:multitu_passed": {
+   "formula": "field `multitu_passed`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 2
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:multitu_total": {
+   "formula": "field `multitu_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 2
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:realworld_certified_eva_summary.certified_eva_functions": {
+   "formula": "field `realworld_certified_eva_summary.certified_eva_functions`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 29
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:realworld_certified_eva_summary.total_functions_validated": {
+   "formula": "field `realworld_certified_eva_summary.total_functions_validated`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 29
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:realworld_passed": {
+   "formula": "field `realworld_passed`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 3
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:realworld_total": {
+   "formula": "field `realworld_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 3
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:showcase_passed": {
+   "formula": "field `showcase_passed`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 5
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:showcase_total": {
+   "formula": "field `showcase_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": 5
+  },
+  "companion.cil-clight-bridge/reports/certc_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": "passed"
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis1_soundness.reverse_direction_pairs": {
+   "formula": "field `axis1_soundness.reverse_direction_pairs`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 19
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis1_soundness.soundness_direction_pairs": {
+   "formula": "field `axis1_soundness.soundness_direction_pairs`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 34
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis1_soundness.total_reverse_property_flips": {
+   "formula": "field `axis1_soundness.total_reverse_property_flips`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 632
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis1_soundness.total_soundness_property_flips": {
+   "formula": "field `axis1_soundness.total_soundness_property_flips`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 919
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis2_stability.vanilla_failures": {
+   "formula": "field `axis2_stability.vanilla_failures`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 3
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis2_stability.verified_failures": {
+   "formula": "field `axis2_stability.verified_failures`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 11
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis2_stability.verified_new_crashes": {
+   "formula": "field `axis2_stability.verified_new_crashes`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 8
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.core-eva-rte.completed_pairs": {
+   "formula": "field `axis3_scaling.by_profile.core-eva-rte.completed_pairs`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 19
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.core-eva-rte.rss_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.core-eva-rte.rss_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 1.0638
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.core-eva-rte.wall_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.core-eva-rte.wall_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 0.9595
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.full-domains-eva-no-multidim.completed_pairs": {
+   "formula": "field `axis3_scaling.by_profile.full-domains-eva-no-multidim.completed_pairs`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 17
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.full-domains-eva-no-multidim.rss_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.full-domains-eva-no-multidim.rss_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 1.1392
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.full-domains-eva-no-multidim.wall_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.full-domains-eva-no-multidim.wall_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 1.3471
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.full-domains-eva.completed_pairs": {
+   "formula": "field `axis3_scaling.by_profile.full-domains-eva.completed_pairs`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 13
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.full-domains-eva.rss_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.full-domains-eva.rss_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 1.1183
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.full-domains-eva.wall_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.full-domains-eva.wall_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 1.9549
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.wp-and-slicing.completed_pairs": {
+   "formula": "field `axis3_scaling.by_profile.wp-and-slicing.completed_pairs`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 8
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.wp-and-slicing.rss_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.wp-and-slicing.rss_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 1.0627
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis3_scaling.by_profile.wp-and-slicing.wall_ratio_median": {
+   "formula": "field `axis3_scaling.by_profile.wp-and-slicing.wall_ratio_median`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 0.9682
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:metadata.paired_runs_count": {
+   "formula": "field `metadata.paired_runs_count`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 68
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:metadata.skipped_runs_count": {
+   "formula": "field `metadata.skipped_runs_count`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 8
+  },
+  "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:metadata.target_count": {
+   "formula": "field `metadata.target_count`",
+   "kind": "relayed",
+   "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+   "value": 19
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": "passed"
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.benchmarks_certified": {
+   "formula": "field `summary.benchmarks_certified`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 19
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.benchmarks_total": {
+   "formula": "field `summary.benchmarks_total`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 19
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.negative_cases_rejected": {
+   "formula": "field `summary.negative_cases_rejected`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 7
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.negative_cases_total": {
+   "formula": "field `summary.negative_cases_total`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 7
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_emitted_total": {
+   "formula": "field `summary.vcs_emitted_total`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 108
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_rocq_replayed": {
+   "formula": "field `summary.vcs_rocq_replayed`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 88
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_smt_proof_checked": {
+   "formula": "field `summary.vcs_smt_proof_checked`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 20
+  },
+  "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_uncertified": {
+   "formula": "field `summary.vcs_uncertified`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+   "value": 0
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:admitted_count": {
+   "formula": "field `admitted_count`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 0
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:audited_theorems_total": {
+   "formula": "field `audited_theorems_total`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 1280
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:closed_under_global_context": {
+   "formula": "field `closed_under_global_context`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 1218
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:mlw_files_covered": {
+   "formula": "field `mlw_files_covered`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 12
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:mlw_files_total": {
+   "formula": "field `mlw_files_total`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 12
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": "passed"
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:stdlib_reals_only": {
+   "formula": "field `stdlib_reals_only`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 62
+  },
+  "companion.wp-why3-proofcheck/rocq/rocq_report.json:why3_obligations.total": {
+   "formula": "field `why3_obligations.total`",
+   "kind": "relayed",
+   "source": "wp-why3-proofcheck/rocq/rocq_report.json",
+   "value": 1102
+  },
   "dashboard.stage.acsl-typing-verified": {
    "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
    "kind": "computed",
@@ -2018,6 +2456,520 @@
     "upstream_models": 13
    }
   },
+  "extraction.directives": {
+   "formula": "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
+   "kind": "computed",
+   "source": "**/*.v",
+   "value": 6184
+  },
+  "extraction.distinct": {
+   "formula": "distinct pairs of a Rocq definition and an OCaml text; an inductive type gives one pair per constructor and one for its match function",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 222
+  },
+  "extraction.files": {
+   "formula": "tracked Rocq files holding an extraction directive",
+   "kind": "computed",
+   "source": "**/*.v",
+   "value": 51
+  },
+  "extraction.finding.0": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 2 (computed)",
+    "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established.",
+    "rocq": "Z.modulo",
+    "sites": "extracted `zerem` (`a mod |b|`) and a wrap-around helper"
+   }
+  },
+  "extraction.finding.1": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 10 (computed)",
+    "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established.",
+    "rocq": "Z.modulo",
+    "sites": "extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders"
+   }
+  },
+  "extraction.finding.2": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 5 (computed)",
+    "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant.",
+    "rocq": "Z.modulo",
+    "sites": "`eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte`"
+   }
+  },
+  "extraction.finding.3": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 1 (computed)",
+    "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established.",
+    "rocq": "Z.div_eucl",
+    "sites": "extracted Flocq division code"
+   }
+  },
+  "extraction.finding.4": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 1 (computed)",
+    "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call.",
+    "rocq": "Z.div_eucl",
+    "sites": "extracted CompCert `divmodu2`"
+   }
+  },
+  "extraction.finding.5": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "quotations checked against the tree: [`../eva-gap-verified/rocq/EvaGapFloatField.v`](../eva-gap-verified/rocq/EvaGapFloatField.v) contains `Z.to_pos (Z.pow base e)`",
+    "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established.",
+    "rocq": "Z.to_pos",
+    "sites": "`z_pos_pow`"
+   }
+  },
+  "extraction.finding.6": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "quotations checked against the tree: [`../logic-eval-ext-verified/rocq/LogicEvalExtApi.v`](../logic-eval-ext-verified/rocq/LogicEvalExtApi.v) contains `Qmake num (Z.to_pos den)`",
+    "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument.",
+    "rocq": "Z.to_pos",
+    "sites": "`api_q`"
+   }
+  },
+  "extraction.finding.7": {
+   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "basis": "quotations checked against the tree: [`../numerors-verified/rocq/NumScalar.v`](../numerors-verified/rocq/NumScalar.v) contains `Z.to_pos (Z.div d g)`; [`../numerors-verified/rocq/NumScalar.v`](../numerors-verified/rocq/NumScalar.v) contains `Z.to_pos (Z.pow 2 (- e))`; [`../numerors-verified/rocq/FieldInterval.v`](../numerors-verified/rocq/FieldInterval.v) contains `Z.to_pos (Zpos (Qden q) * sqrt_scale)`",
+    "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed.",
+    "rocq": "Z.to_pos",
+    "sites": "`qnorm`, `pow2q`, `qsqrt_pair`"
+   }
+  },
+  "extraction.finding_definitions": {
+   "formula": "distinct Rocq definitions among the recorded uses",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 3
+  },
+  "extraction.finding_stages": {
+   "formula": "distinct stages among the recorded uses",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 6
+  },
+  "extraction.findings": {
+   "formula": "recorded uses",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 8
+  },
+  "extraction.not_accepted": {
+   "formula": "distinct realizations whose verdict is `differs` or `placeholder`",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 27
+  },
+  "extraction.probe.cases": {
+   "formula": "recorded cases: one per (Rocq function, OCaml text, integer shim variant)",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": 317
+  },
+  "extraction.probe.ocaml": {
+   "formula": "field `ocaml`",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": "5.5.2"
+  },
+  "extraction.probe.rocq": {
+   "formula": "field `rocq`",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": "The Rocq Prover, version 9.2"
+  },
+  "extraction.realization.0": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 3,
+    "evidence": "20 of 441 grid points differ; at (-9, 0) Rocq gives -9 and the realization gives 0",
+    "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
+    "rocq": "Z.modulo",
+    "use": "applied in 3"
+   }
+  },
+  "extraction.realization.1": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 3,
+    "evidence": "20 of 441 grid points differ; at (-9, 0) Rocq gives 0 -9 and the realization gives 0 0",
+    "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+    "rocq": "Z.div_eucl",
+    "use": "applied in 2; absent from 1"
+   }
+  },
+  "extraction.realization.10": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 42,
+    "evidence": "1 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
+    "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+    "rocq": "Pos.div2",
+    "use": "text shared in 3; absent from 39"
+   }
+  },
+  "extraction.realization.11": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 32,
+    "evidence": "26 of 507 grid points differ; at (-1, 1, 1) Rocq gives -1 and the realization gives 0",
+    "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+    "rocq": "Pos.compare_cont",
+    "use": "absent from 32"
+   }
+  },
+  "extraction.realization.12": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 32,
+    "evidence": "118 of 1352 grid points differ; at (0, 2, 2) Rocq gives 1 and the realization gives 2",
+    "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
+    "rocq": "Pos.gcdn",
+    "use": "absent from 32"
+   }
+  },
+  "extraction.realization.13": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 27,
+    "evidence": "189 of 189 grid points differ; at (-9, 1) Rocq gives -8 and the realization gives -9",
+    "ocaml": "(fun _ x _ -> x)",
+    "rocq": "Pos.iter",
+    "use": "absent from 27"
+   }
+  },
+  "extraction.realization.14": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 22,
+    "evidence": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
+    "ocaml": "(fun _ -> Zarith_shim.z_zero)",
+    "rocq": "Pos.size",
+    "use": "absent from 22"
+   }
+  },
+  "extraction.realization.15": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 32,
+    "evidence": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
+    "ocaml": "(fun _ -> 0)",
+    "rocq": "Pos.size_nat",
+    "use": "absent from 32"
+   }
+  },
+  "extraction.realization.16": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 23,
+    "evidence": "hand review",
+    "ocaml": "(fun a -> (a, a))",
+    "rocq": "Pos.sqrtrem",
+    "use": "absent from 23"
+   }
+  },
+  "extraction.realization.17": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 23,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ p -> p)",
+    "rocq": "Pos.sqrtrem_step",
+    "use": "absent from 23"
+   }
+  },
+  "extraction.realization.18": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 12,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ -> assert false)",
+    "rocq": "Pos.sub_mask",
+    "use": "absent from 12"
+   }
+  },
+  "extraction.realization.19": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 12,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ -> assert false)",
+    "rocq": "Pos.sub_mask_carry",
+    "use": "absent from 12"
+   }
+  },
+  "extraction.realization.2": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 27,
+    "evidence": "91 of 196 grid points differ; at (0, 1) Rocq gives 0 and the realization gives -1",
+    "ocaml": "Zarith_shim.z_sub",
+    "rocq": "N.sub",
+    "use": "text shared in 25; absent from 2"
+   }
+  },
+  "extraction.realization.20": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 8,
+    "evidence": "11 of 21 grid points differ; at (-8) Rocq gives 1 and the realization gives 0",
+    "ocaml": "(fun _ -> false)",
+    "rocq": "Z.even",
+    "use": "absent from 8"
+   }
+  },
+  "extraction.realization.21": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 3,
+    "evidence": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives 0 0",
+    "ocaml": "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+    "rocq": "Z.pos_div_eucl",
+    "use": "absent from 3"
+   }
+  },
+  "extraction.realization.22": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 23,
+    "evidence": "20 of 21 grid points differ; at (-9) Rocq gives 0 0 and the realization gives -9 -9",
+    "ocaml": "(fun a -> (a, a))",
+    "rocq": "Z.sqrtrem",
+    "use": "absent from 23"
+   }
+  },
+  "extraction.realization.23": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 5,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ _ -> Float_shim.f_nan)",
+    "rocq": "binary_float (constructor 4)",
+    "use": "absent from 5"
+   }
+  },
+  "extraction.realization.24": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 4,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ _ -> assert false)",
+    "rocq": "binary_float (constructor 4)",
+    "use": "absent from 4"
+   }
+  },
+  "extraction.realization.25": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 7,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ _ _ _ -> Float_shim.f_nan)",
+    "rocq": "binary_float (match)",
+    "use": "absent from 7"
+   }
+  },
+  "extraction.realization.26": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 4,
+    "evidence": "hand review",
+    "ocaml": "(fun _ _ _ _ _ -> assert false)",
+    "rocq": "binary_float (match)",
+    "use": "absent from 4"
+   }
+  },
+  "extraction.realization.3": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 26,
+    "evidence": "91 of 169 grid points differ; at (1, 1) Rocq gives 1 and the realization gives 0",
+    "ocaml": "Zarith_shim.z_sub",
+    "rocq": "Pos.sub",
+    "use": "text shared in 24; absent from 2"
+   }
+  },
+  "extraction.realization.4": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 50,
+    "evidence": "12 of 182 grid points differ; at (2, 0) Rocq gives 1 2 and the realization gives 0 2",
+    "ocaml": "Zarith_shim.z_fdiv_rem",
+    "rocq": "N.pos_div_eucl",
+    "use": "text shared in 8; absent from 42"
+   }
+  },
+  "extraction.realization.5": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 48,
+    "evidence": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives -1 -8",
+    "ocaml": "Zarith_shim.z_fdiv_rem",
+    "rocq": "Z.pos_div_eucl",
+    "use": "text shared in 8; absent from 40"
+   }
+  },
+  "extraction.realization.6": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 11,
+    "evidence": "hand review",
+    "ocaml": "(fun x -> x)",
+    "rocq": "Pos.double_mask",
+    "use": "text shared in 5; absent from 6"
+   }
+  },
+  "extraction.realization.7": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 11,
+    "evidence": "hand review",
+    "ocaml": "(fun x -> x)",
+    "rocq": "Pos.double_pred_mask",
+    "use": "text shared in 5; absent from 6"
+   }
+  },
+  "extraction.realization.8": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": {
+    "declared_in": 11,
+    "evidence": "hand review",
+    "ocaml": "(fun x -> x)",
+    "rocq": "Pos.succ_double_mask",
+    "use": "text shared in 5; absent from 6"
+   }
+  },
+  "extraction.realization.9": {
+   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": {
+    "declared_in": 15,
+    "evidence": "11 of 21 grid points differ; at (-9) Rocq gives 1 and the realization gives -9",
+    "ocaml": "(fun x -> x)",
+    "rocq": "Z.to_pos",
+    "use": "text shared in 5; absent from 10"
+   }
+  },
+  "extraction.shared_text_pairs": {
+   "formula": "pairs of a not-accepted realization and an extraction file whose OCaml uses its text, where an accepted realization has the same text",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 88
+  },
+  "extraction.shared_text_pairs_unsettled": {
+   "formula": "shared-text pairs (ledger/extraction_realizations.json) with no recorded use",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 85
+  },
+  "extraction.verdict.checked": {
+   "formula": "distinct realizations with this verdict",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": 102
+  },
+  "extraction.verdict.differs": {
+   "formula": "distinct realizations with this verdict",
+   "kind": "relayed",
+   "source": "ledger/extraction_probe.json",
+   "value": 16
+  },
+  "extraction.verdict.mapping": {
+   "formula": "distinct realizations with this verdict",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 49
+  },
+  "extraction.verdict.placeholder": {
+   "formula": "distinct realizations with this verdict",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 11
+  },
+  "extraction.verdict.trusted": {
+   "formula": "distinct realizations with this verdict",
+   "kind": "recorded",
+   "source": "ledger/extraction_allowlist.toml",
+   "value": 44
+  },
   "github.issues": {
    "formula": "issues in the snapshot",
    "kind": "computed",
@@ -2119,6 +3071,255 @@
    "kind": "computed",
    "source": "ledger/stages.toml",
    "value": 17
+  },
+  "self_report.apron-glue-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "apron-glue-verified/rocq/Extract.v, apron-glue-verified/**/*.v and apron-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": "not stated",
+    "reported_theorems": "not stated",
+    "roots": 43,
+    "theorems": 78
+   }
+  },
+  "self_report.bitwise-offsm-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/Extract.v, bitwise-offsm-verified/**/*.v and bitwise-offsm-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 63,
+    "reported_theorems": 167,
+    "roots": 105,
+    "theorems": 167
+   }
+  },
+  "self_report.builtins-float-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "builtins-float-verified/rocq/Extract.v, builtins-float-verified/**/*.v and builtins-float-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 35,
+    "reported_theorems": 84,
+    "roots": 36,
+    "theorems": 84
+   }
+  },
+  "self_report.builtins-mem-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "builtins-mem-verified/rocq/Extract.v, builtins-mem-verified/**/*.v and builtins-mem-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 48,
+    "reported_theorems": 148,
+    "roots": 49,
+    "theorems": 148
+   }
+  },
+  "self_report.domain-product-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "domain-product-verified/rocq/Extract.v, domain-product-verified/**/*.v and domain-product-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 47,
+    "reported_theorems": 96,
+    "roots": 48,
+    "theorems": 96
+   }
+  },
+  "self_report.engine-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "engine-verified/rocq/Extract.v, engine-verified/**/*.v and engine-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 64,
+    "reported_theorems": 175,
+    "roots": 68,
+    "theorems": 175
+   }
+  },
+  "self_report.eva-glue-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/Extract.v, eva-glue-verified/**/*.v and eva-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 54,
+    "reported_theorems": 95,
+    "roots": 54,
+    "theorems": 93
+   }
+  },
+  "self_report.eval-transfer-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "eval-transfer-verified/rocq/Extract.v, eval-transfer-verified/**/*.v and eval-transfer-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 28,
+    "reported_theorems": 40,
+    "roots": 29,
+    "theorems": 40
+   }
+  },
+  "self_report.fval-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "fval-verified/rocq/Extract.v, fval-verified/**/*.v and fval-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": "not stated",
+    "reported_theorems": 242,
+    "roots": 54,
+    "theorems": 242
+   }
+  },
+  "self_report.hptmap-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "hptmap-verified/rocq/Extract.v, hptmap-verified/**/*.v and hptmap-verified/diff/rocq_report.json",
+   "value": {
+    "reported_operations": "not stated",
+    "reported_theorems": 130,
+    "roots": 94,
+    "theorems": 130
+   }
+  },
+  "self_report.init-scoping-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "init-scoping-verified/rocq/Extract.v, init-scoping-verified/**/*.v and init-scoping-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 43,
+    "reported_theorems": 109,
+    "roots": 44,
+    "theorems": 109
+   }
+  },
+  "self_report.ival-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "ival-verified/rocq/Extract.v, ival-verified/**/*.v and ival-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": "not stated",
+    "reported_theorems": 174,
+    "roots": 45,
+    "theorems": 174
+   }
+  },
+  "self_report.memexec-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "memexec-verified/rocq/Extract.v, memexec-verified/**/*.v and memexec-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 34,
+    "reported_theorems": 76,
+    "roots": 35,
+    "theorems": 76
+   }
+  },
+  "self_report.model-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "model-verified/rocq/Extract.v, model-verified/**/*.v and model-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 166,
+    "reported_theorems": 405,
+    "roots": 167,
+    "theorems": 405
+   }
+  },
+  "self_report.multidim-glue-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "multidim-glue-verified/rocq/Extract.v, multidim-glue-verified/**/*.v and multidim-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": "not stated",
+    "reported_theorems": "not stated",
+    "roots": 108,
+    "theorems": 175
+   }
+  },
+  "self_report.numerors-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "numerors-verified/rocq/Extract.v, numerors-verified/**/*.v and numerors-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 50,
+    "reported_theorems": 89,
+    "roots": 51,
+    "theorems": 89
+   }
+  },
+  "self_report.operations_sum": {
+   "formula": "sum of `exported_operations_count` over the reports that state it",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 3612
+  },
+  "self_report.partitioning-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/Extract.v, partitioning-verified/**/*.v and partitioning-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 60,
+    "reported_theorems": 162,
+    "roots": 64,
+    "theorems": 162
+   }
+  },
+  "self_report.rich-engine-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/Extract.v, rich-engine-verified/**/*.v and rich-engine-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 12,
+    "reported_theorems": 104,
+    "roots": 18,
+    "theorems": 104
+   }
+  },
+  "self_report.specialized-plugins-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/Extract.v, specialized-plugins-verified/**/*.v and specialized-plugins-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 116,
+    "reported_theorems": 212,
+    "roots": 116,
+    "theorems": 193
+   }
+  },
+  "self_report.stages_differing": {
+   "formula": "stages whose report states an operation or Theorem count other than the computed one, or states no operation count",
+   "kind": "computed",
+   "source": "ledger/stages/*.json",
+   "value": 21
+  },
+  "self_report.stages_stating_operations": {
+   "formula": "reports with an `exported_operations_count` field",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 45
+  },
+  "self_report.subdivided-eval-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/rocq/Extract.v, subdivided-eval-verified/**/*.v and subdivided-eval-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 34,
+    "reported_theorems": 78,
+    "roots": 35,
+    "theorems": 78
+   }
+  },
+  "self_report.wp-gap-verified": {
+   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/Extract.v, wp-gap-verified/**/*.v and wp-gap-verified/rocq/rocq_report.json",
+   "value": {
+    "reported_operations": 48,
+    "reported_theorems": 172,
+    "roots": 48,
+    "theorems": 171
+   }
   },
   "shim.float_shim.ml.caee97fa1ed2.lines": {
    "formula": "lines of the file",
@@ -2710,11 +3911,47 @@
   }
  },
  "hand_written_surfaces": {
+  "*-case-study/**/*.md": {
+   "figures": 133,
+   "files": 5,
+   "flagged_wording": {
+    "100%": 2,
+    "eliminated": 1
+   },
+   "note": "the root README relays named fields of a case study's committed reports once they are registered; the case study's own documents are not recomputed",
+   "recorded": "counted"
+  },
+  "*-verified/**/*.md": {
+   "figures": 8343,
+   "files": 100,
+   "flagged_wording": {
+    "100%": 64,
+    "confirmed": 139,
+    "eliminated": 2,
+    "eliminates": 4,
+    "eliminating": 4,
+    "elimination": 1,
+    "eliminator": 2,
+    "eliminators": 4
+   },
+   "note": "stage READMEs, audit documents and comparisons, written when each stage was built; their figures and statuses are not recomputed, and no scope box is generated for them yet",
+   "recorded": "counted"
+  },
   "README.md": {
    "figures": [],
    "flagged_wording": [],
    "note": "figures appear only inside the generated blocks",
    "recorded": "none"
+  },
+  "cil-clight-bridge/**/*.md": {
+   "figures": 388,
+   "files": 3,
+   "flagged_wording": {
+    "100%": 13,
+    "eliminated": 2
+   },
+   "note": "the root README relays named fields of this directory's committed report; its own documents are not recomputed",
+   "recorded": "counted"
   },
   "docs/DEFECT_CATALOG.md": {
    "figures": [
@@ -2739,11 +3976,6 @@
      "text": "2"
     },
     {
-     "context": "-C `34.0~beta` defects (included in the 211-defect total above, listed se",
-     "line": 52,
-     "text": "211"
-    },
-    {
      "context": "Its catalog also records 4 design assumptions, 2 documen",
      "line": 59,
      "text": "4"
@@ -2762,11 +3994,6 @@
      "context": "ges_core`'s differential probe catalogs 2 further live Frama-C `34.0~be",
      "line": 61,
      "text": "2"
-    },
-    {
-     "context": "the gauges domain (also included in the 211-defect total above, listed se",
-     "line": 61,
-     "text": "211"
     },
     {
      "context": "Its Rocq catalog also records 5 design-level findings and 3 d",
@@ -2925,108 +4152,148 @@
    "figures": [
     {
      "context": ", `*`, unary minus and integer casts at 32 and 64 bits, `Sset`, sequence",
-     "line": 120,
+     "line": 215,
      "text": "32"
     },
     {
      "context": "unary minus and integer casts at 32 and 64 bits, `Sset`, sequences, cond",
-     "line": 120,
+     "line": 215,
      "text": "64"
     },
     {
      "context": "e 39 (`WpRegionWhy3_core`) bridges WP's 11 Why3 standard theories (`cint",
-     "line": 120,
+     "line": 215,
      "text": "11"
     },
     {
      "context": "exact rational float literals (`(double)0.1`) directly against upstream C",
-     "line": 120,
+     "line": 215,
      "text": "0.1"
     },
     {
      "context": "mall-set arithmetic and bitwise cases (`514` Frama-C-tighter differential",
-     "line": 130,
+     "line": 225,
      "text": "514"
     },
     {
      "context": "in`, and `api_iv_bitwise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0",
-     "line": 130,
+     "line": 225,
      "text": "0"
     },
     {
      "context": "twise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0` are kept as canonic",
-     "line": 130,
+     "line": 225,
      "text": "0.0"
     },
     {
      "context": "ations, which accounts for most of the `29` incomparable cases. The `Off",
-     "line": 130,
+     "line": 225,
      "text": "29"
     },
     {
      "context": "nd `NaN` flags separately (most of the `484` Frama-C-tighter differential",
-     "line": 131,
+     "line": 226,
      "text": "484"
     },
     {
      "context": "_widen` and `api_m_narrow` account for `403` of the `666` Frama-C-tighter",
-     "line": 132,
+     "line": 227,
      "text": "403"
     },
     {
      "context": "api_m_narrow` account for `403` of the `666` Frama-C-tighter differential",
-     "line": 132,
+     "line": 227,
      "text": "666"
     },
     {
      "context": "'s default configuration is tighter on `87` of the `268` observed variab",
-     "line": 133,
+     "line": 228,
      "text": "87"
     },
     {
      "context": "onfiguration is tighter on `87` of the `268` observed variables of the or",
-     "line": 133,
+     "line": 228,
      "text": "268"
     },
     {
      "context": "ariables of the oracle programs and on `1,566` of the `3,598` of the genera",
-     "line": 133,
+     "line": 228,
      "text": "1,566"
     },
     {
      "context": "oracle programs and on `1,566` of the `3,598` of the generated snippets. K",
-     "line": 133,
+     "line": 228,
      "text": "3,598"
     },
     {
      "context": "ecise than upstream's gauges domain on `99` of the `2,072` compared show",
-     "line": 134,
+     "line": 229,
      "text": "99"
     },
     {
      "context": "pstream's gauges domain on `99` of the `2,072` compared show points of the",
-     "line": 134,
+     "line": 229,
      "text": "2,072"
     },
     {
      "context": "oints of the generated snippets and on `3` of the `634` of the oracle p",
-     "line": 134,
+     "line": 229,
      "text": "3"
     },
     {
      "context": "e generated snippets and on `3` of the `634` of the oracle programs.",
-     "line": 134,
+     "line": 229,
      "text": "634"
     },
     {
      "context": "only interleaving over `Mint32` offset `0` without thread `join`; `Doma",
-     "line": 140,
+     "line": 235,
      "text": "0"
     }
    ],
    "flagged_wording": [],
    "note": "Section 1 is generated; the figures listed here are typed by hand and are not recomputed",
    "recorded": "listed"
+  },
+  "dropin-integration/**/*.md": {
+   "figures": 3650,
+   "files": 51,
+   "flagged_wording": {
+    "100%": 23,
+    "confirmed": 3,
+    "eliminate": 3,
+    "eliminated": 12,
+    "eliminates": 12,
+    "eliminating": 28,
+    "elimination": 1
+   },
+   "note": "drop-in layer READMEs, audits and notes; which operations run on live data and which issue a patch fixes is not computed before Phases 2 and 3",
+   "recorded": "counted"
+  },
+  "realworld-benchmark/**/*.md": {
+   "figures": 723,
+   "files": 3,
+   "flagged_wording": {
+    "100%": 6,
+    "eliminate": 1,
+    "eliminated": 12,
+    "elimination": 1
+   },
+   "note": "the root README relays named fields of one committed report; the triage of property flips in these documents is written by hand",
+   "recorded": "counted"
+  },
+  "wp-why3-proofcheck/**/*.md": {
+   "figures": 341,
+   "files": 2,
+   "flagged_wording": {
+    "100%": 7,
+    "confirmed": 1,
+    "eliminated": 7,
+    "eliminates": 1,
+    "elimination": 1
+   },
+   "note": "the root README relays named fields of this directory's committed reports; its own documents are not recomputed",
+   "recorded": "counted"
   }
  },
  "markdown_not_treated_as_claims": [
@@ -3035,15 +4302,16 @@
    "reason": "workspace rules; its numbers are versions, limits and dates"
   },
   {
+   "path": ".agents/**/*.md",
+   "reason": "instructions for agent sessions; they make no claim about the project"
+  },
+  {
    "path": "docs/ALIGNMENT_PLAN.md",
    "reason": "the plan of this alignment work; its figures are dated findings of the assessment"
   }
  ],
- "status": "partial: the root README.md, docs/ and the stage map are inventoried; the surfaces listed last are not",
+ "status": "partial: the Markdown of this repository and the stage map are inventoried (stage, companion and drop-in documents by totals only); the surfaces listed last, outside this repository, are not",
  "surfaces_not_inventoried": [
-  "*-verified/README.md and *-verified/TCB_AUDIT.md",
-  "cil-clight-bridge, wp-why3-proofcheck, realworld-benchmark and case-study README.md files",
-  "dropin-integration/**/README.md and TCB_AUDIT.md",
   "Harvester57/Frama-C-verified-fork README.md",
   "GitHub issue labels and bodies",
   "upstream report packages (../frama-c/docs/upstream/frama-c/)"

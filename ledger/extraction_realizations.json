@@ -1,0 +1,3340 @@
+{
+ "directives": 6184,
+ "extraction_files": 51,
+ "findings": [
+  {
+   "applied": 2,
+   "basis": "text",
+   "how": "applied",
+   "live": true,
+   "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established.",
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
+   "rocq": "Z.modulo",
+   "sites": "extracted `zerem` (`a mod |b|`) and a wrap-around helper",
+   "stage": "acsl-typing-verified"
+  },
+  {
+   "applied": 10,
+   "basis": "text",
+   "how": "applied",
+   "live": true,
+   "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established.",
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
+   "rocq": "Z.modulo",
+   "sites": "extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders",
+   "stage": "kernel-stdlib-aux-verified"
+  },
+  {
+   "applied": 5,
+   "basis": "text",
+   "how": "applied",
+   "live": true,
+   "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant.",
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
+   "rocq": "Z.modulo",
+   "sites": "`eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte`",
+   "stage": "parser-verified"
+  },
+  {
+   "applied": 1,
+   "basis": "text",
+   "how": "applied",
+   "live": true,
+   "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established.",
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "rocq": "Z.div_eucl",
+   "sites": "extracted Flocq division code",
+   "stage": "acsl-typing-verified"
+  },
+  {
+   "applied": 1,
+   "basis": "text",
+   "how": "applied",
+   "live": true,
+   "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call.",
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "rocq": "Z.div_eucl",
+   "sites": "extracted CompCert `divmodu2`",
+   "stage": "kernel-stdlib-aux-verified"
+  },
+  {
+   "applied": 1,
+   "basis": "source",
+   "evidence": [
+    {
+     "contains": "Z.to_pos (Z.pow base e)",
+     "extracted": "(fun x -> x) (Zarith_shim.z_pow base e)",
+     "source": "eva-gap-verified/rocq/EvaGapFloatField.v"
+    }
+   ],
+   "how": "shared",
+   "live": true,
+   "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established.",
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.to_pos",
+   "sites": "`z_pos_pow`",
+   "stage": "eva-gap-verified"
+  },
+  {
+   "applied": 1,
+   "basis": "source",
+   "evidence": [
+    {
+     "contains": "Qmake num (Z.to_pos den)",
+     "extracted": "qden = ((fun x -> x) den)",
+     "source": "logic-eval-ext-verified/rocq/LogicEvalExtApi.v"
+    }
+   ],
+   "how": "shared",
+   "live": true,
+   "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument.",
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.to_pos",
+   "sites": "`api_q`",
+   "stage": "logic-eval-ext-verified"
+  },
+  {
+   "applied": 3,
+   "basis": "source",
+   "evidence": [
+    {
+     "contains": "Z.to_pos (Z.div d g)",
+     "extracted": "((fun x -> x) (Zarith_shim.z_fdiv d g))",
+     "source": "numerors-verified/rocq/NumScalar.v"
+    },
+    {
+     "contains": "Z.to_pos (Z.pow 2 (- e))",
+     "extracted": "((fun x -> x) (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Zarith_shim.z_opp e)))",
+     "source": "numerors-verified/rocq/NumScalar.v"
+    },
+    {
+     "contains": "Z.to_pos (Zpos (Qden q) * sqrt_scale)",
+     "extracted": "let d = (fun x -> x) (Zarith_shim.z_mul q0.qden sqrt_scale) in",
+     "source": "numerors-verified/rocq/FieldInterval.v"
+    }
+   ],
+   "how": "shared",
+   "live": true,
+   "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed.",
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.to_pos",
+   "sites": "`qnorm`, `pow2q`, `qsqrt_pair`",
+   "stage": "numerors-verified"
+  }
+ ],
+ "probe": {
+  "cases": 317,
+  "file": "ledger/extraction_probe.json",
+  "image": "rte-rocq:local",
+  "note": "No difference means no difference on this grid; it is not a proof.",
+  "ocaml": "5.5.2",
+  "rocq": "The Rocq Prover, version 9.2"
+ },
+ "problems": {
+  "allowlist_entry_without_directive": [],
+  "finding_evidence_missing": [],
+  "finding_without_use": [],
+  "probe_missing": [],
+  "shim_identifier_missing": [],
+  "unreviewed": [],
+  "use_not_listed": []
+ },
+ "realizations": [
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Flocq's conversion from `BinarySingleNaN` to `Binary` floats. The realization rebuilds the value constructor by constructor, or calls the extracted `bSN2B`, with a fixed NaN payload. Not compared with Rocq by any tool.",
+   "names": [
+    "Flocq.IEEE754.Binary.BSN2B'"
+   ],
+   "ocaml": "(fun _ _ x -> match x with B754_zero s -> B754_zero0 s | B754_infinity s -> B754_infinity0 s | B754_nan -> B754_nan0 (false, Zarith_shim.z_one) | B754_finite (s, m, e) -> B754_finite0 (s, m, e))",
+   "rocq": "Binary.BSN2B'",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Flocq's conversion from `BinarySingleNaN` to `Binary` floats. The realization rebuilds the value constructor by constructor, or calls the extracted `bSN2B`, with a fixed NaN payload. Not compared with Rocq by any tool.",
+   "names": [
+    "Flocq.IEEE754.Binary.BSN2B'"
+   ],
+   "ocaml": "(fun prec emax x -> bSN2B prec emax (B754_nan0 (false, Zarith_shim.z_one)) x)",
+   "rocq": "Binary.BSN2B'",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "FvalBits.fb_flt32_to_bits"
+   ],
+   "ocaml": "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)",
+   "rocq": "FvalBits.fb_flt32_to_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "FvalBits.fb_flt64_to_bits"
+   ],
+   "ocaml": "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)",
+   "rocq": "FvalBits.fb_flt64_to_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_abs"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_abs)",
+   "rocq": "FvalFloat.flt_abs",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_add"
+   ],
+   "ocaml": "Float_shim.f_add",
+   "rocq": "FvalFloat.flt_add",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_ceil"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_ceil)",
+   "rocq": "FvalFloat.flt_ceil",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_conv"
+   ],
+   "ocaml": "Float_shim.f_conv",
+   "rocq": "FvalFloat.flt_conv",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_div"
+   ],
+   "ocaml": "Float_shim.f_div",
+   "rocq": "FvalFloat.flt_div",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_floor"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_floor)",
+   "rocq": "FvalFloat.flt_floor",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_ieee_compare"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_ieee_compare)",
+   "rocq": "FvalFloat.flt_ieee_compare",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_inf"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_inf)",
+   "rocq": "FvalFloat.flt_inf",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_is_finite"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_is_finite)",
+   "rocq": "FvalFloat.flt_is_finite",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_is_inf"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_is_inf)",
+   "rocq": "FvalFloat.flt_is_inf",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_is_nan"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_is_nan)",
+   "rocq": "FvalFloat.flt_is_nan",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_max_fin"
+   ],
+   "ocaml": "Float_shim.f_max_fin",
+   "rocq": "FvalFloat.flt_max_fin",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_min_sub"
+   ],
+   "ocaml": "Float_shim.f_min_sub",
+   "rocq": "FvalFloat.flt_min_sub",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_mul"
+   ],
+   "ocaml": "Float_shim.f_mul",
+   "rocq": "FvalFloat.flt_mul",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_nan"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_nan)",
+   "rocq": "FvalFloat.flt_nan",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_neg"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_neg)",
+   "rocq": "FvalFloat.flt_neg",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_next"
+   ],
+   "ocaml": "Float_shim.f_next",
+   "rocq": "FvalFloat.flt_next",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_of_Z"
+   ],
+   "ocaml": "Float_shim.f_of_Z",
+   "rocq": "FvalFloat.flt_of_Z",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_prev"
+   ],
+   "ocaml": "Float_shim.f_prev",
+   "rocq": "FvalFloat.flt_prev",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_round"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_round)",
+   "rocq": "FvalFloat.flt_round",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Selects the float shim's rounding function by the integer that realizes `int_round_mode`. Not compared with the Rocq definition by any tool.",
+   "names": [
+    "FvalFloat.flt_round_integral"
+   ],
+   "ocaml": "(fun _ _ rm x -> if rm = 0 then Float_shim.f_floor x else if rm = 1 then Float_shim.f_ceil x else if rm = 2 then Float_shim.f_trunc x else Float_shim.f_round x)",
+   "rocq": "FvalFloat.flt_round_integral",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_sign"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_sign)",
+   "rocq": "FvalFloat.flt_sign",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_sqrt"
+   ],
+   "ocaml": "Float_shim.f_sqrt",
+   "rocq": "FvalFloat.flt_sqrt",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_sub"
+   ],
+   "ocaml": "Float_shim.f_sub",
+   "rocq": "FvalFloat.flt_sub",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_total_compare"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_total_compare)",
+   "rocq": "FvalFloat.flt_total_compare",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_trunc"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_trunc)",
+   "rocq": "FvalFloat.flt_trunc",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_trunc_to_Z"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_trunc_to_Z)",
+   "rocq": "FvalFloat.flt_trunc_to_Z",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two.",
+   "names": [
+    "FvalFloat.flt_zero"
+   ],
+   "ocaml": "(fun _ _ -> Float_shim.f_zero)",
+   "rocq": "FvalFloat.flt_zero",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Euclidean quotient and remainder of the stage's own specification (`IvalSpec`), realized by the integer shim. The probe covers standard-library functions only, so this pair is not run against its Rocq definition.",
+   "names": [
+    "IvalSpec.ediv_eucl"
+   ],
+   "ocaml": "Zarith_shim.z_ediv",
+   "rocq": "IvalSpec.ediv_eucl",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Euclidean quotient and remainder of the stage's own specification (`IvalSpec`), realized by the integer shim. The probe covers standard-library functions only, so this pair is not run against its Rocq definition.",
+   "names": [
+    "IvalSpec.erem_eucl"
+   ],
+   "ocaml": "Zarith_shim.z_erem",
+   "rocq": "IvalSpec.erem_eucl",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 6,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt32_of_bits"
+   ],
+   "ocaml": "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int32.logor acc bit) in Int32.float_of_bits (go 0 b 0l))",
+   "rocq": "IvalUnified.flt32_of_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt32_of_bits"
+   ],
+   "ocaml": "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int32.logor acc bit) in Stdlib.Int32.float_of_bits (go 0 b 0l))",
+   "rocq": "IvalUnified.flt32_of_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 6,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt32_to_bits"
+   ],
+   "ocaml": "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)",
+   "rocq": "IvalUnified.flt32_to_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt32_to_bits"
+   ],
+   "ocaml": "(fun f -> let b = Stdlib.Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int32.logand (Stdlib.Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)",
+   "rocq": "IvalUnified.flt32_to_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 6,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt64_of_bits"
+   ],
+   "ocaml": "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int64.logor acc bit) in Int64.float_of_bits (go 0 b 0L))",
+   "rocq": "IvalUnified.flt64_of_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt64_of_bits"
+   ],
+   "ocaml": "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int64.logor acc bit) in Stdlib.Int64.float_of_bits (go 0 b 0L))",
+   "rocq": "IvalUnified.flt64_of_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 6,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt64_to_bits"
+   ],
+   "ocaml": "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)",
+   "rocq": "IvalUnified.flt64_to_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt64_to_bits"
+   ],
+   "ocaml": "(fun f -> let b = Stdlib.Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int64.logand (Stdlib.Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)",
+   "rocq": "IvalUnified.flt64_to_bits",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 7,
+   "detail": "Rounds with the float shim, then converts to an integer with the float shim. Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt_ceil_to_Z"
+   ],
+   "ocaml": "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_ceil x))",
+   "rocq": "IvalUnified.flt_ceil_to_Z",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 7,
+   "detail": "Rounds with the float shim, then converts to an integer with the float shim. Not compared with the Rocq definition by any tool.",
+   "names": [
+    "IvalUnified.flt_floor_to_Z"
+   ],
+   "ocaml": "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_floor x))",
+   "rocq": "IvalUnified.flt_floor_to_Z",
+   "verdict": "trusted"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "N"
+   ],
+   "ocaml": "Zarith_shim.z_zero",
+   "part": "constructor 1",
+   "rocq": "N",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "N"
+   ],
+   "ocaml": "(fun p -> p)",
+   "part": "constructor 2",
+   "rocq": "N",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "N"
+   ],
+   "ocaml": "(fun f0 fpos n -> Zarith_shim.z_n_case f0 fpos n)",
+   "part": "match",
+   "rocq": "N",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 50,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "N"
+   ],
+   "ocaml": "Zarith_shim.z_n_case",
+   "part": "match",
+   "rocq": "N",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.compare"
+   ],
+   "ocaml": "Zarith_shim.z_compare",
+   "rocq": "N.compare",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 14 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.double"
+   ],
+   "ocaml": "Zarith_shim.z_double",
+   "rocq": "N.double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 22,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.land"
+   ],
+   "ocaml": "Zarith_shim.z_land",
+   "rocq": "N.land",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.ldiff"
+   ],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "rocq": "N.ldiff",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.leb"
+   ],
+   "ocaml": "Zarith_shim.z_leb",
+   "rocq": "N.leb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.lor"
+   ],
+   "ocaml": "Zarith_shim.z_lor",
+   "rocq": "N.lor",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.lxor"
+   ],
+   "ocaml": "Zarith_shim.z_lxor",
+   "rocq": "N.lxor",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "12 of 182 grid points differ; at (2, 0) Rocq gives 1 2 and the realization gives 0 2",
+   "names": [
+    "Corelib.BinNums.NatDef.N.pos_div_eucl"
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "use": {
+    "absent": [
+     "acsl-typing-verified",
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cil-transform-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "eacsl-ext-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-glue-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "from-pdg-slicing-verified",
+     "fval-verified",
+     "gauges-verified",
+     "hptmap-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "kernel-spec-verified",
+     "kernel-stdlib-aux-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "parser-verified",
+     "specialized-plugins-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified",
+     "wp-backend-verified",
+     "wp-gap-verified",
+     "wp-region-why3-verified",
+     "wp-vc-verified"
+    ],
+    "shared": [
+     "cil-verified",
+     "eacsl-verified",
+     "engine-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "rte-verified",
+     "subdivided-eval-verified",
+     "wp-qed-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 23,
+   "detail": "no difference on 196 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.sub"
+   ],
+   "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))",
+   "rocq": "N.sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 27,
+   "detail": "91 of 196 grid points differ; at (0, 1) Rocq gives 0 and the realization gives -1",
+   "names": [
+    "Corelib.BinNums.NatDef.N.sub"
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "use": {
+    "absent": [
+     "memexec-verified",
+     "mthread-verified"
+    ],
+    "shared": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "init-scoping-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "model-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 14 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.succ_double"
+   ],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "rocq": "N.succ_double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 14 grid points",
+   "names": [
+    "Corelib.BinNums.NatDef.N.succ_pos"
+   ],
+   "ocaml": "Zarith_shim.z_succ",
+   "rocq": "N.succ_pos",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.add"
+   ],
+   "ocaml": "(+)",
+   "rocq": "Nat.add",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.add"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max 0 a + Stdlib.max 0 b)",
+   "rocq": "Nat.add",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Nat.div"
+   ],
+   "ocaml": "(fun a b -> if b = 0 then 0 else a / b)",
+   "rocq": "Nat.div",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 2,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.eqb",
+    "Nat.eqb"
+   ],
+   "ocaml": "(=)",
+   "rocq": "Nat.eqb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.eqb"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max 0 a = Stdlib.max 0 b)",
+   "rocq": "Nat.eqb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.leb"
+   ],
+   "ocaml": "(<=)",
+   "rocq": "Nat.leb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.leb"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max 0 a <= Stdlib.max 0 b)",
+   "rocq": "Nat.leb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 6,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.ltb",
+    "Nat.ltb"
+   ],
+   "ocaml": "(<)",
+   "rocq": "Nat.ltb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.ltb"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max 0 a < Stdlib.max 0 b)",
+   "rocq": "Nat.ltb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.max"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max (Stdlib.max 0 a) (Stdlib.max 0 b))",
+   "rocq": "Nat.max",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 5,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.max",
+    "Nat.max"
+   ],
+   "ocaml": "Stdlib.max",
+   "rocq": "Nat.max",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.min"
+   ],
+   "ocaml": "(fun a b -> Stdlib.min (Stdlib.max 0 a) (Stdlib.max 0 b))",
+   "rocq": "Nat.min",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.modulo"
+   ],
+   "ocaml": "(fun a b -> if b = 0 then a else a mod b)",
+   "rocq": "Nat.modulo",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.mul"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max 0 a * Stdlib.max 0 b)",
+   "rocq": "Nat.mul",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.sub"
+   ],
+   "ocaml": "(fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b))",
+   "rocq": "Nat.sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.sub",
+    "Nat.sub"
+   ],
+   "ocaml": "(fun a b -> let d = a - b in if d < 0 then 0 else d)",
+   "rocq": "Nat.sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 64 grid points",
+   "names": [
+    "Init.Nat.sub"
+   ],
+   "ocaml": "(fun a b -> let r = a - b in if r < 0 then 0 else r)",
+   "rocq": "Nat.sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 14 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.Ndouble"
+   ],
+   "ocaml": "Zarith_shim.z_double",
+   "rocq": "Pos.Ndouble",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 14 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.Nsucc_double"
+   ],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "rocq": "Pos.Nsucc_double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.add",
+    "Corelib.BinNums.PosDef.Pos.add"
+   ],
+   "ocaml": "Zarith_shim.z_add",
+   "rocq": "Pos.add",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.add_carry",
+    "Corelib.BinNums.PosDef.Pos.add_carry"
+   ],
+   "ocaml": "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))",
+   "rocq": "Pos.add_carry",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.compare",
+    "Corelib.BinNums.PosDef.Pos.compare"
+   ],
+   "ocaml": "Zarith_shim.z_compare",
+   "rocq": "Pos.compare",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 32,
+   "detail": "26 of 507 grid points differ; at (-1, 1, 1) Rocq gives -1 and the realization gives 0",
+   "names": [
+    "BinPos.Pos.compare_cont",
+    "Corelib.BinNums.PosDef.Pos.compare_cont"
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "rocq": "Pos.compare_cont",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 3,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.div2"
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_shiftr a Zarith_shim.z_one))",
+   "rocq": "Pos.div2",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 42,
+   "detail": "1 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.div2"
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "rocq": "Pos.div2",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cil-transform-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "eacsl-ext-verified",
+     "eacsl-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-glue-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "from-pdg-slicing-verified",
+     "fval-verified",
+     "gauges-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "kernel-spec-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "specialized-plugins-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified",
+     "wp-backend-verified",
+     "wp-gap-verified",
+     "wp-qed-verified",
+     "wp-region-why3-verified",
+     "wp-vc-verified"
+    ],
+    "shared": [
+     "cil-verified",
+     "hptmap-verified",
+     "rte-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 5,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.div2"
+   ],
+   "ocaml": "(fun a -> if Zarith_shim.z_eqb a Zarith_shim.z_one then a else Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "rocq": "Pos.div2",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.div2_up"
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)",
+   "rocq": "Pos.div2_up",
+   "verdict": "checked"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.double_mask",
+    "Corelib.BinNums.PosDef.Pos.double_mask"
+   ],
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_mask",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "domain-product-verified",
+     "fval-verified",
+     "memexec-verified",
+     "multidim-verified"
+    ],
+    "shared": [
+     "equality-verified",
+     "gauges-verified",
+     "logic-eval-ext-verified",
+     "numerors-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.double_pred_mask",
+    "Corelib.BinNums.PosDef.Pos.double_pred_mask"
+   ],
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_pred_mask",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "domain-product-verified",
+     "fval-verified",
+     "memexec-verified",
+     "multidim-verified"
+    ],
+    "shared": [
+     "equality-verified",
+     "gauges-verified",
+     "logic-eval-ext-verified",
+     "numerors-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.eqb",
+    "Corelib.BinNums.PosDef.Pos.eqb"
+   ],
+   "ocaml": "Zarith_shim.z_eqb",
+   "rocq": "Pos.eqb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.gcd"
+   ],
+   "ocaml": "Zarith_shim.z_gcd",
+   "rocq": "Pos.gcd",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 32,
+   "detail": "118 of 1352 grid points differ; at (0, 2, 2) Rocq gives 1 and the realization gives 2",
+   "names": [
+    "BinPos.Pos.gcdn"
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
+   "rocq": "Pos.gcdn",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 27,
+   "detail": "189 of 189 grid points differ; at (-9, 1) Rocq gives -8 and the realization gives -9",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.iter"
+   ],
+   "ocaml": "(fun _ x _ -> x)",
+   "rocq": "Pos.iter",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 4,
+   "detail": "no difference on 189 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.iter"
+   ],
+   "ocaml": "(let rec pos_iter f x n = Zarith_shim.z_pos_case (fun q -> f (pos_iter f (pos_iter f x q) q)) (fun q -> pos_iter f (pos_iter f x q) q) (fun () -> f x) n in pos_iter)",
+   "rocq": "Pos.iter",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.land"
+   ],
+   "ocaml": "Zarith_shim.z_land",
+   "rocq": "Pos.land",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.ldiff"
+   ],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "rocq": "Pos.ldiff",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 44,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.leb",
+    "Corelib.BinNums.PosDef.Pos.leb"
+   ],
+   "ocaml": "Zarith_shim.z_leb",
+   "rocq": "Pos.leb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.lor"
+   ],
+   "ocaml": "Zarith_shim.z_lor",
+   "rocq": "Pos.lor",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 23,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.ltb"
+   ],
+   "ocaml": "Zarith_shim.z_ltb",
+   "rocq": "Pos.ltb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.lxor"
+   ],
+   "ocaml": "Zarith_shim.z_lxor",
+   "rocq": "Pos.lxor",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.mul",
+    "Corelib.BinNums.PosDef.Pos.mul"
+   ],
+   "ocaml": "Zarith_shim.z_mul",
+   "rocq": "Pos.mul",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 8 grid points",
+   "names": [
+    "BinPos.Pos.of_succ_nat",
+    "Corelib.BinNums.PosDef.Pos.of_succ_nat"
+   ],
+   "ocaml": "(fun n -> let rec go k = if k <= 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go (Stdlib.max 0 n + 1))",
+   "rocq": "Pos.of_succ_nat",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "Corelib.BinNums.PosDef.Pos.pred_N"
+   ],
+   "ocaml": "Zarith_shim.z_pred",
+   "rocq": "Pos.pred_N",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 50,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "BinPos.Pos.pred_double",
+    "Corelib.BinNums.PosDef.Pos.pred_double"
+   ],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "rocq": "Pos.pred_double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 22,
+   "detail": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
+   "names": [
+    "BinPos.Pos.size"
+   ],
+   "ocaml": "(fun _ -> Zarith_shim.z_zero)",
+   "rocq": "Pos.size",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "offsetmap-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 28,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "BinPos.Pos.size"
+   ],
+   "ocaml": "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))",
+   "rocq": "Pos.size",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 32,
+   "detail": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
+   "names": [
+    "BinPos.Pos.size_nat"
+   ],
+   "ocaml": "(fun _ -> 0)",
+   "rocq": "Pos.size_nat",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 23,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.sqrtrem",
+    "Corelib.BinNums.PosDef.Pos.sqrtrem"
+   ],
+   "ocaml": "(fun a -> (a, a))",
+   "rocq": "Pos.sqrtrem",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "equality-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 23,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.sqrtrem_step",
+    "Corelib.BinNums.PosDef.Pos.sqrtrem_step"
+   ],
+   "ocaml": "(fun _ _ p -> p)",
+   "rocq": "Pos.sqrtrem_step",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "equality-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 24,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "BinPos.Pos.sub",
+    "Corelib.BinNums.PosDef.Pos.sub"
+   ],
+   "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))",
+   "rocq": "Pos.sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 26,
+   "detail": "91 of 169 grid points differ; at (1, 1) Rocq gives 1 and the realization gives 0",
+   "names": [
+    "BinPos.Pos.sub",
+    "Corelib.BinNums.PosDef.Pos.sub"
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "use": {
+    "absent": [
+     "memexec-verified",
+     "mthread-verified"
+    ],
+    "shared": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "eva-gap-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "init-scoping-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "model-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "offsetmap-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 12,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.sub_mask",
+    "Corelib.BinNums.PosDef.Pos.sub_mask"
+   ],
+   "ocaml": "(fun _ _ -> assert false)",
+   "rocq": "Pos.sub_mask",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "domain-product-verified",
+     "equality-verified",
+     "fval-verified",
+     "gauges-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "memexec-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 12,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.sub_mask_carry",
+    "Corelib.BinNums.PosDef.Pos.sub_mask_carry"
+   ],
+   "ocaml": "(fun _ _ -> assert false)",
+   "rocq": "Pos.sub_mask_carry",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "domain-product-verified",
+     "equality-verified",
+     "fval-verified",
+     "gauges-verified",
+     "ival-verified",
+     "logic-eval-ext-verified",
+     "memexec-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 13 grid points",
+   "names": [
+    "BinPos.Pos.succ",
+    "Corelib.BinNums.PosDef.Pos.succ"
+   ],
+   "ocaml": "Zarith_shim.z_succ",
+   "rocq": "Pos.succ",
+   "verdict": "checked"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
+   "names": [
+    "BinPos.Pos.succ_double_mask",
+    "Corelib.BinNums.PosDef.Pos.succ_double_mask"
+   ],
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.succ_double_mask",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "domain-product-verified",
+     "fval-verified",
+     "memexec-verified",
+     "multidim-verified"
+    ],
+    "shared": [
+     "equality-verified",
+     "gauges-verified",
+     "logic-eval-ext-verified",
+     "numerors-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "Z"
+   ],
+   "ocaml": "Zarith_shim.z_zero",
+   "part": "constructor 1",
+   "rocq": "Z",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "Z"
+   ],
+   "ocaml": "(fun p -> p)",
+   "part": "constructor 2",
+   "rocq": "Z",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "Z"
+   ],
+   "ocaml": "Zarith_shim.z_opp",
+   "part": "constructor 3",
+   "rocq": "Z",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "Z"
+   ],
+   "ocaml": "(fun f0 fpos fneg z -> Zarith_shim.z_case f0 fpos fneg z)",
+   "part": "match",
+   "rocq": "Z",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 50,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "Z"
+   ],
+   "ocaml": "Zarith_shim.z_case",
+   "part": "match",
+   "rocq": "Z",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.abs"
+   ],
+   "ocaml": "Zarith_shim.z_abs",
+   "rocq": "Z.abs",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 25,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.abs_N"
+   ],
+   "ocaml": "Zarith_shim.z_abs",
+   "rocq": "Z.abs_N",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.add",
+    "Z.add"
+   ],
+   "ocaml": "Zarith_shim.z_add",
+   "rocq": "Z.add",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.compare",
+    "Z.compare"
+   ],
+   "ocaml": "Zarith_shim.z_compare",
+   "rocq": "Z.compare",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.div"
+   ],
+   "ocaml": "Zarith_shim.z_fdiv",
+   "rocq": "Z.div",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.div2",
+    "Z.div2"
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "rocq": "Z.div2",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 3,
+   "detail": "20 of 441 grid points differ; at (-9, 0) Rocq gives 0 -9 and the realization gives 0 0",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.div_eucl",
+    "Z.div_eucl"
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "rocq": "Z.div_eucl",
+   "use": {
+    "absent": [
+     "parser-verified"
+    ],
+    "applied": [
+     "acsl-typing-verified",
+     "kernel-stdlib-aux-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 48,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.div_eucl",
+    "Z.div_eucl"
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.div_eucl",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.double",
+    "Z.double"
+   ],
+   "ocaml": "Zarith_shim.z_double",
+   "rocq": "Z.double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.eqb",
+    "Z.eqb"
+   ],
+   "ocaml": "Zarith_shim.z_eqb",
+   "rocq": "Z.eqb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 8,
+   "detail": "11 of 21 grid points differ; at (-8) Rocq gives 1 and the realization gives 0",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.even",
+    "Z.even"
+   ],
+   "ocaml": "(fun _ -> false)",
+   "rocq": "Z.even",
+   "use": {
+    "absent": [
+     "builtins-float-verified",
+     "cvalue-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "numerors-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 29,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.even",
+    "Z.even"
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)",
+   "rocq": "Z.even",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 5,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.even",
+    "Z.even"
+   ],
+   "ocaml": "(fun x -> Zarith_shim.z_eqb (Zarith_shim.z_land x Zarith_shim.z_one) Zarith_shim.z_zero)",
+   "rocq": "Z.even",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.gcd"
+   ],
+   "ocaml": "Zarith_shim.z_gcd",
+   "rocq": "Z.gcd",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.geb"
+   ],
+   "ocaml": "Zarith_shim.z_geb",
+   "rocq": "Z.geb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.gtb"
+   ],
+   "ocaml": "Zarith_shim.z_gtb",
+   "rocq": "Z.gtb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.land"
+   ],
+   "ocaml": "Zarith_shim.z_land",
+   "rocq": "Z.land",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.lcm"
+   ],
+   "ocaml": "Zarith_shim.z_lcm",
+   "rocq": "Z.lcm",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.leb",
+    "Z.leb"
+   ],
+   "ocaml": "Zarith_shim.z_leb",
+   "rocq": "Z.leb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.lnot"
+   ],
+   "ocaml": "Zarith_shim.z_lnot",
+   "rocq": "Z.lnot",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.log2"
+   ],
+   "ocaml": "Zarith_shim.z_log2",
+   "rocq": "Z.log2",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.lor"
+   ],
+   "ocaml": "Zarith_shim.z_lor",
+   "rocq": "Z.lor",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.ltb",
+    "Z.ltb"
+   ],
+   "ocaml": "Zarith_shim.z_ltb",
+   "rocq": "Z.ltb",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.lxor"
+   ],
+   "ocaml": "Zarith_shim.z_lxor",
+   "rocq": "Z.lxor",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.max",
+    "Z.max"
+   ],
+   "ocaml": "Zarith_shim.z_max",
+   "rocq": "Z.max",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.min",
+    "Z.min"
+   ],
+   "ocaml": "Zarith_shim.z_min",
+   "rocq": "Z.min",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 3,
+   "detail": "20 of 441 grid points differ; at (-9, 0) Rocq gives -9 and the realization gives 0",
+   "names": [
+    "Z.modulo"
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
+   "rocq": "Z.modulo",
+   "use": {
+    "applied": [
+     "acsl-typing-verified",
+     "kernel-stdlib-aux-verified",
+     "parser-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 48,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.modulo"
+   ],
+   "ocaml": "Zarith_shim.z_fmod",
+   "rocq": "Z.modulo",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.mul",
+    "Z.mul"
+   ],
+   "ocaml": "Zarith_shim.z_mul",
+   "rocq": "Z.mul",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 31,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.odd"
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)",
+   "rocq": "Z.odd",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 14 grid points",
+   "names": [
+    "Z.of_N"
+   ],
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.of_N",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 8 grid points",
+   "names": [
+    "Z.of_nat"
+   ],
+   "ocaml": "(fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)",
+   "rocq": "Z.of_nat",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 11,
+   "detail": "no difference on 8 grid points",
+   "names": [
+    "Z.of_nat"
+   ],
+   "ocaml": "(let rec of_int n = if n <= 0 then Zarith_shim.z_zero else if n = 1 then Zarith_shim.z_one else if n land 1 = 0 then Zarith_shim.z_2p (of_int (n lsr 1)) else Zarith_shim.z_2p1 (of_int (n lsr 1)) in of_int)",
+   "rocq": "Z.of_nat",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 24,
+   "detail": "no difference on 15 grid points",
+   "names": [
+    "Z.ones"
+   ],
+   "ocaml": "(fun n -> Zarith_shim.z_pred (Zarith_shim.z_shiftl Zarith_shim.z_one n))",
+   "rocq": "Z.ones",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.opp",
+    "Z.opp"
+   ],
+   "ocaml": "Zarith_shim.z_opp",
+   "rocq": "Z.opp",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 3,
+   "detail": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives 0 0",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.pos_div_eucl",
+    "Z.pos_div_eucl"
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "rocq": "Z.pos_div_eucl",
+   "use": {
+    "absent": [
+     "acsl-typing-verified",
+     "kernel-stdlib-aux-verified",
+     "parser-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 48,
+   "detail": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives -1 -8",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.pos_div_eucl",
+    "Z.pos_div_eucl"
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "bitwise-offsm-verified",
+     "builtins-float-verified",
+     "builtins-mem-verified",
+     "cil-clight-bridge",
+     "cil-transform-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "eacsl-ext-verified",
+     "equality-verified",
+     "eva-gap-verified",
+     "eva-glue-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "from-pdg-slicing-verified",
+     "fval-verified",
+     "gauges-verified",
+     "hptmap-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "ival-verified",
+     "kernel-spec-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "model-verified",
+     "mthread-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "offsetmap-verified",
+     "specialized-plugins-verified",
+     "symbolic-locs-verified",
+     "taint-verified",
+     "traces-verified",
+     "wp-backend-verified",
+     "wp-gap-verified",
+     "wp-region-why3-verified",
+     "wp-vc-verified"
+    ],
+    "shared": [
+     "cil-verified",
+     "eacsl-verified",
+     "engine-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "rte-verified",
+     "subdivided-eval-verified",
+     "wp-qed-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 169 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.pos_sub",
+    "Z.pos_sub"
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Z.pos_sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 315 grid points",
+   "names": [
+    "Z.pow"
+   ],
+   "ocaml": "Zarith_shim.z_pow",
+   "rocq": "Z.pow",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 189 grid points",
+   "names": [
+    "Z.pow_pos"
+   ],
+   "ocaml": "Zarith_shim.z_pow",
+   "rocq": "Z.pow_pos",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.pred"
+   ],
+   "ocaml": "Zarith_shim.z_pred",
+   "rocq": "Z.pred",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.pred_double",
+    "Z.pred_double"
+   ],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "rocq": "Z.pred_double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.quot"
+   ],
+   "ocaml": "Zarith_shim.z_quot",
+   "rocq": "Z.quot",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.quotrem"
+   ],
+   "ocaml": "Zarith_shim.z_quot_rem",
+   "rocq": "Z.quotrem",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Z.rem"
+   ],
+   "ocaml": "Zarith_shim.z_rem",
+   "rocq": "Z.rem",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 315 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.shiftl",
+    "Z.shiftl"
+   ],
+   "ocaml": "Zarith_shim.z_shiftl",
+   "rocq": "Z.shiftl",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 315 grid points",
+   "names": [
+    "Z.shiftr"
+   ],
+   "ocaml": "Zarith_shim.z_shiftr",
+   "rocq": "Z.shiftr",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 23,
+   "detail": "20 of 21 grid points differ; at (-9) Rocq gives 0 0 and the realization gives -9 -9",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.sqrtrem",
+    "Z.sqrtrem"
+   ],
+   "ocaml": "(fun a -> (a, a))",
+   "rocq": "Z.sqrtrem",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "engine-verified",
+     "equality-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "gauges-verified",
+     "init-scoping-verified",
+     "inout-sign-verified",
+     "logic-eval-ext-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "multidim-glue-verified",
+     "multidim-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 441 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.sub",
+    "Z.sub"
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Z.sub",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.succ"
+   ],
+   "ocaml": "Zarith_shim.z_succ",
+   "rocq": "Z.succ",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 51,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.succ_double",
+    "Z.succ_double"
+   ],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "rocq": "Z.succ_double",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 25,
+   "detail": "no difference on 315 grid points",
+   "names": [
+    "Z.testbit"
+   ],
+   "ocaml": "(fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)",
+   "rocq": "Z.testbit",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 1,
+   "detail": "no difference on 315 grid points",
+   "names": [
+    "Z.testbit"
+   ],
+   "ocaml": "(fun z n -> if Zarith_shim.z_ltb n Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr z n) Zarith_shim.z_one) Zarith_shim.z_one)",
+   "rocq": "Z.testbit",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 25,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Z.to_N"
+   ],
+   "ocaml": "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)",
+   "rocq": "Z.to_N",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 11,
+   "detail": "no difference on 15 grid points",
+   "names": [
+    "Z.to_nat"
+   ],
+   "ocaml": "(fun z -> if Zarith_shim.z_leb z Zarith_shim.z_zero then 0 else let rec to_int p = Zarith_shim.z_pos_case (fun q -> (to_int q lsl 1) lor 1) (fun q -> to_int q lsl 1) (fun () -> 1) p in to_int z)",
+   "rocq": "Z.to_nat",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 24,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.to_pos",
+    "Z.to_pos"
+   ],
+   "ocaml": "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)",
+   "rocq": "Z.to_pos",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 5,
+   "detail": "no difference on 21 grid points",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.to_pos",
+    "Z.to_pos"
+   ],
+   "ocaml": "(fun x -> if Zarith_shim.z_leb x Zarith_shim.z_zero then Zarith_shim.z_one else x)",
+   "rocq": "Z.to_pos",
+   "verdict": "checked"
+  },
+  {
+   "basis": "probe",
+   "declared_in": 15,
+   "detail": "11 of 21 grid points differ; at (-9) Rocq gives 1 and the realization gives -9",
+   "names": [
+    "Corelib.BinNums.IntDef.Z.to_pos",
+    "Z.to_pos"
+   ],
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.to_pos",
+   "use": {
+    "absent": [
+     "apron-glue-verified",
+     "builtins-float-verified",
+     "cvalue-verified",
+     "domain-product-verified",
+     "eva-infra-verified",
+     "eval-transfer-verified",
+     "fval-verified",
+     "logic-eval-verified",
+     "memexec-verified",
+     "multidim-verified"
+    ],
+    "shared": [
+     "eva-gap-verified",
+     "logic-eval-ext-verified",
+     "numerors-verified",
+     "octagons-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "differs"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "Float_shim.f_zero",
+   "part": "constructor 1",
+   "rocq": "binary_float",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "Float_shim.f_inf",
+   "part": "constructor 2",
+   "rocq": "binary_float",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "Float_shim.f_nan",
+   "part": "constructor 3",
+   "rocq": "binary_float",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 3,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "(fun (s, m, e) -> let x = Stdlib.ldexp (Q.to_float (Q.of_bigint m)) (Q.to_int (Q.of_bigint e)) in if s then Stdlib.Float.neg x else x)",
+   "part": "constructor 4",
+   "rocq": "binary_float",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 5,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "(fun _ _ _ -> Float_shim.f_nan)",
+   "part": "constructor 4",
+   "rocq": "binary_float",
+   "use": {
+    "absent": [
+     "cvalue-verified",
+     "engine-verified",
+     "init-scoping-verified",
+     "rich-engine-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 4,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "(fun _ _ _ -> assert false)",
+   "part": "constructor 4",
+   "rocq": "binary_float",
+   "use": {
+    "absent": [
+     "builtins-float-verified",
+     "fval-verified",
+     "logic-eval-ext-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 7,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "(fun _ _ _ _ _ -> Float_shim.f_nan)",
+   "part": "match",
+   "rocq": "binary_float",
+   "use": {
+    "absent": [
+     "cvalue-verified",
+     "engine-verified",
+     "init-scoping-verified",
+     "partitioning-verified",
+     "rich-engine-verified",
+     "subdivided-eval-verified",
+     "symbolic-locs-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 4,
+   "detail": "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments.",
+   "names": [
+    "BinarySingleNaN.binary_float"
+   ],
+   "ocaml": "(fun _ _ _ _ _ -> assert false)",
+   "part": "match",
+   "rocq": "binary_float",
+   "use": {
+    "absent": [
+     "builtins-float-verified",
+     "fval-verified",
+     "logic-eval-ext-verified",
+     "octagons-verified"
+    ]
+   },
+   "verdict": "placeholder"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "bool"
+   ],
+   "ocaml": "true",
+   "part": "constructor 1",
+   "rocq": "bool",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "bool"
+   ],
+   "ocaml": "false",
+   "part": "constructor 2",
+   "rocq": "bool",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
+   "names": [
+    "comparison"
+   ],
+   "ocaml": "0",
+   "part": "constructor 1",
+   "rocq": "comparison",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
+   "names": [
+    "comparison"
+   ],
+   "ocaml": "(-1)",
+   "part": "constructor 2",
+   "rocq": "comparison",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
+   "names": [
+    "comparison"
+   ],
+   "ocaml": "1",
+   "part": "constructor 3",
+   "rocq": "comparison",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 49,
+   "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
+   "names": [
+    "comparison"
+   ],
+   "ocaml": "(fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())",
+   "part": "match",
+   "rocq": "comparison",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
+   "names": [
+    "comparison"
+   ],
+   "ocaml": "(fun feq flt fgt c -> if c = 0 then feq () else if c < 0 then flt () else fgt ())",
+   "part": "match",
+   "rocq": "comparison",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "The stage's rounding selector is represented by the integers 0 to 3.",
+   "names": [
+    "FvalFloat.int_round_mode"
+   ],
+   "ocaml": "0",
+   "part": "constructor 1",
+   "rocq": "int_round_mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "The stage's rounding selector is represented by the integers 0 to 3.",
+   "names": [
+    "FvalFloat.int_round_mode"
+   ],
+   "ocaml": "1",
+   "part": "constructor 2",
+   "rocq": "int_round_mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "The stage's rounding selector is represented by the integers 0 to 3.",
+   "names": [
+    "FvalFloat.int_round_mode"
+   ],
+   "ocaml": "2",
+   "part": "constructor 3",
+   "rocq": "int_round_mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "The stage's rounding selector is represented by the integers 0 to 3.",
+   "names": [
+    "FvalFloat.int_round_mode"
+   ],
+   "ocaml": "3",
+   "part": "constructor 4",
+   "rocq": "int_round_mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "The stage's rounding selector is represented by the integers 0 to 3.",
+   "names": [
+    "FvalFloat.int_round_mode"
+   ],
+   "ocaml": "(fun fFl fCe fTr fRd m -> if m = 0 then fFl () else if m = 1 then fCe () else if m = 2 then fTr () else fRd ())",
+   "part": "match",
+   "rocq": "int_round_mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "list"
+   ],
+   "ocaml": "[]",
+   "part": "constructor 1",
+   "rocq": "list",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "list"
+   ],
+   "ocaml": "(::)",
+   "part": "constructor 2",
+   "rocq": "list",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq rounding modes are represented by the constructors of the float shim's `rmode`.",
+   "names": [
+    "BinarySingleNaN.mode"
+   ],
+   "ocaml": "Float_shim.NE",
+   "part": "constructor 1",
+   "rocq": "mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq rounding modes are represented by the constructors of the float shim's `rmode`.",
+   "names": [
+    "BinarySingleNaN.mode"
+   ],
+   "ocaml": "Float_shim.ZR",
+   "part": "constructor 2",
+   "rocq": "mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq rounding modes are represented by the constructors of the float shim's `rmode`.",
+   "names": [
+    "BinarySingleNaN.mode"
+   ],
+   "ocaml": "Float_shim.DN",
+   "part": "constructor 3",
+   "rocq": "mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq rounding modes are represented by the constructors of the float shim's `rmode`.",
+   "names": [
+    "BinarySingleNaN.mode"
+   ],
+   "ocaml": "Float_shim.UP",
+   "part": "constructor 4",
+   "rocq": "mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 11,
+   "detail": "Flocq rounding modes are represented by the constructors of the float shim's `rmode`.",
+   "names": [
+    "BinarySingleNaN.mode"
+   ],
+   "ocaml": "Float_shim.NA",
+   "part": "constructor 5",
+   "rocq": "mode",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
+   "names": [
+    "nat"
+   ],
+   "ocaml": "0",
+   "part": "constructor 1",
+   "rocq": "nat",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
+   "names": [
+    "nat"
+   ],
+   "ocaml": "Stdlib.succ",
+   "part": "constructor 2",
+   "rocq": "nat",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 4,
+   "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
+   "names": [
+    "nat"
+   ],
+   "ocaml": "(fun fO fS n -> if n <= 0 then fO () else fS (n - 1))",
+   "part": "match",
+   "rocq": "nat",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 47,
+   "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
+   "names": [
+    "nat"
+   ],
+   "ocaml": "(fun fO fS n -> if n = 0 then fO () else fS (n - 1))",
+   "part": "match",
+   "rocq": "nat",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "option"
+   ],
+   "ocaml": "Some",
+   "part": "constructor 1",
+   "rocq": "option",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "option"
+   ],
+   "ocaml": "None",
+   "part": "constructor 2",
+   "rocq": "option",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "(fun p -> Zarith_shim.z_2p1 p)",
+   "part": "constructor 1",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 50,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "Zarith_shim.z_2p1",
+   "part": "constructor 1",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "(fun p -> Zarith_shim.z_2p p)",
+   "part": "constructor 2",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 50,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "Zarith_shim.z_2p",
+   "part": "constructor 2",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 51,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "Zarith_shim.z_one",
+   "part": "constructor 3",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 1,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "(fun fI fO fH p -> Zarith_shim.z_pos_case fI fO fH p)",
+   "part": "match",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 50,
+   "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
+   "names": [
+    "positive"
+   ],
+   "ocaml": "Zarith_shim.z_pos_case",
+   "part": "match",
+   "rocq": "positive",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "prod"
+   ],
+   "ocaml": "(,)",
+   "part": "constructor 1",
+   "rocq": "prod",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "`sumbool` is represented by `bool`; the proofs it carries are erased.",
+   "names": [
+    "sumbool"
+   ],
+   "ocaml": "true",
+   "part": "constructor 1",
+   "rocq": "sumbool",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "`sumbool` is represented by `bool`; the proofs it carries are erased.",
+   "names": [
+    "sumbool"
+   ],
+   "ocaml": "false",
+   "part": "constructor 2",
+   "rocq": "sumbool",
+   "verdict": "mapping"
+  },
+  {
+   "basis": "allowlist",
+   "declared_in": 2,
+   "detail": "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape.",
+   "names": [
+    "unit"
+   ],
+   "ocaml": "()",
+   "part": "constructor 1",
+   "rocq": "unit",
+   "verdict": "mapping"
+  }
+ ],
+ "verdicts": {
+  "checked": 102,
+  "differs": 16,
+  "mapping": 49,
+  "placeholder": 11,
+  "trusted": 44
+ }
+}

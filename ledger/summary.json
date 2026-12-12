@@ -74,6 +74,129 @@
   "rows_outside_stage_cores": 3,
   "snapshot_issues_cited_by_no_row": 33
  },
+ "companions": {
+  "aes128-case-study": {
+   "aes128-case-study/reports/aes128_case_study_report.json": {
+    "pillars.compcert_cert.fc_certc_passed": 3,
+    "pillars.compcert_cert.fc_certc_total": 3,
+    "pillars.compcert_cert.kat_matrix_passed": 7,
+    "pillars.compcert_cert.kat_matrix_total": 7,
+    "pillars.mutants.kat_rejected_count": 7,
+    "pillars.mutants.mutants_total": 7,
+    "pillars.mutants.wp_rejected_count": 7,
+    "pillars.rocq.admitted_count": 0,
+    "pillars.rocq.theorems_audited": 34,
+    "pillars.wp_replay.goals_total_json": 726,
+    "pillars.wp_replay.goals_valid_json": 726,
+    "pillars.wp_replay.log_proved": 744,
+    "pillars.wp_replay.log_total": 744,
+    "status": "passed"
+   },
+   "aes128-case-study/reports/wp_upstream_cross_replay_report.json": {
+    "goals_total_json": 726,
+    "goals_valid_json": 726,
+    "status": "passed"
+   }
+  },
+  "cil-clight-bridge": {
+   "cil-clight-bridge/reports/certc_report.json": {
+    "adversarial_passed": 35,
+    "adversarial_total": 35,
+    "certified_eva_summary.certified_eva_functions": 30,
+    "certified_eva_summary.total_functions_validated": 30,
+    "cross_arch_matrix_passed": 12,
+    "cross_arch_matrix_total": 12,
+    "multitu_certified_eva_summary.certified_eva_functions": 25,
+    "multitu_certified_eva_summary.total_functions_validated": 25,
+    "multitu_passed": 2,
+    "multitu_total": 2,
+    "realworld_certified_eva_summary.certified_eva_functions": 29,
+    "realworld_certified_eva_summary.total_functions_validated": 29,
+    "realworld_passed": 3,
+    "realworld_total": 3,
+    "showcase_passed": 5,
+    "showcase_total": 5,
+    "status": "passed"
+   }
+  },
+  "realworld-benchmark": {
+   "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json": {
+    "axis1_soundness.reverse_direction_pairs": 19,
+    "axis1_soundness.soundness_direction_pairs": 34,
+    "axis1_soundness.total_reverse_property_flips": 632,
+    "axis1_soundness.total_soundness_property_flips": 919,
+    "axis2_stability.vanilla_failures": 3,
+    "axis2_stability.verified_failures": 11,
+    "axis2_stability.verified_new_crashes": 8,
+    "axis3_scaling.by_profile.core-eva-rte.completed_pairs": 19,
+    "axis3_scaling.by_profile.core-eva-rte.rss_ratio_median": 1.0638,
+    "axis3_scaling.by_profile.core-eva-rte.wall_ratio_median": 0.9595,
+    "axis3_scaling.by_profile.full-domains-eva-no-multidim.completed_pairs": 17,
+    "axis3_scaling.by_profile.full-domains-eva-no-multidim.rss_ratio_median": 1.1392,
+    "axis3_scaling.by_profile.full-domains-eva-no-multidim.wall_ratio_median": 1.3471,
+    "axis3_scaling.by_profile.full-domains-eva.completed_pairs": 13,
+    "axis3_scaling.by_profile.full-domains-eva.rss_ratio_median": 1.1183,
+    "axis3_scaling.by_profile.full-domains-eva.wall_ratio_median": 1.9549,
+    "axis3_scaling.by_profile.wp-and-slicing.completed_pairs": 8,
+    "axis3_scaling.by_profile.wp-and-slicing.rss_ratio_median": 1.0627,
+    "axis3_scaling.by_profile.wp-and-slicing.wall_ratio_median": 0.9682,
+    "metadata.paired_runs_count": 68,
+    "metadata.skipped_runs_count": 8,
+    "metadata.target_count": 19
+   }
+  },
+  "wp-why3-proofcheck": {
+   "wp-why3-proofcheck/reports/wp_proofcheck_report.json": {
+    "status": "passed",
+    "summary.benchmarks_certified": 19,
+    "summary.benchmarks_total": 19,
+    "summary.negative_cases_rejected": 7,
+    "summary.negative_cases_total": 7,
+    "summary.vcs_emitted_total": 108,
+    "summary.vcs_rocq_replayed": 88,
+    "summary.vcs_smt_proof_checked": 20,
+    "summary.vcs_uncertified": 0
+   },
+   "wp-why3-proofcheck/rocq/rocq_report.json": {
+    "admitted_count": 0,
+    "audited_theorems_total": 1280,
+    "closed_under_global_context": 1218,
+    "mlw_files_covered": 12,
+    "mlw_files_total": 12,
+    "status": "passed",
+    "stdlib_reals_only": 62,
+    "why3_obligations.total": 1102
+   }
+  }
+ },
+ "extraction_realizations": {
+  "directives": 6184,
+  "distinct": 222,
+  "extraction_files": 51,
+  "findings": 8,
+  "gate_problems": 0,
+  "not_accepted_by_use": {
+   "absent": 423,
+   "applied": 5,
+   "shared": 88
+  },
+  "path": "ledger/extraction_realizations.json",
+  "stages_with_findings": [
+   "acsl-typing-verified",
+   "eva-gap-verified",
+   "kernel-stdlib-aux-verified",
+   "logic-eval-ext-verified",
+   "numerors-verified",
+   "parser-verified"
+  ],
+  "verdicts": {
+   "checked": 102,
+   "differs": 16,
+   "mapping": 49,
+   "placeholder": 11,
+   "trusted": 44
+  }
+ },
  "github_issues": {
   "by_label": {
    "bug": 444,

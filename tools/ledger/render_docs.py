@@ -46,11 +46,8 @@ WITHDRAWN = (
 )
 
 # Surfaces whose claims are not inventoried yet (Phase 0 gate is not met while this list is non-empty).
-# The root README.md, docs/ and the stage map are inventoried: see `hand_written_surfaces`.
+# Every tracked Markdown file of this repository and the stage map are inventoried: see `hand_written_surfaces`.
 PENDING_SURFACES = (
-    "*-verified/README.md and *-verified/TCB_AUDIT.md",
-    "cil-clight-bridge, wp-why3-proofcheck, realworld-benchmark and case-study README.md files",
-    "dropin-integration/**/README.md and TCB_AUDIT.md",
     "Harvester57/Frama-C-verified-fork README.md",
     "GitHub issue labels and bodies",
     "upstream report packages (../frama-c/docs/upstream/frama-c/)",
@@ -64,10 +61,368 @@ class Figures:
         self.entries: dict[str, dict[str, Any]] = {}
 
     def add(self, key: str, value: int | str, source: str, formula: str, kind: str = "computed") -> str:
-        """`kind` is "computed" (recomputed from committed sources by the ledger) or "relayed" (copied
-        from a report that a stage's own tooling wrote; the ledger cannot recompute it)."""
+        """`kind` says what stands behind the figure:
+        "computed": recomputed from committed sources by the ledger on every build;
+        "relayed":  copied from the committed report of a tool run that the ledger does not redo (a stage's
+                    `verify.sh`, a companion's harness, the realization probe);
+        "recorded": copied from a hand-written review record under `ledger/`, which the ledger checks
+                    against the tree but does not derive."""
         self.entries[key] = {"value": value, "source": source, "formula": formula, "kind": kind}
         return f"`{value:,}`" if isinstance(value, int) else f"`{value}`"
+
+    def record(self, key: str, value: dict[str, Any], source: str, formula: str, kind: str = "computed") -> None:
+        """Registers the cells of one table row, which are printed without code marks."""
+        self.entries[key] = {"value": value, "source": source, "formula": formula, "kind": kind}
+
+
+# The reports a figure may be relayed from: the stage proof reports, the realization probe, and the
+# companion reports registered in `ledgerlib.COMPANION_REPORTS`.
+RELAYED_SOURCES = (
+    "*/rocq/rocq_report.json",
+    "*-verified/diff/rocq_report.json",
+    "ledger/extraction_probe.json",
+    *(path for reports in ledgerlib.COMPANION_REPORTS.values() for path in reports),
+)
+
+# Companion directories: (directory, title, description without figures, [(report, wording)]). A wording
+# names fields of that report between braces; every registered field must be used by exactly one wording.
+COMPANIONS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] = (
+    (
+        "cil-clight-bridge",
+        "CompCert `3.18` Translation Validator (`fc-certc`)",
+        "connects `frama-c-verified` to stock CompCert `3.18` (`x86_64`, `aarch64`, `riscv64`) through `CilClightBridge_core`: a "
+        "`Clight -> CFG` lowering proved in Rocq (`CertifiedEvaLower*.v`) and composed with `CertifiedEvaRelChecker`, a "
+        "cross-translation-unit identifier bijection, a typed extern-specification table, and fail-closed OCaml glue "
+        "(`export_cil_sexp.ml`, `parse_clight.ml`, `cil_clight_validator.ml`).",
+        (
+            (
+                "cil-clight-bridge/reports/certc_report.json",
+                "status {status}; modules passed: showcase {showcase_passed} of {showcase_total}, real-world {realworld_passed} of "
+                "{realworld_total}, multi-translation-unit {multitu_passed} of {multitu_total}; cross-architecture matrix "
+                "{cross_arch_matrix_passed} of {cross_arch_matrix_total}; adversarial cases passed {adversarial_passed} of "
+                "{adversarial_total}; functions counted as `certified_eva_functions` out of `total_functions_validated`: showcase "
+                "{certified_eva_summary.certified_eva_functions} of {certified_eva_summary.total_functions_validated}, real-world "
+                "{realworld_certified_eva_summary.certified_eva_functions} of {realworld_certified_eva_summary.total_functions_validated}, "
+                "multi-translation-unit {multitu_certified_eva_summary.certified_eva_functions} of "
+                "{multitu_certified_eva_summary.total_functions_validated}",
+            ),
+        ),
+    ),
+    (
+        "wp-why3-proofcheck",
+        "Proof-Checked WP / Why3 Certification (`wp-why3-proofcheck`)",
+        "Rocq realizations of the `frama_c_wp/*.mlw` Why3 background theories, a digest and AST drift gate on those theories, and "
+        "replay of WP benchmark verification conditions either in Rocq or through checked CVC5 and Z3 proofs.",
+        (
+            (
+                "wp-why3-proofcheck/rocq/rocq_report.json",
+                "status {status}; `.mlw` theories covered {mlw_files_covered} of {mlw_files_total}; Why3 obligations "
+                "{why3_obligations.total}; statements audited with `Print Assumptions` {audited_theorems_total}, of which "
+                "{closed_under_global_context} closed under the global context and {stdlib_reals_only} resting on `Stdlib.Reals` "
+                "axioms only; `Admitted` {admitted_count}",
+            ),
+            (
+                "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
+                "status {status}; benchmarks certified {summary.benchmarks_certified} of {summary.benchmarks_total}; verification "
+                "conditions emitted {summary.vcs_emitted_total}, replayed in Rocq {summary.vcs_rocq_replayed}, checked through an SMT "
+                "proof {summary.vcs_smt_proof_checked}, uncertified {summary.vcs_uncertified}; negative cases rejected "
+                "{summary.negative_cases_rejected} of {summary.negative_cases_total}",
+            ),
+        ),
+    ),
+    (
+        "realworld-benchmark",
+        "Real-World C Benchmark",
+        "offline comparison of vanilla and verified Frama-C on open-source C codebases, per analysis profile. A ratio is the "
+        "verified figure divided by the vanilla one. A property flip in the *soundness direction* is a property or alarm that only "
+        "the verified build emits, or a weaker status on the verified build; the *reverse direction* is the opposite. The report "
+        "counts flips and does not classify them.",
+        (
+            (
+                "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
+                "targets {metadata.target_count}; paired runs {metadata.paired_runs_count}, skipped {metadata.skipped_runs_count}; pairs "
+                "with a flip in the soundness direction, more alarms or more reachable statements on the verified build "
+                "{axis1_soundness.soundness_direction_pairs} ({axis1_soundness.total_soundness_property_flips} flips); pairs with a "
+                "reverse flip, fewer alarms or fewer reachable statements {axis1_soundness.reverse_direction_pairs} "
+                "({axis1_soundness.total_reverse_property_flips} flips); runs ending with a "
+                "non-zero exit code: vanilla {axis2_stability.vanilla_failures}, verified {axis2_stability.verified_failures}, of which "
+                "{axis2_stability.verified_new_crashes} where the vanilla run succeeded; median wall-time and memory ratios over "
+                "completed pairs: `core-eva-rte` {axis3_scaling.by_profile.core-eva-rte.wall_ratio_median} and "
+                "{axis3_scaling.by_profile.core-eva-rte.rss_ratio_median} ({axis3_scaling.by_profile.core-eva-rte.completed_pairs} "
+                "pairs), `full-domains-eva` {axis3_scaling.by_profile.full-domains-eva.wall_ratio_median} and "
+                "{axis3_scaling.by_profile.full-domains-eva.rss_ratio_median} "
+                "({axis3_scaling.by_profile.full-domains-eva.completed_pairs} pairs), `full-domains-eva-no-multidim` "
+                "{axis3_scaling.by_profile.full-domains-eva-no-multidim.wall_ratio_median} and "
+                "{axis3_scaling.by_profile.full-domains-eva-no-multidim.rss_ratio_median} "
+                "({axis3_scaling.by_profile.full-domains-eva-no-multidim.completed_pairs} pairs), `wp-and-slicing` "
+                "{axis3_scaling.by_profile.wp-and-slicing.wall_ratio_median} and "
+                "{axis3_scaling.by_profile.wp-and-slicing.rss_ratio_median} "
+                "({axis3_scaling.by_profile.wp-and-slicing.completed_pairs} pairs)",
+            ),
+        ),
+    ),
+    (
+        "aes128-case-study",
+        "AES-128 Case Study (`aes128-case-study`)",
+        "replicates and extends TrustInSoft's AES-128 case study from the same pinned NSA Foundation `spark-v1.0` commit: Rocq "
+        "theorems about the cipher's algebra, Frama-C WP and RTE goals on the verified fork and on upstream Frama-C, adversarial "
+        "mutants, known-answer builds with CompCert `3.18`, GCC and Clang, and `fc-certc` certificates.",
+        (
+            (
+                "aes128-case-study/reports/aes128_case_study_report.json",
+                "status {status}; Rocq theorems audited {pillars.rocq.theorems_audited}, `Admitted` {pillars.rocq.admitted_count}; WP "
+                "goals valid {pillars.wp_replay.goals_valid_json} of {pillars.wp_replay.goals_total_json} in the JSON report and "
+                "{pillars.wp_replay.log_proved} of {pillars.wp_replay.log_total} in the log; mutants {pillars.mutants.mutants_total}, "
+                "rejected by WP {pillars.mutants.wp_rejected_count} and by the known-answer tests {pillars.mutants.kat_rejected_count}; "
+                "known-answer builds passed {pillars.compcert_cert.kat_matrix_passed} of {pillars.compcert_cert.kat_matrix_total}; "
+                "`fc-certc` runs passed {pillars.compcert_cert.fc_certc_passed} of {pillars.compcert_cert.fc_certc_total}",
+            ),
+            (
+                "aes128-case-study/reports/wp_upstream_cross_replay_report.json",
+                "replay on upstream Frama-C: status {status}; WP goals valid {goals_valid_json} of {goals_total_json}",
+            ),
+        ),
+    ),
+)
+
+_FIELD = re.compile(r"\{([\w.\-]+)\}")
+
+
+def render_companions(summary: dict[str, Any], fig: Figures) -> str:
+    """One bullet per companion directory: what it is, then the fields of its committed reports, relayed."""
+    bullets = []
+    for directory, title, description, reports in COMPANIONS:
+        relayed = summary["companions"][directory]
+        if set(relayed) != {path for path, _ in reports}:
+            raise SystemExit(f"{directory}: the reports worded here are not the reports registered in ledgerlib")
+        parts = []
+        for path, wording in reports:
+            values = relayed[path]
+            named = _FIELD.findall(wording)
+            if sorted(named) != sorted(values):
+                raise SystemExit(f"{path}: every registered field must be worded exactly once")
+
+            def shown(match: re.Match[str], path: str = path, values: dict[str, Any] = values) -> str:
+                field = match.group(1)
+                return fig.add(f"companion.{path}:{field}", values[field], path, f"field `{field}`", kind="relayed")
+
+            parts.append(f"[`./{path}`](./{path}): {_FIELD.sub(shown, wording)}")
+        bullets.append(
+            f"- **{title}** ([`./{directory}/README.md`](./{directory}/README.md)): {description} "
+            "Relayed from the committed report named, not recomputed by the ledger: " + ". ".join(parts) + "."
+        )
+    return "\n".join(bullets)
+
+
+def _code(text: str) -> str:
+    """Inline code inside a table cell."""
+    return "`" + text.replace("|", "\\|") + "`"
+
+
+def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: Figures) -> tuple[str, str]:
+    """The realization review as a section of docs/TCB_AND_BRIDGES.md, and its one-line summary."""
+    src = "ledger/extraction_realizations.json"
+    allow = "ledger/extraction_allowlist.toml"
+    probe = ex["probe"]
+    files = fig.add(
+        "extraction.files", ex["extraction_files"], "**/*.v", "tracked Rocq files holding an extraction directive"
+    )
+    directives = fig.add(
+        "extraction.directives",
+        ex["directives"],
+        "**/*.v",
+        "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
+    )
+    distinct = fig.add(
+        "extraction.distinct",
+        len(ex["realizations"]),
+        src,
+        "distinct pairs of a Rocq definition and an OCaml text; an inductive type gives one pair per constructor and one for its match function",
+    )
+    meanings = (
+        (
+            "checked",
+            "relayed",
+            probe["file"],
+            "A standard-library function over `positive`, `N`, `Z` or `nat`. The probe compared the realization with Rocq's own "
+            "evaluation on a fixed grid of arguments and found no difference. A grid is not a proof.",
+        ),
+        (
+            "differs",
+            "relayed",
+            probe["file"],
+            "The same comparison found arguments on which the realization and Rocq disagree.",
+        ),
+        (
+            "trusted",
+            "recorded",
+            allow,
+            "Reviewed by hand: a floating-point or bit-level primitive of a shim. No tool compares it with the Rocq definition.",
+        ),
+        (
+            "mapping",
+            "recorded",
+            allow,
+            "Reviewed by hand: a constructor or the match function of a datatype mapped by `Extract Inductive`.",
+        ),
+        (
+            "placeholder",
+            "recorded",
+            allow,
+            "Reviewed by hand: does not compute the Rocq definition. It stands for a definition the extracted code is expected not to use.",
+        ),
+    )
+    unknown = set(ex["verdicts"]) - {m[0] for m in meanings}
+    if unknown:
+        raise SystemExit(f"verdicts with no wording: {sorted(unknown)}")
+    verdict_rows = [
+        f"| `{verdict}` | {fig.add('extraction.verdict.' + verdict, ex['verdicts'].get(verdict, 0), source, 'distinct realizations with this verdict', kind=kind)} | {meaning} |"
+        for verdict, kind, source, meaning in meanings
+    ]
+    core_of = {s["dir"]: s["core"] for s in registry}
+
+    order = ("applied", "value", "generic", "shared", "absent")
+    wording = {
+        "applied": "applied in",
+        "value": "passed as a value in",
+        "generic": "passed as a value (a text any identity function extracts to) in",
+        "shared": "text shared in",
+        "absent": "absent from",
+    }
+    rows = []
+    not_accepted = [e for e in ex["realizations"] if "use" in e]
+    for n, e in enumerate(
+        sorted(
+            not_accepted,
+            key=lambda e: (-len(e["use"].get("applied", [])), -len(e["use"].get("shared", [])), e["rocq"], e["ocaml"]),
+        )
+    ):
+        unknown_use = set(e["use"]) - set(order)
+        if unknown_use:
+            raise SystemExit(f"uses with no wording: {sorted(unknown_use)}")
+        use = "; ".join(f"{wording[how]} {len(e['use'][how])}" for how in order if how in e["use"])
+        name = e["rocq"] + (f" ({e['part']})" if e.get("part") else "")
+        evidence = e["detail"] if e["verdict"] == "differs" else "hand review"
+        fig.record(
+            f"extraction.realization.{n}",
+            {"rocq": name, "ocaml": e["ocaml"], "declared_in": e["declared_in"], "use": use, "evidence": evidence},
+            probe["file"] if e["verdict"] == "differs" else allow,
+            f"one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in {src}",
+            kind="relayed" if e["verdict"] == "differs" else "recorded",
+        )
+        rows.append(f"| `{name}` | {_code(e['ocaml'])} | `{e['verdict']}` | {e['declared_in']} | {use} | {evidence} |")
+
+    finding_rows = []
+    for n, f in enumerate(ex["findings"]):
+        if f["how"] == "applied":
+            basis = f"occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: {f['applied']} (computed)"
+        else:
+            basis = "quotations checked against the tree: " + "; ".join(
+                f"[`../{item['source']}`](../{item['source']}) contains {_code(item['contains'])}"
+                for item in f["evidence"]
+            )
+        fig.record(
+            f"extraction.finding.{n}",
+            {"basis": basis, "sites": f["sites"], "note": f["note"], "rocq": f["rocq"]},
+            allow,
+            f"checked against the tree in {src}: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
+            kind="recorded",
+        )
+        sites, note = (f[k].replace("|", "\\|") for k in ("sites", "note"))
+        finding_rows.append(f"| `{core_of.get(f['stage'], f['stage'])}` | `{f['rocq']}` | {sites} | {basis} | {note} |")
+    n_findings = fig.add("extraction.findings", len(ex["findings"]), allow, "recorded uses", kind="recorded")
+    n_finding_stages = fig.add(
+        "extraction.finding_stages",
+        len({f["stage"] for f in ex["findings"]}),
+        allow,
+        "distinct stages among the recorded uses",
+        kind="recorded",
+    )
+    n_finding_defs = fig.add(
+        "extraction.finding_definitions",
+        len({f["rocq"] for f in ex["findings"]}),
+        allow,
+        "distinct Rocq definitions among the recorded uses",
+        kind="recorded",
+    )
+    shared_pairs = sum(len(e["use"].get("shared", [])) for e in not_accepted)
+    settled = sum(1 for f in ex["findings"] if f["how"] == "shared")
+    n_shared = fig.add(
+        "extraction.shared_text_pairs",
+        shared_pairs,
+        src,
+        "pairs of a not-accepted realization and an extraction file whose OCaml uses its text, where an accepted realization has the same text",
+    )
+    n_unsettled = fig.add(
+        "extraction.shared_text_pairs_unsettled",
+        shared_pairs - settled,
+        allow,
+        f"shared-text pairs ({src}) with no recorded use",
+        kind="recorded",
+    )
+    n_not_accepted = fig.add(
+        "extraction.not_accepted",
+        len(not_accepted),
+        src,
+        "distinct realizations whose verdict is `differs` or `placeholder`",
+    )
+    probe_line = (
+        f"The probe run is recorded in [`../{probe['file']}`](../{probe['file']}): image `{probe['image']}`, "
+        f"{fig.add('extraction.probe.rocq', probe['rocq'], probe['file'], 'field `rocq`', kind='relayed')}, OCaml "
+        f"{fig.add('extraction.probe.ocaml', probe['ocaml'], probe['file'], 'field `ocaml`', kind='relayed')}, "
+        f"{fig.add('extraction.probe.cases', probe['cases'], probe['file'], 'recorded cases: one per (Rocq function, OCaml text, integer shim variant)', kind='relayed')} cases. "
+        "The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed "
+        "realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image)."
+    )
+    section = "\n".join(
+        [
+            "### Extraction realizations",
+            "",
+            "An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not "
+            "check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. "
+            f"[`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the {directives} directives of the {files} extraction files (the stages and "
+            f"`cil-clight-bridge`) and gives each of the {distinct} distinct realizations one verdict:",
+            "",
+            "| Verdict | Realizations | Meaning |",
+            "| :--- | ---: | :--- |",
+            *verdict_rows,
+            "",
+            probe_line,
+            "",
+            f"The {n_not_accepted} realizations that are not accepted (`differs` or `placeholder`). *Declared in* counts extraction files. *Use* reads "
+            "the committed extracted OCaml of those files: *applied* means the text is applied to an argument and realizes nothing else in that file; "
+            "*text shared* means the text occurs, but an accepted realization of the same file has the same text, so the OCaml alone does not show "
+            "which Rocq definition an occurrence stands for; *absent* means the text is never applied or passed as a value.",
+            "",
+            "| Rocq definition | Realized by | Verdict | Declared in | Use in the extracted OCaml | Evidence |",
+            "| :--- | :--- | :--- | ---: | :--- | :--- |",
+            *rows,
+            "",
+            f"Recorded uses. {n_findings} uses of {n_finding_defs} of these definitions, in {n_finding_stages} stages, reach committed extracted OCaml. "
+            "On the arguments where the realization and Rocq disagree, the proofs of those stages do not describe what the extracted code computes. "
+            "None of these realizations has been changed: that needs a re-extraction of the stage. *Sites* and *Note* are the reviewer's reading of the code.",
+            "",
+            "| Core | Rocq definition | Sites | Established by | Note |",
+            "| :--- | :--- | :--- | :--- | :--- |",
+            *finding_rows,
+            "",
+            f"Not settled. In {n_shared} cases a not-accepted realization shares its text with an accepted one in a file whose OCaml uses that text; "
+            f"for {n_unsettled} of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. Re-extracting each stage with a distinct marker text per definition "
+            "would settle them; that has not been done.",
+            "",
+            "[`../tools/ledger/check_extraction.py`](../tools/ledger/check_extraction.py) runs in CI on every push. It fails when a directive has no verdict, "
+            "when a probed directive has no probe record, when a directive names a shim function the shim does not define, when the extracted OCaml applies "
+            "a not-accepted realization that is not in the table of recorded uses, and when a recorded use or one of its quotations is no longer in the tree. "
+            "It passes today because the uses above are recorded, not because they are accepted.",
+        ]
+    )
+    summary_line = (
+        f"- **Extraction realizations:** {directives} extraction directives replace Rocq definitions by unchecked OCaml text. Of {distinct} distinct "
+        f"realizations, {n_not_accepted} do not compute their Rocq definition on every argument, and {n_findings} uses of them reach committed "
+        f"extracted OCaml in {n_finding_stages} stages; {n_unsettled} further cases are not settled. See "
+        "[`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md#extraction-realizations)."
+    )
+    return section, summary_line
 
 
 def _load(path: str) -> dict[str, Any]:
@@ -105,6 +460,13 @@ OPEN_ITEMS = (
         "Specification strength",
         "Whether every exported operation has a soundness theorem, and whether those theorems would reject a wrong "
         "implementation, is not checked.",
+        "Phase 5",
+    ),
+    (
+        "Extraction realizations",
+        "Extraction directives replace Rocq definitions by OCaml text that no proof covers. Some of that text does not compute "
+        "its Rocq definition, and committed extracted code uses some of it. The uses found are recorded and none is corrected; "
+        "where a text is shared with a faithful realization, the use is not settled.",
         "Phase 5",
     ),
     (
@@ -310,6 +672,21 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "catalog.distinct_issues_cited", cat["distinct_issues_cited"], cat["path"], "distinct `#<number>` references"
     )
 
+    self_differing = [s for s in registry if stages[s["dir"]]["differences_from_self_report"]]
+    n_self_differ = fig.add(
+        "self_report.stages_differing",
+        len(self_differing),
+        "ledger/stages/*.json",
+        "stages whose report states an operation or Theorem count other than the computed one, or states no operation count",
+    )
+    audited_total = fig.add(
+        "audit.total.audited",
+        summary["relayed_audit"]["audited"],
+        "*/rocq/rocq_report.json",
+        "sum of the relayed column",
+        kind="relayed",
+    )
+
     if gh["present"]:
         snap = gh["path"]
         gh_total = fig.add("github.issues", gh["issues"], snap, "issues in the snapshot")
@@ -358,9 +735,11 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "| Metric | Value | Computed from |",
             "| :--- | :--- | :--- |",
             f"| **Verified stages** | {n_stages} | [`./ledger/stages.toml`](./ledger/stages.toml) ([index](#verified-stages-{summary['stages']})) |",
-            f"| **Exported operations** | {roots} extraction roots: {own} stage operations + {upstream} models of upstream behaviour (name contains `upstream` or `buggy`) | `Extraction` command of each stage's `rocq/Extract.v` |",
+            f"| **Exported operations** | {roots} extraction roots: {own} stage operations + {upstream} models of upstream behaviour (name contains `upstream` or `buggy`). "
+            f"The stages' own reports state other counts in {n_self_differ} stages ([list](./docs/TCB_AND_BRIDGES.md#counts-stated-by-the-stage-reports)) | `Extraction` command of each stage's `rocq/Extract.v` |",
             f"| **Use inside Frama-C** | Not measured per operation yet. {layers} patch layers ({patches} patch files) add calls to extracted code, and the drop-in sources name an extracted module of {named} of the {n_stages} stages; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |",
-            f"| **Proved statements** | {total} in the stage directories: {theorems} Theorems + {lemmas} Lemmas + {others} Corollaries, Examples and Remarks. {closed} ({closed_pct}) have no quantifier or binder in their statement | Stage `.v` sources ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
+            f"| **Proved statements** | {total} in the stage directories: {theorems} Theorems + {lemmas} Lemmas + {others} Corollaries, Examples and Remarks. {closed} ({closed_pct}) have no quantifier or binder in their statement; that is a text heuristic, which does not see assumptions taken from an enclosing section. "
+            f"Separately, the stages' own reports say they passed {audited_total} statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
             f"{hyps} `Hypothesis`, {variables} `Variable` and {contexts} `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |",
             f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
@@ -670,10 +1049,65 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         ]
     )
 
+    self_rows = []
+    for s in self_differing:
+        st = stages[s["dir"]]
+        report = st["self_report"]
+        row_cells = {
+            "roots": st["operations"]["roots"],
+            "reported_operations": report.get("exported_operations_count", "not stated"),
+            "theorems": st["statements"]["by_kind"].get("Theorem", 0),
+            "reported_theorems": report.get("theorem_count", "not stated"),
+        }
+        fig.record(
+            f"self_report.{s['dir']}",
+            row_cells,
+            f"{s['dir']}/rocq/Extract.v, {s['dir']}/**/*.v and {report['path']}",
+            "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+        )
+        self_rows.append(
+            f"| {s['number']} | **`{s['core']}`** | {row_cells['roots']} | {row_cells['reported_operations']} | {row_cells['theorems']} | {row_cells['reported_theorems']} |"
+        )
+    reported = ops["self_reported_exported_operations"]
+    n_reporting = fig.add(
+        "self_report.stages_stating_operations",
+        reported["stages_reporting"],
+        "*/rocq/rocq_report.json",
+        "reports with an `exported_operations_count` field",
+        kind="relayed",
+    )
+    reported_sum = fig.add(
+        "self_report.operations_sum",
+        reported["sum"],
+        "*/rocq/rocq_report.json",
+        "sum of `exported_operations_count` over the reports that state it",
+        kind="relayed",
+    )
+    self_reports = "\n".join(
+        [
+            "### Counts stated by the stage reports",
+            "",
+            "The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` "
+            "command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written "
+            f"by its `verify.sh`. {n_reporting} of the {n_stages} reports state an operation count, and those sum to {reported_sum} against {roots} "
+            f"extraction roots. The {n_self_differ} stages below state an operation or `Theorem` count other than the computed one, or state no operation "
+            "count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier "
+            "state of the sources.",
+            "",
+            "| # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |",
+            "| :-: | :--- | ---: | ---: | ---: | ---: |",
+            *self_rows,
+        ]
+    )
+    extraction_section, extraction_line = render_extraction(_load("ledger/extraction_realizations.json"), registry, fig)
+    tcb_summary += "\n" + extraction_line
+    companions = render_companions(summary, fig)
+
     dashboard = render_dashboard(registry, stages, summary, fig)
 
     inventory = {
-        "status": "partial: the root README.md, docs/ and the stage map are inventoried; the surfaces listed last are not",
+        "status": "partial: the Markdown of this repository and the stage map are inventoried (stage, companion and drop-in "
+        "documents by totals only); the surfaces listed last, outside this repository, are not",
         "generated_figures": dict(sorted(fig.entries.items())),
         "withdrawn_baseline_claims": [{"claim": c, "status": "unsupported", "reason": r} for c, r in WITHDRAWN],
         "markdown_not_treated_as_claims": [{"path": path, "reason": reason} for path, reason in claims.EXCLUDED],
@@ -683,12 +1117,17 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "README.md": {
             "headline": headline,
             "integration": integration,
+            "companions": companions,
             "stage-index": "\n".join(index),
             "defects": defects,
             "tcb-summary": tcb_summary,
         },
         "docs/DEFECT_CATALOG.md": {"catalog-header": catalog_header},
-        "docs/TCB_AND_BRIDGES.md": {"stage-audits": stage_audits},
+        "docs/TCB_AND_BRIDGES.md": {
+            "stage-audits": stage_audits,
+            "self-reports": self_reports,
+            "extraction-realizations": extraction_section,
+        },
         "docs/verification_map.html": {"dashboard-data": dashboard},
     }
     return blocks, inventory

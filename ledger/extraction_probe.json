@@ -1,0 +1,3834 @@
+{
+ "cases": [
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 169,
+   "rocq": "BinPos.Pos.add",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 169,
+   "rocq": "BinPos.Pos.add",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))",
+   "points": 169,
+   "rocq": "BinPos.Pos.add_carry",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))",
+   "points": 169,
+   "rocq": "BinPos.Pos.add_carry",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 169,
+   "rocq": "BinPos.Pos.compare",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 169,
+   "rocq": "BinPos.Pos.compare",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 169,
+   "rocq": "BinPos.Pos.compare",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 26,
+   "examples": [
+    {
+     "arguments": [
+      "-1",
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "2",
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "3",
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "points": 507,
+   "rocq": "BinPos.Pos.compare_cont",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 26,
+   "examples": [
+    {
+     "arguments": [
+      "-1",
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "2",
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "3",
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "points": 507,
+   "rocq": "BinPos.Pos.compare_cont",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 26,
+   "examples": [
+    {
+     "arguments": [
+      "-1",
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "2",
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "3",
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "points": 507,
+   "rocq": "BinPos.Pos.compare_cont",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 169,
+   "rocq": "BinPos.Pos.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gcd",
+   "points": 169,
+   "rocq": "BinPos.Pos.gcd",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gcd",
+   "points": 169,
+   "rocq": "BinPos.Pos.gcd",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gcd",
+   "points": 169,
+   "rocq": "BinPos.Pos.gcd",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 118,
+   "examples": [
+    {
+     "arguments": [
+      "0",
+      "2",
+      "2"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "0",
+      "2",
+      "4"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "0",
+      "2",
+      "6"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
+   "points": 1352,
+   "rocq": "BinPos.Pos.gcdn",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 118,
+   "examples": [
+    {
+     "arguments": [
+      "0",
+      "2",
+      "2"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "0",
+      "2",
+      "4"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "0",
+      "2",
+      "6"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
+   "points": 1352,
+   "rocq": "BinPos.Pos.gcdn",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 118,
+   "examples": [
+    {
+     "arguments": [
+      "0",
+      "2",
+      "2"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "0",
+      "2",
+      "4"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "0",
+      "2",
+      "6"
+     ],
+     "ocaml": "2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
+   "points": 1352,
+   "rocq": "BinPos.Pos.gcdn",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 169,
+   "rocq": "BinPos.Pos.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_ltb",
+   "points": 169,
+   "rocq": "BinPos.Pos.ltb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 169,
+   "rocq": "BinPos.Pos.mul",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun n -> let rec go k = if k <= 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go (Stdlib.max 0 n + 1))",
+   "points": 8,
+   "rocq": "BinPos.Pos.of_succ_nat",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 13,
+   "rocq": "BinPos.Pos.pred_double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 13,
+   "rocq": "BinPos.Pos.pred_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 13,
+   "rocq": "BinPos.Pos.pred_double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 13,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    },
+    {
+     "arguments": [
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    }
+   ],
+   "ocaml": "(fun _ -> Zarith_shim.z_zero)",
+   "points": 13,
+   "rocq": "BinPos.Pos.size",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 13,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    },
+    {
+     "arguments": [
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    }
+   ],
+   "ocaml": "(fun _ -> Zarith_shim.z_zero)",
+   "points": 13,
+   "rocq": "BinPos.Pos.size",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 13,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    },
+    {
+     "arguments": [
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    }
+   ],
+   "ocaml": "(fun _ -> Zarith_shim.z_zero)",
+   "points": 13,
+   "rocq": "BinPos.Pos.size",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))",
+   "points": 13,
+   "rocq": "BinPos.Pos.size",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 13,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    },
+    {
+     "arguments": [
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    }
+   ],
+   "ocaml": "(fun _ -> 0)",
+   "points": 13,
+   "rocq": "BinPos.Pos.size_nat",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 13,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    },
+    {
+     "arguments": [
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    }
+   ],
+   "ocaml": "(fun _ -> 0)",
+   "points": 13,
+   "rocq": "BinPos.Pos.size_nat",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 13,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    },
+    {
+     "arguments": [
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "2"
+    }
+   ],
+   "ocaml": "(fun _ -> 0)",
+   "points": 13,
+   "rocq": "BinPos.Pos.size_nat",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))",
+   "points": 169,
+   "rocq": "BinPos.Pos.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "2"
+     ],
+     "ocaml": "-1",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "3"
+     ],
+     "ocaml": "-2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "BinPos.Pos.sub",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "2"
+     ],
+     "ocaml": "-1",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "3"
+     ],
+     "ocaml": "-2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "BinPos.Pos.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "2"
+     ],
+     "ocaml": "-1",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "3"
+     ],
+     "ocaml": "-2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "BinPos.Pos.sub",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 13,
+   "rocq": "BinPos.Pos.succ",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 13,
+   "rocq": "BinPos.Pos.succ",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 13,
+   "rocq": "BinPos.Pos.succ",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.add",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.compare",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.div2",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 20,
+   "examples": [
+    {
+     "arguments": [
+      "-9",
+      "0"
+     ],
+     "ocaml": "0 0",
+     "rocq": "0 -9"
+    },
+    {
+     "arguments": [
+      "-8",
+      "0"
+     ],
+     "ocaml": "0 0",
+     "rocq": "0 -8"
+    },
+    {
+     "arguments": [
+      "-7",
+      "0"
+     ],
+     "ocaml": "0 0",
+     "rocq": "0 -7"
+    }
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 11,
+   "examples": [
+    {
+     "arguments": [
+      "-8"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-6"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-4"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun _ -> false)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.even",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.even",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> Zarith_shim.z_eqb (Zarith_shim.z_land x Zarith_shim.z_one) Zarith_shim.z_zero)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.even",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_ltb",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.ltb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_max",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.max",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_min",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.min",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.mul",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_opp",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.opp",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 143,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "-9"
+     ],
+     "ocaml": "0 0",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-8"
+     ],
+     "ocaml": "0 0",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-7"
+     ],
+     "ocaml": "0 0",
+     "rocq": "1 0"
+    }
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "points": 273,
+   "rocq": "Corelib.BinNums.IntDef.Z.pos_div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 143,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "-9"
+     ],
+     "ocaml": "-1 -8",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-8"
+     ],
+     "ocaml": "-1 -7",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-7"
+     ],
+     "ocaml": "-1 -6",
+     "rocq": "1 0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 273,
+   "rocq": "Corelib.BinNums.IntDef.Z.pos_div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "Corelib.BinNums.IntDef.Z.pos_sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.pred_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftl",
+   "points": 315,
+   "rocq": "Corelib.BinNums.IntDef.Z.shiftl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 20,
+   "examples": [
+    {
+     "arguments": [
+      "-9"
+     ],
+     "ocaml": "-9 -9",
+     "rocq": "0 0"
+    },
+    {
+     "arguments": [
+      "-8"
+     ],
+     "ocaml": "-8 -8",
+     "rocq": "0 0"
+    },
+    {
+     "arguments": [
+      "-7"
+     ],
+     "ocaml": "-7 -7",
+     "rocq": "0 0"
+    }
+   ],
+   "ocaml": "(fun a -> (a, a))",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.sqrtrem",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 441,
+   "rocq": "Corelib.BinNums.IntDef.Z.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.succ_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.to_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> if Zarith_shim.z_leb x Zarith_shim.z_zero then Zarith_shim.z_one else x)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.to_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 11,
+   "examples": [
+    {
+     "arguments": [
+      "-9"
+     ],
+     "ocaml": "-9",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-8"
+     ],
+     "ocaml": "-8",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-7"
+     ],
+     "ocaml": "-7",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun x -> x)",
+   "points": 21,
+   "rocq": "Corelib.BinNums.IntDef.Z.to_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.compare",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.compare",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.compare",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.land",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.ldiff",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.ldiff",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.ldiff",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.leb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.leb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.lor",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.lor",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.lor",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.lxor",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.lxor",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.lxor",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 12,
+   "examples": [
+    {
+     "arguments": [
+      "2",
+      "0"
+     ],
+     "ocaml": "0 2",
+     "rocq": "1 2"
+    },
+    {
+     "arguments": [
+      "3",
+      "0"
+     ],
+     "ocaml": "0 3",
+     "rocq": "1 3"
+    },
+    {
+     "arguments": [
+      "4",
+      "0"
+     ],
+     "ocaml": "0 4",
+     "rocq": "3 4"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 182,
+   "rocq": "Corelib.BinNums.NatDef.N.pos_div_eucl",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 12,
+   "examples": [
+    {
+     "arguments": [
+      "2",
+      "0"
+     ],
+     "ocaml": "0 2",
+     "rocq": "1 2"
+    },
+    {
+     "arguments": [
+      "3",
+      "0"
+     ],
+     "ocaml": "0 3",
+     "rocq": "1 3"
+    },
+    {
+     "arguments": [
+      "4",
+      "0"
+     ],
+     "ocaml": "0 4",
+     "rocq": "3 4"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 182,
+   "rocq": "Corelib.BinNums.NatDef.N.pos_div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 12,
+   "examples": [
+    {
+     "arguments": [
+      "2",
+      "0"
+     ],
+     "ocaml": "0 2",
+     "rocq": "1 2"
+    },
+    {
+     "arguments": [
+      "3",
+      "0"
+     ],
+     "ocaml": "0 3",
+     "rocq": "1 3"
+    },
+    {
+     "arguments": [
+      "4",
+      "0"
+     ],
+     "ocaml": "0 4",
+     "rocq": "3 4"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 182,
+   "rocq": "Corelib.BinNums.NatDef.N.pos_div_eucl",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "0",
+      "1"
+     ],
+     "ocaml": "-1",
+     "rocq": "0"
+    },
+    {
+     "arguments": [
+      "0",
+      "2"
+     ],
+     "ocaml": "-2",
+     "rocq": "0"
+    },
+    {
+     "arguments": [
+      "0",
+      "3"
+     ],
+     "ocaml": "-3",
+     "rocq": "0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.sub",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "0",
+      "1"
+     ],
+     "ocaml": "-1",
+     "rocq": "0"
+    },
+    {
+     "arguments": [
+      "0",
+      "2"
+     ],
+     "ocaml": "-2",
+     "rocq": "0"
+    },
+    {
+     "arguments": [
+      "0",
+      "3"
+     ],
+     "ocaml": "-3",
+     "rocq": "0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "0",
+      "1"
+     ],
+     "ocaml": "-1",
+     "rocq": "0"
+    },
+    {
+     "arguments": [
+      "0",
+      "2"
+     ],
+     "ocaml": "-2",
+     "rocq": "0"
+    },
+    {
+     "arguments": [
+      "0",
+      "3"
+     ],
+     "ocaml": "-3",
+     "rocq": "0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 196,
+   "rocq": "Corelib.BinNums.NatDef.N.sub",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.succ_double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.succ_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.succ_double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.succ_pos",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.succ_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 14,
+   "rocq": "Corelib.BinNums.NatDef.N.succ_pos",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.PosDef.Pos.Ndouble",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.PosDef.Pos.Ndouble",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.PosDef.Pos.Ndouble",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.PosDef.Pos.Nsucc_double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.PosDef.Pos.Nsucc_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 14,
+   "rocq": "Corelib.BinNums.PosDef.Pos.Nsucc_double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.add",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.add",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.add",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.add_carry",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.add_carry",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.add_carry",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.compare",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.compare",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.compare",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 26,
+   "examples": [
+    {
+     "arguments": [
+      "-1",
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "2",
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "3",
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "points": 507,
+   "rocq": "Corelib.BinNums.PosDef.Pos.compare_cont",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 26,
+   "examples": [
+    {
+     "arguments": [
+      "-1",
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "2",
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "3",
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "points": 507,
+   "rocq": "Corelib.BinNums.PosDef.Pos.compare_cont",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 26,
+   "examples": [
+    {
+     "arguments": [
+      "-1",
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "2",
+      "2"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    },
+    {
+     "arguments": [
+      "-1",
+      "3",
+      "3"
+     ],
+     "ocaml": "0",
+     "rocq": "-1"
+    }
+   ],
+   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
+   "points": 507,
+   "rocq": "Corelib.BinNums.PosDef.Pos.compare_cont",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_shiftr a Zarith_shim.z_one))",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 1,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 1,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 1,
+   "examples": [
+    {
+     "arguments": [
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> if Zarith_shim.z_eqb a Zarith_shim.z_one then a else Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2_up",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2_up",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.div2_up",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.eqb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.eqb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 189,
+   "examples": [
+    {
+     "arguments": [
+      "-9",
+      "1"
+     ],
+     "ocaml": "-9",
+     "rocq": "-8"
+    },
+    {
+     "arguments": [
+      "-9",
+      "2"
+     ],
+     "ocaml": "-9",
+     "rocq": "-7"
+    },
+    {
+     "arguments": [
+      "-9",
+      "3"
+     ],
+     "ocaml": "-9",
+     "rocq": "-6"
+    }
+   ],
+   "ocaml": "(fun _ x _ -> x)",
+   "points": 189,
+   "rocq": "Corelib.BinNums.PosDef.Pos.iter",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 189,
+   "examples": [
+    {
+     "arguments": [
+      "-9",
+      "1"
+     ],
+     "ocaml": "-9",
+     "rocq": "-8"
+    },
+    {
+     "arguments": [
+      "-9",
+      "2"
+     ],
+     "ocaml": "-9",
+     "rocq": "-7"
+    },
+    {
+     "arguments": [
+      "-9",
+      "3"
+     ],
+     "ocaml": "-9",
+     "rocq": "-6"
+    }
+   ],
+   "ocaml": "(fun _ x _ -> x)",
+   "points": 189,
+   "rocq": "Corelib.BinNums.PosDef.Pos.iter",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 189,
+   "examples": [
+    {
+     "arguments": [
+      "-9",
+      "1"
+     ],
+     "ocaml": "-9",
+     "rocq": "-8"
+    },
+    {
+     "arguments": [
+      "-9",
+      "2"
+     ],
+     "ocaml": "-9",
+     "rocq": "-7"
+    },
+    {
+     "arguments": [
+      "-9",
+      "3"
+     ],
+     "ocaml": "-9",
+     "rocq": "-6"
+    }
+   ],
+   "ocaml": "(fun _ x _ -> x)",
+   "points": 189,
+   "rocq": "Corelib.BinNums.PosDef.Pos.iter",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(let rec pos_iter f x n = Zarith_shim.z_pos_case (fun q -> f (pos_iter f (pos_iter f x q) q)) (fun q -> pos_iter f (pos_iter f x q) q) (fun () -> f x) n in pos_iter)",
+   "points": 189,
+   "rocq": "Corelib.BinNums.PosDef.Pos.iter",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.land",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.land",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.land",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.ldiff",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.ldiff",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.ldiff",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.lor",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.lor",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.lor",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.lxor",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.lxor",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.lxor",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.mul",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.mul",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.mul",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun n -> let rec go k = if k <= 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go (Stdlib.max 0 n + 1))",
+   "points": 8,
+   "rocq": "Corelib.BinNums.PosDef.Pos.of_succ_nat",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.pred_N",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.pred_N",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.pred_N",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.pred_double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.pred_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.pred_double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 91,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "1"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "2"
+     ],
+     "ocaml": "-1",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "1",
+      "3"
+     ],
+     "ocaml": "-2",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "Corelib.BinNums.PosDef.Pos.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.succ",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.succ",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 13,
+   "rocq": "Corelib.BinNums.PosDef.Pos.succ",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(+)",
+   "points": 64,
+   "rocq": "Init.Nat.add",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(+)",
+   "points": 64,
+   "rocq": "Init.Nat.add",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(+)",
+   "points": 64,
+   "rocq": "Init.Nat.add",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max 0 a + Stdlib.max 0 b)",
+   "points": 64,
+   "rocq": "Init.Nat.add",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(=)",
+   "points": 64,
+   "rocq": "Init.Nat.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max 0 a = Stdlib.max 0 b)",
+   "points": 64,
+   "rocq": "Init.Nat.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(<=)",
+   "points": 64,
+   "rocq": "Init.Nat.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max 0 a <= Stdlib.max 0 b)",
+   "points": 64,
+   "rocq": "Init.Nat.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(<)",
+   "points": 64,
+   "rocq": "Init.Nat.ltb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max 0 a < Stdlib.max 0 b)",
+   "points": 64,
+   "rocq": "Init.Nat.ltb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max (Stdlib.max 0 a) (Stdlib.max 0 b))",
+   "points": 64,
+   "rocq": "Init.Nat.max",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Stdlib.max",
+   "points": 64,
+   "rocq": "Init.Nat.max",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.min (Stdlib.max 0 a) (Stdlib.max 0 b))",
+   "points": 64,
+   "rocq": "Init.Nat.min",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> if b = 0 then a else a mod b)",
+   "points": 64,
+   "rocq": "Init.Nat.modulo",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max 0 a * Stdlib.max 0 b)",
+   "points": 64,
+   "rocq": "Init.Nat.mul",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b))",
+   "points": 64,
+   "rocq": "Init.Nat.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> let d = a - b in if d < 0 then 0 else d)",
+   "points": 64,
+   "rocq": "Init.Nat.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> let r = a - b in if r < 0 then 0 else r)",
+   "points": 64,
+   "rocq": "Init.Nat.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> if b = 0 then 0 else a / b)",
+   "points": 64,
+   "rocq": "Nat.div",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(=)",
+   "points": 64,
+   "rocq": "Nat.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(<)",
+   "points": 64,
+   "rocq": "Nat.ltb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Stdlib.max",
+   "points": 64,
+   "rocq": "Nat.max",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a b -> let d = a - b in if d < 0 then 0 else d)",
+   "points": 64,
+   "rocq": "Nat.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_abs",
+   "points": 21,
+   "rocq": "Z.abs",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_abs",
+   "points": 21,
+   "rocq": "Z.abs",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_abs",
+   "points": 21,
+   "rocq": "Z.abs",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_abs",
+   "points": 21,
+   "rocq": "Z.abs_N",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 441,
+   "rocq": "Z.add",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 441,
+   "rocq": "Z.add",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_add",
+   "points": 441,
+   "rocq": "Z.add",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 441,
+   "rocq": "Z.compare",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 441,
+   "rocq": "Z.compare",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_compare",
+   "points": 441,
+   "rocq": "Z.compare",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv",
+   "points": 441,
+   "rocq": "Z.div",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv",
+   "points": 441,
+   "rocq": "Z.div",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv",
+   "points": 441,
+   "rocq": "Z.div",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 21,
+   "rocq": "Z.div2",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 21,
+   "rocq": "Z.div2",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "points": 21,
+   "rocq": "Z.div2",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 20,
+   "examples": [
+    {
+     "arguments": [
+      "-9",
+      "0"
+     ],
+     "ocaml": "0 0",
+     "rocq": "0 -9"
+    },
+    {
+     "arguments": [
+      "-8",
+      "0"
+     ],
+     "ocaml": "0 0",
+     "rocq": "0 -8"
+    },
+    {
+     "arguments": [
+      "-7",
+      "0"
+     ],
+     "ocaml": "0 0",
+     "rocq": "0 -7"
+    }
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "points": 441,
+   "rocq": "Z.div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 441,
+   "rocq": "Z.div_eucl",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 441,
+   "rocq": "Z.div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 441,
+   "rocq": "Z.div_eucl",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 21,
+   "rocq": "Z.double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 21,
+   "rocq": "Z.double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_double",
+   "points": 21,
+   "rocq": "Z.double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 441,
+   "rocq": "Z.eqb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 441,
+   "rocq": "Z.eqb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_eqb",
+   "points": 441,
+   "rocq": "Z.eqb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 11,
+   "examples": [
+    {
+     "arguments": [
+      "-8"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-6"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-4"
+     ],
+     "ocaml": "0",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun _ -> false)",
+   "points": 21,
+   "rocq": "Z.even",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)",
+   "points": 21,
+   "rocq": "Z.even",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> Zarith_shim.z_eqb (Zarith_shim.z_land x Zarith_shim.z_one) Zarith_shim.z_zero)",
+   "points": 21,
+   "rocq": "Z.even",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gcd",
+   "points": 441,
+   "rocq": "Z.gcd",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gcd",
+   "points": 441,
+   "rocq": "Z.gcd",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gcd",
+   "points": 441,
+   "rocq": "Z.gcd",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_geb",
+   "points": 441,
+   "rocq": "Z.geb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_geb",
+   "points": 441,
+   "rocq": "Z.geb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_geb",
+   "points": 441,
+   "rocq": "Z.geb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gtb",
+   "points": 441,
+   "rocq": "Z.gtb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gtb",
+   "points": 441,
+   "rocq": "Z.gtb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_gtb",
+   "points": 441,
+   "rocq": "Z.gtb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 441,
+   "rocq": "Z.land",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 441,
+   "rocq": "Z.land",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_land",
+   "points": 441,
+   "rocq": "Z.land",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lcm",
+   "points": 441,
+   "rocq": "Z.lcm",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lcm",
+   "points": 441,
+   "rocq": "Z.lcm",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lcm",
+   "points": 441,
+   "rocq": "Z.lcm",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 441,
+   "rocq": "Z.leb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 441,
+   "rocq": "Z.leb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_leb",
+   "points": 441,
+   "rocq": "Z.leb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lnot",
+   "points": 21,
+   "rocq": "Z.lnot",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lnot",
+   "points": 21,
+   "rocq": "Z.lnot",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lnot",
+   "points": 21,
+   "rocq": "Z.lnot",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_log2",
+   "points": 21,
+   "rocq": "Z.log2",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_log2",
+   "points": 21,
+   "rocq": "Z.log2",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_log2",
+   "points": 21,
+   "rocq": "Z.log2",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 441,
+   "rocq": "Z.lor",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 441,
+   "rocq": "Z.lor",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lor",
+   "points": 441,
+   "rocq": "Z.lor",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_ltb",
+   "points": 441,
+   "rocq": "Z.ltb",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_ltb",
+   "points": 441,
+   "rocq": "Z.ltb",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_ltb",
+   "points": 441,
+   "rocq": "Z.ltb",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 441,
+   "rocq": "Z.lxor",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 441,
+   "rocq": "Z.lxor",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_lxor",
+   "points": 441,
+   "rocq": "Z.lxor",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_max",
+   "points": 441,
+   "rocq": "Z.max",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_max",
+   "points": 441,
+   "rocq": "Z.max",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_max",
+   "points": 441,
+   "rocq": "Z.max",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_min",
+   "points": 441,
+   "rocq": "Z.min",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_min",
+   "points": 441,
+   "rocq": "Z.min",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_min",
+   "points": 441,
+   "rocq": "Z.min",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 20,
+   "examples": [
+    {
+     "arguments": [
+      "-9",
+      "0"
+     ],
+     "ocaml": "0",
+     "rocq": "-9"
+    },
+    {
+     "arguments": [
+      "-8",
+      "0"
+     ],
+     "ocaml": "0",
+     "rocq": "-8"
+    },
+    {
+     "arguments": [
+      "-7",
+      "0"
+     ],
+     "ocaml": "0",
+     "rocq": "-7"
+    }
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
+   "points": 441,
+   "rocq": "Z.modulo",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fmod",
+   "points": 441,
+   "rocq": "Z.modulo",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fmod",
+   "points": 441,
+   "rocq": "Z.modulo",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_fmod",
+   "points": 441,
+   "rocq": "Z.modulo",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 441,
+   "rocq": "Z.mul",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 441,
+   "rocq": "Z.mul",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_mul",
+   "points": 441,
+   "rocq": "Z.mul",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)",
+   "points": 21,
+   "rocq": "Z.odd",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> x)",
+   "points": 14,
+   "rocq": "Z.of_N",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> x)",
+   "points": 14,
+   "rocq": "Z.of_N",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> x)",
+   "points": 14,
+   "rocq": "Z.of_N",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)",
+   "points": 8,
+   "rocq": "Z.of_nat",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(let rec of_int n = if n <= 0 then Zarith_shim.z_zero else if n = 1 then Zarith_shim.z_one else if n land 1 = 0 then Zarith_shim.z_2p (of_int (n lsr 1)) else Zarith_shim.z_2p1 (of_int (n lsr 1)) in of_int)",
+   "points": 8,
+   "rocq": "Z.of_nat",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun n -> Zarith_shim.z_pred (Zarith_shim.z_shiftl Zarith_shim.z_one n))",
+   "points": 15,
+   "rocq": "Z.ones",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_opp",
+   "points": 21,
+   "rocq": "Z.opp",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_opp",
+   "points": 21,
+   "rocq": "Z.opp",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_opp",
+   "points": 21,
+   "rocq": "Z.opp",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 143,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "-9"
+     ],
+     "ocaml": "0 0",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-8"
+     ],
+     "ocaml": "0 0",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-7"
+     ],
+     "ocaml": "0 0",
+     "rocq": "1 0"
+    }
+   ],
+   "ocaml": "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
+   "points": 273,
+   "rocq": "Z.pos_div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 143,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "-9"
+     ],
+     "ocaml": "-1 -8",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-8"
+     ],
+     "ocaml": "-1 -7",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-7"
+     ],
+     "ocaml": "-1 -6",
+     "rocq": "1 0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 273,
+   "rocq": "Z.pos_div_eucl",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 143,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "-9"
+     ],
+     "ocaml": "-1 -8",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-8"
+     ],
+     "ocaml": "-1 -7",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-7"
+     ],
+     "ocaml": "-1 -6",
+     "rocq": "1 0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 273,
+   "rocq": "Z.pos_div_eucl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 143,
+   "examples": [
+    {
+     "arguments": [
+      "1",
+      "-9"
+     ],
+     "ocaml": "-1 -8",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-8"
+     ],
+     "ocaml": "-1 -7",
+     "rocq": "1 0"
+    },
+    {
+     "arguments": [
+      "1",
+      "-7"
+     ],
+     "ocaml": "-1 -6",
+     "rocq": "1 0"
+    }
+   ],
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "points": 273,
+   "rocq": "Z.pos_div_eucl",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "Z.pos_sub",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "Z.pos_sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 169,
+   "rocq": "Z.pos_sub",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pow",
+   "points": 315,
+   "rocq": "Z.pow",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pow",
+   "points": 315,
+   "rocq": "Z.pow",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pow",
+   "points": 315,
+   "rocq": "Z.pow",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pow",
+   "points": 189,
+   "rocq": "Z.pow_pos",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pow",
+   "points": 189,
+   "rocq": "Z.pow_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pow",
+   "points": 189,
+   "rocq": "Z.pow_pos",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred",
+   "points": 21,
+   "rocq": "Z.pred",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred",
+   "points": 21,
+   "rocq": "Z.pred",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred",
+   "points": 21,
+   "rocq": "Z.pred",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 21,
+   "rocq": "Z.pred_double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 21,
+   "rocq": "Z.pred_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_pred_double",
+   "points": 21,
+   "rocq": "Z.pred_double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_quot",
+   "points": 441,
+   "rocq": "Z.quot",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_quot",
+   "points": 441,
+   "rocq": "Z.quot",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_quot",
+   "points": 441,
+   "rocq": "Z.quot",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_quot_rem",
+   "points": 441,
+   "rocq": "Z.quotrem",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_quot_rem",
+   "points": 441,
+   "rocq": "Z.quotrem",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_quot_rem",
+   "points": 441,
+   "rocq": "Z.quotrem",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_rem",
+   "points": 441,
+   "rocq": "Z.rem",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_rem",
+   "points": 441,
+   "rocq": "Z.rem",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_rem",
+   "points": 441,
+   "rocq": "Z.rem",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftl",
+   "points": 315,
+   "rocq": "Z.shiftl",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftl",
+   "points": 315,
+   "rocq": "Z.shiftl",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftl",
+   "points": 315,
+   "rocq": "Z.shiftl",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftr",
+   "points": 315,
+   "rocq": "Z.shiftr",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftr",
+   "points": 315,
+   "rocq": "Z.shiftr",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_shiftr",
+   "points": 315,
+   "rocq": "Z.shiftr",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 20,
+   "examples": [
+    {
+     "arguments": [
+      "-9"
+     ],
+     "ocaml": "-9 -9",
+     "rocq": "0 0"
+    },
+    {
+     "arguments": [
+      "-8"
+     ],
+     "ocaml": "-8 -8",
+     "rocq": "0 0"
+    },
+    {
+     "arguments": [
+      "-7"
+     ],
+     "ocaml": "-7 -7",
+     "rocq": "0 0"
+    }
+   ],
+   "ocaml": "(fun a -> (a, a))",
+   "points": 21,
+   "rocq": "Z.sqrtrem",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 441,
+   "rocq": "Z.sub",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 441,
+   "rocq": "Z.sub",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_sub",
+   "points": 441,
+   "rocq": "Z.sub",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 21,
+   "rocq": "Z.succ",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 21,
+   "rocq": "Z.succ",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ",
+   "points": 21,
+   "rocq": "Z.succ",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 21,
+   "rocq": "Z.succ_double",
+   "shim": "21aca3f67e9e09a7"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 21,
+   "rocq": "Z.succ_double",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "Zarith_shim.z_succ_double",
+   "points": 21,
+   "rocq": "Z.succ_double",
+   "shim": "c6ddc1f09aa2c3d2"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)",
+   "points": 315,
+   "rocq": "Z.testbit",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun z n -> if Zarith_shim.z_ltb n Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr z n) Zarith_shim.z_one) Zarith_shim.z_one)",
+   "points": 315,
+   "rocq": "Z.testbit",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)",
+   "points": 21,
+   "rocq": "Z.to_N",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun z -> if Zarith_shim.z_leb z Zarith_shim.z_zero then 0 else let rec to_int p = Zarith_shim.z_pos_case (fun q -> (to_int q lsl 1) lor 1) (fun q -> to_int q lsl 1) (fun () -> 1) p in to_int z)",
+   "points": 15,
+   "rocq": "Z.to_nat",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)",
+   "points": 21,
+   "rocq": "Z.to_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 0,
+   "examples": [],
+   "ocaml": "(fun x -> if Zarith_shim.z_leb x Zarith_shim.z_zero then Zarith_shim.z_one else x)",
+   "points": 21,
+   "rocq": "Z.to_pos",
+   "shim": "63301c0e6b33dad6"
+  },
+  {
+   "differences": 11,
+   "examples": [
+    {
+     "arguments": [
+      "-9"
+     ],
+     "ocaml": "-9",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-8"
+     ],
+     "ocaml": "-8",
+     "rocq": "1"
+    },
+    {
+     "arguments": [
+      "-7"
+     ],
+     "ocaml": "-7",
+     "rocq": "1"
+    }
+   ],
+   "ocaml": "(fun x -> x)",
+   "points": 21,
+   "rocq": "Z.to_pos",
+   "shim": "63301c0e6b33dad6"
+  }
+ ],
+ "grid": {
+  "N": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "1180591620717411303424"
+  ],
+  "P": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "1180591620717411303424"
+  ],
+  "Z": [
+   "-9",
+   "-8",
+   "-7",
+   "-6",
+   "-5",
+   "-4",
+   "-3",
+   "-2",
+   "-1",
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "1180591620717411303424",
+   "-1180591620717411303424"
+  ],
+  "c": [
+   "0",
+   "-1",
+   "1"
+  ],
+  "n": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "p": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "z": [
+   "-5",
+   "-4",
+   "-3",
+   "-2",
+   "-1",
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ]
+ },
+ "image": "rte-rocq:local",
+ "image_id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
+ "note": "No difference means no difference on this grid; it is not a proof.",
+ "ocaml": "5.5.2",
+ "produced_by": "python tools/ledger/realization_probe.py",
+ "rocq": "The Rocq Prover, version 9.2",
+ "schema": 1,
+ "signatures": {
+  "N.compare": "NN>c",
+  "N.double": "N>N",
+  "N.land": "NN>N",
+  "N.ldiff": "NN>N",
+  "N.leb": "NN>b",
+  "N.lor": "NN>N",
+  "N.lxor": "NN>N",
+  "N.pos_div_eucl": "PN>NN",
+  "N.sub": "NN>N",
+  "N.succ_double": "N>N",
+  "N.succ_pos": "N>P",
+  "Nat.add": "nn>n",
+  "Nat.div": "nn>n",
+  "Nat.eqb": "nn>b",
+  "Nat.leb": "nn>b",
+  "Nat.ltb": "nn>b",
+  "Nat.max": "nn>n",
+  "Nat.min": "nn>n",
+  "Nat.modulo": "nn>n",
+  "Nat.mul": "nn>n",
+  "Nat.sub": "nn>n",
+  "Pos.Ndouble": "N>N",
+  "Pos.Nsucc_double": "N>N",
+  "Pos.add": "PP>P",
+  "Pos.add_carry": "PP>P",
+  "Pos.compare": "PP>c",
+  "Pos.compare_cont": "cPP>c",
+  "Pos.div2": "P>P",
+  "Pos.div2_up": "P>P",
+  "Pos.eqb": "PP>b",
+  "Pos.gcd": "PP>P",
+  "Pos.gcdn": "nPP>P",
+  "Pos.iter": "Zp>Z",
+  "Pos.land": "PP>N",
+  "Pos.ldiff": "PP>N",
+  "Pos.leb": "PP>b",
+  "Pos.lor": "PP>P",
+  "Pos.ltb": "PP>b",
+  "Pos.lxor": "PP>N",
+  "Pos.mul": "PP>P",
+  "Pos.of_succ_nat": "n>P",
+  "Pos.pred_N": "P>N",
+  "Pos.pred_double": "P>P",
+  "Pos.size": "P>P",
+  "Pos.size_nat": "P>n",
+  "Pos.sub": "PP>P",
+  "Pos.succ": "P>P",
+  "Z.abs": "Z>Z",
+  "Z.abs_N": "Z>N",
+  "Z.add": "ZZ>Z",
+  "Z.compare": "ZZ>c",
+  "Z.div": "ZZ>Z",
+  "Z.div2": "Z>Z",
+  "Z.div_eucl": "ZZ>ZZ",
+  "Z.double": "Z>Z",
+  "Z.eqb": "ZZ>b",
+  "Z.even": "Z>b",
+  "Z.gcd": "ZZ>Z",
+  "Z.geb": "ZZ>b",
+  "Z.gtb": "ZZ>b",
+  "Z.land": "ZZ>Z",
+  "Z.lcm": "ZZ>Z",
+  "Z.leb": "ZZ>b",
+  "Z.lnot": "Z>Z",
+  "Z.log2": "Z>Z",
+  "Z.lor": "ZZ>Z",
+  "Z.ltb": "ZZ>b",
+  "Z.lxor": "ZZ>Z",
+  "Z.max": "ZZ>Z",
+  "Z.min": "ZZ>Z",
+  "Z.modulo": "ZZ>Z",
+  "Z.mul": "ZZ>Z",
+  "Z.odd": "Z>b",
+  "Z.of_N": "N>Z",
+  "Z.of_nat": "n>Z",
+  "Z.ones": "z>Z",
+  "Z.opp": "Z>Z",
+  "Z.pos_div_eucl": "PZ>ZZ",
+  "Z.pos_sub": "PP>Z",
+  "Z.pow": "Zz>Z",
+  "Z.pow_pos": "Zp>Z",
+  "Z.pred": "Z>Z",
+  "Z.pred_double": "Z>Z",
+  "Z.quot": "ZZ>Z",
+  "Z.quotrem": "ZZ>ZZ",
+  "Z.rem": "ZZ>Z",
+  "Z.shiftl": "Zz>Z",
+  "Z.shiftr": "Zz>Z",
+  "Z.sqrtrem": "Z>ZZ",
+  "Z.sub": "ZZ>Z",
+  "Z.succ": "Z>Z",
+  "Z.succ_double": "Z>Z",
+  "Z.testbit": "Zz>b",
+  "Z.to_N": "Z>N",
+  "Z.to_nat": "z>n",
+  "Z.to_pos": "Z>P"
+ }
+}

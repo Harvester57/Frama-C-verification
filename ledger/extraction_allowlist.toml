@@ -1,0 +1,440 @@
+# Reviewed realizations of the extraction directives (`Extract Constant`, `Extract Inlined Constant`,
+# `Extract Inductive`) of every extraction file.
+#
+# Rocq does not check the OCaml text of a directive. `tools/ledger/extraction.py` gives every directive a
+# verdict and `python tools/ledger/check_extraction.py` fails when one has none.
+#
+# - Standard-library functions over `positive`, `N`, `Z` and `nat` are NOT listed here. Their verdict is
+#   computed: `tools/ledger/realization_probe.py` runs each realization against Rocq on a grid of inputs and
+#   writes `ledger/extraction_probe.json` (`checked` when nothing differs, `differs` otherwise).
+# - Everything the probe cannot run is listed below, with the reason it is accepted:
+#     trusted      accepted on the stated basis; no tool compares it with the Rocq definition
+#     mapping      representation of a Rocq datatype by an OCaml type
+#     placeholder  does not compute the Rocq function; must not reach the extracted OCaml
+#
+# A realization that `differs` or is a `placeholder` must not be used by the extracted OCaml. Where it is,
+# the use is recorded under [[findings]] and printed in `docs/TCB_AND_BRIDGES.md`; a use that is not
+# recorded fails the gate. Do not add a finding to make the gate pass without telling the owner.
+
+# Texts that an ordinary Rocq lambda also extracts to. Passed around as a value they prove nothing; only an
+# occurrence applied to an argument counts as a use of the realization.
+generic_lambdas = ["(fun x -> x)"]
+
+[[constants]]
+verdict = "trusted"
+why = "Float operation of the native float shim (`float_shim.ml` and its C stubs), named after the Rocq function it realizes. Where two leading arguments are dropped they are the format parameters. Agreement with the Rocq definition over Flocq is assumed: no tool in this repository compares the two."
+pairs = [
+  ["FvalFloat.flt_abs", "(fun _ _ -> Float_shim.f_abs)"],
+  ["FvalFloat.flt_add", "Float_shim.f_add"],
+  ["FvalFloat.flt_ceil", "(fun _ _ -> Float_shim.f_ceil)"],
+  ["FvalFloat.flt_conv", "Float_shim.f_conv"],
+  ["FvalFloat.flt_div", "Float_shim.f_div"],
+  ["FvalFloat.flt_floor", "(fun _ _ -> Float_shim.f_floor)"],
+  ["FvalFloat.flt_ieee_compare", "(fun _ _ -> Float_shim.f_ieee_compare)"],
+  ["FvalFloat.flt_inf", "(fun _ _ -> Float_shim.f_inf)"],
+  ["FvalFloat.flt_is_finite", "(fun _ _ -> Float_shim.f_is_finite)"],
+  ["FvalFloat.flt_is_inf", "(fun _ _ -> Float_shim.f_is_inf)"],
+  ["FvalFloat.flt_is_nan", "(fun _ _ -> Float_shim.f_is_nan)"],
+  ["FvalFloat.flt_max_fin", "Float_shim.f_max_fin"],
+  ["FvalFloat.flt_min_sub", "Float_shim.f_min_sub"],
+  ["FvalFloat.flt_mul", "Float_shim.f_mul"],
+  ["FvalFloat.flt_nan", "(fun _ _ -> Float_shim.f_nan)"],
+  ["FvalFloat.flt_neg", "(fun _ _ -> Float_shim.f_neg)"],
+  ["FvalFloat.flt_next", "Float_shim.f_next"],
+  ["FvalFloat.flt_of_Z", "Float_shim.f_of_Z"],
+  ["FvalFloat.flt_prev", "Float_shim.f_prev"],
+  ["FvalFloat.flt_round", "(fun _ _ -> Float_shim.f_round)"],
+  ["FvalFloat.flt_sign", "(fun _ _ -> Float_shim.f_sign)"],
+  ["FvalFloat.flt_sqrt", "Float_shim.f_sqrt"],
+  ["FvalFloat.flt_sub", "Float_shim.f_sub"],
+  ["FvalFloat.flt_total_compare", "(fun _ _ -> Float_shim.f_total_compare)"],
+  ["FvalFloat.flt_trunc", "(fun _ _ -> Float_shim.f_trunc)"],
+  ["FvalFloat.flt_trunc_to_Z", "(fun _ _ -> Float_shim.f_trunc_to_Z)"],
+  ["FvalFloat.flt_zero", "(fun _ _ -> Float_shim.f_zero)"],
+]
+
+[[constants]]
+verdict = "trusted"
+why = "Selects the float shim's rounding function by the integer that realizes `int_round_mode`. Not compared with the Rocq definition by any tool."
+pairs = [
+  ["FvalFloat.flt_round_integral", "(fun _ _ rm x -> if rm = 0 then Float_shim.f_floor x else if rm = 1 then Float_shim.f_ceil x else if rm = 2 then Float_shim.f_trunc x else Float_shim.f_round x)"],
+]
+
+[[constants]]
+verdict = "trusted"
+why = "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool."
+pairs = [
+  ["FvalBits.fb_flt32_to_bits", "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)"],
+  ["FvalBits.fb_flt64_to_bits", "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)"],
+  ["IvalUnified.flt32_of_bits", "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int32.logor acc bit) in Int32.float_of_bits (go 0 b 0l))"],
+  ["IvalUnified.flt32_of_bits", "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int32.logor acc bit) in Stdlib.Int32.float_of_bits (go 0 b 0l))"],
+  ["IvalUnified.flt32_to_bits", "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)"],
+  ["IvalUnified.flt32_to_bits", "(fun f -> let b = Stdlib.Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int32.logand (Stdlib.Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)"],
+  ["IvalUnified.flt64_of_bits", "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int64.logor acc bit) in Int64.float_of_bits (go 0 b 0L))"],
+  ["IvalUnified.flt64_of_bits", "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int64.logor acc bit) in Stdlib.Int64.float_of_bits (go 0 b 0L))"],
+  ["IvalUnified.flt64_to_bits", "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)"],
+  ["IvalUnified.flt64_to_bits", "(fun f -> let b = Stdlib.Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int64.logand (Stdlib.Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)"],
+]
+
+[[constants]]
+verdict = "trusted"
+why = "Rounds with the float shim, then converts to an integer with the float shim. Not compared with the Rocq definition by any tool."
+pairs = [
+  ["IvalUnified.flt_ceil_to_Z", "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_ceil x))"],
+  ["IvalUnified.flt_floor_to_Z", "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_floor x))"],
+]
+
+[[constants]]
+verdict = "trusted"
+why = "Euclidean quotient and remainder of the stage's own specification (`IvalSpec`), realized by the integer shim. The probe covers standard-library functions only, so this pair is not run against its Rocq definition."
+pairs = [
+  ["IvalSpec.ediv_eucl", "Zarith_shim.z_ediv"],
+  ["IvalSpec.erem_eucl", "Zarith_shim.z_erem"],
+]
+
+[[constants]]
+verdict = "trusted"
+why = "Flocq's conversion from `BinarySingleNaN` to `Binary` floats. The realization rebuilds the value constructor by constructor, or calls the extracted `bSN2B`, with a fixed NaN payload. Not compared with Rocq by any tool."
+pairs = [
+  ["Binary.BSN2B'", "(fun _ _ x -> match x with B754_zero s -> B754_zero0 s | B754_infinity s -> B754_infinity0 s | B754_nan -> B754_nan0 (false, Zarith_shim.z_one) | B754_finite (s, m, e) -> B754_finite0 (s, m, e))"],
+  ["Binary.BSN2B'", "(fun prec emax x -> bSN2B prec emax (B754_nan0 (false, Zarith_shim.z_one)) x)"],
+]
+
+[[constants]]
+verdict = "placeholder"
+why = "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises."
+pairs = [
+  ["Pos.double_mask", "(fun x -> x)"],
+  ["Pos.double_pred_mask", "(fun x -> x)"],
+  ["Pos.sqrtrem", "(fun a -> (a, a))"],
+  ["Pos.sqrtrem_step", "(fun _ _ p -> p)"],
+  ["Pos.sub_mask", "(fun _ _ -> assert false)"],
+  ["Pos.sub_mask_carry", "(fun _ _ -> assert false)"],
+  ["Pos.succ_double_mask", "(fun x -> x)"],
+]
+
+[[inductives]]
+rocq = "N"
+constructors = 2
+ocaml = [
+  "Zarith_shim.z",
+  "Zarith_shim.z_zero",
+  "",
+  "Zarith_shim.z_n_case",
+]
+why = "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim."
+
+[[inductives]]
+rocq = "N"
+constructors = 2
+ocaml = [
+  "Zarith_shim.z",
+  "Zarith_shim.z_zero",
+  "(fun p -> p)",
+  "(fun f0 fpos n -> Zarith_shim.z_n_case f0 fpos n)",
+]
+why = "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim."
+
+[[inductives]]
+rocq = "Z"
+constructors = 3
+ocaml = [
+  "Zarith_shim.z",
+  "Zarith_shim.z_zero",
+  "",
+  "Zarith_shim.z_opp",
+  "Zarith_shim.z_case",
+]
+why = "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim."
+
+[[inductives]]
+rocq = "Z"
+constructors = 3
+ocaml = [
+  "Zarith_shim.z",
+  "Zarith_shim.z_zero",
+  "(fun p -> p)",
+  "Zarith_shim.z_opp",
+  "(fun f0 fpos fneg z -> Zarith_shim.z_case f0 fpos fneg z)",
+]
+why = "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim."
+
+[[inductives]]
+rocq = "binary_float"
+constructors = 4
+ocaml = [
+  "float",
+  "Float_shim.f_zero",
+  "Float_shim.f_inf",
+  "Float_shim.f_nan",
+  "(fun (s, m, e) -> let x = Stdlib.ldexp (Q.to_float (Q.of_bigint m)) (Q.to_int (Q.of_bigint e)) in if s then Stdlib.Float.neg x else x)",
+  "(fun _ _ _ _ _ -> Float_shim.f_nan)",
+]
+placeholders = [5]  # positions in `ocaml`
+why = "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments."
+
+[[inductives]]
+rocq = "binary_float"
+constructors = 4
+ocaml = [
+  "float",
+  "Float_shim.f_zero",
+  "Float_shim.f_inf",
+  "Float_shim.f_nan",
+  "(fun _ _ _ -> Float_shim.f_nan)",
+  "(fun _ _ _ _ _ -> Float_shim.f_nan)",
+]
+placeholders = [4, 5]  # positions in `ocaml`
+why = "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments."
+
+[[inductives]]
+rocq = "binary_float"
+constructors = 4
+ocaml = [
+  "float",
+  "Float_shim.f_zero",
+  "Float_shim.f_inf",
+  "Float_shim.f_nan",
+  "(fun _ _ _ -> assert false)",
+  "(fun _ _ _ _ _ -> assert false)",
+]
+placeholders = [4, 5]  # positions in `ocaml`
+why = "Flocq binary floats are represented by native OCaml floats through the float shim. The entries marked as placeholders do not implement the finite-value constructor or the match on a float: they return NaN or raise, whatever their arguments."
+
+[[inductives]]
+rocq = "bool"
+constructors = 2
+ocaml = [
+  "bool",
+  "true",
+  "false",
+]
+why = "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape."
+
+[[inductives]]
+rocq = "comparison"
+constructors = 3
+ocaml = [
+  "int",
+  "0",
+  "(-1)",
+  "1",
+  "(fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())",
+]
+why = "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it."
+
+[[inductives]]
+rocq = "comparison"
+constructors = 3
+ocaml = [
+  "int",
+  "0",
+  "(-1)",
+  "1",
+  "(fun feq flt fgt c -> if c = 0 then feq () else if c < 0 then flt () else fgt ())",
+]
+why = "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it."
+
+[[inductives]]
+rocq = "int_round_mode"
+constructors = 4
+ocaml = [
+  "int",
+  "0",
+  "1",
+  "2",
+  "3",
+  "(fun fFl fCe fTr fRd m -> if m = 0 then fFl () else if m = 1 then fCe () else if m = 2 then fTr () else fRd ())",
+]
+why = "The stage's rounding selector is represented by the integers 0 to 3."
+
+[[inductives]]
+rocq = "list"
+constructors = 2
+ocaml = [
+  "list",
+  "[]",
+  "(::)",
+]
+why = "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape."
+
+[[inductives]]
+rocq = "mode"
+constructors = 5
+ocaml = [
+  "Float_shim.rmode",
+  "Float_shim.NE",
+  "Float_shim.ZR",
+  "Float_shim.DN",
+  "Float_shim.UP",
+  "Float_shim.NA",
+]
+why = "Flocq rounding modes are represented by the constructors of the float shim's `rmode`."
+
+[[inductives]]
+rocq = "nat"
+constructors = 2
+ocaml = [
+  "int",
+  "0",
+  "Stdlib.succ",
+  "(fun fO fS n -> if n <= 0 then fO () else fS (n - 1))",
+]
+why = "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable."
+
+[[inductives]]
+rocq = "nat"
+constructors = 2
+ocaml = [
+  "int",
+  "0",
+  "Stdlib.succ",
+  "(fun fO fS n -> if n = 0 then fO () else fS (n - 1))",
+]
+why = "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable."
+
+[[inductives]]
+rocq = "option"
+constructors = 2
+ocaml = [
+  "option",
+  "Some",
+  "None",
+]
+why = "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape."
+
+[[inductives]]
+rocq = "positive"
+constructors = 3
+ocaml = [
+  "Zarith_shim.z",
+  "(fun p -> Zarith_shim.z_2p1 p)",
+  "(fun p -> Zarith_shim.z_2p p)",
+  "Zarith_shim.z_one",
+  "(fun fI fO fH p -> Zarith_shim.z_pos_case fI fO fH p)",
+]
+why = "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim."
+
+[[inductives]]
+rocq = "positive"
+constructors = 3
+ocaml = [
+  "Zarith_shim.z",
+  "Zarith_shim.z_2p1",
+  "Zarith_shim.z_2p",
+  "Zarith_shim.z_one",
+  "Zarith_shim.z_pos_case",
+]
+why = "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim."
+
+[[inductives]]
+rocq = "prod"
+constructors = 1
+ocaml = [
+  "(*)",
+  "(,)",
+]
+why = "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape."
+
+[[inductives]]
+rocq = "sumbool"
+constructors = 2
+ocaml = [
+  "bool",
+  "true",
+  "false",
+]
+why = "`sumbool` is represented by `bool`; the proofs it carries are erased."
+
+[[inductives]]
+rocq = "unit"
+constructors = 1
+ocaml = [
+  "unit",
+  "()",
+]
+why = "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape."
+
+# Uses, in committed extracted OCaml, of a realization that does not compute its Rocq function.
+# basis "text":   the realization text is applied in the extracted OCaml and realizes nothing else in that
+#                 stage; the ledger counts the occurrences.
+# basis "source": the text is shared with an accepted realization, so the OCaml text alone does not show
+#                 which Rocq function an occurrence stands for. Each `evidence` entry quotes the Rocq
+#                 source (`contains`) and the extracted expression (`extracted`); the gate fails when
+#                 either quotation is no longer in the tree.
+# `sites` and `note` are the reviewer's reading of the code and are printed as such.
+
+[[findings]]
+stage = "acsl-typing-verified"
+rocq = "Z.modulo"
+ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)"
+basis = "text"
+sites = "extracted `zerem` (`a mod |b|`) and a wrap-around helper"
+note = "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established."
+
+[[findings]]
+stage = "kernel-stdlib-aux-verified"
+rocq = "Z.modulo"
+ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)"
+basis = "text"
+sites = "extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders"
+note = "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established."
+
+[[findings]]
+stage = "parser-verified"
+rocq = "Z.modulo"
+ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)"
+basis = "text"
+sites = "`eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte`"
+note = "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant."
+
+[[findings]]
+stage = "acsl-typing-verified"
+rocq = "Z.div_eucl"
+ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)"
+basis = "text"
+sites = "extracted Flocq division code"
+note = "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established."
+
+[[findings]]
+stage = "kernel-stdlib-aux-verified"
+rocq = "Z.div_eucl"
+ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)"
+basis = "text"
+sites = "extracted CompCert `divmodu2`"
+note = "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call."
+
+[[findings]]
+stage = "eva-gap-verified"
+rocq = "Z.to_pos"
+ocaml = "(fun x -> x)"
+basis = "source"
+sites = "`z_pos_pow`"
+note = "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established."
+evidence = [
+  { source = "eva-gap-verified/rocq/EvaGapFloatField.v", contains = "Z.to_pos (Z.pow base e)", extracted = "(fun x -> x) (Zarith_shim.z_pow base e)" },
+]
+
+[[findings]]
+stage = "logic-eval-ext-verified"
+rocq = "Z.to_pos"
+ocaml = "(fun x -> x)"
+basis = "source"
+sites = "`api_q`"
+note = "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument."
+evidence = [
+  { source = "logic-eval-ext-verified/rocq/LogicEvalExtApi.v", contains = "Qmake num (Z.to_pos den)", extracted = "qden = ((fun x -> x) den)" },
+]
+
+[[findings]]
+stage = "numerors-verified"
+rocq = "Z.to_pos"
+ocaml = "(fun x -> x)"
+basis = "source"
+sites = "`qnorm`, `pow2q`, `qsqrt_pair`"
+note = "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed."
+evidence = [
+  { source = "numerors-verified/rocq/NumScalar.v", contains = "Z.to_pos (Z.div d g)", extracted = "((fun x -> x) (Zarith_shim.z_fdiv d g))" },
+  { source = "numerors-verified/rocq/NumScalar.v", contains = "Z.to_pos (Z.pow 2 (- e))", extracted = "((fun x -> x) (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Zarith_shim.z_opp e)))" },
+  { source = "numerors-verified/rocq/FieldInterval.v", contains = "Z.to_pos (Zpos (Qden q) * sqrt_scale)", extracted = "let d = (fun x -> x) (Zarith_shim.z_mul q0.qden sqrt_scale) in" },
+]
