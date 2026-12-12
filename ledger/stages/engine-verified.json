@@ -26,7 +26,401 @@
   "interface": [
    "engine-verified/rocq/extracted/engine_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 3,
+    "C": 58,
+    "D": 0,
+    "unmeasured": 7
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_eva_v7_cores",
+     "files_are_those_measured": true,
+     "functions": 784,
+     "functions_called": 4,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_v7_cores",
+     "module": "engine_core_rocq",
+     "values": 48
+    }
+   ],
+   "operations": {
+    "api_actx": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_alarm_is_all_but": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_alarm_key": {
+     "calls": {
+      "analysis_default": 286847,
+      "analysis_test_module": 15532,
+      "analysis_verified_domain": 2425
+     },
+     "class": "C",
+     "flagged": {
+      "constant_arguments": 1
+     },
+     "reason": "every_application_not_live",
+     "single_input": true,
+     "why": "every application passes constants or made-up data, or drops the result"
+    },
+    "api_alarm_key_kind": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_alarm_key_site": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_alarm_list": {
+     "calls": {
+      "analysis_default": 286847,
+      "analysis_test_module": 15532,
+      "analysis_verified_domain": 2425
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_analyze": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_all": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_as_combine": {
+     "calls": {
+      "analysis_default": 286847,
+      "analysis_test_module": 15532,
+      "analysis_verified_domain": 2425
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_as_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_inter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_is_empty": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_none": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_as_only_true": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_set": {
+     "calls": {
+      "analysis_default": 286847,
+      "analysis_test_module": 15532,
+      "analysis_verified_domain": 2425
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_as_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_status_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_status_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_status_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_status_narrow_total": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_as_union": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_range": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_lvalue": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_exported_ops": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_fixpoint_loop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_init_mem": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_init_state": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_init_temps": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_is_bottom": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_is_top": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_menv": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_obs_cell": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_obs_cval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_obs_temp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_alarms": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_out_break": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_continue": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_normal": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_return": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_out_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_reduce_by_cond": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sanitize": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_st_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_st_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_st_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_st_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_state_alarms": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_state_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_state_is_bottom": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_state_is_top": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_state_mem_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_state_temp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_state_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_transfer_assign": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_transfer_if": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_transfer_loop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_transfer_return": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_transfer_seq": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_transfer_set": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_transfer_stmt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "mini_expr_to_clight": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "mini_stmt_to_clight": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "mini_type_to_clight": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 1,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 68,
   "roots_not_in_interface": [],
   "source": [

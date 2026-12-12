@@ -206,10 +206,9 @@ def extraction_roots(root: Path, stage_dir: str) -> dict[str, Any]:
         "source": sorted({c["source"] for c in commands}),
         "target": sorted({c["target"] for c in commands}),
         "interface": sorted(interfaces),
-        # In extraction order. Liveness inside Frama-C is recorded per name once it is measured (Phase 2).
+        # In extraction order. What the verified fork does with each name is joined by `build_all` (`liveness`).
         "stage_operations": [n for n in names if n not in upstream_models],
         "upstream_models": upstream_models,
-        "liveness_class": "unmeasured",
         "roots": len(names),
         "upstream_model_roots": len(upstream_models),
         "roots_not_in_interface": sorted(n for n in names if interfaces and n not in interface_vals),
@@ -647,13 +646,17 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     dropin = dropin_sources(root)
     stages = [build_stage(root, s, dropin) for s in registry]
     import hooks  # imported here for the same reason
+    import liveness  # imported here for the same reason
     import replays  # imported here for the same reason
     import scope  # imported here: `scope` reads this module
 
     described = scope.build(root, [s["dir"] for s in registry])
     replayed = replays.build(root, [s["dir"] for s in registry])
     hooked = hooks.build(root)
+    lived = liveness.build(root, stages)
     for st in stages:
+        # The class of each operation in the verified fork, from the two committed measurements of it.
+        st["operations"]["liveness"] = lived["by_stage"][st["dir"]]
         st["scope"] = described[st["dir"]]
         st["replay"] = replayed["by_stage"].get(st["dir"], {})
         # What the hand-written hook tables say is called; not a measurement of what runs.
@@ -692,7 +695,8 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
             "upstream_model_roots": sum(st["operations"]["upstream_model_roots"] for st in stages),
             "stages_without_extraction_command": sorted(st["dir"] for st in stages if not st["operations"]["roots"]),
             "roots_not_in_interface": sum(len(st["operations"]["roots_not_in_interface"]) for st in stages),
-            "liveness_class": {"unmeasured": sum(st["operations"]["roots"] for st in stages)},
+            # Classes of the stage operations; the models of upstream behaviour are not classified.
+            "liveness_class": lived["classes"],
             "self_reported_exported_operations": {
                 "stages_reporting": sum(1 for st in stages if "exported_operations_count" in st["self_report"]),
                 "sum": sum(st["self_report"].get("exported_operations_count", 0) for st in stages),
@@ -780,6 +784,7 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     }
     summary["companions"] = companion_reports(root)
     summary["replay"] = {"path": replayed["path"], "kinds": replayed["kinds"]}
+    summary["liveness"] = {key: value for key, value in lived.items() if key != "by_stage"}
     summary["hook_tables"] = {
         "path": hooked["source"],
         "totals": hooked["totals"],

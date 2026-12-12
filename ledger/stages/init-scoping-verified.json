@@ -39,7 +39,314 @@
   "interface": [
    "init-scoping-verified/rocq/extracted/init_scoping_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "bs_mem_b",
+    "c_type_has_volatile",
+    "subst_base_set"
+   ],
+   "classes": {
+    "A1": 3,
+    "A2": 0,
+    "B": 10,
+    "C": 25,
+    "D": 0,
+    "unmeasured": 6
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_eva_ext_cores",
+     "files_are_those_measured": true,
+     "functions": 200,
+     "functions_called": 16,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_ext_cores",
+     "module": "init_scoping_core_rocq",
+     "values": 26
+    }
+   ],
+   "operations": {
+    "api_block_is_live": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_block_is_readonly": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_block_is_volatile": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bs_of_list": {
+     "calls": {
+      "analysis_default": 35,
+      "analysis_test_module": 16,
+      "analysis_verified_domain": 28
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_bs_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_byte": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_garbled": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cell_is_escaping": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_is_init": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_is_top_byte": {
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cell_mentions_base": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_ptr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_singleton_byte": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cell_top_byte": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cell_uninit": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cell_zero": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_copy_bytes": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_default_cfg": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_empty_state": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_encode_int_bytes": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_enter_block": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_enter_call": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_finalize_recursive_call": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_float64_allows_inf": {
+     "calls": {
+      "analysis_default": 334,
+      "analysis_test_module": 588
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_float64_allows_nan": {
+     "calls": {
+      "analysis_default": 334,
+      "analysis_test_module": 588
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_init_global": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_init_program": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_is_bottom": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_is_clobbered": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_leave_block": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_leave_call": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lib_entry_float32": {
+     "calls": {
+      "analysis_default": 288,
+      "analysis_test_module": 196
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_lib_entry_float64": {
+     "calls": {
+      "analysis_default": 46,
+      "analysis_test_module": 392
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_lib_entry_global": {
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_lib_entry_program": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_memset_bytes": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_read_byte": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_read_raw": {
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_top_addresses_of_locals": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_unwind_blocks": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_write_byte_strong": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_write_byte_weak": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_write_range_strong": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "init_scoping_exported_ops": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    }
+   },
+   "single_input": 8,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 44,
   "roots_not_in_interface": [],
   "source": [

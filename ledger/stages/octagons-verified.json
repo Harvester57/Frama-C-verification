@@ -21,7 +21,803 @@
   "interface": [
    "octagons-verified/rocq/extracted/octagons_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "make_or_bottom",
+    "oct_cexp_typ",
+    "oct_ctyp_kind"
+   ],
+   "classes": {
+    "A1": 0,
+    "A2": 6,
+    "B": 19,
+    "C": 105,
+    "D": 0,
+    "unmeasured": 7
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "plugins/verified_eva_domains/cores",
+     "files_are_those_measured": true,
+     "functions": 471,
+     "functions_called": 28,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_cores",
+     "module": "octagons_core_rocq",
+     "values": 18
+    }
+   ],
+   "operations": {
+    "api_bit_ranges_eqb": {
+     "calls": {
+      "analysis_verified_domain": 1201
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_dep_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_eqb": {
+     "calls": {
+      "analysis_verified_domain": 447
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_diamond_from_intervals": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_is_top": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_make": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_neg": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_swap": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_top": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_transitive": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_diamond_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_entries": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_make_pair": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mk_oct_hc_hooks": {
+     "calls": {
+      "analysis_default": 843,
+      "analysis_verified_domain": 215
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_oct_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_add_diamond": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_add_diamond_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_add_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_cexp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_cexp_hc": {
+     "calls": {
+      "analysis_verified_domain": 1117
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_assign_const": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_const_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_copy_offset": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_copy_offset_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_int_checked": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_int_checked_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_self_shift": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_self_shift_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_unknown": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assign_unknown_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assume_cmp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assume_cmp_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assume_rel": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_assume_rel_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_entries": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_eval_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_eval_cexp": {
+     "calls": {
+      "analysis_verified_domain": 500
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_eval_cmp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_eval_sub": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_add_rel": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_add_rel_hc": {
+     "calls": {
+      "analysis_verified_domain": 29
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_ext_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_oct_ext_filter_bases_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_is_included_hc": {
+     "calls": {
+      "analysis_verified_domain": 13
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_oct_ext_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_join_hc": {
+     "calls": {
+      "analysis_verified_domain": 1198
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_ext_kill_mzone": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_kill_mzone_hc": {
+     "calls": {
+      "analysis_verified_domain": 367
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_oct_ext_kill_varinfos": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_kill_varinfos_hc": {
+     "calls": {
+      "analysis_verified_domain": 258
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "api_oct_ext_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_narrow_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_register_var": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_register_var_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_relate_bases_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_remove_var": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_remove_var_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_reuse_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_set_interval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_set_interval_hc": {
+     "calls": {
+      "analysis_verified_domain": 432
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_ext_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_oct_ext_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_ext_widen_hc": {
+     "calls": {
+      "analysis_verified_domain": 12
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_finalize_recursive": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_finalize_recursive_hc": {
+     "calls": {
+      "analysis_verified_domain": 192
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_forget_var": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_forget_var_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_hc_default": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_oct_infer_var_interval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_is_included_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_is_top": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_join_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_kill_zone": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_kill_zone_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_kill_zones": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_kill_zones_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_make_octagons": {
+     "calls": {
+      "analysis_verified_domain": 428
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_narrow_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_narrow_interval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_narrow_interval_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_reduce_from_intervals": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_reduce_from_intervals_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_related_diamonds": {
+     "calls": {
+      "analysis_verified_domain": 99
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_oct_rewrite_binop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_rewrite_exp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_set_deps": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_set_deps_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_set_interval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_set_interval_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_oct_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_oct_widen_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_omz_eqb_fast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_intersects": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_intersects_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_is_included_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_join_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_narrow_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_of_list": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_omz_of_list_hc": {
+     "calls": {
+      "analysis_verified_domain": 1622
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_omz_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_ov_add": {
+     "calls": {
+      "analysis_verified_domain": 11
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ov_apply": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_eqb": {
+     "calls": {
+      "analysis_verified_domain": 4802
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_ov_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_is_top": {
+     "calls": {
+      "analysis_verified_domain": 147
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_ov_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_kind": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_narrow": {
+     "calls": {
+      "analysis_verified_domain": 49
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ov_neg": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_range_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_scale_int": {
+     "calls": {
+      "analysis_verified_domain": 11
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ov_singleton_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ov_singleton_int": {
+     "calls": {
+      "analysis_verified_domain": 6195
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: constant_arguments (3); 3 of 3 calling values have a result not derived from it"
+    },
+    "api_ov_sub": {
+     "calls": {
+      "analysis_verified_domain": 73
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ov_top": {
+     "calls": {
+      "analysis_verified_domain": 25
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "applications flagged: constant_arguments (1); 2 of 2 calling values have a result not derived from it"
+    },
+    "api_ov_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ps_add_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ps_elements": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ps_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_ps_of_list_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rel_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_vdep_eqb_fast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_vdeps_list_find": {
+     "calls": {
+      "analysis_verified_domain": 58
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    }
+   },
+   "single_input": 1,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 137,
   "roots_not_in_interface": [],
   "source": [

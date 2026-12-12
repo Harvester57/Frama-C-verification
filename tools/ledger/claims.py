@@ -111,8 +111,9 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
     (
         "dropin-integration/**/*.md",
         "counted",
-        "drop-in layer READMEs, audits and notes; which operations run on live data and which issue a patch fixes is "
-        "not computed before Phases 2 and 3",
+        "drop-in layer READMEs, audits and notes, written when each layer was built; what the fork does with an "
+        "operation is computed elsewhere (the classes of docs/TCB_AND_BRIDGES.md), and which issue a patch fixes is "
+        "not computed before Phase 3",
     ),
     (
         "cil-clight-bridge/**/*.md",

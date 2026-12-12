@@ -19,7 +19,341 @@
   "interface": [
    "multidim-verified/rocq/extracted/multidim_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 0,
+    "C": 63,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": false,
+   "modules": [],
+   "operations": {
+    "api_ao_add_index": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_ao_append": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_ao_eqb": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_ao_is_singleton": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_ao_of_ival": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_ao_of_var_address": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_ao_references": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_are_typ_compatible": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_cmp": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_eq": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_le": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_lower_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_lt": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_to_integer": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_b_upper_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_bit_eqb": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_bit_is_included": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_bit_join": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_erase": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_extract": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_get": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_incr_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_is_included": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_is_top": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_join": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mb_incr": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mb_pred": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mb_succ": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mk_cfg": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_is_included": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_is_initialized": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_join": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_narrow": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_of_bit": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_of_int": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_of_itv": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_to_bit": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_to_integer": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_top": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_mv_widen": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_of_raw": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_of_value": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_overwrite": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_path_bit_offset": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_raw": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_reinforce": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_seg_aging": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_seg_hull": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_seg_raw": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_seg_remove_empty": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_seg_single": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_segmentation_hint": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_set": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_smash": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_st_raw": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_st_read": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_to_value": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_top": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_typ_eqb": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_typ_size": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_weak_erase": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_widen": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_zero": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 63,
   "roots_not_in_interface": [],
   "source": [

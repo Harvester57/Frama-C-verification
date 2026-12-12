@@ -12,7 +12,7 @@
 > - The post-dominator relation between statements is a function supplied by the caller. (`ts_assign` in [`TaintDomain.v`](./rocq/TaintDomain.v))
 > - Hash-consing and fast equality are a record of functions supplied by the caller. (`taint_hc_hooks` in [`TaintTypes.v`](./rocq/TaintTypes.v))
 >
-> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `5` class A2, `18` class B, `99` class C; `12` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `1` function of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script did not pass on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)` (status `failed`); its committed report is from an earlier run ([details](../docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)). The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

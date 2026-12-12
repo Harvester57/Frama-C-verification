@@ -12,7 +12,7 @@
 > - Alignment of a base is a function field of the heap environment. (`heap_env` in [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v))
 > - String and allocation results report alarms as one boolean flag; alarm kinds are not distinguished. (`str_builtin_res` in [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v))
 >
-> **Operations:** `49` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `49` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `6` class A1, `1` class B, `41` class C; `1` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `1` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

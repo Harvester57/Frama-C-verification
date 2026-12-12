@@ -24,7 +24,467 @@
   "interface": [
    "fval-verified/rocq/extracted/fval_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "forward_cast_d2s"
+   ],
+   "classes": {
+    "A1": 20,
+    "A2": 0,
+    "B": 19,
+    "C": 14,
+    "D": 0,
+    "unmeasured": 1
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_cores",
+     "files_are_those_measured": true,
+     "functions": 127,
+     "functions_called": 42,
+     "instrumented": true,
+     "library": "frama_c_verified_cores",
+     "module": "fval_core_rocq",
+     "values": 15
+    }
+   ],
+   "operations": {
+    "abs": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "add": {
+     "calls": {
+      "analysis_default": 3731,
+      "analysis_test_module": 24208
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "backward_add": {
+     "calls": {
+      "analysis_default": 82
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "backward_cast": {
+     "calls": {
+      "analysis_default": 50,
+      "analysis_test_module": 1,
+      "analysis_verified_domain": 2
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "backward_comp_left_false": {
+     "calls": {
+      "analysis_default": 1657,
+      "analysis_verified_domain": 14
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "backward_comp_left_true": {
+     "calls": {
+      "analysis_default": 2481,
+      "analysis_test_module": 3,
+      "analysis_verified_domain": 19
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "backward_is_finite": {
+     "calls": {
+      "analysis_default": 2522,
+      "analysis_test_module": 15,
+      "analysis_verified_domain": 11
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "backward_is_infinite": {
+     "calls": {
+      "analysis_default": 78
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "backward_is_nan": {
+     "calls": {
+      "analysis_default": 225
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "backward_sub": {
+     "calls": {
+      "analysis_default": 47
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "bits_of_float32_list": {
+     "calls": {
+      "analysis_default": 68
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "bits_of_float64_list": {
+     "calls": {
+      "analysis_default": 2,
+      "analysis_verified_domain": 4
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "cast_float_to_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "cast_int_to_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "ceil": {
+     "calls": {
+      "analysis_default": 18,
+      "analysis_test_module": 330
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "contains_a_zero": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "contains_nan": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "contains_neg_infinity": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "contains_neg_zero": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "contains_non_zero": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "contains_pos_infinity": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "contains_pos_zero": {
+     "calls": {
+      "analysis_default": 1734,
+      "analysis_test_module": 370,
+      "analysis_verified_domain": 205
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "div": {
+     "calls": {
+      "analysis_default": 2699,
+      "analysis_test_module": 24203,
+      "analysis_verified_domain": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "floor": {
+     "calls": {
+      "analysis_default": 18,
+      "analysis_test_module": 330
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "forward_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "forward_comp": {
+     "calls": {
+      "analysis_default": 13666,
+      "analysis_test_module": 16002,
+      "analysis_verified_domain": 63
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "has_greater_min_bound": {
+     "calls": {
+      "analysis_default": 3835
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "has_smaller_max_bound": {
+     "calls": {
+      "analysis_default": 9512
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "inject": {
+     "calls": {
+      "analysis_default": 113977,
+      "analysis_test_module": 1004649,
+      "analysis_verified_domain": 2047
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "is_finite": {
+     "calls": {
+      "analysis_default": 29069,
+      "analysis_test_module": 449,
+      "analysis_verified_domain": 43
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "is_included": {
+     "calls": {
+      "analysis_default": 5959,
+      "analysis_test_module": 827663,
+      "analysis_verified_domain": 68
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "is_infinite": {
+     "calls": {
+      "analysis_default": 1114,
+      "analysis_verified_domain": 12
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "is_negative": {
+     "calls": {
+      "analysis_default": 79
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "is_not_nan": {
+     "calls": {
+      "analysis_default": 2107
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "is_singleton": {
+     "calls": {
+      "analysis_default": 326,
+      "analysis_test_module": 1600,
+      "analysis_verified_domain": 12
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "join": {
+     "calls": {
+      "analysis_default": 11290,
+      "analysis_test_module": 287467,
+      "analysis_verified_domain": 45
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "mul": {
+     "calls": {
+      "analysis_default": 4460,
+      "analysis_test_module": 24203,
+      "analysis_verified_domain": 12
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "nan": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "narrow": {
+     "calls": {
+      "analysis_default": 579,
+      "analysis_test_module": 1,
+      "analysis_verified_domain": 18
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "neg": {
+     "calls": {
+      "analysis_default": 2641,
+      "analysis_test_module": 330,
+      "analysis_verified_domain": 14
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "neg_infinity": {
+     "calls": {
+      "analysis_default": 393
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "next_float_frama": {
+     "calls": {
+      "analysis_default": 8049,
+      "analysis_test_module": 986,
+      "analysis_verified_domain": 430
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pos_infinity": {
+     "calls": {
+      "analysis_default": 458,
+      "analysis_verified_domain": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "prev_float_frama": {
+     "calls": {
+      "analysis_default": 767,
+      "analysis_test_module": 3
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "round": {
+     "calls": {
+      "analysis_default": 22
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "sqrt": {
+     "calls": {
+      "analysis_default": 27,
+      "analysis_test_module": 220
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "sub": {
+     "calls": {
+      "analysis_default": 3911,
+      "analysis_test_module": 24204
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "subdivide": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "top": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "top_finite": {
+     "calls": {
+      "analysis_default": 404,
+      "analysis_test_module": 588
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "trunc": {
+     "calls": {
+      "analysis_default": 18
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "widen_hints": {
+     "calls": {
+      "analysis_default": 36
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 54,
   "roots_not_in_interface": [],
   "source": [

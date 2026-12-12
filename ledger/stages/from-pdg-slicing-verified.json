@@ -22,7 +22,358 @@
   "interface": [
    "from-pdg-slicing-verified/rocq/extracted/from_pdg_slicing_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "can_prune_params",
+    "pdg_sig_merge",
+    "pdg_state_write_one",
+    "todo_find",
+    "z_add",
+    "z_mem"
+   ],
+   "classes": {
+    "A1": 4,
+    "A2": 0,
+    "B": 15,
+    "C": 28,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_v4_cores",
+     "files_are_those_measured": true,
+     "functions": 238,
+     "functions_called": 29,
+     "instrumented": true,
+     "library": "frama_c_verified_v4_cores",
+     "module": "from_pdg_slicing_core_rocq",
+     "values": 3
+    }
+   ],
+   "operations": {
+    "api_callwise_indirect_merge": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_callwise_return": {
+     "calls": {
+      "analysis_default": 2985,
+      "analysis_test_module": 242
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cfg_preds": {
+     "calls": {
+      "analysis_default": 5193,
+      "analysis_test_module": 696
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ctrl_dpd": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_datascope_rm_asserts": {
+     "calls": {
+      "analysis_default": 14111,
+      "analysis_test_module": 125,
+      "analysis_verified_domain": 62
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_datascope_transfer": {
+     "calls": {
+      "analysis_default": 548970,
+      "analysis_test_module": 5922,
+      "analysis_verified_domain": 2378
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_defs_ascend": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_exec_stmt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_from_array_init": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_from_bind": {
+     "calls": {
+      "analysis_default": 19992,
+      "analysis_test_module": 989
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_from_compose": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_from_dep_zone": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_from_prototype": {
+     "calls": {
+      "analysis_default": 284
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_from_recursive": {
+     "calls": {
+      "analysis_default": 16
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_from_stmt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_from_substitute": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_impact_add_todo": {
+     "calls": {
+      "analysis_default": 47
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_impact_call_out": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_impact_downward_inimpl": {
+     "calls": {
+      "analysis_default": 57
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_impact_filter": {
+     "calls": {
+      "analysis_default": 391
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_impact_outputs": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mark_is_addr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "api_mark_is_data": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "api_mark_make": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "api_mark_merge": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mark_minus": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_needed_vars": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pdg_backward_slice": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pdg_call_ctrl_edges": {
+     "calls": {
+      "analysis_default": 876,
+      "analysis_test_module": 105
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_pdg_forward_impact": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pdg_nodes_at_stmt": {
+     "calls": {
+      "analysis_default": 545,
+      "analysis_test_module": 289
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_pdg_sig_merge": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pdg_spec_ret_deps": {
+     "calls": {
+      "analysis_default": 16,
+      "analysis_test_module": 1
+     },
+     "class": "C",
+     "flagged": {
+      "constant_arguments": 1
+     },
+     "reason": "every_application_not_live",
+     "single_input": true,
+     "why": "every application passes constants or made-up data, or drops the result"
+    },
+    "api_pdg_state_merge": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pdg_write_range": {
+     "calls": {
+      "analysis_default": 59
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_pdom_compute": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_postcond_visible": {
+     "calls": {
+      "analysis_default": 5,
+      "analysis_test_module": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_prune_call_params": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_prune_globals": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_slice_rd_zone": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_slice_stmt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_slicing_propagate_inimpl": {
+     "calls": {
+      "analysis_default": 299,
+      "analysis_test_module": 527
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sparecode_annot_visible": {
+     "calls": {
+      "analysis_default": 54,
+      "analysis_test_module": 4
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_zones_combine": {
+     "calls": {
+      "analysis_test_module": 55
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_zones_compound_init": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zones_process_call": {
+     "calls": {
+      "analysis_test_module": 4
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    }
+   },
+   "single_input": 3,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 75,
   "roots_not_in_interface": [],
   "source": [

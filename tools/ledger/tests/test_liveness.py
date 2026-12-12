@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +16,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import coverage_instrument
 import ledgerlib
 import live_coverage
 import liveness
+import render_liveness
 import wiring
 import wiring_audit
 
@@ -203,9 +206,12 @@ _CLEAN = {
 }
 
 
+_ML = b"let api_live x = x\n\nlet helper x =\n  x\n\nlet api_renamed =\n  helper\n"
+
+
 def _report(ml: bytes, mli: bytes) -> dict[str, Any]:
     return {
-        "schema": 2,
+        "schema": 3,
         "manifest_digest": "d" * 64,
         "image": "sha256:image",
         "frama_c": "35.0",
@@ -216,6 +222,8 @@ def _report(ml: bytes, mli: bytes) -> dict[str, Any]:
         "distinct_inputs_cap_per_process": 64,
         "suites": {},
         "totals": {},
+        "upstream_test_directories": 2,
+        "upstream_test_files_naming_extracted_code": [],
         "recorded_but_not_declared": [],
         "modules": [
             {
@@ -230,6 +238,11 @@ def _report(ml: bytes, mli: bytes) -> dict[str, Any]:
             _row("demo_rocq", "api_probe_only", calls={"loaded_code": {"harness": 3}},
                  distinct_inputs={"loaded_code": 1}, distinct_inputs_lower_bound={"loaded_code": False}),
             _row("demo_rocq", "api_never"),
+            _row("demo_rocq", "api_renamed"),
+            _row("demo_rocq", "helper", calls={"analysis_test_module": {"ptests": 4}},
+                 distinct_inputs={"analysis_test_module": 2}, distinct_inputs_lower_bound={"analysis_test_module": False}),
+            _row("demo_rocq", "beside", calls={"analysis_default": {"ptests": 1}},
+                 distinct_inputs={"analysis_default": 1}, distinct_inputs_lower_bound={"analysis_default": False}),
             _row("demo_rocq", "top", kind="value", arity=0, instrumented=False),
         ],
     }  # fmt: skip
@@ -237,7 +250,7 @@ def _report(ml: bytes, mli: bytes) -> dict[str, Any]:
 
 @pytest.mark.unit
 def test_coverage_record_speaks_only_for_the_files_that_were_measured(tmp_path: Path) -> None:
-    ml, mli = b"let api_live x = x\n", b"val api_live : int -> int\n"
+    ml, mli = _ML, b"val api_live : int -> int\n"
     extracted = tmp_path / "demo-verified" / "rocq" / "extracted"
     extracted.mkdir(parents=True)
     (extracted / "demo_rocq.ml").write_bytes(ml)
@@ -245,30 +258,55 @@ def test_coverage_record_speaks_only_for_the_files_that_were_measured(tmp_path: 
     (tmp_path / "ledger").mkdir()
     reduced = live_coverage.reduce(_report(ml, mli), _CLEAN)
     (module,) = reduced["modules"]
-    assert sorted(module["called"]) == ["api_live", "api_probe_only"]
-    assert module["never_called"] == ["api_never"] and module["values"] == ["top"]
+    assert sorted(module["called"]) == ["api_live", "api_probe_only", "beside", "helper"]
+    assert module["never_called"] == ["api_never", "api_renamed"] and module["values"] == ["top"]
     (tmp_path / live_coverage.RECORD).write_text(json.dumps(reduced), encoding="utf-8")
 
-    names = ["api_live", "api_probe_only", "api_never", "top", "not_a_function_of_the_interface"]
+    names = ["api_live", "api_probe_only", "api_never", "api_renamed", "top", "not_a_function_of_the_interface"]
     built = live_coverage.build(tmp_path, {"demo-verified": names, "absent-verified": ["x"]})
     stage = built["by_stage"]["demo-verified"]
     assert stage["in_the_fork"] and not stage["stale"]
-    assert stage["operations"]["api_live"] == {
+    (copy,) = stage["copies"]
+    assert (copy["library"], copy["module"]) == ("lib", "demo_rocq")
+    assert copy["operations"]["api_live"] == {
         "measured": True,
         "calls": {"analysis_default": 9},
         "distinct_inputs": {"analysis_default": 5},
         "lower_bound": [],
     }
-    assert stage["operations"]["api_probe_only"]["calls"] == {"loaded_code": 3}
-    assert stage["operations"]["api_never"] == {"measured": True, "calls": {}, "distinct_inputs": {}, "lower_bound": []}
-    assert stage["operations"]["top"] == {"measured": False, "value": True}
-    assert stage["operations"]["not_a_function_of_the_interface"] == {"measured": False, "not_in_the_interface": True}
-    assert built["by_stage"]["absent-verified"] == {"in_the_fork": False, "modules": [], "operations": {}}
+    assert copy["operations"]["api_probe_only"]["calls"] == {"loaded_code": 3}
+    assert copy["operations"]["api_never"] == {"measured": True, "calls": {}, "distinct_inputs": {}, "lower_bound": []}
+    # `let api_renamed = helper`: one function under two names, and the fork calls it as `helper`.
+    assert copy["operations"]["api_renamed"] == {
+        "measured": True,
+        "calls": {"analysis_test_module": 4},
+        "distinct_inputs": {"analysis_test_module": 2},
+        "lower_bound": [],
+        "same_function_as": ["helper"],
+        "counted_under": ["helper"],
+    }
+    assert copy["operations"]["top"] == {"measured": False, "value": True}
+    assert copy["operations"]["not_a_function_of_the_interface"] == {"measured": False, "not_in_the_interface": True}
+    # Called by an analysis, and no exported operation is that function.
+    assert copy["called_in_an_analysis_not_exported"] == ["beside"]
+    assert built["by_stage"]["absent-verified"] == {"in_the_fork": False, "modules": [], "copies": []}
 
     # One byte of the extracted file changes: the record no longer speaks for the stage.
     (extracted / "demo_rocq.ml").write_bytes(ml + b"\n")
     stale = live_coverage.build(tmp_path, {"demo-verified": names})["by_stage"]["demo-verified"]
-    assert stale["stale"] and all(op == {"measured": False} for op in stale["operations"].values())
+    assert stale["stale"] and stale["copies"] == []
+
+
+@pytest.mark.unit
+def test_a_renaming_is_read_only_when_it_names_one_definition() -> None:
+    ml = (
+        "let helper x =\n  x\n\n"
+        "let api_renamed =\n  helper\n\n"
+        "let api_applied =\n  helper\n    1\n\n"
+        "let twice x =\n  x\n\nlet twice x =\n  x + x\n\n"
+        "let api_twice =\n  twice\n"
+    )
+    assert live_coverage.renamings(ml) == {"api_renamed": "helper"}
 
 
 @pytest.mark.unit
@@ -330,7 +368,10 @@ def _static(sites: int = 1, native: int = 0, **flagged: int) -> dict[str, Any]:
         # Called by analyses through values that return extracted results only.
         (_measured(analysis_default=5, analysis_verified_domain=2), _static(), True, "A1"),
         (_measured(analysis_verified_domain=2), _static(), True, "A2"),
-        (_measured(analysis_verified_domain=2, loaded_code=9), _static(partly_constant_record=1), True, "A2"),
+        (_measured(analysis_verified_domain=2, loaded_code=9), _static(), True, "A2"),
+        (_measured(analysis_test_module=3), _static(), True, "A1"),  # an upstream test module drives the analysis
+        # A record built partly from the caller's data and partly from constants: not what the plan calls A.
+        (_measured(analysis_verified_domain=2), _static(partly_constant_record=1), True, "B"),
         # What a call counter cannot see.
         ({"measured": False, "value": True}, _static(), True, "unmeasured"),
         ({"measured": False}, _static(), True, "unmeasured"),
@@ -374,16 +415,17 @@ def test_single_input_is_marked() -> None:
 
 @pytest.mark.unit
 def test_classes_need_both_records_of_the_same_fork_state(tmp_path: Path) -> None:
-    ml, mli = b"let api_live x = x\n", b"val api_live : int -> int\n"
+    ml, mli = _ML, b"val api_live : int -> int\n"
     extracted = tmp_path / "demo-verified" / "rocq" / "extracted"
     extracted.mkdir(parents=True)
     (extracted / "demo_rocq.ml").write_bytes(ml)
     (extracted / "demo_rocq.mli").write_bytes(mli)
     (tmp_path / "ledger").mkdir()
-    stages = [{"dir": "demo-verified", "operations": {"stage_operations": ["api_live", "api_never"]}}]
+    operations = {"stage_operations": ["api_live", "api_never", "api_renamed"], "upstream_models": ["beside"]}
+    stages = [{"dir": "demo-verified", "operations": operations}]
 
     missing = liveness.build(tmp_path, stages)
-    assert missing["measured"] is False and missing["classes"]["unmeasured"] == 2
+    assert missing["measured"] is False and missing["classes"]["unmeasured"] == 3
 
     (tmp_path / live_coverage.RECORD).write_text(
         json.dumps(live_coverage.reduce(_report(ml, mli), _CLEAN)), encoding="utf-8"
@@ -392,9 +434,17 @@ def test_classes_need_both_records_of_the_same_fork_state(tmp_path: Path) -> Non
         "manifest_digest": "e" * 64, "image": "sha256:image", "taken_on": "2026-12-12",
         "inputs": {}, "totals": {}, "rules": {}, "method": "",
         "functions": [
-            {"callee": "Demo_rocq.api_live", "module": "Demo_rocq", "function": "api_live", "call_sites": 1,
+            {"callee": "Lib.Demo_rocq.api_live", "module": "Demo_rocq", "function": "api_live", "call_sites": 1,
              "references": 1, "flagged": {}, "not_live_applications": 0,
              "callers": [{"file": "a.ml", "value": "f", "sites": 1, "references": 1, "results_core": 1, "results_native": 0}]},
+            # The fork calls the renamed operation under its other name, next to a hand-written result.
+            {"callee": "Lib.Demo_rocq.helper", "module": "Demo_rocq", "function": "helper", "call_sites": 1,
+             "references": 1, "flagged": {}, "not_live_applications": 0,
+             "callers": [{"file": "b.ml", "value": "g", "sites": 1, "references": 1, "results_core": 1, "results_native": 1}]},
+            # The same module in another library: not this stage's copy.
+            {"callee": "Other.Demo_rocq.api_never", "module": "Demo_rocq", "function": "api_never", "call_sites": 1,
+             "references": 1, "flagged": {}, "not_live_applications": 0,
+             "callers": [{"file": "c.ml", "value": "h", "sites": 1, "references": 1, "results_core": 1, "results_native": 0}]},
         ],
     }  # fmt: skip
     (tmp_path / wiring.REPORT).write_text(json.dumps(audit), encoding="utf-8")
@@ -408,5 +458,289 @@ def test_classes_need_both_records_of_the_same_fork_state(tmp_path: Path) -> Non
     stage = built["by_stage"]["demo-verified"]
     assert stage["operations"]["api_live"]["class"] == "A1"
     assert stage["operations"]["api_never"]["class"] == "D"  # no differential report in this tree
-    assert stage["classes"] == {"A1": 1, "A2": 0, "B": 0, "C": 0, "D": 1, "unmeasured": 0}
-    assert built["classes"]["A1"] == 1
+    renamed = stage["operations"]["api_renamed"]
+    assert renamed["class"] == "B" and renamed["counted_under"] == ["helper"]
+    assert stage["classes"] == {"A1": 1, "A2": 0, "B": 1, "C": 0, "D": 1, "unmeasured": 0}
+    assert built["classes"]["A1"] == 1 and built["counted_under_another_name"] == 1
+    # `beside` is called by an analysis and is an upstream model of the stage, not an operation.
+    assert stage["called_not_exported"] == [] and stage["upstream_models_called"] == ["beside"]
+
+
+@pytest.mark.unit
+def test_a_module_held_in_two_libraries_is_classified_in_each() -> None:
+    """A call in one library's copy must not stand in for a call site of the other copy that never ran."""
+    kernel = {"library": "kernel", "module": "demo_rocq", "operations": {"api_f": _measured()}}
+    domain = {
+        "library": "domain",
+        "module": "demo_rocq",
+        "operations": {"api_f": _measured(analysis_verified_domain=4)},
+    }
+    caller = {
+        "file": "src/kernel.ml",
+        "value": "f",
+        "sites": 1,
+        "references": 1,
+        "results_core": 1,
+        "results_native": 0,
+    }
+    entry = {"call_sites": 1, "references": 1, "flagged": {}, "not_live_applications": 0, "callers": [caller]}
+    # The audit finds a clean call site in the kernel copy only; analyses call the domain copy only.
+    index = {("kernel", "demo_rocq", "api_f"): entry}
+    assert liveness._in_a_copy(kernel, "api_f", index, True)["class"] == "C"
+    assert liveness._in_a_copy(domain, "api_f", index, True)["class"] == "B"
+
+
+# ---------------------------------------------------------------------------- call counting
+
+
+@pytest.mark.unit
+def test_wrapped_values_and_their_arity() -> None:
+    mli = (
+        "type t = int -> int\n\n"
+        "module Nested : sig\n  val hidden : int -> int\nend\n\n"
+        "val top : int\n\n"
+        "(** val f : a comment naming val g : int -> int *)\n"
+        "val f : int -> (int -> int) -> int * int\n\n"
+        "val g : int -> t\n"
+    )
+    # A value of a nested module is not listed; an abbreviation in result position is expanded.
+    assert coverage_instrument.top_level_values(mli) == [("top", 0), ("f", 2), ("g", 2)]
+    text = coverage_instrument.wrapper("demo_rocq", [("top", 0), ("f", 2)], "Rt")
+    assert "include Demo_rocq_uninstrumented" in text
+    assert 'Rt.register "demo_rocq" "f"' in text and "Demo_rocq_uninstrumented.f a1 a2" in text
+    assert '"top"' not in text  # a constant cannot be called, so it is not wrapped
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("argv", "cwd", "expected"),
+    [
+        (["frama-c", "-eva", "a.c"], "/tmp/x", "analysis_default"),
+        (["frama-c", "-load", "saved.sav", "-eva"], "/tmp/x", "analysis_default"),
+        (["frama-c", "-load-module", "eva,report", "a.c"], "/tmp/x", "analysis_default"),  # names of plug-ins
+        (["frama-c", "-eva", "-eva-domains", "verified-octagon", "a.c"], "/tmp/x", "analysis_verified_domain"),
+        (["frama-c", "-eva-domains=cvalue,verified-sign", "a.i"], "/tmp/x", "analysis_verified_domain"),
+        # A probe built outside the tree, or kept with the fork's own tests.
+        (["frama-c", "-load-module", "/tmp/probe/p.cmxs", "a.c"], "/tmp/probe", "loaded_code"),
+        (["frama-c", "-load-module", "p.cmxs", "a.c"], "/tree/verified/tests/v4/fps", "loaded_code"),
+        # A test module of upstream Frama-C, loaded from the build tree of its test directory.
+        (
+            ["frama-c", "-load-module", "../../E_ACSL_test.cmxs", "a.c"],
+            "/tree/_build/default/plugins/e-acsl/tests/format/result",
+            "analysis_test_module",
+        ),
+        (["frama-c", "-load-module=libSelect.cmxs", "a.i"], "/tree/tests/slicing/result", "analysis_test_module"),
+        (["frama-c", "-load-module", "t.cmxs,/tmp/p.cmxs", "a.i"], "/tree/tests/misc/result", "loaded_code"),
+        (["frama-c", "-load-module", "t.cmxs"], "/tree/tests/misc/result", "loaded_code"),  # no program
+        (
+            ["frama-c", "-load-module", "t.cmxs", "-eva-domains", "verified-sign", "a.c"],
+            "/tree/tests/misc/result",
+            "loaded_code",
+        ),
+        (["frama-c", "-version"], "/tmp/x", "other"),
+    ],
+)
+def test_kind_of_a_process(argv: list[str], cwd: str, expected: str) -> None:
+    assert coverage_instrument.process_kind("/usr/bin/frama-c", argv, cwd, "/tree") == expected
+
+
+@pytest.mark.unit
+def test_a_process_that_loads_code_is_an_analysis_only_while_no_test_file_names_extracted_code() -> None:
+    argv = ["frama-c", "-load-module", "t.cmxs", "a.c"]
+    cwd = "/tree/_build/default/tests/misc/result"
+    # The test suites run the binary of the build tree under the name `frama-c`.
+    assert coverage_instrument.process_kind("/tree/bin/entry_point.exe", argv, cwd, "/tree") == "analysis_test_module"
+    assert coverage_instrument.process_kind("/tree/bin/entry_point.exe", argv, cwd, None) == "loaded_code"
+    assert coverage_instrument.process_kind("/usr/bin/python3", ["python3", "run.py", "a.c"], cwd, "/tree") == "other"
+
+
+@pytest.mark.unit
+def test_upstream_test_files_that_name_extracted_code_are_found(tmp_path: Path) -> None:
+    cores = tmp_path / "src" / "cores"
+    cores.mkdir(parents=True)
+    (cores / "dune").write_text("(library (name frama_c_demo_cores))", encoding="utf-8")
+    (cores / "demo_rocq.mli").write_text("val f : int -> int\n", encoding="utf-8")
+    entry = {"path": "src/cores/demo_rocq.mli", "kind": "extracted_core", "sha256": "0" * 64, "stage": "demo-verified"}
+    (tmp_path / "verified" / "tests").mkdir(parents=True)
+    (tmp_path / coverage_instrument.MANIFEST).write_text(json.dumps({"files": [entry]}), encoding="utf-8")
+    # The fork's own probes name extracted modules; they are not upstream tests.
+    (tmp_path / "verified" / "tests" / "probe.ml").write_text("let _ = Demo_rocq.f 1\n", encoding="utf-8")
+    tests = tmp_path / "plugins" / "eva" / "tests" / "value"
+    tests.mkdir(parents=True)
+    (tests / "unit.ml").write_text("let () = Eva.Analysis.compute ()\n", encoding="utf-8")
+    assert coverage_instrument.upstream_tests_naming_extracted_code(tmp_path) == []
+    (tests / "direct.ml").write_text("let _ = Frama_c_demo_cores.Demo_rocq.f 1\n", encoding="utf-8")
+    assert coverage_instrument.upstream_tests_naming_extracted_code(tmp_path) == ["plugins/eva/tests/value/direct.ml"]
+
+
+# ---------------------------------------------------------------------------- two runs, and the wording
+
+
+@pytest.mark.unit
+def test_a_second_run_must_agree_on_what_a_class_is_computed_from() -> None:
+    first = _report(b"", b"")
+    same = _report(b"", b"")
+    same["functions"][0]["calls"] = {"analysis_default": {"ptests": 8, "harness": 2}}  # a raw count differs
+    kept = live_coverage.reduce(first, _CLEAN, same)["second_run"]
+    assert kept == {"functions_compared": 6, "call_counts_differing": 1, "taken_on": "2026-12-12"}
+    assert live_coverage.reduce(first, _CLEAN)["second_run"] is None
+
+    other_kind = _report(b"", b"")
+    other_kind["functions"][1]["calls"] = {"analysis_default": {"harness": 3}}  # an analysis calls it in this run
+    with pytest.raises(SystemExit):
+        live_coverage.reduce(first, _CLEAN, other_kind)
+    other_mark = _report(b"", b"")
+    other_mark["functions"][0]["distinct_inputs"] = {"analysis_default": 1}
+    with pytest.raises(SystemExit):
+        live_coverage.reduce(first, _CLEAN, other_mark)
+    other_tree = {**_report(b"", b""), "manifest_digest": "e" * 64}
+    with pytest.raises(SystemExit):
+        live_coverage.reduce(first, _CLEAN, other_tree)
+
+
+@pytest.mark.unit
+def test_a_record_is_refused_when_an_upstream_test_file_names_extracted_code() -> None:
+    named = {**_report(b"", b""), "upstream_test_files_naming_extracted_code": ["tests/misc/calls_core.ml"]}
+    with pytest.raises(SystemExit):
+        live_coverage.reduce(named, _CLEAN)
+
+
+@pytest.mark.unit
+def test_the_digest_names_the_content_of_the_fork_and_not_its_commits(tmp_path: Path) -> None:
+    # The fork sync rewrites `source_commit` only; a backported patch changes a patched file.
+    (tmp_path / "verified").mkdir()
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/patched.ml").write_bytes(b"let x = 1\n")
+    manifest: dict[str, Any] = {
+        "source_commit": "a" * 64,
+        "files": [{"path": "src/core_rocq.ml", "sha256": "1" * 64}],
+        "patched_upstream_files": {"kernel": ["src/patched.ml"]},
+    }
+
+    def digest() -> str:
+        (tmp_path / coverage_instrument.MANIFEST).write_text(json.dumps(manifest), encoding="utf-8")
+        return coverage_instrument.manifest_digest(tmp_path)
+
+    first = digest()
+    manifest["source_commit"] = "b" * 64
+    assert digest() == first
+    (tmp_path / "src/patched.ml").write_bytes(b"let x = 1\r\n")  # line endings alone do not count
+    assert digest() == first
+    (tmp_path / "src/patched.ml").write_bytes(b"let x = 2\n")
+    patched = digest()
+    assert patched != first
+    manifest["files"][0]["sha256"] = "2" * 64
+    assert digest() not in (first, patched)
+
+
+class _Figures:
+    """The part of `render_docs.Figures` that the wording uses."""
+
+    def __init__(self) -> None:
+        self.entries: dict[str, Any] = {}
+
+    def add(self, key: str, value: int | str, source: str, formula: str, kind: str = "computed") -> str:
+        self.entries[key] = {"value": value, "source": source, "kind": kind}
+        return f"`{value}`"
+
+    def record(self, key: str, value: dict[str, Any], source: str, formula: str, kind: str = "computed") -> None:
+        self.entries[key] = {"value": value, "source": source, "kind": kind}
+
+
+def _stage_live(**classes: int) -> dict[str, Any]:
+    return {
+        "in_the_fork": True, "stale": False, "single_input": 0, "called_not_exported": [],
+        "classes": {name: classes.get(name, 0) for name in liveness.CLASSES},
+    }  # fmt: skip
+
+
+@pytest.mark.unit
+def test_wording_of_a_stage_never_claims_more_than_its_record() -> None:
+    measured = {"measured": True}
+    fig = _Figures()
+    text = render_liveness.scope_sentence("demo-verified", _stage_live(A1=2, C=5, unmeasured=1), measured, fig)
+    assert "`2` class A1, `5` class C; `1` not classified (no reason recorded)" in text and "class B" not in text
+    assert all(entry["kind"] == "relayed" for entry in fig.entries.values())
+
+    beside = {**_stage_live(C=3), "called_not_exported": ["helper"], "single_input": 0}
+    assert "also call `1` function of the extracted module" in render_liveness.scope_sentence(
+        "d", beside, measured, fig
+    )
+
+    absent = {**_stage_live(C=4), "in_the_fork": False}
+    text = render_liveness.scope_sentence("demo-verified", absent, measured, _Figures())
+    assert (
+        "holds no module of this stage" in text and "`4` operations are class C (the stage has a differential" in text
+    )
+    assert "tied to" not in text and "tested" not in text
+
+    # Why an operation has no class is read from its reason: a stale stage is never called a constant.
+    constant = {"operations": {"k": {"class": "unmeasured", "reason": "constant"}}}
+    mixed = {"operations": {**constant["operations"], "f": {"class": "unmeasured", "reason": "not_in_the_interface"}}}
+    said = render_liveness.scope_sentence("d", {**_stage_live(C=1, unmeasured=1), **constant}, measured, _Figures())
+    assert "`1` not classified (constants, which a call counter cannot see)" in said
+    said = render_liveness.scope_sentence("d", {**_stage_live(C=1, unmeasured=2), **mixed}, measured, _Figures())
+    assert "constants, which a call counter cannot see; operations that are no top-level function" in said
+    assert render_liveness.unclassified({"not_measured": 3}) == render_liveness.UNCLASSIFIED["not_measured"]
+
+    stale = {**_stage_live(unmeasured=4), "stale": True}
+    text = render_liveness.scope_sentence("demo-verified", stale, measured, _Figures())
+    assert "no class is computed" in text and "class A" not in text
+    assert render_liveness.index_cell(stale, measured) == "-"
+
+    missing = {"measured": False, "why_not": "a record of the fork is missing"}
+    text = render_liveness.scope_sentence("demo-verified", _stage_live(unmeasured=4), missing, _Figures())
+    assert text == "No class is computed for them inside the verified fork: a record of the fork is missing."
+    assert render_liveness.index_cell(_stage_live(), missing) == "-"
+    assert "No class is computed" in render_liveness.readme_row(missing, "`4`", _Figures())
+    assert "No class is computed" in render_liveness.section(missing, [], {}, {}, _Figures())
+    assert render_liveness.index_cell(_stage_live(A1=1, A2=2, B=3, C=4), measured) == "1 / 2 / 3 / 4"
+
+
+# ---------------------------------------------------------------------------- the committed records
+
+
+@pytest.mark.unit
+def test_the_committed_record_lists_every_top_level_value_of_the_interfaces_it_measured() -> None:
+    """What the record of the fork covers, checked against the interfaces committed here.
+
+    A module whose committed interface is the measured one (same SHA-256) must have one entry per
+    top-level value: called, never called, not instrumented, or a constant. Values of nested
+    modules have no entry, by construction of the wrapper.
+    """
+    record = json.loads((ledgerlib.REPO_ROOT / live_coverage.RECORD).read_text(encoding="utf-8"))
+    audit = json.loads((ledgerlib.REPO_ROOT / wiring.REPORT).read_text(encoding="utf-8"))
+    assert record["manifest_digest"] == audit["manifest_digest"]  # both describe one state of the fork
+    compared = record["compared_with_the_uninstrumented_build"]
+    assert compared["upstream_suites_identical"] and compared["sections_different"] == ["manifest_audit"]
+    assert record["second_run"] and record["second_run"]["functions_compared"] > 0
+
+    directories = {module["directory"] for module in record["modules"]}
+    assert len(directories) == record["totals"]["directories"] == 14
+    not_instrumented = {module["directory"] for module in record["modules"] if not module["instrumented"]}
+    assert not_instrumented == {"verified/fc_certc"}  # no dune library there: the one directory not counted
+    held_twice = Counter(module["module"] for module in record["modules"])
+    assert sorted(name for name, copies in held_twice.items() if copies == 2) == [
+        "bitwise_offsm_rocq",
+        "inout_sign_core_rocq",
+    ]
+    assert max(held_twice.values()) == 2
+    libraries = {(module["module"], module["library"]) for module in record["modules"]}
+    assert len(libraries) == len(record["modules"])  # a copy is told from the other by its library
+
+    # The fork's own assessment ran analyses that ask for a verified domain, and the upstream suites ran.
+    assert record["suites"]["harness"]["distinct_command_lines"]["analysis_verified_domain"] > 0
+    assert record["suites"]["ptests"]["distinct_command_lines"]["analysis_default"] > 0
+    assert record["upstream_test_files_naming_extracted_code"] == []
+
+    checked = 0
+    for module in record["modules"]:
+        interface = (ledgerlib.REPO_ROOT / module["source"]).with_suffix(".mli")
+        text = interface.read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(text).hexdigest() != module["sha256_mli"]:
+            continue  # changed here since the measurement: the ledger computes no class for it
+        listed = [*module["called"], *module["never_called"], *module["not_instrumented"], *module["values"]]
+        declared = [name for name, _ in coverage_instrument.top_level_values(text.decode("utf-8"))]
+        assert sorted(listed) == sorted(declared), module["source"]
+        checked += 1
+    assert checked >= len(record["modules"]) - 2, "almost no committed interface is the measured one"

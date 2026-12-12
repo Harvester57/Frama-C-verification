@@ -26,7 +26,1210 @@
   "interface": [
    "cvalue-verified/rocq/extracted/cvalue_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "cv_of_ctruth",
+    "iv_bitwise_not",
+    "iv_cast_float_to_int",
+    "iv_cast_int_to_float_inverse",
+    "iv_cast_int_to_int",
+    "iv_inject_interval",
+    "iv_inject_range",
+    "iv_inject_singleton",
+    "iv_narrow",
+    "map_lookup"
+   ],
+   "classes": {
+    "A1": 12,
+    "A2": 0,
+    "B": 54,
+    "C": 90,
+    "D": 0,
+    "unmeasured": 9
+   },
+   "counted_under_another_name": 10,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_cores",
+     "files_are_those_measured": true,
+     "functions": 699,
+     "functions_called": 78,
+     "instrumented": true,
+     "library": "frama_c_verified_cores",
+     "module": "cvalue_core_rocq",
+     "values": 45
+    }
+   ],
+   "operations": {
+    "api_assume_aligned": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_assume_bounded": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_assume_comparable": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_assume_non_zero": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_assume_not_nan": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_assume_pointer": {
+     "calls": {
+      "analysis_default": 40,
+      "analysis_test_module": 229
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_backward_binop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "api_backward_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_backward_unop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_add_untyped": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_add_untyped_under": {
+     "calls": {
+      "analysis_default": 61377,
+      "analysis_test_module": 119879,
+      "analysis_verified_domain": 500
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_add_untyped_v2": {
+     "calls": {
+      "analysis_default": 152518,
+      "analysis_test_module": 139246,
+      "analysis_verified_domain": 1376
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_all_values_v2": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_anisotropic_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_anisotropic_cast_v2": {
+     "calls": {
+      "analysis_default": 484932,
+      "analysis_test_module": 1001784,
+      "analysis_verified_domain": 7908
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_backward_comp_float32_left_false": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_backward_comp_float32_left_true": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_backward_comp_float64_left_false": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_backward_comp_float64_left_true": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_backward_comp_int_left": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_backward_comp_int_left_v2": {
+     "calls": {
+      "analysis_default": 54639,
+      "analysis_test_module": 93594,
+      "analysis_verified_domain": 1495
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_backward_mult_int_left": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_bitwise_and": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_bitwise_and_v2": {
+     "calls": {
+      "analysis_default": 1495,
+      "analysis_test_module": 3541,
+      "analysis_verified_domain": 33
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_bitwise_not": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_bitwise_or": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_bitwise_or_v2": {
+     "calls": {
+      "analysis_default": 507,
+      "analysis_test_module": 337,
+      "analysis_verified_domain": 21
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_bitwise_xor": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_bitwise_xor_v2": {
+     "calls": {
+      "analysis_default": 388,
+      "analysis_test_module": 329,
+      "analysis_verified_domain": 3
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cv_c_rem": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_cardinal_zero_or_one": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_cardinal_zero_or_one_v2": {
+     "calls": {
+      "analysis_default": 2903604,
+      "analysis_test_module": 8909445,
+      "analysis_verified_domain": 42441
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_cast_int_to_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_cast_int_to_int_v2": {
+     "calls": {
+      "analysis_default": 157013,
+      "analysis_test_module": 617321,
+      "analysis_verified_domain": 1508
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_contains_non_zero": {
+     "calls": {
+      "analysis_default": 90090,
+      "analysis_test_module": 97768,
+      "analysis_verified_domain": 1161
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_contains_zero": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_contains_zero_v2": {
+     "calls": {
+      "analysis_default": 31117,
+      "analysis_test_module": 56324,
+      "analysis_verified_domain": 375
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_diff_if_one": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_div": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_extract_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_extract_bits_v2": {
+     "calls": {
+      "analysis_default": 23795,
+      "analysis_test_module": 199051,
+      "analysis_verified_domain": 8
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_filter_base": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_forward_comp_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_forward_comp_int_v2": {
+     "calls": {
+      "analysis_default": 177806,
+      "analysis_test_module": 539542,
+      "analysis_verified_domain": 3074
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_inject_float32": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_inject_float64": {
+     "calls": {
+      "analysis_default": 38733,
+      "analysis_test_module": 934,
+      "analysis_verified_domain": 509
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_inject_int": {
+     "calls": {
+      "analysis_default": 653964,
+      "analysis_test_module": 1416604,
+      "analysis_verified_domain": 5466
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_inject_ival": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_inject_ptr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_intersects_v2": {
+     "calls": {
+      "analysis_default": 5755,
+      "analysis_test_module": 275,
+      "analysis_verified_domain": 12
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "api_cv_is_arithmetic": {
+     "calls": {
+      "analysis_default": 10272,
+      "analysis_test_module": 353951
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_is_bottom": {
+     "calls": {
+      "analysis_default": 6208872,
+      "analysis_test_module": 13534380,
+      "analysis_verified_domain": 129897
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_is_isotropic": {
+     "calls": {
+      "analysis_default": 4058628,
+      "analysis_test_module": 12782455,
+      "analysis_verified_domain": 60341
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_may_reach": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_merge_distinct_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_merge_distinct_bits_v2": {
+     "calls": {
+      "analysis_default": 39703,
+      "analysis_test_module": 244325,
+      "analysis_verified_domain": 10
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_merge_neutral_element": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cv_mul": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_reinterpret_as_int_v2": {
+     "calls": {
+      "analysis_default": 848826,
+      "analysis_test_module": 5566922,
+      "analysis_verified_domain": 12138
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_remove_escaping_locals": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_replace_base": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_shift_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_shift_bits_v2": {
+     "calls": {
+      "analysis_default": 39703,
+      "analysis_test_module": 244325,
+      "analysis_verified_domain": 10
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cv_shift_left": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_shift_right": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_singleton_zero": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cv_sub_untyped_pointwise": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_sub_untyped_pointwise_v2": {
+     "calls": {
+      "analysis_default": 1631,
+      "analysis_test_module": 78,
+      "analysis_verified_domain": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_cv_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cv_top_int": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_cv_topify_with_origin": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cv_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_forward_binop_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_forward_binop_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_forward_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_forward_unop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_abs": {
+     "calls": {
+      "analysis_default": 50
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_add_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_add_int_v2": {
+     "calls": {
+      "analysis_default": 537077,
+      "analysis_test_module": 5414224,
+      "analysis_verified_domain": 7642
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_add_singleton": {
+     "calls": {
+      "analysis_default": 41388,
+      "analysis_test_module": 141,
+      "analysis_verified_domain": 18
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_add_under": {
+     "calls": {
+      "analysis_default": 435860,
+      "analysis_test_module": 5370791,
+      "analysis_verified_domain": 6210
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_all_values": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_backward_comp_int_left": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_backward_comp_int_left_full": {
+     "calls": {
+      "analysis_default": 61366,
+      "analysis_test_module": 18031,
+      "analysis_verified_domain": 74
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_backward_mult_int_left": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_bitwise_and": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_bitwise_and_precise": {
+     "calls": {
+      "analysis_test_module": 5
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_bitwise_not": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_bitwise_or": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_bitwise_or_precise": {
+     "calls": {
+      "analysis_test_module": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_bitwise_xor": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_bitwise_xor_precise": {
+     "calls": {
+      "analysis_test_module": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_iv_c_rem": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_c_rem_v2": {
+     "calls": {
+      "analysis_default": 1909,
+      "analysis_test_module": 317
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_cardinal": {
+     "calls": {
+      "analysis_default": 497163,
+      "analysis_test_module": 580308,
+      "analysis_verified_domain": 1916
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_cardinal_zero_or_one": {
+     "calls": {
+      "analysis_default": 9493836,
+      "analysis_test_module": 26084874,
+      "analysis_verified_domain": 153717
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_cardinal_zero_or_one"
+     ],
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_cast_float_to_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_cast_float_to_int_inverse": {
+     "calls": {
+      "analysis_default": 82
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_cast_float_to_int_inverse"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_iv_cast_int_to_float": {
+     "calls": {
+      "analysis_default": 1584,
+      "analysis_test_module": 2,
+      "analysis_verified_domain": 16
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_cast_int_to_float"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_iv_cast_int_to_float_inverse": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_cast_int_to_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_complement_under": {
+     "calls": {
+      "analysis_default": 7,
+      "analysis_test_module": 5
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_contains_non_zero": {
+     "calls": {
+      "analysis_default": 3392,
+      "analysis_test_module": 70,
+      "analysis_verified_domain": 60
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_contains_non_zero"
+     ],
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_contains_zero": {
+     "calls": {
+      "analysis_default": 11586,
+      "analysis_test_module": 47239,
+      "analysis_verified_domain": 76
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_contains_zero"
+     ],
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_create_all_values": {
+     "calls": {
+      "analysis_default": 501,
+      "analysis_test_module": 116
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_diff": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_diff_if_one": {
+     "calls": {
+      "analysis_default": 6689,
+      "analysis_test_module": 10306,
+      "analysis_verified_domain": 288
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_div": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_div_v2": {
+     "calls": {
+      "analysis_default": 1419,
+      "analysis_test_module": 816
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_ediv_v2": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_extract_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_forward_comp_int": {
+     "calls": {
+      "analysis_default": 884349,
+      "analysis_test_module": 1081418,
+      "analysis_verified_domain": 9160
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_forward_comp_int"
+     ],
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_inject_float32": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_inject_float64": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_inject_interval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_inject_range": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_inject_set": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_inject_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_intersects": {
+     "calls": {
+      "analysis_default": 143828,
+      "analysis_test_module": 112433,
+      "analysis_verified_domain": 294
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_is_bottom": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_is_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_is_included": {
+     "calls": {
+      "analysis_default": 151529,
+      "analysis_test_module": 210043,
+      "analysis_verified_domain": 14508
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_is_included"
+     ],
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_is_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_is_zero": {
+     "calls": {
+      "analysis_default": 29204,
+      "analysis_test_module": 7845,
+      "analysis_verified_domain": 1015
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_is_zero"
+     ],
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_join_int_v2": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_join_v2": {
+     "calls": {
+      "analysis_default": 1596396,
+      "analysis_test_module": 1558404,
+      "analysis_verified_domain": 12079
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1); 1 of 1 calling values have a result not derived from it"
+    },
+    "api_iv_link": {
+     "calls": {
+      "analysis_default": 82,
+      "analysis_test_module": 5
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_mul": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_mul_v2": {
+     "calls": {
+      "analysis_default": 10880,
+      "analysis_test_module": 3526,
+      "analysis_verified_domain": 32
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_neg": {
+     "calls": {
+      "analysis_default": 66745,
+      "analysis_test_module": 9361,
+      "analysis_verified_domain": 12
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_one": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_iv_project_small_set": {
+     "calls": {
+      "analysis_default": 18953442,
+      "analysis_test_module": 54852678,
+      "analysis_verified_domain": 307264
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_project_small_set"
+     ],
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_reinterpret_as_float": {
+     "calls": {
+      "analysis_default": 8382,
+      "analysis_test_module": 406,
+      "analysis_verified_domain": 34
+     },
+     "class": "B",
+     "counted_under": [
+      "iv_reinterpret_as_float"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_iv_reinterpret_as_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_scale": {
+     "calls": {
+      "analysis_default": 666130,
+      "analysis_test_module": 3965806,
+      "analysis_verified_domain": 4887
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1); 1 of 2 calling values have a result not derived from it"
+    },
+    "api_iv_scale_div": {
+     "calls": {
+      "analysis_default": 84640,
+      "analysis_test_module": 484933,
+      "analysis_verified_domain": 1070
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_scale_div_under": {
+     "calls": {
+      "analysis_default": 2579,
+      "analysis_test_module": 13555,
+      "analysis_verified_domain": 17
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_scale_rem": {
+     "calls": {
+      "analysis_default": 46838,
+      "analysis_test_module": 18956,
+      "analysis_verified_domain": 80
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_shift_left": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_shift_left_v2": {
+     "calls": {
+      "analysis_default": 498,
+      "analysis_test_module": 74,
+      "analysis_verified_domain": 13
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_shift_right": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_shift_right_v2": {
+     "calls": {
+      "analysis_default": 249,
+      "analysis_test_module": 788,
+      "analysis_verified_domain": 14
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_sub_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_sub_int_v2": {
+     "calls": {
+      "analysis_default": 43286,
+      "analysis_test_module": 2435,
+      "analysis_verified_domain": 18
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_iv_subdivide": {
+     "calls": {
+      "analysis_default": 624
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1)"
+    },
+    "api_iv_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_iv_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_iv_widen_full": {
+     "calls": {
+      "analysis_default": 1715,
+      "analysis_test_module": 389,
+      "analysis_verified_domain": 34
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: shadowed_binding (1); 1 of 1 calling values have a result not derived from it"
+    },
+    "api_iv_zero": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_ival_cardinal": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ival_cardinal_zero_or_one": {
+     "calls": {
+      "analysis_default": 172343,
+      "analysis_test_module": 4899,
+      "analysis_verified_domain": 1943
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ival_extract_bits_v2": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ival_intersects_v2": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "api_ival_narrow_full": {
+     "calls": {
+      "analysis_default": 4,
+      "analysis_verified_domain": 17
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ival_reinterpret_as_int_v2": {
+     "calls": {
+      "analysis_test_module": 218
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ival_subdivide": {
+     "calls": {
+      "analysis_default": 1938
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_reinterpret": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rewrap_integer": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 1,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 165,
   "roots_not_in_interface": [],
   "source": [

@@ -12,7 +12,7 @@
 > - The split builtin operates on a record holding a finite list of integers and an uninitialized flag, not on an lvalue inside a memory state. (`split_val` in [`SplitMiscBuiltins.v`](./rocq/SplitMiscBuiltins.v))
 > - The interval, float-interval and make-unknown builtins are modelled as contracts. ([`SplitMiscBuiltins.v`](./rocq/SplitMiscBuiltins.v))
 >
-> **Operations:** `33` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `3` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `33` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `3` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `13` class B, `19` class C; `1` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script did not pass on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)` (status `failed`); its committed report is from an earlier run ([details](../docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)). The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

@@ -22,7 +22,191 @@
   "interface": [
    "kernel-spec-verified/rocq/extracted/kernel_spec_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "hconj_up",
+    "hconj_v"
+   ],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 8,
+    "C": 16,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_v4_cores",
+     "files_are_those_measured": true,
+     "functions": 152,
+     "functions_called": 10,
+     "instrumented": true,
+     "library": "frama_c_verified_v4_cores",
+     "module": "kernel_spec_core_rocq",
+     "values": 0
+    }
+   ],
+   "operations": {
+    "api_asm_assigns": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_asm_covers": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_classify": {
+     "calls": {
+      "analysis_default": 37
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_consolidate": {
+     "calls": {
+      "analysis_default": 79
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_covers": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_dump": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_pred": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ext_bits": {
+     "calls": {
+      "analysis_default": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ghost_agree_on": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ghost_check": {
+     "calls": {
+      "analysis_default": 21,
+      "analysis_test_module": 180
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "api_ghost_erase": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ghost_eval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ghost_exec": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_in_gamma": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_infer_assigns": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_local_status": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_merge": {
+     "calls": {
+      "analysis_test_module": 39
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_populate_allocates": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_populate_assigns": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_proxy": {
+     "calls": {
+      "analysis_default": 2394,
+      "analysis_test_module": 3166,
+      "analysis_verified_domain": 105
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_q12": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_reduce": {
+     "calls": {
+      "analysis_default": 6692,
+      "analysis_test_module": 804,
+      "analysis_verified_domain": 6621
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_rsev": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_value2acsl": {
+     "calls": {
+      "analysis_default": 126
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "3 of 3 calling values have a result not derived from it"
+    }
+   },
+   "single_input": 2,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 34,
   "roots_not_in_interface": [],
   "source": [

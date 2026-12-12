@@ -22,7 +22,841 @@
   "interface": [
    "offsetmap-verified/rocq/extracted/offsetmap_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 31,
+    "A2": 0,
+    "B": 13,
+    "C": 62,
+    "D": 0,
+    "unmeasured": 11
+   },
+   "counted_under_another_name": 2,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_cores",
+     "files_are_those_measured": true,
+     "functions": 194,
+     "functions_called": 46,
+     "instrumented": true,
+     "library": "frama_c_verified_cores",
+     "module": "offsetmap_core_rocq",
+     "values": 12
+    }
+   ],
+   "operations": {
+    "is_weak_validity": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "itv_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "itv_diff": {
+     "calls": {
+      "analysis_default": 23109,
+      "analysis_test_module": 14468,
+      "analysis_verified_domain": 1095
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_from_ival_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "itv_from_ival_size_ext": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "itv_from_ival_size_under": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "itv_from_ival_size_under_ext": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "itv_inject_bounds": {
+     "calls": {
+      "analysis_default": 2931215,
+      "analysis_test_module": 68280,
+      "analysis_verified_domain": 13053
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_inject_itv": {
+     "calls": {
+      "analysis_default": 1183,
+      "analysis_test_module": 102,
+      "analysis_verified_domain": 46
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_inject_list": {
+     "calls": {
+      "analysis_default": 1589281,
+      "analysis_test_module": 5418760,
+      "analysis_verified_domain": 31421
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_intersects": {
+     "calls": {
+      "analysis_default": 998,
+      "analysis_test_module": 2134
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_is_bottom": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "itv_is_included": {
+     "calls": {
+      "analysis_default": 560,
+      "analysis_test_module": 13
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "itv_is_top": {
+     "calls": {
+      "analysis_default": 523632,
+      "analysis_test_module": 10670,
+      "analysis_verified_domain": 15653
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_join": {
+     "calls": {
+      "analysis_default": 58664,
+      "analysis_test_module": 14390,
+      "analysis_verified_domain": 4775
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "itv_link": {
+     "calls": {
+      "analysis_default": 67732,
+      "analysis_test_module": 14483,
+      "analysis_verified_domain": 4901
+     },
+     "class": "B",
+     "counted_under": [
+      "itv_join"
+     ],
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "itv_meet": {
+     "calls": {
+      "analysis_default": 1301453,
+      "analysis_test_module": 9946,
+      "analysis_verified_domain": 5365
+     },
+     "class": "B",
+     "counted_under": [
+      "itv_narrow"
+     ],
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "itv_mem": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "itv_narrow": {
+     "calls": {
+      "analysis_default": 1301335,
+      "analysis_test_module": 9942,
+      "analysis_verified_domain": 5365
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "itv_project_singleton": {
+     "calls": {
+      "analysis_default": 33366,
+      "analysis_test_module": 4299
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "itv_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "ival_in_to_ext": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_are_mergeable_nodes": {
+     "calls": {
+      "analysis_default": 395726066,
+      "analysis_test_module": 2940129,
+      "analysis_verified_domain": 4074858
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_bounds": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_cardinal_zero_or_one": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_copy_node_params": {
+     "calls": {
+      "analysis_default": 2253,
+      "analysis_test_module": 132,
+      "analysis_verified_domain": 12
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_copy_slice": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_copy_slice_plan": {
+     "calls": {
+      "analysis_default": 33576,
+      "analysis_test_module": 292891,
+      "analysis_verified_domain": 304
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "om_create": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_create_isotropic": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "om_extract_and_stitch": {
+     "calls": {
+      "analysis_default": 36644,
+      "analysis_test_module": 244320,
+      "analysis_verified_domain": 10
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_extract_and_stitch_step": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_extract_bits_bounds": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_find": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_find_imprecise": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_find_imprecise_everywhere": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_find_single": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_find_slice_fold": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_is_above": {
+     "calls": {
+      "analysis_default": 245112009,
+      "analysis_test_module": 2232855,
+      "analysis_verified_domain": 2412843
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_is_included_node_step": {
+     "calls": {
+      "analysis_default": 28310,
+      "analysis_test_module": 21328,
+      "analysis_verified_domain": 388
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_is_same_value": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_is_single_interval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_map_on_values": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_merge_bits_offset": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_merge_node_decision": {
+     "calls": {
+      "analysis_default": 228036,
+      "analysis_test_module": 6760,
+      "analysis_verified_domain": 3568
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_merge_node_generic": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_narrow_reinterpret": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_normalize_rem_modu": {
+     "calls": {
+      "analysis_default": 284521635,
+      "analysis_test_module": 9872882,
+      "analysis_verified_domain": 2782103
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_paste_slice": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_paste_slice_plan": {
+     "calls": {
+      "analysis_default": 19399,
+      "analysis_test_module": 39792,
+      "analysis_verified_domain": 104
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "om_realign": {
+     "calls": {
+      "analysis_default": 473801,
+      "analysis_test_module": 463224,
+      "analysis_verified_domain": 1925
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "om_single_interval_value": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_subspan_params": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_tr_offset_approximates": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_trim_by_validity_ext": {
+     "calls": {
+      "analysis_default": 379421,
+      "analysis_test_module": 1047017,
+      "analysis_verified_domain": 6730
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "om_update": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_update_imprecise_everywhere": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_update_under": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_update_under_approx": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "om_weak_update_node_step": {
+     "calls": {
+      "analysis_default": 38993,
+      "analysis_test_module": 241769,
+      "analysis_verified_domain": 2048
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "om_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "om_widen_node_step": {
+     "calls": {
+      "analysis_default": 1942,
+      "analysis_test_module": 738,
+      "analysis_verified_domain": 40
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "size_from_validity": {
+     "calls": {
+      "analysis_default": 645702,
+      "analysis_test_module": 18179,
+      "analysis_verified_domain": 6308
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "trim_by_validity": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "trim_by_validity_ext": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_anisotropic_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_cardinal_zero_or_one": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_extract_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_flags_anisotropic_cast": {
+     "calls": {
+      "analysis_default": 636921,
+      "analysis_test_module": 1261773,
+      "analysis_verified_domain": 11477
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_flags_cardinal_zero_or_one": {
+     "calls": {
+      "analysis_default": 2591075,
+      "analysis_test_module": 7630544,
+      "analysis_verified_domain": 32673
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_extract_bits": {
+     "calls": {
+      "analysis_default": 23704,
+      "analysis_test_module": 199047,
+      "analysis_verified_domain": 8
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_is_bottom": {
+     "calls": {
+      "analysis_default": 432485,
+      "analysis_test_module": 1094414,
+      "analysis_verified_domain": 9283
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_is_included": {
+     "calls": {
+      "analysis_default": 203785,
+      "analysis_test_module": 1508682,
+      "analysis_verified_domain": 3878
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_is_indeterminate": {
+     "calls": {
+      "analysis_default": 412967,
+      "analysis_test_module": 2769183,
+      "analysis_verified_domain": 3922
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_is_initialized": {
+     "calls": {
+      "analysis_default": 67110,
+      "analysis_test_module": 754,
+      "analysis_verified_domain": 2677
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_is_noesc": {
+     "calls": {
+      "analysis_default": 63322,
+      "analysis_test_module": 754,
+      "analysis_verified_domain": 2677
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_join": {
+     "calls": {
+      "analysis_default": 583219,
+      "analysis_test_module": 370049,
+      "analysis_verified_domain": 6471
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_link": {
+     "calls": {
+      "analysis_default": 123118,
+      "analysis_test_module": 2113176,
+      "analysis_verified_domain": 1554
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_make": {
+     "calls": {
+      "analysis_default": 473075,
+      "analysis_test_module": 1634818,
+      "analysis_verified_domain": 8508
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: constant_arguments (1)"
+    },
+    "vou_flags_meet": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_flags_merge_distinct_bits": {
+     "calls": {
+      "analysis_default": 39703,
+      "analysis_test_module": 244325,
+      "analysis_verified_domain": 10
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_narrow": {
+     "calls": {
+      "analysis_default": 152
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_reduce_by_danglingness": {
+     "calls": {
+      "analysis_default": 8
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_reduce_by_initializedness": {
+     "calls": {
+      "analysis_default": 2112,
+      "analysis_test_module": 86274,
+      "analysis_verified_domain": 12
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_remove_indeterminateness": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_flags_shift_bits": {
+     "calls": {
+      "analysis_default": 39703,
+      "analysis_test_module": 244325,
+      "analysis_verified_domain": 10
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_flags_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_flags_uninitialized": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_flags_unspecify_escaping_locals": {
+     "calls": {
+      "analysis_default": 31805,
+      "analysis_test_module": 404863,
+      "analysis_verified_domain": 138
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "vou_flags_widen": {
+     "calls": {
+      "analysis_default": 1962,
+      "analysis_test_module": 738,
+      "analysis_verified_domain": 40
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "vou_is_bottom": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_is_isotropic": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_merge_distinct_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_merge_neutral_element": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_narrow_reinterpret": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_of_ival": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_reduce_by_danglingness": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_reduce_by_initializedness": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_remove_indeterminateness": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_shift_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_topify": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_uninitialized": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "vou_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "vou_zero": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 117,
   "roots_not_in_interface": [],
   "source": [

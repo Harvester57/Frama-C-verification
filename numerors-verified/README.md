@@ -12,7 +12,7 @@
 > - The domain state binds a variable identifier to one value; offsets inside a variable are not modelled. (`env` in [`NumerorsDomain.v`](./rocq/NumerorsDomain.v))
 > - There is no expression type; value operations are addition, subtraction, multiplication, division, negation, square root, casts, a double-interval builtin, constants, backward comparisons and lattice operations. (`api_value_add` in [`NumerorsApi.v`](./rocq/NumerorsApi.v))
 >
-> **Operations:** `45` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `45` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `3` class A1, `10` class B, `30` class C; `2` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `3` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script did not pass on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)` (status `failed`); its committed report is from an earlier run ([details](../docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)). The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

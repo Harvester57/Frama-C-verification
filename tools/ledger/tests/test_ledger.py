@@ -85,7 +85,6 @@ def test_extraction_roots_and_census_on_a_small_stage(tmp_path: Path) -> None:
     assert ops["upstream_models"] == ["api_add_upstream", "helper_buggy_model"]
     assert (ops["roots"], ops["upstream_model_roots"]) == (4, 2)
     assert ops["roots_not_in_interface"] == ["helper_buggy_model"]
-    assert ops["liveness_class"] == "unmeasured"
     census = ledgerlib.census_of_files(root, ledgerlib.tracked_files(root, "demo-verified/*.v"))
     assert census["by_kind"] == {"Lemma": 1, "Theorem": 1}
     assert census["no_quantifier_or_binder"] == 1
@@ -218,7 +217,9 @@ def test_every_stage_has_extraction_roots_present_in_its_interface() -> None:
     summary = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "summary.json"))
     assert summary["operations"]["stages_without_extraction_command"] == []
     assert summary["operations"]["roots_not_in_interface"] == 0
-    assert summary["operations"]["liveness_class"] == {"unmeasured": summary["operations"]["roots"]}
+    operations = summary["operations"]
+    # Every stage operation has exactly one class; the models of upstream behaviour have none.
+    assert sum(operations["liveness_class"].values()) == operations["roots"] - operations["upstream_model_roots"]
     assert summary["statements"]["admitted"] == 0
     assert summary["statements"]["axiom_like"] == {"Axiom": 0, "Conjecture": 0, "Parameter": 0}
     for stage in ledgerlib.load_registry():

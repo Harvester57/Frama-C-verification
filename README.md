@@ -1,13 +1,13 @@
 # Frama-C Formal Verification
 
 <!-- BEGIN GENERATED: headline (python tools/ledger/render_docs.py) -->
-Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **50 staged theories**: proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), `16` patch layers add calls to the extracted code to Frama-C; which operations then run on live data is not measured yet. Every figure in this block is recomputed from files committed in this repository by [`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.
+Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **50 staged theories**: proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), `16` patch layers add calls to the extracted code to Frama-C; the row *Use inside Frama-C* says what a measurement of the fork found of their use. Every figure in this block is recomputed from files committed in this repository by [`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.
 
 | Metric | Value | Computed from |
 | :--- | :--- | :--- |
 | **Verified stages** | `50` | [`./ledger/stages.toml`](./ledger/stages.toml) ([index](#verified-stages-50)) |
 | **Exported operations** | `4,021` extraction roots: `3,476` stage operations + `545` models of upstream behaviour (name contains `upstream` or `buggy`). The stages' own reports state other counts in `21` stages ([list](./docs/TCB_AND_BRIDGES.md#counts-stated-by-the-stage-reports)) | `Extraction` command of each stage's `rocq/Extract.v` |
-| **Use inside Frama-C** | Not measured per operation yet. `16` patch layers (`71` patch files) add calls to extracted code, and the drop-in sources name an extracted module of `48` of the `50` stages; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
+| **Use inside Frama-C** | Measured in the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) on `2026-12-12`, while its own assessment and the upstream test suites ran. Of the `3,476` stage operations: `161` class A1 (called by analyses in the default configuration, with no hand-written result beside the extracted one in the calling function), `57` class A2 (the same inside a verified Eva domain that an analysis must ask for), `521` class B (called by analyses, next to hand-written logic or from a flagged call site), `2,543` class C (not called by any analysis across their module's interface, or only with constants; their stage has a differential report) and `0` class D. `194` have no class: constants, which a call counter cannot see. The classes describe what those suites exercise ([method, limits and per-stage table](./docs/TCB_AND_BRIDGES.md#use-of-the-extracted-code-inside-the-verified-fork)) | [`./ledger/live_coverage.json`](./ledger/live_coverage.json), [`./ledger/wiring_audit.json`](./ledger/wiring_audit.json) |
 | **Proved statements** | `16,008` in the stage directories: `8,848` Theorems + `7,112` Lemmas + `48` Corollaries, Examples and Remarks. `1,735` (`10.8%`) have no quantifier or binder in their statement; that is a text heuristic, which does not see assumptions taken from an enclosing section. Separately, the stages' own reports say they passed `8,974` statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Proof hygiene** | `0` `Admitted` and `0` `Axiom`/`Parameter`/`Conjecture` commands in `391,586` lines of `.v`. `21` `Hypothesis`, `67` `Variable` and `7` `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |
 | **Defect reports** | `461` catalog rows citing `411` distinct issues; `444` GitHub issues (`444` open), `357` labelled `soundness` (snapshot `2026-12-11`). Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
@@ -22,7 +22,7 @@ Claims printed at tag `baseline-2026-12` and withdrawn here until a committed fi
 ## Live Integration, Compiler Bridge & Benchmarks
 
 <!-- BEGIN GENERATED: integration (python tools/ledger/render_docs.py) -->
-- **Drop-In Integration and Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): `16` patch layers (`71` patch files) add calls to extracted code to Frama-C `35.0~~dev`. The patches and the hand-written adapters name an extracted module of `48` of the `50` stages (all but `Multidim_core`, `RichEngine_core`). That is a fact about their text: which operations run on live data, and which tracked issues that fixes, is not measured yet. The patched tree is published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
+- **Drop-In Integration and Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): `16` patch layers (`71` patch files) add calls to extracted code to Frama-C `35.0~~dev`. The patches and the hand-written adapters name an extracted module of `48` of the `50` stages (all but `Multidim_core`, `RichEngine_core`). That is a fact about their text. What the fork does with each operation is measured (row *Use inside Frama-C* above); which tracked issues the patches fix is not. The patched tree is published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
 <!-- END GENERATED: integration -->
 - **Built-in Eva Domains** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): the Eva domains `sign`, `equality`, `taint`, `symbolic-locs`, `octagon`, `gauges`, `bitwise` and `multidim`, built on `Hptmap_core` from the stages' `*Cexp.v` modules and hand-written OCaml adapters. The adapters are not covered by a proof. Overhead measurements are in the drop-in README.
 <!-- BEGIN GENERATED: companions (python tools/ledger/render_docs.py) -->
@@ -73,77 +73,77 @@ Claims printed at tag `baseline-2026-12` and withdrawn here until a committed fi
 <details>
 <summary>Full index of the 50 stages (operations, proved statements, catalog rows and per-stage documents)</summary>
 
-Ops: extraction roots, with models of upstream behaviour in parentheses. Statements: Theorems + Lemmas (+ other kinds). Catalog rows: rows of the defect catalog that name the core. Whether an operation runs inside Frama-C is not measured yet for any stage.
+Ops: extraction roots, with models of upstream behaviour in parentheses. Classes: stage operations of class A1 / A2 / B / C in the verified fork, as defined in the row *Use inside Frama-C* (`-` where no class is computed). Statements: Theorems + Lemmas (+ other kinds). Catalog rows: rows of the defect catalog that name the core.
 
 ### Eva Value, Memory, Initialization, and Builtins
 
-| # | Core | Scope | Ops | Statements | Catalog rows | Links |
-| :-: | :--- | :--- | ---: | ---: | ---: | :--- |
-| 1 | **`Ival_core`** | Integer congruence intervals (`Int_interval`, Track A & B) | 45 | 174 + 193 + 1 | 4 | [README](./ival-verified/README.md) · [Comparison](./ival-verified/COMPARISON.md) |
-| 2 | **`Fval_core`** | IEEE-754 `binary32`/`binary64` intervals (`Float_interval`) | 54 | 242 + 249 | 4 | [README](./fval-verified/README.md) · [TCB](./fval-verified/TCB_AUDIT.md) |
-| 3 | **`Offsetmap_core`** | Bit-level periodic memory slices (`V_Offsetmap`, LE & BE) | 117 | 269 + 323 | 4 | [README](./offsetmap-verified/README.md) · [TCB](./offsetmap-verified/TCB_AUDIT.md) |
-| 4 | **`Cvalue_core`** | Unified `Ival`, `Cvalue.V`, forward/backward transfer | 165 | 587 + 305 | 10 | [README](./cvalue-verified/README.md) · [TCB](./cvalue-verified/TCB_AUDIT.md) |
-| 6 | **`Model_core`** | Whole-program `Memory_zone`, `Locations`, `Lmap`, `Cvalue.Model` | 167 | 405 + 403 | 11 | [README](./model-verified/README.md) · [TCB](./model-verified/TCB_AUDIT.md) |
-| 14 | **`BitwiseOffsm_core`** | `Hptmap_core` bit-level offsetmap domain (`bitwise`) | 105 (8) | 167 + 79 | 7 | [README](./bitwise-offsm-verified/README.md) · [TCB](./bitwise-offsm-verified/TCB_AUDIT.md) |
-| 17 | **`BuiltinsMem_core`** | `memcpy`/`memmove`/`memset`, string search, `malloc`/`free` | 49 | 148 + 273 + 12 | 8 | [README](./builtins-mem-verified/README.md) · [TCB](./builtins-mem-verified/TCB_AUDIT.md) |
-| 20 | **`InitScoping_core`** | Global/`-lib-entry` initialization and escaping-local scoping | 44 | 109 + 128 | 6 | [README](./init-scoping-verified/README.md) · [TCB](./init-scoping-verified/TCB_AUDIT.md) |
-| 25 | **`BuiltinsFloat_core`** | Float/transcendental/split/watch builtins, `IEEE754.ml` | 36 (3) | 84 + 187 | 5 | [README](./builtins-float-verified/README.md) · [TCB](./builtins-float-verified/TCB_AUDIT.md) |
-| 27 | **`InoutSign_core`** | `Sign` (`Hptmap_core`), `Simple_memory`, `Inout`, `Hcexprs` | 113 (7) | 228 + 112 | 4 | [README](./inout-sign-verified/README.md) · [TCB](./inout-sign-verified/TCB_AUDIT.md) |
-| 30 | **`Numerors_core`** | Floating-point rounding-error domain (`numerors`) | 51 (6) | 89 + 114 | 10 | [README](./numerors-verified/README.md) · [TCB](./numerors-verified/TCB_AUDIT.md) |
+| # | Core | Scope | Ops | Classes | Statements | Catalog rows | Links |
+| :-: | :--- | :--- | ---: | :-: | ---: | ---: | :--- |
+| 1 | **`Ival_core`** | Integer congruence intervals (`Int_interval`, Track A & B) | 45 | 2 / 0 / 2 / 40 | 174 + 193 + 1 | 4 | [README](./ival-verified/README.md) · [Comparison](./ival-verified/COMPARISON.md) |
+| 2 | **`Fval_core`** | IEEE-754 `binary32`/`binary64` intervals (`Float_interval`) | 54 | 20 / 0 / 19 / 14 | 242 + 249 | 4 | [README](./fval-verified/README.md) · [TCB](./fval-verified/TCB_AUDIT.md) |
+| 3 | **`Offsetmap_core`** | Bit-level periodic memory slices (`V_Offsetmap`, LE & BE) | 117 | 31 / 0 / 13 / 62 | 269 + 323 | 4 | [README](./offsetmap-verified/README.md) · [TCB](./offsetmap-verified/TCB_AUDIT.md) |
+| 4 | **`Cvalue_core`** | Unified `Ival`, `Cvalue.V`, forward/backward transfer | 165 | 12 / 0 / 54 / 90 | 587 + 305 | 10 | [README](./cvalue-verified/README.md) · [TCB](./cvalue-verified/TCB_AUDIT.md) |
+| 6 | **`Model_core`** | Whole-program `Memory_zone`, `Locations`, `Lmap`, `Cvalue.Model` | 167 | 28 / 0 / 20 / 105 | 405 + 403 | 11 | [README](./model-verified/README.md) · [TCB](./model-verified/TCB_AUDIT.md) |
+| 14 | **`BitwiseOffsm_core`** | `Hptmap_core` bit-level offsetmap domain (`bitwise`) | 105 (8) | 0 / 5 / 23 / 62 | 167 + 79 | 7 | [README](./bitwise-offsm-verified/README.md) · [TCB](./bitwise-offsm-verified/TCB_AUDIT.md) |
+| 17 | **`BuiltinsMem_core`** | `memcpy`/`memmove`/`memset`, string search, `malloc`/`free` | 49 | 6 / 0 / 1 / 41 | 148 + 273 + 12 | 8 | [README](./builtins-mem-verified/README.md) · [TCB](./builtins-mem-verified/TCB_AUDIT.md) |
+| 20 | **`InitScoping_core`** | Global/`-lib-entry` initialization and escaping-local scoping | 44 | 3 / 0 / 10 / 25 | 109 + 128 | 6 | [README](./init-scoping-verified/README.md) · [TCB](./init-scoping-verified/TCB_AUDIT.md) |
+| 25 | **`BuiltinsFloat_core`** | Float/transcendental/split/watch builtins, `IEEE754.ml` | 36 (3) | 0 / 0 / 13 / 19 | 84 + 187 | 5 | [README](./builtins-float-verified/README.md) · [TCB](./builtins-float-verified/TCB_AUDIT.md) |
+| 27 | **`InoutSign_core`** | `Sign` (`Hptmap_core`), `Simple_memory`, `Inout`, `Hcexprs` | 113 (7) | 5 / 5 / 17 / 72 | 228 + 112 | 4 | [README](./inout-sign-verified/README.md) · [TCB](./inout-sign-verified/TCB_AUDIT.md) |
+| 30 | **`Numerors_core`** | Floating-point rounding-error domain (`numerors`) | 51 (6) | 3 / 0 / 10 / 30 | 89 + 114 | 10 | [README](./numerors-verified/README.md) · [TCB](./numerors-verified/TCB_AUDIT.md) |
 
 ### Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains
 
-| # | Core | Scope | Ops | Statements | Catalog rows | Links |
-| :-: | :--- | :--- | ---: | ---: | ---: | :--- |
-| 5 | **`Octagons_core`** | Relational octagons (`Hptmap_core`) over `Ival` and `binary64` | 137 | 299 + 211 | 3 | [README](./octagons-verified/README.md) · [TCB](./octagons-verified/TCB_AUDIT.md) |
-| 8 | **`Gauges_core`** | Affine loop-counter gauges domain (`Hptmap_core`) | 125 (6) | 379 + 310 + 3 | 2 | [README](./gauges-verified/README.md) · [TCB](./gauges-verified/TCB_AUDIT.md) |
-| 10 | **`Equality_core`** | Symbolic expression equality (`Hptmap_core` reverse index + recursion) | 131 (6) | 306 + 236 | 4 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
-| 11 | **`Multidim_core`** | Multidimensional array & structure segmentations | 63 | 124 + 267 + 9 | 10 | [README](./multidim-verified/README.md) · [TCB](./multidim-verified/TCB_AUDIT.md) |
-| 13 | **`MultidimGlue_core`** | `Hptmap_core` multi-base `multidim` glue & bounds invariants | 108 | 175 + 108 | 0 | [README](./multidim-glue-verified/README.md) · [TCB](./multidim-glue-verified/TCB_AUDIT.md) |
-| 16 | **`Taint_core`** | `Hptmap_core` data/control taint domain & engine hooks | 141 (6) | 287 + 129 | 6 | [README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md) |
-| 18 | **`SymbolicLocs_core`** | `Hptmap_core` symbolic locations domain (`symbolic-locations`) | 121 (6) | 222 + 202 | 5 | [README](./symbolic-locs-verified/README.md) · [TCB](./symbolic-locs-verified/TCB_AUDIT.md) |
-| 22 | **`Traces_core`** | Trace graph & loop-stack domain (`traces`) | 111 (16) | 172 + 25 | 10 | [README](./traces-verified/README.md) · [TCB](./traces-verified/TCB_AUDIT.md) |
-| 23 | **`Mthread_core`** | Concurrent `-mthread` interference engine and domain | 111 (13) | 164 + 47 | 9 | [README](./mthread-verified/README.md) · [TCB](./mthread-verified/TCB_AUDIT.md) |
-| 28 | **`ApronGlue_core`** | Apron numerical glue, `Locations_product`, `Context_product` | 43 | 78 + 58 | 5 | [README](./apron-glue-verified/README.md) · [TCB](./apron-glue-verified/TCB_AUDIT.md) |
+| # | Core | Scope | Ops | Classes | Statements | Catalog rows | Links |
+| :-: | :--- | :--- | ---: | :-: | ---: | ---: | :--- |
+| 5 | **`Octagons_core`** | Relational octagons (`Hptmap_core`) over `Ival` and `binary64` | 137 | 0 / 6 / 19 / 105 | 299 + 211 | 3 | [README](./octagons-verified/README.md) · [TCB](./octagons-verified/TCB_AUDIT.md) |
+| 8 | **`Gauges_core`** | Affine loop-counter gauges domain (`Hptmap_core`) | 125 (6) | 0 / 11 / 10 / 89 | 379 + 310 + 3 | 2 | [README](./gauges-verified/README.md) · [TCB](./gauges-verified/TCB_AUDIT.md) |
+| 10 | **`Equality_core`** | Symbolic expression equality (`Hptmap_core` reverse index + recursion) | 131 (6) | 0 / 4 / 19 / 95 | 306 + 236 | 4 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
+| 11 | **`Multidim_core`** | Multidimensional array & structure segmentations | 63 | 0 / 0 / 0 / 63 | 124 + 267 + 9 | 10 | [README](./multidim-verified/README.md) · [TCB](./multidim-verified/TCB_AUDIT.md) |
+| 13 | **`MultidimGlue_core`** | `Hptmap_core` multi-base `multidim` glue & bounds invariants | 108 | 0 / 14 / 12 / 78 | 175 + 108 | 0 | [README](./multidim-glue-verified/README.md) · [TCB](./multidim-glue-verified/TCB_AUDIT.md) |
+| 16 | **`Taint_core`** | `Hptmap_core` data/control taint domain & engine hooks | 141 (6) | 1 / 5 / 18 / 99 | 287 + 129 | 6 | [README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md) |
+| 18 | **`SymbolicLocs_core`** | `Hptmap_core` symbolic locations domain (`symbolic-locations`) | 121 (6) | 0 / 7 / 15 / 88 | 222 + 202 | 5 | [README](./symbolic-locs-verified/README.md) · [TCB](./symbolic-locs-verified/TCB_AUDIT.md) |
+| 22 | **`Traces_core`** | Trace graph & loop-stack domain (`traces`) | 111 (16) | 1 / 0 / 4 / 70 | 172 + 25 | 10 | [README](./traces-verified/README.md) · [TCB](./traces-verified/TCB_AUDIT.md) |
+| 23 | **`Mthread_core`** | Concurrent `-mthread` interference engine and domain | 111 (13) | 5 / 0 / 4 / 68 | 164 + 47 | 9 | [README](./mthread-verified/README.md) · [TCB](./mthread-verified/TCB_AUDIT.md) |
+| 28 | **`ApronGlue_core`** | Apron numerical glue, `Locations_product`, `Context_product` | 43 | 0 / 0 / 0 / 41 | 78 + 58 | 5 | [README](./apron-glue-verified/README.md) · [TCB](./apron-glue-verified/TCB_AUDIT.md) |
 
 ### Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure
 
-| # | Core | Scope | Ops | Statements | Catalog rows | Links |
-| :-: | :--- | :--- | ---: | ---: | ---: | :--- |
-| 7 | **`Engine_core`** | `Alarmset`, evaluation, transfer, and loop fixpoint solver | 68 | 175 + 457 | 2 | [README](./engine-verified/README.md) · [TCB](./engine-verified/TCB_AUDIT.md) |
-| 9 | **`RichEngine_core`** | Proof-only interpreter/bridge model (pointers, floats, calls) | 18 | 104 + 234 | 0 | [README](./rich-engine-verified/README.md) · [TCB](./rich-engine-verified/TCB_AUDIT.md) |
-| 12 | **`MemExec_core`** | Interprocedural call cache (`mem_exec.ml`) and recursion | 35 (3) | 76 + 45 | 3 | [README](./memexec-verified/README.md) · [TCB](./memexec-verified/TCB_AUDIT.md) |
-| 15 | **`SubdividedEval_core`** | Non-linear expression subdivision and enumeration guards | 35 | 78 + 67 | 1 | [README](./subdivided-eval-verified/README.md) · [TCB](./subdivided-eval-verified/TCB_AUDIT.md) |
-| 19 | **`LogicEval_core`** | ACSL term/predicate evaluation and specification transfer | 64 (14) | 151 + 69 | 13 | [README](./logic-eval-verified/README.md) · [TCB](./logic-eval-verified/TCB_AUDIT.md) |
-| 21 | **`Partitioning_core`** | State partitioning (`slevel`), loop unrolling, `split-return`, WTO | 64 | 162 + 111 | 4 | [README](./partitioning-verified/README.md) · [TCB](./partitioning-verified/TCB_AUDIT.md) |
-| 24 | **`DomainProduct_core`** | Reduced domain/value product, `Restrict`, `Domain_mode` | 48 (4) | 96 + 37 | 2 | [README](./domain-product-verified/README.md) · [TCB](./domain-product-verified/TCB_AUDIT.md) |
-| 26 | **`EvalTransfer_core`** | `Valuation`-cached forward/backward evaluator & stmt transfer | 29 | 40 + 148 | 3 | [README](./eval-transfer-verified/README.md) · [TCB](./eval-transfer-verified/TCB_AUDIT.md) |
-| 29 | **`LogicEvalExt_core`** | Extended ACSL floats, lifetimes, labels, per-behavior specs | 59 (7) | 84 + 50 | 7 | [README](./logic-eval-ext-verified/README.md) · [TCB](./logic-eval-ext-verified/TCB_AUDIT.md) |
-| 31 | **`EvaInfra_core`** | AST/CFG automata, `Eval_typ`, `Widen`, queries, dispatch | 63 (23) | 107 + 14 | 14 | [README](./eva-infra-verified/README.md) · [TCB](./eva-infra-verified/TCB_AUDIT.md) |
-| 36 | **`EvaGlue_core`** | Eva top-level glue, `Eval` monads, `-eva-precision`, adapter invariants | 54 (6) | 93 + 60 + 2 | 4 | [README](./eva-glue-verified/README.md) · [TCB](./eva-glue-verified/TCB_AUDIT.md) |
-| 50 | **`EvaGap_core`** | Remaining Eva/kernel/`Mthread`/WTO gaps & 24 pure glue replacements | 148 (13) | 295 + 118 | 10 | [README](./eva-gap-verified/README.md) · [TCB](./eva-gap-verified/TCB_AUDIT.md) |
+| # | Core | Scope | Ops | Classes | Statements | Catalog rows | Links |
+| :-: | :--- | :--- | ---: | :-: | ---: | ---: | :--- |
+| 7 | **`Engine_core`** | `Alarmset`, evaluation, transfer, and loop fixpoint solver | 68 | 0 / 0 / 3 / 58 | 175 + 457 | 2 | [README](./engine-verified/README.md) · [TCB](./engine-verified/TCB_AUDIT.md) |
+| 9 | **`RichEngine_core`** | Proof-only interpreter/bridge model (pointers, floats, calls) | 18 | 0 / 0 / 0 / 18 | 104 + 234 | 0 | [README](./rich-engine-verified/README.md) · [TCB](./rich-engine-verified/TCB_AUDIT.md) |
+| 12 | **`MemExec_core`** | Interprocedural call cache (`mem_exec.ml`) and recursion | 35 (3) | 2 / 0 / 2 / 23 | 76 + 45 | 3 | [README](./memexec-verified/README.md) · [TCB](./memexec-verified/TCB_AUDIT.md) |
+| 15 | **`SubdividedEval_core`** | Non-linear expression subdivision and enumeration guards | 35 | 1 / 0 / 1 / 31 | 78 + 67 | 1 | [README](./subdivided-eval-verified/README.md) · [TCB](./subdivided-eval-verified/TCB_AUDIT.md) |
+| 19 | **`LogicEval_core`** | ACSL term/predicate evaluation and specification transfer | 64 (14) | 1 / 0 / 12 / 33 | 151 + 69 | 13 | [README](./logic-eval-verified/README.md) · [TCB](./logic-eval-verified/TCB_AUDIT.md) |
+| 21 | **`Partitioning_core`** | State partitioning (`slevel`), loop unrolling, `split-return`, WTO | 64 | 1 / 0 / 0 / 57 | 162 + 111 | 4 | [README](./partitioning-verified/README.md) · [TCB](./partitioning-verified/TCB_AUDIT.md) |
+| 24 | **`DomainProduct_core`** | Reduced domain/value product, `Restrict`, `Domain_mode` | 48 (4) | 2 / 0 / 1 / 40 | 96 + 37 | 2 | [README](./domain-product-verified/README.md) · [TCB](./domain-product-verified/TCB_AUDIT.md) |
+| 26 | **`EvalTransfer_core`** | `Valuation`-cached forward/backward evaluator & stmt transfer | 29 | 0 / 0 / 0 / 27 | 40 + 148 | 3 | [README](./eval-transfer-verified/README.md) · [TCB](./eval-transfer-verified/TCB_AUDIT.md) |
+| 29 | **`LogicEvalExt_core`** | Extended ACSL floats, lifetimes, labels, per-behavior specs | 59 (7) | 2 / 0 / 5 / 45 | 84 + 50 | 7 | [README](./logic-eval-ext-verified/README.md) · [TCB](./logic-eval-ext-verified/TCB_AUDIT.md) |
+| 31 | **`EvaInfra_core`** | AST/CFG automata, `Eval_typ`, `Widen`, queries, dispatch | 63 (23) | 0 / 0 / 0 / 32 | 107 + 14 | 14 | [README](./eva-infra-verified/README.md) · [TCB](./eva-infra-verified/TCB_AUDIT.md) |
+| 36 | **`EvaGlue_core`** | Eva top-level glue, `Eval` monads, `-eva-precision`, adapter invariants | 54 (6) | 0 / 0 / 3 / 41 | 93 + 60 + 2 | 4 | [README](./eva-glue-verified/README.md) · [TCB](./eva-glue-verified/TCB_AUDIT.md) |
+| 50 | **`EvaGap_core`** | Remaining Eva/kernel/`Mthread`/WTO gaps & 24 pure glue replacements | 148 (13) | 5 / 0 / 32 / 98 | 295 + 118 | 10 | [README](./eva-gap-verified/README.md) · [TCB](./eva-gap-verified/TCB_AUDIT.md) |
 
 ### WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services
 
-| # | Core | Scope | Ops | Statements | Catalog rows | Links |
-| :-: | :--- | :--- | ---: | ---: | ---: | :--- |
-| 32 | **`WpQed_core`** | Qed core, WP arith/bitwise/float (`cfloat.mlw`), `Typed` memory | 148 (37) | 353 + 95 | 26 | [README](./wp-qed-verified/README.md) · [TCB](./wp-qed-verified/TCB_AUDIT.md) |
-| 33 | **`Eacsl_core`** | E-ACSL typing, RAC translation, segment memory, float literals | 68 (14) | 168 + 88 | 10 | [README](./eacsl-verified/README.md) · [TCB](./eacsl-verified/TCB_AUDIT.md) |
-| 34 | **`Cil_core`** | CIL front end: C99 typing, layout/bit-fields, const folding | 47 (11) | 121 + 109 | 13 | [README](./cil-verified/README.md) · [TCB](./cil-verified/TCB_AUDIT.md) |
-| 35 | **`Rte_core`** | RTE alarm generation, `Alarms` predicates, trivial-alarm elision | 45 (10) | 80 + 192 + 1 | 6 | [README](./rte-verified/README.md) · [TCB](./rte-verified/TCB_AUDIT.md) |
-| 37 | **`KernelSpec_core`** | Property status/`-report`, ghost non-interference, `Reduc` | 34 (10) | 73 + 62 | 9 | [README](./kernel-spec-verified/README.md) · [TCB](./kernel-spec-verified/TCB_AUDIT.md) |
-| 38 | **`WpVc_core`** | WP CFG calculus, `\at` labels, `assigns` frames, tacticals | 65 (13) | 81 + 110 | 12 | [README](./wp-vc-verified/README.md) · [TCB](./wp-vc-verified/TCB_AUDIT.md) |
-| 39 | **`WpRegionWhy3_core`** | WP Why3 theories (149 axioms), `-region`, `-alias` analyses | 55 (18) | 147 + 43 | 16 | [README](./wp-region-why3-verified/README.md) · [TCB](./wp-region-why3-verified/TCB_AUDIT.md) |
-| 40 | **`AcslTyping_core`** | Kernel ACSL typechecker & logic elaboration | 47 (8) | 109 + 53 | 8 | [README](./acsl-typing-verified/README.md) · [TCB](./acsl-typing-verified/TCB_AUDIT.md) |
-| 41 | **`CilTransform_core`** | `cabs2cil`, `-ulevel`, `-simplify-cfg`, `oneret`, `-inline-calls` | 42 (10) | 72 + 145 | 11 | [README](./cil-transform-verified/README.md) · [TCB](./cil-transform-verified/TCB_AUDIT.md) |
-| 42 | **`WpBackend_core`** | WP nested-sequent tacticals, Why3 export, sessions, CFG facts | 47 (15) | 138 + 143 | 12 | [README](./wp-backend-verified/README.md) · [TCB](./wp-backend-verified/TCB_AUDIT.md) |
-| 43 | **`FromPdgSlicing_core`** | `From`, `Pdg`, `Slicing`, `Sparecode`, `Impact`, and `Scope` | 75 (28) | 87 + 108 | 20 | [README](./from-pdg-slicing-verified/README.md) · [TCB](./from-pdg-slicing-verified/TCB_AUDIT.md) |
-| 44 | **`EacslExt_core`** | Extended E-ACSL contracts, labels, temporal validity, C runtimes | 72 (29) | 131 + 15 | 28 | [README](./eacsl-ext-verified/README.md) · [TCB](./eacsl-ext-verified/TCB_AUDIT.md) |
-| 45 | **`Parser_core`** | C & ACSL lexers, parsers, `-pp-annot`, `lexerhack` | 93 (37) | 213 + 53 | 11 | [README](./parser-verified/README.md) · [TCB](./parser-verified/TCB_AUDIT.md) |
-| 46 | **`SpecializedPlugins_core`** | `Aorai`, `ACSL-Importer`, `Instantiate`, `Inout`, `Volatile`, `Loop`, `SecSlicing`, `Callgraph`, `ConstProp`, `Nonterm` | 116 (52) | 193 + 204 + 19 | 36 | [README](./specialized-plugins-verified/README.md) · [TCB](./specialized-plugins-verified/TCB_AUDIT.md) |
-| 47 | **`Hptmap_core`** | Canonical Patricia tree maps/sets (`Hptmap`/`Hptset`) with `O(1)` sharing | 94 (4) | 130 + 61 | 4 | [README](./hptmap-verified/README.md) · [TCB](./hptmap-verified/TCB_AUDIT.md) |
-| 48 | **`KernelStdlibAux_core`** | Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/` | 203 (87) | 412 + 104 | 38 | [README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md) |
-| 49 | **`WpGap_core`** | Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers | 48 (15) | 171 + 158 + 1 | 8 | [README](./wp-gap-verified/README.md) · [TCB](./wp-gap-verified/TCB_AUDIT.md) |
+| # | Core | Scope | Ops | Classes | Statements | Catalog rows | Links |
+| :-: | :--- | :--- | ---: | :-: | ---: | ---: | :--- |
+| 32 | **`WpQed_core`** | Qed core, WP arith/bitwise/float (`cfloat.mlw`), `Typed` memory | 148 (37) | 1 / 0 / 17 / 93 | 353 + 95 | 26 | [README](./wp-qed-verified/README.md) · [TCB](./wp-qed-verified/TCB_AUDIT.md) |
+| 33 | **`Eacsl_core`** | E-ACSL typing, RAC translation, segment memory, float literals | 68 (14) | 0 / 0 / 2 / 52 | 168 + 88 | 10 | [README](./eacsl-verified/README.md) · [TCB](./eacsl-verified/TCB_AUDIT.md) |
+| 34 | **`Cil_core`** | CIL front end: C99 typing, layout/bit-fields, const folding | 47 (11) | 1 / 0 / 6 / 29 | 121 + 109 | 13 | [README](./cil-verified/README.md) · [TCB](./cil-verified/TCB_AUDIT.md) |
+| 35 | **`Rte_core`** | RTE alarm generation, `Alarms` predicates, trivial-alarm elision | 45 (10) | 0 / 0 / 7 / 26 | 80 + 192 + 1 | 6 | [README](./rte-verified/README.md) · [TCB](./rte-verified/TCB_AUDIT.md) |
+| 37 | **`KernelSpec_core`** | Property status/`-report`, ghost non-interference, `Reduc` | 34 (10) | 0 / 0 / 8 / 16 | 73 + 62 | 9 | [README](./kernel-spec-verified/README.md) · [TCB](./kernel-spec-verified/TCB_AUDIT.md) |
+| 38 | **`WpVc_core`** | WP CFG calculus, `\at` labels, `assigns` frames, tacticals | 65 (13) | 0 / 0 / 9 / 43 | 81 + 110 | 12 | [README](./wp-vc-verified/README.md) · [TCB](./wp-vc-verified/TCB_AUDIT.md) |
+| 39 | **`WpRegionWhy3_core`** | WP Why3 theories (149 axioms), `-region`, `-alias` analyses | 55 (18) | 1 / 0 / 10 / 26 | 147 + 43 | 16 | [README](./wp-region-why3-verified/README.md) · [TCB](./wp-region-why3-verified/TCB_AUDIT.md) |
+| 40 | **`AcslTyping_core`** | Kernel ACSL typechecker & logic elaboration | 47 (8) | 1 / 0 / 3 / 35 | 109 + 53 | 8 | [README](./acsl-typing-verified/README.md) · [TCB](./acsl-typing-verified/TCB_AUDIT.md) |
+| 41 | **`CilTransform_core`** | `cabs2cil`, `-ulevel`, `-simplify-cfg`, `oneret`, `-inline-calls` | 42 (10) | 0 / 0 / 5 / 27 | 72 + 145 | 11 | [README](./cil-transform-verified/README.md) · [TCB](./cil-transform-verified/TCB_AUDIT.md) |
+| 42 | **`WpBackend_core`** | WP nested-sequent tacticals, Why3 export, sessions, CFG facts | 47 (15) | 2 / 0 / 10 / 20 | 138 + 143 | 12 | [README](./wp-backend-verified/README.md) · [TCB](./wp-backend-verified/TCB_AUDIT.md) |
+| 43 | **`FromPdgSlicing_core`** | `From`, `Pdg`, `Slicing`, `Sparecode`, `Impact`, and `Scope` | 75 (28) | 4 / 0 / 15 / 28 | 87 + 108 | 20 | [README](./from-pdg-slicing-verified/README.md) · [TCB](./from-pdg-slicing-verified/TCB_AUDIT.md) |
+| 44 | **`EacslExt_core`** | Extended E-ACSL contracts, labels, temporal validity, C runtimes | 72 (29) | 0 / 0 / 2 / 41 | 131 + 15 | 28 | [README](./eacsl-ext-verified/README.md) · [TCB](./eacsl-ext-verified/TCB_AUDIT.md) |
+| 45 | **`Parser_core`** | C & ACSL lexers, parsers, `-pp-annot`, `lexerhack` | 93 (37) | 6 / 0 / 26 / 23 | 213 + 53 | 11 | [README](./parser-verified/README.md) · [TCB](./parser-verified/TCB_AUDIT.md) |
+| 46 | **`SpecializedPlugins_core`** | `Aorai`, `ACSL-Importer`, `Instantiate`, `Inout`, `Volatile`, `Loop`, `SecSlicing`, `Callgraph`, `ConstProp`, `Nonterm` | 116 (52) | 1 / 0 / 10 / 53 | 193 + 204 + 19 | 36 | [README](./specialized-plugins-verified/README.md) · [TCB](./specialized-plugins-verified/TCB_AUDIT.md) |
+| 47 | **`Hptmap_core`** | Canonical Patricia tree maps/sets (`Hptmap`/`Hptset`) with `O(1)` sharing | 94 (4) | 8 / 0 / 24 / 56 | 130 + 61 | 4 | [README](./hptmap-verified/README.md) · [TCB](./hptmap-verified/TCB_AUDIT.md) |
+| 48 | **`KernelStdlibAux_core`** | Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/` | 203 (87) | 5 / 0 / 21 / 88 | 412 + 104 | 38 | [README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md) |
+| 49 | **`WpGap_core`** | Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers | 48 (15) | 0 / 0 / 4 / 28 | 171 + 158 + 1 | 8 | [README](./wp-gap-verified/README.md) · [TCB](./wp-gap-verified/TCB_AUDIT.md) |
 
 </details>
 <!-- END GENERATED: stage-index -->
@@ -179,7 +179,7 @@ See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete cata
 - **Extraction realizations:** `5,635` extraction directives replace Rocq definitions by unchecked OCaml text. Of `199` distinct realizations, `4` do not compute their Rocq definition on every argument; `0` uses of them reach committed extracted OCaml (stages concerned: `0`), and `0` further cases are not settled. See [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md#extraction-realizations).
 <!-- END GENERATED: tcb-summary -->
 - **Audited shims:** hand-written OCaml and C files are linked with the extracted code (Zarith bindings, and IEEE-754 operations through `<fenv.h>` for the stages that compute on floats). Their sizes, digests and the stages sharing each file are in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md).
-- **Use inside Frama-C and remaining TCB:** which extracted operations run inside Frama-C is not measured yet (see the table at the top). No proof covers the patched Frama-C wiring sites, the hand-written OCaml domain adapters, the optional `apron` opam packaging, RTE's Eva-based alarm filtering, unpatched Frama-C code, or external SMT solvers.
+- **Use inside Frama-C and remaining TCB:** what the verified fork does with each extracted operation is measured over its own test suites only (row *Use inside Frama-C* of the table at the top). No proof covers the patched Frama-C wiring sites, the hand-written OCaml domain adapters, the optional `apron` opam packaging, RTE's Eva-based alarm filtering, unpatched Frama-C code, or external SMT solvers.
 
 Full per-stage axiom counts, CompCert bridges, and caveats live in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md). Workspace rules live in [`./AGENTS.md`](./AGENTS.md), and stage design plans live under [`./docs/`](./docs/PLAN_DROPIN_INTEGRATION.md).
 
