@@ -1,9 +1,19 @@
 {
+ "audit_document": "eva-glue-verified/TCB_AUDIT.md",
  "core": "EvaGlue_core",
  "differences_from_self_report": [
   "Theorem statements 93 vs self-reported theorem_count 95"
  ],
  "dir": "eva-glue-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Eva_glue_core_rocq"
+  ],
+  "files_naming_a_module": 1,
+  "layers": [
+   "eva_core_v7_patch"
+  ]
+ },
  "number": 36,
  "operations": {
   "interface": [
@@ -78,6 +88,29 @@
    "api_help_refers_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 95,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 82,
+  "differences_sample": [
+   "DropinAdapters.v: 21 Theorem reported, 20 in sources",
+   "EvaEqualityCoop.v: 5 Theorem reported, 4 in sources"
+  ],
+  "files_differing_from_sources": 2,
+  "layout": "counts",
+  "path": "eva-glue-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 2,
+  "stdlib_reals_only": 11,
+  "theorems_reported": 95,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 82,
@@ -90,6 +123,13 @@
   "upstream_operations_count": 6,
   "verified_operations_count": 48
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "eva-glue-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

@@ -1,7 +1,18 @@
 {
+ "audit_document": "offsetmap-verified/TCB_AUDIT.md",
  "core": "Offsetmap_core",
  "differences_from_self_report": [],
  "dir": "offsetmap-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Offsetmap_core_rocq"
+  ],
+  "files_naming_a_module": 3,
+  "layers": [
+   "kernel_patch",
+   "kernel_v11_patch"
+  ]
+ },
  "number": 3,
  "operations": {
   "interface": [
@@ -138,6 +149,26 @@
   "upstream_model_roots": 0,
   "upstream_models": []
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 269,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 262,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "offsetmap-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": null,
+  "stdlib_reals_only": 7,
+  "theorems_reported": 269,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 262,
@@ -147,6 +178,13 @@
   "stdlib_reals_only_count": 7,
   "theorem_count": 269
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "offsetmap-verified/rocq/zarith_shim.ml",
+   "sha256": "21aca3f67e9e09a7c6eee6405c9fe1e61ebc0aa3aa2e255598dc9ba36fde7434"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

@@ -1,9 +1,19 @@
 {
+ "audit_document": "memexec-verified/TCB_AUDIT.md",
  "core": "MemExec_core",
  "differences_from_self_report": [
   "extraction roots 35 vs self-reported exported_operations_count 34"
  ],
  "dir": "memexec-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Memexec_core_rocq"
+  ],
+  "files_naming_a_module": 2,
+  "layers": [
+   "eva_core_v7_patch"
+  ]
+ },
  "number": 12,
  "operations": {
   "interface": [
@@ -59,6 +69,26 @@
    "api_taint_memexec_store_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 76,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 62,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "memexec-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 4,
+  "stdlib_reals_only": 10,
+  "theorems_reported": 76,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 62,
@@ -69,6 +99,13 @@
   "stdlib_reals_only_count": 10,
   "theorem_count": 76
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "memexec-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

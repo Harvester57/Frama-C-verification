@@ -1,7 +1,17 @@
 {
+ "audit_document": "equality-verified/TCB_AUDIT.md",
  "core": "Equality_core",
  "differences_from_self_report": [],
  "dir": "equality-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Equality_core_rocq"
+  ],
+  "files_naming_a_module": 1,
+  "layers": [
+   "eva_plugins"
+  ]
+ },
  "number": 10,
  "operations": {
   "interface": [
@@ -153,6 +163,26 @@
    "api_eqs_choose_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 306,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 274,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "equality-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 12,
+  "stdlib_reals_only": 20,
+  "theorems_reported": 306,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 274,
@@ -163,6 +193,13 @@
   "stdlib_reals_only_count": 20,
   "theorem_count": 306
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "equality-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

@@ -1,117 +1,1408 @@
 {
  "generated_figures": {
+  "audit.acsl-typing-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "acsl-typing-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "109",
+    "closed": "103",
+    "reals_and_compcert": "0",
+    "reals_only": "6",
+    "theorems": "109",
+    "unexpected": "0"
+   }
+  },
+  "audit.allowed_axiom.ClassicalDedekindReals.sig_forall_dec": {
+   "formula": "reports listing this axiom",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 45
+  },
+  "audit.allowed_axiom.ClassicalDedekindReals.sig_not_dec": {
+   "formula": "reports listing this axiom",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 45
+  },
+  "audit.allowed_axiom.Classical_Prop.classic": {
+   "formula": "reports listing this axiom",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 45
+  },
+  "audit.allowed_axiom.FunctionalExtensionality.functional_extensionality_dep": {
+   "formula": "reports listing this axiom",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 45
+  },
+  "audit.allowed_axiom.ProofIrrelevance.proof_irrelevance": {
+   "formula": "reports listing this axiom",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 2
+  },
+  "audit.apron-glue-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "apron-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "78",
+    "closed": "72",
+    "reals_and_compcert": "3",
+    "reals_only": "3",
+    "theorems": "78",
+    "unexpected": "0"
+   }
+  },
+  "audit.bitwise-offsm-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "bitwise-offsm-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "167",
+    "closed": "153",
+    "reals_and_compcert": "1",
+    "reals_only": "13",
+    "theorems": "167",
+    "unexpected": "0"
+   }
+  },
+  "audit.builtins-float-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "builtins-float-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "84",
+    "closed": "52",
+    "reals_and_compcert": "n/r",
+    "reals_only": "32",
+    "theorems": "84",
+    "unexpected": "0"
+   }
+  },
+  "audit.builtins-mem-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "builtins-mem-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "148",
+    "closed": "148",
+    "reals_and_compcert": "n/r",
+    "reals_only": "0",
+    "theorems": "148",
+    "unexpected": "0"
+   }
+  },
+  "audit.cil-transform-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "cil-transform-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "72",
+    "closed": "62",
+    "reals_and_compcert": "4",
+    "reals_only": "6",
+    "theorems": "72",
+    "unexpected": "0"
+   }
+  },
+  "audit.cil-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "cil-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "121",
+    "closed": "86",
+    "reals_and_compcert": "3",
+    "reals_only": "32",
+    "theorems": "121",
+    "unexpected": "0"
+   }
+  },
+  "audit.cvalue-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "cvalue-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "587",
+    "closed": "497",
+    "reals_and_compcert": "n/r",
+    "reals_only": "90",
+    "theorems": "587",
+    "unexpected": "0"
+   }
+  },
+  "audit.domain-product-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "domain-product-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "96",
+    "closed": "89",
+    "reals_and_compcert": "4",
+    "reals_only": "3",
+    "theorems": "96",
+    "unexpected": "0"
+   }
+  },
+  "audit.eacsl-ext-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "eacsl-ext-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "131",
+    "closed": "124",
+    "reals_and_compcert": "2",
+    "reals_only": "5",
+    "theorems": "131",
+    "unexpected": "0"
+   }
+  },
+  "audit.eacsl-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "eacsl-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "168",
+    "closed": "137",
+    "reals_and_compcert": "6",
+    "reals_only": "25",
+    "theorems": "168",
+    "unexpected": "0"
+   }
+  },
+  "audit.engine-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "engine-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "175",
+    "closed": "111",
+    "reals_and_compcert": "14",
+    "reals_only": "50",
+    "theorems": "175",
+    "unexpected": "0"
+   }
+  },
+  "audit.equality-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "equality-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "306",
+    "closed": "274",
+    "reals_and_compcert": "12",
+    "reals_only": "20",
+    "theorems": "306",
+    "unexpected": "0"
+   }
+  },
+  "audit.eva-gap-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "eva-gap-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "295",
+    "closed": "291",
+    "reals_and_compcert": "0",
+    "reals_only": "4",
+    "theorems": "295",
+    "unexpected": "0"
+   }
+  },
+  "audit.eva-glue-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "eva-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "95",
+    "closed": "82",
+    "reals_and_compcert": "2",
+    "reals_only": "11",
+    "theorems": "95",
+    "unexpected": "0"
+   }
+  },
+  "audit.eva-infra-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "eva-infra-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "107",
+    "closed": "100",
+    "reals_and_compcert": "2",
+    "reals_only": "5",
+    "theorems": "107",
+    "unexpected": "0"
+   }
+  },
+  "audit.eval-transfer-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "eval-transfer-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "40",
+    "closed": "30",
+    "reals_and_compcert": "0",
+    "reals_only": "10",
+    "theorems": "40",
+    "unexpected": "0"
+   }
+  },
+  "audit.from-pdg-slicing-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "from-pdg-slicing-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "87",
+    "closed": "83",
+    "reals_and_compcert": "3",
+    "reals_only": "1",
+    "theorems": "87",
+    "unexpected": "0"
+   }
+  },
+  "audit.fval-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "fval-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "203",
+    "closed": "113",
+    "reals_and_compcert": "n/r",
+    "reals_only": "90",
+    "theorems": "242",
+    "unexpected": "0"
+   }
+  },
+  "audit.gauges-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "gauges-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "379",
+    "closed": "352",
+    "reals_and_compcert": "17",
+    "reals_only": "10",
+    "theorems": "379",
+    "unexpected": "0"
+   }
+  },
+  "audit.hptmap-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "hptmap-verified/diff/rocq_report.json",
+   "value": {
+    "audited": "130",
+    "closed": "130",
+    "reals_and_compcert": "n/r",
+    "reals_only": "n/r",
+    "theorems": "130",
+    "unexpected": "0"
+   }
+  },
+  "audit.init-scoping-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "init-scoping-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "109",
+    "closed": "103",
+    "reals_and_compcert": "1",
+    "reals_only": "5",
+    "theorems": "109",
+    "unexpected": "0"
+   }
+  },
+  "audit.inout-sign-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "inout-sign-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "228",
+    "closed": "197",
+    "reals_and_compcert": "6",
+    "reals_only": "25",
+    "theorems": "228",
+    "unexpected": "0"
+   }
+  },
+  "audit.ival-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "ival-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "174",
+    "closed": "174",
+    "reals_and_compcert": "n/r",
+    "reals_only": "n/r",
+    "theorems": "174",
+    "unexpected": "0"
+   }
+  },
+  "audit.kernel-spec-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "kernel-spec-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "73",
+    "closed": "47",
+    "reals_and_compcert": "2",
+    "reals_only": "24",
+    "theorems": "73",
+    "unexpected": "0"
+   }
+  },
+  "audit.kernel-stdlib-aux-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "kernel-stdlib-aux-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "412",
+    "closed": "386",
+    "reals_and_compcert": "2",
+    "reals_only": "24",
+    "theorems": "412",
+    "unexpected": "0"
+   }
+  },
+  "audit.logic-eval-ext-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "logic-eval-ext-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "84",
+    "closed": "81",
+    "reals_and_compcert": "3",
+    "reals_only": "0",
+    "theorems": "84",
+    "unexpected": "0"
+   }
+  },
+  "audit.logic-eval-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "logic-eval-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "151",
+    "closed": "143",
+    "reals_and_compcert": "4",
+    "reals_only": "4",
+    "theorems": "151",
+    "unexpected": "0"
+   }
+  },
+  "audit.memexec-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "memexec-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "76",
+    "closed": "62",
+    "reals_and_compcert": "4",
+    "reals_only": "10",
+    "theorems": "76",
+    "unexpected": "0"
+   }
+  },
+  "audit.model-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "model-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "405",
+    "closed": "398",
+    "reals_and_compcert": "n/r",
+    "reals_only": "7",
+    "theorems": "405",
+    "unexpected": "0"
+   }
+  },
+  "audit.mthread-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "mthread-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "164",
+    "closed": "147",
+    "reals_and_compcert": "6",
+    "reals_only": "11",
+    "theorems": "164",
+    "unexpected": "0"
+   }
+  },
+  "audit.multidim-glue-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "multidim-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "175",
+    "closed": "171",
+    "reals_and_compcert": "1",
+    "reals_only": "3",
+    "theorems": "175",
+    "unexpected": "0"
+   }
+  },
+  "audit.multidim-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "multidim-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "124",
+    "closed": "95",
+    "reals_and_compcert": "5",
+    "reals_only": "24",
+    "theorems": "124",
+    "unexpected": "0"
+   }
+  },
+  "audit.numerors-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "numerors-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "89",
+    "closed": "2",
+    "reals_and_compcert": "n/r",
+    "reals_only": "87",
+    "theorems": "89",
+    "unexpected": "0"
+   }
+  },
+  "audit.octagons-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "octagons-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "299",
+    "closed": "98",
+    "reals_and_compcert": "n/r",
+    "reals_only": "201",
+    "theorems": "299",
+    "unexpected": "0"
+   }
+  },
+  "audit.offsetmap-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "offsetmap-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "269",
+    "closed": "262",
+    "reals_and_compcert": "n/r",
+    "reals_only": "7",
+    "theorems": "269",
+    "unexpected": "0"
+   }
+  },
+  "audit.parser-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "parser-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "213",
+    "closed": "206",
+    "reals_and_compcert": "0",
+    "reals_only": "7",
+    "theorems": "213",
+    "unexpected": "0"
+   }
+  },
+  "audit.partitioning-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "partitioning-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "162",
+    "closed": "137",
+    "reals_and_compcert": "14",
+    "reals_only": "11",
+    "theorems": "162",
+    "unexpected": "0"
+   }
+  },
+  "audit.reports_differing_from_sources": {
+   "formula": "stages with at least one file whose reported Theorem or Lemma count is not the scanner's",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 3
+  },
+  "audit.reports_listing_allowed_axioms": {
+   "formula": "reports with an `allowed_stdlib_reals_axioms` list",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 45
+  },
+  "audit.reports_listing_no_allowed_axioms": {
+   "formula": "reports without that list",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 5
+  },
+  "audit.rich-engine-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "rich-engine-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "104",
+    "closed": "34",
+    "reals_and_compcert": "12",
+    "reals_only": "58",
+    "theorems": "104",
+    "unexpected": "0"
+   }
+  },
+  "audit.rte-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "rte-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "80",
+    "closed": "19",
+    "reals_and_compcert": "4",
+    "reals_only": "57",
+    "theorems": "80",
+    "unexpected": "0"
+   }
+  },
+  "audit.specialized-plugins-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "specialized-plugins-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "212",
+    "closed": "203",
+    "reals_and_compcert": "5",
+    "reals_only": "4",
+    "theorems": "212",
+    "unexpected": "0"
+   }
+  },
+  "audit.stages_auditing_fewer_than_reported": {
+   "formula": "stages whose relayed `audited` is below their relayed theorem count",
+   "kind": "computed",
+   "source": "ledger/stages/*.json",
+   "value": 1
+  },
+  "audit.stages_auditing_more_than_reported": {
+   "formula": "stages whose relayed `audited` is above their relayed theorem count",
+   "kind": "computed",
+   "source": "ledger/stages/*.json",
+   "value": 1
+  },
+  "audit.stages_whose_classes_do_not_sum": {
+   "formula": "stages where closed + Reals only + Reals and CompCert is not the audited count",
+   "kind": "computed",
+   "source": "ledger/summary.json",
+   "value": 0
+  },
+  "audit.subdivided-eval-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "subdivided-eval-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "78",
+    "closed": "33",
+    "reals_and_compcert": "0",
+    "reals_only": "45",
+    "theorems": "78",
+    "unexpected": "n/r"
+   }
+  },
+  "audit.symbolic-locs-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "symbolic-locs-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "222",
+    "closed": "97",
+    "reals_and_compcert": "15",
+    "reals_only": "110",
+    "theorems": "222",
+    "unexpected": "0"
+   }
+  },
+  "audit.taint-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "taint-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "287",
+    "closed": "269",
+    "reals_and_compcert": "n/r",
+    "reals_only": "18",
+    "theorems": "287",
+    "unexpected": "0"
+   }
+  },
+  "audit.total.audited": {
+   "formula": "sum of the relayed column",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 8974
+  },
+  "audit.total.closed": {
+   "formula": "sum of the relayed column",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 7521
+  },
+  "audit.total.stdlib_reals_and_compcert": {
+   "formula": "sum of the relayed column",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 193
+  },
+  "audit.total.stdlib_reals_only": {
+   "formula": "sum of the relayed column",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 1260
+  },
+  "audit.total.theorems_reported": {
+   "formula": "sum of the relayed column",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 8870
+  },
+  "audit.total.unexpected": {
+   "formula": "sum of the relayed column",
+   "kind": "relayed",
+   "source": "*/rocq/rocq_report.json",
+   "value": 0
+  },
+  "audit.traces-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "traces-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "172",
+    "closed": "142",
+    "reals_and_compcert": "30",
+    "reals_only": "0",
+    "theorems": "172",
+    "unexpected": "0"
+   }
+  },
+  "audit.wp-backend-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "wp-backend-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "281",
+    "closed": "275",
+    "reals_and_compcert": "3",
+    "reals_only": "3",
+    "theorems": "138",
+    "unexpected": "0"
+   }
+  },
+  "audit.wp-gap-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "wp-gap-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "172",
+    "closed": "159",
+    "reals_and_compcert": "0",
+    "reals_only": "13",
+    "theorems": "172",
+    "unexpected": "0"
+   }
+  },
+  "audit.wp-qed-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "wp-qed-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "353",
+    "closed": "274",
+    "reals_and_compcert": "2",
+    "reals_only": "77",
+    "theorems": "353",
+    "unexpected": "0"
+   }
+  },
+  "audit.wp-region-why3-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "wp-region-why3-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "147",
+    "closed": "142",
+    "reals_and_compcert": "0",
+    "reals_only": "5",
+    "theorems": "147",
+    "unexpected": "0"
+   }
+  },
+  "audit.wp-vc-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "wp-vc-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "81",
+    "closed": "76",
+    "reals_and_compcert": "1",
+    "reals_only": "4",
+    "theorems": "81",
+    "unexpected": "0"
+   }
+  },
+  "audit_check.acsl-typing-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "acsl-typing-verified/**/*.v, acsl-typing-verified/rocq/rocq_report.json and acsl-typing-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.apron-glue-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "apron-glue-verified/**/*.v, apron-glue-verified/rocq/rocq_report.json and apron-glue-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.bitwise-offsm-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/**/*.v, bitwise-offsm-verified/rocq/rocq_report.json and bitwise-offsm-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.builtins-float-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "builtins-float-verified/**/*.v, builtins-float-verified/rocq/rocq_report.json and builtins-float-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.builtins-mem-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "builtins-mem-verified/**/*.v, builtins-mem-verified/rocq/rocq_report.json and builtins-mem-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.cil-transform-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "cil-transform-verified/**/*.v, cil-transform-verified/rocq/rocq_report.json and cil-transform-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.cil-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "cil-verified/**/*.v, cil-verified/rocq/rocq_report.json and cil-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.cvalue-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "cvalue-verified/**/*.v, cvalue-verified/rocq/rocq_report.json and cvalue-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.domain-product-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "domain-product-verified/**/*.v, domain-product-verified/rocq/rocq_report.json and domain-product-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.eacsl-ext-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/**/*.v, eacsl-ext-verified/rocq/rocq_report.json and eacsl-ext-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.eacsl-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "eacsl-verified/**/*.v, eacsl-verified/rocq/rocq_report.json and eacsl-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.engine-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "engine-verified/**/*.v, engine-verified/rocq/rocq_report.json and engine-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.equality-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "equality-verified/**/*.v, equality-verified/rocq/rocq_report.json and equality-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.eva-gap-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "eva-gap-verified/**/*.v, eva-gap-verified/rocq/rocq_report.json and eva-gap-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.eva-glue-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "eva-glue-verified/**/*.v, eva-glue-verified/rocq/rocq_report.json and eva-glue-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 2,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.eva-infra-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "eva-infra-verified/**/*.v, eva-infra-verified/rocq/rocq_report.json and eva-infra-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.eval-transfer-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "eval-transfer-verified/**/*.v, eval-transfer-verified/rocq/rocq_report.json and eval-transfer-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.from-pdg-slicing-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/**/*.v, from-pdg-slicing-verified/rocq/rocq_report.json and from-pdg-slicing-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.fval-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "fval-verified/**/*.v, fval-verified/rocq/rocq_report.json and fval-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.gauges-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "gauges-verified/**/*.v, gauges-verified/rocq/rocq_report.json and gauges-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.hptmap-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "hptmap-verified/**/*.v, hptmap-verified/diff/rocq_report.json and hptmap-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.init-scoping-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "init-scoping-verified/**/*.v, init-scoping-verified/rocq/rocq_report.json and init-scoping-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.inout-sign-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "inout-sign-verified/**/*.v, inout-sign-verified/rocq/rocq_report.json and inout-sign-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.ival-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "ival-verified/**/*.v, ival-verified/rocq/rocq_report.json and ival-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.kernel-spec-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "kernel-spec-verified/**/*.v, kernel-spec-verified/rocq/rocq_report.json and kernel-spec-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.kernel-stdlib-aux-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/**/*.v, kernel-stdlib-aux-verified/rocq/rocq_report.json and kernel-stdlib-aux-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.logic-eval-ext-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/**/*.v, logic-eval-ext-verified/rocq/rocq_report.json and logic-eval-ext-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.logic-eval-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "logic-eval-verified/**/*.v, logic-eval-verified/rocq/rocq_report.json and logic-eval-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.memexec-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "memexec-verified/**/*.v, memexec-verified/rocq/rocq_report.json and memexec-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.model-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "model-verified/**/*.v, model-verified/rocq/rocq_report.json and model-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.mthread-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "mthread-verified/**/*.v, mthread-verified/rocq/rocq_report.json and mthread-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.multidim-glue-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "multidim-glue-verified/**/*.v, multidim-glue-verified/rocq/rocq_report.json and multidim-glue-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.multidim-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "multidim-verified/**/*.v, multidim-verified/rocq/rocq_report.json and multidim-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.numerors-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "numerors-verified/**/*.v, numerors-verified/rocq/rocq_report.json and numerors-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.octagons-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "octagons-verified/**/*.v, octagons-verified/rocq/rocq_report.json and octagons-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.offsetmap-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "offsetmap-verified/**/*.v, offsetmap-verified/rocq/rocq_report.json and offsetmap-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.parser-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "parser-verified/**/*.v, parser-verified/rocq/rocq_report.json and parser-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.partitioning-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "partitioning-verified/**/*.v, partitioning-verified/rocq/rocq_report.json and partitioning-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.rich-engine-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "rich-engine-verified/**/*.v, rich-engine-verified/rocq/rocq_report.json and rich-engine-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.rte-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "rte-verified/**/*.v, rte-verified/rocq/rocq_report.json and rte-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.specialized-plugins-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/**/*.v, specialized-plugins-verified/rocq/rocq_report.json and specialized-plugins-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 6,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.subdivided-eval-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/**/*.v, subdivided-eval-verified/rocq/rocq_report.json and subdivided-eval-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.symbolic-locs-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/**/*.v, symbolic-locs-verified/rocq/rocq_report.json and symbolic-locs-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.taint-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "taint-verified/**/*.v, taint-verified/rocq/rocq_report.json and taint-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.traces-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "traces-verified/**/*.v, traces-verified/rocq/rocq_report.json and traces-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.wp-backend-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "wp-backend-verified/**/*.v, wp-backend-verified/rocq/rocq_report.json and wp-backend-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.wp-gap-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "wp-gap-verified/**/*.v, wp-gap-verified/rocq/rocq_report.json and wp-gap-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 1,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.wp-qed-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "wp-qed-verified/**/*.v, wp-qed-verified/rocq/rocq_report.json and wp-qed-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "607"
+   }
+  },
+  "audit_check.wp-region-why3-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/**/*.v, wp-region-why3-verified/rocq/rocq_report.json and wp-region-why3-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "audit_check.wp-vc-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "wp-vc-verified/**/*.v, wp-vc-verified/rocq/rocq_report.json and wp-vc-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
+   }
+  },
+  "cameleer_axioms.ival-verified/cameleer/z_spec.mli": {
+   "formula": "lines matching `(*@ axiom <name>`",
+   "kind": "computed",
+   "source": "ival-verified/cameleer/z_spec.mli",
+   "value": 21
+  },
   "catalog.distinct_issues_cited": {
    "formula": "distinct `#<number>` references",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 411
   },
   "catalog.label.crash_or_undefined_behaviour": {
    "formula": "rows whose failure-class cell starts with this label",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 68
   },
   "catalog.label.non_termination": {
    "formula": "rows whose failure-class cell starts with this label",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 7
   },
   "catalog.label.other_label": {
    "formula": "rows whose failure-class cell starts with this label",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 3
   },
   "catalog.label.precision_or_functional": {
    "formula": "rows whose failure-class cell starts with this label",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 24
   },
   "catalog.label.rejects_valid_code": {
    "formula": "rows whose failure-class cell starts with this label",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 4
   },
   "catalog.label.soundness": {
    "formula": "rows whose failure-class cell starts with this label",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 355
   },
   "catalog.rows": {
    "formula": "data rows of the catalog table",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 461
   },
   "catalog.rows_citing_an_issue": {
    "formula": "rows containing `#<number>`",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 411
   },
   "catalog.rows_citing_no_issue": {
    "formula": "rows containing no `#<number>`",
+   "kind": "computed",
    "source": "docs/DEFECT_CATALOG.md",
    "value": 50
   },
   "github.issues": {
    "formula": "issues in the snapshot",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": 444
   },
   "github.issues_cited_by_no_row": {
    "formula": "snapshot issues whose number appears in no catalog row",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": 33
   },
   "github.label.soundness": {
    "formula": "issues labelled `soundness`",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": 357
   },
   "github.label.upstream-drafted": {
    "formula": "issues labelled `upstream-drafted`",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": 357
   },
   "github.label.upstream-filed": {
    "formula": "issues labelled `upstream-filed`",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": 87
   },
   "github.open": {
    "formula": "issues whose state is open",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": 444
   },
   "github.snapshot_date": {
    "formula": "snapshot_date field",
+   "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
    "value": "2026-12-11"
   },
   "integration.patch_files": {
    "formula": "tracked .patch files",
+   "kind": "computed",
    "source": "dropin-integration/",
    "value": 71
   },
   "integration.patch_layers": {
    "formula": "directories holding at least one tracked .patch file",
+   "kind": "computed",
    "source": "dropin-integration/",
    "value": 16
   },
   "operations.roots": {
    "formula": "identifiers named in each stage's Extraction command",
+   "kind": "computed",
    "source": "*/rocq/Extract.v",
    "value": 4021
   },
   "operations.stage_operation_roots": {
    "formula": "roots minus upstream-model roots",
+   "kind": "computed",
    "source": "*/rocq/Extract.v",
    "value": 3476
   },
   "operations.upstream_model_roots": {
    "formula": "roots whose name contains `upstream` or `buggy`",
+   "kind": "computed",
    "source": "*/rocq/Extract.v",
    "value": 545
   },
+  "shim.float_shim.ml.caee97fa1ed2.lines": {
+   "formula": "lines of the file",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 361
+  },
+  "shim.float_shim.ml.caee97fa1ed2.stages": {
+   "formula": "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 19
+  },
+  "shim.float_shim_stubs.c.ca37392c4810.lines": {
+   "formula": "lines of the file",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 125
+  },
+  "shim.float_shim_stubs.c.ca37392c4810.stages": {
+   "formula": "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 19
+  },
+  "shim.zarith_shim.ml.21aca3f67e9e.lines": {
+   "formula": "lines of the file",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 121
+  },
+  "shim.zarith_shim.ml.21aca3f67e9e.stages": {
+   "formula": "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 1
+  },
+  "shim.zarith_shim.ml.63301c0e6b33.lines": {
+   "formula": "lines of the file",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 121
+  },
+  "shim.zarith_shim.ml.63301c0e6b33.stages": {
+   "formula": "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 48
+  },
+  "shim.zarith_shim.ml.c6ddc1f09aa2.lines": {
+   "formula": "lines of the file",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 121
+  },
+  "shim.zarith_shim.ml.c6ddc1f09aa2.stages": {
+   "formula": "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
+   "kind": "computed",
+   "source": "*/rocq/*shim*",
+   "value": 1
+  },
   "stage.acsl-typing-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/acsl-typing-verified.json",
    "value": {
     "ops": "47 (8)",
@@ -120,6 +1411,7 @@
   },
   "stage.apron-glue-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/apron-glue-verified.json",
    "value": {
     "ops": "43",
@@ -128,6 +1420,7 @@
   },
   "stage.bitwise-offsm-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/bitwise-offsm-verified.json",
    "value": {
     "ops": "105 (8)",
@@ -136,6 +1429,7 @@
   },
   "stage.builtins-float-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/builtins-float-verified.json",
    "value": {
     "ops": "36 (3)",
@@ -144,6 +1438,7 @@
   },
   "stage.builtins-mem-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/builtins-mem-verified.json",
    "value": {
     "ops": "49",
@@ -152,6 +1447,7 @@
   },
   "stage.cil-transform-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/cil-transform-verified.json",
    "value": {
     "ops": "42 (10)",
@@ -160,6 +1456,7 @@
   },
   "stage.cil-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/cil-verified.json",
    "value": {
     "ops": "47 (11)",
@@ -168,6 +1465,7 @@
   },
   "stage.cvalue-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/cvalue-verified.json",
    "value": {
     "ops": "165",
@@ -176,6 +1474,7 @@
   },
   "stage.domain-product-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/domain-product-verified.json",
    "value": {
     "ops": "48 (4)",
@@ -184,6 +1483,7 @@
   },
   "stage.eacsl-ext-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/eacsl-ext-verified.json",
    "value": {
     "ops": "72 (29)",
@@ -192,6 +1492,7 @@
   },
   "stage.eacsl-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/eacsl-verified.json",
    "value": {
     "ops": "68 (14)",
@@ -200,6 +1501,7 @@
   },
   "stage.engine-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/engine-verified.json",
    "value": {
     "ops": "68",
@@ -208,6 +1510,7 @@
   },
   "stage.equality-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/equality-verified.json",
    "value": {
     "ops": "131 (6)",
@@ -216,6 +1519,7 @@
   },
   "stage.eva-gap-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/eva-gap-verified.json",
    "value": {
     "ops": "148 (13)",
@@ -224,6 +1528,7 @@
   },
   "stage.eva-glue-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/eva-glue-verified.json",
    "value": {
     "ops": "54 (6)",
@@ -232,6 +1537,7 @@
   },
   "stage.eva-infra-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/eva-infra-verified.json",
    "value": {
     "ops": "63 (23)",
@@ -240,6 +1546,7 @@
   },
   "stage.eval-transfer-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/eval-transfer-verified.json",
    "value": {
     "ops": "29",
@@ -248,6 +1555,7 @@
   },
   "stage.from-pdg-slicing-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/from-pdg-slicing-verified.json",
    "value": {
     "ops": "75 (28)",
@@ -256,6 +1564,7 @@
   },
   "stage.fval-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/fval-verified.json",
    "value": {
     "ops": "54",
@@ -264,6 +1573,7 @@
   },
   "stage.gauges-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/gauges-verified.json",
    "value": {
     "ops": "125 (6)",
@@ -272,6 +1582,7 @@
   },
   "stage.hptmap-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/hptmap-verified.json",
    "value": {
     "ops": "94 (4)",
@@ -280,6 +1591,7 @@
   },
   "stage.init-scoping-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/init-scoping-verified.json",
    "value": {
     "ops": "44",
@@ -288,6 +1600,7 @@
   },
   "stage.inout-sign-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/inout-sign-verified.json",
    "value": {
     "ops": "113 (7)",
@@ -296,6 +1609,7 @@
   },
   "stage.ival-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/ival-verified.json",
    "value": {
     "ops": "45",
@@ -304,6 +1618,7 @@
   },
   "stage.kernel-spec-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/kernel-spec-verified.json",
    "value": {
     "ops": "34 (10)",
@@ -312,6 +1627,7 @@
   },
   "stage.kernel-stdlib-aux-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/kernel-stdlib-aux-verified.json",
    "value": {
     "ops": "203 (87)",
@@ -320,6 +1636,7 @@
   },
   "stage.logic-eval-ext-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/logic-eval-ext-verified.json",
    "value": {
     "ops": "59 (7)",
@@ -328,6 +1645,7 @@
   },
   "stage.logic-eval-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/logic-eval-verified.json",
    "value": {
     "ops": "64 (14)",
@@ -336,6 +1654,7 @@
   },
   "stage.memexec-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/memexec-verified.json",
    "value": {
     "ops": "35 (3)",
@@ -344,6 +1663,7 @@
   },
   "stage.model-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/model-verified.json",
    "value": {
     "ops": "167",
@@ -352,6 +1672,7 @@
   },
   "stage.mthread-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/mthread-verified.json",
    "value": {
     "ops": "111 (13)",
@@ -360,6 +1681,7 @@
   },
   "stage.multidim-glue-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/multidim-glue-verified.json",
    "value": {
     "ops": "108",
@@ -368,6 +1690,7 @@
   },
   "stage.multidim-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/multidim-verified.json",
    "value": {
     "ops": "63",
@@ -376,6 +1699,7 @@
   },
   "stage.numerors-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/numerors-verified.json",
    "value": {
     "ops": "51 (6)",
@@ -384,6 +1708,7 @@
   },
   "stage.octagons-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/octagons-verified.json",
    "value": {
     "ops": "137",
@@ -392,6 +1717,7 @@
   },
   "stage.offsetmap-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/offsetmap-verified.json",
    "value": {
     "ops": "117",
@@ -400,6 +1726,7 @@
   },
   "stage.parser-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/parser-verified.json",
    "value": {
     "ops": "93 (37)",
@@ -408,6 +1735,7 @@
   },
   "stage.partitioning-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/partitioning-verified.json",
    "value": {
     "ops": "64",
@@ -416,6 +1744,7 @@
   },
   "stage.rich-engine-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/rich-engine-verified.json",
    "value": {
     "ops": "18",
@@ -424,6 +1753,7 @@
   },
   "stage.rte-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/rte-verified.json",
    "value": {
     "ops": "45 (10)",
@@ -432,6 +1762,7 @@
   },
   "stage.specialized-plugins-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/specialized-plugins-verified.json",
    "value": {
     "ops": "116 (52)",
@@ -440,6 +1771,7 @@
   },
   "stage.subdivided-eval-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/subdivided-eval-verified.json",
    "value": {
     "ops": "35",
@@ -448,6 +1780,7 @@
   },
   "stage.symbolic-locs-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/symbolic-locs-verified.json",
    "value": {
     "ops": "121 (6)",
@@ -456,6 +1789,7 @@
   },
   "stage.taint-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/taint-verified.json",
    "value": {
     "ops": "141 (6)",
@@ -464,6 +1798,7 @@
   },
   "stage.traces-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/traces-verified.json",
    "value": {
     "ops": "111 (16)",
@@ -472,6 +1807,7 @@
   },
   "stage.wp-backend-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/wp-backend-verified.json",
    "value": {
     "ops": "47 (15)",
@@ -480,6 +1816,7 @@
   },
   "stage.wp-gap-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/wp-gap-verified.json",
    "value": {
     "ops": "48 (15)",
@@ -488,6 +1825,7 @@
   },
   "stage.wp-qed-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/wp-qed-verified.json",
    "value": {
     "ops": "148 (37)",
@@ -496,6 +1834,7 @@
   },
   "stage.wp-region-why3-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/wp-region-why3-verified.json",
    "value": {
     "ops": "55 (18)",
@@ -504,6 +1843,7 @@
   },
   "stage.wp-vc-verified": {
    "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
    "source": "ledger/stages/wp-vc-verified.json",
    "value": {
     "ops": "65 (13)",
@@ -512,66 +1852,79 @@
   },
   "stages": {
    "formula": "number of [[stage]] entries",
+   "kind": "computed",
    "source": "ledger/stages.toml",
    "value": 50
   },
   "statements.admitted": {
    "formula": "occurrences of `Admitted.` outside comments",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 0
   },
   "statements.axiom_like": {
    "formula": "`Axiom`, `Parameter` and `Conjecture` commands outside comments",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 0
   },
   "statements.context_commands": {
    "formula": "`Context` commands outside comments",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 7
   },
   "statements.hypothesis_commands": {
    "formula": "`Hypothesis`/`Hypotheses` commands outside comments",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 21
   },
   "statements.lemmas": {
    "formula": "statements introduced by `Lemma`",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 7112
   },
   "statements.lines": {
    "formula": "lines of the tracked .v files under the stage directories",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 392136
   },
   "statements.no_quantifier_or_binder": {
    "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 1735
   },
   "statements.no_quantifier_or_binder_percent": {
    "formula": "no_quantifier_or_binder / total",
+   "kind": "computed",
    "source": "ledger/summary.json",
    "value": "10.8%"
   },
   "statements.other_kinds": {
    "formula": "total minus Theorems and Lemmas",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 48
   },
   "statements.theorems": {
    "formula": "statements introduced by `Theorem`",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 8848
   },
   "statements.total": {
    "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 16008
   },
   "statements.variable_commands": {
    "formula": "`Variable`/`Variables` commands outside comments",
+   "kind": "computed",
    "source": "*-verified/**/*.v",
    "value": 67
   }

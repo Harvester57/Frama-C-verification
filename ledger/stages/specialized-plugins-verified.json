@@ -1,9 +1,19 @@
 {
+ "audit_document": "specialized-plugins-verified/TCB_AUDIT.md",
  "core": "SpecializedPlugins_core",
  "differences_from_self_report": [
   "Theorem statements 193 vs self-reported theorem_count 212"
  ],
  "dir": "specialized-plugins-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Specialized_plugins_core_rocq"
+  ],
+  "files_naming_a_module": 2,
+  "layers": [
+   "v5_patch"
+  ]
+ },
  "number": 46,
  "operations": {
   "interface": [
@@ -140,6 +150,34 @@
    "api_cp_guard_fold_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep",
+   "ProofIrrelevance.proof_irrelevance"
+  ],
+  "audited": 212,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 203,
+  "differences_sample": [
+   "SpAorai.v: 24 Theorem reported, 23 in sources",
+   "SpAoraiProof.v: 5 Theorem reported, 4 in sources",
+   "SpInoutCallgraph.v: 21 Theorem reported, 13 in sources",
+   "SpLoopAnalysis.v: 11 Theorem reported, 6 in sources",
+   "SpNontermMisc.v: 19 Theorem reported, 18 in sources",
+   "SpecializedPluginsCompCertBridge.v: 12 Theorem reported, 9 in sources"
+  ],
+  "files_differing_from_sources": 6,
+  "layout": "counts",
+  "path": "specialized-plugins-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 5,
+  "stdlib_reals_only": 4,
+  "theorems_reported": 212,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 203,
@@ -152,6 +190,13 @@
   "upstream_operations_count": 52,
   "verified_operations_count": 64
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "specialized-plugins-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

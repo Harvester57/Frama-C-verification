@@ -60,8 +60,10 @@ class Figures:
     def __init__(self) -> None:
         self.entries: dict[str, dict[str, Any]] = {}
 
-    def add(self, key: str, value: int | str, source: str, formula: str) -> str:
-        self.entries[key] = {"value": value, "source": source, "formula": formula}
+    def add(self, key: str, value: int | str, source: str, formula: str, kind: str = "computed") -> str:
+        """`kind` is "computed" (recomputed from committed sources by the ledger) or "relayed" (copied
+        from a report that a stage's own tooling wrote; the ledger cannot recompute it)."""
+        self.entries[key] = {"value": value, "source": source, "formula": formula, "kind": kind}
         return f"`{value:,}`" if isinstance(value, int) else f"`{value}`"
 
 
@@ -269,6 +271,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
                 "value": {"ops": ops_cell, "statements": stm_cell},
                 "source": f"ledger/stages/{s['dir']}.json",
                 "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+                "kind": "computed",
             }
         index.append("")
     index.pop()
@@ -318,6 +321,184 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         ]
     )
 
+    # ---- docs/TCB_AND_BRIDGES.md: assumption audits (relayed from the stage reports) and shims (computed)
+    ra = summary["relayed_audit"]
+    relayed_formula = "copied from the report written by the stage's verify.sh; not recomputed by the ledger"
+    most_shared = {g["name"]: g["sha256"] for g in reversed(summary["shims"])}
+
+    def relayed_cell(value: int | None) -> str:
+        return "n/r" if value is None else f"{value:,}"
+
+    audit_rows: list[str] = []
+    for s in registry:
+        st = stages[s["dir"]]
+        a = st["relayed_audit"]
+        shim_lines = sum(sh["lines"] for sh in st["shims"])
+        own_shims = [
+            sh["path"].rsplit("/", 1)[-1]
+            for sh in st["shims"]
+            if most_shared[sh["path"].rsplit("/", 1)[-1]] != sh["sha256"]
+        ]
+        differing = a["files_differing_from_sources"]
+        fresh = "same" if not differing else f"differs in {differing} file{'s' if differing > 1 else ''}"
+        cells = [
+            relayed_cell(a[k])
+            for k in (
+                "theorems_reported",
+                "audited",
+                "closed",
+                "stdlib_reals_only",
+                "stdlib_reals_and_compcert",
+                "unexpected",
+            )
+        ]
+        shim_cell = f"{shim_lines:,}" + (f" (own `{'`, `'.join(own_shims)}`)" if own_shims else "")
+        doc = st["audit_document"]
+        audit_rows.append(
+            f"| {s['number']} | **`{s['core']}`** | [`../{doc}`](../{doc}) | {' | '.join(cells)} | {fresh} | {shim_cell} |"
+        )
+        fig.entries[f"audit.{s['dir']}"] = {
+            "value": {
+                "theorems": cells[0],
+                "audited": cells[1],
+                "closed": cells[2],
+                "reals_only": cells[3],
+                "reals_and_compcert": cells[4],
+                "unexpected": cells[5],
+            },
+            "source": a["path"],
+            "formula": relayed_formula,
+            "kind": "relayed",
+        }
+        fig.entries[f"audit_check.{s['dir']}"] = {
+            "value": {"files_differing": differing, "shim_lines": f"{shim_lines:,}"},
+            "source": f"{s['dir']}/**/*.v, {a['path']} and {s['dir']}/rocq/*shim*",
+            "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+            "kind": "computed",
+        }
+    totals = [
+        fig.add(f"audit.total.{k}", ra[k], "*/rocq/rocq_report.json", "sum of the relayed column", kind="relayed")
+        for k in (
+            "theorems_reported",
+            "audited",
+            "closed",
+            "stdlib_reals_only",
+            "stdlib_reals_and_compcert",
+            "unexpected",
+        )
+    ]
+    n_differ = fig.add(
+        "audit.reports_differing_from_sources",
+        len(ra["stages_whose_report_differs_from_sources"]),
+        src_sum,
+        "stages with at least one file whose reported Theorem or Lemma count is not the scanner's",
+    )
+    audited_below = fig.add(
+        "audit.stages_auditing_fewer_than_reported",
+        sum(1 for d in stages.values() if d["relayed_audit"]["audited"] < d["relayed_audit"]["theorems_reported"]),
+        "ledger/stages/*.json",
+        "stages whose relayed `audited` is below their relayed theorem count",
+    )
+    audited_above = fig.add(
+        "audit.stages_auditing_more_than_reported",
+        sum(1 for d in stages.values() if d["relayed_audit"]["audited"] > d["relayed_audit"]["theorems_reported"]),
+        "ledger/stages/*.json",
+        "stages whose relayed `audited` is above their relayed theorem count",
+    )
+    not_summing = fig.add(
+        "audit.stages_whose_classes_do_not_sum",
+        len(ra["stages_whose_classes_do_not_sum"]),
+        src_sum,
+        "stages where closed + Reals only + Reals and CompCert is not the audited count",
+    )
+    listing = [s for s in registry if stages[s["dir"]]["relayed_audit"]["allowed_axioms"] is not None]
+    n_listing = fig.add(
+        "audit.reports_listing_allowed_axioms",
+        len(listing),
+        "*/rocq/rocq_report.json",
+        "reports with an `allowed_stdlib_reals_axioms` list",
+        kind="relayed",
+    )
+    n_not_listing = fig.add(
+        "audit.reports_listing_no_allowed_axioms",
+        len(registry) - len(listing),
+        "*/rocq/rocq_report.json",
+        "reports without that list",
+        kind="relayed",
+    )
+    axiom_lines: list[str] = []
+    for name, count in sorted(ra["allowed_axioms"].items(), key=lambda kv: (-kv[1], kv[0])):
+        who = [s["core"] for s in listing if name in stages[s["dir"]]["relayed_audit"]["allowed_axioms"]]
+        named = f": {', '.join(f'`{c}`' for c in who)}" if len(who) <= 5 else ""
+        shown = fig.add(
+            f"audit.allowed_axiom.{name}",
+            count,
+            "*/rocq/rocq_report.json",
+            "reports listing this axiom",
+            kind="relayed",
+        )
+        axiom_lines.append(f"- `{name}`: {shown} reports{named}")
+    shim_rows = [
+        "| `{name}` | {lines} | `{digest}` | {count} |".format(
+            name=g["name"],
+            lines=fig.add(
+                f"shim.{g['name']}.{g['sha256'][:12]}.lines", g["lines"], "*/rocq/*shim*", "lines of the file"
+            ),
+            digest=g["sha256"][:12],
+            count=fig.add(
+                f"shim.{g['name']}.{g['sha256'][:12]}.stages",
+                g["stages"],
+                "*/rocq/*shim*",
+                "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
+            ),
+        )
+        for g in summary["shims"]
+    ]
+    cameleer_lines = [
+        f"- [`../{path}`](../{path}) declares {fig.add('cameleer_axioms.' + path, count, path, 'lines matching `(*@ axiom <name>`')} "
+        "axioms. They belong to the Cameleer/Why3 track of that stage (Track A) and no Rocq report lists them."
+        for path, count in sorted(summary["cameleer_axioms"].items())
+    ]
+    stage_audits = "\n".join(
+        [
+            "## 1. Per-Stage TCB Audits and Technical Reports",
+            "",
+            "Each row links a stage's audit document and gives its `Print Assumptions` audit. The six columns headed *Relayed* are copied from the "
+            "stage's committed `rocq/rocq_report.json`, which its `verify.sh` wrote when it last ran in the proof image. The ledger does not run Rocq, "
+            "so it has not recomputed them. The last two columns are computed by [`../tools/ledger/build_ledger.py`](../tools/ledger/build_ledger.py): "
+            "*Report vs sources* compares the report's per-file `Theorem` and `Lemma` counts with the committed `.v` files, and *Shim lines* counts "
+            "the hand-written files linked with the extracted code. `n/r` means the report does not state the figure.",
+            "",
+            "| # | Core | Audit document | Relayed: theorems | Relayed: audited | Relayed: closed | Relayed: `Stdlib.Reals` axioms only | Relayed: `Stdlib.Reals` + CompCert `Events` | Relayed: unexpected axioms | Report vs sources | Shim lines |",
+            "| :-: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |",
+            *audit_rows,
+            f"| | **Sum** | | {' | '.join(totals)} | {n_differ} reports differ | |",
+            "",
+            "How to read the relayed columns:",
+            "",
+            f"- *Audited* is the number of statements the stage passed to `Print Assumptions`. It is below the stage's theorem count in {audited_below} "
+            f"of the stages and above it in {audited_above}, so an audit does not cover exactly the statements introduced by `Theorem`.",
+            f"- *Closed*, *`Stdlib.Reals` axioms only* and *`Stdlib.Reals` + CompCert `Events`* partition the audited statements; they fail to add up to "
+            f"*Audited* in {not_summing} stages.",
+            "- A report that differs from the sources was written for an earlier state of the `.v` files, or counts theorems by another rule than the "
+            "ledger's scanner. Either way its relayed figures do not describe the committed files exactly.",
+            "",
+            f"Axioms the audits accept (relayed). {n_listing} reports list them and {n_not_listing} list none:",
+            "",
+            *axiom_lines,
+            "",
+            "Axioms outside the Rocq audits (computed):",
+            "",
+            *cameleer_lines,
+            "",
+            "Shim files (computed). A stage links the files of this name found in its `rocq/` directory:",
+            "",
+            "| Shim file | Lines | SHA-256, first hex digits | Stages |",
+            "| :--- | ---: | :--- | ---: |",
+            *shim_rows,
+        ]
+    )
+
     inventory = {
         "status": "partial: generated blocks only",
         "generated_figures": dict(sorted(fig.entries.items())),
@@ -327,6 +508,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     blocks = {
         "README.md": {"headline": headline, "stage-index": "\n".join(index), "defects": defects},
         "docs/DEFECT_CATALOG.md": {"catalog-header": catalog_header},
+        "docs/TCB_AND_BRIDGES.md": {"stage-audits": stage_audits},
     }
     return blocks, inventory
 

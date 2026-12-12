@@ -1,7 +1,19 @@
 {
+ "audit_document": "wp-vc-verified/TCB_AUDIT.md",
  "core": "WpVc_core",
  "differences_from_self_report": [],
  "dir": "wp-vc-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Wp_vc_core_rocq"
+  ],
+  "files_naming_a_module": 4,
+  "layers": [
+   "glue_v10_patch",
+   "non_eva_patch",
+   "wp_full_v8_patch"
+  ]
+ },
  "number": 38,
  "operations": {
   "interface": [
@@ -87,6 +99,26 @@
    "api_tac_lemma_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 81,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 76,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "wp-vc-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 1,
+  "stdlib_reals_only": 4,
+  "theorems_reported": 81,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 76,
@@ -99,6 +131,13 @@
   "upstream_operations_count": 13,
   "verified_operations_count": 52
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "wp-vc-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

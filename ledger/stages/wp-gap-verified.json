@@ -1,9 +1,19 @@
 {
+ "audit_document": "wp-gap-verified/TCB_AUDIT.md",
  "core": "WpGap_core",
  "differences_from_self_report": [
   "Theorem statements 171 vs self-reported theorem_count 172"
  ],
  "dir": "wp-gap-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Wp_gap_core_rocq"
+  ],
+  "files_naming_a_module": 3,
+  "layers": [
+   "wp_gap_v9_patch"
+  ]
+ },
  "number": 49,
  "operations": {
   "interface": [
@@ -72,6 +82,28 @@
    "api_wpreached_por_false_is_dead_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 172,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 159,
+  "differences_sample": [
+   "WgWhy3MemBytes.v: 17 Theorem reported, 16 in sources"
+  ],
+  "files_differing_from_sources": 1,
+  "layout": "counts",
+  "path": "wp-gap-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 0,
+  "stdlib_reals_only": 13,
+  "theorems_reported": 172,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 159,
@@ -84,6 +116,13 @@
   "upstream_operations_count": 15,
   "verified_operations_count": 33
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "wp-gap-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

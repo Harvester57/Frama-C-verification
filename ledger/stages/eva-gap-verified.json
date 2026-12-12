@@ -1,7 +1,18 @@
 {
+ "audit_document": "eva-gap-verified/TCB_AUDIT.md",
  "core": "EvaGap_core",
  "differences_from_self_report": [],
  "dir": "eva-gap-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Eva_gap_core_rocq"
+  ],
+  "files_naming_a_module": 8,
+  "layers": [
+   "eva_gap_v9_patch",
+   "kernel_v11_patch"
+  ]
+ },
  "number": 50,
  "operations": {
   "interface": [
@@ -170,6 +181,26 @@
    "api_rational_of_string_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 295,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 291,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "eva-gap-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 0,
+  "stdlib_reals_only": 4,
+  "theorems_reported": 295,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 291,
@@ -182,6 +213,13 @@
   "upstream_operations_count": 13,
   "verified_operations_count": 135
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "eva-gap-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

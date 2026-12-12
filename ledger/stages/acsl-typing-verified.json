@@ -1,7 +1,19 @@
 {
+ "audit_document": "acsl-typing-verified/TCB_AUDIT.md",
  "core": "AcslTyping_core",
  "differences_from_self_report": [],
  "dir": "acsl-typing-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Acsl_typing_core_rocq"
+  ],
+  "files_naming_a_module": 4,
+  "layers": [
+   "cil_acsl_full_v8_patch",
+   "glue_v10_patch",
+   "non_eva_patch"
+  ]
+ },
  "number": 40,
  "operations": {
   "interface": [
@@ -69,6 +81,26 @@
    "api_type_ptr_sub_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 109,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 103,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "acsl-typing-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 0,
+  "stdlib_reals_only": 6,
+  "theorems_reported": 109,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 103,
@@ -81,6 +113,13 @@
   "upstream_operations_count": 8,
   "verified_operations_count": 39
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "acsl-typing-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

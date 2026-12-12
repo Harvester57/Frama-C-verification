@@ -1,7 +1,18 @@
 {
+ "audit_document": "parser-verified/TCB_AUDIT.md",
  "core": "Parser_core",
  "differences_from_self_report": [],
  "dir": "parser-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Parser_core_rocq"
+  ],
+  "files_naming_a_module": 2,
+  "layers": [
+   "glue_v10_patch",
+   "v4_patch"
+  ]
+ },
  "number": 45,
  "operations": {
   "interface": [
@@ -115,6 +126,26 @@
    "api_parse_inductive_cases_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 213,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 206,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "parser-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 0,
+  "stdlib_reals_only": 7,
+  "theorems_reported": 213,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 206,
@@ -127,6 +158,13 @@
   "upstream_operations_count": 37,
   "verified_operations_count": 56
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "parser-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

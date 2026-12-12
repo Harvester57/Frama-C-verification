@@ -2,7 +2,8 @@
 
 Nothing here is declared by hand except the stage registry (`ledger/stages.toml`), which only names
 stages. Every count is derived from sources: `rocq/Extract.v` (exported operations), the `.v` files
-(statements), `rocq/rocq_report.json` (self-reported counts, kept for comparison only),
+(statements), `rocq/rocq_report.json` (self-reported counts: compared with the sources, and relayed
+under that label where the ledger cannot recompute them),
 `docs/DEFECT_CATALOG.md` (catalog rows), `dropin-integration/` (patch layers) and the dated snapshot
 of GitHub issue labels.
 
@@ -11,6 +12,7 @@ Output is deterministic: sorted keys, LF line endings, no timestamps.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -126,7 +128,9 @@ def scan_statements(src_nocomment: str) -> list[dict[str, Any]]:
     return found
 
 
-def census_of_files(root: Path, files: list[str]) -> dict[str, Any]:
+def census_of_files(root: Path, files: list[str], per_file: dict[str, Counter[str]] | None = None) -> dict[str, Any]:
+    """Statement census of `.v` files. `per_file`, when given, receives the counts by kind under
+    each file's base name (files sharing a base name are added together)."""
     by_kind: Counter[str] = Counter()
     ended_by: Counter[str] = Counter()
     axiom_like: Counter[str] = Counter({k: 0 for k in _AXIOM_LIKE})
@@ -144,6 +148,8 @@ def census_of_files(root: Path, files: list[str]) -> dict[str, Any]:
             section[key] += len(rx.findall(src))
         admitted += len(_ADMITTED.findall(src))
         for st in scan_statements(src):
+            if per_file is not None:
+                per_file.setdefault(rel.rsplit("/", 1)[-1], Counter())[st["kind"]] += 1
             by_kind[st["kind"]] += 1
             ended_by[st["ended_by"]] += 1
             closed += int(st["no_quantifier_or_binder"])
@@ -247,6 +253,127 @@ def self_report(root: Path, stage_dir: str) -> dict[str, Any]:
     return out
 
 
+def _count(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def relayed_audit(root: Path, stage_dir: str, per_file: dict[str, Counter[str]]) -> dict[str, Any]:
+    """The `Print Assumptions` audit as the stage's committed report states it.
+
+    The ledger does not run Rocq, so these figures are relayed, not recomputed, and are published
+    only under that label. What the ledger does compute is whether the report still describes the
+    committed sources: its per-file Theorem and Lemma counts are compared with the scanner's.
+    A report that fits none of the known layouts stops the build."""
+    found = tracked_files(root, f"{stage_dir}/rocq/rocq_report.json", f"{stage_dir}/diff/rocq_report.json")
+    if not found:
+        raise SystemExit(f"{stage_dir}: no rocq_report.json to relay the assumption audit from")
+    data = json.loads(read_text(root / found[0]))
+    nested = data.get("axiom_audit")
+    unexpected: Any
+    if _count(data.get("closed_under_global_context_count")) is not None:
+        layout = "counts"
+        closed = data["closed_under_global_context_count"]
+        reals = _count(data.get("stdlib_reals_only_count"))
+        both = _count(data.get("stdlib_reals_and_compcert_count"))
+        unexpected = data.get("unexpected_axioms")
+        audited = _count(data.get("assumptions_checked"))
+    elif isinstance(nested, dict) and _count(nested.get("closed_under_global_context")) is not None:
+        layout = "axiom_audit"
+        closed = nested["closed_under_global_context"]
+        reals = _count(nested.get("stdlib_4_axioms_only"))
+        both = _count(nested.get("stdlib_4_plus_compcert_events"))
+        unexpected = nested.get("unexpected_axioms")
+        audited = None
+    elif (
+        data.get("axiom_check_status") == "closed_under_global_context"
+        and data.get("zero_axioms") is True
+        and _count(data.get("assumptions_checked")) is not None
+    ):
+        layout = "all_closed"
+        closed = data["assumptions_checked"]
+        reals = both = None
+        unexpected = []
+        audited = closed
+    else:
+        raise SystemExit(f"{found[0]}: the assumption audit fits no known report layout")
+
+    differing: list[str] = []
+    for key, kind in (("theorems_by_file", "Theorem"), ("lemmas_by_file", "Lemma")):
+        reported: Counter[str] = Counter()
+        for name, value in (data.get(key) or {}).items():
+            reported[name.rsplit("/", 1)[-1]] += _count(value) or 0
+        for name in sorted(set(reported) | {n for n, kinds in per_file.items() if kinds[kind]}):
+            in_sources = per_file[name][kind] if name in per_file else 0
+            if reported[name] != in_sources:
+                differing.append(f"{name}: {reported[name]} {kind} reported, {in_sources} in sources")
+    theorems = _count(data.get("theorem_count"))
+    allowed = data.get("allowed_stdlib_reals_axioms")
+    class_sum = closed + (reals or 0) + (both or 0)
+    return {
+        "path": found[0],
+        "layout": layout,
+        "theorems_reported": theorems
+        if theorems is not None
+        else sum(_count(v) or 0 for v in (data.get("theorems_by_file") or {}).values()),
+        "audited": audited if audited is not None else class_sum,
+        "audited_is_class_sum": audited is None,
+        "closed": closed,
+        "stdlib_reals_only": reals,
+        "stdlib_reals_and_compcert": both,
+        "unexpected": len(unexpected) if isinstance(unexpected, list) else None,
+        "classes_sum_to_audited": class_sum == (audited if audited is not None else class_sum),
+        "allowed_axioms": sorted(allowed) if isinstance(allowed, list) else None,
+        "files_differing_from_sources": len({d.split(":", 1)[0] for d in differing}),
+        "differences_sample": differing[:6],
+    }
+
+
+_SHIM = re.compile(r"shim[^/]*\.(?:ml|mli|c|h)$")
+# An axiom of a Cameleer/Why3 specification file: `(*@ axiom name: ... *)`.
+_GOSPEL_AXIOM = re.compile(r"(?m)^\s*\(\*@\s*axiom\s+\w+")
+
+
+def shim_files(root: Path, stage_dir: str) -> list[dict[str, Any]]:
+    """Hand-written files linked with the extracted code (`rocq/*shim*`), with their digest."""
+    out: list[dict[str, Any]] = []
+    for rel in tracked_files(root, f"{stage_dir}/rocq/*"):
+        if rel.count("/") == 2 and _SHIM.search(rel):
+            raw = (root / rel).read_bytes().replace(b"\r\n", b"\n")
+            out.append({"path": rel, "lines": raw.count(b"\n"), "sha256": hashlib.sha256(raw).hexdigest()})
+    return out
+
+
+def dropin_sources(root: Path) -> dict[str, str]:
+    """OCaml text that the drop-in layers add to Frama-C: the added lines of each tracked patch and
+    the tracked `.ml`/`.mli` files under `dropin-integration/`, tests excluded."""
+    texts: dict[str, str] = {}
+    for rel in tracked_files(root, "dropin-integration/*.patch", "dropin-integration/*.ml", "dropin-integration/*.mli"):
+        if "/tests/" in rel:
+            continue
+        text = read_text(root / rel)
+        if rel.endswith(".patch"):
+            text = "\n".join(
+                line[1:] for line in text.split("\n") if line.startswith("+") and not line.startswith("+++")
+            )
+        texts[rel] = text
+    return texts
+
+
+def dropin_references(targets: list[str], sources: dict[str, str]) -> dict[str, Any]:
+    """Which drop-in sources name a module extracted by the stage. Naming is a static fact about the
+    text; it does not show that the module runs, or on what data."""
+    modules = sorted({Path(t).stem[:1].upper() + Path(t).stem[1:] for t in targets})
+    if not modules:
+        return {"extracted_modules": [], "files_naming_a_module": 0, "layers": []}
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(m) for m in modules) + r")\b")
+    hits = sorted(rel for rel, text in sources.items() if pattern.search(text))
+    return {
+        "extracted_modules": modules,
+        "files_naming_a_module": len(hits),
+        "layers": sorted({rel.split("/")[1] for rel in hits}),
+    }
+
+
 # --------------------------------------------------------------------------- defect catalog
 
 _CLASSES = (
@@ -335,10 +462,11 @@ def load_issue_snapshot() -> dict[str, Any]:
 # --------------------------------------------------------------------------- assembling
 
 
-def build_stage(root: Path, stage: dict[str, Any]) -> dict[str, Any]:
+def build_stage(root: Path, stage: dict[str, Any], dropin: dict[str, str]) -> dict[str, Any]:
     stage_dir = stage["dir"]
     ops = extraction_roots(root, stage_dir)
-    statements = census_of_files(root, tracked_files(root, f"{stage_dir}/*.v"))
+    per_file: dict[str, Counter[str]] = {}
+    statements = census_of_files(root, tracked_files(root, f"{stage_dir}/*.v"), per_file)
     report = self_report(root, stage_dir)
     differences: list[str] = []
     if "exported_operations_count" in report and report["exported_operations_count"] != ops["roots"]:
@@ -359,6 +487,17 @@ def build_stage(root: Path, stage: dict[str, Any]) -> dict[str, Any]:
         "statements": statements,
         "self_report": report,
         "differences_from_self_report": differences,
+        "relayed_audit": relayed_audit(root, stage_dir, per_file),
+        "audit_document": next(
+            iter(
+                tracked_files(root, f"{stage_dir}/TCB_AUDIT.md")
+                or tracked_files(root, f"{stage_dir}/COMPARISON.md")
+                or tracked_files(root, f"{stage_dir}/README.md")
+            ),
+            None,
+        ),
+        "shims": shim_files(root, stage_dir),
+        "dropin": dropin_references(ops["target"], dropin),
     }
 
 
@@ -366,9 +505,23 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     """Every generated ledger file, keyed by its path relative to the repository root."""
     registry = load_registry()
     files: dict[str, dict[str, Any]] = {}
-    stages = [build_stage(root, s) for s in registry]
+    dropin = dropin_sources(root)
+    stages = [build_stage(root, s, dropin) for s in registry]
     for st in stages:
         files[f"ledger/stages/{st['dir']}.json"] = st
+
+    audits = [st["relayed_audit"] for st in stages]
+    allowed: Counter[str] = Counter()
+    for audit in audits:
+        allowed.update(audit["allowed_axioms"] or [])
+    shim_groups: dict[tuple[str, str], dict[str, Any]] = {}
+    for st in stages:
+        for shim in st["shims"]:
+            name = shim["path"].rsplit("/", 1)[-1]
+            group = shim_groups.setdefault(
+                (name, shim["sha256"]), {"name": name, "sha256": shim["sha256"], "lines": shim["lines"], "stages": 0}
+            )
+            group["stages"] += 1
 
     kinds: Counter[str] = Counter()
     for st in stages:
@@ -410,11 +563,46 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
             },
         },
         "stages_differing_from_self_report": sorted(st["dir"] for st in stages if st["differences_from_self_report"]),
+        "relayed_audit": {
+            "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
+            "theorems_reported": sum(a["theorems_reported"] for a in audits),
+            "audited": sum(a["audited"] for a in audits),
+            "closed": sum(a["closed"] for a in audits),
+            "stdlib_reals_only": sum(a["stdlib_reals_only"] or 0 for a in audits),
+            "stdlib_reals_and_compcert": sum(a["stdlib_reals_and_compcert"] or 0 for a in audits),
+            "unexpected": sum(a["unexpected"] or 0 for a in audits),
+            "stages_not_reporting_unexpected": sorted(
+                st["dir"] for st in stages if st["relayed_audit"]["unexpected"] is None
+            ),
+            "stages_whose_classes_do_not_sum": sorted(
+                st["dir"] for st in stages if not st["relayed_audit"]["classes_sum_to_audited"]
+            ),
+            "stages_whose_report_differs_from_sources": sorted(
+                st["dir"] for st in stages if st["relayed_audit"]["files_differing_from_sources"]
+            ),
+            "stages_auditing_fewer_theorems_than_reported": sorted(
+                st["dir"] for st in stages if st["relayed_audit"]["audited"] < st["relayed_audit"]["theorems_reported"]
+            ),
+            "allowed_axioms": dict(sorted(allowed.items())),
+            "stages_listing_no_allowed_axioms": sorted(
+                st["dir"] for st in stages if st["relayed_audit"]["allowed_axioms"] is None
+            ),
+        },
+        "shims": sorted(shim_groups.values(), key=lambda g: (-g["stages"], g["name"], g["sha256"])),
+        "cameleer_axioms": {
+            rel: len(_GOSPEL_AXIOM.findall(read_text(root / rel)))
+            for rel in tracked_files(root, "*-verified/cameleer/*.mli")
+        },
         "catalog": catalog,
         "github_issues": snapshot,
         "integration": {
             "patch_files": len(patches),
             "patch_layers": len({p.split("/")[1] for p in patches}),
+            "dropin_source_files": len(dropin),
+            "stages_named_by_dropin_sources": sum(1 for st in stages if st["dropin"]["files_naming_a_module"]),
+            "stages_not_named_by_dropin_sources": sorted(
+                st["core"] for st in stages if not st["dropin"]["files_naming_a_module"]
+            ),
             "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
             "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports",
         },

@@ -1,4 +1,7 @@
 {
+ "cameleer_axioms": {
+  "ival-verified/cameleer/z_spec.mli": 21
+ },
  "catalog": {
   "cited_issues_missing_from_snapshot": [],
   "distinct_issues_cited": 411,
@@ -87,9 +90,15 @@
   "snapshot_date": "2026-12-11"
  },
  "integration": {
+  "dropin_source_files": 109,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
   "patch_files": 71,
   "patch_layers": 16,
+  "stages_named_by_dropin_sources": 48,
+  "stages_not_named_by_dropin_sources": [
+   "Multidim_core",
+   "RichEngine_core"
+  ],
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "operations": {
@@ -106,6 +115,73 @@
   "stages_without_extraction_command": [],
   "upstream_model_roots": 545
  },
+ "relayed_audit": {
+  "allowed_axioms": {
+   "ClassicalDedekindReals.sig_forall_dec": 45,
+   "ClassicalDedekindReals.sig_not_dec": 45,
+   "Classical_Prop.classic": 45,
+   "FunctionalExtensionality.functional_extensionality_dep": 45,
+   "ProofIrrelevance.proof_irrelevance": 2
+  },
+  "audited": 8974,
+  "closed": 7521,
+  "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
+  "stages_auditing_fewer_theorems_than_reported": [
+   "fval-verified"
+  ],
+  "stages_listing_no_allowed_axioms": [
+   "apron-glue-verified",
+   "hptmap-verified",
+   "ival-verified",
+   "multidim-glue-verified",
+   "subdivided-eval-verified"
+  ],
+  "stages_not_reporting_unexpected": [
+   "subdivided-eval-verified"
+  ],
+  "stages_whose_classes_do_not_sum": [],
+  "stages_whose_report_differs_from_sources": [
+   "eva-glue-verified",
+   "specialized-plugins-verified",
+   "wp-gap-verified"
+  ],
+  "stdlib_reals_and_compcert": 193,
+  "stdlib_reals_only": 1260,
+  "theorems_reported": 8870,
+  "unexpected": 0
+ },
+ "shims": [
+  {
+   "lines": 121,
+   "name": "zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+   "stages": 48
+  },
+  {
+   "lines": 361,
+   "name": "float_shim.ml",
+   "sha256": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
+   "stages": 19
+  },
+  {
+   "lines": 125,
+   "name": "float_shim_stubs.c",
+   "sha256": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6",
+   "stages": 19
+  },
+  {
+   "lines": 121,
+   "name": "zarith_shim.ml",
+   "sha256": "21aca3f67e9e09a7c6eee6405c9fe1e61ebc0aa3aa2e255598dc9ba36fde7434",
+   "stages": 1
+  },
+  {
+   "lines": 121,
+   "name": "zarith_shim.ml",
+   "sha256": "c6ddc1f09aa2c3d29a38aa887de5db9756237482c2708c578bbfa1de0677a880",
+   "stages": 1
+  }
+ ],
  "stages": 50,
  "stages_differing_from_self_report": [
   "apron-glue-verified",

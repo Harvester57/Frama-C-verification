@@ -1,7 +1,19 @@
 {
+ "audit_document": "cil-verified/TCB_AUDIT.md",
  "core": "Cil_core",
  "differences_from_self_report": [],
  "dir": "cil-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Cil_core_rocq"
+  ],
+  "files_naming_a_module": 4,
+  "layers": [
+   "cil_acsl_full_v8_patch",
+   "glue_v10_patch",
+   "non_eva_patch"
+  ]
+ },
  "number": 34,
  "operations": {
   "interface": [
@@ -69,6 +81,26 @@
    "api_field_offsets_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 121,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 86,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "cil-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 3,
+  "stdlib_reals_only": 32,
+  "theorems_reported": 121,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 86,
@@ -81,6 +113,23 @@
   "upstream_operations_count": 11,
   "verified_operations_count": 36
  },
+ "shims": [
+  {
+   "lines": 361,
+   "path": "cil-verified/rocq/float_shim.ml",
+   "sha256": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf"
+  },
+  {
+   "lines": 125,
+   "path": "cil-verified/rocq/float_shim_stubs.c",
+   "sha256": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+  },
+  {
+   "lines": 121,
+   "path": "cil-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

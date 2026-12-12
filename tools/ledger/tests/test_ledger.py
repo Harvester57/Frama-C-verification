@@ -81,6 +81,110 @@ def test_extraction_roots_and_census_on_a_small_stage(tmp_path: Path) -> None:
     assert census["axiom_like"]["Axiom"] == 1 and census["admitted"] == 0
 
 
+def _report(tmp_path: Path, report: dict[str, Any], sources: dict[str, str]) -> dict[str, Any]:
+    files = {"demo-verified/rocq/rocq_report.json": json.dumps(report)}
+    files.update({f"demo-verified/rocq/{name}": text for name, text in sources.items()})
+    root = _git_repo(tmp_path, files)
+    per_file: dict[str, Any] = {}
+    ledgerlib.census_of_files(root, ledgerlib.tracked_files(root, "demo-verified/*.v"), per_file)
+    return ledgerlib.relayed_audit(root, "demo-verified", per_file)
+
+
+_ONE_THEOREM = "Theorem t : 1 = 1.\nProof. reflexivity. Qed.\n"
+
+
+@pytest.mark.unit
+def test_relayed_audit_reads_the_three_report_layouts(tmp_path: Path) -> None:
+    counts = _report(
+        tmp_path / "a",
+        {
+            "theorem_count": 1,
+            "assumptions_checked": 3,
+            "closed_under_global_context_count": 2,
+            "stdlib_reals_only_count": 1,
+            "unexpected_axioms": [],
+            "allowed_stdlib_reals_axioms": ["B.b", "A.a"],
+            "theorems_by_file": {"A.v": 1},
+            "lemmas_by_file": {"A.v": 0},
+        },
+        {"A.v": _ONE_THEOREM},
+    )
+    assert (counts["layout"], counts["audited"], counts["closed"], counts["stdlib_reals_only"]) == ("counts", 3, 2, 1)
+    assert counts["stdlib_reals_and_compcert"] is None and counts["unexpected"] == 0
+    assert counts["classes_sum_to_audited"] and counts["allowed_axioms"] == ["A.a", "B.b"]
+    assert counts["files_differing_from_sources"] == 0
+
+    nested = _report(
+        tmp_path / "b",
+        {
+            "axiom_audit": {
+                "closed_under_global_context": 4,
+                "stdlib_4_axioms_only": 2,
+                "stdlib_4_plus_compcert_events": 1,
+                "unexpected_axioms": ["X.bad"],
+            },
+            "theorems_by_file": {"A.v": 1},
+        },
+        {"A.v": _ONE_THEOREM},
+    )
+    assert (nested["layout"], nested["audited"], nested["unexpected"]) == ("axiom_audit", 7, 1)
+    assert nested["audited_is_class_sum"] and nested["allowed_axioms"] is None and nested["theorems_reported"] == 1
+
+    closed = _report(
+        tmp_path / "c",
+        {"axiom_check_status": "closed_under_global_context", "zero_axioms": True, "assumptions_checked": 5},
+        {"A.v": _ONE_THEOREM},
+    )
+    assert (closed["layout"], closed["closed"], closed["unexpected"]) == ("all_closed", 5, 0)
+    # The report names no file, the sources hold one theorem: the report does not describe them.
+    assert closed["files_differing_from_sources"] == 1
+
+
+@pytest.mark.unit
+def test_relayed_audit_flags_inconsistent_and_stale_reports(tmp_path: Path) -> None:
+    audit = _report(
+        tmp_path / "a",
+        {
+            "assumptions_checked": 9,
+            "closed_under_global_context_count": 2,
+            "theorems_by_file": {"A.v": 3, "Gone.v": 1},
+            "lemmas_by_file": {"A.v": 0},
+        },
+        {"A.v": _ONE_THEOREM},
+    )
+    assert not audit["classes_sum_to_audited"]
+    assert audit["files_differing_from_sources"] == 2
+    assert audit["differences_sample"] == [
+        "A.v: 3 Theorem reported, 1 in sources",
+        "Gone.v: 1 Theorem reported, 0 in sources",
+    ]
+    with pytest.raises(SystemExit, match="fits no known report layout"):
+        _report(tmp_path / "b", {"theorem_count": 1}, {"A.v": _ONE_THEOREM})
+
+
+@pytest.mark.unit
+def test_shims_and_dropin_references_on_small_inputs(tmp_path: Path) -> None:
+    root = _git_repo(
+        tmp_path,
+        {
+            "demo-verified/rocq/zarith_shim.ml": "let a = 1\r\nlet b = 2\r\n",
+            "demo-verified/rocq/extracted/zarith_shim.ml": "ignored: not directly under rocq/\n",
+            "demo-verified/rocq/notes.ml": "not a shim\n",
+            "dropin-integration/layer_a/fix.patch": "--- a/x.ml\n+++ b/x.ml\n-let v = Demo_core_rocq.old\n+let v = Other.f 1\n",
+            "dropin-integration/layer_b/adapter.ml": "let run x = Demo_cexp_rocq.api_step x\n",
+            "dropin-integration/layer_b/tests/probe.ml": "let _ = Demo_core_rocq.api_x\n",
+        },
+    )
+    (shim,) = ledgerlib.shim_files(root, "demo-verified")
+    assert (shim["path"], shim["lines"]) == ("demo-verified/rocq/zarith_shim.ml", 2)
+    sources = ledgerlib.dropin_sources(root)
+    assert sorted(sources) == ["dropin-integration/layer_a/fix.patch", "dropin-integration/layer_b/adapter.ml"]
+    # Only added patch lines count, and tests are not drop-in sources: the core module is named nowhere.
+    assert ledgerlib.dropin_references(["demo_core_rocq.ml"], sources)["files_naming_a_module"] == 0
+    both = ledgerlib.dropin_references(["demo_core_rocq.ml", "demo_cexp_rocq.ml"], sources)
+    assert (both["files_naming_a_module"], both["layers"]) == (1, ["layer_b"])
+
+
 @pytest.mark.unit
 def test_registry_matches_stage_directories() -> None:
     registry = ledgerlib.load_registry()
@@ -122,9 +226,12 @@ def test_ledger_and_generated_documents_are_current() -> None:
 @pytest.mark.unit
 def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> None:
     inventory = json.loads(ledgerlib.read_text(REPO_ROOT / render_docs.INVENTORY_PATH))
-    documents = "\n".join(ledgerlib.read_text(REPO_ROOT / p) for p in ("README.md", "docs/DEFECT_CATALOG.md"))
+    documents = "\n".join(ledgerlib.read_text(REPO_ROOT / p) for p in render_docs.render_blocks()[0])
     for key, entry in inventory["generated_figures"].items():
         assert entry["source"] and entry["formula"], key
+        assert entry["kind"] in ("computed", "relayed"), key
+        if entry["kind"] == "relayed":
+            assert "rocq_report.json" in entry["source"], f"{key}: only a stage proof report may be relayed"
         if isinstance(entry["value"], int):
             assert f"`{entry['value']:,}`" in documents, f"{key} = {entry['value']} is not printed"
     for claim in inventory["withdrawn_baseline_claims"]:
@@ -142,7 +249,8 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
             registered.update(
                 re.findall(r"\d[\d,]*(?:\.\d+)?%?", f"{value:,}" if isinstance(value, int) else str(value))
             )
-    allowed = {"9.2", "34.0", "35.0", "50", "3"}  # tool versions, the `#verified-stages-50` anchor, "Phase 3"
+    # Tool versions, the `#verified-stages-50` anchor, "Phase 3", "SHA-256".
+    allowed = {"9.2", "34.0", "35.0", "50", "3", "256"}
     stage_numbers = {str(s["number"]) for s in ledgerlib.load_registry()}
     for doc_blocks in blocks.values():
         for block_id, text in doc_blocks.items():
@@ -161,16 +269,26 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
 
 
 @pytest.mark.unit
-def test_gate_detects_a_hand_edited_figure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("path", "pattern", "replacement"),
+    [
+        ("README.md", r"`(\d[\d,]*)` extraction roots", "`9,999` extraction roots"),
+        ("docs/DEFECT_CATALOG.md", r"`(\d[\d,]*)` rows", "`9,999` rows"),
+        ("docs/TCB_AND_BRIDGES.md", r"\*\*Sum\*\* \| \| `(\d[\d,]*)`", "**Sum** | | `9,999`"),
+    ],
+)
+def test_gate_detects_a_hand_edited_figure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, path: str, pattern: str, replacement: str
+) -> None:
     """Negative test of the gate: change one generated figure and the check must report the file."""
     fresh = render_docs.rendered_files()
-    tampered = re.sub(r"`(\d[\d,]*)` extraction roots", "`9,999` extraction roots", fresh["README.md"], count=1)
-    assert tampered != fresh["README.md"]
+    tampered = re.sub(pattern, replacement, fresh[path], count=1)
+    assert tampered != fresh[path]
     for rel, text in fresh.items():
-        ledgerlib.write_text(tmp_path / rel, tampered if rel == "README.md" else text)
+        ledgerlib.write_text(tmp_path / rel, tampered if rel == path else text)
     monkeypatch.setattr(render_docs, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(render_docs, "rendered_files", lambda: fresh)
-    assert render_docs.out_of_date() == ["README.md"]
+    assert render_docs.out_of_date() == [path]
 
 
 @pytest.mark.unit

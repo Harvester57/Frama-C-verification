@@ -1,9 +1,19 @@
 {
+ "audit_document": "multidim-glue-verified/TCB_AUDIT.md",
  "core": "MultidimGlue_core",
  "differences_from_self_report": [
   "rocq_report.json has no exported_operations_count"
  ],
  "dir": "multidim-glue-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Multidim_glue_rocq"
+  ],
+  "files_naming_a_module": 1,
+  "layers": [
+   "eva_plugins"
+  ]
+ },
  "number": 13,
  "operations": {
   "interface": [
@@ -131,10 +141,32 @@
   "upstream_model_roots": 0,
   "upstream_models": []
  },
+ "relayed_audit": {
+  "allowed_axioms": null,
+  "audited": 175,
+  "audited_is_class_sum": true,
+  "classes_sum_to_audited": true,
+  "closed": 171,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "axiom_audit",
+  "path": "multidim-glue-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 1,
+  "stdlib_reals_only": 3,
+  "theorems_reported": 175,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "path": "multidim-glue-verified/rocq/rocq_report.json"
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "multidim-glue-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

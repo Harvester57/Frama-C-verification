@@ -1,7 +1,18 @@
 {
+ "audit_document": "from-pdg-slicing-verified/TCB_AUDIT.md",
  "core": "FromPdgSlicing_core",
  "differences_from_self_report": [],
  "dir": "from-pdg-slicing-verified",
+ "dropin": {
+  "extracted_modules": [
+   "From_pdg_slicing_core_rocq"
+  ],
+  "files_naming_a_module": 3,
+  "layers": [
+   "glue_v10_patch",
+   "v4_patch"
+  ]
+ },
  "number": 43,
  "operations": {
   "interface": [
@@ -97,6 +108,27 @@
    "api_zones_combine_upstream"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep",
+   "ProofIrrelevance.proof_irrelevance"
+  ],
+  "audited": 87,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 83,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "from-pdg-slicing-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 3,
+  "stdlib_reals_only": 1,
+  "theorems_reported": 87,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 83,
@@ -109,6 +141,13 @@
   "upstream_operations_count": 28,
   "verified_operations_count": 47
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "from-pdg-slicing-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

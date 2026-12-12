@@ -1,9 +1,20 @@
 {
+ "audit_document": "ival-verified/COMPARISON.md",
  "core": "Ival_core",
  "differences_from_self_report": [
   "rocq_report.json has no exported_operations_count"
  ],
  "dir": "ival-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Ival_core_rocq"
+  ],
+  "files_naming_a_module": 3,
+  "layers": [
+   "kernel_patch",
+   "kernel_v11_patch"
+  ]
+ },
  "number": 1,
  "operations": {
   "interface": [
@@ -68,12 +79,34 @@
   "upstream_model_roots": 0,
   "upstream_models": []
  },
+ "relayed_audit": {
+  "allowed_axioms": null,
+  "audited": 174,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 174,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "all_closed",
+  "path": "ival-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": null,
+  "stdlib_reals_only": null,
+  "theorems_reported": 174,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "lemma_count": 193,
   "path": "ival-verified/rocq/rocq_report.json",
   "theorem_count": 174
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "ival-verified/rocq/zarith_shim.ml",
+   "sha256": "c6ddc1f09aa2c3d29a38aa887de5db9756237482c2708c578bbfa1de0677a880"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {

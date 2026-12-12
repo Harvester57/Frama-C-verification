@@ -1,9 +1,19 @@
 {
+ "audit_document": "hptmap-verified/TCB_AUDIT.md",
  "core": "Hptmap_core",
  "differences_from_self_report": [
   "rocq_report.json has no exported_operations_count"
  ],
  "dir": "hptmap-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Hptmap_core_rocq"
+  ],
+  "files_naming_a_module": 1,
+  "layers": [
+   "hptmap_kernel_patch"
+  ]
+ },
  "number": 47,
  "operations": {
   "interface": [
@@ -118,6 +128,21 @@
    "pt_pretty_prefix_match_buggy"
   ]
  },
+ "relayed_audit": {
+  "allowed_axioms": null,
+  "audited": 130,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 130,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "hptmap-verified/diff/rocq_report.json",
+  "stdlib_reals_and_compcert": null,
+  "stdlib_reals_only": null,
+  "theorems_reported": 130,
+  "unexpected": 0
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 130,
@@ -125,6 +150,13 @@
   "path": "hptmap-verified/diff/rocq_report.json",
   "theorem_count": 130
  },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "hptmap-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
  "statements": {
   "admitted": 0,
   "axiom_like": {
