@@ -1,0 +1,114 @@
+# Decisions on the findings of tools/specreview/scan.py (alignment plan, Phase 5, step 1).
+#
+# One entry per finding, written after reading the definition or the section it names. `resolution`:
+#   limitation  the statement says less than its name suggests; `reason` says what it leaves out
+#   example     the statement is an instance, not a general statement
+#   no_issue    the rule flagged something harmless; `reason` says why
+# A finding with no entry is counted as undecided. An entry that matches no finding makes the scan fail.
+# A finding that should go away is fixed in the source, not recorded here.
+
+# --- Section hypotheses -------------------------------------------------------------------------------
+
+[[decision]]
+stage = "rte-verified"
+kind = "section_hypothesis"
+file = "rocq/RteMono.v"
+name = "Mono.Hle"
+resolution = "no_issue"
+reason = "`flags_le fa fb` is the premise of the monotonicity statements (`rte_exp_mono`, `rte_instr_mono`): more flags give more assertions. It is their explicit premise once the section closes."
+
+[[decision]]
+stage = "rte-verified"
+kind = "section_hypothesis"
+file = "rocq/RteSoundStmt.v"
+name = "Annot.Inv_ok"
+resolution = "limitation"
+reason = "`annotate_sound` holds for a predicate `Inv` on memories that implies `mem_ok`. The stage states no such predicate: the theorem is used nowhere but in `Extract.v`, so it is not instantiated on a concrete invariant."
+
+[[decision]]
+stage = "rte-verified"
+kind = "section_hypothesis"
+file = "rocq/RteSoundStmt.v"
+name = "Annot.Inv_step"
+resolution = "limitation"
+reason = "`annotate_sound` assumes every instruction preserves `Inv` (used by `exec_annot_inv` through `eauto`). No theorem of the stage proves it for a concrete `Inv`."
+
+[[decision]]
+stage = "eva-glue-verified"
+kind = "section_hypothesis"
+file = "rocq/DropinAdapters.v"
+name = "FastPath.phys_eq"
+resolution = "limitation"
+reason = "The fast path is proved for a function `phys` assumed to imply equality. That OCaml's `==` behaves so is an assumption about the runtime, and the three theorems of the section are instantiated on no core."
+
+[[decision]]
+stage = "eva-glue-verified"
+kind = "section_hypothesis"
+file = "rocq/DropinAdapters.v"
+name = "FastPath.incl_sound"
+resolution = "limitation"
+reason = "`fast_incl_sound` assumes the soundness of the inclusion it wraps and concludes the same property for the wrapper. The section is generic in the domain and is instantiated on no core in the stage."
+
+[[decision]]
+stage = "eva-glue-verified"
+kind = "section_hypothesis"
+file = "rocq/DropinAdapters.v"
+name = "FastPath.join_sound"
+resolution = "limitation"
+reason = "`fast_join_sound` assumes the soundness of the join it wraps. The section is generic in the domain and is instantiated on no core in the stage."
+
+[[decision]]
+stage = "kernel-spec-verified"
+kind = "section_hypothesis"
+file = "rocq/PropertyConsolidation.v"
+name = "SOUNDNESS.emit_true_sound"
+resolution = "limitation"
+reason = "`consolidation_sound` assumes that a `True` emission entails the property from its hypotheses. This is an assumption about the plug-ins that emit statuses; its three users (`KernelSpecCompCertBridge.v`, `NegativeWitnesses.v`, `ReducValue2Acsl.v`) keep it as a premise."
+
+[[decision]]
+stage = "kernel-spec-verified"
+kind = "section_hypothesis"
+file = "rocq/PropertyConsolidation.v"
+name = "SOUNDNESS.emit_false_sound"
+resolution = "limitation"
+reason = "`consolidation_sound` assumes that a `False` emission entails the negation of the property from its hypotheses. An assumption about the emitters, kept as a premise by the users of the theorem."
+
+[[decision]]
+stage = "kernel-spec-verified"
+kind = "section_hypothesis"
+file = "rocq/PropertyConsolidation.v"
+name = "SOUNDNESS.admitted_hold"
+resolution = "limitation"
+reason = "`consolidation_sound` assumes that every admitted property holds. Consolidation is sound relative to the admitted properties, as in Frama-C; the theorem does not say so in its name."
+
+[[decision]]
+stage = "kernel-spec-verified"
+kind = "section_hypothesis"
+file = "rocq/PropertyConsolidation.v"
+name = "SOUNDNESS.unverifiable_hold"
+resolution = "limitation"
+reason = "`consolidation_sound` assumes that an unverifiable property with no emission holds. An assumption on the property database, kept as a premise by the users of the theorem."
+
+[[decision]]
+stage = "wp-vc-verified"
+kind = "section_hypothesis"
+file = "rocq/WpCfgCalculus.v"
+name = "Sound.Hfe"
+resolution = "no_issue"
+reason = "`fenv_ok fe` says that the verification conditions of every function of the environment hold. It is the premise a soundness statement of a weakest-precondition calculus has, and it is explicit in `wp_sound`, `wp_sound_mut` and `wp_sound_function` once the section closes."
+
+[[decision]]
+stage = "cil-transform-verified"
+kind = "section_hypothesis"
+file = "rocq/CtClone.v"
+name = "CLONE.ren_inj"
+resolution = "limitation"
+reason = "`clone_sound` assumes the renaming is injective. Its only user, `inline_copyin_sound` (`CtInline.v`), keeps that as a premise, and the stage proves it for no renaming: the renaming is a parameter, not the one Frama-C computes."
+
+[[decision]]
+stage = "cil-transform-verified"
+kind = "section_hypothesis"
+file = "rocq/CtClone.v"
+name = "CLONE.ren_kind"
+resolution = "limitation"
+reason = "`clone_sound` assumes the renaming keeps the integer kind of every variable. `inline_copyin_sound` keeps that as a premise, and the stage proves it for no renaming."

@@ -7,7 +7,7 @@
   "default_true_branch": "a branch `| pattern => True` of a `match` in a Definition, Fixpoint, Function or Let. Pattern classes: base (`[]`, `nil`, `O`, `0`, tuples of them), top (a constructor whose name is or ends in Top, Any, All or Unknown), wildcard (`_`, tuples of `_`), absent (`None`), constructor (any other). The definition is concluded when a statement's conclusion names it, directly or through other definitions of the stage. A decision is needed for a wildcard, absent or constructor branch of a concluded definition",
   "premises": "the statement is split at the arrows outside brackets, after its leading `forall` binders; the last part is the conclusion, and an `exists` or a negation ends the split",
   "restated_by": "a statement depending on an assumption-like name whose conclusion has the text of the assumption's conclusion, or applies the same stage-defined name first",
-  "section_assumption": "a `Hypothesis`, `Variable` or `Context` command between `Section` and `End`. A statement of the section depends on a bound name when its statement or proof names it, directly or through definitions and statements of the section that do. A `Variable` or `Context` name is called assumption-like when its type has `=`, `<>`, `<`, `>`, `/\\`, `\\/`, `<->`, `~`, `True` or `False` in it. A decision is needed for each `Hypothesis` name, and each assumption-like name, that an audited statement depends on",
+  "section_assumption": "a `Hypothesis`, `Variable` or `Context` command between `Section` and `End`. A statement of the section depends on a bound name when its statement or proof names it, directly or through definitions and statements of the section that do. A `Variable` or `Context` name is called assumption-like when its type has `=`, `<>`, `<`, `>`, `/\\`, `\\/`, `<->`, `~`, `True` or `False` in it. A proof can use a hypothesis without naming it (`auto`, `eauto`, `assumption`), so the names a statement depends on by this rule are a lower bound. A decision is therefore needed for each `Hypothesis` name, and each assumption-like name, of a section in which an audited statement is stated after it, whether or not that statement names it",
   "statement": "a Theorem, Lemma, Corollary, Fact, Remark, Proposition or Example with a terminated proof, as the ledger census counts them",
   "tautology": "the conclusion is `True`; or it is `L = R` or `L <-> R` with the same text for L and R; or its text is the text of one of the statement's premises or binder types"
  },
@@ -49,6 +49,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "P",
        "named_outside_the_section": [],
@@ -59,6 +60,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HInteger",
        "named_outside_the_section": [],
@@ -69,6 +71,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HReal",
        "named_outside_the_section": [],
@@ -79,6 +82,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HBoolean",
        "named_outside_the_section": [],
@@ -89,6 +93,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HC",
        "named_outside_the_section": [],
@@ -99,6 +104,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HVar",
        "named_outside_the_section": [],
@@ -109,6 +115,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HApp",
        "named_outside_the_section": [],
@@ -119,6 +126,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HSet",
        "named_outside_the_section": [],
@@ -129,6 +137,7 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Hypothesis",
        "name": "HArrow",
        "named_outside_the_section": [],
@@ -602,8 +611,14 @@
      "audited_depending": [
       "clone_sound"
      ],
+     "audited_stated_after": [
+      "clone_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`clone_sound` assumes the renaming is injective. Its only user, `inline_copyin_sound` (`CtInline.v`), keeps that as a premise, and the stage proves it for no renaming: the renaming is a parameter, not the one Frama-C computes.",
+      "resolution": "limitation"
+     },
      "file": "rocq/CtClone.v",
      "kind": "section_hypothesis",
      "line": 27,
@@ -614,8 +629,14 @@
      "audited_depending": [
       "clone_sound"
      ],
+     "audited_stated_after": [
+      "clone_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`clone_sound` assumes the renaming keeps the integer kind of every variable. `inline_copyin_sound` keeps that as a premise, and the stage proves it for no renaming.",
+      "resolution": "limitation"
+     },
      "file": "rocq/CtClone.v",
      "kind": "section_hypothesis",
      "line": 28,
@@ -632,6 +653,18 @@
         "bridge_and_lowered_ctlower",
         "bridge_and_right",
         "bridge_and_short_circuit",
+        "bridge_unroll_while"
+       ],
+       "audited_stated_after": [
+        "bridge_and_lowered_ctlower",
+        "bridge_and_right",
+        "bridge_and_short_circuit",
+        "bridge_bool_cast_conv",
+        "bridge_bool_store_2",
+        "bridge_cond_tresult_cast",
+        "bridge_cond_tresult_cast_general",
+        "bridge_conv_sem_cast_32",
+        "bridge_conv_sem_cast_32_64",
         "bridge_unroll_while"
        ],
        "command": "Variable",
@@ -654,6 +687,18 @@
         "bridge_and_short_circuit",
         "bridge_cond_tresult_cast",
         "bridge_cond_tresult_cast_general",
+        "bridge_unroll_while"
+       ],
+       "audited_stated_after": [
+        "bridge_and_lowered_ctlower",
+        "bridge_and_right",
+        "bridge_and_short_circuit",
+        "bridge_bool_cast_conv",
+        "bridge_bool_store_2",
+        "bridge_cond_tresult_cast",
+        "bridge_cond_tresult_cast_general",
+        "bridge_conv_sem_cast_32",
+        "bridge_conv_sem_cast_32_64",
         "bridge_unroll_while"
        ],
        "command": "Variable",
@@ -682,6 +727,9 @@
        "audited_depending": [
         "clone_sound"
        ],
+       "audited_stated_after": [
+        "clone_sound"
+       ],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [
@@ -694,6 +742,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "clone_sound"
+       ],
+       "audited_stated_after": [
         "clone_sound"
        ],
        "command": "Variable",
@@ -710,6 +761,9 @@
        "audited_depending": [
         "clone_sound"
        ],
+       "audited_stated_after": [
+        "clone_sound"
+       ],
        "command": "Variable",
        "name": "oracle",
        "named_outside_the_section": [
@@ -722,6 +776,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "clone_sound"
+       ],
+       "audited_stated_after": [
         "clone_sound"
        ],
        "command": "Variable",
@@ -738,6 +795,9 @@
        "audited_depending": [
         "clone_sound"
        ],
+       "audited_stated_after": [
+        "clone_sound"
+       ],
        "command": "Hypothesis",
        "name": "ren_inj",
        "named_outside_the_section": [
@@ -750,6 +810,9 @@
       {
        "assumption_like": true,
        "audited_depending": [
+        "clone_sound"
+       ],
+       "audited_stated_after": [
         "clone_sound"
        ],
        "command": "Hypothesis",
@@ -773,6 +836,9 @@
        "audited_depending": [
         "filter_sound"
        ],
+       "audited_stated_after": [
+        "filter_sound"
+       ],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [
@@ -787,6 +853,9 @@
        "audited_depending": [
         "filter_sound"
        ],
+       "audited_stated_after": [
+        "filter_sound"
+       ],
        "command": "Variable",
        "name": "oracle",
        "named_outside_the_section": [
@@ -799,6 +868,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "filter_sound"
+       ],
+       "audited_stated_after": [
         "filter_sound"
        ],
        "command": "Variable",
@@ -820,6 +892,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [],
@@ -837,6 +910,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [
@@ -849,6 +923,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "oracle",
        "named_outside_the_section": [
@@ -868,6 +943,15 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "asg_sound",
+        "asgop_idx_sound",
+        "asgop_sound",
+        "low_sound",
+        "lower_dowhile_sound",
+        "lower_for_sound",
+        "postinc_sound"
+       ],
+       "audited_stated_after": [
         "asg_sound",
         "asgop_idx_sound",
         "asgop_sound",
@@ -902,6 +986,15 @@
         "lower_for_sound",
         "postinc_sound"
        ],
+       "audited_stated_after": [
+        "asg_sound",
+        "asgop_idx_sound",
+        "asgop_sound",
+        "low_sound",
+        "lower_dowhile_sound",
+        "lower_for_sound",
+        "postinc_sound"
+       ],
        "command": "Variable",
        "name": "oracle",
        "named_outside_the_section": [
@@ -923,6 +1016,15 @@
         "asg_sound",
         "asgop_idx_sound",
         "low_sound",
+        "postinc_sound"
+       ],
+       "audited_stated_after": [
+        "asg_sound",
+        "asgop_idx_sound",
+        "asgop_sound",
+        "low_sound",
+        "lower_dowhile_sound",
+        "lower_for_sound",
         "postinc_sound"
        ],
        "command": "Variable",
@@ -950,6 +1052,10 @@
         "oneret_sound",
         "oneret_void_sound"
        ],
+       "audited_stated_after": [
+        "oneret_sound",
+        "oneret_void_sound"
+       ],
        "command": "Variable",
        "name": "r",
        "named_outside_the_section": [
@@ -963,6 +1069,10 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "oneret_sound",
+        "oneret_void_sound"
+       ],
+       "audited_stated_after": [
         "oneret_sound",
         "oneret_void_sound"
        ],
@@ -982,6 +1092,10 @@
         "oneret_sound",
         "oneret_void_sound"
        ],
+       "audited_stated_after": [
+        "oneret_sound",
+        "oneret_void_sound"
+       ],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [
@@ -995,6 +1109,10 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "oneret_sound",
+        "oneret_void_sound"
+       ],
+       "audited_stated_after": [
         "oneret_sound",
         "oneret_void_sound"
        ],
@@ -1018,6 +1136,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [
@@ -1033,6 +1152,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "oracle",
        "named_outside_the_section": [
@@ -1046,6 +1166,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "t",
        "named_outside_the_section": [
@@ -1061,6 +1182,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "c",
        "named_outside_the_section": [
@@ -1083,6 +1205,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "lb",
        "named_outside_the_section": [],
@@ -1093,6 +1216,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "lc",
        "named_outside_the_section": [],
@@ -1103,6 +1227,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [],
@@ -1113,6 +1238,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "oracle",
        "named_outside_the_section": [],
@@ -1132,6 +1258,9 @@
        "audited_depending": [
         "unroll_sound"
        ],
+       "audited_stated_after": [
+        "unroll_sound"
+       ],
        "command": "Variable",
        "name": "tenv",
        "named_outside_the_section": [
@@ -1147,6 +1276,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "unroll_sound"
+       ],
+       "audited_stated_after": [
         "unroll_sound"
        ],
        "command": "Variable",
@@ -1166,6 +1298,9 @@
        "audited_depending": [
         "unroll_sound"
        ],
+       "audited_stated_after": [
+        "unroll_sound"
+       ],
        "command": "Variable",
        "name": "lb",
        "named_outside_the_section": [
@@ -1178,6 +1313,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "unroll_sound"
+       ],
+       "audited_stated_after": [
         "unroll_sound"
        ],
        "command": "Variable",
@@ -1194,6 +1332,9 @@
        "audited_depending": [
         "unroll_sound"
        ],
+       "audited_stated_after": [
+        "unroll_sound"
+       ],
        "command": "Variable",
        "name": "c",
        "named_outside_the_section": [
@@ -1206,6 +1347,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "unroll_sound"
+       ],
+       "audited_stated_after": [
         "unroll_sound"
        ],
        "command": "Variable",
@@ -1227,6 +1371,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "lb",
        "named_outside_the_section": [
@@ -1239,6 +1384,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "lc",
        "named_outside_the_section": [
@@ -1251,6 +1397,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "c",
        "named_outside_the_section": [
@@ -1263,6 +1410,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "u",
        "named_outside_the_section": [
@@ -1824,8 +1972,16 @@
       "fast_incl_sound",
       "fast_join_sound"
      ],
+     "audited_stated_after": [
+      "fast_incl_agrees",
+      "fast_incl_sound",
+      "fast_join_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "The fast path is proved for a function `phys` assumed to imply equality. That OCaml's `==` behaves so is an assumption about the runtime, and the three theorems of the section are instantiated on no core.",
+      "resolution": "limitation"
+     },
      "file": "rocq/DropinAdapters.v",
      "kind": "section_hypothesis",
      "line": 301,
@@ -1836,8 +1992,16 @@
      "audited_depending": [
       "fast_incl_sound"
      ],
+     "audited_stated_after": [
+      "fast_incl_agrees",
+      "fast_incl_sound",
+      "fast_join_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`fast_incl_sound` assumes the soundness of the inclusion it wraps and concludes the same property for the wrapper. The section is generic in the domain and is instantiated on no core in the stage.",
+      "resolution": "limitation"
+     },
      "file": "rocq/DropinAdapters.v",
      "kind": "section_hypothesis",
      "line": 302,
@@ -1850,8 +2014,16 @@
      "audited_depending": [
       "fast_join_sound"
      ],
+     "audited_stated_after": [
+      "fast_incl_agrees",
+      "fast_incl_sound",
+      "fast_join_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`fast_join_sound` assumes the soundness of the join it wraps. The section is generic in the domain and is instantiated on no core in the stage.",
+      "resolution": "limitation"
+     },
      "file": "rocq/DropinAdapters.v",
      "kind": "section_hypothesis",
      "line": 303,
@@ -1865,6 +2037,11 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
+       "audited_stated_after": [
         "fast_incl_agrees",
         "fast_incl_sound",
         "fast_join_sound"
@@ -1886,6 +2063,11 @@
         "fast_incl_sound",
         "fast_join_sound"
        ],
+       "audited_stated_after": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
        "command": "Variable",
        "name": "gamma",
        "named_outside_the_section": [
@@ -1902,6 +2084,11 @@
         "fast_incl_agrees",
         "fast_incl_sound"
        ],
+       "audited_stated_after": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
        "command": "Variable",
        "name": "incl",
        "named_outside_the_section": [
@@ -1917,6 +2104,11 @@
        "audited_depending": [
         "fast_join_sound"
        ],
+       "audited_stated_after": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
        "command": "Variable",
        "name": "join",
        "named_outside_the_section": [
@@ -1929,6 +2121,11 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
+       "audited_stated_after": [
         "fast_incl_agrees",
         "fast_incl_sound",
         "fast_join_sound"
@@ -1951,6 +2148,11 @@
         "fast_incl_sound",
         "fast_join_sound"
        ],
+       "audited_stated_after": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
        "command": "Hypothesis",
        "name": "phys_eq",
        "named_outside_the_section": [
@@ -1967,6 +2169,11 @@
        "audited_depending": [
         "fast_incl_sound"
        ],
+       "audited_stated_after": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
+        "fast_join_sound"
+       ],
        "command": "Hypothesis",
        "name": "incl_sound",
        "named_outside_the_section": [
@@ -1981,6 +2188,11 @@
       {
        "assumption_like": true,
        "audited_depending": [
+        "fast_join_sound"
+       ],
+       "audited_stated_after": [
+        "fast_incl_agrees",
+        "fast_incl_sound",
         "fast_join_sound"
        ],
        "command": "Hypothesis",
@@ -2002,6 +2214,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "combine",
        "named_outside_the_section": [],
@@ -2012,6 +2225,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "f",
        "named_outside_the_section": [],
@@ -2029,6 +2243,15 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "all_sound",
+        "combine_consistent",
+        "combine_sound",
+        "inter_consistent",
+        "inter_sound",
+        "none_sound_iff",
+        "union_sound"
+       ],
+       "audited_stated_after": [
         "all_sound",
         "combine_consistent",
         "combine_sound",
@@ -2058,6 +2281,15 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "all_sound",
+        "combine_consistent",
+        "combine_sound",
+        "inter_consistent",
+        "inter_sound",
+        "none_sound_iff",
+        "union_sound"
+       ],
+       "audited_stated_after": [
         "all_sound",
         "combine_consistent",
         "combine_sound",
@@ -2099,6 +2331,12 @@
         "inter_list_sound",
         "product_sound"
        ],
+       "audited_stated_after": [
+        "bind_sound",
+        "inter_list_consistent",
+        "inter_list_sound",
+        "product_sound"
+       ],
        "command": "Variable",
        "name": "V",
        "named_outside_the_section": [
@@ -2114,6 +2352,12 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "bind_sound",
+        "inter_list_consistent",
+        "inter_list_sound",
+        "product_sound"
+       ],
+       "audited_stated_after": [
         "bind_sound",
         "inter_list_consistent",
         "inter_list_sound",
@@ -2147,6 +2391,13 @@
         "emitted_lval_sound",
         "indeterminate_copy_sound"
        ],
+       "audited_stated_after": [
+        "close_deref_sound",
+        "combine_sound_on",
+        "emitted_expr_sound",
+        "emitted_lval_sound",
+        "indeterminate_copy_sound"
+       ],
        "command": "Variable",
        "name": "V",
        "named_outside_the_section": [
@@ -2163,6 +2414,13 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "close_deref_sound",
+        "combine_sound_on",
+        "emitted_expr_sound",
+        "emitted_lval_sound",
+        "indeterminate_copy_sound"
+       ],
+       "audited_stated_after": [
         "close_deref_sound",
         "combine_sound_on",
         "emitted_expr_sound",
@@ -2624,6 +2882,9 @@
        "audited_depending": [
         "pt_generic_merge_hc_spec"
        ],
+       "audited_stated_after": [
+        "pt_generic_merge_hc_spec"
+       ],
        "command": "Context",
        "name": "A",
        "named_outside_the_section": [
@@ -2637,6 +2898,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_generic_merge_hc_spec"
+       ],
+       "audited_stated_after": [
         "pt_generic_merge_hc_spec"
        ],
        "command": "Context",
@@ -2654,6 +2918,9 @@
        "audited_depending": [
         "pt_generic_merge_hc_spec"
        ],
+       "audited_stated_after": [
+        "pt_generic_merge_hc_spec"
+       ],
        "command": "Context",
        "name": "C",
        "named_outside_the_section": [
@@ -2667,6 +2934,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_generic_merge_hc_spec"
+       ],
+       "audited_stated_after": [
         "pt_generic_merge_hc_spec"
        ],
        "command": "Variable",
@@ -2684,6 +2954,9 @@
        "audited_depending": [
         "pt_generic_merge_hc_spec"
        ],
+       "audited_stated_after": [
+        "pt_generic_merge_hc_spec"
+       ],
        "command": "Variable",
        "name": "fast_same",
        "named_outside_the_section": [
@@ -2696,6 +2969,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_generic_merge_hc_spec"
+       ],
+       "audited_stated_after": [
         "pt_generic_merge_hc_spec"
        ],
        "command": "Variable",
@@ -2713,6 +2989,9 @@
        "audited_depending": [
         "pt_generic_merge_hc_spec"
        ],
+       "audited_stated_after": [
+        "pt_generic_merge_hc_spec"
+       ],
        "command": "Variable",
        "name": "on_right",
        "named_outside_the_section": [
@@ -2726,6 +3005,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_generic_merge_hc_spec"
+       ],
+       "audited_stated_after": [
         "pt_generic_merge_hc_spec"
        ],
        "command": "Variable",
@@ -2750,6 +3032,9 @@
        "audited_depending": [
         "pt_binary_predicate_spec"
        ],
+       "audited_stated_after": [
+        "pt_binary_predicate_spec"
+       ],
        "command": "Context",
        "name": "A",
        "named_outside_the_section": [
@@ -2762,6 +3047,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_binary_predicate_spec"
+       ],
+       "audited_stated_after": [
         "pt_binary_predicate_spec"
        ],
        "command": "Context",
@@ -2778,6 +3066,9 @@
        "audited_depending": [
         "pt_binary_predicate_spec"
        ],
+       "audited_stated_after": [
+        "pt_binary_predicate_spec"
+       ],
        "command": "Variable",
        "name": "mode",
        "named_outside_the_section": [
@@ -2790,6 +3081,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_binary_predicate_spec"
+       ],
+       "audited_stated_after": [
         "pt_binary_predicate_spec"
        ],
        "command": "Variable",
@@ -2806,6 +3100,9 @@
        "audited_depending": [
         "pt_binary_predicate_spec"
        ],
+       "audited_stated_after": [
+        "pt_binary_predicate_spec"
+       ],
        "command": "Variable",
        "name": "decide_both",
        "named_outside_the_section": [
@@ -2820,6 +3117,9 @@
        "audited_depending": [
         "pt_binary_predicate_spec"
        ],
+       "audited_stated_after": [
+        "pt_binary_predicate_spec"
+       ],
        "command": "Variable",
        "name": "decide_left",
        "named_outside_the_section": [
@@ -2832,6 +3132,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "pt_binary_predicate_spec"
+       ],
+       "audited_stated_after": [
         "pt_binary_predicate_spec"
        ],
        "command": "Variable",
@@ -3095,8 +3398,14 @@
      "audited_depending": [
       "consolidation_sound"
      ],
+     "audited_stated_after": [
+      "consolidation_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`consolidation_sound` assumes that a `True` emission entails the property from its hypotheses. This is an assumption about the plug-ins that emit statuses; its three users (`KernelSpecCompCertBridge.v`, `NegativeWitnesses.v`, `ReducValue2Acsl.v`) keep it as a premise.",
+      "resolution": "limitation"
+     },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
      "line": 482,
@@ -3107,8 +3416,14 @@
      "audited_depending": [
       "consolidation_sound"
      ],
+     "audited_stated_after": [
+      "consolidation_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`consolidation_sound` assumes that a `False` emission entails the negation of the property from its hypotheses. An assumption about the emitters, kept as a premise by the users of the theorem.",
+      "resolution": "limitation"
+     },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
      "line": 484,
@@ -3119,8 +3434,14 @@
      "audited_depending": [
       "consolidation_sound"
      ],
+     "audited_stated_after": [
+      "consolidation_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`consolidation_sound` assumes that every admitted property holds. Consolidation is sound relative to the admitted properties, as in Frama-C; the theorem does not say so in its name.",
+      "resolution": "limitation"
+     },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
      "line": 486,
@@ -3131,8 +3452,14 @@
      "audited_depending": [
       "consolidation_sound"
      ],
+     "audited_stated_after": [
+      "consolidation_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`consolidation_sound` assumes that an unverifiable property with no emission holds. An assumption on the property database, kept as a premise by the users of the theorem.",
+      "resolution": "limitation"
+     },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
      "line": 487,
@@ -3146,6 +3473,12 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "ghost_check_refines_upstream",
+        "ghost_check_sound",
+        "ghost_erasure_sound",
+        "ghost_terminates"
+       ],
+       "audited_stated_after": [
         "ghost_check_refines_upstream",
         "ghost_check_sound",
         "ghost_erasure_sound",
@@ -3167,6 +3500,12 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "ghost_check_refines_upstream",
+        "ghost_check_sound",
+        "ghost_erasure_sound",
+        "ghost_terminates"
+       ],
+       "audited_stated_after": [
         "ghost_check_refines_upstream",
         "ghost_check_sound",
         "ghost_erasure_sound",
@@ -3196,6 +3535,9 @@
        "audited_depending": [
         "bridge_ghost_erasure_sound"
        ],
+       "audited_stated_after": [
+        "bridge_ghost_erasure_sound"
+       ],
        "command": "Variable",
        "name": "ge",
        "named_outside_the_section": [
@@ -3208,6 +3550,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "bridge_ghost_erasure_sound"
+       ],
+       "audited_stated_after": [
         "bridge_ghost_erasure_sound"
        ],
        "command": "Variable",
@@ -3231,6 +3576,10 @@
        "audited_depending": [
         "bridge_ghost_store_frame"
        ],
+       "audited_stated_after": [
+        "bridge_ghost_store_frame",
+        "bridge_nonghost_store_observable"
+       ],
        "command": "Variable",
        "name": "ce",
        "named_outside_the_section": [
@@ -3244,6 +3593,10 @@
        "assumption_like": false,
        "audited_depending": [
         "bridge_ghost_store_frame"
+       ],
+       "audited_stated_after": [
+        "bridge_ghost_store_frame",
+        "bridge_nonghost_store_observable"
        ],
        "command": "Variable",
        "name": "gb",
@@ -3266,6 +3619,9 @@
        "audited_depending": [
         "bridge_consolidation_clight"
        ],
+       "audited_stated_after": [
+        "bridge_consolidation_clight"
+       ],
        "command": "Variable",
        "name": "ge",
        "named_outside_the_section": [
@@ -3278,6 +3634,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "bridge_consolidation_clight"
+       ],
+       "audited_stated_after": [
         "bridge_consolidation_clight"
        ],
        "command": "Variable",
@@ -3294,6 +3653,9 @@
        "audited_depending": [
         "bridge_consolidation_clight"
        ],
+       "audited_stated_after": [
+        "bridge_consolidation_clight"
+       ],
        "command": "Variable",
        "name": "asrt",
        "named_outside_the_section": [
@@ -3306,6 +3668,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "bridge_consolidation_clight"
+       ],
+       "audited_stated_after": [
         "bridge_consolidation_clight"
        ],
        "command": "Variable",
@@ -3322,6 +3687,9 @@
        "audited_depending": [
         "bridge_consolidation_clight"
        ],
+       "audited_stated_after": [
+        "bridge_consolidation_clight"
+       ],
        "command": "Variable",
        "name": "le0",
        "named_outside_the_section": [
@@ -3336,6 +3704,9 @@
        "audited_depending": [
         "bridge_consolidation_clight"
        ],
+       "audited_stated_after": [
+        "bridge_consolidation_clight"
+       ],
        "command": "Variable",
        "name": "m0",
        "named_outside_the_section": [
@@ -3348,6 +3719,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "bridge_consolidation_clight"
+       ],
+       "audited_stated_after": [
         "bridge_consolidation_clight"
        ],
        "command": "Variable",
@@ -3371,6 +3745,9 @@
        "audited_depending": [
         "consolidation_sound"
        ],
+       "audited_stated_after": [
+        "consolidation_sound"
+       ],
        "command": "Variable",
        "name": "db",
        "named_outside_the_section": [
@@ -3383,6 +3760,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "consolidation_sound"
+       ],
+       "audited_stated_after": [
         "consolidation_sound"
        ],
        "command": "Variable",
@@ -3399,6 +3779,9 @@
        "audited_depending": [
         "consolidation_sound"
        ],
+       "audited_stated_after": [
+        "consolidation_sound"
+       ],
        "command": "Hypothesis",
        "name": "emit_true_sound",
        "named_outside_the_section": [
@@ -3411,6 +3794,9 @@
       {
        "assumption_like": true,
        "audited_depending": [
+        "consolidation_sound"
+       ],
+       "audited_stated_after": [
         "consolidation_sound"
        ],
        "command": "Hypothesis",
@@ -3427,6 +3813,9 @@
        "audited_depending": [
         "consolidation_sound"
        ],
+       "audited_stated_after": [
+        "consolidation_sound"
+       ],
        "command": "Hypothesis",
        "name": "admitted_hold",
        "named_outside_the_section": [
@@ -3439,6 +3828,9 @@
       {
        "assumption_like": true,
        "audited_depending": [
+        "consolidation_sound"
+       ],
+       "audited_stated_after": [
         "consolidation_sound"
        ],
        "command": "Hypothesis",
@@ -4034,6 +4426,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Context",
        "name": "V",
        "named_outside_the_section": [
@@ -4046,6 +4439,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Context",
        "name": "intern",
        "named_outside_the_section": [
@@ -4058,6 +4452,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Context",
        "name": "fast_eq",
        "named_outside_the_section": [
@@ -4070,6 +4465,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Context",
        "name": "val_fast_eq",
        "named_outside_the_section": [
@@ -4082,6 +4478,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Context",
        "name": "narrow_val",
        "named_outside_the_section": [
@@ -4568,8 +4965,15 @@
      "audited_depending": [
       "rte_instr_mono"
      ],
+     "audited_stated_after": [
+      "rte_exp_mono",
+      "rte_instr_mono"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`flags_le fa fb` is the premise of the monotonicity statements (`rte_exp_mono`, `rte_instr_mono`): more flags give more assertions. It is their explicit premise once the section closes.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/RteMono.v",
      "kind": "section_hypothesis",
      "line": 40,
@@ -4580,12 +4984,34 @@
      "audited_depending": [
       "annotate_sound"
      ],
+     "audited_stated_after": [
+      "annotate_sound"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`annotate_sound` holds for a predicate `Inv` on memories that implies `mem_ok`. The stage states no such predicate: the theorem is used nowhere but in `Extract.v`, so it is not instantiated on a concrete invariant.",
+      "resolution": "limitation"
+     },
      "file": "rocq/RteSoundStmt.v",
      "kind": "section_hypothesis",
      "line": 204,
      "name": "Annot.Inv_ok",
+     "restated_by": []
+    },
+    {
+     "audited_depending": [],
+     "audited_stated_after": [
+      "annotate_sound"
+     ],
+     "command": "Hypothesis",
+     "decision": {
+      "reason": "`annotate_sound` assumes every instruction preserves `Inv` (used by `exec_annot_inv` through `eauto`). No theorem of the stage proves it for a concrete `Inv`.",
+      "resolution": "limitation"
+     },
+     "file": "rocq/RteSoundStmt.v",
+     "kind": "section_hypothesis",
+     "line": 205,
+     "name": "Annot.Inv_step",
      "restated_by": []
     }
    ],
@@ -4595,6 +5021,10 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "rte_exp_mono",
+        "rte_instr_mono"
+       ],
+       "audited_stated_after": [
         "rte_exp_mono",
         "rte_instr_mono"
        ],
@@ -4614,6 +5044,10 @@
         "rte_exp_mono",
         "rte_instr_mono"
        ],
+       "audited_stated_after": [
+        "rte_exp_mono",
+        "rte_instr_mono"
+       ],
        "command": "Variable",
        "name": "fa",
        "named_outside_the_section": [
@@ -4630,6 +5064,10 @@
         "rte_exp_mono",
         "rte_instr_mono"
        ],
+       "audited_stated_after": [
+        "rte_exp_mono",
+        "rte_instr_mono"
+       ],
        "command": "Variable",
        "name": "fb",
        "named_outside_the_section": [
@@ -4643,6 +5081,10 @@
       {
        "assumption_like": true,
        "audited_depending": [
+        "rte_instr_mono"
+       ],
+       "audited_stated_after": [
+        "rte_exp_mono",
         "rte_instr_mono"
        ],
        "command": "Hypothesis",
@@ -4667,6 +5109,10 @@
         "rte_exp_trivial_subset",
         "rte_instr_trivial_subset"
        ],
+       "audited_stated_after": [
+        "rte_exp_trivial_subset",
+        "rte_instr_trivial_subset"
+       ],
        "command": "Variable",
        "name": "q",
        "named_outside_the_section": [
@@ -4680,6 +5126,10 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "rte_exp_trivial_subset",
+        "rte_instr_trivial_subset"
+       ],
+       "audited_stated_after": [
         "rte_exp_trivial_subset",
         "rte_instr_trivial_subset"
        ],
@@ -4705,6 +5155,9 @@
        "audited_depending": [
         "annotate_sound"
        ],
+       "audited_stated_after": [
+        "annotate_sound"
+       ],
        "command": "Variable",
        "name": "fl",
        "named_outside_the_section": [
@@ -4717,6 +5170,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "annotate_sound"
+       ],
+       "audited_stated_after": [
         "annotate_sound"
        ],
        "command": "Variable",
@@ -4733,6 +5189,9 @@
        "audited_depending": [
         "annotate_sound"
        ],
+       "audited_stated_after": [
+        "annotate_sound"
+       ],
        "command": "Variable",
        "name": "Inv",
        "named_outside_the_section": [
@@ -4747,6 +5206,9 @@
        "audited_depending": [
         "annotate_sound"
        ],
+       "audited_stated_after": [
+        "annotate_sound"
+       ],
        "command": "Hypothesis",
        "name": "Inv_ok",
        "named_outside_the_section": [
@@ -4759,6 +5221,9 @@
       {
        "assumption_like": true,
        "audited_depending": [],
+       "audited_stated_after": [
+        "annotate_sound"
+       ],
        "command": "Hypothesis",
        "name": "Inv_step",
        "named_outside_the_section": [],
@@ -5279,6 +5744,9 @@
        "audited_depending": [
         "vlist_rewriters_sound"
        ],
+       "audited_stated_after": [
+        "vlist_rewriters_sound"
+       ],
        "command": "Variable",
        "name": "A",
        "named_outside_the_section": [
@@ -5298,6 +5766,11 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "bread_bwrite_nbits_eq",
+        "bread_nbits_bwrite_nbits_sep",
+        "bread_nbits_bwrite_seq_sep"
+       ],
+       "audited_stated_after": [
         "bread_bwrite_nbits_eq",
         "bread_nbits_bwrite_nbits_sep",
         "bread_nbits_bwrite_seq_sep"
@@ -5428,6 +5901,9 @@
        "audited_depending": [
         "vlist_axioms_model"
        ],
+       "audited_stated_after": [
+        "vlist_axioms_model"
+       ],
        "command": "Variable",
        "name": "A",
        "named_outside_the_section": [
@@ -5440,6 +5916,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "vlist_axioms_model"
+       ],
+       "audited_stated_after": [
         "vlist_axioms_model"
        ],
        "command": "Variable",
@@ -5464,6 +5943,10 @@
         "sequence_equal_spec",
         "sequence_lemmas"
        ],
+       "audited_stated_after": [
+        "sequence_equal_spec",
+        "sequence_lemmas"
+       ],
        "command": "Variable",
        "name": "A",
        "named_outside_the_section": [
@@ -5484,6 +5967,9 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "memory_lemmas"
+       ],
+       "audited_stated_after": [
         "memory_lemmas"
        ],
        "command": "Variable",
@@ -5591,8 +6077,16 @@
       "wp_sound_function",
       "wp_sound_mut"
      ],
+     "audited_stated_after": [
+      "wp_sound",
+      "wp_sound_function",
+      "wp_sound_mut"
+     ],
      "command": "Hypothesis",
-     "decision": null,
+     "decision": {
+      "reason": "`fenv_ok fe` says that the verification conditions of every function of the environment hold. It is the premise a soundness statement of a weakest-precondition calculus has, and it is explicit in `wp_sound`, `wp_sound_mut` and `wp_sound_function` once the section closes.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WpCfgCalculus.v",
      "kind": "section_hypothesis",
      "line": 431,
@@ -5606,6 +6100,11 @@
       {
        "assumption_like": false,
        "audited_depending": [
+        "wp_sound",
+        "wp_sound_function",
+        "wp_sound_mut"
+       ],
+       "audited_stated_after": [
         "wp_sound",
         "wp_sound_function",
         "wp_sound_mut"
@@ -5624,6 +6123,11 @@
       {
        "assumption_like": true,
        "audited_depending": [
+        "wp_sound",
+        "wp_sound_function",
+        "wp_sound_mut"
+       ],
+       "audited_stated_after": [
         "wp_sound",
         "wp_sound_function",
         "wp_sound_mut"
@@ -5649,6 +6153,7 @@
       {
        "assumption_like": false,
        "audited_depending": [],
+       "audited_stated_after": [],
        "command": "Variable",
        "name": "fe",
        "named_outside_the_section": [],
@@ -5670,12 +6175,12 @@
   "closed_statements": 1735,
   "decided": {
    "default_true_branch": 0,
-   "section_hypothesis": 0,
+   "section_hypothesis": 13,
    "tautology": 0
   },
   "hits": {
    "default_true_branch": 114,
-   "section_hypothesis": 12,
+   "section_hypothesis": 13,
    "tautology": 1
   },
   "sections_with_assumptions": 35,
@@ -5684,7 +6189,7 @@
   "statements": 16008,
   "undecided": {
    "default_true_branch": 114,
-   "section_hypothesis": 12,
+   "section_hypothesis": 0,
    "tautology": 1
   }
  }

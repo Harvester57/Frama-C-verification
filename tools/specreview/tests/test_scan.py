@@ -177,6 +177,8 @@ def test_a_stage_is_scanned_as_the_rules_say(stage: Path) -> None:
     assert bound["f"]["statements_depending"] == 2
     assert bound["f_mono"]["audited_depending"] == ["main"]
     assert bound["f_mono"]["restated_by"] == ["main"]
+    # `same` is stated after `f_mono` and does not name it: a proof could still use it, so it is listed.
+    assert bound["f_mono"]["audited_stated_after"] == ["main", "same"]
     assert [(h["name"], h["audited_depending"]) for h in hits(result, "section_hypothesis")] == [("S.f_mono", ["main"])]
 
     assert [(a["name"], a["audited_statements_assuming"]) for a in result["assumed_never_concluded"]] == [("pre", 1)]
