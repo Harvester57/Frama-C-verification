@@ -844,8 +844,10 @@ let run_taint_core_lattice_and_ni ~seed ~cases =
     check_lat (T.api_tlmb_is_included env la lj);
 
     (* Multi-taint lattice laws *)
-    let ma = T.MTMap [(z_of_int 0, a); (z_of_int 1, b)] in
-    let mb = T.MTMap [(z_of_int 0, b); (z_of_int 2, a)] in
+    let mt_of bindings =
+      T.MTMap (List.fold_left (fun t (k, v) -> T.pt_add k v t) T.pt_empty bindings) in
+    let ma = mt_of [(z_of_int 0, a); (z_of_int 1, b)] in
+    let mb = mt_of [(z_of_int 0, b); (z_of_int 2, a)] in
     let mj = T.api_mt_join ma mb in
     check_lat (T.api_mt_is_included ma mj);
     check_lat (T.api_mt_is_included mb mj);
