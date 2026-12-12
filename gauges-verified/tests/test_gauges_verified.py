@@ -336,37 +336,39 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
 EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
     {
         "z",
-        "z_zero",
-        "z_one",
         "z_2p",
-        "z_case",
-        "z_n_case",
-        "z_pos_case",
-        "z_succ",
-        "z_pred_double",
-        "z_double",
-        "z_add",
-        "z_sub",
-        "z_mul",
-        "z_opp",
+        "z_2p1",
         "z_abs",
-        "z_min",
-        "z_max",
+        "z_add",
+        "z_case",
+        "z_compare",
+        "z_double",
+        "z_ediv",
         "z_eqb",
-        "z_leb",
-        "z_ltb",
-        "z_geb",
-        "z_gtb",
         "z_fdiv",
         "z_fmod",
-        "z_ediv",
         "z_gcd",
-        "z_pow",
+        "z_geb",
+        "z_gtb",
         "z_land",
-        "z_lxor",
+        "z_leb",
         "z_log2",
+        "z_ltb",
+        "z_lxor",
+        "z_max",
+        "z_min",
+        "z_mul",
+        "z_n_case",
+        "z_one",
+        "z_opp",
+        "z_pos_case",
+        "z_pow",
+        "z_pred_double",
         "z_shiftl",
         "z_shiftr",
+        "z_sub",
+        "z_succ",
+        "z_zero",
     }
 )
 
@@ -721,7 +723,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     diff_summary = rdata["diff_report"]
     assert diff_summary["present"] is True
     assert diff_summary["status"] == "passed" and diff_summary["passed"] is True
-    assert diff_summary["frama_c_version"] == "34.0~beta"
+    assert diff_summary["frama_c_version"] == "35.0~~dev"
     assert sorted(diff_summary["known_bug_ids"]) == sorted(CONFIRMED_BUG_IDS)
     assert sorted(diff_summary["known_bugs_reproduced_live"]) == sorted(CONFIRMED_BUG_IDS)
     assert sorted(diff_summary["rejected_candidate_ids"]) == sorted(REJECTED_CANDIDATE_IDS)
@@ -811,7 +813,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     assert data["schema_version"] == 1
     assert data["status"] == "passed"
     assert data["passed"] is True
-    assert data["frama_c_version"] == "34.0~beta"
+    assert data["frama_c_version"] == "35.0~~dev"
     assert data["ocaml_version"] == "5.5.2"
     for key in (
         "framac_unexplained_samples",
@@ -1177,9 +1179,7 @@ def test_extracted_ocaml_hygiene() -> None:
     defined_modules = set(re.findall(r"^module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
     # The inexact realizations declared in Extract.v are outside the extraction closure.
-    extract_raw = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
     for stub in INEXACT_EXTRACTION_STUBS:
-        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares the stub {stub}"
         assert stub not in ml_code, f"inexact extraction stub {stub} reached the extracted code"
     # The only occurrences of "(fun _ -> 0)" are the two exact arms of Z.to_nat.
     assert ml_code.count("(fun _ -> 0)") == 2 and "(fun p -> Pos.to_nat p)\n      (fun _ -> 0)" in ml_code

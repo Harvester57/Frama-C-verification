@@ -96,6 +96,78 @@
   "theorems_reported": 72,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "ikind",
+    "file": "rocq/CtTypes.v",
+    "line": 19,
+    "text": "The kind type lists integer kinds and bit-field kinds; it has no pointer, structure or floating-point case."
+   },
+   {
+    "at": "state",
+    "file": "rocq/CtLang.v",
+    "line": 40,
+    "text": "Memory is a function from an identifier and an integer offset to an integer."
+   },
+   {
+    "at": "outcome",
+    "file": "rocq/CtLang.v",
+    "line": 104,
+    "text": "A call statement denotes an external function whose result is supplied by an oracle indexed by the trace length."
+   },
+   {
+    "at": "gdecl",
+    "file": "rocq/CtMerge.v",
+    "line": 35,
+    "text": "The linking model works on translation units given as lists of global declarations with a name, a static flag and a definition kind."
+   }
+  ],
+  "model": "An imperative language with side-effect-free integer expressions over typed integer variables and arrays, statements for assignment, external call, conditional, loop, labelled block, break, continue, goto and return, and a fuel-bounded interpreter for it. Assignment right-hand sides with conditionals, calls and short-circuit operators are lowered to these statements, and separate models cover loop unrolling, switch dispatch, single-return rewriting, linking of global declaration lists, reachability pruning, annotation inlining and contract rewriting.",
+  "types": [
+   {
+    "count": 10,
+    "file": "rocq/CtLang.v",
+    "kind": "inductive",
+    "line": 90,
+    "name": "stmt"
+   },
+   {
+    "count": 5,
+    "file": "rocq/CtLang.v",
+    "kind": "inductive",
+    "line": 31,
+    "name": "pexpr"
+   },
+   {
+    "count": 5,
+    "file": "rocq/CtLower.v",
+    "kind": "inductive",
+    "line": 111,
+    "name": "rhs"
+   },
+   {
+    "count": 10,
+    "file": "rocq/CtTypes.v",
+    "kind": "inductive",
+    "line": 19,
+    "name": "ikind"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 62,
@@ -140,7 +212,7 @@
    "Qed": 217
   },
   "files": 16,
-  "lines": 5256,
+  "lines": 5253,
   "no_quantifier_or_binder": 28,
   "section_assumptions": {
    "Context": 0,

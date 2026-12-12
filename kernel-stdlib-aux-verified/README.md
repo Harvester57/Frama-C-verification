@@ -1,5 +1,24 @@
 # kernel-stdlib-aux-verified: `KernelStdlibAux_core` (Stage 47)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A bundle of models, one group per area: format specifications as records of width, precision, length modifier and conversion with argument typing rules; a statement type for the printer's brace insertion and type, expression and statement forms for a well-typedness check; and library function contracts as records of predicates over a state type chosen per function. Operations are parsers, printers, classifiers and checks over these types.
+>
+> **Central types:** `printf_spec` (record, `4` fields, [`KsaVariadic.v`](./rocq/KsaVariadic.v)); `c_stmt` (inductive type, `7` constructors, [`KsaPrintingCore.v`](./rocq/KsaPrintingCore.v)); `fc_stmt` (inductive type, `3` constructors, [`KsaAnalysis.v`](./rocq/KsaAnalysis.v)); `contract_spec` (record, `4` fields, [`KsaBase.v`](./rocq/KsaBase.v)).
+>
+> **Limits of the model:**
+>
+> - A library contract is a record of predicates and a zone function over a state type chosen per function, not an annotation syntax tree. (`contract_spec` in [`KsaBase.v`](./rocq/KsaBase.v))
+> - The printer's statement type has assignment, break, goto, block, conditional, ghost-else conditional and loop forms, with integers standing for conditions and assigned values. (`c_stmt` in [`KsaPrintingCore.v`](./rocq/KsaPrintingCore.v))
+> - The well-typedness model has void, integer and pointer types, expressions with constant, variable, addition and dereference forms, and statements with assignment, sequence and return forms. (`fc_typ` in [`KsaAnalysis.v`](./rocq/KsaAnalysis.v))
+> - Variadic argument types are integer, floating-point, pointer and void. (`var_ctype` in [`KsaVariadic.v`](./rocq/KsaVariadic.v))
+>
+> **Operations:** `116` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `87` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 This stage formally models, and proves in Rocq 9.2 against CompCert 3.18 and
 Flocq 4.2.2, the three remaining soundness-critical kernel and standard-library
 surfaces of Frama-C 35.0~~dev (Bromine, commit `438c6df4c2`, Docker image
@@ -22,7 +41,7 @@ differential suite.
 ## Results
 
 - **Proofs:** 412 Theorems and 104 Lemmas (516 proved statements across 13 Rocq
-  files, 14,656 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
+  files, 14,651 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
   custom axioms. 386 theorems are strictly closed under the global context; 24
   theorems (11 in [KsaLibcMath.v](./rocq/KsaLibcMath.v) and 13 in
   [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v)) depend only on
@@ -88,8 +107,8 @@ differential suite.
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Closed refutation and fix proofs for all 38 defects (#378-#415) | 76 | 0 | 1,487 |
 | [KsaApi.v](./rocq/KsaApi.v) | Unified 203-operation extracted API (116 verified + 87 `_upstream`) | 26 | 0 | 992 |
 | [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) | CompCert 3.18 (`Integers`, `Floats`, `Memory`, `Ctypes`, `Cop`, `Clight`) & Flocq 4.2.2 | 29 | 7 | 1,125 |
-| [Extract.v](./rocq/Extract.v) | 412 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 805 |
-| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **412** | **104** | **14,656** |
+| [Extract.v](./rocq/Extract.v) | 412 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 800 |
+| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **412** | **104** | **14,651** |
 
 ## Confirmed Live Defects
 

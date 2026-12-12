@@ -1,5 +1,24 @@
 # `SymbolicLocs_core`: Formally Verified Model of the Eva Symbolic Locations Domain
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A state of maps keyed by symbolic expressions (constants, scalar variables, dereferences, address-of, operators and casts): a value per key, a dependency zone per key, and reverse indexes from bases to keys. Operations add, remove and invalidate keys and join states, and a concrete evaluator gives the expressions a value in a memory of cells.
+>
+> **Central types:** `sym_expr` (inductive type, `8` constructors, [`SymLocTypes.v`](./rocq/SymLocTypes.v)); `sl_state` (record, `4` fields, [`SymLocTypes.v`](./rocq/SymLocTypes.v)); `val_entry` (record, `3` fields, [`SymLocDomain.v`](./rocq/SymLocDomain.v)); `cmem` (record, `2` fields, [`SymLocTypes.v`](./rocq/SymLocTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Key expressions have integer and float constants, scalar variables, dereferences, address-of, unary and binary operators and casts; struct fields and array indices are not constructors. (`sym_expr` in [`SymLocTypes.v`](./rocq/SymLocTypes.v))
+> - Field and index offsets of the raw syntax are lowered to pointer additions; bitfields and fields not aligned on a byte are rejected. (`lower_cexp_tagged` in [`SymLocsCexp.v`](./rocq/SymLocsCexp.v))
+> - Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors. (`scalar_ty` in [`SymLocTypes.v`](./rocq/SymLocTypes.v))
+> - The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller. (`api_update` in [`SymLocApi.v`](./rocq/SymLocApi.v))
+>
+> **Operations:** `115` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `SymbolicLocs_core` is a Rocq `9.2.0` model and verified implementation of Frama-C `34.0~beta`'s symbolic locations abstract domain (`src/plugins/eva/domains/symbolic_locs.{mli,ml}`, `629` lines of `.ml`, `-eva-domains symbolic-locations`). The domain remembers the value of imprecise lvalues such as `t[i]` or `*p` when the possible values of `i` or `p` are imprecise. The model is composed read-only over six sibling verified theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) using `HptmapVerified` canonical Patricia trees with parametric O(1) `(==)` subtree sharing, and bridged directly to upstream CompCert `3.18` with zero manual mirrors.
 
 The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_symbolic_locs_verified.py`](./tests/test_symbolic_locs_verified.py) checks the headline figures against both reports.
@@ -18,7 +37,7 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/SymLocCompCertBridge.v`](./rocq/SymLocCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `8` catalogued negative witnesses (`24` theorems: `5` confirmed live bugs, `2` soundness preconditions, `1` candidate) |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`222`/`222`), OCaml extraction directives |
-| [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml), [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli) | Committed extraction (`4,937` and `1,297` lines) |
+| [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml), [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli) | Committed extraction (`5,105` and `1,313` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) | Zarith and float shims, byte-identical to [`../fval-verified/rocq/`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_symbolic_locs_oracle.c`](./diff/c99_symbolic_locs_oracle.c) | C99 oracle: `26,268` output lines, including `300` memory scenarios executed in real C |
@@ -83,10 +102,10 @@ The `6` `_upstream` values transcribe the upstream code paths, exported so Part 
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
 | Proved statements | `424`: `222` Theorems + `202` Lemmas, `0` `Admitted`, `0` custom axioms |
 | `Print Assumptions` | `222` theorems audited: `97` closed under the global context, `110` with the 4 standard `Stdlib.Reals` axioms only, `15` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem` (all `15` in the bridge); `unexpected_axioms: []` |
-| Rocq size | `8,167` lines in `8` `.v` files |
+| Rocq size | `8,153` lines in `8` `.v` files |
 | CompCert bridge | `33` theorems + `30` lemmas (`8` closed, `10` Reals-only, `15` with the two `Events` parameters) |
 | Negative witnesses | `8` entries, `24` theorems: `5` `bug` (confirmed live), `2` `precond`, `1` `cand` |
-| Extraction | `121` `api_*` values; `4,937`-line `.ml`, `1,297`-line `.mli`; no `Obj.magic`, `assert false`, physical equality or mutable reference; byte-identical to committed files |
+| Extraction | `121` `api_*` values; `5,105`-line `.ml`, `1,313`-line `.mli`; no `Obj.magic`, `assert false`, physical equality or mutable reference; byte-identical to committed files |
 | Stage D `Hptmap_core` micro-benchmark (`join` + `is_included`, 2,000 iters) | `N=64`: `743.8ms -> 74.3ms` (`10.0x`), `N=256`: `11,085.6ms -> 273.8ms` (`40.5x`), `N=512`: `44,920.0ms -> 542.8ms` (`82.8x`) |
 | C99 oracle (Part A) | `26,268` lines, 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
 | Live reproducers (Part B) | `5` programs, each reproduced with `-eva-domains symbolic-locations` and sound with the cvalue-only control; the two Mem_exec defects are sound with `-eva-no-memexec` |

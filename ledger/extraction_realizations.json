@@ -1,127 +1,7 @@
 {
- "directives": 6184,
+ "directives": 5635,
  "extraction_files": 51,
- "findings": [
-  {
-   "applied": 2,
-   "basis": "text",
-   "how": "applied",
-   "live": true,
-   "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established.",
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
-   "rocq": "Z.modulo",
-   "sites": "extracted `zerem` (`a mod |b|`) and a wrap-around helper",
-   "stage": "acsl-typing-verified"
-  },
-  {
-   "applied": 10,
-   "basis": "text",
-   "how": "applied",
-   "live": true,
-   "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established.",
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
-   "rocq": "Z.modulo",
-   "sites": "extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders",
-   "stage": "kernel-stdlib-aux-verified"
-  },
-  {
-   "applied": 5,
-   "basis": "text",
-   "how": "applied",
-   "live": true,
-   "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant.",
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
-   "rocq": "Z.modulo",
-   "sites": "`eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte`",
-   "stage": "parser-verified"
-  },
-  {
-   "applied": 1,
-   "basis": "text",
-   "how": "applied",
-   "live": true,
-   "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established.",
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
-   "rocq": "Z.div_eucl",
-   "sites": "extracted Flocq division code",
-   "stage": "acsl-typing-verified"
-  },
-  {
-   "applied": 1,
-   "basis": "text",
-   "how": "applied",
-   "live": true,
-   "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call.",
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
-   "rocq": "Z.div_eucl",
-   "sites": "extracted CompCert `divmodu2`",
-   "stage": "kernel-stdlib-aux-verified"
-  },
-  {
-   "applied": 1,
-   "basis": "source",
-   "evidence": [
-    {
-     "contains": "Z.to_pos (Z.pow base e)",
-     "extracted": "(fun x -> x) (Zarith_shim.z_pow base e)",
-     "source": "eva-gap-verified/rocq/EvaGapFloatField.v"
-    }
-   ],
-   "how": "shared",
-   "live": true,
-   "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established.",
-   "ocaml": "(fun x -> x)",
-   "rocq": "Z.to_pos",
-   "sites": "`z_pos_pow`",
-   "stage": "eva-gap-verified"
-  },
-  {
-   "applied": 1,
-   "basis": "source",
-   "evidence": [
-    {
-     "contains": "Qmake num (Z.to_pos den)",
-     "extracted": "qden = ((fun x -> x) den)",
-     "source": "logic-eval-ext-verified/rocq/LogicEvalExtApi.v"
-    }
-   ],
-   "how": "shared",
-   "live": true,
-   "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument.",
-   "ocaml": "(fun x -> x)",
-   "rocq": "Z.to_pos",
-   "sites": "`api_q`",
-   "stage": "logic-eval-ext-verified"
-  },
-  {
-   "applied": 3,
-   "basis": "source",
-   "evidence": [
-    {
-     "contains": "Z.to_pos (Z.div d g)",
-     "extracted": "((fun x -> x) (Zarith_shim.z_fdiv d g))",
-     "source": "numerors-verified/rocq/NumScalar.v"
-    },
-    {
-     "contains": "Z.to_pos (Z.pow 2 (- e))",
-     "extracted": "((fun x -> x) (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Zarith_shim.z_opp e)))",
-     "source": "numerors-verified/rocq/NumScalar.v"
-    },
-    {
-     "contains": "Z.to_pos (Zpos (Qden q) * sqrt_scale)",
-     "extracted": "let d = (fun x -> x) (Zarith_shim.z_mul q0.qden sqrt_scale) in",
-     "source": "numerors-verified/rocq/FieldInterval.v"
-    }
-   ],
-   "how": "shared",
-   "live": true,
-   "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed.",
-   "ocaml": "(fun x -> x)",
-   "rocq": "Z.to_pos",
-   "sites": "`qnorm`, `pow2q`, `qsqrt_pair`",
-   "stage": "numerors-verified"
-  }
- ],
+ "findings": [],
  "libraries": [
   {
    "files": 51,
@@ -140,7 +20,7 @@
   }
  ],
  "probe": {
-  "cases": 317,
+  "cases": 279,
   "file": "ledger/extraction_probe.json",
   "image": "rte-rocq:local",
   "note": "No difference means no difference on this grid; it is not a proof.",
@@ -536,7 +416,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 6,
+   "declared_in": 3,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt32_of_bits"
@@ -547,7 +427,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 1,
+   "declared_in": 4,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt32_of_bits"
@@ -558,7 +438,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 6,
+   "declared_in": 3,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt32_to_bits"
@@ -569,7 +449,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 1,
+   "declared_in": 4,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt32_to_bits"
@@ -580,7 +460,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 6,
+   "declared_in": 3,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt64_of_bits"
@@ -591,7 +471,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 1,
+   "declared_in": 4,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt64_of_bits"
@@ -602,7 +482,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 6,
+   "declared_in": 3,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt64_to_bits"
@@ -613,7 +493,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 1,
+   "declared_in": 4,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "IvalUnified.flt64_to_bits"
@@ -772,73 +652,6 @@
   {
    "basis": "probe",
    "declared_in": 50,
-   "detail": "12 of 182 grid points differ; at (2, 0) Rocq gives 1 2 and the realization gives 0 2",
-   "names": [
-    "Corelib.BinNums.NatDef.N.pos_div_eucl"
-   ],
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "use": {
-    "absent": [
-     "acsl-typing-verified",
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cil-transform-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "eacsl-ext-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-glue-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "from-pdg-slicing-verified",
-     "fval-verified",
-     "gauges-verified",
-     "hptmap-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "kernel-spec-verified",
-     "kernel-stdlib-aux-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "parser-verified",
-     "specialized-plugins-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified",
-     "wp-backend-verified",
-     "wp-gap-verified",
-     "wp-region-why3-verified",
-     "wp-vc-verified"
-    ],
-    "shared": [
-     "cil-verified",
-     "eacsl-verified",
-     "engine-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "rte-verified",
-     "subdivided-eval-verified",
-     "wp-qed-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 23,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.sub"
@@ -846,50 +659,6 @@
    "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))",
    "rocq": "N.sub",
    "verdict": "checked"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 27,
-   "detail": "91 of 196 grid points differ; at (0, 1) Rocq gives 0 and the realization gives -1",
-   "names": [
-    "Corelib.BinNums.NatDef.N.sub"
-   ],
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "use": {
-    "absent": [
-     "memexec-verified",
-     "mthread-verified"
-    ],
-    "shared": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "init-scoping-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "model-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
   },
   {
    "basis": "probe",
@@ -1164,55 +933,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 32,
-   "detail": "26 of 507 grid points differ; at (-1, 1, 1) Rocq gives -1 and the realization gives 0",
-   "names": [
-    "BinPos.Pos.compare_cont",
-    "Corelib.BinNums.PosDef.Pos.compare_cont"
-   ],
-   "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
-   "rocq": "Pos.compare_cont",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 3,
+   "declared_in": 45,
    "detail": "no difference on 13 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.div2"
@@ -1220,65 +941,6 @@
    "ocaml": "(fun a -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_shiftr a Zarith_shim.z_one))",
    "rocq": "Pos.div2",
    "verdict": "checked"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 42,
-   "detail": "1 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
-   "names": [
-    "Corelib.BinNums.PosDef.Pos.div2"
-   ],
-   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
-   "rocq": "Pos.div2",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cil-transform-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "eacsl-ext-verified",
-     "eacsl-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-glue-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "from-pdg-slicing-verified",
-     "fval-verified",
-     "gauges-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "kernel-spec-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "specialized-plugins-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified",
-     "wp-backend-verified",
-     "wp-gap-verified",
-     "wp-qed-verified",
-     "wp-region-why3-verified",
-     "wp-vc-verified"
-    ],
-    "shared": [
-     "cil-verified",
-     "hptmap-verified",
-     "rte-verified"
-    ]
-   },
-   "verdict": "differs"
   },
   {
    "basis": "probe",
@@ -1303,64 +965,6 @@
    "verdict": "checked"
   },
   {
-   "basis": "allowlist",
-   "declared_in": 11,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.double_mask",
-    "Corelib.BinNums.PosDef.Pos.double_mask"
-   ],
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_mask",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "domain-product-verified",
-     "fval-verified",
-     "memexec-verified",
-     "multidim-verified"
-    ],
-    "shared": [
-     "equality-verified",
-     "gauges-verified",
-     "logic-eval-ext-verified",
-     "numerors-verified",
-     "octagons-verified"
-    ]
-   },
-   "verdict": "placeholder"
-  },
-  {
-   "basis": "allowlist",
-   "declared_in": 11,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.double_pred_mask",
-    "Corelib.BinNums.PosDef.Pos.double_pred_mask"
-   ],
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_pred_mask",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "domain-product-verified",
-     "fval-verified",
-     "memexec-verified",
-     "multidim-verified"
-    ],
-    "shared": [
-     "equality-verified",
-     "gauges-verified",
-     "logic-eval-ext-verified",
-     "numerors-verified",
-     "octagons-verified"
-    ]
-   },
-   "verdict": "placeholder"
-  },
-  {
    "basis": "probe",
    "declared_in": 51,
    "detail": "no difference on 169 grid points",
@@ -1382,95 +986,6 @@
    "ocaml": "Zarith_shim.z_gcd",
    "rocq": "Pos.gcd",
    "verdict": "checked"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 32,
-   "detail": "118 of 1352 grid points differ; at (0, 2, 2) Rocq gives 1 and the realization gives 2",
-   "names": [
-    "BinPos.Pos.gcdn"
-   ],
-   "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
-   "rocq": "Pos.gcdn",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 27,
-   "detail": "189 of 189 grid points differ; at (-9, 1) Rocq gives -8 and the realization gives -9",
-   "names": [
-    "Corelib.BinNums.PosDef.Pos.iter"
-   ],
-   "ocaml": "(fun _ x _ -> x)",
-   "rocq": "Pos.iter",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
   },
   {
    "basis": "probe",
@@ -1599,44 +1114,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 22,
-   "detail": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
-   "names": [
-    "BinPos.Pos.size"
-   ],
-   "ocaml": "(fun _ -> Zarith_shim.z_zero)",
-   "rocq": "Pos.size",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "offsetmap-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 28,
+   "declared_in": 50,
    "detail": "no difference on 13 grid points",
    "names": [
     "BinPos.Pos.size"
@@ -1647,132 +1125,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 32,
-   "detail": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
-   "names": [
-    "BinPos.Pos.size_nat"
-   ],
-   "ocaml": "(fun _ -> 0)",
-   "rocq": "Pos.size_nat",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "allowlist",
-   "declared_in": 23,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.sqrtrem",
-    "Corelib.BinNums.PosDef.Pos.sqrtrem"
-   ],
-   "ocaml": "(fun a -> (a, a))",
-   "rocq": "Pos.sqrtrem",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "equality-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified"
-    ]
-   },
-   "verdict": "placeholder"
-  },
-  {
-   "basis": "allowlist",
-   "declared_in": 23,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.sqrtrem_step",
-    "Corelib.BinNums.PosDef.Pos.sqrtrem_step"
-   ],
-   "ocaml": "(fun _ _ p -> p)",
-   "rocq": "Pos.sqrtrem_step",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "equality-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified"
-    ]
-   },
-   "verdict": "placeholder"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 24,
+   "declared_in": 50,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.sub",
@@ -1781,106 +1134,6 @@
    "ocaml": "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))",
    "rocq": "Pos.sub",
    "verdict": "checked"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 26,
-   "detail": "91 of 169 grid points differ; at (1, 1) Rocq gives 1 and the realization gives 0",
-   "names": [
-    "BinPos.Pos.sub",
-    "Corelib.BinNums.PosDef.Pos.sub"
-   ],
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "use": {
-    "absent": [
-     "memexec-verified",
-     "mthread-verified"
-    ],
-    "shared": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "eva-gap-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "init-scoping-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "model-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "offsetmap-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "allowlist",
-   "declared_in": 12,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.sub_mask",
-    "Corelib.BinNums.PosDef.Pos.sub_mask"
-   ],
-   "ocaml": "(fun _ _ -> assert false)",
-   "rocq": "Pos.sub_mask",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "domain-product-verified",
-     "equality-verified",
-     "fval-verified",
-     "gauges-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "memexec-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified"
-    ]
-   },
-   "verdict": "placeholder"
-  },
-  {
-   "basis": "allowlist",
-   "declared_in": 12,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.sub_mask_carry",
-    "Corelib.BinNums.PosDef.Pos.sub_mask_carry"
-   ],
-   "ocaml": "(fun _ _ -> assert false)",
-   "rocq": "Pos.sub_mask_carry",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "domain-product-verified",
-     "equality-verified",
-     "fval-verified",
-     "gauges-verified",
-     "ival-verified",
-     "logic-eval-ext-verified",
-     "memexec-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified"
-    ]
-   },
-   "verdict": "placeholder"
   },
   {
    "basis": "probe",
@@ -1893,35 +1146,6 @@
    "ocaml": "Zarith_shim.z_succ",
    "rocq": "Pos.succ",
    "verdict": "checked"
-  },
-  {
-   "basis": "allowlist",
-   "declared_in": 11,
-   "detail": "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises.",
-   "names": [
-    "BinPos.Pos.succ_double_mask",
-    "Corelib.BinNums.PosDef.Pos.succ_double_mask"
-   ],
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.succ_double_mask",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "domain-product-verified",
-     "fval-verified",
-     "memexec-verified",
-     "multidim-verified"
-    ],
-    "shared": [
-     "equality-verified",
-     "gauges-verified",
-     "logic-eval-ext-verified",
-     "numerors-verified",
-     "octagons-verified"
-    ]
-   },
-   "verdict": "placeholder"
   },
   {
    "basis": "allowlist",
@@ -2054,28 +1278,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 3,
-   "detail": "20 of 441 grid points differ; at (-9, 0) Rocq gives 0 -9 and the realization gives 0 0",
-   "names": [
-    "Corelib.BinNums.IntDef.Z.div_eucl",
-    "Z.div_eucl"
-   ],
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
-   "rocq": "Z.div_eucl",
-   "use": {
-    "absent": [
-     "parser-verified"
-    ],
-    "applied": [
-     "acsl-typing-verified",
-     "kernel-stdlib-aux-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 48,
+   "declared_in": 51,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.div_eucl",
@@ -2111,31 +1314,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 8,
-   "detail": "11 of 21 grid points differ; at (-8) Rocq gives 1 and the realization gives 0",
-   "names": [
-    "Corelib.BinNums.IntDef.Z.even",
-    "Z.even"
-   ],
-   "ocaml": "(fun _ -> false)",
-   "rocq": "Z.even",
-   "use": {
-    "absent": [
-     "builtins-float-verified",
-     "cvalue-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "numerors-verified",
-     "symbolic-locs-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 29,
+   "declared_in": 37,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.even",
@@ -2306,25 +1485,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 3,
-   "detail": "20 of 441 grid points differ; at (-9, 0) Rocq gives -9 and the realization gives 0",
-   "names": [
-    "Z.modulo"
-   ],
-   "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
-   "rocq": "Z.modulo",
-   "use": {
-    "applied": [
-     "acsl-typing-verified",
-     "kernel-stdlib-aux-verified",
-     "parser-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 48,
+   "declared_in": 51,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.modulo"
@@ -2411,91 +1572,6 @@
    "ocaml": "Zarith_shim.z_opp",
    "rocq": "Z.opp",
    "verdict": "checked"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 3,
-   "detail": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives 0 0",
-   "names": [
-    "Corelib.BinNums.IntDef.Z.pos_div_eucl",
-    "Z.pos_div_eucl"
-   ],
-   "ocaml": "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
-   "rocq": "Z.pos_div_eucl",
-   "use": {
-    "absent": [
-     "acsl-typing-verified",
-     "kernel-stdlib-aux-verified",
-     "parser-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 48,
-   "detail": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives -1 -8",
-   "names": [
-    "Corelib.BinNums.IntDef.Z.pos_div_eucl",
-    "Z.pos_div_eucl"
-   ],
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "bitwise-offsm-verified",
-     "builtins-float-verified",
-     "builtins-mem-verified",
-     "cil-clight-bridge",
-     "cil-transform-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "eacsl-ext-verified",
-     "equality-verified",
-     "eva-gap-verified",
-     "eva-glue-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "from-pdg-slicing-verified",
-     "fval-verified",
-     "gauges-verified",
-     "hptmap-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "ival-verified",
-     "kernel-spec-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "model-verified",
-     "mthread-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "offsetmap-verified",
-     "specialized-plugins-verified",
-     "symbolic-locs-verified",
-     "taint-verified",
-     "traces-verified",
-     "wp-backend-verified",
-     "wp-gap-verified",
-     "wp-region-why3-verified",
-     "wp-vc-verified"
-    ],
-    "shared": [
-     "cil-verified",
-     "eacsl-verified",
-     "engine-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "rte-verified",
-     "subdivided-eval-verified",
-     "wp-qed-verified"
-    ]
-   },
-   "verdict": "differs"
   },
   {
    "basis": "probe",
@@ -2612,45 +1688,6 @@
   },
   {
    "basis": "probe",
-   "declared_in": 23,
-   "detail": "20 of 21 grid points differ; at (-9) Rocq gives 0 0 and the realization gives -9 -9",
-   "names": [
-    "Corelib.BinNums.IntDef.Z.sqrtrem",
-    "Z.sqrtrem"
-   ],
-   "ocaml": "(fun a -> (a, a))",
-   "rocq": "Z.sqrtrem",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "engine-verified",
-     "equality-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "gauges-verified",
-     "init-scoping-verified",
-     "inout-sign-verified",
-     "logic-eval-ext-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "multidim-glue-verified",
-     "multidim-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "partitioning-verified",
-     "rich-engine-verified",
-     "subdivided-eval-verified",
-     "symbolic-locs-verified"
-    ]
-   },
-   "verdict": "differs"
-  },
-  {
-   "basis": "probe",
    "declared_in": 51,
    "detail": "no difference on 441 grid points",
    "names": [
@@ -2730,7 +1767,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 24,
+   "declared_in": 39,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.to_pos",
@@ -2751,39 +1788,6 @@
    "ocaml": "(fun x -> if Zarith_shim.z_leb x Zarith_shim.z_zero then Zarith_shim.z_one else x)",
    "rocq": "Z.to_pos",
    "verdict": "checked"
-  },
-  {
-   "basis": "probe",
-   "declared_in": 15,
-   "detail": "11 of 21 grid points differ; at (-9) Rocq gives 1 and the realization gives -9",
-   "names": [
-    "Corelib.BinNums.IntDef.Z.to_pos",
-    "Z.to_pos"
-   ],
-   "ocaml": "(fun x -> x)",
-   "rocq": "Z.to_pos",
-   "use": {
-    "absent": [
-     "apron-glue-verified",
-     "builtins-float-verified",
-     "cvalue-verified",
-     "domain-product-verified",
-     "eva-infra-verified",
-     "eval-transfer-verified",
-     "fval-verified",
-     "logic-eval-verified",
-     "memexec-verified",
-     "multidim-verified"
-    ],
-    "shared": [
-     "eva-gap-verified",
-     "logic-eval-ext-verified",
-     "numerors-verified",
-     "octagons-verified",
-     "symbolic-locs-verified"
-    ]
-   },
-   "verdict": "differs"
   },
   {
    "basis": "allowlist",
@@ -3350,438 +2354,11 @@
    "verdict": "mapping"
   }
  ],
- "unsettled": [
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "apron-glue-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "apron-glue-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "builtins-float-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "builtins-float-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "builtins-mem-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "builtins-mem-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "cil-verified"
-  },
-  {
-   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
-   "rocq": "Pos.div2",
-   "stage": "cil-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "cil-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "cvalue-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "cvalue-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "domain-product-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "domain-product-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "eacsl-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "eacsl-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "engine-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_mask",
-   "stage": "equality-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_pred_mask",
-   "stage": "equality-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.succ_double_mask",
-   "stage": "equality-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "eva-gap-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "eva-gap-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "eva-infra-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "eva-infra-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "eval-transfer-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "eval-transfer-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "fval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "fval-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_mask",
-   "stage": "gauges-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_pred_mask",
-   "stage": "gauges-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.succ_double_mask",
-   "stage": "gauges-verified"
-  },
-  {
-   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
-   "rocq": "Pos.div2",
-   "stage": "hptmap-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "init-scoping-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "init-scoping-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "ival-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "ival-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "logic-eval-ext-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_mask",
-   "stage": "logic-eval-ext-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_pred_mask",
-   "stage": "logic-eval-ext-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "logic-eval-ext-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.succ_double_mask",
-   "stage": "logic-eval-ext-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "logic-eval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "logic-eval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "model-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "model-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "multidim-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "multidim-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "numerors-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_mask",
-   "stage": "numerors-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_pred_mask",
-   "stage": "numerors-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "numerors-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.succ_double_mask",
-   "stage": "numerors-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "octagons-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_mask",
-   "stage": "octagons-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.double_pred_mask",
-   "stage": "octagons-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Pos.succ_double_mask",
-   "stage": "octagons-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Z.to_pos",
-   "stage": "octagons-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "offsetmap-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "offsetmap-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "partitioning-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "partitioning-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "partitioning-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "partitioning-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "rich-engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "rich-engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "rich-engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "rich-engine-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "rte-verified"
-  },
-  {
-   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
-   "rocq": "Pos.div2",
-   "stage": "rte-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "rte-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "subdivided-eval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "subdivided-eval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "subdivided-eval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "subdivided-eval-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "symbolic-locs-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "symbolic-locs-verified"
-  },
-  {
-   "ocaml": "(fun x -> x)",
-   "rocq": "Z.to_pos",
-   "stage": "symbolic-locs-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "taint-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "taint-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "N.sub",
-   "stage": "traces-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_sub",
-   "rocq": "Pos.sub",
-   "stage": "traces-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "N.pos_div_eucl",
-   "stage": "wp-qed-verified"
-  },
-  {
-   "ocaml": "Zarith_shim.z_fdiv_rem",
-   "rocq": "Z.pos_div_eucl",
-   "stage": "wp-qed-verified"
-  }
- ],
+ "unsettled": [],
  "verdicts": {
   "checked": 102,
-  "differs": 16,
   "mapping": 49,
-  "placeholder": 11,
+  "placeholder": 4,
   "trusted": 44
  }
 }

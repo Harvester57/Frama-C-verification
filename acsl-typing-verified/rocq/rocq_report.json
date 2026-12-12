@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 14.834,
+  "build_time_seconds": 72.599,
   "acsl_typing_build_warning_count": 37,
   "admitted_count": 0,
   "section_scoped_declarations": 9,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/acsl_typing_core_rocq.ml": "1335c0b3aaa14ec6827bb6a2bcc40e9fc4e58f42f1c2cf65b8c318ba50da4008",
-    "extracted/acsl_typing_core_rocq.mli": "c7a770ee0e291e9fe2412d7da1fdf808565041f8c0e4051182a1418a59116c75"
+    "extracted/acsl_typing_core_rocq.ml": "d84e604a783b218671951ebd9917c1270e875964ea6f7cccadd6b4ed9bf39cfc",
+    "extracted/acsl_typing_core_rocq.mli": "85868408324a622d57a613c60f371e3261354ae21fec3a6d7779107b00f00bc4"
   },
   "exported_operations_count": 47,
   "verified_operations_count": 39,
@@ -278,7 +278,7 @@
     "AcslCompCertBridge.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3798,
+  "rocq_loc_total": 3793,
   "rocq_loc_by_file": {
     "AcslTypes.v": 327,
     "AcslUnify.v": 428,
@@ -293,12 +293,12 @@
     "NegativeWitnesses.v": 262,
     "AcslTypingApi.v": 135,
     "AcslCompCertBridge.v": 203,
-    "Extract.v": 351
+    "Extract.v": 346
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/acsl_typing_core_rocq.ml": 2631,
-    "extracted/acsl_typing_core_rocq.mli": 732
+    "extracted/acsl_typing_core_rocq.ml": 2721,
+    "extracted/acsl_typing_core_rocq.mli": 739
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

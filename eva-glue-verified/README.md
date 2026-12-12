@@ -1,5 +1,24 @@
 # `EvaGlue_core`: Formally Verified Model of the Frama-C Eva Top-Level Glue and the Drop-In Adapter Boundary
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Alarm sets given as a default status plus an association list from alarms (a kind and an integer identifier) to a status, with find, set, union, intersection and combine. A collecting semantics over lists of concrete states for a small pointer statement language relates the alarm set returned for a variable read to dangling pointers; option tables and adapter value conversions are further functions.
+>
+> **Central types:** `alarm_kind` (inductive type, `15` constructors, [`EvaGlueTypes.v`](./rocq/EvaGlueTypes.v)); `t` (inductive type, `2` constructors, [`EvaAlarmset.v`](./rocq/EvaAlarmset.v)); `cstate` (record, `2` fields, [`EvaEqualityCoop.v`](./rocq/EvaEqualityCoop.v)); `stmt` (inductive type, `6` constructors, [`EvaEqualityCoop.v`](./rocq/EvaEqualityCoop.v)).
+>
+> **Limits of the model:**
+>
+> - An alarm is a kind and an integer identifier; the expression or lvalue it concerns is not represented. (`alarm` in [`EvaGlueTypes.v`](./rocq/EvaGlueTypes.v))
+> - Concrete states map variables to an integer or a block identifier and list the live blocks; offsets, block contents and types are not modelled. (`cstate` in [`EvaEqualityCoop.v`](./rocq/EvaEqualityCoop.v))
+> - Programs are lists of statements: address assignment (also nondeterministic), copy, conditional or nondeterministic free, and scope exit; expressions, arithmetic, branches and loops are not constructors. (`stmt` in [`EvaEqualityCoop.v`](./rocq/EvaEqualityCoop.v))
+> - Alarm emission functions take alarm sets as inputs; the model has no expression type and no evaluation of expressions to values. (`api_emitted_expr` in [`EvaGlueApi.v`](./rocq/EvaGlueApi.v))
+>
+> **Operations:** `48` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 36 covers the last soundness-critical slice of Frama-C Eva not yet modelled in this repository. Target: Frama-C `35.0~~dev (Bromine)`, git `438c6df4c2`, image `framac-dropin-src:local`. (`framac-analysis:latest` is not installed on this host; every live run uses `framac-dropin-src:local`.)
 
 - **The top-level glue of `plugins/eva/src/`:**
@@ -18,7 +37,7 @@ The proofs show the following for issue [#198](https://github.com/Harvester57/Fr
 
 | Gate / campaign | Result |
 |---|---|
-| `rocq/verify.sh` | 6/6 gates passed: 10 `.v` files, 2,944 LoC, 95 theorems (93 `Theorem` + 2 `Corollary`) + 60 lemmas (155 proved statements), 0 `Admitted`, 0 custom axioms |
+| `rocq/verify.sh` | 6/6 gates passed: 10 `.v` files, 2,941 LoC, 95 theorems (93 `Theorem` + 2 `Corollary`) + 60 lemmas (155 proved statements), 0 `Admitted`, 0 custom axioms |
 | `Print Assumptions` (95/95) | 82 closed, 11 Stdlib Reals only, 2 Reals + CompCert `Events` parameters (bridge only) |
 | Extraction | `extracted/eva_glue_core_rocq.{ml,mli}`, byte-identical to a fresh extraction; 0 `Obj.magic` / `assert false` / `==` / mutable state; 54 `api_*` operations (48 verified + 6 `_upstream`) |
 | Shim | `zarith_shim.ml` byte-identical to `fval-verified` (floats are not extracted) |

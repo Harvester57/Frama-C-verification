@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 29.599,
+  "build_time_seconds": 43.337,
   "traces_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -28,8 +28,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/traces_core_rocq.ml": "c998d18993583c4065d8d3b679a228e44376655b5ee7cccf3dfc3a4bef80ceae",
-    "extracted/traces_core_rocq.mli": "a65688430fd5c6979408fccb9fd3ed2496294821bc0350b123de94a29d66a9ac"
+    "extracted/traces_core_rocq.ml": "9eba3a9e4b8b622ee199f9a6bb5901c7661c276bd96e6330c4c3bef60b1ce0b1",
+    "extracted/traces_core_rocq.mli": "fc207d0d5962b539bf2ad5f872847be6a0a4534e4725a6c65220139af9d33fed"
   },
   "exported_operations_count": 111,
   "assumptions_checked": 172,
@@ -285,7 +285,7 @@
     "NegativeWitnesses.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5605,
+  "rocq_loc_total": 5598,
   "rocq_loc_by_file": {
     "TracesTypes.v": 380,
     "TracesGraph.v": 1078,
@@ -293,12 +293,12 @@
     "TracesApi.v": 319,
     "TracesCompCertBridge.v": 1446,
     "NegativeWitnesses.v": 657,
-    "Extract.v": 405
+    "Extract.v": 398
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/traces_core_rocq.ml": 2187,
-    "extracted/traces_core_rocq.mli": 602
+    "extracted/traces_core_rocq.ml": 2210,
+    "extracted/traces_core_rocq.mli": 603
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

@@ -22,8 +22,8 @@ Independent axiom, shim, extraction, and oracle audit for the formally verified 
 | [`./rocq/SubdivApi.v`](./rocq/SubdivApi.v) | 367 | 4 | 1 | 34-operation non-dependent `SUBDIVIDED_EVAL_CORE` extraction API |
 | [`./rocq/SubdivCompCertBridge.v`](./rocq/SubdivCompCertBridge.v) | 1,240 | 24 | 21 | End-to-end soundness against upstream CompCert `3.18` `Clight.eval_expr` and `Cop` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 234 | 10 | 0 | Closed negative witnesses for `SUBDIV-01` (`bug_subdiv_volatile_lvalue_unsound`) and structural hazards |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 355 | 0 | 0 | `Print Assumptions` on all `78` theorems and OCaml extraction directives |
-| **Total** | **4,467** | **78** | **67** | **`145` proved statements** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 342 | 0 | 0 | `Print Assumptions` on all `78` theorems and OCaml extraction directives |
+| **Total** | **4,454** | **78** | **67** | **`145` proved statements** |
 
 ### Axiom Partition (`Print Assumptions` Audit)
 
@@ -57,7 +57,7 @@ Independent axiom, shim, extraction, and oracle audit for the formally verified 
 
 ### Extracted Code Hygiene
 
-- **Size & integrity:** [`./rocq/extracted/subdivided_eval_rocq.ml`](./rocq/extracted/subdivided_eval_rocq.ml) (`10,397` LoC, SHA-256 `f55099735a92dd0a5d777ba18ccee92407d4a1b2b0322fde674890b83624070b`) and [`./rocq/extracted/subdivided_eval_rocq.mli`](./rocq/extracted/subdivided_eval_rocq.mli) (`2,459` LoC, SHA-256 `93fc7576b1cad96564d8f75e01f1210c21767e1cba191dff884b50a293e7a623`), verified byte-identical to fresh extraction in gate 4.
+- **Size & integrity:** [`./rocq/extracted/subdivided_eval_rocq.ml`](./rocq/extracted/subdivided_eval_rocq.ml) (`10,646` LoC, SHA-256 `d6004492b6f8f027ffc2cfb665b5e84620500dc639c67ab7bce962ab01578e73`) and [`./rocq/extracted/subdivided_eval_rocq.mli`](./rocq/extracted/subdivided_eval_rocq.mli) (`2,490` LoC, SHA-256 `0579a83a2b754dc5a17b36dc9e48cd6004dc6cfb359526cc50c402309c2a40b5`), verified byte-identical to fresh extraction in gate 4.
 - **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`, `0` float pruning stubs, and zero references to impure runtime modules (`Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array`, `Bytes`), enforced by both gate 4 and [`./tests/test_subdivided_eval_verified.py`](./tests/test_subdivided_eval_verified.py).
 - **Operation count:** `api_exported_ops` decodes to `34` in `subdivided_eval_rocq.ml`, matching `SubdivApi.v`, `rocq_report.json`, and `diff_report.json`.
 

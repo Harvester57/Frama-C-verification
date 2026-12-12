@@ -2,7 +2,7 @@
   "domain": "EvalTransfer_core",
   "status": "passed",
   "passed": true,
-  "frama_c_version": "34.0~beta (Selenium)",
+  "frama_c_version": "35.0~~dev (Bromine)",
   "seed": 20261207,
   "parts": {
     "A_c99_oracle": {

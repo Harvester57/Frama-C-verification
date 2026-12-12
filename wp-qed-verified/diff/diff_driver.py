@@ -388,7 +388,7 @@ def run_one_live(live_dir: Path, spec: Dict[str, Any]) -> Dict[str, Any]:
         and ("[Failure]" not in out_c)
     )
 
-    return {
+    result: Dict[str, Any] = {
         "id": cid,
         "subsystem": spec["subsystem"],
         "failure_class": spec["failure_class"],
@@ -407,6 +407,12 @@ def run_one_live(live_dir: Path, spec: Dict[str, Any]) -> Dict[str, Any]:
             "passed": control_ok,
         },
     }
+    # What a case that did not behave as expected printed: without it a failure cannot be read afterwards.
+    if not reproduced:
+        result["reproducer"]["output_tail"] = out_r[-800:]
+    if not control_ok:
+        result["control"]["output_tail"] = out_c[-800:]
+    return result
 
 
 def run_part_b(live_dir: Path, jobs: int) -> Dict[str, Any]:

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 25.889,
+  "build_time_seconds": 49.385,
   "cil_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -32,8 +32,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/cil_core_rocq.ml": "5900aadf46fd3dc01f4fca4a5066d7e7c397c46f316c8eb649a11211151788a6",
-    "extracted/cil_core_rocq.mli": "f1601aadb003f2b19ead0d42351fe1a16a6e903dece94e8998d36738889f1a45"
+    "extracted/cil_core_rocq.ml": "2ebb0dbb823646c3ddfed080d64eda6d7231e7155e3ea0ce5940ea6150d7e051",
+    "extracted/cil_core_rocq.mli": "47f365d12a1ca45f882b0d59e524862b58ac014ebaa7a502004cf283d88ad2fc"
   },
   "exported_operations_count": 47,
   "verified_operations_count": 36,
@@ -257,7 +257,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4647,
+  "rocq_loc_total": 4644,
   "rocq_loc_by_file": {
     "CilTypes.v": 668,
     "CilConstFold.v": 699,
@@ -267,14 +267,14 @@
     "CilApi.v": 178,
     "CilCompCertBridge.v": 1164,
     "NegativeWitnesses.v": 447,
-    "Extract.v": 352
+    "Extract.v": 349
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/cil_core_rocq.ml": 4080,
-    "extracted/cil_core_rocq.mli": 1218
+    "extracted/cil_core_rocq.ml": 4177,
+    "extracted/cil_core_rocq.mli": 1225
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

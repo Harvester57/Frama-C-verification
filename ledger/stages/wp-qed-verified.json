@@ -201,6 +201,78 @@
   "theorems_reported": 353,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "qint",
+    "file": "rocq/QedCore.v",
+    "line": 68,
+    "text": "Terms are integer terms, arrays from integers to integers and boolean terms; real-valued terms, records, function applications and quantifiers are not constructors."
+   },
+   {
+    "at": "api_to_cint",
+    "file": "rocq/WpQedApi.v",
+    "line": 114,
+    "text": "The integer-conversion, bitwise, floating-point and memory operations take concrete integers, booleans and addresses, not terms."
+   },
+   {
+    "at": "typed_mem",
+    "file": "rocq/WpMemory.v",
+    "line": 467,
+    "text": "Memory is a function from an address (a base and an offset) to an integer."
+   },
+   {
+    "at": "f32",
+    "file": "rocq/WpFloat.v",
+    "line": 20,
+    "text": "Floating-point values use a representation with a single NaN; NaN payloads are not modelled."
+   }
+  ],
+  "model": "A term language with integer terms, integer-indexed array terms and boolean terms, with constructor functions that rewrite terms, an evaluator over an environment, and substitution. Further modules define functions on concrete integers for fixed-width conversions and bitwise operations, on floating-point bit patterns, and on addresses given as a base and an offset with a memory that maps an address to an integer.",
+  "types": [
+   {
+    "count": 10,
+    "file": "rocq/QedCore.v",
+    "kind": "inductive",
+    "line": 68,
+    "name": "qint"
+   },
+   {
+    "count": 3,
+    "file": "rocq/QedCore.v",
+    "kind": "inductive",
+    "line": 74,
+    "name": "qarr"
+   },
+   {
+    "count": 13,
+    "file": "rocq/QedCore.v",
+    "kind": "inductive",
+    "line": 76,
+    "name": "qbool"
+   },
+   {
+    "count": 2,
+    "file": "rocq/WpMemory.v",
+    "kind": "record",
+    "line": 17,
+    "name": "wp_addr"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 274,
@@ -245,7 +317,7 @@
    "Qed": 448
   },
   "files": 9,
-  "lines": 7127,
+  "lines": 7124,
   "no_quantifier_or_binder": 88,
   "section_assumptions": {
    "Context": 0,

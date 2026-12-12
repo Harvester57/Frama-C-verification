@@ -1,5 +1,24 @@
 # `EvaGap_core`: Verified Closure of Remaining Frama-C Eva Regions and Residual TCB Gaps (Stage 50)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A bundle of per-area models built on abstract values imported from another stage: memory cells holding an abstract value with initialisation and escaping flags, a memory state mapping a base identifier to offset intervals bound to cells, a bit-level value given as a width and a list of three-valued bits, and an input-output state of integer sets. Further models cover message queues and thread tables, partition and unrolling buckets over integers, an ordering tree over integer vertices, expression keys, and intervals of extended rationals.
+>
+> **Central types:** `pmem_cell` (record, `3` fields, [`EvaGapPointerMem.v`](./rocq/EvaGapPointerMem.v)); `pmem_state` (inductive type, `3` constructors, [`EvaGapPointerMem.v`](./rocq/EvaGapPointerMem.v)); `offsm_val` (inductive type, `2` constructors, [`EvaGapOffsmValue.v`](./rocq/EvaGapOffsmValue.v)); `inout_state` (record, `4` fields, [`EvaGapEngineDomains.v`](./rocq/EvaGapEngineDomains.v)).
+>
+> **Limits of the model:**
+>
+> - The abstract value stored in a cell and the integer-set type are imported from the cvalue stage and are not defined here. ([`EvaGapPointerMem.v`](./rocq/EvaGapPointerMem.v))
+> - A memory state binds each base identifier to a list of offset intervals, each with one cell. (`pmem_binding` in [`EvaGapPointerMem.v`](./rocq/EvaGapPointerMem.v))
+> - The input-output state is a record of integer sets; locations in its event type are integers. (`inout_state` in [`EvaGapEngineDomains.v`](./rocq/EvaGapEngineDomains.v))
+> - The weak topological ordering is a tree over integer vertex identifiers. (`wto_elem` in [`EvaGapPartitionWto.v`](./rocq/EvaGapPartitionWto.v))
+>
+> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 50 (`EvaGap_core`) formally verifies the remaining unmodeled Frama-C Eva analysis regions and residual drop-in TCB boundaries against vanilla upstream Frama-C `35.0~~dev (Bromine)` (`e9c3c961da`, offline image `framac-dropin-src:local`):
 
 - **Area 1 (Pointer/Garbled-Mix Memory + `Int_set` + `Offsm_value`):** `Cvalue.V`-carrying memory cells, garbled mixes, `Base.alignof` byte alignment, `Base.final_empty_struct`, `Addresses.Bits.convert_absolute_addresses` / `remove_absolute_addresses`, canonical `Int_set`, `BitwiseOperator`, and `Offsm_value` + `Cvalue x Offsm_value` mutual reduction.
@@ -14,9 +33,9 @@ Full audit dossier and specification: [../docs/PLAN_EVA_GAP_VERIFIED.md](../docs
 | Gate / Campaign | Result |
 | :--- | :--- |
 | [rocq/verify.sh](./rocq/verify.sh) | **6/6 gates passed** (`eva-gap-rocq:local`, `--network=none`, 41.017s clean multi-theory build, 0 warnings) |
-| Rocq proofs | **12 `.v` files**, **10,227 LoC**, **295 theorems, 118 lemmas** (**413 proved statements**), 0 `Admitted`, 0 custom axioms |
+| Rocq proofs | **12 `.v` files**, **10,219 LoC**, **295 theorems, 118 lemmas** (**413 proved statements**), 0 `Admitted`, 0 custom axioms |
 | `Print Assumptions` (295/295) | **291** `Closed under the global context`, **4** `Stdlib.Reals`-only (`EvaGapCompCertBridge.v` `Mem.{load,store,free}`), **0** CompCert parameters, **0** unexpected axioms |
-| Extracted OCaml | [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,202 LoC) + [.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,540 LoC), byte-identical to fresh extraction; **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, **0** `Classical` |
+| Extracted OCaml | [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,337 LoC) + [.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,553 LoC), byte-identical to fresh extraction; **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, **0** `Classical` |
 | API surface | **148 `api_*` operations** (**135** verified across Areas 1--4 + all 24 Section 3B glue replacements + **13** `*_upstream` mutant-kill models) |
 | Shim | [zarith_shim.ml](./rocq/zarith_shim.ml) (121 LoC), byte-identical to `fval-verified/rocq/zarith_shim.ml` |
 | [diff/run_diff.sh](./diff/run_diff.sh) | **5/5 parts passed** (`framac-dropin-src:local`, `--network=none`): Part A 167 lines 4-way + ASan/UBSan clean; Part B **10/10** live defects (`#430`--`#439`) reproduced with controls + C99 exec; Part C **32/32** seeded programs clean (0 soundness misses); Part D **31/31** direct Frama-C API checks; Part E **148/148** `api_*` ops, 167/167 oracle replay (0 disagreements), **3,588** property checks, **13/13** mutants killed |
@@ -61,7 +80,7 @@ All 24 structural OCaml glue fixes from [../dropin-integration/eva_ext_patch/TCB
 - [rocq/EvaGapApi.v](./rocq/EvaGapApi.v): 506 LoC, 148 `api_*` exports (135 verified + 13 `_upstream`).
 - [rocq/EvaGapCompCertBridge.v](./rocq/EvaGapCompCertBridge.v): 331 LoC, 20 theorems, 1 lemma (direct upstream CompCert 3.18 bridge).
 - [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v): 353 LoC, 22 theorems (all 10 `EG-1`..`EG-10` refutations + verified-fix specs).
-- [rocq/Extract.v](./rocq/Extract.v): 592 LoC, 295/295 `Print Assumptions` + OCaml extraction.
+- [rocq/Extract.v](./rocq/Extract.v): 584 LoC, 295/295 `Print Assumptions` + OCaml extraction.
 - [rocq/verify.sh](./rocq/verify.sh), [rocq/rocq_report.json](./rocq/rocq_report.json), [rocq/zarith_shim.ml](./rocq/zarith_shim.ml).
 - [diff/run_diff.sh](./diff/run_diff.sh), [diff/diff_driver.py](./diff/diff_driver.py), [diff/c99_eva_gap_oracle.c](./diff/c99_eva_gap_oracle.c), [diff/seeded_programs.py](./diff/seeded_programs.py), [diff/diff_probe_upstream.ml](./diff/diff_probe_upstream.ml), [diff/diff_probe_extracted.ml](./diff/diff_probe_extracted.ml), [diff/live/manifest.json](./diff/live/manifest.json), [diff/diff_report.json](./diff/diff_report.json).
 - [tests/test_eva_gap_verified.py](./tests/test_eva_gap_verified.py): host unit and offline Docker integration test suite.

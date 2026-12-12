@@ -18,6 +18,7 @@ FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
 CVALUE_ROCQ_DIR="${CVALUE_ROCQ_DIR:-../../cvalue-verified/rocq}"
 OCTAGONS_ROCQ_DIR="${OCTAGONS_ROCQ_DIR:-../../octagons-verified/rocq}"
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 MODEL_ROCQ_DIR="${MODEL_ROCQ_DIR:-../../model-verified/rocq}"
 ENGINE_ROCQ_DIR="${ENGINE_ROCQ_DIR:-../../engine-verified/rocq}"
 DIFF_REPORT="${RICH_ENGINE_DIFF_REPORT:-../diff/diff_report.json}"
@@ -74,7 +75,7 @@ finish() {
 trap finish EXIT
 
 for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
-  "$OCTAGONS_ROCQ_DIR" "$MODEL_ROCQ_DIR" "$ENGINE_ROCQ_DIR"; do
+  "$OCTAGONS_ROCQ_DIR" "$HPTMAP_ROCQ_DIR" "$MODEL_ROCQ_DIR" "$ENGINE_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -155,7 +156,7 @@ CURRENT_GATE=2
 echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
 mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
-  "$WORK_DIR/octagons" "$WORK_DIR/model" "$WORK_DIR/engine" "$WORK_DIR/rich"
+  "$WORK_DIR/octagons" "$WORK_DIR/hptmap" "$WORK_DIR/model" "$WORK_DIR/engine" "$WORK_DIR/rich"
 
 copy_theory_no_extract() {
   local src="$1"
@@ -175,6 +176,8 @@ copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
 copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
 copy_theory_no_extract "$CVALUE_ROCQ_DIR" "$WORK_DIR/cvalue"
 copy_theory_no_extract "$OCTAGONS_ROCQ_DIR" "$WORK_DIR/octagons"
+# OctagonsVerified depends on HptmapVerified.
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 copy_theory_no_extract "$MODEL_ROCQ_DIR" "$WORK_DIR/model"
 copy_theory_no_extract "$ENGINE_ROCQ_DIR" "$WORK_DIR/engine"
 cp -f dune "${ROCQ_FILES[@]}" "$WORK_DIR/rich/"
@@ -190,7 +193,7 @@ START_NS="$(date +%s%N)"
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
 CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
-  "$OCTAGONS_ROCQ_DIR" "$MODEL_ROCQ_DIR" "$ENGINE_ROCQ_DIR" \
+  "$OCTAGONS_ROCQ_DIR" "$HPTMAP_ROCQ_DIR" "$MODEL_ROCQ_DIR" "$ENGINE_ROCQ_DIR" \
   \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found in the source trees:"

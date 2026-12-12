@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 34.922,
+  "build_time_seconds": 110.901,
   "logic_eval_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -29,8 +29,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/logic_eval_core_rocq.ml": "3fe4fb70c5d3f04fd33eadab0b0f7a46371f9232b66a3c3e3ca65f985c1b7bd8",
-    "extracted/logic_eval_core_rocq.mli": "84469812ac0f13a18e1d454accbfebf16d1d13af99f0f3dc55f48684d35a09b1"
+    "extracted/logic_eval_core_rocq.ml": "90cf72fd4921d80f35de898bfd21e3c90fd264121b527b6b17738e63856a8131",
+    "extracted/logic_eval_core_rocq.mli": "a460039b55494b9250120c6eb7cb63b762791e40a34b81a7830d8cdde46262f3"
   },
   "exported_operations_count": 64,
   "assumptions_checked": 151,
@@ -282,7 +282,7 @@
     "NegativeWitnesses.v": 15,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4803,
+  "rocq_loc_total": 4789,
   "rocq_loc_by_file": {
     "LogicTypes.v": 519,
     "MemPredicates.v": 706,
@@ -292,12 +292,12 @@
     "LogicEvalApi.v": 319,
     "LogicCompCertBridge.v": 499,
     "NegativeWitnesses.v": 515,
-    "Extract.v": 398
+    "Extract.v": 384
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/logic_eval_core_rocq.ml": 3059,
-    "extracted/logic_eval_core_rocq.mli": 778
+    "extracted/logic_eval_core_rocq.ml": 3225,
+    "extracted/logic_eval_core_rocq.mli": 792
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

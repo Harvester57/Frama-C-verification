@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 57.893,
+  "build_time_seconds": 61.389,
   "wp_qed_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -32,8 +32,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_qed_core_rocq.ml": "da23525ebc53cb28756f6c869f60e637f0d5cbbfed8cee794babb8501443ba17",
-    "extracted/wp_qed_core_rocq.mli": "4e13232f3636f7aa2c20004eb5e14cf2bceefbdff6865bc80fd6b024d1cabfb1"
+    "extracted/wp_qed_core_rocq.ml": "dd4f213e751caaf46f792cf7b35e3436a006bda208e3d75b03ed428739dd6ad6",
+    "extracted/wp_qed_core_rocq.mli": "1a293e145e8944a4eeff6eea249b95e78d3d5fcf27638c34720006b056ec1e38"
   },
   "exported_operations_count": 148,
   "verified_operations_count": 111,
@@ -489,7 +489,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7127,
+  "rocq_loc_total": 7124,
   "rocq_loc_by_file": {
     "QedCore.v": 892,
     "WpArith.v": 432,
@@ -499,14 +499,14 @@
     "WpQedApi.v": 544,
     "WpQedCompCertBridge.v": 901,
     "NegativeWitnesses.v": 841,
-    "Extract.v": 685
+    "Extract.v": 682
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/wp_qed_core_rocq.ml": 4207,
-    "extracted/wp_qed_core_rocq.mli": 1177
+    "extracted/wp_qed_core_rocq.ml": 4303,
+    "extracted/wp_qed_core_rocq.mli": 1183
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

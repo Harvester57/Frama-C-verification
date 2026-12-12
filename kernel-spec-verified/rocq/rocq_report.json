@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 21.883,
+  "build_time_seconds": 20.664,
   "kernel_spec_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 16,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_spec_core_rocq.ml": "d7346bd1efe252bc4d7788bb4e2ca2901456be5101e83c3841c38e45216781e6",
-    "extracted/kernel_spec_core_rocq.mli": "d350d4c04b083cca402f55ce4b061985dc56fe0429e757a5d599509ab911d0c5"
+    "extracted/kernel_spec_core_rocq.ml": "d47e966c5b1fdb0a6e591c99e081ee4ead0ba363ad338a7ac7f664dc4786a81b",
+    "extracted/kernel_spec_core_rocq.mli": "7c93d916ce2a451070b88d9abe18d8ba65935259b94427ed9cf007b9a3ca3530"
   },
   "exported_operations_count": 34,
   "verified_operations_count": 24,
@@ -198,7 +198,7 @@
     "KernelSpecCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3117,
+  "rocq_loc_total": 3114,
   "rocq_loc_by_file": {
     "KernelSpecTypes.v": 276,
     "PropertyConsolidation.v": 772,
@@ -208,12 +208,12 @@
     "KernelSpecApi.v": 63,
     "NegativeWitnesses.v": 360,
     "KernelSpecCompCertBridge.v": 291,
-    "Extract.v": 274
+    "Extract.v": 271
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_spec_core_rocq.ml": 2004,
-    "extracted/kernel_spec_core_rocq.mli": 581
+    "extracted/kernel_spec_core_rocq.ml": 2069,
+    "extracted/kernel_spec_core_rocq.mli": 586
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

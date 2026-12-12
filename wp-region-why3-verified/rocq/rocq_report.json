@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 15.17,
+  "build_time_seconds": 18.158,
   "wp_region_why3_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 4,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_region_why3_core_rocq.ml": "4e5e30dffd2be58c09a3fb300321ca75e5d6e112080090af7c5650ab24ad1d0c",
-    "extracted/wp_region_why3_core_rocq.mli": "9f77d2a57f4ed3c1028565e716444032149ef0dc7e8e09bce9351c907e1fc5a8"
+    "extracted/wp_region_why3_core_rocq.ml": "f0ba6f08565fb561c36465f881441a4ed08aa8f26e7ac8f9b7c4281216a5f555",
+    "extracted/wp_region_why3_core_rocq.mli": "989c87c94daf6c52a9f8d46b845e3d0fd682d006c3f5525abc766a37ee1950f9"
   },
   "exported_operations_count": 55,
   "verified_operations_count": 37,
@@ -289,7 +289,7 @@
     "WrwCompCertBridge.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3625,
+  "rocq_loc_total": 3622,
   "rocq_loc_by_file": {
     "WrwWhy3Int.v": 463,
     "WrwWhy3Mem.v": 376,
@@ -300,12 +300,12 @@
     "NegativeWitnesses.v": 433,
     "WrwApi.v": 260,
     "WrwCompCertBridge.v": 383,
-    "Extract.v": 364
+    "Extract.v": 361
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_region_why3_core_rocq.ml": 2029,
-    "extracted/wp_region_why3_core_rocq.mli": 536
+    "extracted/wp_region_why3_core_rocq.ml": 2094,
+    "extracted/wp_region_why3_core_rocq.mli": 541
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

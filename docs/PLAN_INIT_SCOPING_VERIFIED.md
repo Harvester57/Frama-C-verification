@@ -51,7 +51,7 @@ Formally verify Frama-C `34.0~beta` Eva's program initialization, `-lib-entry` a
 
 ## 3. Exit Gates Achieved
 
-- `6`/`6` gates passing in [`../init-scoping-verified/rocq/verify.sh`](../init-scoping-verified/rocq/verify.sh) (`109` Theorems, `128` Lemmas, `237` proved statements, `6,577` LoC, `0` warnings, `0` `Admitted`, `0` custom axioms, `103` `Closed under the global context`, `5` `Stdlib.Reals`-only, `1` `Stdlib.Reals` + CompCert `Events` parameters).
+- `6`/`6` gates passing in [`../init-scoping-verified/rocq/verify.sh`](../init-scoping-verified/rocq/verify.sh) (`109` Theorems, `128` Lemmas, `237` proved statements, `6,564` LoC, `0` warnings, `0` `Admitted`, `0` custom axioms, `103` `Closed under the global context`, `5` `Stdlib.Reals`-only, `1` `Stdlib.Reals` + CompCert `Events` parameters).
 - `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, extraction byte-identical to committed `.ml`/`.mli`.
 - `pytest`, `ruff check`, `ruff format --check`, and `mypy` all green on [`../init-scoping-verified/tests/test_init_scoping_verified.py`](../init-scoping-verified/tests/test_init_scoping_verified.py).
 - Zero overlap with sibling `*-verified/` directories, root `README.md`, or root `pyproject.toml`.

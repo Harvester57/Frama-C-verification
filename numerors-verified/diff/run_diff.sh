@@ -34,6 +34,18 @@ export DIFF_SEED="${DIFF_SEED:-42}"
 export DIFF_RANDOM_CASES="${DIFF_RANDOM_CASES:-3000}"
 SNIPPETS="${DIFF_SNIPPETS:-40}"
 
+# #139 is a regression of Frama-C master: the live case and the D5 check of the probe expect it there
+# and expect it absent on 34.0~beta. Without LIVE_TARGET the target follows the Frama-C that is run.
+FRAMAC_VERSION_LINE="$(frama-c -version 2>/dev/null | head -n 1)"
+if [ "${LIVE_TARGET:-}" != "beta" ] && [ "${LIVE_TARGET:-}" != "master" ]; then
+  case "${FRAMAC_VERSION_LINE}" in
+    34.0~beta*) LIVE_TARGET=beta ;;
+    *) LIVE_TARGET=master ;;
+  esac
+fi
+export LIVE_TARGET
+echo "[diff] Target ${LIVE_TARGET} (Frama-C ${FRAMAC_VERSION_LINE})."
+
 for required in "${SCRIPT_DIR}/c99_numerors_oracle.c" "${SCRIPT_DIR}/diff_probe.ml" \
   "${SCRIPT_DIR}/seeded_snippets.py" "${SCRIPT_DIR}/live/check_live.py" \
   "${ROCQ_DIR}/extracted/numerors_core_rocq.ml" "${ROCQ_DIR}/extracted/numerors_core_rocq.mli"; do

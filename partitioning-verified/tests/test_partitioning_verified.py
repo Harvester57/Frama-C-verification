@@ -183,8 +183,17 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
     "FunctionalExtensionality.functional_extensionality_dep",
 )
 
+# The float conversions are those of Engine_core: bit patterns through Stdlib.Int32 / Stdlib.Int64.
 ALLOWED_DIRECT_RUNTIME_REFS: frozenset[str] = frozenset(
-    {"Stdlib.succ", "Stdlib.ldexp", "Stdlib.Float.neg", "Q.of_bigint", "Q.to_float", "Q.to_int"}
+    {
+        "Stdlib.succ",
+        "Stdlib.Int32.shift_left",
+        "Stdlib.Int32.logor",
+        "Stdlib.Int32.float_of_bits",
+        "Stdlib.Int64.shift_left",
+        "Stdlib.Int64.logor",
+        "Stdlib.Int64.float_of_bits",
+    }
 )
 
 MARKDOWN_DOCS: tuple[Path, ...] = (PROTO_ROOT / "README.md", PROTO_ROOT / "TCB_AUDIT.md", PLAN_DOC)
@@ -423,7 +432,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 
     diff_summary = rdata["diff_report"]
     assert diff_summary["status"] == "passed"
-    assert diff_summary["frama_c_version"] == "34.0~beta"
+    assert diff_summary["frama_c_version"] == "35.0~~dev"
     assert sorted(diff_summary["known_bug_ids"]) == sorted(CONFIRMED_BUG_IDS)
 
     cc_bridge = rdata["clight_bridge"]
@@ -467,7 +476,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     assert data["schema_version"] == 1
     assert data["status"] == "passed"
     assert data["passed"] is True
-    assert data["frama_c_version"] == "34.0~beta"
+    assert data["frama_c_version"] == "35.0~~dev"
     assert data["ocaml_version"] == "5.5.2"
     assert data["partitioning_core_failure_samples"] == []
     assert data["framac_unexplained_samples"] == []
@@ -708,9 +717,9 @@ def test_extracted_ocaml_hygiene() -> None:
     assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
     assert "Zarith_shim." in ml_code
     assert "Float_shim." in ml_code
-    direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z_.]+", ml_code))
+    direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z0-9_.]+", ml_code))
     assert direct == ALLOWED_DIRECT_RUNTIME_REFS, f"Unexpected direct runtime references: {sorted(direct)}"
-    assert ml_code.count("Stdlib.ldexp") == 1
+    assert "Stdlib.ldexp" not in ml_code
     assert "fun _ _ _ _ _ -> Float_shim.f_nan" not in ml_code
 
 

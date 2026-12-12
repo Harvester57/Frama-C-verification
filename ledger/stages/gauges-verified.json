@@ -177,6 +177,78 @@
   "theorems_reported": 379,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "gval",
+    "file": "rocq/GaugesTypes.v",
+    "line": 307,
+    "text": "A tracked value is one base with one integer interval; floats and values spanning several bases are not representable."
+   },
+   {
+    "at": "gcstate",
+    "file": "rocq/GaugesTypes.v",
+    "line": 468,
+    "text": "The abstract and the concrete state bind a whole base to one value; cells at offsets inside a base are not tracked separately."
+   },
+   {
+    "at": "gexp",
+    "file": "rocq/GaugesTransfer.v",
+    "line": 99,
+    "text": "The expression tree translates addition, subtraction, multiplication, pointer-plus-integer, pointer-minus-integer, negation and casts; every other expression form is a leaf carrying a caller-supplied value."
+   },
+   {
+    "at": "gtyp",
+    "file": "rocq/GaugesTransfer.v",
+    "line": 43,
+    "text": "Scalar types are an integer with width and signedness, a pointer, or other; float and aggregate types fall in the other case."
+   }
+  ],
+  "model": "The state maps a base identifier to a value made of one base and one integer interval with congruence, and keeps a list of enclosing loops, each with either an exact iteration count or bounds on the count plus bounds on the per-iteration increment of each base. Transfer functions read an expression tree whose nodes carry a scalar type and an optional value supplied by the caller.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/GaugesTypes.v",
+    "kind": "record",
+    "line": 307,
+    "name": "gval"
+   },
+   {
+    "count": 2,
+    "file": "rocq/GaugesTypes.v",
+    "kind": "inductive",
+    "line": 409,
+    "name": "iter_info"
+   },
+   {
+    "count": 2,
+    "file": "rocq/GaugesTypes.v",
+    "kind": "record",
+    "line": 414,
+    "name": "gstate"
+   },
+   {
+    "count": 5,
+    "file": "rocq/GaugesTransfer.v",
+    "kind": "inductive",
+    "line": 99,
+    "name": "gexp"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 352,
@@ -210,7 +282,7 @@
    "Qed": 692
   },
   "files": 9,
-  "lines": 12819,
+  "lines": 12795,
   "no_quantifier_or_binder": 59,
   "section_assumptions": {
    "Context": 0,

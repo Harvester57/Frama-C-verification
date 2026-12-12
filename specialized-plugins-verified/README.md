@@ -1,5 +1,24 @@
 # Stage 46: `SpecializedPlugins_core` (`specialized-plugins-verified`)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A bundle of per-plug-in models over integer locations and finite zones: automaton guards and transitions with counter ranges, zone-level statements recording what is read and written, directed graphs with reachability, loop instructions with an abstract counter, a control-flow graph whose nodes carry a statement kind and boolean flags, a type-shape enumeration for library-call specialisation, and expression types for constant folding and volatile rewriting. Operations are simplifications, transfer functions and reachability queries over these types.
+>
+> **Central types:** `aorai_cond` (inductive type, `8` constructors, [`SpAorai.v`](./rocq/SpAorai.v)); `aorai_automaton` (record, `6` fields, [`SpAorai.v`](./rocq/SpAorai.v)); `inout_stmt` (inductive type, `7` constructors, [`SpInoutCallgraph.v`](./rocq/SpInoutCallgraph.v)); `dgraph` (record, `2` fields, [`SpBase.v`](./rocq/SpBase.v)).
+>
+> **Limits of the model:**
+>
+> - Locations are integers and a zone is a finite list of locations. (`loc` in [`SpBase.v`](./rocq/SpBase.v))
+> - Automaton guard terms have constant, variable, addition and subtraction forms. (`aorai_term` in [`SpAorai.v`](./rocq/SpAorai.v))
+> - The input-output statement type records the zones read and written by each statement rather than expressions. (`inout_stmt` in [`SpInoutCallgraph.v`](./rocq/SpInoutCallgraph.v))
+> - In the non-termination model a graph node carries a statement kind and boolean flags, including value-analysis reachability results supplied as inputs. (`nt_node` in [`SpNontermMisc.v`](./rocq/SpNontermMisc.v))
+>
+> **Operations:** `64` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `52` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal Rocq `9.2` + CompCert `3.18` (Track B) verification, OCaml `5.5.2`
 extraction, and offline 5-part differential validation of Frama-C `35.0~~dev`
 (`framac-dropin-src:local`, commit `438c6df4c2`) across ten specialized
@@ -18,7 +37,7 @@ trusted computing base boundaries are documented candidly in
 | Metric | Value | Source |
 | --- | --- | --- |
 | Track / Stack | Track B (`rocq-core 9.2.0`, `coq-flocq 4.2.2`, `coq-compcert 3.18`, `OCaml 5.5.2`, `zarith 1.14`) | [./docker/Dockerfile.rocq](./docker/Dockerfile.rocq) |
-| Rocq Modules / LoC | 12 `.v` files, 12,061 LoC (max 1,444 LoC/file) | [./rocq/rocq_report.json](./rocq/rocq_report.json) |
+| Rocq Modules / LoC | 12 `.v` files, 12,058 LoC (max 1,444 LoC/file) | [./rocq/rocq_report.json](./rocq/rocq_report.json) |
 | Proved Statements | 416 total (212 `Theorem`s + 204 `Lemma`s) | [./rocq/rocq_report.json](./rocq/rocq_report.json) |
 | Axiom Audit (`Print Assumptions`) | 212/212 audited: 203 Closed, 4 Stdlib.Reals-only, 5 CompCert bridge, 0 unexpected | [./rocq/axiom_coverage.json](./rocq/axiom_coverage.json) |
 | Proof & Extraction Hygiene | 0 `Admitted`, 0 warnings, 0 `Obj.magic`, 0 `assert false`, 0 `==`, 0 mutable refs | [./rocq/verify.sh](./rocq/verify.sh) |
@@ -41,7 +60,7 @@ trusted computing base boundaries are documented candidly in
 - [./rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (1,141 LoC): 36 `refute_buggy_*` / universally quantified `fixed_*_satisfies_spec` theorem pairs (72 theorems) for `SP-01` .. `SP-36`.
 - [./rocq/SpecializedPluginsApi.v](./rocq/SpecializedPluginsApi.v) (473 LoC): Extractable 116-operation API (`64` verified + `52` `_upstream`) with 14 top-level `api_*_spec` soundness theorems.
 - [./rocq/SpecializedPluginsCompCertBridge.v](./rocq/SpecializedPluginsCompCertBridge.v) (1,383 LoC): Direct bridge to upstream `coq-compcert 3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Events`, `Clight`, `ClightBigstep`) proving 12 bridge theorems across Aorai, Instantiate, Inout, Constant Propagation, Nonterm, and Loop Analysis.
-- [./rocq/Extract.v](./rocq/Extract.v) (491 LoC): Complete 212-theorem `Print Assumptions` audit and OCaml `5.5.2` extraction to [./rocq/extracted/specialized_plugins_core_rocq.ml](./rocq/extracted/specialized_plugins_core_rocq.ml) and [./rocq/extracted/specialized_plugins_core_rocq.mli](./rocq/extracted/specialized_plugins_core_rocq.mli).
+- [./rocq/Extract.v](./rocq/Extract.v) (488 LoC): Complete 212-theorem `Print Assumptions` audit and OCaml `5.5.2` extraction to [./rocq/extracted/specialized_plugins_core_rocq.ml](./rocq/extracted/specialized_plugins_core_rocq.ml) and [./rocq/extracted/specialized_plugins_core_rocq.mli](./rocq/extracted/specialized_plugins_core_rocq.mli).
 
 ## Confirmed Live Frama-C `35.0~~dev` Defects (`SP-01` .. `SP-36`)
 

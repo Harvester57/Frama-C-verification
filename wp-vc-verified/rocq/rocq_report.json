@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 15.936,
+  "build_time_seconds": 13.4,
   "wp_vc_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 3,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_vc_core_rocq.ml": "7948921b239326a88e970403a9e8fdf9970e91a24f3fa3c8b1a826cd7da75d14",
-    "extracted/wp_vc_core_rocq.mli": "c3d3065193ba555af1545ea9dee8ed3291ec225bf59fdc7559b7f6692bacccc0"
+    "extracted/wp_vc_core_rocq.ml": "ea7c0efd1bf26270825ca47da20dd30bc0f09d4e006fd3f3085ca596e2ae0c59",
+    "extracted/wp_vc_core_rocq.mli": "aa743f3ac5d2d5500634d1155aed36abe1b669742c11c086a4eff57dfec4d227"
   },
   "exported_operations_count": 65,
   "verified_operations_count": 52,
@@ -224,7 +224,7 @@
     "WpVcCompCertBridge.v": 4,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4643,
+  "rocq_loc_total": 4640,
   "rocq_loc_by_file": {
     "WpVcTypes.v": 546,
     "WpSem.v": 216,
@@ -235,12 +235,12 @@
     "NegativeWitnesses.v": 434,
     "WpVcApi.v": 327,
     "WpVcCompCertBridge.v": 229,
-    "Extract.v": 307
+    "Extract.v": 304
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_vc_core_rocq.ml": 2459,
-    "extracted/wp_vc_core_rocq.mli": 711
+    "extracted/wp_vc_core_rocq.ml": 2524,
+    "extracted/wp_vc_core_rocq.mli": 716
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

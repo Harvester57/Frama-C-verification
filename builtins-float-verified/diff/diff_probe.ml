@@ -11,8 +11,10 @@
            A sample outside the abstract result is a soundness failure; each
            failure is attributed to a known defect id or to "unexplained".
    Part E  the same cases on the verified extraction (Builtins_float_core_rocq,
-           libm functions passed as arguments; binary32 uses the oracle table
-           as libm), plus a precision comparison against the live transformer.
+           libm functions passed as arguments; in D2 the libm is the oracle
+           table, and off the table the C function of the format, see
+           [host_un] and [host_bin]), plus a precision comparison against the
+           live transformer.
 
    Writes DIFF_OUT (JSON) and exits 1 when Part E has a soundness failure or a
    crash, or when Part D has an unexplained failure. *)
@@ -112,6 +114,36 @@ let binops = [
   { bname = "atan2"; live2 = Fval.atan2; rocq2 = R.api_atan2; conc2 = Float.atan2 };
 ]
 
+(* The libm of a format at a point the oracle table does not hold: the C function of the host for
+   binary64, and for binary32 the C function Frama-C links (Typed_float calls powf, expf and the
+   others). The extraction asks its libm for points of its own choosing (pow asks at the integers
+   next to the bounds of the exponent): a libm that answers NaN there is not a power function, and
+   the theorems say nothing about it. *)
+module TF = K.Typed_float
+
+(* The same point of the oracle table: bit for bit, and any NaN for a NaN. OCaml's [=] and [compare]
+   take -0 for +0, and pow(-0, -7) = -infinity is not pow(+0, -7) = +infinity. *)
+let same_point u v =
+  (Float.is_nan u && Float.is_nan v) || Int64.equal (Int64.bits_of_float u) (Int64.bits_of_float v)
+
+let host_un is32 op x =
+  if not is32 then op.conc1 x
+  else
+    let f = match op.uname with
+      | "exp" -> Some TF.exp | "log" -> Some TF.log | "log10" -> Some TF.log10
+      | "cos" -> Some TF.cos | "sin" -> Some TF.sin
+      | "acos" -> Some TF.acos | "asin" -> Some TF.asin | "atan" -> Some TF.atan
+      | _ -> None in
+    match f with Some f -> TF.to_float (f (TF.single x)) | None -> Float.nan
+
+let host_bin is32 op a c =
+  if not is32 then op.conc2 a c
+  else
+    let f = match op.bname with
+      | "pow" -> Some TF.pow | "fmod" -> Some TF.fmod | "atan2" -> Some TF.atan2
+      | _ -> None in
+    match f with Some f -> TF.to_float (f (TF.single a) (TF.single c)) | None -> Float.nan
+
 (* --------------------------------------------------------------------------- *)
 (* Statistics                                                                  *)
 (* --------------------------------------------------------------------------- *)
@@ -127,13 +159,14 @@ type stats = {
   mutable rocq_tighter : int;
   mutable live_tighter : int;
   mutable incomparable : int;
+  mutable libm_off_table : int;  (* D2: calls of the libm at a point the oracle table does not hold *)
   attribution : (string, int) Hashtbl.t;
   mutable samples_out : string list;
 }
 
 let new_stats () = {
   cases = 0; samples = 0; live_unsound = 0; live_crash = 0; rocq_unsound = 0; rocq_crash = 0;
-  equal = 0; rocq_tighter = 0; live_tighter = 0; incomparable = 0;
+  equal = 0; rocq_tighter = 0; live_tighter = 0; incomparable = 0; libm_off_table = 0;
   attribution = Hashtbl.create 7; samples_out = [];
 }
 
@@ -294,13 +327,17 @@ let run_d2 () =
   let points l = List.sort_uniq compare (List.filter (fun x -> not (Float.is_nan x)) l) in
   List.iter
     (fun (suffix, kind, prec) ->
+       let is32 = suffix = "f" in
        List.iter (fun op ->
            let name = op.uname ^ suffix in
            match Hashtbl.find_opt oracle_un name with
            | None -> ()
            | Some tab ->
-             let libm x = try List.assoc x tab with Not_found -> Float.nan in
              let st = stats_of ("D2." ^ name) in
+             let libm x =
+               match List.find_opt (fun (v, _) -> same_point v x) tab with
+               | Some (_, r) -> r
+               | None -> st.libm_off_table <- st.libm_off_table + 1; host_un is32 op x in
              let xs = points (List.map fst tab) in
              (* singletons, then every interval between two oracle points *)
              List.iter (fun x ->
@@ -318,11 +355,11 @@ let run_d2 () =
            | None -> ()
            | Some tab ->
              let libm a c =
-               match List.find_opt (fun (x, y, _) -> x = a && y = c
-                                                     || (Float.is_nan x && Float.is_nan a && y = c)
-                                                     || (x = a && Float.is_nan y && Float.is_nan c)) tab with
+               match List.find_opt (fun (x, y, _) -> same_point x a && same_point y c) tab with
                | Some (_, _, r) -> r
-               | None -> Float.nan in
+               | None ->
+                 let st = stats_of ("D2." ^ name) in
+                 st.libm_off_table <- st.libm_off_table + 1; host_bin is32 op a c in
              let st = stats_of ("D2." ^ name) in
              let xs = points (List.map (fun (x, _, _) -> x) tab) in
              let pairs = List.filter (fun (x, y) -> tle x y) (List.concat_map (fun x -> List.map (fun y -> (x, y)) xs) xs) in
@@ -497,9 +534,9 @@ let run () =
            let attr = String.concat ","
                (Hashtbl.fold (fun k v acc -> Printf.sprintf "\"%s\":%d" k v :: acc) s.attribution []) in
            Printf.sprintf
-             "\"%s\":{\"cases\":%d,\"samples\":%d,\"live_unsound\":%d,\"live_crash\":%d,\"rocq_unsound\":%d,\"rocq_crash\":%d,\"equal\":%d,\"rocq_tighter\":%d,\"live_tighter\":%d,\"incomparable\":%d,\"attribution\":{%s},\"failure_samples\":[%s]}"
+             "\"%s\":{\"cases\":%d,\"samples\":%d,\"live_unsound\":%d,\"live_crash\":%d,\"rocq_unsound\":%d,\"rocq_crash\":%d,\"equal\":%d,\"rocq_tighter\":%d,\"live_tighter\":%d,\"incomparable\":%d,\"libm_off_table\":%d,\"attribution\":{%s},\"failure_samples\":[%s]}"
              n s.cases s.samples s.live_unsound s.live_crash s.rocq_unsound s.rocq_crash s.equal s.rocq_tighter
-             s.live_tighter s.incomparable attr
+             s.live_tighter s.incomparable s.libm_off_table attr
              (String.concat "," (List.map (fun m -> "\"" ^ json_escape m ^ "\"") (List.rev s.samples_out))))
          names) in
   let prem_json = String.concat "," (List.map (fun (k, v) -> Printf.sprintf "\"%s\":%d" k v) (List.rev !premises)) in

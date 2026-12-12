@@ -82,6 +82,77 @@
   "theorems_reported": 40,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "expr",
+    "file": "rocq/ValuationTypes.v",
+    "line": 150,
+    "text": "Expressions are integer-valued: there is no constructor for floating-point constants or operators, and a pointer is the integer identifier of a base."
+   },
+   {
+    "at": "cval",
+    "file": "rocq/ValuationTypes.v",
+    "line": 210,
+    "text": "A concrete cell is uninitialized or a mathematical integer."
+   },
+   {
+    "at": "stmt",
+    "file": "rocq/EvalTransferApi.v",
+    "line": 185,
+    "text": "The statement type has no loop and no call constructor; a call is a separate transfer taking a callee record whose body is an abstract summary function."
+   },
+   {
+    "at": "acell",
+    "file": "rocq/ValuationTypes.v",
+    "line": 405,
+    "text": "An abstract cell holds an optional interval and a may-be-uninitialized flag; memory is indexed by base and cell offset."
+   }
+  ],
+  "model": "A forward and backward evaluator over an integer expression type (constants, reads of a variable or memory cell, unary and binary operators, casts) that fills a cache of records holding an interval, a reductness, a volatile flag, alarms and candidate bases. Statement transfer covers assignment, block copy, assumption, sequence and conditional over an abstract memory that maps a base and a cell offset to an abstract cell.",
+  "types": [
+   {
+    "count": 6,
+    "file": "rocq/ValuationTypes.v",
+    "kind": "inductive",
+    "line": 150,
+    "name": "expr"
+   },
+   {
+    "count": 6,
+    "file": "rocq/ValuationTypes.v",
+    "kind": "record",
+    "line": 536,
+    "name": "vrecord"
+   },
+   {
+    "file": "rocq/ValuationTypes.v",
+    "kind": "definition",
+    "line": 410,
+    "name": "amem"
+   },
+   {
+    "count": 6,
+    "file": "rocq/EvalTransferApi.v",
+    "kind": "inductive",
+    "line": 185,
+    "name": "stmt"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 30,
@@ -124,7 +195,7 @@
    "Qed": 188
   },
   "files": 8,
-  "lines": 4694,
+  "lines": 4680,
   "no_quantifier_or_binder": 15,
   "section_assumptions": {
    "Context": 0,

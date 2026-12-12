@@ -304,7 +304,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     assert data["schema_version"] == 1
     assert data["status"] == "passed"
     assert data["passed"] is True
-    assert data["frama_c_version"] == "34.0~beta"
+    assert data["frama_c_version"] == "35.0~~dev"
     assert data["ocaml_version"] == "5.5.2"
     assert data["subdiv_core_failure_samples"] == []
     assert data["framac_unexplained_samples"] == []

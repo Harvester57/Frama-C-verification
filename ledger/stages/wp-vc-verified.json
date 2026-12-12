@@ -119,6 +119,77 @@
   "theorems_reported": 81,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "mem",
+    "file": "rocq/WpVcTypes.v",
+    "line": 30,
+    "text": "Memory maps a base variable and an integer offset to an unbounded integer; machine integer ranges, pointer values and floating-point values are not modelled."
+   },
+   {
+    "at": "expr",
+    "file": "rocq/WpVcTypes.v",
+    "line": 78,
+    "text": "Expressions are constants, variables, indexed reads of a named base, binary operators, negation and logical not; address-of, dereference, casts and field access are not constructors."
+   },
+   {
+    "at": "wp",
+    "file": "rocq/WpCfgCalculus.v",
+    "line": 119,
+    "text": "The calculus recurses on structured statements; there is no control-flow graph type and no goto statement."
+   },
+   {
+    "at": "aloc",
+    "file": "rocq/WpVcTypes.v",
+    "line": 148,
+    "text": "Assigns locations have constant offsets: one cell, a closed range of cells, or every cell of a base."
+   }
+  ],
+  "model": "A weakest-precondition function over a structured statement language (assignment, store, conditional, annotated loop, break, continue, return, assertion, label, switch, contract call) producing predicates with labels and memory-state transformers, over a memory that maps a base variable and an offset to an integer. Sequents over integer formulas with simplifier functions and tactic functions that return lists of sequents.",
+  "types": [
+   {
+    "count": 13,
+    "file": "rocq/WpVcTypes.v",
+    "kind": "inductive",
+    "line": 504,
+    "name": "stmt"
+   },
+   {
+    "count": 16,
+    "file": "rocq/WpVcTypes.v",
+    "kind": "inductive",
+    "line": 274,
+    "name": "pred"
+   },
+   {
+    "file": "rocq/WpVcTypes.v",
+    "kind": "definition",
+    "line": 30,
+    "name": "mem"
+   },
+   {
+    "count": 2,
+    "file": "rocq/WpConditions.v",
+    "kind": "record",
+    "line": 193,
+    "name": "sequent"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 76,
@@ -153,7 +224,7 @@
    "Qed": 191
   },
   "files": 10,
-  "lines": 4643,
+  "lines": 4640,
   "no_quantifier_or_binder": 33,
   "section_assumptions": {
    "Context": 0,

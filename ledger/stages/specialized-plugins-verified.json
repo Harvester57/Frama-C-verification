@@ -178,6 +178,78 @@
   "theorems_reported": 212,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "loc",
+    "file": "rocq/SpBase.v",
+    "line": 17,
+    "text": "Locations are integers and a zone is a finite list of locations."
+   },
+   {
+    "at": "aorai_term",
+    "file": "rocq/SpAorai.v",
+    "line": 76,
+    "text": "Automaton guard terms have constant, variable, addition and subtraction forms."
+   },
+   {
+    "at": "inout_stmt",
+    "file": "rocq/SpInoutCallgraph.v",
+    "line": 799,
+    "text": "The input-output statement type records the zones read and written by each statement rather than expressions."
+   },
+   {
+    "at": "nt_node",
+    "file": "rocq/SpNontermMisc.v",
+    "line": 256,
+    "text": "In the non-termination model a graph node carries a statement kind and boolean flags, including value-analysis reachability results supplied as inputs."
+   }
+  ],
+  "model": "A bundle of per-plug-in models over integer locations and finite zones: automaton guards and transitions with counter ranges, zone-level statements recording what is read and written, directed graphs with reachability, loop instructions with an abstract counter, a control-flow graph whose nodes carry a statement kind and boolean flags, a type-shape enumeration for library-call specialisation, and expression types for constant folding and volatile rewriting. Operations are simplifications, transfer functions and reachability queries over these types.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/SpAorai.v",
+    "kind": "inductive",
+    "line": 120,
+    "name": "aorai_cond"
+   },
+   {
+    "count": 6,
+    "file": "rocq/SpAorai.v",
+    "kind": "record",
+    "line": 1225,
+    "name": "aorai_automaton"
+   },
+   {
+    "count": 7,
+    "file": "rocq/SpInoutCallgraph.v",
+    "kind": "inductive",
+    "line": 799,
+    "name": "inout_stmt"
+   },
+   {
+    "count": 2,
+    "file": "rocq/SpBase.v",
+    "kind": "record",
+    "line": 620,
+    "name": "dgraph"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 203,
@@ -213,7 +285,7 @@
    "Qed": 416
   },
   "files": 12,
-  "lines": 12061,
+  "lines": 12058,
   "no_quantifier_or_binder": 25,
   "section_assumptions": {
    "Context": 0,

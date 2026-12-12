@@ -87,6 +87,78 @@
   "theorems_reported": 73,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "pentry",
+    "file": "rocq/KernelSpecTypes.v",
+    "line": 85,
+    "text": "A property is an integer identifier with a kind and a list of emissions; its predicate and program location are not represented."
+   },
+   {
+    "at": "gexpr",
+    "file": "rocq/KernelSpecTypes.v",
+    "line": 138,
+    "text": "Ghost-language expressions are constants, variables, a dereference of a variable and addition, over a memory that maps each location to an integer."
+   },
+   {
+    "at": "cty",
+    "file": "rocq/KernelSpecTypes.v",
+    "line": 182,
+    "text": "Prototype parameter types are int, char, void, pointer and struct, a struct being described only by whether it has a pointer field."
+   },
+   {
+    "at": "ival",
+    "file": "rocq/KernelSpecTypes.v",
+    "line": 257,
+    "text": "Abstract values are small integer sets, integer intervals with congruence and float intervals; pointer values are not constructors."
+   }
+  ],
+  "model": "A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term.",
+  "types": [
+   {
+    "count": 11,
+    "file": "rocq/KernelSpecTypes.v",
+    "kind": "inductive",
+    "line": 51,
+    "name": "cstatus"
+   },
+   {
+    "count": 6,
+    "file": "rocq/KernelSpecTypes.v",
+    "kind": "inductive",
+    "line": 159,
+    "name": "gstmt"
+   },
+   {
+    "count": 7,
+    "file": "rocq/KernelSpecTypes.v",
+    "kind": "inductive",
+    "line": 207,
+    "name": "aloc"
+   },
+   {
+    "count": 3,
+    "file": "rocq/KernelSpecTypes.v",
+    "kind": "inductive",
+    "line": 257,
+    "name": "ival"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 47,
@@ -121,7 +193,7 @@
    "Qed": 135
   },
   "files": 9,
-  "lines": 3117,
+  "lines": 3114,
   "no_quantifier_or_binder": 36,
   "section_assumptions": {
    "Context": 0,

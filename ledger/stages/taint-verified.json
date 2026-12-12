@@ -195,6 +195,78 @@
   "theorems_reported": 287,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "deps",
+    "file": "rocq/TaintDomain.v",
+    "line": 27,
+    "text": "Expressions are given by two zones, the bits read for the value and the bits read for addresses; expression syntax is not an argument of the transfers."
+   },
+   {
+    "at": "api_mt_assume",
+    "file": "rocq/TaintApi.v",
+    "line": 195,
+    "text": "A condition is given by the zone it reads."
+   },
+   {
+    "at": "ts_assign",
+    "file": "rocq/TaintDomain.v",
+    "line": 230,
+    "text": "The post-dominator relation between statements is a function supplied by the caller."
+   },
+   {
+    "at": "taint_hc_hooks",
+    "file": "rocq/TaintTypes.v",
+    "line": 570,
+    "text": "Hash-consing and fast equality are a record of functions supplied by the caller."
+   }
+  ],
+  "model": "A taint state per namespace made of a zone of data-tainted bits, a zone of control-tainted bits, a set of active assume statements and a tainted-call flag, with zones as maps from base identifiers to bit intervals. Transfer operations for assignment, assumption, calls, scopes and annotations take the zones that expressions and lvalues depend on.",
+  "types": [
+   {
+    "count": 4,
+    "file": "rocq/TaintTypes.v",
+    "kind": "record",
+    "line": 518,
+    "name": "single_taint_state"
+   },
+   {
+    "count": 2,
+    "file": "rocq/TaintTypes.v",
+    "kind": "inductive",
+    "line": 544,
+    "name": "multi_taint_state"
+   },
+   {
+    "count": 2,
+    "file": "rocq/TaintZone.v",
+    "kind": "inductive",
+    "line": 126,
+    "name": "tzone"
+   },
+   {
+    "count": 2,
+    "file": "rocq/TaintDomain.v",
+    "kind": "record",
+    "line": 27,
+    "name": "deps"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 269,
@@ -226,7 +298,7 @@
    "Qed": 416
   },
   "files": 10,
-  "lines": 10847,
+  "lines": 10840,
   "no_quantifier_or_binder": 31,
   "section_assumptions": {
    "Context": 0,

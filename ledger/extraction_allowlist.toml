@@ -100,19 +100,6 @@ pairs = [
   ["Binary.BSN2B'", "(fun prec emax x -> bSN2B prec emax (B754_nan0 (false, Zarith_shim.z_one)) x)"],
 ]
 
-[[constants]]
-verdict = "placeholder"
-why = "Stands in for a function the stage is not expected to call. It does not compute that function: it returns an argument unchanged, returns a fixed pair, or raises."
-pairs = [
-  ["Pos.double_mask", "(fun x -> x)"],
-  ["Pos.double_pred_mask", "(fun x -> x)"],
-  ["Pos.sqrtrem", "(fun a -> (a, a))"],
-  ["Pos.sqrtrem_step", "(fun _ _ p -> p)"],
-  ["Pos.sub_mask", "(fun _ _ -> assert false)"],
-  ["Pos.sub_mask_carry", "(fun _ _ -> assert false)"],
-  ["Pos.succ_double_mask", "(fun x -> x)"],
-]
-
 [[inductives]]
 rocq = "N"
 constructors = 2
@@ -373,152 +360,16 @@ why = "Maps `string` to `char list`. It also loads `ExtrOcamlChar`, which maps `
 name = "ExtrOcamlNativeString"
 why = "Maps `string` to the native OCaml string, with its constructors, its match function and five string functions written in OCaml. It also loads `ExtrOcamlChar` and `ExtrOcamlBasic`."
 
-# Cases where a realization that is not accepted shares its OCaml text with an accepted realization of the
-# same file, and that file's extracted OCaml uses the text. The OCaml alone does not show which Rocq
-# definition an occurrence stands for, and nobody has established it from the Rocq sources. They are pinned
-# here so that a NEW case fails the gate. An entry is removed when the case is settled: by a finding, or
-# because the text is no longer used.
+# [[unsettled]] entries: none at present.
+# An entry pins a case where a realization that is not accepted shares its OCaml text with an accepted
+# realization of the same file, and that file's extracted OCaml uses the text, so the OCaml alone does not
+# show which Rocq definition an occurrence stands for. Fields: `rocq`, `ocaml`, `stages`. A NEW case fails
+# the gate; an entry is removed when the case is settled: by a finding, or because the text is no longer
+# used.
 
-[[unsettled]]
-rocq = "N.pos_div_eucl"
-ocaml = "Zarith_shim.z_fdiv_rem"
-stages = [
-  "cil-verified",
-  "eacsl-verified",
-  "engine-verified",
-  "partitioning-verified",
-  "rich-engine-verified",
-  "rte-verified",
-  "subdivided-eval-verified",
-  "wp-qed-verified",
-]
-
-[[unsettled]]
-rocq = "N.sub"
-ocaml = "Zarith_shim.z_sub"
-stages = [
-  "apron-glue-verified",
-  "builtins-float-verified",
-  "builtins-mem-verified",
-  "cvalue-verified",
-  "domain-product-verified",
-  "engine-verified",
-  "eva-gap-verified",
-  "eva-infra-verified",
-  "eval-transfer-verified",
-  "fval-verified",
-  "init-scoping-verified",
-  "ival-verified",
-  "logic-eval-ext-verified",
-  "logic-eval-verified",
-  "model-verified",
-  "multidim-verified",
-  "numerors-verified",
-  "octagons-verified",
-  "offsetmap-verified",
-  "partitioning-verified",
-  "rich-engine-verified",
-  "subdivided-eval-verified",
-  "symbolic-locs-verified",
-  "taint-verified",
-  "traces-verified",
-]
-
-[[unsettled]]
-rocq = "Pos.div2"
-ocaml = "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)"
-stages = [
-  "cil-verified",
-  "hptmap-verified",
-  "rte-verified",
-]
-
-[[unsettled]]
-rocq = "Pos.double_mask"
-ocaml = "(fun x -> x)"
-stages = [
-  "equality-verified",
-  "gauges-verified",
-  "logic-eval-ext-verified",
-  "numerors-verified",
-  "octagons-verified",
-]
-
-[[unsettled]]
-rocq = "Pos.double_pred_mask"
-ocaml = "(fun x -> x)"
-stages = [
-  "equality-verified",
-  "gauges-verified",
-  "logic-eval-ext-verified",
-  "numerors-verified",
-  "octagons-verified",
-]
-
-[[unsettled]]
-rocq = "Pos.sub"
-ocaml = "Zarith_shim.z_sub"
-stages = [
-  "apron-glue-verified",
-  "builtins-float-verified",
-  "builtins-mem-verified",
-  "cvalue-verified",
-  "domain-product-verified",
-  "engine-verified",
-  "eva-gap-verified",
-  "eva-infra-verified",
-  "eval-transfer-verified",
-  "fval-verified",
-  "init-scoping-verified",
-  "ival-verified",
-  "logic-eval-ext-verified",
-  "logic-eval-verified",
-  "model-verified",
-  "multidim-verified",
-  "numerors-verified",
-  "offsetmap-verified",
-  "partitioning-verified",
-  "rich-engine-verified",
-  "subdivided-eval-verified",
-  "symbolic-locs-verified",
-  "taint-verified",
-  "traces-verified",
-]
-
-[[unsettled]]
-rocq = "Pos.succ_double_mask"
-ocaml = "(fun x -> x)"
-stages = [
-  "equality-verified",
-  "gauges-verified",
-  "logic-eval-ext-verified",
-  "numerors-verified",
-  "octagons-verified",
-]
-
-[[unsettled]]
-rocq = "Z.pos_div_eucl"
-ocaml = "Zarith_shim.z_fdiv_rem"
-stages = [
-  "cil-verified",
-  "eacsl-verified",
-  "engine-verified",
-  "partitioning-verified",
-  "rich-engine-verified",
-  "rte-verified",
-  "subdivided-eval-verified",
-  "wp-qed-verified",
-]
-
-[[unsettled]]
-rocq = "Z.to_pos"
-ocaml = "(fun x -> x)"
-stages = [
-  "octagons-verified",
-  "symbolic-locs-verified",
-]
-
-# Uses, in committed extracted OCaml, of a realization that does not compute its Rocq function.
+# [[findings]] entries: none at present.
+# An entry records a use, in committed extracted OCaml, of a realization that does not compute its Rocq
+# function. Fields: `stage`, `rocq`, `ocaml`, `basis`, `sites`, `note`, `evidence`.
 # basis "text":   the realization text is applied in the extracted OCaml and realizes nothing else in that
 #                 stage; the ledger counts the occurrences.
 # basis "source": the text is shared with an accepted realization, so the OCaml text alone does not show
@@ -526,78 +377,6 @@ stages = [
 #                 source (`contains`) and the extracted expression (`extracted`); the gate fails when
 #                 either quotation is no longer in the tree.
 # `sites` and `note` are the reviewer's reading of the code and are printed as such.
-
-[[findings]]
-stage = "acsl-typing-verified"
-rocq = "Z.modulo"
-ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)"
-basis = "text"
-sites = "extracted `zerem` (`a mod |b|`) and a wrap-around helper"
-note = "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established."
-
-[[findings]]
-stage = "kernel-stdlib-aux-verified"
-rocq = "Z.modulo"
-ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)"
-basis = "text"
-sites = "extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders"
-note = "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established."
-
-[[findings]]
-stage = "parser-verified"
-rocq = "Z.modulo"
-ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)"
-basis = "text"
-sites = "`eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte`"
-note = "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant."
-
-[[findings]]
-stage = "acsl-typing-verified"
-rocq = "Z.div_eucl"
-ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)"
-basis = "text"
-sites = "extracted Flocq division code"
-note = "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established."
-
-[[findings]]
-stage = "kernel-stdlib-aux-verified"
-rocq = "Z.div_eucl"
-ocaml = "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)"
-basis = "text"
-sites = "extracted CompCert `divmodu2`"
-note = "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call."
-
-[[findings]]
-stage = "eva-gap-verified"
-rocq = "Z.to_pos"
-ocaml = "(fun x -> x)"
-basis = "source"
-sites = "`z_pos_pow`"
-note = "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established."
-evidence = [
-  { source = "eva-gap-verified/rocq/EvaGapFloatField.v", contains = "Z.to_pos (Z.pow base e)", extracted = "(fun x -> x) (Zarith_shim.z_pow base e)" },
-]
-
-[[findings]]
-stage = "logic-eval-ext-verified"
-rocq = "Z.to_pos"
-ocaml = "(fun x -> x)"
-basis = "source"
-sites = "`api_q`"
-note = "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument."
-evidence = [
-  { source = "logic-eval-ext-verified/rocq/LogicEvalExtApi.v", contains = "Qmake num (Z.to_pos den)", extracted = "qden = ((fun x -> x) den)" },
-]
-
-[[findings]]
-stage = "numerors-verified"
-rocq = "Z.to_pos"
-ocaml = "(fun x -> x)"
-basis = "source"
-sites = "`qnorm`, `pow2q`, `qsqrt_pair`"
-note = "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed."
-evidence = [
-  { source = "numerors-verified/rocq/NumScalar.v", contains = "Z.to_pos (Z.div d g)", extracted = "((fun x -> x) (Zarith_shim.z_fdiv d g))" },
-  { source = "numerors-verified/rocq/NumScalar.v", contains = "Z.to_pos (Z.pow 2 (- e))", extracted = "((fun x -> x) (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Zarith_shim.z_opp e)))" },
-  { source = "numerors-verified/rocq/FieldInterval.v", contains = "Z.to_pos (Zpos (Qden q) * sqrt_scale)", extracted = "let d = (fun x -> x) (Zarith_shim.z_mul q0.qden sqrt_scale) in" },
-]
+#
+# The eight findings and nine unsettled cases recorded on 2026-12-12 were closed the same day by replacing
+# the realizations with texts that compute the Rocq function and re-extracting every stage.

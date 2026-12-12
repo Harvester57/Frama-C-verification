@@ -116,6 +116,75 @@
   "theorems_reported": 151,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "term",
+    "file": "rocq/LogicTypes.v",
+    "line": 60,
+    "text": "Terms have integer constants, bound variables, addresses, memory reads, unary and arithmetic binary operators, pointer addition, casts, base address, offset, block length, conditionals and label shifts; floating-point terms and logic function application are not constructors."
+   },
+   {
+    "at": "label",
+    "file": "rocq/LogicTypes.v",
+    "line": 36,
+    "text": "Labels are the current state and the pre-state only."
+   },
+   {
+    "file": "rocq/UpstreamModels.v",
+    "text": "Set results, subset, comprehensions, alignment, casts from floating-point values and aggregate initialization are separate decision functions outside the term and predicate syntax."
+   },
+   {
+    "at": "astate",
+    "file": "rocq/MemPredicates.v",
+    "line": 216,
+    "text": "An abstract state is a list binding a pair of base and offset to an abstract value or to uninitialized."
+   }
+  ],
+  "model": "A syntax of logic terms and predicates (integer arithmetic, casts, pointer arithmetic, memory reads, relations, connectives, bounded quantifiers, validity, separation and initialization) with a concrete three-valued evaluator and an abstract evaluator. The abstract evaluator works on a list of cells bound to an integer interval, a list of bases with offset intervals, or uninitialized, and returns a value or a three-valued status.",
+  "types": [
+   {
+    "count": 14,
+    "file": "rocq/LogicTypes.v",
+    "kind": "inductive",
+    "line": 60,
+    "name": "term"
+   },
+   {
+    "count": 14,
+    "file": "rocq/LogicTypes.v",
+    "kind": "inductive",
+    "line": 75,
+    "name": "pred"
+   },
+   {
+    "count": 2,
+    "file": "rocq/MemPredicates.v",
+    "kind": "inductive",
+    "line": 135,
+    "name": "aval"
+   },
+   {
+    "file": "rocq/MemPredicates.v",
+    "kind": "definition",
+    "line": 216,
+    "name": "astate"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 143,
@@ -148,7 +217,7 @@
    "Qed": 220
   },
   "files": 9,
-  "lines": 4803,
+  "lines": 4789,
   "no_quantifier_or_binder": 73,
   "section_assumptions": {
    "Context": 0,

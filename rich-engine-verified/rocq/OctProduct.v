@@ -107,18 +107,21 @@ Definition kind_int (k : OctTypes.var_kind) : bool :=
 
 Definition int_only_b (st : oct) : bool :=
   forallb (fun e => kind_int (OctTypes.diamond_kind (OctTypes.oe_diamond e)))
-    (OctTypes.os_octs st) &&
+    (OctTypes.oct_entries st) &&
   forallb (fun e => kind_int (OctTypes.ov_kind (OctTypes.ie_val e)))
-    (OctTypes.os_itvs st).
+    (OctTypes.itv_entries st).
 
-Lemma int_only_b_sound : forall st, int_only_b st = true -> OctTypes.int_only_oct st.
+Lemma int_only_b_sound : forall st,
+  wf_oct st -> int_only_b st = true -> OctTypes.int_only_oct st.
 Proof.
-  intros st H. unfold int_only_b in H. apply andb_prop in H. destruct H as [A B].
-  rewrite forallb_forall in A, B. split; apply Forall_forall; intros e He.
-  - specialize (A e He). destruct (OctTypes.diamond_kind (OctTypes.oe_diamond e));
-      [reflexivity | discriminate A].
-  - specialize (B e He). destruct (OctTypes.ov_kind (OctTypes.ie_val e));
-      [reflexivity | discriminate B].
+  intros st W H. unfold int_only_b in H. apply andb_prop in H. destruct H as [A B].
+  rewrite forallb_forall in A, B. split.
+  - intros p d Hf. apply (proj2 (OctTypes.oct_entries_In_iff st p d W)) in Hf.
+    specialize (A _ Hf). cbn in A.
+    destruct (OctTypes.diamond_kind d); [reflexivity | discriminate A].
+  - intros v ov Hf. apply (proj2 (OctTypes.itv_entries_In_iff st v ov W)) in Hf.
+    specialize (B _ Hf). cbn in B.
+    destruct (OctTypes.ov_kind ov); [reflexivity | discriminate B].
 Qed.
 
 (** ========================================================================= *)
@@ -180,7 +183,7 @@ Lemma op_copy_sound : forall x y oc le v,
 Proof.
   intros x y oc le v W G Hy. unfold op_copy.
   destruct (int_only_b oc) eqn:IO; [|apply op_forget_sound; assumption].
-  apply int_only_b_sound in IO.
+  apply (int_only_b_sound _ W) in IO.
   destruct (OctTransfer.oct_assign_copy_offset_sound_discrete true (Z.pos x) (Z.pos y)
               false (IvalSpec.inject_singleton 0) oc (tenv le) 0 W IO
               (IvalSpec.inject_singleton_wf 0) G
@@ -224,7 +227,7 @@ Proof.
       rewrite (tenv_pos _ _ _ Hy). reflexivity.
     + apply op_copy_sound; assumption.
   - destruct (int_only_b oc) eqn:IO; [|apply op_forget_sound; assumption].
-    apply int_only_b_sound in IO.
+    apply (int_only_b_sound _ W) in IO.
     destruct (OctTransfer.oct_assign_int_checked_sound_discrete true 32 true (Z.pos x)
                 (Z.pos y) false c oc (tenv le) ltac:(lia) W IO G) as (st' & E & G').
     rewrite E. apply goct_set. cbn zeta in G'.
@@ -458,7 +461,7 @@ Proof.
   cbn [op_guard]. destruct (rel_of b0) as [[r c]|] eqn:R; [|exact Id].
   destruct (is_si t0 && is_si t1 && int_only_b oc) eqn:S; [|exact Id].
   apply andb_prop in S. destruct S as [S IO]. apply andb_prop in S. destruct S as [S1 S2].
-  apply int_only_b_sound in IO.
+  apply (int_only_b_sound _ W) in IO.
   destruct (eval_binop_inv _ _ _ _ _ _ _ _ _ Ev) as (v1 & v2 & E1 & E2 & Hs).
   cbn [typeof] in Hs. rewrite (rel_of_sem _ _ _ _ _ _ _ _ _ R) in Hs.
   destruct (sem_cmp_si _ _ _ _ _ _ _ S1 S2 Hs) as (i1 & i2 & -> & -> & ->).
@@ -580,7 +583,7 @@ Proof.
   destruct (am_find (Z.pos x) tm) as [tv|] eqn:F; [|exact G].
   destruct (tv_signed tv && int1 (tv_val tv) && int_only_b oc) eqn:S; [|exact G].
   apply andb_prop in S. destruct S as [S IO]. apply andb_prop in S. destruct S as [Sg I1].
-  apply int_only_b_sound in IO.
+  apply (int_only_b_sound _ W) in IO.
   destruct (EvalExprs.cv_bounds (tv_val tv)) as [[lo hi]|] eqn:B; [|exact G].
   destruct (ord_ok lo hi) eqn:O; [|exact G].
   pose proof (Gt x tv v F Hx) as Gv. unfold gamma_tval in Gv. rewrite Sg in Gv.
@@ -636,7 +639,7 @@ Proof.
   destruct (am_find (Z.pos x) tm) as [tv|] eqn:F; [|exact Gt].
   destruct (tv_signed tv && int1 (tv_val tv) && int_only_b oc) eqn:S; [|exact Gt].
   apply andb_prop in S. destruct S as [S IO]. apply andb_prop in S. destruct S as [Sg I1].
-  apply int_only_b_sound in IO.
+  apply (int_only_b_sound _ W) in IO.
   destruct (OctTransfer.oct_infer_var_interval_sound_discrete (Z.pos x) oc (tenv le)
               W IO G) as (t & E & Gz).
   rewrite E. destruct (ord_ok (IvalSpec.min t) (IvalSpec.max t)) eqn:O; [|exact Gt].
@@ -727,7 +730,7 @@ Theorem op_eval_add_sound : forall x y oc le i1 i2 c,
 Proof.
   intros x y oc le i1 i2 c W G Hx Hy H. unfold op_eval_add in H.
   destruct (int_only_b oc) eqn:IO; [|discriminate H].
-  apply int_only_b_sound in IO.
+  apply (int_only_b_sound _ W) in IO.
   destruct (OctTransfer.oct_eval_add_sound_discrete (Z.pos x) (Z.pos y) oc (tenv le) W IO G)
     as (t & E & Gt).
   pose proof (proj1 (OctTransfer.oct_eval_add_wf (Z.pos x) (Z.pos y) OctTypes.VKInt oc W)) as Wt.
@@ -744,7 +747,7 @@ Theorem op_eval_sub_sound : forall x y oc le i1 i2 c,
 Proof.
   intros x y oc le i1 i2 c W G Hx Hy H. unfold op_eval_sub in H.
   destruct (int_only_b oc) eqn:IO; [|discriminate H].
-  apply int_only_b_sound in IO.
+  apply (int_only_b_sound _ W) in IO.
   destruct (OctTransfer.oct_eval_sub_sound_discrete (Z.pos x) (Z.pos y) oc (tenv le) W IO G)
     as (t & E & Gt).
   pose proof (proj1 (OctTransfer.oct_eval_sub_wf (Z.pos x) (Z.pos y) OctTypes.VKInt oc W)) as Wt.

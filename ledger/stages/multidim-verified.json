@@ -112,6 +112,78 @@
   "theorems_reported": 124,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "bit_eqb",
+    "file": "rocq/MultidimTypes.v",
+    "line": 150,
+    "text": "Scalar cell contents are uninitialized, an integer or an address; floats and reinterpretation of a cell at another scalar type are outside the model."
+   },
+   {
+    "at": "gamma_bit_top",
+    "file": "rocq/MultidimTypes.v",
+    "line": 273,
+    "text": "An abstract scalar is an integer interval or a set of bases; small integer sets and floats are not kept."
+   },
+   {
+    "at": "gamma_mval_top",
+    "file": "rocq/MultidimTypes.v",
+    "line": 588,
+    "text": "A segmentation bound is a constant or a variable plus a constant; other expressions are not bounds."
+   },
+   {
+    "at": "mem",
+    "file": "rocq/MultidimTypes.v",
+    "line": 795,
+    "text": "The abstract memory type is a tree for the content of one base; it has no map from bases to trees."
+   }
+  ],
+  "model": "An abstract memory tree for one base whose leaves are scalar values (an integer interval or a set of bases, with an initialization flag), whose arrays are lists of segments between symbolic bounds, and whose structures are field lists or disjunctions keyed by field valuations. Operations read, write, erase, join and widen such trees along abstract offsets made of index ranges and field accesses.",
+  "types": [
+   {
+    "count": 6,
+    "file": "rocq/MultidimTypes.v",
+    "kind": "inductive",
+    "line": 795,
+    "name": "mem"
+   },
+   {
+    "count": 3,
+    "file": "rocq/MultidimTypes.v",
+    "kind": "inductive",
+    "line": 1104,
+    "name": "aoffset"
+   },
+   {
+    "count": 3,
+    "file": "rocq/MultidimTypes.v",
+    "kind": "inductive",
+    "line": 284,
+    "name": "sval"
+   },
+   {
+    "count": 2,
+    "file": "rocq/MultidimTypes.v",
+    "kind": "inductive",
+    "line": 597,
+    "name": "mbound"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 95,
@@ -145,7 +217,7 @@
    "Qed": 400
   },
   "files": 9,
-  "lines": 9698,
+  "lines": 9674,
   "no_quantifier_or_binder": 35,
   "section_assumptions": {
    "Context": 0,

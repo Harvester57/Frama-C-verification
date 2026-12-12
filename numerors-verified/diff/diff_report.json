@@ -5,7 +5,7 @@
   "probe": 0,
   "snippets": 0
  },
- "frama_c_version": "34.0~beta (Selenium)",
+ "frama_c_version": "35.0~~dev (Bromine)",
  "part_a_c99_mpfr_oracle": {
   "builds": [
    "gcc -O0",
@@ -368,30 +368,30 @@
    },
    {
     "absolute": [
-     -4.4408920985e-16,
-     4.4408920985e-16
+     0.0,
+     0.0
     ],
     "control_ok": true,
-    "expected_reproduced": false,
+    "expected_reproduced": true,
     "id": "live_sterbenz_zero_endpoint",
     "issue": 139,
     "kind": "zero_error_claimed",
     "passed": true,
-    "reproduced": false
+    "reproduced": true
    }
   ],
-  "frama_c_version": "34.0~beta (Selenium)",
-  "target": "beta"
+  "frama_c_version": "35.0~~dev (Bromine)",
+  "target": "master"
  },
  "part_c_seeded_snippets": {
   "failures": [],
   "framac_crashes": 0,
   "framac_soundness_failures": 0,
-  "known_violations": 6,
+  "known_violations": 0,
   "programs": 40,
   "seed": 42,
   "top_values": 0,
-  "variables_checked": 251
+  "variables_checked": 294
  },
  "part_d_e_direct_and_extraction": {
   "checks": [
@@ -486,8 +486,8 @@
     "ok": true
    },
    {
-    "detail": "34.0~beta keeps a non-zero error (the master regression is checked live)",
-    "name": "D5_sterbenz_zero_endpoint_control_beta",
+    "detail": "master declares [0 .. 4] - [0 .. 1] exact",
+    "name": "D5_sterbenz_zero_endpoint_reproduced",
     "ok": true
    },
    {

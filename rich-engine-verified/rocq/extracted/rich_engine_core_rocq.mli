@@ -41,6 +41,8 @@ module Pos :
 
   val sub_mask_carry : Zarith_shim.z -> Zarith_shim.z -> mask
 
+  val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int
+
   val iter_op : ('a1 -> 'a1 -> 'a1) -> Zarith_shim.z -> 'a1 -> 'a1
 
   val to_nat : Zarith_shim.z -> int
@@ -69,7 +71,13 @@ module Coq_Pos :
 
   val iter : ('a1 -> 'a1) -> 'a1 -> Zarith_shim.z -> 'a1
 
+  val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int
+
   val eqb : Zarith_shim.z -> Zarith_shim.z -> bool
+
+  val size_nat : Zarith_shim.z -> int
+
+  val gcdn : int -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
 
   val testbit : Zarith_shim.z -> Zarith_shim.z -> bool
 
@@ -78,6 +86,9 @@ module Coq_Pos :
 
 module N :
  sig
+  val pos_div_eucl :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z
+
   val coq_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
  end
 
@@ -88,10 +99,15 @@ module Coq_N :
 
 module Z :
  sig
+  val pos_div_eucl :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z
  end
 
 module Coq_Z :
  sig
+  val pos_div_eucl :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z
+
   val iter : Zarith_shim.z -> ('a1 -> 'a1) -> 'a1 -> 'a1
 
   val testbit : Zarith_shim.z -> Zarith_shim.z -> bool
@@ -299,13 +315,18 @@ type binary_float0 =
 | B754_nan of bool * Zarith_shim.z
 | B754_finite of bool * Zarith_shim.z * Zarith_shim.z
 
-val b2BSN : Zarith_shim.z -> Zarith_shim.z -> binary_float0 -> float
-
 val fF2B : Zarith_shim.z -> Zarith_shim.z -> full_float -> binary_float0
+
+val join_bits :
+  Zarith_shim.z -> Zarith_shim.z -> bool -> Zarith_shim.z -> Zarith_shim.z ->
+  Zarith_shim.z
 
 val split_bits :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z ->
   (bool * Zarith_shim.z) * Zarith_shim.z
+
+val bits_of_binary_float :
+  Zarith_shim.z -> Zarith_shim.z -> binary_float0 -> Zarith_shim.z
 
 val binary_float_of_bits_aux :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> full_float
@@ -317,9 +338,13 @@ type binary32 = binary_float0
 
 val b32_of_bits : Zarith_shim.z -> binary32
 
+val bits_of_b32 : binary32 -> Zarith_shim.z
+
 type binary64 = binary_float0
 
 val b64_of_bits : Zarith_shim.z -> binary64
+
+val bits_of_b64 : binary64 -> Zarith_shim.z
 
 val euclid_ext_aux :
   Zarith_shim.z -> Zarith_shim.z ->
@@ -660,6 +685,8 @@ val iv_inject_set : Zarith_shim.z -> Zarith_shim.z list -> ival
 
 val iv_inject_range :
   Zarith_shim.z -> Zarith_shim.z option -> Zarith_shim.z option -> ival
+
+
 
 type ascii =
 | Ascii of bool * bool * bool * bool * bool * bool * bool * bool
@@ -1536,6 +1563,19 @@ val v_scalar_join : v_scalar -> v_scalar -> v_scalar
 
 val vou_join : v_or_uninit -> v_or_uninit -> v_or_uninit
 
+type int_intervals =
+| IItvBot
+| IItvTop
+| IItvList of (Zarith_shim.z * Zarith_shim.z) list
+
+val itv_inject_bounds : Zarith_shim.z -> Zarith_shim.z -> int_intervals
+
+val itv_list_intersects :
+  (Zarith_shim.z * Zarith_shim.z) list -> (Zarith_shim.z * Zarith_shim.z) list
+  -> bool
+
+val itv_intersects : int_intervals -> int_intervals -> bool
+
 type slice = { sl_lo : Zarith_shim.z; sl_hi : Zarith_shim.z;
                sl_rem : Zarith_shim.z; sl_modu : Zarith_shim.z;
                sl_val : v_or_uninit }
@@ -1549,19 +1589,6 @@ val om_last_hi : offsetmap -> Zarith_shim.z
 val om_size : offsetmap -> Zarith_shim.z
 
 val om_create_isotropic : Zarith_shim.z -> v_or_uninit -> offsetmap
-
-type int_intervals =
-| IItvBot
-| IItvTop
-| IItvList of (Zarith_shim.z * Zarith_shim.z) list
-
-val itv_inject_bounds : Zarith_shim.z -> Zarith_shim.z -> int_intervals
-
-val itv_list_intersects :
-  (Zarith_shim.z * Zarith_shim.z) list -> (Zarith_shim.z * Zarith_shim.z) list
-  -> bool
-
-val itv_intersects : int_intervals -> int_intervals -> bool
 
 val om_find_imprecise_everywhere : offsetmap -> v_or_uninit
 
@@ -2220,6 +2247,10 @@ val small_pos : cval -> bool
 
 val cmp_of : binary_operation -> comparison0 option
 
+val b64_to_flt : float -> flt
+
+val b32_to_flt : float32 -> flt
+
 val fconst64 : float -> cval
 
 val fconst32 : float32 -> cval
@@ -2701,9 +2732,144 @@ val bl_incl1 :
 
 val rm_incl : rich_model -> rich_model -> bool
 
-type var_id = Zarith_shim.z
+val encode_key : Zarith_shim.z -> Zarith_shim.z
 
-type zone_id = Zarith_shim.z
+val mask_prefix : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+val match_prefix : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool
+
+val branch_bit : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+type 'v ptree =
+| Empty0
+| Leaf of Zarith_shim.z * 'v
+| Branch of Zarith_shim.z * Zarith_shim.z * 'v ptree * 'v ptree
+
+val pt_find_aux : Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree -> 'a1 option
+
+val pt_find : Zarith_shim.z -> 'a1 ptree -> 'a1 option
+
+val pt_empty : 'a1 ptree
+
+val pt_is_empty : 'a1 ptree -> bool
+
+val mk_branch_hc :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree ->
+  'a1 ptree -> 'a1 ptree
+
+val join_ne_hc :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 ptree -> Zarith_shim.z ->
+  'a1 ptree -> 'a1 ptree
+
+val join_opt_hc :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 ptree -> Zarith_shim.z ->
+  'a1 ptree -> 'a1 ptree
+
+val pt_add_aux :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> Zarith_shim.z -> 'a1 -> 'a1
+  ptree -> 'a1 ptree
+
+val pt_add_hc :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 -> 'a1 ptree -> 'a1 ptree
+
+val pt_remove_aux :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree ->
+  'a1 ptree
+
+val pt_remove_hc :
+  ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 ptree -> 'a1 ptree
+
+val pt_replace_aux :
+  ('a1 ptree -> 'a1 ptree) -> ('a1 option -> 'a1 option) -> Zarith_shim.z ->
+  Zarith_shim.z -> 'a1 ptree -> 'a1 ptree
+
+val pt_replace_hc :
+  ('a1 ptree -> 'a1 ptree) -> ('a1 option -> 'a1 option) -> Zarith_shim.z ->
+  'a1 ptree -> 'a1 ptree
+
+val pt_filter_map_hc :
+  ('a2 ptree -> 'a2 ptree) -> (Zarith_shim.z -> 'a1 -> 'a2 option) -> 'a1
+  ptree -> 'a2 ptree
+
+val pt_mapi_hc :
+  ('a2 ptree -> 'a2 ptree) -> (Zarith_shim.z -> 'a1 -> 'a2) -> 'a1 ptree ->
+  'a2 ptree
+
+val pt_map_hc :
+  ('a2 ptree -> 'a2 ptree) -> ('a1 -> 'a2) -> 'a1 ptree -> 'a2 ptree
+
+val pt_fold : (Zarith_shim.z -> 'a1 -> 'a2 -> 'a2) -> 'a1 ptree -> 'a2 -> 'a2
+
+val pt_to_list_acc :
+  'a1 ptree -> (Zarith_shim.z * 'a1) list -> (Zarith_shim.z * 'a1) list
+
+val pt_to_list : 'a1 ptree -> (Zarith_shim.z * 'a1) list
+
+val pt_generic_merge_hc :
+  ('a3 ptree -> 'a3 ptree) -> ('a1 ptree -> 'a2 ptree -> 'a3 ptree option) ->
+  ('a1 ptree -> 'a3 ptree) -> ('a2 ptree -> 'a3 ptree) -> (Zarith_shim.z ->
+  'a1 -> 'a2 -> 'a3 option) -> 'a1 ptree -> 'a2 ptree -> 'a3 ptree
+
+val pt_join_hc :
+  ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1
+  -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1) -> 'a1 ptree -> 'a1 ptree
+  -> 'a1 ptree
+
+val pt_inter_hc :
+  ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1
+  -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1 option) -> 'a1 ptree -> 'a1
+  ptree -> 'a1 ptree
+
+val pt_widen_hc :
+  ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1
+  -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1) -> 'a1 ptree -> 'a1 ptree
+  -> 'a1 ptree
+
+type pred_mode =
+| Pred_Universal
+| Pred_Existential
+
+type fast_decision =
+| FD_True
+| FD_False
+| FD_Unknown
+
+val combine_mode : pred_mode -> bool -> bool -> bool
+
+val pt_binary_predicate :
+  pred_mode -> ('a1 ptree -> 'a2 ptree -> fast_decision) -> (Zarith_shim.z ->
+  'a1 -> 'a2 -> bool) -> ('a1 ptree -> bool) -> ('a2 ptree -> bool) -> 'a1
+  ptree -> 'a2 ptree -> bool
+
+val decide_fast_inclusion :
+  ('a1 ptree -> 'a1 ptree -> bool) -> 'a1 ptree -> 'a1 ptree -> fast_decision
+
+val pt_is_included :
+  ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 ->
+  bool) -> 'a1 ptree -> 'a1 ptree -> bool
+
+val pt_equal :
+  ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 ->
+  bool) -> 'a1 ptree -> 'a1 ptree -> bool
+
+type pset = unit ptree
+
+val ps_empty : pset
+
+val ps_is_empty : pset -> bool
+
+val ps_add_hc : (pset -> pset) -> Zarith_shim.z -> pset -> pset
+
+val ps_remove_hc : (pset -> pset) -> Zarith_shim.z -> pset -> pset
+
+val ps_union_hc :
+  (pset -> pset) -> (pset -> pset -> bool) -> pset -> pset -> pset
+
+val ps_fold : (Zarith_shim.z -> 'a1 -> 'a1) -> pset -> 'a1 -> 'a1
+
+val ps_elements : pset -> Zarith_shim.z list
+
+type var_id = Zarith_shim.z
 
 val prec64 : Zarith_shim.z
 
@@ -2739,8 +2905,6 @@ type var_pair = { vp_fst : var_id; vp_snd : var_id }
 
 val make_pair : var_id -> var_id -> (var_pair * bool) option
 
-val pair_compare : var_pair -> var_pair -> int
-
 type oct_val =
 | OVInt of itv
 | OVFloat of fval64
@@ -2759,30 +2923,78 @@ type diamond = { d_add : oct_val; d_sub : oct_val }
 
 val diamond_kind : diamond -> var_kind
 
+val opt_Z_eqb : Zarith_shim.z option -> Zarith_shim.z option -> bool
+
+val itv_eqb0 : itv -> itv -> bool
+
+val fval_eqb : fval64 -> fval64 -> bool
+
+val ov_eqb : oct_val -> oct_val -> bool
+
+val diamond_eqb : diamond -> diamond -> bool
+
+type bit_ranges = (Zarith_shim.z * Zarith_shim.z) list option
+
+type omz_map = bit_ranges ptree
+
+type oct_mzone =
+| OMZTop
+| OMZMap of omz_map
+
+type oct_vdep = { vd_var : var_id; vd_data : oct_mzone;
+                  vd_indirect : oct_mzone }
+
+type oct_row = diamond ptree
+
+type oct_map = oct_row ptree
+
+type itv_map = oct_val ptree
+
+type rel_map = pset ptree
+
+type dep_map = pset ptree
+
+type vdep_map = oct_vdep ptree
+
 type oct_entry = { oe_pair : var_pair; oe_diamond : diamond }
 
 type itv_entry = { ie_var : var_id; ie_val : oct_val }
 
-type rel_entry = { re_var : var_id; re_adj : var_id list }
+type oct_state = { os_octs : oct_map; os_itvs : itv_map; os_rels : rel_map;
+                   os_deps : dep_map }
 
-type dep_entry = { de_var : var_id; de_zones : zone_id list }
+type oct_hc_hooks = { hc_intern_row : (oct_row -> oct_row);
+                      hc_fast_eq_row : (oct_row -> oct_row -> bool);
+                      hc_val_eq_diam : (diamond -> diamond -> bool);
+                      hc_intern_oct : (oct_map -> oct_map);
+                      hc_fast_eq_oct : (oct_map -> oct_map -> bool);
+                      hc_intern_itv : (itv_map -> itv_map);
+                      hc_fast_eq_itv : (itv_map -> itv_map -> bool);
+                      hc_val_eq_ov : (oct_val -> oct_val -> bool);
+                      hc_intern_pset : (pset -> pset);
+                      hc_fast_eq_pset : (pset -> pset -> bool);
+                      hc_intern_pmap : (pset ptree -> pset ptree);
+                      hc_fast_eq_pmap : (pset ptree -> pset ptree -> bool);
+                      hc_intern_omz : (omz_map -> omz_map);
+                      hc_fast_eq_omz : (omz_map -> omz_map -> bool);
+                      hc_val_eq_br : (bit_ranges -> bit_ranges -> bool);
+                      hc_intern_vdep : (vdep_map -> vdep_map);
+                      hc_fast_eq_vdep : (vdep_map -> vdep_map -> bool);
+                      hc_val_eq_vdep : (oct_vdep -> oct_vdep -> bool) }
 
-type oct_state = { os_octs : oct_entry list; os_itvs : itv_entry list;
-                   os_rels : rel_entry list; os_deps : dep_entry list }
-
-val oct_find_aux : var_pair -> oct_entry list -> diamond option
+val oct_hc_default : oct_hc_hooks
 
 val oct_find : var_pair -> oct_state -> diamond option
 
-val itv_find_aux : var_id -> itv_entry list -> oct_val option
-
 val itv_find : var_id -> oct_state -> oct_val option
 
-val rel_find_aux : var_id -> rel_entry list -> var_id list
+val rel_find_set : var_id -> oct_state -> pset
 
 val rel_find : var_id -> oct_state -> var_id list
 
-val dep_find_aux : var_id -> dep_entry list -> zone_id list
+val oct_entries : oct_state -> oct_entry list
+
+val itv_entries : oct_state -> itv_entry list
 
 val ov_is_included : oct_val -> oct_val -> bool
 
@@ -2828,84 +3040,117 @@ val diamond_from_intervals : oct_val -> oct_val -> diamond
 
 val diamond_transitive : diamond -> diamond -> diamond oct_result
 
-val z_insert : Zarith_shim.z -> Zarith_shim.z list -> Zarith_shim.z list
+val pt_narrow_hc :
+  ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1
+  -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1 oct_result) -> 'a1 ptree ->
+  'a1 ptree -> 'a1 ptree oct_result
 
-val z_union : Zarith_shim.z list -> Zarith_shim.z list -> Zarith_shim.z list
+val rel_add_edge_hc : oct_hc_hooks -> var_id -> var_id -> rel_map -> rel_map
 
-val rel_add_edge : var_id -> var_id -> rel_entry list -> rel_entry list
+val rel_remove_edge_hc :
+  oct_hc_hooks -> var_id -> var_id -> rel_map -> rel_map
 
-val rels_from_octs_acc : oct_entry list -> rel_entry list -> rel_entry list
+val oct_insert_hc : oct_hc_hooks -> var_pair -> diamond -> oct_map -> oct_map
 
-val rels_from_octs : oct_entry list -> rel_entry list
+val oct_remove_entry_hc :
+  oct_hc_hooks -> var_id -> var_id -> oct_map -> oct_map
 
-val oct_insert : var_pair -> diamond -> oct_entry list -> oct_entry list
-
-val itv_insert : var_id -> oct_val -> itv_entry list -> itv_entry list
-
-val itv_remove : var_id -> itv_entry list -> itv_entry list
-
-val dep_insert : var_id -> zone_id list -> dep_entry list -> dep_entry list
-
-val dep_remove : var_id -> dep_entry list -> dep_entry list
-
-val dep_union_aux : dep_entry list -> dep_entry list -> dep_entry list
+val rels_from_octs_hc : oct_hc_hooks -> oct_map -> rel_map
 
 val oct_top : oct_state
 
-val oct_set_interval : var_id -> oct_val -> oct_state -> oct_state
+val oct_set_interval_hc :
+  oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state
+
+val oct_narrow_interval_hc :
+  oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state oct_result
 
 val oct_narrow_interval :
   var_id -> oct_val -> oct_state -> oct_state oct_result
 
-val oct_add_diamond_nosat :
-  var_pair -> diamond -> oct_state -> oct_state oct_result
+val oct_add_diamond_nosat_hc :
+  oct_hc_hooks -> var_pair -> diamond -> oct_state -> oct_state oct_result
 
 val oct_related_diamonds_aux :
   var_id -> var_id list -> oct_state -> (var_id * diamond) list
 
 val oct_related_diamonds : var_id -> oct_state -> (var_id * diamond) list
 
-val oct_saturate_list :
-  var_id -> diamond -> (var_id * diamond) list -> oct_state -> oct_state
-  oct_result
+val oct_saturate_list_hc :
+  oct_hc_hooks -> var_id -> diamond -> (var_id * diamond) list -> oct_state ->
+  oct_state oct_result
 
-val oct_add_diamond :
-  bool -> var_id -> var_id -> diamond -> oct_state -> oct_state oct_result
+val oct_add_diamond_hc :
+  oct_hc_hooks -> bool -> var_id -> var_id -> diamond -> oct_state ->
+  oct_state oct_result
 
-val oct_add :
-  bool -> var_id -> var_id -> operation -> oct_val -> oct_state -> oct_state
-  oct_result
+val oct_add_hc :
+  oct_hc_hooks -> bool -> var_id -> var_id -> operation -> oct_val ->
+  oct_state -> oct_state oct_result
 
-val oct_octs_included : oct_state -> oct_entry list -> bool
+val diamond_le_refl : diamond -> diamond -> bool
 
-val oct_itvs_included : oct_state -> itv_entry list -> bool
+val ov_le_refl : oct_val -> oct_val -> bool
+
+val oct_row_included_hc : oct_hc_hooks -> oct_row -> oct_row -> bool
+
+val oct_is_included_hc : oct_hc_hooks -> oct_state -> oct_state -> bool
 
 val oct_is_included : oct_state -> oct_state -> bool
 
-val infer_diamond_opt : var_pair -> oct_state -> diamond option
+val infer_row_with_other_hc :
+  oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+  var_id -> oct_row -> oct_row
 
-val merge_octs_join_like :
-  (diamond -> diamond -> diamond) -> bool -> oct_state -> oct_state ->
-  oct_entry list -> oct_entry list -> oct_entry list
+val infer_octs_with_other_hc :
+  oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+  oct_map -> oct_map
 
-val merge_itvs_join_like :
-  (oct_val -> oct_val -> oct_val) -> itv_entry list -> itv_entry list ->
-  itv_entry list
+val oct_diamond_comb_opt :
+  oct_hc_hooks -> (diamond -> diamond -> diamond) -> diamond -> diamond ->
+  diamond option
+
+val merge_row_join_like_hc :
+  oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+  oct_state -> var_id -> oct_row -> oct_row -> oct_row option
+
+val merge_octs_join_like_hc :
+  oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+  oct_state -> oct_map
+
+val oct_ov_comb_opt :
+  oct_hc_hooks -> (oct_val -> oct_val -> oct_val) -> oct_val -> oct_val ->
+  oct_val option
+
+val merge_itvs_join_like_hc :
+  oct_hc_hooks -> (oct_val -> oct_val -> oct_val) -> itv_map -> itv_map ->
+  itv_map
+
+val dep_union_hc : oct_hc_hooks -> dep_map -> dep_map -> dep_map
+
+val oct_join_hc : oct_hc_hooks -> bool -> oct_state -> oct_state -> oct_state
 
 val oct_join : bool -> oct_state -> oct_state -> oct_state
+
+val oct_widen_hc :
+  oct_hc_hooks -> bool -> Zarith_shim.z list -> oct_state -> oct_state ->
+  oct_state
 
 val oct_widen :
   bool -> Zarith_shim.z list -> oct_state -> oct_state -> oct_state
 
-val merge_octs_narrow :
-  oct_entry list -> oct_entry list -> oct_entry list oct_result
+val merge_octs_narrow_hc :
+  oct_hc_hooks -> oct_map -> oct_map -> oct_map oct_result
 
-val merge_itvs_narrow :
-  itv_entry list -> itv_entry list -> itv_entry list oct_result
+val merge_itvs_narrow_hc :
+  oct_hc_hooks -> itv_map -> itv_map -> itv_map oct_result
+
+val oct_narrow_hc :
+  oct_hc_hooks -> oct_state -> oct_state -> oct_state oct_result
 
 val oct_narrow : oct_state -> oct_state -> oct_state oct_result
 
-val oct_forget_var : var_id -> oct_state -> oct_state
+val oct_forget_var_hc : oct_hc_hooks -> var_id -> oct_state -> oct_state
 
 val comparison_range : oct_rel_op -> Zarith_shim.z -> itv
 
@@ -2922,26 +3167,44 @@ val oct_infer_var_aux :
 
 val oct_infer_var_interval : var_id -> var_kind -> oct_state -> oct_val
 
-val oct_assume_double :
-  var_id -> oct_rel_op -> Zarith_shim.z -> oct_state -> oct_state oct_result
+val oct_assume_double_hc :
+  oct_hc_hooks -> var_id -> oct_rel_op -> Zarith_shim.z -> oct_state ->
+  oct_state oct_result
 
-val oct_assume_rel :
-  bool -> var_id -> var_id -> operation -> oct_rel_op -> Zarith_shim.z ->
-  oct_state -> oct_state oct_result
+val oct_assume_rel_hc :
+  oct_hc_hooks -> bool -> var_id -> var_id -> operation -> oct_rel_op ->
+  Zarith_shim.z -> oct_state -> oct_state oct_result
+
+val oct_assume_cmp_hc :
+  oct_hc_hooks -> bool -> var_id -> var_id -> oct_rel_op -> oct_state ->
+  oct_state oct_result
 
 val oct_assume_cmp :
   bool -> var_id -> var_id -> oct_rel_op -> oct_state -> oct_state oct_result
 
+val oct_assign_unknown_hc : oct_hc_hooks -> var_id -> oct_state -> oct_state
+
 val oct_assign_unknown : var_id -> oct_state -> oct_state
+
+val oct_assign_const_hc :
+  oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state
 
 val oct_assign_const : var_id -> oct_val -> oct_state -> oct_state
 
 val diamond_self_shift : bool -> bool -> oct_val -> diamond -> diamond
 
-val oct_self_shift_entry : var_id -> bool -> oct_val -> oct_entry -> oct_entry
+val oct_self_shift_col_hc :
+  oct_hc_hooks -> var_id -> bool -> oct_val -> var_id -> oct_map -> oct_map
 
-val oct_assign_self_shift :
-  var_id -> bool -> oct_val -> oct_state -> oct_state
+val oct_self_shift_octs_hc :
+  oct_hc_hooks -> var_id -> bool -> oct_val -> oct_state -> oct_map
+
+val oct_assign_self_shift_hc :
+  oct_hc_hooks -> var_id -> bool -> oct_val -> oct_state -> oct_state
+
+val oct_assign_copy_offset_hc :
+  oct_hc_hooks -> bool -> var_id -> var_id -> bool -> oct_val -> oct_state ->
+  oct_state oct_result
 
 val oct_assign_copy_offset :
   bool -> var_id -> var_id -> bool -> oct_val -> oct_state -> oct_state
@@ -2952,6 +3215,10 @@ val int_min_bound : Zarith_shim.z -> bool -> Zarith_shim.z
 val int_max_bound : Zarith_shim.z -> bool -> Zarith_shim.z
 
 val itv_fits_bounds : Zarith_shim.z -> bool -> itv -> bool
+
+val oct_assign_int_checked_hc :
+  oct_hc_hooks -> bool -> Zarith_shim.z -> bool -> var_id -> var_id -> bool ->
+  Zarith_shim.z -> oct_state -> oct_state oct_result
 
 val oct_assign_int_checked :
   bool -> Zarith_shim.z -> bool -> var_id -> var_id -> bool -> Zarith_shim.z

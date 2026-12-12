@@ -1,5 +1,24 @@
 # Stage 43: `FromPdgSlicing_core` (`from-pdg-slicing-verified`)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A structured imperative language over integer locations with assignment, indirect store, array initialisation, sequence, conditional, while loop and inline assembly, with an interpreter over stores of integers. On it the model defines a dependency memory mapping locations to dependency zones, a dependence graph of nodes and typed edges with backward and forward closure, slicing marks with a statement slicer, and impact and scope helpers.
+>
+> **Central types:** `stmt` (inductive type, `8` constructors, [`FpsBase.v`](./rocq/FpsBase.v)); `expr` (inductive type, `4` constructors, [`FpsBase.v`](./rocq/FpsBase.v)); `from_mem` (inductive type, `3` constructors, [`FpsFrom.v`](./rocq/FpsFrom.v)); `pdg_graph` (record, `2` fields, [`FpsPdg.v`](./rocq/FpsPdg.v)).
+>
+> **Limits of the model:**
+>
+> - Locations are integers and a zone is a finite list of locations; bases, offsets and bit ranges are not distinguished. (`loc` in [`FpsBase.v`](./rocq/FpsBase.v))
+> - The statement type has no call, goto or return form. (`stmt` in [`FpsBase.v`](./rocq/FpsBase.v))
+> - Indirect reads and writes carry their possible target zone as a field of the syntax node. (`expr` in [`FpsBase.v`](./rocq/FpsBase.v))
+> - Values are unbounded integers; the binary operators are addition, subtraction, multiplication, equality and less-than. (`binop` in [`FpsBase.v`](./rocq/FpsBase.v))
+>
+> **Operations:** `47` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `28` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal Rocq `9.2` + CompCert `3.18` (Track B) verification, OCaml `5.5.2`
 extraction, and offline 5-part differential validation of Frama-C `35.0~~dev`
 (`framac-dropin-src:local`, commit `438c6df4c2`) across the six coupled
@@ -16,7 +35,7 @@ trusted computing base boundaries are documented candidly in
 | Metric | Value | Source |
 | --- | --- | --- |
 | Track / Stack | Track B (`rocq-core 9.2.0`, `coq-flocq 4.2.2`, `coq-compcert 3.18`, `OCaml 5.5.2`, `zarith 1.14`) | [./docker/Dockerfile.rocq](./docker/Dockerfile.rocq) |
-| Rocq Modules / LoC | 10 `.v` files, 6,606 LoC (max 1,248 LoC/file) | [./rocq/rocq_report.json](./rocq/rocq_report.json) |
+| Rocq Modules / LoC | 10 `.v` files, 6,603 LoC (max 1,248 LoC/file) | [./rocq/rocq_report.json](./rocq/rocq_report.json) |
 | Proved Statements | 195 total (87 `Theorem`s + 108 `Lemma`s) | [./rocq/rocq_report.json](./rocq/rocq_report.json) |
 | Axiom Audit (`Print Assumptions`) | 87/87 audited: 83 Closed, 1 Stdlib.Reals-only, 3 CompCert bridge, 0 unexpected | [./rocq/axiom_coverage.json](./rocq/axiom_coverage.json) |
 | Proof & Extraction Hygiene | 0 `Admitted`, 0 warnings, 0 `Obj.magic`, 0 `assert false`, 0 `==`, 0 mutable refs | [./rocq/verify.sh](./rocq/verify.sh) |
@@ -36,7 +55,7 @@ trusted computing base boundaries are documented candidly in
 - [./rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (821 LoC): Faithful `_upstream` Frama-C `35.0~~dev` models and 20 `refute_buggy_*` / universally quantified `fixed_*_satisfies_spec` theorem pairs for `FPS-01` .. `FPS-20`.
 - [./rocq/FromPdgSlicingApi.v](./rocq/FromPdgSlicingApi.v) (200 LoC): Extractable 75-operation API (`47` verified + `28` `_upstream`) with 8 top-level `api_*_spec` theorems.
 - [./rocq/FromPdgSlicingCompCertBridge.v](./rocq/FromPdgSlicingCompCertBridge.v) (1,248 LoC): Direct bridge to upstream `coq-compcert 3.18` (`Clight`, `ClightBigstep`, `Memory`) proving `compcert_from_noninterference`, `compcert_slice_preserves_exec`, `compcert_impact_sound`, and `compcert_mem_store_disjoint_load`.
-- [./rocq/Extract.v](./rocq/Extract.v) (324 LoC): Complete `Print Assumptions` audit and OCaml `5.5.2` extraction to [./rocq/extracted/from_pdg_slicing_core_rocq.ml](./rocq/extracted/from_pdg_slicing_core_rocq.ml) and [./rocq/extracted/from_pdg_slicing_core_rocq.mli](./rocq/extracted/from_pdg_slicing_core_rocq.mli).
+- [./rocq/Extract.v](./rocq/Extract.v) (321 LoC): Complete `Print Assumptions` audit and OCaml `5.5.2` extraction to [./rocq/extracted/from_pdg_slicing_core_rocq.ml](./rocq/extracted/from_pdg_slicing_core_rocq.ml) and [./rocq/extracted/from_pdg_slicing_core_rocq.mli](./rocq/extracted/from_pdg_slicing_core_rocq.mli).
 
 ## Confirmed Live Frama-C `35.0~~dev` Defects (`FPS-01` .. `FPS-20`)
 

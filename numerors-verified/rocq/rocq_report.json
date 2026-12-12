@@ -8,7 +8,7 @@
   ],
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 41.868,
+  "build_time_seconds": 81.003,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -158,7 +158,7 @@
     "NumerorsApi.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3318,
+  "rocq_loc_total": 3294,
   "rocq_loc_by_file": {
     "NumScalar.v": 280,
     "FieldInterval.v": 437,
@@ -170,15 +170,15 @@
     "UpstreamModels.v": 191,
     "NegativeWitnesses.v": 597,
     "NumerorsApi.v": 73,
-    "Extract.v": 319
+    "Extract.v": 295
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
     "sig_check.ml": 181,
-    "extracted/numerors_core_rocq.ml": 1512,
-    "extracted/numerors_core_rocq.mli": 380
+    "extracted/numerors_core_rocq.ml": 1715,
+    "extracted/numerors_core_rocq.mli": 402
   },
   "negative_witnesses": {
     "bug_elementary_log2_zero": "refuted",

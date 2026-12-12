@@ -146,6 +146,78 @@
   "theorems_reported": 213,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "c_tok",
+    "file": "rocq/ParserTypes.v",
+    "line": 304,
+    "text": "The C token type has integer, identifier, named-type, parenthesis and operator tokens; it has no keyword, brace, semicolon or string-literal token."
+   },
+   {
+    "at": "c_expr",
+    "file": "rocq/ParserTypes.v",
+    "line": 297,
+    "text": "The C syntax tree has expressions only: constant, variable, unary, binary and conditional."
+   },
+   {
+    "at": "api_parse_c_expr",
+    "file": "rocq/ParserApi.v",
+    "line": 168,
+    "text": "No function maps a byte string to a list of C tokens; the C expression parser takes a token list as input."
+   },
+   {
+    "at": "c_stmt_item",
+    "file": "rocq/CParserCore.v",
+    "line": 296,
+    "text": "The statement type is a skeleton with assignment, label, ghost sequence, block and contract forms, in which an assignment carries only an integer identifier."
+   }
+  ],
+  "model": "A parser from a list of expression tokens to a C expression tree with integer constants, variables, unary, binary and conditional operators, and a parser from annotation tokens to an annotation expression tree that adds relations, sizeof, quantifiers and let. Around them are byte-string functions for integer literals, comment and annotation boundaries, line directives and escape decoding, a scoped typedef and identifier environment, a parameter-declaration disambiguation rule, and models of annotation attachment and classification.",
+  "types": [
+   {
+    "count": 27,
+    "file": "rocq/ParserTypes.v",
+    "kind": "inductive",
+    "line": 304,
+    "name": "c_tok"
+   },
+   {
+    "count": 5,
+    "file": "rocq/ParserTypes.v",
+    "kind": "inductive",
+    "line": 297,
+    "name": "c_expr"
+   },
+   {
+    "count": 39,
+    "file": "rocq/ParserTypes.v",
+    "kind": "inductive",
+    "line": 369,
+    "name": "acsl_tok"
+   },
+   {
+    "count": 10,
+    "file": "rocq/ParserTypes.v",
+    "kind": "inductive",
+    "line": 353,
+    "name": "acsl_expr"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 206,
@@ -180,7 +252,7 @@
    "Qed": 266
   },
   "files": 11,
-  "lines": 7633,
+  "lines": 7628,
   "no_quantifier_or_binder": 69,
   "section_assumptions": {
    "Context": 0,

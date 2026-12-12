@@ -3,9 +3,10 @@
                   snippets.c / snippets_eva.c, 7 live defect reproducers,
                   repro_files.txt, snippet_count.txt, and runs.txt.
    Stage "check": checks Parts A-E (oracle, snippets, live defects + direct
-                  Eva__Taint_domain tests, extracted Taint_core_rocq 86-op
-                  coverage + algebraic laws + concrete two-execution
-                  non-interference + 7-bug upstream vs verified contrast)
+                  Eva__Taint_domain tests, extracted Taint_core_rocq: calls
+                  of 86 operations + algebraic laws + concrete two-execution
+                  non-interference + 7-bug upstream vs verified contrast +
+                  per-operation checks of the other exported operations)
                   and writes DIFF_OUT (diff/diff_report.json). *)
 
 open Frama_c_kernel
@@ -844,8 +845,10 @@ let run_taint_core_lattice_and_ni ~seed ~cases =
     check_lat (T.api_tlmb_is_included env la lj);
 
     (* Multi-taint lattice laws *)
-    let ma = T.MTMap [(z_of_int 0, a); (z_of_int 1, b)] in
-    let mb = T.MTMap [(z_of_int 0, b); (z_of_int 2, a)] in
+    let mt_of bindings =
+      T.MTMap (List.fold_left (fun t (k, v) -> T.pt_add k v t) T.pt_empty bindings) in
+    let ma = mt_of [(z_of_int 0, a); (z_of_int 1, b)] in
+    let mb = mt_of [(z_of_int 0, b); (z_of_int 2, a)] in
     let mj = T.api_mt_join ma mb in
     check_lat (T.api_mt_is_included ma mj);
     check_lat (T.api_mt_is_included mb mj);
@@ -1007,6 +1010,641 @@ let run_part_e_bug_contrasts () =
   ]
 
 (* ========================================================================= *)
+(* Part E, per operation: what is asserted about each exported operation      *)
+(* ========================================================================= *)
+
+(* What the result of an operation is compared with:
+     property          a value computed here from the inputs and the meaning
+                       of the operation
+     reference         a value recomputed here by composing other operations
+     twin              the operation without hash-consing, under hooks that
+                       meet the hypotheses of the `*_hc_eq` theorems
+     lattice_law, non_interference, defect_contrast
+                       the result reaches an assertion of that suite
+   An operation with none of these is only called (exercise_all_86_ops).
+   No operation of the extraction is compared with a function of stock
+   Frama-C here: parts B to D run stock Frama-C against the C99 oracle. *)
+
+let op_check_kinds =
+  [ "property"; "reference"; "twin"; "lattice_law"; "non_interference"; "defect_contrast" ]
+
+let op_checks : (string * string, int ref * int ref) Hashtbl.t = Hashtbl.create 256
+let op_check_samples : (string * string * string) list ref = ref []
+
+let record_checks kind op n f =
+  let (cn, cf) =
+    match Hashtbl.find_opt op_checks (op, kind) with
+    | Some c -> c
+    | None ->
+      let c = (ref 0, ref 0) in
+      Hashtbl.add op_checks (op, kind) c;
+      c
+  in
+  cn := !cn + n;
+  cf := !cf + f
+
+let record_check kind op ok detail =
+  record_checks kind op 1 (if ok then 0 else 1);
+  if (not ok) && List.length !op_check_samples < 24 then
+    op_check_samples := (op, kind, detail ()) :: !op_check_samples
+
+let checks_of_op op =
+  List.filter_map
+    (fun kind ->
+      match Hashtbl.find_opt op_checks (op, kind) with
+      | Some (n, f) -> Some (kind, !n, !f)
+      | None -> None)
+    op_check_kinds
+
+(* Operations whose result reaches an assertion of run_taint_core_lattice_and_ni
+   (its two loops) and of run_part_e_bug_contrasts.  An operation is named in a
+   list only when a wrong result of it makes that suite fail: op_check_mutants.py
+   replaces each named operation by one that returns a wrong value, and a
+   host test checks each name against the text of the function. *)
+let lattice_law_ops =
+  [ "api_ts_is_included"; "api_ts_join"; "api_ts_widen"; "api_ts_top"; "api_ts_empty";
+    "api_ts_write"; "api_tlmb_is_included"; "api_mt_join"; "api_mt_is_included";
+    "api_mt_top"; "api_mt_empty" ]
+
+let non_interference_ops =
+  [ "api_ts_bit_taint"; "api_ts_acsl_taint"; "api_ts_assign"; "api_ts_assign_loc";
+    "api_ts_assume"; "api_ts_logic_assign"; "api_z_join"; "api_z_inject" ]
+
+let defect_contrast_ops =
+  [ "api_mt_acsl_taint"; "api_mt_empty"; "api_mt_leave_scope_upstream"; "api_mt_leave_scope";
+    "api_mt_is_tainted"; "api_z_bottom"; "api_z_inject"; "api_ss_add";
+    "api_ts_filter_upstream"; "api_ts_filter_memexec"; "api_ts_is_in_tainted_scope";
+    "api_ts_is_included_upstream"; "api_ts_is_included"; "api_ts_empty"; "api_ts_acsl_taint";
+    "api_ts_start_call_upstream"; "api_ts_start_call"; "api_ts_logic_assign_upstream";
+    "api_ts_logic_assign"; "api_ts_bit_taint"; "api_ts_auto_taint_buf_upstream";
+    "api_ts_auto_taint_buf" ]
+(* Returns the number of cases where hooks outside the theorems (a fast
+   equality that answers true for different maps) change a result: the twin
+   comparison is able to fail. *)
+let run_part_e_operation_checks ~seed ~cases =
+  let rng = Random.State.make [| seed + 211 |] in
+  let rint n = Random.State.int rng n in
+  let rbool () = Random.State.bool rng in
+  let env = mk_env () in
+  let zi = z_of_int in
+  let itv lo hi = T.IItvList [ (zi lo, zi hi) ] in
+  let case_no = ref 0 in
+  let ctx () = Printf.sprintf "case %d" !case_no in
+  let prop op ok = record_check "property" op ok ctx in
+  let refc op ok = record_check "reference" op ok ctx in
+
+  (* Hooks.  The theorems need: interning is the identity, a fast equality
+     answers true only for maps with the same bindings, a value equality only
+     for equal values.  `never` takes no shortcut, `structural` every one. *)
+  let id x = x in
+  let never _ _ = false in
+  let always _ _ = true in
+  let same a b = a = b in
+  let h_never = T.api_mk_taint_hc_hooks id never never id never id never never in
+  let h_struct = T.api_mk_taint_hc_hooks id same same id same id same same in
+  let h_wrong = T.api_mk_taint_hc_hooks id always always id always id always always in
+  let hook_sets = [ ("never", h_never); ("structural", h_struct) ] in
+  let control_differs = ref 0 in
+  let hctx hname () = Printf.sprintf "case %d, hooks %s" !case_no hname in
+  let twin op_hc op hc plain =
+    let expected = plain () in
+    List.iter
+      (fun (hname, h) ->
+        let ok = hc h = expected in
+        record_check "twin" op_hc ok (hctx hname);
+        record_check "twin" op ok (hctx hname))
+      hook_sets
+  in
+  let with_hooks kind op f =
+    List.iter (fun (hname, h) -> record_check kind op (f h) (hctx hname)) hook_sets
+  in
+
+  (* The constructor of the hooks keeps each function it is given. *)
+  let hk =
+    T.api_mk_taint_hc_hooks (fun _ -> T.Empty) always never
+      (fun s -> T.api_ss_add (zi 9) s) never (fun _ -> T.Empty) always never
+  in
+  prop "api_mk_taint_hc_hooks"
+    (hk.T.thc_intern_tz (T.Leaf (zi 1, T.IItvTop)) = T.Empty
+     && hk.T.thc_fast_eq_tz T.Empty (T.Leaf (zi 1, T.IItvTop))
+     && (not (hk.T.thc_val_eq_itv T.IItvTop T.IItvTop))
+     && T.api_ss_mem (zi 9) (hk.T.thc_intern_ss T.api_ss_empty)
+     && (not (hk.T.thc_fast_eq_ss T.api_ss_empty T.api_ss_empty))
+     && hk.T.thc_intern_mt (T.Leaf (zi 1, T.api_ts_top)) = T.Empty
+     && hk.T.thc_fast_eq_mt T.Empty (T.Leaf (zi 1, T.api_ts_top))
+     && not (hk.T.thc_val_eq_ts T.api_ts_empty T.api_ts_empty));
+
+  (* Generators.  Bases 1 to 4 hold the state, 5 and 6 are free destinations
+     of a renaming, 7 and 8 are formals. *)
+  (* A zone is drawn as a description (base, first bit, last bit), whole
+     variables or single bytes, and built by binding each base: the expected
+     bits of a zone are read from its description, not from the zone. *)
+  let rand_desc () =
+    List.filter_map
+      (fun b ->
+        match rint 4 with
+        | 0 -> Some (b, 0, 31)
+        | 1 ->
+          let lo = 8 * rint 4 in
+          Some (b, lo, lo + 7)
+        | _ -> None)
+      [ 1; 2; 3; 4 ]
+  in
+  let zone_of_desc desc =
+    List.fold_left (fun z (b, lo, hi) -> T.api_z_add (zi b) (itv lo hi) z) T.api_z_bottom desc
+  in
+  let in_desc desc b p = List.exists (fun (b', lo, hi) -> b' = b && lo <= p && p <= hi) desc in
+  let rand_zone_map () =
+    let desc = rand_desc () in
+    (zone_of_desc desc, List.map (fun (b, _, _) -> b) desc)
+  in
+  let rand_zone () = if rint 12 = 0 then T.api_z_top else fst (rand_zone_map ()) in
+  let rand_ids () = List.filter (fun _ -> rbool ()) [ 1; 2; 3; 4; 5 ] in
+  let ss_of ids = List.fold_left (fun s i -> T.api_ss_add (zi i) s) T.api_ss_empty ids in
+  let rand_ts_with zone =
+    let ids = rand_ids () in
+    let data = zone () in
+    let control = zone () in
+    ({ T.ts_data = data; ts_control = control; ts_assumes = ss_of ids; ts_tainted_call = rbool () }, ids)
+  in
+  let rand_ts () = fst (rand_ts_with rand_zone) in
+  let rand_ts_map () = fst (rand_ts_with (fun () -> fst (rand_zone_map ()))) in
+  let mt_of bindings =
+    T.MTMap (List.fold_left (fun t (k, v) -> T.pt_add (zi k) v t) T.pt_empty bindings)
+  in
+  let rand_mt () =
+    if rint 10 = 0 then T.api_mt_top
+    else mt_of (List.filter_map (fun ns -> if rbool () then Some (ns, rand_ts ()) else None) [ 0; 1; 2 ])
+  in
+  let rand_pd () =
+    let k = rint 3 in
+    fun a b -> (Z.to_int a + (2 * Z.to_int b) + k) mod 3 = 0
+  in
+  let rand_lv () =
+    let data = fst (rand_zone_map ()) in
+    let indirect = if rint 3 = 0 then fst (rand_zone_map ()) else T.api_z_bottom in
+    { T.lv_data = data; lv_indirect = indirect; lv_is_singleton = rbool () }
+  in
+  let rand_deps_with zone =
+    let data = zone () in
+    let indirect = if rint 3 = 0 then zone () else T.api_z_bottom in
+    { T.deps_data = data; deps_indirect = indirect }
+  in
+  let rand_deps () = rand_deps_with rand_zone in
+  let rand_deps_map () = rand_deps_with (fun () -> fst (rand_zone_map ())) in
+  let rand_kind () = match rint 3 with 0 -> T.ATBoth | 1 -> T.ATDirect | _ -> T.ATIndirect in
+  let rand_bases () = List.map zi (List.filter (fun _ -> rbool ()) [ 1; 2; 3; 4 ]) in
+  let rand_nss () = List.map zi (List.filter (fun _ -> rbool ()) [ 0; 1; 2 ]) in
+  let rand_subst () =
+    (* distinct sources; distinct destinations, or -1 which drops the source *)
+    let pool = ref (List.filter (fun _ -> rbool ()) [ 5; 6; 1; 3 ]) in
+    List.filter_map
+      (fun s ->
+        if rint 3 <> 0 then None
+        else if rint 4 = 0 then Some (s, -1)
+        else match !pool with [] -> None | dst :: rest -> pool := rest; Some (s, dst))
+      [ 1; 2; 3; 4 ]
+  in
+  let rand_tgt () =
+    match rint 4 with 0 -> T.AutoNone | 1 -> T.AutoTop | _ -> T.AutoBases (rand_bases ())
+  in
+  let rec rand_pred depth =
+    let leaf () =
+      let pos = rbool () in
+      let nss = rand_nss () in
+      let kind = rand_kind () in
+      let over_z = rand_zone () in
+      let under_z = fst (rand_zone_map ()) in
+      T.TPLeaf (pos, nss, kind, over_z, under_z)
+    in
+    if depth = 0 then
+      (match rint 5 with 0 -> T.TPTrue | 1 -> T.TPFalse | 2 -> T.TPUnknown | _ -> leaf ())
+    else
+      match rint 6 with
+      | 0 -> T.TPNot (rand_pred (depth - 1))
+      | 1 | 2 ->
+        let a = rand_pred (depth - 1) in
+        let b = rand_pred (depth - 1) in
+        T.TPAnd (a, b)
+      | 3 | 4 ->
+        let a = rand_pred (depth - 1) in
+        let b = rand_pred (depth - 1) in
+        T.TPOr (a, b)
+      | _ -> leaf ()
+  in
+
+  (* Observers and expected values. *)
+  let bit st b p = T.api_ts_bit_taint st (zi b) (zi p) in
+  let bits = [ 0; 8; 16; 24 ] in
+  let all_bits f = List.for_all (fun b -> List.for_all (fun p -> f b p) bits) [ 1; 2; 3; 4; 5; 6 ] in
+  let ts_equiv a b = T.api_ts_is_included a b && T.api_ts_is_included b a in
+  let zsub s = List.map (fun (a, b) -> (zi a, zi b)) s in
+  (* Taint of a bit after a renaming: a destination takes the taint of its
+     source, a source that is not a destination loses it, the rest keeps it. *)
+  let renamed_bit subst st b p =
+    match List.find_opt (fun (_, dst) -> dst = b) subst with
+    | Some (src, _) -> bit st src p
+    | None -> if List.mem_assoc b subst then T.Untainted else bit st b p
+  in
+  (* Three-valued truth as an order: false < unknown < true. *)
+  let truth_rank = function T.TTrue -> 2 | T.TUnknown -> 1 | T.TFalse -> 0 in
+  let rec ref_eval st p =
+    match p with
+    | T.TPTrue -> 2
+    | T.TPFalse -> 0
+    | T.TPUnknown -> 1
+    | T.TPNot q -> 2 - ref_eval st q
+    | T.TPAnd (a, b) -> min (ref_eval st a) (ref_eval st b)
+    | T.TPOr (a, b) -> max (ref_eval st a) (ref_eval st b)
+    | T.TPLeaf (pos, nss, kind, over_z, _) ->
+      let raw =
+        match st with
+        | T.MTTop -> 1
+        | T.MTMap _ ->
+          let hit ns =
+            let ts = T.api_mt_find_ns ns st in
+            let in_data = T.api_z_intersects over_z ts.T.ts_data in
+            let in_control = T.api_z_intersects over_z ts.T.ts_control in
+            match kind with
+            | T.ATBoth -> in_data || in_control
+            | T.ATDirect -> in_data
+            | T.ATIndirect -> in_control
+          in
+          if List.exists hit nss then 1 else 0
+      in
+      if pos then raw else 2 - raw
+  in
+  let rec ref_reduce pos p st =
+    match p with
+    | T.TPNot q -> ref_reduce (not pos) q st
+    | T.TPAnd (a, b) ->
+      if pos then ref_reduce pos b (ref_reduce pos a st)
+      else T.api_mt_join (ref_reduce pos a st) (ref_reduce pos b st)
+    | T.TPOr (a, b) ->
+      if pos then T.api_mt_join (ref_reduce pos a st) (ref_reduce pos b st)
+      else ref_reduce pos b (ref_reduce pos a st)
+    | T.TPLeaf (leaf_pos, nss, kind, over_z, under_z) ->
+      if pos = leaf_pos then T.api_mt_acsl_taint nss kind over_z st
+      else T.api_mt_acsl_untaint nss kind under_z st
+    | T.TPTrue | T.TPFalse | T.TPUnknown -> st
+  in
+  let norm_tgt = function
+    | T.AutoNone -> (0, [])
+    | T.AutoTop -> (2, [])
+    | T.AutoBases l -> (1, List.sort_uniq compare (List.map Z.to_int l))
+  in
+
+  for case = 1 to cases do
+    case_no := case;
+    let z1 = rand_zone () in
+    let z2 = rand_zone () in
+    let m1 = rand_mt () in
+    let m2 = rand_mt () in
+    let pd = rand_pd () in
+    let stmt = zi (1 + rint 5) in
+    let lv = rand_lv () in
+    let d = rand_deps () in
+    let kind = rand_kind () in
+    let nss = rand_nss () in
+    let bases = rand_bases () in
+    let w = List.map Z.to_int bases in
+    let b = zi (1 + rint 4) in
+    let lo = 8 * rint 4 in
+    let iv = itv lo (lo + 7) in
+    let subst = rand_subst () in
+    let zs = zsub subst in
+    let flag = rbool () in
+    let ns1 = zi (rint 3) in
+    let args_i = List.filter_map (fun f -> if rbool () then Some (f, rand_deps_map ()) else None) [ 7; 8 ] in
+    let args = List.map (fun (f, dd) -> (z_var f, dd)) args_i in
+    let buf = if rint 6 = 0 then zi (-1) :: bases else bases in
+
+    (* ---- 26 hash-consed operations against the operation they shadow ---- *)
+    twin "api_tz_join_hc" "api_z_join" (fun h -> T.api_tz_join_hc h z1 z2) (fun () -> T.api_z_join z1 z2);
+    twin "api_tz_narrow_hc" "api_z_narrow" (fun h -> T.api_tz_narrow_hc h z1 z2) (fun () -> T.api_z_narrow z1 z2);
+    twin "api_tz_diff_hc" "api_z_diff" (fun h -> T.api_tz_diff_hc h z1 z2) (fun () -> T.api_z_diff z1 z2);
+    twin "api_tz_is_included_hc" "api_z_is_included"
+      (fun h -> T.api_tz_is_included_hc h z1 z2) (fun () -> T.api_z_is_included z1 z2);
+    twin "api_tz_intersects_hc" "api_z_intersects"
+      (fun h -> T.api_tz_intersects_hc h z1 z2) (fun () -> T.api_z_intersects z1 z2);
+    twin "api_tz_add_hc" "api_z_add" (fun h -> T.api_tz_add_hc h b iv z1) (fun () -> T.api_z_add b iv z1);
+    twin "api_mt_join_hc" "api_mt_join" (fun h -> T.api_mt_join_hc h m1 m2) (fun () -> T.api_mt_join m1 m2);
+    twin "api_mt_widen_hc" "api_mt_widen" (fun h -> T.api_mt_widen_hc h m1 m2) (fun () -> T.api_mt_widen m1 m2);
+    twin "api_mt_narrow_hc" "api_mt_narrow" (fun h -> T.api_mt_narrow_hc h m1 m2) (fun () -> T.api_mt_narrow m1 m2);
+    twin "api_mt_is_included_hc" "api_mt_is_included"
+      (fun h -> T.api_mt_is_included_hc h m1 m2) (fun () -> T.api_mt_is_included m1 m2);
+    twin "api_mt_is_tainted_hc" "api_mt_is_tainted"
+      (fun h -> T.api_mt_is_tainted_hc h nss m1 z1) (fun () -> T.api_mt_is_tainted nss m1 z1);
+    twin "api_mt_remove_bases_hc" "api_mt_remove_bases"
+      (fun h -> T.api_mt_remove_bases_hc h bases m1) (fun () -> T.api_mt_remove_bases bases m1);
+    twin "api_mt_filter_hc" "api_mt_filter"
+      (fun h -> T.api_mt_filter_hc h bases m1) (fun () -> T.api_mt_filter bases m1);
+    twin "api_mt_reuse_hc" "api_mt_reuse"
+      (fun h -> T.api_mt_reuse_hc h bases m1 m2) (fun () -> T.api_mt_reuse bases m1 m2);
+    twin "api_mt_assign_hc" "api_mt_assign"
+      (fun h -> T.api_mt_assign_hc h pd stmt lv d m1) (fun () -> T.api_mt_assign pd stmt lv d m1);
+    twin "api_mt_assume_hc" "api_mt_assume"
+      (fun h -> T.api_mt_assume_hc h pd stmt z1 m1) (fun () -> T.api_mt_assume pd stmt z1 m1);
+    twin "api_mt_start_call_hc" "api_mt_start_call"
+      (fun h -> T.api_mt_start_call_hc h pd stmt z2 args m1) (fun () -> T.api_mt_start_call pd stmt z2 args m1);
+    twin "api_mt_finalize_call_hc" "api_mt_finalize_call"
+      (fun h -> T.api_mt_finalize_call_hc h m1 m2) (fun () -> T.api_mt_finalize_call m1 m2);
+    twin "api_mt_start_recursive_call_hc" "api_mt_start_recursive_call"
+      (fun h -> T.api_mt_start_recursive_call_hc h pd stmt z2 zs args m1)
+      (fun () -> T.api_mt_start_recursive_call pd stmt z2 zs args m1);
+    twin "api_mt_finalize_recursive_call_hc" "api_mt_finalize_recursive_call"
+      (fun h -> T.api_mt_finalize_recursive_call_hc h zs bases m1 m2)
+      (fun () -> T.api_mt_finalize_recursive_call zs bases m1 m2);
+    twin "api_mt_enter_scope_hc" "api_mt_enter_scope"
+      (fun h -> T.api_mt_enter_scope_hc h flag [ z1; z2 ] m1) (fun () -> T.api_mt_enter_scope flag [ z1; z2 ] m1);
+    twin "api_mt_leave_scope_hc" "api_mt_leave_scope"
+      (fun h -> T.api_mt_leave_scope_hc h flag bases m1) (fun () -> T.api_mt_leave_scope flag bases m1);
+    twin "api_mt_acsl_taint_hc" "api_mt_acsl_taint"
+      (fun h -> T.api_mt_acsl_taint_hc h nss kind z1 m1) (fun () -> T.api_mt_acsl_taint nss kind z1 m1);
+    twin "api_mt_acsl_untaint_hc" "api_mt_acsl_untaint"
+      (fun h -> T.api_mt_acsl_untaint_hc h nss kind z1 m1) (fun () -> T.api_mt_acsl_untaint nss kind z1 m1);
+    twin "api_mt_logic_assign_hc" "api_mt_logic_assign"
+      (fun h -> T.api_mt_logic_assign_hc h [ z1; z2 ] lv.T.lv_indirect lv.T.lv_data m1 m2)
+      (fun () -> T.api_mt_logic_assign [ z1; z2 ] lv.T.lv_indirect lv.T.lv_data m1 m2);
+    twin "api_mt_auto_taint_buf_hc" "api_mt_auto_taint_buf"
+      (fun h -> T.api_mt_auto_taint_buf_hc h env ns1 buf m1) (fun () -> T.api_mt_auto_taint_buf env ns1 buf m1);
+    if T.api_tz_join_hc h_wrong z1 z2 <> T.api_z_join z1 z2
+       || T.api_mt_join_hc h_wrong m1 m2 <> T.api_mt_join m1 m2
+    then incr control_differs;
+
+    (* ---- zones, bit by bit.  The six zone operations without hooks are the
+       hash-consed ones under hooks that never answer true, so the comparison
+       above only tests the shortcuts of the hooks: the meaning of the six is
+       asserted here, with and without hooks. ---- *)
+    let da = rand_desc () in
+    let dc = rand_desc () in
+    let za = zone_of_desc da in
+    let zc = zone_of_desc dc in
+    let in_a = in_desc da in
+    let in_c = in_desc dc in
+    let memb z bb p = T.api_zone_memb z (zi bb) (zi p) in
+    let all_zone_bits f = List.for_all (fun bb -> List.for_all (fun p -> f bb p) bits) [ 1; 2; 3; 4 ] in
+    let any_zone_bit f = List.exists (fun bb -> List.exists (fun p -> f bb p) bits) [ 1; 2; 3; 4 ] in
+    let zone_prop op_hc op hc plain holds =
+      with_hooks "property" op_hc (fun h -> holds (hc h));
+      prop op (holds (plain ()))
+    in
+    prop "api_zone_memb" (all_zone_bits (fun bb p -> memb za bb p = in_a bb p));
+    prop "api_z_bottom" (all_zone_bits (fun bb p -> not (memb T.api_z_bottom bb p)));
+    prop "api_z_inject"
+      (let injected = T.api_z_inject b iv in
+       all_zone_bits (fun bb p -> memb injected bb p = (Z.equal (zi bb) b && lo <= p && p <= lo + 7)));
+    zone_prop "api_tz_join_hc" "api_z_join" (fun h -> T.api_tz_join_hc h za zc) (fun () -> T.api_z_join za zc)
+      (fun r -> all_zone_bits (fun bb p -> memb r bb p = (in_a bb p || in_c bb p)));
+    zone_prop "api_tz_narrow_hc" "api_z_narrow" (fun h -> T.api_tz_narrow_hc h za zc) (fun () -> T.api_z_narrow za zc)
+      (fun r -> all_zone_bits (fun bb p -> memb r bb p = (in_a bb p && in_c bb p)));
+    zone_prop "api_tz_diff_hc" "api_z_diff" (fun h -> T.api_tz_diff_hc h za zc) (fun () -> T.api_z_diff za zc)
+      (fun r -> all_zone_bits (fun bb p -> memb r bb p = (in_a bb p && not (in_c bb p))));
+    zone_prop "api_tz_is_included_hc" "api_z_is_included"
+      (fun h -> T.api_tz_is_included_hc h za zc) (fun () -> T.api_z_is_included za zc)
+      (fun r -> r = all_zone_bits (fun bb p -> (not (in_a bb p)) || in_c bb p));
+    zone_prop "api_tz_intersects_hc" "api_z_intersects"
+      (fun h -> T.api_tz_intersects_hc h za zc) (fun () -> T.api_z_intersects za zc)
+      (fun r -> r = any_zone_bit (fun bb p -> in_a bb p && in_c bb p));
+    (* add binds the base to the interval, in place of what it was bound to *)
+    zone_prop "api_tz_add_hc" "api_z_add" (fun h -> T.api_tz_add_hc h b iv za) (fun () -> T.api_z_add b iv za)
+      (fun r ->
+        all_zone_bits (fun bb p ->
+          memb r bb p = (if Z.equal (zi bb) b then lo <= p && p <= lo + 7 else in_a bb p)));
+
+    (* ---- sets of statements, bindings, partitions ---- *)
+    let ids = rand_ids () in
+    let closes l = List.exists (fun i -> pd stmt (zi i)) l in
+    prop "api_ss_elements" (List.sort compare (List.map Z.to_int (T.api_ss_elements (ss_of ids))) = ids);
+    prop "api_ss_add" (List.sort compare (List.map Z.to_int (T.api_ss_elements (ss_of ids))) = ids);
+    prop "api_ss_empty" (T.api_ss_elements T.api_ss_empty = []);
+    prop "api_ss_scope_closes_at" (T.api_ss_scope_closes_at pd stmt (ss_of ids) = closes ids);
+    let (st_a, ids_a) = rand_ts_with rand_zone in
+    prop "api_ts_scope_closes_at" (T.api_ts_scope_closes_at pd stmt st_a = closes ids_a);
+    let bs = List.filter_map (fun ns -> if rbool () then Some (ns, rand_ts_with rand_zone) else None) [ 0; 1; 2 ] in
+    let bound = List.map (fun (ns, (ts, _)) -> (ns, ts)) bs in
+    let mb = mt_of bound in
+    prop "api_mt_scope_closes_at"
+      (T.api_mt_scope_closes_at pd stmt mb = List.exists (fun (_, (_, l)) -> closes l) bs
+       && not (T.api_mt_scope_closes_at pd stmt T.api_mt_top));
+    prop "api_mt_bindings"
+      ((match T.api_mt_bindings mb with
+        | Some l -> List.sort compare (List.map (fun (k, v) -> (Z.to_int k, v)) l) = bound
+        | None -> false)
+       && T.api_mt_bindings T.api_mt_top = None);
+    prop "api_mt_find_ns"
+      (List.for_all
+         (fun ns ->
+           T.api_mt_find_ns (zi ns) mb
+           = (match List.assoc_opt ns bound with Some ts -> ts | None -> T.api_ts_empty))
+         [ 0; 1; 2; 3 ]
+       && T.api_mt_find_ns ns1 T.api_mt_top = T.api_ts_top);
+    prop "api_mt_all_assumes"
+      (List.sort compare (List.map (fun l -> List.sort compare (List.map Z.to_int l)) (T.api_mt_all_assumes mb))
+       = List.sort compare (List.map (fun (_, (_, l)) -> l) bs)
+       && T.api_mt_all_assumes T.api_mt_top = []);
+    let parts = List.init (rint 4) (fun _ -> rand_ids ()) in
+    prop "api_partitions_must_merge"
+      (T.api_partitions_must_merge pd stmt (List.map (List.map zi) parts) = List.exists closes parts);
+
+    (* ---- zones as lists ---- *)
+    let (zm, zb) = rand_zone_map () in
+    prop "api_tz_to_list"
+      ((match T.api_tz_to_list zm with
+        | Some l ->
+          let back = List.fold_left (fun acc (bb, i) -> T.api_z_add bb i acc) T.api_z_bottom l in
+          List.sort compare (List.map (fun (bb, _) -> Z.to_int bb) l) = zb
+          && List.for_all (fun (_, i) -> i <> T.IItvBot) l
+          && T.api_z_is_included back zm && T.api_z_is_included zm back
+        | None -> false)
+       && T.api_tz_to_list T.api_z_top = None);
+    let ents =
+      List.filter_map
+        (fun bb ->
+          match rint 5 with
+          | 0 -> Some (bb, itv 0 31)
+          | 1 -> Some (bb, itv 8 15)
+          | 2 -> Some (bb, T.IItvBot)
+          | _ -> None)
+        [ -2; 1; 2; 3; 4 ]
+    in
+    let kept = List.filter (fun (bb, i) -> bb >= 0 && i <> T.IItvBot) ents in
+    with_hooks "property" "api_tzone_of_map_hc" (fun h ->
+      match T.api_tz_to_list (T.api_tzone_of_map_hc h (List.map (fun (bb, i) -> (zi bb, i)) ents)) with
+      | Some l -> List.sort compare (List.map (fun (bb, i) -> (Z.to_int bb, i)) l) = kept
+      | None -> false);
+
+    (* ---- automatic taint targets, memexec bases ---- *)
+    let t1 = rand_tgt () in
+    let t2 = rand_tgt () in
+    let expected_tgt =
+      match (norm_tgt t1, norm_tgt t2) with
+      | (2, _), _ | _, (2, _) -> (2, [])
+      | (0, _), (0, _) -> (0, [])
+      | (_, l1), (_, l2) -> (1, List.sort_uniq compare (l1 @ l2))
+    in
+    prop "api_join_auto_target" (norm_tgt (T.api_join_auto_target t1 t2) = expected_tgt);
+    let c_bases = rand_bases () in
+    let ext = T.api_memexec_extend_bases c_bases bases in
+    let n_c = List.length c_bases in
+    prop "api_memexec_extend_bases"
+      (List.filteri (fun i _ -> i < n_c) ext = c_bases
+       && List.for_all (fun x -> not (List.mem x c_bases)) (List.filteri (fun i _ -> i >= n_c) ext)
+       && List.sort_uniq compare (List.map Z.to_int ext)
+          = List.sort_uniq compare (List.map Z.to_int (c_bases @ bases)));
+    let tgt = rand_tgt () in
+    let expected_auto =
+      match tgt with
+      | T.AutoNone -> m1
+      | T.AutoTop -> T.api_mt_acsl_taint [ ns1 ] T.ATDirect T.api_z_top m1
+      | T.AutoBases l -> T.api_mt_auto_taint_buf env ns1 l m1
+    in
+    with_hooks "reference" "api_mt_apply_auto_taint_hc" (fun h ->
+      T.api_mt_apply_auto_taint_hc h env ns1 tgt m1 = expected_auto);
+    let r_buf = T.api_mt_auto_taint_buf env ns1 buf mb in
+    prop "api_mt_auto_taint_buf"
+      (T.api_mt_is_included mb r_buf
+       && List.for_all
+            (fun bb ->
+              Z.sign bb < 0
+              || List.for_all (fun p -> T.api_ts_bit_taint (T.api_mt_find_ns ns1 r_buf) bb (zi p) = T.Direct) bits)
+            buf
+       && ((not (List.exists (fun bb -> Z.sign bb < 0) buf))
+           || bit (T.api_mt_find_ns ns1 r_buf) 3 0 = T.Direct)
+       && List.for_all
+            (fun ns -> Z.equal (zi ns) ns1 || T.api_mt_find_ns (zi ns) r_buf = T.api_mt_find_ns (zi ns) mb)
+            [ 0; 1; 2 ]
+       && T.api_mt_auto_taint_buf env ns1 buf T.api_mt_top = T.MTTop);
+
+    (* ---- partitions and the fixed join at a post-dominator ---- *)
+    let parts_ts = List.init (rint 4) (fun _ -> rand_ts ()) in
+    let merged = T.api_ts_merge_partitions parts_ts in
+    prop "api_ts_merge_partitions"
+      (List.for_all (fun p -> T.api_ts_is_included p merged) parts_ts
+       && T.api_ts_is_included merged (List.fold_left T.api_ts_join T.api_ts_empty parts_ts)
+       && (parts_ts <> [] || merged = T.api_ts_empty));
+    let r_pm = T.api_ts_partition_merge_assign pd stmt lv d parts_ts in
+    refc "api_ts_partition_merge_assign" (r_pm = T.api_ts_assign pd stmt lv d merged);
+    prop "api_ts_partition_merge_assign"
+      (List.for_all (fun p -> T.api_ts_is_included (T.api_ts_assign pd stmt lv d p) r_pm) parts_ts);
+    let lv_f = rand_lv () in
+    let lv_t = rand_lv () in
+    let st_f = rand_ts () in
+    let st_t = rand_ts () in
+    let r_sl = T.api_ts_slevel_postdom_fixed pd stmt lv_f lv_t d st_f st_t in
+    prop "api_ts_slevel_postdom_fixed"
+      (T.api_ts_is_included (T.api_ts_assign pd stmt lv_f d st_f) r_sl
+       && T.api_ts_is_included (T.api_ts_assign pd stmt lv_t d st_t) r_sl);
+    refc "api_ts_slevel_postdom_fixed"
+      (r_sl
+       = T.api_ts_assign pd stmt
+           { T.lv_data = T.api_z_join lv_f.T.lv_data lv_t.T.lv_data;
+             lv_indirect = T.api_z_join lv_f.T.lv_indirect lv_t.T.lv_indirect;
+             lv_is_singleton = false }
+           d (T.api_ts_join st_f st_t));
+
+    (* ---- renaming of bases and recursive calls, bit by bit ---- *)
+    let st_r = rand_ts_map () in
+    let r_rn = T.api_ts_rename_bases zs st_r in
+    prop "api_ts_rename_bases"
+      (r_rn.T.ts_assumes = st_r.T.ts_assumes
+       && r_rn.T.ts_tainted_call = st_r.T.ts_tainted_call
+       && all_bits (fun bb p -> bit r_rn bb p = renamed_bit subst st_r bb p));
+    let st_c = rand_ts_map () in
+    let r_sc = T.api_ts_start_recursive_call pd stmt z2 zs args st_c in
+    let st1 = T.api_ts_filter_assumes pd stmt st_c in
+    let tc = T.api_ts_is_in_tainted_scope st1 || T.api_ts_intersects st1 z2 in
+    prop "api_ts_start_recursive_call"
+      (T.api_ss_elements r_sc.T.ts_assumes = []
+       && r_sc.T.ts_tainted_call = tc
+       && all_bits (fun bb p -> bit r_sc bb p = renamed_bit subst st_c bb p)
+       && List.for_all
+            (fun (f, dd) ->
+              let et = T.api_ts_eval_deps st1 dd in
+              let expected =
+                if et.T.et_data then T.Direct
+                else if tc || et.T.et_ctrl then T.Indirect
+                else T.Untainted
+              in
+              List.for_all (fun p -> bit r_sc f p = expected) bits)
+            args_i);
+    (* with no base renamed, a recursive call binds its formals as a call does *)
+    refc "api_ts_start_recursive_call"
+      (ts_equiv (T.api_ts_start_recursive_call pd stmt z2 [] args st_c) (T.api_ts_start_call pd stmt z2 args st_c));
+    let pre_s = rand_ts_map () in
+    let post_s = rand_ts_map () in
+    let r_fs = T.api_ts_finalize_recursive_call zs bases pre_s post_s in
+    prop "api_ts_finalize_recursive_call"
+      (r_fs.T.ts_assumes = pre_s.T.ts_assumes
+       && r_fs.T.ts_tainted_call = pre_s.T.ts_tainted_call
+       && all_bits (fun bb p ->
+              bit r_fs bb p = (if List.mem bb w then bit pre_s bb p else renamed_bit subst post_s bb p)));
+    let r_ms = T.api_mt_start_recursive_call pd stmt z2 zs args mb in
+    refc "api_mt_start_recursive_call"
+      (List.for_all
+         (fun ns ->
+           T.api_mt_find_ns (zi ns) r_ms
+           = (match List.assoc_opt ns bound with
+              | Some ts -> T.api_ts_start_recursive_call pd stmt z2 zs args ts
+              | None -> T.api_ts_empty))
+         [ 0; 1; 2; 3 ]
+       && T.api_mt_start_recursive_call pd stmt z2 zs args T.api_mt_top = T.MTTop);
+    let r_mf = T.api_mt_finalize_recursive_call zs bases m1 m2 in
+    refc "api_mt_finalize_recursive_call"
+      (match (m1, m2) with
+       | T.MTTop, _ | _, T.MTTop -> r_mf = T.MTTop
+       | _ ->
+         List.for_all
+           (fun ns ->
+             ts_equiv
+               (T.api_mt_find_ns (zi ns) r_mf)
+               (T.api_ts_finalize_recursive_call zs bases (T.api_mt_find_ns (zi ns) m1)
+                  (T.api_mt_find_ns (zi ns) m2)))
+           [ 0; 1; 2; 3 ]);
+
+    (* ---- taint predicates ---- *)
+    let p = rand_pred 3 in
+    with_hooks "reference" "api_eval_taint_pred_hc" (fun h ->
+      truth_rank (T.api_eval_taint_pred_hc h m1 p) = ref_eval m1 p);
+    with_hooks "reference" "api_reduce_taint_pred_hc" (fun h ->
+      T.api_reduce_taint_pred_hc h flag p m1 = ref_reduce flag p m1);
+
+    (* ---- interference with the private namespace (1), logic assigns ---- *)
+    let pub_z = if rint 4 = 0 then T.api_z_bottom else rand_zone () in
+    let priv = T.api_ts_filter_assumes pd stmt (T.api_mt_find_ns (zi 1) m1) in
+    let expected_assign =
+      if T.api_z_is_included pub_z T.api_z_bottom then (false, false)
+      else
+        let et = T.api_ts_eval_deps priv d in
+        ( et.T.et_data,
+          T.api_ts_is_in_tainted_scope priv || T.api_ts_intersects priv lv.T.lv_indirect || et.T.et_ctrl )
+    in
+    with_hooks "reference" "api_mt_assign_interference_hc" (fun h ->
+      T.api_mt_assign_interference_hc h pd stmt pub_z lv d m1 = expected_assign);
+    with_hooks "reference" "api_mt_assume_interference_hc" (fun h ->
+      T.api_mt_assume_interference_hc h pd stmt z1 m1 = T.api_ts_intersects priv z1);
+    let items =
+      List.init (rint 4) (fun _ ->
+        match rint 3 with
+        | 0 -> T.LDAddress
+        | 1 -> T.LDDirect (rand_zone ())
+        | _ -> T.LDIndirect (rand_zone ()))
+    in
+    let lhs_opt = if rbool () then Some (rand_zone ()) else None in
+    let from_zones = List.rev (List.filter_map (function T.LDDirect z -> Some z | _ -> None) items) in
+    let lhs_indirect =
+      List.fold_left
+        (fun acc item -> match item with T.LDIndirect z -> T.api_z_join acc z | _ -> acc)
+        (match lhs_opt with Some z -> z | None -> T.api_z_bottom)
+        items
+    in
+    with_hooks "reference" "api_mt_logic_assign_deps_hc" (fun h ->
+      T.api_mt_logic_assign_deps_hc h items lhs_opt lv.T.lv_data m1 m2
+      = T.api_mt_logic_assign from_zones lhs_indirect lv.T.lv_data m1 m2)
+  done;
+  !control_differs
+
+(* ========================================================================= *)
 (* Main entry point                                                          *)
 (* ========================================================================= *)
 
@@ -1143,7 +1781,6 @@ let run_stage_check () =
   (* Part E: Extracted Taint_core_rocq *)
   let expected_ops = List.filter (fun s -> s <> "") (List.map trim (read_lines api_ops_file)) in
   let exercised_tbl = exercise_all_86_ops () in
-  let ops_missing = List.filter (fun op -> not (Hashtbl.mem exercised_tbl op)) expected_ops in
   let ops_unexpected =
     Hashtbl.fold (fun op () acc ->
       if List.mem op expected_ops then acc else op :: acc
@@ -1156,13 +1793,42 @@ let run_stage_check () =
   let all_contrasts_ok =
     List.for_all (fun (_, _, up, fx) -> up && fx) bug_contrasts
   in
+  (* Per operation: which assertions its result reaches.  An operation that is
+     neither asserted nor among the 86 called ones is missing. *)
+  let twin_control_cases = run_part_e_operation_checks ~seed ~cases:rand_cases in
+  let op_check_failures = Hashtbl.fold (fun _ (_, f) acc -> acc + !f) op_checks 0 in
+  let contrast_fails =
+    List.length (List.filter (fun (_, _, up, fx) -> not (up && fx)) bug_contrasts)
+  in
+  List.iter (fun op -> record_checks "lattice_law" op lat_checks lat_fails) lattice_law_ops;
+  List.iter (fun op -> record_checks "non_interference" op ni_checks ni_fails) non_interference_ops;
+  List.iter
+    (fun op -> record_checks "defect_contrast" op (List.length bug_contrasts) contrast_fails)
+    defect_contrast_ops;
+  let op_rows = List.map (fun op -> (op, checks_of_op op)) expected_ops in
+  let ops_asserted = List.filter (fun (_, ks) -> ks <> []) op_rows in
+  let ops_called_only =
+    List.filter_map
+      (fun (op, ks) -> if ks = [] && Hashtbl.mem exercised_tbl op then Some op else None)
+      op_rows
+  in
+  let ops_missing =
+    List.filter_map
+      (fun (op, ks) -> if ks = [] && not (Hashtbl.mem exercised_tbl op) then Some op else None)
+      op_rows
+  in
+  let ops_tested = List.length expected_ops - List.length ops_missing in
+  let ops_checks_ok =
+    ops_missing = [] && op_check_failures = 0 && twin_control_cases > 0
+    && List.length expected_ops = Z.to_int T.api_exported_ops
+  in
 
   let passed =
     !part_b_unexplained_total = 0 &&
     !part_c_misses_total = 0 &&
     all_live_reproduced &&
     direct_eva_fails = 0 &&
-    ops_missing = [] &&
+    ops_checks_ok &&
     ops_unexpected = [] &&
     lat_fails = 0 &&
     ni_fails = 0 &&
@@ -1175,13 +1841,15 @@ let run_stage_check () =
       ("schema_version", jint 1);
       ("status", jstr (if passed then "passed" else "failed"));
       ("passed", jbool passed);
-      ("frama_c_version", jstr "34.0~beta");
+      ("frama_c_version", jstr System_config.Version.id);
       ("ocaml_version", jstr Sys.ocaml_version);
       ("seed", jint seed);
       ("random_cases", jint rand_cases);
       ("elapsed_seconds", Printf.sprintf "%.3f" elapsed);
       ("api_exported_ops", jint (Z.to_int T.api_exported_ops));
-      ("ops_tested", jint (Hashtbl.length exercised_tbl));
+      ("ops_tested", jint ops_tested);
+      ("ops_called", jint (Hashtbl.length exercised_tbl));
+      ("ops_asserted", jint (List.length ops_asserted));
       ("api_ops_missing", jlist (List.map jstr ops_missing));
       ("api_ops_unexpected", jlist (List.map jstr ops_unexpected));
       ("part_a_oracle", jobj [
@@ -1217,7 +1885,7 @@ let run_stage_check () =
         ) live_defects_data));
       ]);
       ("part_e_extracted_core", jobj [
-        ("status", jstr (if lat_fails = 0 && ni_fails = 0 && all_contrasts_ok && ops_missing = [] then "passed" else "failed"));
+        ("status", jstr (if lat_fails = 0 && ni_fails = 0 && all_contrasts_ok && ops_checks_ok then "passed" else "failed"));
         ("lattice_law_checks", jint lat_checks);
         ("lattice_law_failures", jint lat_fails);
         ("concrete_ni_checks", jint ni_checks);
@@ -1232,13 +1900,33 @@ let run_stage_check () =
           ]
         ) bug_contrasts));
       ]);
+      ("part_e_operation_checks", jobj [
+        ("random_cases", jint rand_cases);
+        ("hook_sets", jlist [jstr "never"; jstr "structural"]);
+        ("twin_control_cases_differing", jint twin_control_cases);
+        ("compared_with_stock_frama_c", jlist []);
+        ("asserted", jint (List.length ops_asserted));
+        ("called_only", jlist (List.map jstr ops_called_only));
+        ("failures", jint op_check_failures);
+        ("failure_samples", jlist (List.rev_map (fun (op, kind, detail) ->
+          jobj [("op", jstr op); ("check", jstr kind); ("detail", jstr detail)]
+        ) !op_check_samples));
+        ("operations", jlist (List.map (fun (op, ks) ->
+          jobj [
+            ("op", jstr op);
+            ("checks", jobj (List.map (fun (kind, n, f) ->
+              (kind, jobj [("evaluated", jint n); ("failed", jint f)])) ks));
+          ]
+        ) op_rows));
+      ]);
     ]
   in
   write_file out_file (report ^ "\n");
-  Printf.eprintf "[diff] check: passed=%b partB_unexp=%d partB_attr=%d partC_miss=%d live_repro=%b(%d) direct_eva=%d/%d ops=%d/%d lat=%d/%d ni=%d/%d contrasts=%b\n%!"
+  Printf.eprintf "[diff] check: passed=%b partB_unexp=%d partB_attr=%d partC_miss=%d live_repro=%b(%d) direct_eva=%d/%d ops=%d/%d asserted=%d called_only=%d op_failures=%d twin_control=%d lat=%d/%d ni=%d/%d contrasts=%b\n%!"
     passed !part_b_unexplained_total !part_b_attributed_total !part_c_misses_total
     all_live_reproduced (List.length live_defects_data)
-    direct_eva_checks direct_eva_fails (Hashtbl.length exercised_tbl) (List.length expected_ops)
+    direct_eva_checks direct_eva_fails ops_tested (List.length expected_ops)
+    (List.length ops_asserted) (List.length ops_called_only) op_check_failures twin_control_cases
     lat_checks lat_fails ni_checks ni_fails all_contrasts_ok;
   if not passed then exit 1
 

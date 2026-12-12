@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 20.283,
+  "build_time_seconds": 37.496,
   "specialized_plugins_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/specialized_plugins_core_rocq.ml": "f37d2be388d4128a2acec22fadac67ebfc364da87361508a9e59867153dd8a4f",
-    "extracted/specialized_plugins_core_rocq.mli": "a7f4a7b176df610abf9f57770ce0eb7e47c7ef7a03630f5f8791c5c3570bb260"
+    "extracted/specialized_plugins_core_rocq.ml": "c41c07bbdba7ac942eab6358d3a479e960462625cd35db91f20464d0be1c4646",
+    "extracted/specialized_plugins_core_rocq.mli": "3e68ba83ec1f1bcaa04c7f4142494a95e9d287586e34342e4f45375e05023a39"
   },
   "exported_operations_count": 116,
   "verified_operations_count": 64,
@@ -375,7 +375,7 @@
     "SpecializedPluginsCompCertBridge.v": 42,
     "Extract.v": 0
   },
-  "rocq_loc_total": 12061,
+  "rocq_loc_total": 12058,
   "rocq_loc_by_file": {
     "SpBase.v": 700,
     "SpAorai.v": 1359,
@@ -388,12 +388,12 @@
     "NegativeWitnesses.v": 1141,
     "SpecializedPluginsApi.v": 473,
     "SpecializedPluginsCompCertBridge.v": 1383,
-    "Extract.v": 491
+    "Extract.v": 488
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/specialized_plugins_core_rocq.ml": 4309,
-    "extracted/specialized_plugins_core_rocq.mli": 1297
+    "extracted/specialized_plugins_core_rocq.ml": 4342,
+    "extracted/specialized_plugins_core_rocq.mli": 1300
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

@@ -1,0 +1,1838 @@
+{
+ "fork_readme": {
+  "branch": "verified-main",
+  "commit": "580d1ca72a3da13f718bb1d68e9cac7fe4cb4fdb",
+  "figures": 41,
+  "file": "README.md",
+  "flagged_wording": {
+   "confirmed": 1,
+   "eliminates": 1
+  },
+  "lines": 203,
+  "repository": "Harvester57/Frama-C-verified-fork",
+  "sha256": "b9258f99e2eeb96262046e195c937c099fcf5874bf75d04f8473b94d3bb3dde5",
+  "uncommitted_changes": false
+ },
+ "github_issues": {
+  "by_label": {
+   "bug": 444,
+   "soundness": 357,
+   "upstream-drafted": 357,
+   "upstream-filed": 87
+  },
+  "by_state": {
+   "open": 444
+  },
+  "issues": 444,
+  "repository": "Harvester57/Frama-C-verification",
+  "rows": [
+   {
+    "body_sha256": "f07e7414704de975",
+    "number": 1
+   },
+   {
+    "body_sha256": "2cf398b6459b6d57",
+    "number": 2
+   },
+   {
+    "body_sha256": "f849874dcac6c348",
+    "number": 3
+   },
+   {
+    "body_sha256": "6c0348d6c877288c",
+    "number": 4
+   },
+   {
+    "body_sha256": "b66413c673e543a9",
+    "number": 5
+   },
+   {
+    "body_sha256": "b3e6f3c480f1c781",
+    "number": 6
+   },
+   {
+    "body_sha256": "16202c69532bb2be",
+    "number": 7
+   },
+   {
+    "body_sha256": "0e9dc38acbcc69bc",
+    "number": 8
+   },
+   {
+    "body_sha256": "6af37abd7dca82f5",
+    "number": 9
+   },
+   {
+    "body_sha256": "66845263cd56be3b",
+    "number": 10
+   },
+   {
+    "body_sha256": "0edaf180eb0761ab",
+    "number": 11
+   },
+   {
+    "body_sha256": "6d07b6cdea9dca1e",
+    "number": 12
+   },
+   {
+    "body_sha256": "e667c86e8f780725",
+    "number": 13
+   },
+   {
+    "body_sha256": "816b2f1416227453",
+    "number": 14
+   },
+   {
+    "body_sha256": "9628513c4ce82167",
+    "number": 15
+   },
+   {
+    "body_sha256": "600ed96b772f5134",
+    "number": 16
+   },
+   {
+    "body_sha256": "e59490b19ca60d6a",
+    "number": 17
+   },
+   {
+    "body_sha256": "575745a94b5ae9fb",
+    "number": 18
+   },
+   {
+    "body_sha256": "dd73f91d4381a8d1",
+    "number": 19
+   },
+   {
+    "body_sha256": "c8b4b37f28166945",
+    "number": 20
+   },
+   {
+    "body_sha256": "e17a878105bbe90a",
+    "number": 21
+   },
+   {
+    "body_sha256": "716d61affa794879",
+    "number": 22
+   },
+   {
+    "body_sha256": "353f1869d4bca6c3",
+    "number": 23
+   },
+   {
+    "body_sha256": "26bdf7f311005a38",
+    "number": 24
+   },
+   {
+    "body_sha256": "c661735493832a69",
+    "number": 25
+   },
+   {
+    "body_sha256": "967a07164ffd9c3c",
+    "number": 26
+   },
+   {
+    "body_sha256": "f436d9a868802443",
+    "number": 27
+   },
+   {
+    "body_sha256": "01859a1af837265f",
+    "number": 28
+   },
+   {
+    "body_sha256": "6c56a19d0cbc0ef1",
+    "number": 29
+   },
+   {
+    "body_sha256": "0ef1b304d7f980b5",
+    "number": 30
+   },
+   {
+    "body_sha256": "6f77581a310d8a43",
+    "number": 31
+   },
+   {
+    "body_sha256": "6fdd9a57de9fe182",
+    "number": 32
+   },
+   {
+    "body_sha256": "557470ba1d95600d",
+    "number": 33
+   },
+   {
+    "body_sha256": "9f65363a80007172",
+    "number": 34
+   },
+   {
+    "body_sha256": "914b915eabd6b51c",
+    "number": 35
+   },
+   {
+    "body_sha256": "0cde9c412f80ec8c",
+    "number": 36
+   },
+   {
+    "body_sha256": "2adf8621a46b206b",
+    "number": 37
+   },
+   {
+    "body_sha256": "09a6317586c7f4f9",
+    "number": 38
+   },
+   {
+    "body_sha256": "ef6e0eefbb705338",
+    "number": 39
+   },
+   {
+    "body_sha256": "a79f1c544a43ed55",
+    "number": 40
+   },
+   {
+    "body_sha256": "7ca795f8c64ef18f",
+    "number": 41
+   },
+   {
+    "body_sha256": "3285a9c85079e855",
+    "number": 42
+   },
+   {
+    "body_sha256": "b3dc75d8add4cfbd",
+    "number": 43
+   },
+   {
+    "body_sha256": "17bfd4ee901d0bed",
+    "number": 44
+   },
+   {
+    "body_sha256": "29ac6baa363d9a72",
+    "number": 45
+   },
+   {
+    "body_sha256": "4173dc62a3445473",
+    "number": 46
+   },
+   {
+    "body_sha256": "4b679fd8859924c1",
+    "number": 47
+   },
+   {
+    "body_sha256": "a10d58b629e0a473",
+    "number": 48
+   },
+   {
+    "body_sha256": "5023b21172d6a6f7",
+    "number": 49
+   },
+   {
+    "body_sha256": "28b671a4db9929a7",
+    "number": 50
+   },
+   {
+    "body_sha256": "2b6cc79d19697dbb",
+    "number": 51
+   },
+   {
+    "body_sha256": "cc3fbc12db88414e",
+    "number": 52
+   },
+   {
+    "body_sha256": "e15671499f441f72",
+    "number": 53
+   },
+   {
+    "body_sha256": "605f06e9ba7fa706",
+    "number": 54
+   },
+   {
+    "body_sha256": "7187fddddfe073b4",
+    "number": 55
+   },
+   {
+    "body_sha256": "7cc6d1f734adce88",
+    "number": 56
+   },
+   {
+    "body_sha256": "e2ec5fb88c875870",
+    "number": 57
+   },
+   {
+    "body_sha256": "cd77fb85022b4d60",
+    "number": 58
+   },
+   {
+    "body_sha256": "5a1d0ba0d4923b1c",
+    "number": 59
+   },
+   {
+    "body_sha256": "6de984ccf3ca3d51",
+    "number": 60
+   },
+   {
+    "body_sha256": "c429c0f11484aefa",
+    "number": 61
+   },
+   {
+    "body_sha256": "6563502dc3042321",
+    "number": 62
+   },
+   {
+    "body_sha256": "a23c4458729d801c",
+    "number": 63
+   },
+   {
+    "body_sha256": "7e257a23647444dc",
+    "number": 64
+   },
+   {
+    "body_sha256": "c0a4a0f504d2721e",
+    "number": 65
+   },
+   {
+    "body_sha256": "46648f746ce82b15",
+    "number": 66
+   },
+   {
+    "body_sha256": "9edfc85533b2d06d",
+    "number": 67
+   },
+   {
+    "body_sha256": "006c6642a48b6814",
+    "number": 68
+   },
+   {
+    "body_sha256": "505acd5e0d29d551",
+    "number": 69
+   },
+   {
+    "body_sha256": "f10d6fa90aa527d6",
+    "number": 70
+   },
+   {
+    "body_sha256": "c2be002c6e6ce6fe",
+    "number": 71
+   },
+   {
+    "body_sha256": "8dd1f5e8207cd860",
+    "number": 72
+   },
+   {
+    "body_sha256": "ddea34b3e116b6ad",
+    "number": 73
+   },
+   {
+    "body_sha256": "0b33fcd36193290d",
+    "number": 74
+   },
+   {
+    "body_sha256": "36c74f64dda4b1cd",
+    "number": 75
+   },
+   {
+    "body_sha256": "31c0a0dc6ce2d129",
+    "number": 76
+   },
+   {
+    "body_sha256": "82280aeb0fe2ac91",
+    "number": 77
+   },
+   {
+    "body_sha256": "f414e1f905d1de8d",
+    "number": 78
+   },
+   {
+    "body_sha256": "61170edf65e19695",
+    "number": 79
+   },
+   {
+    "body_sha256": "ffbfe5ef6af1422b",
+    "number": 80
+   },
+   {
+    "body_sha256": "2831121583d90b42",
+    "number": 81
+   },
+   {
+    "body_sha256": "7ca970083c471f6d",
+    "number": 82
+   },
+   {
+    "body_sha256": "22a73e16b16bc6e9",
+    "number": 83
+   },
+   {
+    "body_sha256": "8ce82cbbc2144a92",
+    "number": 84
+   },
+   {
+    "body_sha256": "06a868a024832871",
+    "number": 85
+   },
+   {
+    "body_sha256": "214007d089b54103",
+    "number": 86
+   },
+   {
+    "body_sha256": "ea72cf5877c13703",
+    "number": 87
+   },
+   {
+    "body_sha256": "bc02aaeaa8a52e22",
+    "number": 88
+   },
+   {
+    "body_sha256": "4dc64e2f5ecbd477",
+    "number": 89
+   },
+   {
+    "body_sha256": "72a531c8687df91e",
+    "number": 90
+   },
+   {
+    "body_sha256": "00c4c3d1dbe31e8e",
+    "number": 91
+   },
+   {
+    "body_sha256": "f6a91987ddeab259",
+    "number": 92
+   },
+   {
+    "body_sha256": "468f72faec3ec36d",
+    "number": 93
+   },
+   {
+    "body_sha256": "56f55907590a5077",
+    "number": 94
+   },
+   {
+    "body_sha256": "f04b3757987bd6df",
+    "number": 95
+   },
+   {
+    "body_sha256": "14b94279e584bc11",
+    "number": 96
+   },
+   {
+    "body_sha256": "35a513a0977ed5ee",
+    "number": 97
+   },
+   {
+    "body_sha256": "37da2065dd098c28",
+    "number": 98
+   },
+   {
+    "body_sha256": "81f2cb74fa293fe6",
+    "number": 99
+   },
+   {
+    "body_sha256": "0c95be44e2a873e3",
+    "number": 100
+   },
+   {
+    "body_sha256": "47796d4c9605b0b8",
+    "number": 101
+   },
+   {
+    "body_sha256": "21eb2892c6f2251d",
+    "number": 102
+   },
+   {
+    "body_sha256": "1e8a2c002966290c",
+    "number": 103
+   },
+   {
+    "body_sha256": "a074095a4cf136be",
+    "number": 104
+   },
+   {
+    "body_sha256": "7b858203e2343fa6",
+    "number": 105
+   },
+   {
+    "body_sha256": "0ed769077da0f0f2",
+    "number": 106
+   },
+   {
+    "body_sha256": "58348ccceaf769f4",
+    "number": 107
+   },
+   {
+    "body_sha256": "e71dd4402a0f6bde",
+    "number": 108
+   },
+   {
+    "body_sha256": "c38ebe43b41a7593",
+    "number": 109
+   },
+   {
+    "body_sha256": "50d14e8b5518c7fc",
+    "number": 110
+   },
+   {
+    "body_sha256": "0d2976fc214b8132",
+    "number": 111
+   },
+   {
+    "body_sha256": "8a52793b4943a4dc",
+    "number": 112
+   },
+   {
+    "body_sha256": "c560fefac92a3953",
+    "number": 113
+   },
+   {
+    "body_sha256": "aeb06fbc1d02f010",
+    "number": 114
+   },
+   {
+    "body_sha256": "e0701a5c0488b3a4",
+    "number": 115
+   },
+   {
+    "body_sha256": "ae744195b037d509",
+    "number": 116
+   },
+   {
+    "body_sha256": "b6c29fa5dbd90c58",
+    "number": 117
+   },
+   {
+    "body_sha256": "f8064227a774cab0",
+    "number": 118
+   },
+   {
+    "body_sha256": "3ac95de41b703a5e",
+    "number": 119
+   },
+   {
+    "body_sha256": "72afd10f40096ccb",
+    "number": 120
+   },
+   {
+    "body_sha256": "831aa4f994f57f5f",
+    "number": 121
+   },
+   {
+    "body_sha256": "6920a15001a97002",
+    "number": 122
+   },
+   {
+    "body_sha256": "c9a9c80f70294681",
+    "number": 123
+   },
+   {
+    "body_sha256": "ec0dcd1c4ddb9b4a",
+    "number": 124
+   },
+   {
+    "body_sha256": "ff7738180f7ebeba",
+    "number": 125
+   },
+   {
+    "body_sha256": "a1201a6a4550e14d",
+    "number": 126
+   },
+   {
+    "body_sha256": "2f4ca24f1a565ee6",
+    "number": 127
+   },
+   {
+    "body_sha256": "1536f90790991ff3",
+    "number": 128
+   },
+   {
+    "body_sha256": "8fd958624b0751fb",
+    "number": 129
+   },
+   {
+    "body_sha256": "7434f4b3922ddce9",
+    "number": 130
+   },
+   {
+    "body_sha256": "ffe15a65b2e1c141",
+    "number": 131
+   },
+   {
+    "body_sha256": "ebd1de40d96e6c3f",
+    "number": 132
+   },
+   {
+    "body_sha256": "5e85b2b33344d9e5",
+    "number": 133
+   },
+   {
+    "body_sha256": "21625681728477c6",
+    "number": 134
+   },
+   {
+    "body_sha256": "96a9f1ea59c479c1",
+    "number": 135
+   },
+   {
+    "body_sha256": "43fb72e788385b41",
+    "number": 136
+   },
+   {
+    "body_sha256": "955e711927081604",
+    "number": 137
+   },
+   {
+    "body_sha256": "78dc76edbd10cf17",
+    "number": 138
+   },
+   {
+    "body_sha256": "b2529ab5bfa94a51",
+    "number": 139
+   },
+   {
+    "body_sha256": "632c9e0ec17012c8",
+    "number": 140
+   },
+   {
+    "body_sha256": "40922c131e29f58b",
+    "number": 141
+   },
+   {
+    "body_sha256": "eb0843251cc15004",
+    "number": 142
+   },
+   {
+    "body_sha256": "28dd4c15083a2ddb",
+    "number": 143
+   },
+   {
+    "body_sha256": "853b8a37c2ea17f7",
+    "number": 144
+   },
+   {
+    "body_sha256": "9c5cec3419fdb69a",
+    "number": 145
+   },
+   {
+    "body_sha256": "2cff52ad905fbb66",
+    "number": 146
+   },
+   {
+    "body_sha256": "0d25d8ea800ee316",
+    "number": 147
+   },
+   {
+    "body_sha256": "cc0de7124908db40",
+    "number": 148
+   },
+   {
+    "body_sha256": "00622dc41d20fb37",
+    "number": 149
+   },
+   {
+    "body_sha256": "85069c3f9159a9b4",
+    "number": 150
+   },
+   {
+    "body_sha256": "57bc8e65ae2ccf32",
+    "number": 151
+   },
+   {
+    "body_sha256": "69438e9ddf8af391",
+    "number": 152
+   },
+   {
+    "body_sha256": "e3c29e89b6cc95c2",
+    "number": 153
+   },
+   {
+    "body_sha256": "8eb4467db782ae74",
+    "number": 154
+   },
+   {
+    "body_sha256": "8e2c084520da8eba",
+    "number": 155
+   },
+   {
+    "body_sha256": "057821454aeec127",
+    "number": 156
+   },
+   {
+    "body_sha256": "75ca480494e57662",
+    "number": 157
+   },
+   {
+    "body_sha256": "8558115db0e78dc6",
+    "number": 158
+   },
+   {
+    "body_sha256": "b137f5503533d71c",
+    "number": 159
+   },
+   {
+    "body_sha256": "7178dc4abd87704a",
+    "number": 160
+   },
+   {
+    "body_sha256": "e7e5a1cf3b40bb97",
+    "number": 161
+   },
+   {
+    "body_sha256": "97bf956d34cc0451",
+    "number": 162
+   },
+   {
+    "body_sha256": "9a1233a9ccf70eee",
+    "number": 163
+   },
+   {
+    "body_sha256": "76b36a16ace13e97",
+    "number": 164
+   },
+   {
+    "body_sha256": "2871326dbda201c0",
+    "number": 165
+   },
+   {
+    "body_sha256": "52e6f7630587f234",
+    "number": 166
+   },
+   {
+    "body_sha256": "a49f9e3e55225fb9",
+    "number": 167
+   },
+   {
+    "body_sha256": "125b29b4ccf14821",
+    "number": 168
+   },
+   {
+    "body_sha256": "bbabdec67130da03",
+    "number": 169
+   },
+   {
+    "body_sha256": "ca89355628c26854",
+    "number": 170
+   },
+   {
+    "body_sha256": "939c32481887629b",
+    "number": 171
+   },
+   {
+    "body_sha256": "a9bf1f8be2e88699",
+    "number": 172
+   },
+   {
+    "body_sha256": "059835328c3e82ba",
+    "number": 173
+   },
+   {
+    "body_sha256": "5810a3bf36ad627a",
+    "number": 174
+   },
+   {
+    "body_sha256": "d6ea86c8137b2c8b",
+    "number": 175
+   },
+   {
+    "body_sha256": "a341e97e8c85ad26",
+    "number": 176
+   },
+   {
+    "body_sha256": "bb180f26f9aa1cf2",
+    "number": 177
+   },
+   {
+    "body_sha256": "f21d7c6529fb7a2c",
+    "number": 178
+   },
+   {
+    "body_sha256": "1edc38f2e701a5dc",
+    "number": 179
+   },
+   {
+    "body_sha256": "8f5a8f9b0c399763",
+    "number": 180
+   },
+   {
+    "body_sha256": "88d982f1dd236ea4",
+    "number": 181
+   },
+   {
+    "body_sha256": "c065abb705ec92ea",
+    "number": 182
+   },
+   {
+    "body_sha256": "368b2974a4ea2438",
+    "number": 183
+   },
+   {
+    "body_sha256": "6b11e411a2f1824b",
+    "number": 184
+   },
+   {
+    "body_sha256": "e2e48717f39c7f67",
+    "number": 185
+   },
+   {
+    "body_sha256": "28c82a79635ae625",
+    "number": 186
+   },
+   {
+    "body_sha256": "4b9c0c5a01fe0c41",
+    "number": 187
+   },
+   {
+    "body_sha256": "8276e56bcd851259",
+    "number": 188
+   },
+   {
+    "body_sha256": "34e6f710dc5f9cae",
+    "number": 189
+   },
+   {
+    "body_sha256": "93e5dc92bf7c20e1",
+    "number": 190
+   },
+   {
+    "body_sha256": "eb971a814abdebf4",
+    "number": 191
+   },
+   {
+    "body_sha256": "6d7475b4f0eb67f5",
+    "number": 192
+   },
+   {
+    "body_sha256": "5ece08ccc6486b1e",
+    "number": 193
+   },
+   {
+    "body_sha256": "540b29ad0576085a",
+    "number": 194
+   },
+   {
+    "body_sha256": "f73c48b4cad60cc3",
+    "number": 195
+   },
+   {
+    "body_sha256": "e212bcb3692557a7",
+    "number": 196
+   },
+   {
+    "body_sha256": "29a1805853501417",
+    "number": 197
+   },
+   {
+    "body_sha256": "9e0b23b4cccc4fbf",
+    "number": 198
+   },
+   {
+    "body_sha256": "1dc658dd9a2a49dd",
+    "number": 199
+   },
+   {
+    "body_sha256": "f5e3055fdf4c74b3",
+    "number": 200
+   },
+   {
+    "body_sha256": "a9e2457bb00ce146",
+    "number": 201
+   },
+   {
+    "body_sha256": "d4ed0b8a06d0496f",
+    "number": 202
+   },
+   {
+    "body_sha256": "493e10b78bfb5004",
+    "number": 203
+   },
+   {
+    "body_sha256": "de82759a27eaebab",
+    "number": 204
+   },
+   {
+    "body_sha256": "7f09eb7279686d2d",
+    "number": 205
+   },
+   {
+    "body_sha256": "00e65665803b0f5a",
+    "number": 206
+   },
+   {
+    "body_sha256": "ab579eae20a46de1",
+    "number": 207
+   },
+   {
+    "body_sha256": "7458e30995344a9c",
+    "number": 208
+   },
+   {
+    "body_sha256": "0db0b1dbe9a5e669",
+    "number": 209
+   },
+   {
+    "body_sha256": "1b0707c31c2c6fc2",
+    "number": 210
+   },
+   {
+    "body_sha256": "d931653ca112de1f",
+    "number": 211
+   },
+   {
+    "body_sha256": "d644fd407ae085fa",
+    "number": 212
+   },
+   {
+    "body_sha256": "dc95cc8330fb3b5b",
+    "number": 213
+   },
+   {
+    "body_sha256": "c1388171162067c8",
+    "number": 214
+   },
+   {
+    "body_sha256": "f86592592b42d9ff",
+    "number": 215
+   },
+   {
+    "body_sha256": "1335219ac7ba4fd9",
+    "number": 216
+   },
+   {
+    "body_sha256": "cc8763ffe650cf61",
+    "number": 217
+   },
+   {
+    "body_sha256": "afbfddbe0f097934",
+    "number": 218
+   },
+   {
+    "body_sha256": "529bf8ac3aad11e5",
+    "number": 219
+   },
+   {
+    "body_sha256": "1fb52f7544bf3c7b",
+    "number": 220
+   },
+   {
+    "body_sha256": "39fe8bb038d39e6b",
+    "number": 221
+   },
+   {
+    "body_sha256": "8280447ef3be7c25",
+    "number": 222
+   },
+   {
+    "body_sha256": "32dfd09187a9c444",
+    "number": 223
+   },
+   {
+    "body_sha256": "4c0800577d6cb83e",
+    "number": 224
+   },
+   {
+    "body_sha256": "9237b7a65341463a",
+    "number": 225
+   },
+   {
+    "body_sha256": "2f5d7478f393cc08",
+    "number": 226
+   },
+   {
+    "body_sha256": "5b08588cc1780a5a",
+    "number": 227
+   },
+   {
+    "body_sha256": "23aa109f05526ac8",
+    "number": 228
+   },
+   {
+    "body_sha256": "c0809cbbdec45a4d",
+    "number": 229
+   },
+   {
+    "body_sha256": "87be1ab8bc6d4d81",
+    "number": 230
+   },
+   {
+    "body_sha256": "7e3d4aa951c7bac9",
+    "number": 231
+   },
+   {
+    "body_sha256": "42eadb712a4dae9b",
+    "number": 232
+   },
+   {
+    "body_sha256": "37b67ad318114797",
+    "number": 233
+   },
+   {
+    "body_sha256": "ed5ff7b2c1072b97",
+    "number": 234
+   },
+   {
+    "body_sha256": "dd126bc7a964e9f5",
+    "number": 235
+   },
+   {
+    "body_sha256": "5e968a8131da5d69",
+    "number": 236
+   },
+   {
+    "body_sha256": "0d0c913257cc67b3",
+    "number": 237
+   },
+   {
+    "body_sha256": "da42d1065e2e472c",
+    "number": 238
+   },
+   {
+    "body_sha256": "6f0c37544fe6086b",
+    "number": 239
+   },
+   {
+    "body_sha256": "19dcd66dce335f9b",
+    "number": 240
+   },
+   {
+    "body_sha256": "1aa26e32e584a446",
+    "number": 241
+   },
+   {
+    "body_sha256": "83bf720a53336893",
+    "number": 242
+   },
+   {
+    "body_sha256": "ec08754e6efd5cb8",
+    "number": 243
+   },
+   {
+    "body_sha256": "c5ed372f41e9c611",
+    "number": 244
+   },
+   {
+    "body_sha256": "b02746af5e1e1de0",
+    "number": 245
+   },
+   {
+    "body_sha256": "3cd38d59bb29d1d2",
+    "number": 246
+   },
+   {
+    "body_sha256": "539399f178607214",
+    "number": 247
+   },
+   {
+    "body_sha256": "675e2f2f3f0241bb",
+    "number": 248
+   },
+   {
+    "body_sha256": "64c8e3ef05da3a2f",
+    "number": 249
+   },
+   {
+    "body_sha256": "abc0523cb0630a8d",
+    "number": 250
+   },
+   {
+    "body_sha256": "285bdaa49ccf6aef",
+    "number": 251
+   },
+   {
+    "body_sha256": "d3076d14d3c549e8",
+    "number": 252
+   },
+   {
+    "body_sha256": "e91f0c2bbf349780",
+    "number": 253
+   },
+   {
+    "body_sha256": "73b7be996e870ec8",
+    "number": 254
+   },
+   {
+    "body_sha256": "70a6b77332c8d14a",
+    "number": 255
+   },
+   {
+    "body_sha256": "53ca35a83c66a387",
+    "number": 256
+   },
+   {
+    "body_sha256": "41ac5a002ec91453",
+    "number": 257
+   },
+   {
+    "body_sha256": "cfe720b9c22b7572",
+    "number": 258
+   },
+   {
+    "body_sha256": "3bbc12c2f0724778",
+    "number": 259
+   },
+   {
+    "body_sha256": "f08eb5ee79724d03",
+    "number": 260
+   },
+   {
+    "body_sha256": "7b004e0241f1272b",
+    "number": 261
+   },
+   {
+    "body_sha256": "f5bcb150e4620bf9",
+    "number": 262
+   },
+   {
+    "body_sha256": "39dff6c311bba6c7",
+    "number": 263
+   },
+   {
+    "body_sha256": "446dd157cda9b9a0",
+    "number": 264
+   },
+   {
+    "body_sha256": "49186d654003cb7b",
+    "number": 265
+   },
+   {
+    "body_sha256": "4ef84388157576ea",
+    "number": 266
+   },
+   {
+    "body_sha256": "94d0218260aa008e",
+    "number": 267
+   },
+   {
+    "body_sha256": "36e32e0775038df0",
+    "number": 268
+   },
+   {
+    "body_sha256": "cb232d5a87465adf",
+    "number": 269
+   },
+   {
+    "body_sha256": "46b9b920db311cf4",
+    "number": 270
+   },
+   {
+    "body_sha256": "f99c4590d6488cdb",
+    "number": 271
+   },
+   {
+    "body_sha256": "71bebb523ae47d2b",
+    "number": 272
+   },
+   {
+    "body_sha256": "ce258b5035315870",
+    "number": 273
+   },
+   {
+    "body_sha256": "97d14d7c70a2b1aa",
+    "number": 274
+   },
+   {
+    "body_sha256": "e4bfa703c31196e2",
+    "number": 275
+   },
+   {
+    "body_sha256": "ea93cb30f7ce0f20",
+    "number": 276
+   },
+   {
+    "body_sha256": "2606fcd1444a53fd",
+    "number": 277
+   },
+   {
+    "body_sha256": "e83722788a2a6022",
+    "number": 278
+   },
+   {
+    "body_sha256": "caa14b4498092a88",
+    "number": 279
+   },
+   {
+    "body_sha256": "1034ade17049df2e",
+    "number": 280
+   },
+   {
+    "body_sha256": "40da4e24848df380",
+    "number": 281
+   },
+   {
+    "body_sha256": "45812114d106d3b7",
+    "number": 282
+   },
+   {
+    "body_sha256": "28c8d6cad0377323",
+    "number": 283
+   },
+   {
+    "body_sha256": "cff52bfada55f580",
+    "number": 284
+   },
+   {
+    "body_sha256": "d6542e25360ee31c",
+    "number": 285
+   },
+   {
+    "body_sha256": "524b091b9ad05a24",
+    "number": 286
+   },
+   {
+    "body_sha256": "d22d84ab1e3317f7",
+    "number": 287
+   },
+   {
+    "body_sha256": "ee4adb6fcd4032ba",
+    "number": 288
+   },
+   {
+    "body_sha256": "58bd5c9650652439",
+    "number": 289
+   },
+   {
+    "body_sha256": "1db3008a16429141",
+    "number": 290
+   },
+   {
+    "body_sha256": "61757888e1f7a964",
+    "number": 291
+   },
+   {
+    "body_sha256": "5f567f9dcb0bffda",
+    "number": 292
+   },
+   {
+    "body_sha256": "61af143d5a5763ac",
+    "number": 293
+   },
+   {
+    "body_sha256": "999db5f9b66e2a6c",
+    "number": 294
+   },
+   {
+    "body_sha256": "4ecd78fbf80345d1",
+    "number": 295
+   },
+   {
+    "body_sha256": "58d033c472c0026f",
+    "number": 296
+   },
+   {
+    "body_sha256": "aee080baf41ad242",
+    "number": 297
+   },
+   {
+    "body_sha256": "0e5883234fe1cfec",
+    "number": 298
+   },
+   {
+    "body_sha256": "c7d10ce7a86fae88",
+    "number": 299
+   },
+   {
+    "body_sha256": "92180fdbfedc5a38",
+    "number": 300
+   },
+   {
+    "body_sha256": "ea178d33f1892f3d",
+    "number": 301
+   },
+   {
+    "body_sha256": "81ba67fa651bf922",
+    "number": 302
+   },
+   {
+    "body_sha256": "13ba3cd297f28809",
+    "number": 303
+   },
+   {
+    "body_sha256": "6284bb30265a0d40",
+    "number": 304
+   },
+   {
+    "body_sha256": "9981f7d74a195dad",
+    "number": 305
+   },
+   {
+    "body_sha256": "1d58e36babba386b",
+    "number": 306
+   },
+   {
+    "body_sha256": "d26440ef21c795f6",
+    "number": 307
+   },
+   {
+    "body_sha256": "29e792255f804b9c",
+    "number": 308
+   },
+   {
+    "body_sha256": "92c51b7c4b496e08",
+    "number": 309
+   },
+   {
+    "body_sha256": "bd2b9b85f141f572",
+    "number": 310
+   },
+   {
+    "body_sha256": "1c84988ba540aa98",
+    "number": 311
+   },
+   {
+    "body_sha256": "49a92fb52dad0395",
+    "number": 312
+   },
+   {
+    "body_sha256": "02979d30b64f3c47",
+    "number": 313
+   },
+   {
+    "body_sha256": "a55d3ecc36af1aad",
+    "number": 314
+   },
+   {
+    "body_sha256": "715a0ec33aba85c2",
+    "number": 315
+   },
+   {
+    "body_sha256": "4b30f640a8198e33",
+    "number": 316
+   },
+   {
+    "body_sha256": "7ab04d666ba2b8bf",
+    "number": 317
+   },
+   {
+    "body_sha256": "f9ee8e745c75b7ff",
+    "number": 318
+   },
+   {
+    "body_sha256": "23e3f0329fe3431c",
+    "number": 319
+   },
+   {
+    "body_sha256": "423192f7db9d6329",
+    "number": 320
+   },
+   {
+    "body_sha256": "26db03e78042c2a0",
+    "number": 321
+   },
+   {
+    "body_sha256": "0c77fcbb7b081855",
+    "number": 322
+   },
+   {
+    "body_sha256": "3b5b56534114c918",
+    "number": 323
+   },
+   {
+    "body_sha256": "fa3dcda7de398639",
+    "number": 324
+   },
+   {
+    "body_sha256": "c3153d94e6cc8a1f",
+    "number": 325
+   },
+   {
+    "body_sha256": "d3e8a6b158cf4725",
+    "number": 326
+   },
+   {
+    "body_sha256": "24602a30c7158f57",
+    "number": 327
+   },
+   {
+    "body_sha256": "4a16f32f9611626a",
+    "number": 328
+   },
+   {
+    "body_sha256": "d7cd7a1d7c3a5390",
+    "number": 329
+   },
+   {
+    "body_sha256": "09bf55f133bdbfae",
+    "number": 330
+   },
+   {
+    "body_sha256": "fe929e54b10c1a35",
+    "number": 331
+   },
+   {
+    "body_sha256": "7f17650f57de10b5",
+    "number": 332
+   },
+   {
+    "body_sha256": "04af75b95b42e9d6",
+    "number": 333
+   },
+   {
+    "body_sha256": "949ca02da8ff5933",
+    "number": 334
+   },
+   {
+    "body_sha256": "810002d9ca1861a0",
+    "number": 335
+   },
+   {
+    "body_sha256": "66ae4f45bc03067e",
+    "number": 336
+   },
+   {
+    "body_sha256": "60562dded931e51b",
+    "number": 337
+   },
+   {
+    "body_sha256": "ef7c15b4e5f7c03f",
+    "number": 338
+   },
+   {
+    "body_sha256": "64d2f9b93ef48e88",
+    "number": 339
+   },
+   {
+    "body_sha256": "728d474aa152e41e",
+    "number": 340
+   },
+   {
+    "body_sha256": "c7a6fd7e4dde58c5",
+    "number": 341
+   },
+   {
+    "body_sha256": "6917cf5c7fe3ad09",
+    "number": 342
+   },
+   {
+    "body_sha256": "9ab2dc13b04b643f",
+    "number": 343
+   },
+   {
+    "body_sha256": "bc7068df6353cbba",
+    "number": 344
+   },
+   {
+    "body_sha256": "58ec7ec07262b35f",
+    "number": 345
+   },
+   {
+    "body_sha256": "c7f0ea60d5656944",
+    "number": 346
+   },
+   {
+    "body_sha256": "61002c7b91c1e673",
+    "number": 347
+   },
+   {
+    "body_sha256": "d4dbf62e1a224b76",
+    "number": 348
+   },
+   {
+    "body_sha256": "57ad2dce31165d80",
+    "number": 349
+   },
+   {
+    "body_sha256": "ac7aee7a9882d422",
+    "number": 350
+   },
+   {
+    "body_sha256": "2e7a31396722930d",
+    "number": 351
+   },
+   {
+    "body_sha256": "959281eceeb93f8e",
+    "number": 352
+   },
+   {
+    "body_sha256": "23bf6457eb627f93",
+    "number": 353
+   },
+   {
+    "body_sha256": "ba361c54c1ea0a1c",
+    "number": 354
+   },
+   {
+    "body_sha256": "b8f26e031589f4fb",
+    "number": 355
+   },
+   {
+    "body_sha256": "51c9c660761c60bf",
+    "number": 356
+   },
+   {
+    "body_sha256": "3c4a5f27fa173e8a",
+    "number": 357
+   },
+   {
+    "body_sha256": "a513f9639b7cc30e",
+    "number": 358
+   },
+   {
+    "body_sha256": "3071a75472f79dd0",
+    "number": 359
+   },
+   {
+    "body_sha256": "59002da730c269e3",
+    "number": 360
+   },
+   {
+    "body_sha256": "ffde2e395ba16bd7",
+    "number": 361
+   },
+   {
+    "body_sha256": "7e5a632269ce9697",
+    "number": 362
+   },
+   {
+    "body_sha256": "e37b14a5335050ba",
+    "number": 363
+   },
+   {
+    "body_sha256": "be0187874e639791",
+    "number": 364
+   },
+   {
+    "body_sha256": "8ef75c3f57a6bdc1",
+    "number": 365
+   },
+   {
+    "body_sha256": "a7c8c66ce1a9723d",
+    "number": 366
+   },
+   {
+    "body_sha256": "f306a44ab9c2dacb",
+    "number": 367
+   },
+   {
+    "body_sha256": "880bd6cb608b24bc",
+    "number": 368
+   },
+   {
+    "body_sha256": "f72187ad9f350d20",
+    "number": 369
+   },
+   {
+    "body_sha256": "20f31d8f75d9102f",
+    "number": 370
+   },
+   {
+    "body_sha256": "20fecf2343aa1b2a",
+    "number": 371
+   },
+   {
+    "body_sha256": "c5bd16ef01541f0d",
+    "number": 372
+   },
+   {
+    "body_sha256": "4e7e9275561f8ba0",
+    "number": 373
+   },
+   {
+    "body_sha256": "7f3071329c934f49",
+    "number": 374
+   },
+   {
+    "body_sha256": "9310313aafac223f",
+    "number": 375
+   },
+   {
+    "body_sha256": "8665d37f3c5310ae",
+    "number": 376
+   },
+   {
+    "body_sha256": "b491806b3a03152d",
+    "number": 377
+   },
+   {
+    "body_sha256": "7b517b14482bdc41",
+    "number": 378
+   },
+   {
+    "body_sha256": "e6bb6f66cb4c0e27",
+    "number": 379
+   },
+   {
+    "body_sha256": "bb429e7306f0f408",
+    "number": 380
+   },
+   {
+    "body_sha256": "261b8a1c06fb09b0",
+    "number": 381
+   },
+   {
+    "body_sha256": "e5b9f3d8f373c19a",
+    "number": 382
+   },
+   {
+    "body_sha256": "2d4c49371b92a0ab",
+    "number": 383
+   },
+   {
+    "body_sha256": "7acc306bcae020c4",
+    "number": 384
+   },
+   {
+    "body_sha256": "aade6427daf10f0b",
+    "number": 385
+   },
+   {
+    "body_sha256": "7b6ffec44e649677",
+    "number": 386
+   },
+   {
+    "body_sha256": "aabe5e1be6ccc0c1",
+    "number": 387
+   },
+   {
+    "body_sha256": "01a3eb77e496f62c",
+    "number": 388
+   },
+   {
+    "body_sha256": "70b9eb62eb7c4abf",
+    "number": 389
+   },
+   {
+    "body_sha256": "d8896ceb83343671",
+    "number": 390
+   },
+   {
+    "body_sha256": "a4da0561203658bf",
+    "number": 391
+   },
+   {
+    "body_sha256": "05813a3300b32dd6",
+    "number": 392
+   },
+   {
+    "body_sha256": "4a2b4d26a9ca126d",
+    "number": 393
+   },
+   {
+    "body_sha256": "24fe774cea8e49ba",
+    "number": 394
+   },
+   {
+    "body_sha256": "84aeb0d4e94a7c96",
+    "number": 395
+   },
+   {
+    "body_sha256": "647d4a82fbf11b24",
+    "number": 396
+   },
+   {
+    "body_sha256": "0078faac4b0127c5",
+    "number": 397
+   },
+   {
+    "body_sha256": "045611971dde48be",
+    "number": 398
+   },
+   {
+    "body_sha256": "6c5ff303d7b5d11c",
+    "number": 399
+   },
+   {
+    "body_sha256": "9aa33aa6f34e9685",
+    "number": 400
+   },
+   {
+    "body_sha256": "7e234d6ab09b02a9",
+    "number": 401
+   },
+   {
+    "body_sha256": "d74ac87aa867f8fe",
+    "number": 402
+   },
+   {
+    "body_sha256": "87f24a2a3b691b36",
+    "number": 403
+   },
+   {
+    "body_sha256": "5d237f2e0ea8cffc",
+    "number": 404
+   },
+   {
+    "body_sha256": "258adc97fd1e8f14",
+    "number": 405
+   },
+   {
+    "body_sha256": "b5aead08a0523955",
+    "number": 406
+   },
+   {
+    "body_sha256": "fa36eb09a87a73b4",
+    "number": 407
+   },
+   {
+    "body_sha256": "1372dbbbb2765398",
+    "number": 408
+   },
+   {
+    "body_sha256": "85195b424ce2f1df",
+    "number": 409
+   },
+   {
+    "body_sha256": "287dfdf2f9d7a38e",
+    "number": 410
+   },
+   {
+    "body_sha256": "6a03b7dfe8e6b228",
+    "number": 411
+   },
+   {
+    "body_sha256": "275680d7da2eed21",
+    "number": 412
+   },
+   {
+    "body_sha256": "06c0932884d1603c",
+    "number": 413
+   },
+   {
+    "body_sha256": "65811d2bb5ef4b62",
+    "number": 414
+   },
+   {
+    "body_sha256": "10f75b7b03189b64",
+    "number": 415
+   },
+   {
+    "body_sha256": "a692576b909f47e2",
+    "number": 416
+   },
+   {
+    "body_sha256": "3965cd2d4400470d",
+    "number": 417
+   },
+   {
+    "body_sha256": "b4feee0e3a200870",
+    "number": 418
+   },
+   {
+    "body_sha256": "8d2a7aa9ca0227a2",
+    "number": 419
+   },
+   {
+    "body_sha256": "adcf7a2d588d6d10",
+    "number": 420
+   },
+   {
+    "body_sha256": "14c4204a29cbe803",
+    "number": 421
+   },
+   {
+    "body_sha256": "30626d11a8a26a1b",
+    "number": 422
+   },
+   {
+    "body_sha256": "a08c9bff8757f9cd",
+    "number": 423
+   },
+   {
+    "body_sha256": "69c2e18b5898d317",
+    "number": 424
+   },
+   {
+    "body_sha256": "f97b790d2321e851",
+    "number": 425
+   },
+   {
+    "body_sha256": "f721ee43e7ebd3aa",
+    "number": 426
+   },
+   {
+    "body_sha256": "7b721b6ba539acf2",
+    "number": 427
+   },
+   {
+    "body_sha256": "0cabbc5d13432374",
+    "number": 428
+   },
+   {
+    "body_sha256": "f479ff5183c65bf0",
+    "number": 429
+   },
+   {
+    "body_sha256": "8659aee10c43bc68",
+    "number": 430
+   },
+   {
+    "body_sha256": "afd31e050500b355",
+    "number": 431
+   },
+   {
+    "body_sha256": "545e9dbe074cc824",
+    "number": 432
+   },
+   {
+    "body_sha256": "446a6a345eee9545",
+    "number": 433
+   },
+   {
+    "body_sha256": "aba1263105cb051c",
+    "number": 434
+   },
+   {
+    "body_sha256": "7d358e538c40868b",
+    "number": 435
+   },
+   {
+    "body_sha256": "7ab71b7e787b94ad",
+    "number": 436
+   },
+   {
+    "body_sha256": "ab95dc644343209e",
+    "number": 437
+   },
+   {
+    "body_sha256": "520514b21b5681dc",
+    "number": 438
+   },
+   {
+    "body_sha256": "e482c458dbb1a731",
+    "number": 439
+   },
+   {
+    "body_sha256": "2bbe815cd60045ac",
+    "number": 440
+   },
+   {
+    "body_sha256": "b3c595d94a0b25f6",
+    "number": 441
+   },
+   {
+    "body_sha256": "6e0cfd06eae3c154",
+    "number": 442
+   },
+   {
+    "body_sha256": "68f3d442224b20ad",
+    "number": 443
+   },
+   {
+    "body_sha256": "86ac7af6d7dcded0",
+    "number": 444
+   }
+  ],
+  "titles_and_bodies": {
+   "figures": 3575,
+   "flagged_wording": {
+    "100%": 26,
+    "confirmed": 116,
+    "eliminate": 1,
+    "eliminated": 1,
+    "eliminates": 1,
+    "eliminating": 3,
+    "elimination": 2
+   }
+  }
+ },
+ "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
+ "taken_on": "2026-12-12",
+ "upstream_packages": {
+  "commit": "e9ce1e4d2fe1d0486260e42ab89643d441dc889f",
+  "documents": 200,
+  "figures": 9562,
+  "flagged_wording": {
+   "100%": 10,
+   "confirmed": 17,
+   "eliminate": 2,
+   "eliminates": 5,
+   "eliminating": 4,
+   "elimination": 2
+  },
+  "folder": "docs/upstream/frama-c",
+  "repository": "the sibling `frama-c` checkout",
+  "sha256_of_all": "01b55274f746c743a5b4ffd67035fc681aaad2d49707d0fca1bc352dd2ef387c",
+  "uncommitted_changes": true
+ }
+}

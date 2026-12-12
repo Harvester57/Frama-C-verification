@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 28.114,
+  "build_time_seconds": 45.761,
   "domain_product_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -29,8 +29,8 @@
   "signature_check_ok": true,
   "smoke_test_ok": true,
   "extracted_sha256": {
-    "extracted/domain_product_core_rocq.ml": "869e76e5aaf29c1052255e2c72c2dfd79b82365f460244931141769778f53a2f",
-    "extracted/domain_product_core_rocq.mli": "c892a0d39387902ad6c8b895ef6171e75a61976ce34837ed54313e0123362563"
+    "extracted/domain_product_core_rocq.ml": "e796fde325c33cd810112648a2662cef68bfce261469fd9686fe8a8ece0b229f",
+    "extracted/domain_product_core_rocq.mli": "53c5c3119f83eb4c6f96db71f5fbca32fcd49d855ac28adbd605e7063e83a813"
   },
   "extracted_files": [
     "extracted/domain_product_core_rocq.ml",
@@ -72,7 +72,7 @@
     "DomainProductApi.v": 271,
     "DomainProductCompCertBridge.v": 250,
     "NegativeWitnesses.v": 157,
-    "Extract.v": 338
+    "Extract.v": 314
   },
   "assumptions_checked": 96,
   "closed_under_global_context_count": 89,

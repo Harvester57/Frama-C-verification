@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 43.197,
+  "build_time_seconds": 79.929,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -65,7 +65,7 @@
     "OffsetmapCompCertBridge.v": 41,
     "Extract.v": 0
   },
-  "rocq_loc_total": 17208,
+  "rocq_loc_total": 17201,
   "rocq_loc_by_file": {
     "BitVal.v": 529,
     "IntIntervals.v": 995,
@@ -84,12 +84,12 @@
     "OffsetmapParamInst.v": 522,
     "NegativeWitnesses.v": 475,
     "OffsetmapCompCertBridge.v": 1527,
-    "Extract.v": 552
+    "Extract.v": 545
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/offsetmap_core_rocq.ml": 3476,
-    "extracted/offsetmap_core_rocq.mli": 690
+    "extracted/offsetmap_core_rocq.ml": 3611,
+    "extracted/offsetmap_core_rocq.mli": 703
   },
   "negative_witnesses": {
     "refute_buggy_paste_slice_bottom": "refuted",

@@ -1,5 +1,24 @@
 # `KernelSpec_core`: Formally Verified Model of Frama-C Property Consolidation, Ghost Code, Generated Contracts and Reduc
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term.
+>
+> **Central types:** `cstatus` (inductive type, `11` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `gstmt` (inductive type, `6` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `aloc` (inductive type, `7` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `ival` (inductive type, `3` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)).
+>
+> **Limits of the model:**
+>
+> - A property is an integer identifier with a kind and a list of emissions; its predicate and program location are not represented. (`pentry` in [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v))
+> - Ghost-language expressions are constants, variables, a dereference of a variable and addition, over a memory that maps each location to an integer. (`gexpr` in [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v))
+> - Prototype parameter types are int, char, void, pointer and struct, a struct being described only by whether it has a pointer field. (`cty` in [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v))
+> - Abstract values are small integer sets, integer intervals with congruence and float intervals; pointer values are not constructors. (`ival` in [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v))
+>
+> **Operations:** `24` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 37 of the verification campaign. `KernelSpec_core` formalizes, in Rocq 9.2 against upstream CompCert 3.18 and Flocq 4.2.2, four kernel services that turn analysis results into trusted ACSL facts: the consolidation of property statuses and its reports, the ghost-code non-interference checks, the specifications Frama-C generates for undefined functions and inline assembly, and the Reduc plug-in that turns Eva values into ACSL assertions. It proves soundness of verified versions of each, extracts both the verified and the faithful upstream models to OCaml 5.5.2, and checks them differentially against live Frama-C.
 
 Upstream under test: Frama-C `35.0~~dev (Bromine)`, source tree `VERSION 35~dev`, git `438c6df4c2`, from the local image `framac-dropin-src:local` (sources in `/home/opam/frama-c`). See [`../docs/PLAN_KERNEL_SPEC_VERIFIED.md`](../docs/PLAN_KERNEL_SPEC_VERIFIED.md) for the audit and the proof plan.
@@ -18,8 +37,8 @@ Modeled upstream code:
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | Proved statements | 135 (73 Theorems + 62 Lemmas), 0 `Admitted` |
 | Assumption audit (every Theorem) | 47 closed, 24 Stdlib.Reals only (Flocq `B2R`), 2 Stdlib.Reals + CompCert `Events` parameters (both in the bridge), 0 unexpected axioms |
-| Rocq sources | 9 files, 3,117 lines (largest: [`./rocq/PropertyConsolidation.v`](./rocq/PropertyConsolidation.v), 772) |
-| Extracted OCaml | [`./rocq/extracted/kernel_spec_core_rocq.ml`](./rocq/extracted/kernel_spec_core_rocq.ml) (2,004 lines) and `.mli` (581 lines); 34 `api_*` operations (24 verified + 10 `_upstream`) |
+| Rocq sources | 9 files, 3,114 lines (largest: [`./rocq/PropertyConsolidation.v`](./rocq/PropertyConsolidation.v), 772) |
+| Extracted OCaml | [`./rocq/extracted/kernel_spec_core_rocq.ml`](./rocq/extracted/kernel_spec_core_rocq.ml) (2,069 lines) and `.mli` (581 lines); 34 `api_*` operations (24 verified + 10 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json); 0 model-versus-live mismatches |
 | Live defects | 9 confirmed, issues #212 to #215 and #222 to #226 |
 

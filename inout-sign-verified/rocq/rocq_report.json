@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 58.166,
+  "build_time_seconds": 84.141,
   "inout_sign_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -28,8 +28,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/inout_sign_core_rocq.ml": "c6b7338e3a1eeb09aa27095ef8ee946e0f455cecb622a8d6f6f28f16d313c20f",
-    "extracted/inout_sign_core_rocq.mli": "b087eebe936ea8659945c5c20b290662fd09d7105e275d76af0367165ab8ee2a"
+    "extracted/inout_sign_core_rocq.ml": "09b81bdcbc5b7c6da0f7b14fdfa7188da8ae2871b09246fd8771bf7f13fc0c07",
+    "extracted/inout_sign_core_rocq.mli": "0e87c7111657fa08a8c7b0a92191829e0e66844649fa7f20289f5f629eb4f86a"
   },
   "exported_operations_count": 113,
   "assumptions_checked": 228,
@@ -358,7 +358,7 @@
     "NegativeWitnesses.v": 2,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5436,
+  "rocq_loc_total": 5422,
   "rocq_loc_by_file": {
     "SignValue.v": 866,
     "SimpleMemory.v": 1417,
@@ -368,12 +368,12 @@
     "InoutSignApi.v": 311,
     "InoutSignCompCertBridge.v": 684,
     "NegativeWitnesses.v": 200,
-    "Extract.v": 531
+    "Extract.v": 517
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/inout_sign_core_rocq.ml": 3375,
-    "extracted/inout_sign_core_rocq.mli": 1090
+    "extracted/inout_sign_core_rocq.ml": 3473,
+    "extracted/inout_sign_core_rocq.mli": 1099
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

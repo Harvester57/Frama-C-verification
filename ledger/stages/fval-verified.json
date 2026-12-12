@@ -108,6 +108,66 @@
   "theorems_reported": 242,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "file": "rocq/FvalApi.v",
+    "text": "The precision selector has a single-precision case and a double-precision case; extended and real precisions are outside the model."
+   },
+   {
+    "at": "flt",
+    "file": "rocq/FvalFloat.v",
+    "line": 38,
+    "text": "Concrete floats have one NaN; NaN sign and payload are not modelled."
+   },
+   {
+    "at": "add_sound",
+    "file": "rocq/FvalArith.v",
+    "line": 522,
+    "text": "Forward addition, subtraction, multiplication, division and square root are stated against concrete operations rounding to nearest-even; no other rounding mode is considered for them."
+   },
+   {
+    "file": "rocq/Extract.v",
+    "text": "The exported operation list has no exponential, logarithm, power or trigonometric function."
+   }
+  ],
+  "model": "An abstract float value is either NaN alone, or an interval between two floating-point bounds with a flag saying whether NaN is also included. Values are indexed by a precision selector, and concrete floats are Flocq binary floats with one NaN.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/FvalSpec.v",
+    "kind": "inductive",
+    "line": 11,
+    "name": "fval"
+   },
+   {
+    "count": 2,
+    "file": "rocq/FvalFloat.v",
+    "kind": "inductive",
+    "line": 8,
+    "name": "fprec"
+   },
+   {
+    "file": "rocq/FvalFloat.v",
+    "kind": "definition",
+    "line": 38,
+    "name": "flt"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 113,
@@ -149,7 +209,7 @@
    "Qed": 490
   },
   "files": 12,
-  "lines": 12493,
+  "lines": 12469,
   "no_quantifier_or_binder": 5,
   "section_assumptions": {
    "Context": 0,

@@ -1,5 +1,24 @@
 # `Eacsl_core`: Formally Verified Model of the Frama-C E-ACSL Runtime Assertion Checker
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A translation from a term and predicate language over integers (arithmetic, shifts, bitwise operators, conditionals, let, dereference, bounded quantifiers and memory predicates) to an expression language with guards and quantifier loops, with evaluators for both. The program state has integer variables, pointer variables, a load function and an observation memory made of a list of blocks.
+>
+> **Central types:** `term` (inductive type, `8` constructors, [`EacslTypes.v`](./rocq/EacslTypes.v)); `pred` (inductive type, `13` constructors, [`EacslTypes.v`](./rocq/EacslTypes.v)); `cexp` (inductive type, `20` constructors, [`EacslTranslate.v`](./rocq/EacslTranslate.v)); `state` (record, `4` fields, [`EacslTypes.v`](./rocq/EacslTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Terms are integer-valued; real and floating-point terms, logic functions and labels are not constructors of the term type. (`term` in [`EacslTypes.v`](./rocq/EacslTypes.v))
+> - Dereference and the memory predicates take a pointer variable index and an element size, not an arbitrary pointer-valued term. (`term` in [`EacslTypes.v`](./rocq/EacslTypes.v))
+> - The translation target is an expression type; statements, declarations and functions of the instrumented program are not modelled. (`cexp` in [`EacslTranslate.v`](./rocq/EacslTranslate.v))
+> - The observation memory is a list of blocks, each with a base, a size, liveness, read-only and heap flags and a per-byte initialisation function. (`block` in [`EacslTypes.v`](./rocq/EacslTypes.v))
+>
+> **Operations:** `54` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `14` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 33 of the verification campaign. `Eacsl_core` formalizes the core of the Frama-C E-ACSL plugin (runtime assertion checking of ACSL annotations) in Rocq 9.2 against upstream CompCert 3.18 and Flocq 4.2.2, extracts it to OCaml 5.5.2, and checks it differentially against the live plugin and its compiled runtime.
 
 Upstream under test: Frama-C `35.0~~dev (Bromine)`, source tree `VERSION 35~dev`, git `438c6df2c` (2026-12-04), from the local image `framac-dropin-src:local`. The image `framac-analysis:latest` named in the stage brief is not present on this host, and the plugin it ships is not `34.0~beta`; every defect below was observed on `35.0~~dev` only (see [`../docs/PLAN_EACSL_VERIFIED.md`](../docs/PLAN_EACSL_VERIFIED.md)).
@@ -18,8 +37,8 @@ Modeled subsystems (upstream paths under `plugins/e-acsl/src/` and `share/e-acsl
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | Proved statements | 256 (168 Theorems + 88 Lemmas), 0 `Admitted` |
 | Assumption audit (every Theorem) | 137 closed, 25 Stdlib.Reals only, 6 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
-| Rocq sources | 9 files, 5,261 lines (largest: [`./rocq/EacslTranslate.v`](./rocq/EacslTranslate.v), 1,195) |
-| Extracted OCaml | [`./rocq/extracted/eacsl_core_rocq.ml`](./rocq/extracted/eacsl_core_rocq.ml) (3,965 lines) and `.mli` (1,023 lines); 68 `api_*` operations (54 verified + 14 `_upstream`) |
+| Rocq sources | 9 files, 5,258 lines (largest: [`./rocq/EacslTranslate.v`](./rocq/EacslTranslate.v), 1,195) |
+| Extracted OCaml | [`./rocq/extracted/eacsl_core_rocq.ml`](./rocq/extracted/eacsl_core_rocq.ml) (4,062 lines) and `.mli` (1,030 lines); 68 `api_*` operations (54 verified + 14 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 10 confirmed, issues #182 to #191 |
 

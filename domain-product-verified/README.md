@@ -1,5 +1,24 @@
 # DomainProduct_core: Verified Eva Domain Product, Domain Modes and Abstraction Builder
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract domain is a record of operations over a state type (lattice, extraction, assignment, havoc, assumption, scoping, call finalisation and memexec operations) parameterised by a value-domain record; the product combines two such records. The extracted instances are a map from bases to intervals, a list of equal base pairs and a taint set, with per-function read and write modes.
+>
+> **Central types:** `Dom` (record, `18` fields, [`ProductTypes.v`](./rocq/ProductTypes.v)); `cv_state` (definition, [`DomainInstances.v`](./rocq/DomainInstances.v)); `taint_state` (record, `2` fields, [`DomainInstances.v`](./rocq/DomainInstances.v)); `mode` (record, `2` fields, [`DomainModeLift.v`](./rocq/DomainModeLift.v)).
+>
+> **Limits of the model:**
+>
+> - Expressions and lvalues have no syntax type; extraction, assignment and assumption take a base identifier, and an assignment also takes the list of bases read by its right-hand side. (`Dom` in [`ProductTypes.v`](./rocq/ProductTypes.v))
+> - A concrete state maps each base to one integer and a taint bit; offsets inside a base are not modelled. (`cst` in [`ProductTypes.v`](./rocq/ProductTypes.v))
+> - The only alarm carried by an extraction answer is that the value of the base is non-zero. (`read_prop` in [`ProductTypes.v`](./rocq/ProductTypes.v))
+> - The product is instantiated on three leaf domains over interval values: a base-to-interval store, an equality domain and a taint domain. ([`DomainInstances.v`](./rocq/DomainInstances.v))
+>
+> **Operations:** `44` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `4` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `DomainProduct_core` is a formally verified model of the layer of Frama-C `34.0~beta` Eva that assembles the analysis abstractions (`/home/opam/.opam/5.5/lib/frama-c-eva/core/` in `framac-analysis:latest`):
 
 - `domains/domain_product.ml`: the reduced product functor `Domain_product.Make(Left)(Right)` (product lattice, bidirectional `extract_expr` / `extract_lval` merge, `update`, `assign`, `assume`, `start_call` / `finalize_call`, scoping, `logic_assign`, `evaluate_predicate`, MemExec `relate` / `filter` / `reuse`, `Store`);

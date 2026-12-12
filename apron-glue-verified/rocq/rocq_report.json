@@ -6,13 +6,13 @@
   "status": "passed",
   "gates_passed": 6,
   "gates_total": 6,
-  "build_seconds": 21.104,
+  "build_seconds": 91.538,
   "admitted_count": 0,
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "theorems_total": 78,
   "lemmas_total": 58,
   "proved_statements_total": 136,
-  "lines_total": 5008,
+  "lines_total": 4984,
   "theorems_by_file": {
     "ApronTypes.v": 5,
     "ApronTranslate.v": 9,
@@ -44,7 +44,7 @@
     "ApronGlueApi.v": 157,
     "ApronGlueCompCertBridge.v": 353,
     "NegativeWitnesses.v": 548,
-    "Extract.v": 312
+    "Extract.v": 288
   },
   "axiom_audit": {
     "closed_under_global_context": 72,
@@ -54,14 +54,14 @@
   },
   "extraction": {
     "apron_glue_core_rocq.ml": {
-      "lines": 1996,
-      "bytes": 61570,
-      "sha256": "1998c486b024546d0c86b157fff181b4354fd3053c6886fbf2fd48cf40adb116"
+      "lines": 2204,
+      "bytes": 68515,
+      "sha256": "aea645826380b395ac96772a32f53bcf03fcf462ca912581f04158546fdf20b4"
     },
     "apron_glue_core_rocq.mli": {
-      "lines": 595,
-      "bytes": 17062,
-      "sha256": "2a44a23943c8b1e7f3343c5567a404a6a174e0ad744663a7e4d87a12ffff7628"
+      "lines": 617,
+      "bytes": 17690,
+      "sha256": "50373648b0cb70326a27cd033fc709049beb80dc75cb2a668ddaf304fdc846a2"
     }
   },
   "negative_witnesses": [

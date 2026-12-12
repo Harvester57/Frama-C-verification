@@ -111,6 +111,78 @@
   "theorems_reported": 95,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "alarm",
+    "file": "rocq/EvaGlueTypes.v",
+    "line": 66,
+    "text": "An alarm is a kind and an integer identifier; the expression or lvalue it concerns is not represented."
+   },
+   {
+    "at": "cstate",
+    "file": "rocq/EvaEqualityCoop.v",
+    "line": 46,
+    "text": "Concrete states map variables to an integer or a block identifier and list the live blocks; offsets, block contents and types are not modelled."
+   },
+   {
+    "at": "stmt",
+    "file": "rocq/EvaEqualityCoop.v",
+    "line": 66,
+    "text": "Programs are lists of statements: address assignment (also nondeterministic), copy, conditional or nondeterministic free, and scope exit; expressions, arithmetic, branches and loops are not constructors."
+   },
+   {
+    "at": "api_emitted_expr",
+    "file": "rocq/EvaGlueApi.v",
+    "line": 34,
+    "text": "Alarm emission functions take alarm sets as inputs; the model has no expression type and no evaluation of expressions to values."
+   }
+  ],
+  "model": "Alarm sets given as a default status plus an association list from alarms (a kind and an integer identifier) to a status, with find, set, union, intersection and combine. A collecting semantics over lists of concrete states for a small pointer statement language relates the alarm set returned for a variable read to dangling pointers; option tables and adapter value conversions are further functions.",
+  "types": [
+   {
+    "count": 15,
+    "file": "rocq/EvaGlueTypes.v",
+    "kind": "inductive",
+    "line": 36,
+    "name": "alarm_kind"
+   },
+   {
+    "count": 2,
+    "file": "rocq/EvaAlarmset.v",
+    "kind": "inductive",
+    "line": 58,
+    "name": "t"
+   },
+   {
+    "count": 2,
+    "file": "rocq/EvaEqualityCoop.v",
+    "kind": "record",
+    "line": 46,
+    "name": "cstate"
+   },
+   {
+    "count": 6,
+    "file": "rocq/EvaEqualityCoop.v",
+    "kind": "inductive",
+    "line": 66,
+    "name": "stmt"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 82,
@@ -146,7 +218,7 @@
    "Qed": 155
   },
   "files": 10,
-  "lines": 2944,
+  "lines": 2941,
   "no_quantifier_or_binder": 36,
   "section_assumptions": {
    "Context": 0,

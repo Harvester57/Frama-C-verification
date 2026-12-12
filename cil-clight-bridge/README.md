@@ -51,11 +51,11 @@ Verified offline on Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9
 | [CertifiedEvaLowerStmtSound.v](./rocq/CertifiedEvaLowerStmtSound.v) | 1374 | 5 | 53 | `reals_compcert` | Direct `ClightBigstep.exec_stmt` -> `cfg_reachable` simulation (`lower_stmt_exec_sound`, `lower_stmt_exec_sound_defined`) and end-to-end safety handoff (`lower_and_check_clight_safety`, `lower_and_check_clight_safety_defined`) composed with `CertifiedEvaRelCheckerSound` |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | 969 | 46 | 0 | `closed` | 23 adversarial divergence & forged-invariant refutations (`refute_naive_*` + `validator_rejects_*`), covering single-TU, cross-arch machdep drift, Multi-TU linker/ID/extern defects, float-to-int OOB/NaN casts, relational pointer OOB, non-NUL C-strings, and corrupted linked-list pools |
 | [CilClightBridgeApi.v](./rocq/CilClightBridgeApi.v) | 254 | 11 | 0 | `closed` | 38 extracted `api_*` entrypoints (including `api_check_cfg_fixpoint_rel`, `api_check_cfg_module_rel`, `api_lower_clight_function`, `api_collect_addr_taken_stmt`) and faithfulness theorems |
-| [Extract.v](./rocq/Extract.v) | 490 | 0 | 0 | N/A | Exhaustive `Print Assumptions` audit (255/255 theorems) and OCaml 5.5 extraction |
-| **Total** | **38708** | **255** | **579** | **0 custom axioms** | **834 proved statements; 0 `Admitted`; 6/6 gates passed** |
+| [Extract.v](./rocq/Extract.v) | 489 | 0 | 0 | N/A | Exhaustive `Print Assumptions` audit (255/255 theorems) and OCaml 5.5 extraction |
+| **Total** | **38707** | **255** | **579** | **0 custom axioms** | **834 proved statements; 0 `Admitted`; 6/6 gates passed** |
 
 - **Print Assumptions Audit (255/255 theorems)**: `155` Closed under the global context, `64` `Stdlib.Reals`-only, `36` `Stdlib.Reals` + CompCert's 2 upstream `Events` parameters (`Events.external_functions_sem`, `Events.inline_assembly_sem`); `0` unexpected axioms.
-- **Extraction Hygiene**: [cil_clight_bridge_core_rocq.ml](./rocq/extracted/cil_clight_bridge_core_rocq.ml) (`63948` LoC) and [cil_clight_bridge_core_rocq.mli](./rocq/extracted/cil_clight_bridge_core_rocq.mli) (`2220` LoC) contain `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, `0` `Rdefinitions`, `0` `Classical`; [zarith_shim.ml](./rocq/zarith_shim.ml) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
+- **Extraction Hygiene**: [cil_clight_bridge_core_rocq.ml](./rocq/extracted/cil_clight_bridge_core_rocq.ml) (`63981` LoC) and [cil_clight_bridge_core_rocq.mli](./rocq/extracted/cil_clight_bridge_core_rocq.mli) (`2223` LoC) contain `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, `0` `Rdefinitions`, `0` `Classical`; [zarith_shim.ml](./rocq/zarith_shim.ml) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
 
 ## 2. Live `fc-certc` v4 Pipeline Architecture (Hardened Fail-Closed Glue: 6,470 LoC)
 

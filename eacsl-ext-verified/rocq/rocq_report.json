@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 12.164,
+  "build_time_seconds": 18.234,
   "eacsl_ext_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -32,8 +32,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eacsl_ext_core_rocq.ml": "4ed19cadea12a54f40be20695e2107b140c714dfe0ae8ff746def8594c0c2042",
-    "extracted/eacsl_ext_core_rocq.mli": "61e21aea3bedb6326e8fe25970d9c26dfb14016d0da2be434fd99687e091a31b"
+    "extracted/eacsl_ext_core_rocq.ml": "844e5c83cc400dafc559f336ad2161c5163bd3c150f4f5202eb70b7e08c12690",
+    "extracted/eacsl_ext_core_rocq.mli": "bdcb86dee997e292830b3a36ead47b424f8e4328844a679193ab43790884b906"
   },
   "exported_operations_count": 72,
   "verified_operations_count": 43,
@@ -259,7 +259,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3350,
+  "rocq_loc_total": 3347,
   "rocq_loc_by_file": {
     "EacslExtContract.v": 441,
     "EacslExtLogic.v": 432,
@@ -268,14 +268,14 @@
     "EacslExtApi.v": 414,
     "EacslExtCompCertBridge.v": 269,
     "NegativeWitnesses.v": 478,
-    "Extract.v": 378
+    "Extract.v": 375
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/eacsl_ext_core_rocq.ml": 2122,
-    "extracted/eacsl_ext_core_rocq.mli": 642
+    "extracted/eacsl_ext_core_rocq.ml": 2187,
+    "extracted/eacsl_ext_core_rocq.mli": 647
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

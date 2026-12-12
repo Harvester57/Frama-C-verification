@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 32.657,
+  "build_time_seconds": 71.693,
   "multidim_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,8 +27,8 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/multidim_core_rocq.ml": "3def4621c0e6125d44c0dfceccfb656b3566e18444ce6a661f2c0376d54709dc",
-    "extracted/multidim_core_rocq.mli": "847a078191517980c9ba237e45c1d628fb2db69133a0f9d0048f762e68e2bf3a"
+    "extracted/multidim_core_rocq.ml": "d55642f778577ce4bddd7cfc688fc6e9d65723189547858dd0f4427dcf7d8b84",
+    "extracted/multidim_core_rocq.mli": "37bb66d92363a9a282ac4264aceeee1363519f247e5f2e4adf52611067f00182"
   },
   "exported_operations_count": 63,
   "assumptions_checked": 124,
@@ -243,7 +243,7 @@
     "NegativeWitnesses.v": 4,
     "Extract.v": 0
   },
-  "rocq_loc_total": 9698,
+  "rocq_loc_total": 9674,
   "rocq_loc_by_file": {
     "MultidimTypes.v": 1123,
     "AbstractOffset.v": 936,
@@ -253,12 +253,12 @@
     "MultidimApi.v": 123,
     "MultidimCompCertBridge.v": 1727,
     "NegativeWitnesses.v": 690,
-    "Extract.v": 387
+    "Extract.v": 363
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/multidim_core_rocq.ml": 3319,
-    "extracted/multidim_core_rocq.mli": 939
+    "extracted/multidim_core_rocq.ml": 3510,
+    "extracted/multidim_core_rocq.mli": 959
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -506,7 +506,7 @@
     "schema_version": 1,
     "status": "passed",
     "passed": true,
-    "frama_c_version": "34.0~beta",
+    "frama_c_version": "35.0~~dev",
     "known_bug_ids": [
       "bug_multidim_copy_loses_referers",
       "bug_multidim_linearity_addrof",

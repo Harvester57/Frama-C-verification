@@ -169,7 +169,7 @@ def _assert_rocq_report_valid(rep: dict[str, Any]) -> None:
 def _assert_diff_report_valid(rep: dict[str, Any]) -> None:
     assert rep["status"] == "passed" and rep["passed"] is True
     assert rep["failures"] == []
-    assert rep["frama_c_version"].startswith("34.0~beta")
+    assert rep["frama_c_version"].startswith("35.0~~dev")
     parts = rep["parts"]
     assert parts["A_c99_oracle"]["lines"] == EXPECTED_ORACLE_LINES
     assert parts["A_c99_oracle"]["byte_identical"] is True

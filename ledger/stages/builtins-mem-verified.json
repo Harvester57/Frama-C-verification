@@ -102,6 +102,78 @@
   "theorems_reported": 148,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "api_builtin_memcpy",
+    "file": "rocq/BuiltinsMemApi.v",
+    "line": 31,
+    "text": "Builtin arguments are abstract addresses already evaluated; call syntax and argument expressions are not modelled."
+   },
+   {
+    "at": "api_builtin_malloc",
+    "file": "rocq/BuiltinsMemApi.v",
+    "line": 171,
+    "text": "The call stack of an allocation site is one integer supplied by the caller."
+   },
+   {
+    "at": "heap_env",
+    "file": "rocq/BuiltinsMemTypes.v",
+    "line": 1009,
+    "text": "Alignment of a base is a function field of the heap environment."
+   },
+   {
+    "at": "str_builtin_res",
+    "file": "rocq/BuiltinsMemTypes.v",
+    "line": 959,
+    "text": "String and allocation results report alarms as one boolean flag; alarm kinds are not distinguished."
+   }
+  ],
+  "model": "Memory copy, fill, character search and allocation operations over the abstract memory state of the sibling memory-model stage, with arguments given as abstract addresses. Allocation operations act on a state pairing that memory with a heap environment that records the metadata of dynamically allocated bases.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/BuiltinsMemTypes.v",
+    "kind": "record",
+    "line": 1064,
+    "name": "alloc_state"
+   },
+   {
+    "count": 10,
+    "file": "rocq/BuiltinsMemTypes.v",
+    "kind": "record",
+    "line": 1009,
+    "name": "heap_env"
+   },
+   {
+    "count": 5,
+    "file": "rocq/BuiltinsMemTypes.v",
+    "kind": "record",
+    "line": 942,
+    "name": "str_search_kind"
+   },
+   {
+    "count": 3,
+    "file": "../model-verified/rocq/ModelTypes.v",
+    "kind": "inductive",
+    "line": 750,
+    "name": "model"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 148,
@@ -134,7 +206,7 @@
    "Qed": 433
   },
   "files": 8,
-  "lines": 14294,
+  "lines": 14287,
   "no_quantifier_or_binder": 30,
   "section_assumptions": {
    "Context": 0,

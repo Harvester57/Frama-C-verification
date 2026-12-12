@@ -142,6 +142,30 @@ module Pos =
       (fun _ -> IsNeg)
       x
 
+  (** val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int **)
+
+  let rec compare_cont r x y =
+    Zarith_shim.z_pos_case
+      (fun p ->
+      Zarith_shim.z_pos_case
+        (fun q -> compare_cont r p q)
+        (fun q -> compare_cont 1 p q)
+        (fun _ -> 1)
+        y)
+      (fun p ->
+      Zarith_shim.z_pos_case
+        (fun q -> compare_cont (-1) p q)
+        (fun q -> compare_cont r p q)
+        (fun _ -> 1)
+        y)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun _ -> (-1))
+        (fun _ -> (-1))
+        (fun _ -> r)
+        y)
+      x
+
   (** val iter_op : ('a1 -> 'a1 -> 'a1) -> Zarith_shim.z -> 'a1 -> 'a1 **)
 
   let rec iter_op op p a =
@@ -256,6 +280,30 @@ module Coq_Pos =
       (fun _ -> f x)
       n0
 
+  (** val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int **)
+
+  let rec compare_cont r x y =
+    Zarith_shim.z_pos_case
+      (fun p ->
+      Zarith_shim.z_pos_case
+        (fun q -> compare_cont r p q)
+        (fun q -> compare_cont 1 p q)
+        (fun _ -> 1)
+        y)
+      (fun p ->
+      Zarith_shim.z_pos_case
+        (fun q -> compare_cont (-1) p q)
+        (fun q -> compare_cont r p q)
+        (fun _ -> 1)
+        y)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun _ -> (-1))
+        (fun _ -> (-1))
+        (fun _ -> r)
+        y)
+      x
+
   (** val eqb : Zarith_shim.z -> Zarith_shim.z -> bool **)
 
   let rec eqb p q =
@@ -279,6 +327,51 @@ module Coq_Pos =
         (fun _ -> true)
         q)
       p
+
+  (** val size_nat : Zarith_shim.z -> int **)
+
+  let rec size_nat p =
+    Zarith_shim.z_pos_case
+      (fun p0 -> Stdlib.succ (size_nat p0))
+      (fun p0 -> Stdlib.succ (size_nat p0))
+      (fun _ -> Stdlib.succ 0)
+      p
+
+  (** val gcdn : int -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec gcdn n0 a b =
+    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun _ -> Zarith_shim.z_one)
+      (fun n1 ->
+      Zarith_shim.z_pos_case
+        (fun a' ->
+        Zarith_shim.z_pos_case
+          (fun b' ->
+          (fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
+            (fun _ -> a)
+            (fun _ ->
+            gcdn n1
+              ((fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))
+                b' a')
+              a)
+            (fun _ ->
+            gcdn n1
+              ((fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))
+                a' b')
+              b)
+            (Zarith_shim.z_compare a' b'))
+          (fun b0 -> gcdn n1 a b0)
+          (fun _ -> Zarith_shim.z_one)
+          b)
+        (fun a0 ->
+        Zarith_shim.z_pos_case
+          (fun _ -> gcdn n1 a0 b)
+          (fun b0 -> Zarith_shim.z_2p (gcdn n1 a0 b0))
+          (fun _ -> Zarith_shim.z_one)
+          b)
+        (fun _ -> Zarith_shim.z_one)
+        a)
+      n0
 
   (** val testbit : Zarith_shim.z -> Zarith_shim.z -> bool **)
 
@@ -327,6 +420,39 @@ module Coq_Pos =
 
 module N =
  struct
+  (** val pos_div_eucl :
+      Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z **)
+
+  let rec pos_div_eucl a b =
+    Zarith_shim.z_pos_case
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' = Zarith_shim.z_succ_double r in
+      if Zarith_shim.z_leb b r'
+      then ((Zarith_shim.z_succ_double q),
+             ((fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))
+               r' b))
+      else ((Zarith_shim.z_double q), r'))
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' = Zarith_shim.z_double r in
+      if Zarith_shim.z_leb b r'
+      then ((Zarith_shim.z_succ_double q),
+             ((fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))
+               r' b))
+      else ((Zarith_shim.z_double q), r'))
+      (fun _ ->
+      Zarith_shim.z_n_case
+        (fun _ -> (Zarith_shim.z_zero, Zarith_shim.z_one))
+        (fun p ->
+        Zarith_shim.z_pos_case
+          (fun _ -> (Zarith_shim.z_zero, Zarith_shim.z_one))
+          (fun _ -> (Zarith_shim.z_zero, Zarith_shim.z_one))
+          (fun _ -> (Zarith_shim.z_one, Zarith_shim.z_zero))
+          p)
+        b)
+      a
+
   (** val coq_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
 
   let coq_land n0 m =
@@ -353,10 +479,75 @@ module Coq_N =
 
 module Z =
  struct
+  (** val pos_div_eucl :
+      Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z **)
+
+  let rec pos_div_eucl a b =
+    Zarith_shim.z_pos_case
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' =
+        Zarith_shim.z_add
+          (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) r)
+          Zarith_shim.z_one
+      in
+      if Zarith_shim.z_ltb r' b
+      then ((Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q), r')
+      else ((Zarith_shim.z_add
+              (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q)
+              Zarith_shim.z_one),
+             (Zarith_shim.z_sub r' b)))
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' = Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) r in
+      if Zarith_shim.z_ltb r' b
+      then ((Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q), r')
+      else ((Zarith_shim.z_add
+              (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q)
+              Zarith_shim.z_one),
+             (Zarith_shim.z_sub r' b)))
+      (fun _ ->
+      if Zarith_shim.z_leb (Zarith_shim.z_2p Zarith_shim.z_one) b
+      then (Zarith_shim.z_zero, Zarith_shim.z_one)
+      else (Zarith_shim.z_one, Zarith_shim.z_zero))
+      a
  end
 
 module Coq_Z =
  struct
+  (** val pos_div_eucl :
+      Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z **)
+
+  let rec pos_div_eucl a b =
+    Zarith_shim.z_pos_case
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' =
+        Zarith_shim.z_add
+          (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) r)
+          Zarith_shim.z_one
+      in
+      if Zarith_shim.z_ltb r' b
+      then ((Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q), r')
+      else ((Zarith_shim.z_add
+              (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q)
+              Zarith_shim.z_one),
+             (Zarith_shim.z_sub r' b)))
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' = Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) r in
+      if Zarith_shim.z_ltb r' b
+      then ((Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q), r')
+      else ((Zarith_shim.z_add
+              (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) q)
+              Zarith_shim.z_one),
+             (Zarith_shim.z_sub r' b)))
+      (fun _ ->
+      if Zarith_shim.z_leb (Zarith_shim.z_2p Zarith_shim.z_one) b
+      then (Zarith_shim.z_zero, Zarith_shim.z_one)
+      else (Zarith_shim.z_one, Zarith_shim.z_zero))
+      a
+
   (** val iter : Zarith_shim.z -> ('a1 -> 'a1) -> 'a1 -> 'a1 **)
 
   let iter n0 f x =
@@ -954,16 +1145,6 @@ type binary_float0 =
 | B754_nan of bool * Zarith_shim.z
 | B754_finite of bool * Zarith_shim.z * Zarith_shim.z
 
-(** val b2BSN : Zarith_shim.z -> Zarith_shim.z -> binary_float0 -> float **)
-
-let b2BSN _ _ = function
-| B754_zero s -> Float_shim.f_zero s
-| B754_infinity s -> Float_shim.f_inf s
-| B754_nan (_, _) -> Float_shim.f_nan
-| B754_finite (s, m, e) ->
-  (fun (s, m, e) -> let x = Stdlib.ldexp (Q.to_float (Q.of_bigint m)) (Q.to_int (Q.of_bigint e)) in if s then Stdlib.Float.neg x else x)
-    (s, m, e)
-
 (** val fF2B :
     Zarith_shim.z -> Zarith_shim.z -> full_float -> binary_float0 **)
 
@@ -972,6 +1153,21 @@ let fF2B _ _ = function
 | F754_infinity s -> B754_infinity s
 | F754_nan (b, pl) -> B754_nan (b, pl)
 | F754_finite (s, m, e) -> B754_finite (s, m, e)
+
+(** val join_bits :
+    Zarith_shim.z -> Zarith_shim.z -> bool -> Zarith_shim.z -> Zarith_shim.z
+    -> Zarith_shim.z **)
+
+let join_bits mw ew s m e =
+  Zarith_shim.z_add
+    (Zarith_shim.z_shiftl
+      (Zarith_shim.z_add
+        (if s
+         then Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) ew
+         else Zarith_shim.z_zero)
+        e)
+      mw)
+    m
 
 (** val split_bits :
     Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z ->
@@ -983,6 +1179,39 @@ let split_bits mw ew x =
   (((Zarith_shim.z_leb (Zarith_shim.z_mul mm em) x),
   (Zarith_shim.z_fmod x mm)),
   (Zarith_shim.z_fmod (Zarith_shim.z_fdiv x mm) em))
+
+(** val bits_of_binary_float :
+    Zarith_shim.z -> Zarith_shim.z -> binary_float0 -> Zarith_shim.z **)
+
+let bits_of_binary_float mw ew =
+  let prec = Zarith_shim.z_add mw Zarith_shim.z_one in
+  let emax =
+    Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one)
+      (Zarith_shim.z_sub ew Zarith_shim.z_one)
+  in
+  (fun x ->
+  match x with
+  | B754_zero sx -> join_bits mw ew sx Zarith_shim.z_zero Zarith_shim.z_zero
+  | B754_infinity sx ->
+    join_bits mw ew sx Zarith_shim.z_zero
+      (Zarith_shim.z_sub
+        (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) ew)
+        Zarith_shim.z_one)
+  | B754_nan (sx, plx) ->
+    join_bits mw ew sx plx
+      (Zarith_shim.z_sub
+        (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) ew)
+        Zarith_shim.z_one)
+  | B754_finite (sx, mx, ex) ->
+    let m =
+      Zarith_shim.z_sub mx
+        (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) mw)
+    in
+    if Zarith_shim.z_leb Zarith_shim.z_zero m
+    then join_bits mw ew sx m
+           (Zarith_shim.z_add (Zarith_shim.z_sub ex (emin prec emax))
+             Zarith_shim.z_one)
+    else join_bits mw ew sx mx Zarith_shim.z_zero)
 
 (** val binary_float_of_bits_aux :
     Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> full_float **)
@@ -1041,12 +1270,27 @@ let b32_of_bits =
     (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one))))
     (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)))
 
+(** val bits_of_b32 : binary32 -> Zarith_shim.z **)
+
+let bits_of_b32 =
+  bits_of_binary_float (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one))))
+    (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)))
+
 type binary64 = binary_float0
 
 (** val b64_of_bits : Zarith_shim.z -> binary64 **)
 
 let b64_of_bits =
   binary_float_of_bits (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+    Zarith_shim.z_one)))
+
+(** val bits_of_b64 : binary64 -> Zarith_shim.z **)
+
+let bits_of_b64 =
+  bits_of_binary_float (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
     (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
     (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
     Zarith_shim.z_one)))
@@ -2904,6 +3148,8 @@ let iv_inject_range sc mn mx =
        else iv_of_itv sc (inject_range mn mx)
      | None -> iv_of_itv sc (inject_range mn mx))
   | None -> iv_of_itv sc (inject_range mn mx)
+
+
 
 type ascii =
 | Ascii of bool * bool * bool * bool * bool * bool * bool * bool
@@ -5286,40 +5532,6 @@ let vou_join v1 v2 =
               ((||) v1.vou_flags.v_esc v2.vou_flags.v_esc) }; vou_val =
               (v_scalar_join v1.vou_val v2.vou_val) }
 
-type slice = { sl_lo : Zarith_shim.z; sl_hi : Zarith_shim.z;
-               sl_rem : Zarith_shim.z; sl_modu : Zarith_shim.z;
-               sl_val : v_or_uninit }
-
-type offsetmap = slice list
-
-(** val abs_rem : slice -> Zarith_shim.z **)
-
-let abs_rem s =
-  Zarith_shim.z_fmod (Zarith_shim.z_add s.sl_lo s.sl_rem) s.sl_modu
-
-(** val om_last_hi : offsetmap -> Zarith_shim.z **)
-
-let rec om_last_hi = function
-| [] -> Zarith_shim.z_opp Zarith_shim.z_one
-| s :: tl -> (match tl with
-              | [] -> s.sl_hi
-              | _ :: _ -> om_last_hi tl)
-
-(** val om_size : offsetmap -> Zarith_shim.z **)
-
-let om_size m =
-  Zarith_shim.z_add (om_last_hi m) Zarith_shim.z_one
-
-(** val om_create_isotropic : Zarith_shim.z -> v_or_uninit -> offsetmap **)
-
-let om_create_isotropic size0 v =
-  if Zarith_shim.z_leb size0 Zarith_shim.z_zero
-  then []
-  else { sl_lo = Zarith_shim.z_zero; sl_hi =
-         (Zarith_shim.z_sub size0 Zarith_shim.z_one); sl_rem =
-         Zarith_shim.z_zero; sl_modu = Zarith_shim.z_one; sl_val =
-         (if vou_is_isotropic v then v else vou_topify v) } :: []
-
 type int_intervals =
 | IItvBot
 | IItvTop
@@ -5356,6 +5568,40 @@ let itv_intersects s1 s2 =
      | IItvBot -> false
      | IItvTop -> true
      | IItvList l2 -> itv_list_intersects l1 l2)
+
+type slice = { sl_lo : Zarith_shim.z; sl_hi : Zarith_shim.z;
+               sl_rem : Zarith_shim.z; sl_modu : Zarith_shim.z;
+               sl_val : v_or_uninit }
+
+type offsetmap = slice list
+
+(** val abs_rem : slice -> Zarith_shim.z **)
+
+let abs_rem s =
+  Zarith_shim.z_fmod (Zarith_shim.z_add s.sl_lo s.sl_rem) s.sl_modu
+
+(** val om_last_hi : offsetmap -> Zarith_shim.z **)
+
+let rec om_last_hi = function
+| [] -> Zarith_shim.z_opp Zarith_shim.z_one
+| s :: tl -> (match tl with
+              | [] -> s.sl_hi
+              | _ :: _ -> om_last_hi tl)
+
+(** val om_size : offsetmap -> Zarith_shim.z **)
+
+let om_size m =
+  Zarith_shim.z_add (om_last_hi m) Zarith_shim.z_one
+
+(** val om_create_isotropic : Zarith_shim.z -> v_or_uninit -> offsetmap **)
+
+let om_create_isotropic size0 v =
+  if Zarith_shim.z_leb size0 Zarith_shim.z_zero
+  then []
+  else { sl_lo = Zarith_shim.z_zero; sl_hi =
+         (Zarith_shim.z_sub size0 Zarith_shim.z_one); sl_rem =
+         Zarith_shim.z_zero; sl_modu = Zarith_shim.z_one; sl_val =
+         (if vou_is_isotropic v then v else vou_topify v) } :: []
 
 (** val om_find_imprecise_everywhere : offsetmap -> v_or_uninit **)
 
@@ -8787,6 +9033,18 @@ let cmp_of = function
 | Oge -> Some Cge
 | _ -> None
 
+(** val b64_to_flt : float -> flt **)
+
+let b64_to_flt f =
+  (fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int64.logor acc bit) in Stdlib.Int64.float_of_bits (go 0 b 0L))
+    (bits_of_b64 f)
+
+(** val b32_to_flt : float32 -> flt **)
+
+let b32_to_flt f =
+  (fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int32.logor acc bit) in Stdlib.Int32.float_of_bits (go 0 b 0l))
+    (bits_of_b32 f)
+
 (** val fconst64 : float -> cval **)
 
 let fconst64 f =
@@ -8796,12 +9054,7 @@ let fconst64 f =
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))))))))))
-      (b2BSN (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
-        (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
-        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-        (Zarith_shim.z_2p Zarith_shim.z_one)))))))))) f))
+      (b64_to_flt f))
 
 (** val fconst32 : float32 -> cval **)
 
@@ -8811,11 +9064,7 @@ let fconst32 f =
       (Zarith_shim.z_2p1 Zarith_shim.z_one)))) (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)))))))
-      (b2BSN (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-        (Zarith_shim.z_2p1 Zarith_shim.z_one)))) (Zarith_shim.z_2p
-        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-        Zarith_shim.z_one))))))) f))
+      (b32_to_flt f))
 
 (** val of64 : (fval -> cval) -> cval -> cval **)
 
@@ -11168,9 +11417,477 @@ let rm_incl a b =
            (forallb (fun z0 -> existsb (Zarith_shim.z_eqb z0) d1) d2))
          (forallb (bl_incl1 b1) b2))
 
-type var_id = Zarith_shim.z
+(** val encode_key : Zarith_shim.z -> Zarith_shim.z **)
 
-type zone_id = Zarith_shim.z
+let encode_key k =
+  if Zarith_shim.z_leb Zarith_shim.z_zero k
+  then Zarith_shim.z_double k
+  else Zarith_shim.z_sub (Zarith_shim.z_opp (Zarith_shim.z_double k))
+         Zarith_shim.z_one
+
+(** val mask_prefix : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+let mask_prefix u b =
+  Zarith_shim.z_shiftl
+    (Zarith_shim.z_shiftr u (Zarith_shim.z_add b Zarith_shim.z_one))
+    (Zarith_shim.z_add b Zarith_shim.z_one)
+
+(** val match_prefix :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+let match_prefix u p b =
+  Zarith_shim.z_eqb (mask_prefix u b) p
+
+(** val branch_bit : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+let branch_bit p1 p2 =
+  Zarith_shim.z_log2 (Zarith_shim.z_lxor p1 p2)
+
+type 'v ptree =
+| Empty0
+| Leaf of Zarith_shim.z * 'v
+| Branch of Zarith_shim.z * Zarith_shim.z * 'v ptree * 'v ptree
+
+(** val pt_find_aux :
+    Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree -> 'a1 option **)
+
+let rec pt_find_aux k u = function
+| Empty0 -> None
+| Leaf (k', v) -> if Zarith_shim.z_eqb k k' then Some v else None
+| Branch (_, b, l, r) ->
+  if Coq_Z.testbit u b then pt_find_aux k u r else pt_find_aux k u l
+
+(** val pt_find : Zarith_shim.z -> 'a1 ptree -> 'a1 option **)
+
+let pt_find k t0 =
+  pt_find_aux k (encode_key k) t0
+
+(** val pt_empty : 'a1 ptree **)
+
+let pt_empty =
+  Empty0
+
+(** val pt_is_empty : 'a1 ptree -> bool **)
+
+let pt_is_empty = function
+| Empty0 -> true
+| _ -> false
+
+(** val mk_branch_hc :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree ->
+    'a1 ptree -> 'a1 ptree **)
+
+let mk_branch_hc intern p b l r =
+  match l with
+  | Empty0 -> r
+  | _ -> (match r with
+          | Empty0 -> l
+          | _ -> intern (Branch (p, b, l, r)))
+
+(** val join_ne_hc :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 ptree -> Zarith_shim.z ->
+    'a1 ptree -> 'a1 ptree **)
+
+let join_ne_hc intern p1 t1 p2 t2 =
+  let b = branch_bit p1 p2 in
+  let p = mask_prefix p1 b in
+  if Coq_Z.testbit p1 b
+  then intern (Branch (p, b, t2, t1))
+  else intern (Branch (p, b, t1, t2))
+
+(** val join_opt_hc :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 ptree -> Zarith_shim.z ->
+    'a1 ptree -> 'a1 ptree **)
+
+let join_opt_hc intern p1 t1 p2 t2 =
+  match t1 with
+  | Empty0 -> t2
+  | _ -> (match t2 with
+          | Empty0 -> t1
+          | _ -> join_ne_hc intern p1 t1 p2 t2)
+
+(** val pt_add_aux :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> Zarith_shim.z -> 'a1 -> 'a1
+    ptree -> 'a1 ptree **)
+
+let rec pt_add_aux intern k u v t0 = match t0 with
+| Empty0 -> intern (Leaf (k, v))
+| Leaf (k', _) ->
+  if Zarith_shim.z_eqb k k'
+  then intern (Leaf (k, v))
+  else join_ne_hc intern u (intern (Leaf (k, v))) (encode_key k') t0
+| Branch (p, b, l, r) ->
+  if match_prefix u p b
+  then if Coq_Z.testbit u b
+       then intern (Branch (p, b, l, (pt_add_aux intern k u v r)))
+       else intern (Branch (p, b, (pt_add_aux intern k u v l), r))
+  else join_ne_hc intern u (intern (Leaf (k, v))) p t0
+
+(** val pt_add_hc :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 -> 'a1 ptree -> 'a1 ptree **)
+
+let pt_add_hc intern k v t0 =
+  pt_add_aux intern k (encode_key k) v t0
+
+(** val pt_remove_aux :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree ->
+    'a1 ptree **)
+
+let rec pt_remove_aux intern k u t0 = match t0 with
+| Empty0 -> Empty0
+| Leaf (k', _) -> if Zarith_shim.z_eqb k k' then Empty0 else t0
+| Branch (p, b, l, r) ->
+  if match_prefix u p b
+  then if Coq_Z.testbit u b
+       then mk_branch_hc intern p b l (pt_remove_aux intern k u r)
+       else mk_branch_hc intern p b (pt_remove_aux intern k u l) r
+  else t0
+
+(** val pt_remove_hc :
+    ('a1 ptree -> 'a1 ptree) -> Zarith_shim.z -> 'a1 ptree -> 'a1 ptree **)
+
+let pt_remove_hc intern k t0 =
+  pt_remove_aux intern k (encode_key k) t0
+
+(** val pt_replace_aux :
+    ('a1 ptree -> 'a1 ptree) -> ('a1 option -> 'a1 option) -> Zarith_shim.z ->
+    Zarith_shim.z -> 'a1 ptree -> 'a1 ptree **)
+
+let rec pt_replace_aux intern f k u t0 = match t0 with
+| Empty0 ->
+  (match f None with
+   | Some v -> intern (Leaf (k, v))
+   | None -> Empty0)
+| Leaf (k', v') ->
+  if Zarith_shim.z_eqb k k'
+  then (match f (Some v') with
+        | Some v -> intern (Leaf (k, v))
+        | None -> Empty0)
+  else (match f None with
+        | Some v ->
+          join_ne_hc intern u (intern (Leaf (k, v))) (encode_key k') t0
+        | None -> t0)
+| Branch (p, b, l, r) ->
+  if match_prefix u p b
+  then if Coq_Z.testbit u b
+       then mk_branch_hc intern p b l (pt_replace_aux intern f k u r)
+       else mk_branch_hc intern p b (pt_replace_aux intern f k u l) r
+  else (match f None with
+        | Some v -> join_ne_hc intern u (intern (Leaf (k, v))) p t0
+        | None -> t0)
+
+(** val pt_replace_hc :
+    ('a1 ptree -> 'a1 ptree) -> ('a1 option -> 'a1 option) -> Zarith_shim.z ->
+    'a1 ptree -> 'a1 ptree **)
+
+let pt_replace_hc intern f k t0 =
+  pt_replace_aux intern f k (encode_key k) t0
+
+(** val pt_filter_map_hc :
+    ('a2 ptree -> 'a2 ptree) -> (Zarith_shim.z -> 'a1 -> 'a2 option) -> 'a1
+    ptree -> 'a2 ptree **)
+
+let rec pt_filter_map_hc intern f = function
+| Empty0 -> Empty0
+| Leaf (k, v) ->
+  (match f k v with
+   | Some w -> intern (Leaf (k, w))
+   | None -> Empty0)
+| Branch (p, b, l, r) ->
+  mk_branch_hc intern p b (pt_filter_map_hc intern f l)
+    (pt_filter_map_hc intern f r)
+
+(** val pt_mapi_hc :
+    ('a2 ptree -> 'a2 ptree) -> (Zarith_shim.z -> 'a1 -> 'a2) -> 'a1 ptree ->
+    'a2 ptree **)
+
+let rec pt_mapi_hc intern f = function
+| Empty0 -> Empty0
+| Leaf (k, v) -> intern (Leaf (k, (f k v)))
+| Branch (p, b, l, r) ->
+  intern (Branch (p, b, (pt_mapi_hc intern f l), (pt_mapi_hc intern f r)))
+
+(** val pt_map_hc :
+    ('a2 ptree -> 'a2 ptree) -> ('a1 -> 'a2) -> 'a1 ptree -> 'a2 ptree **)
+
+let pt_map_hc intern f t0 =
+  pt_mapi_hc intern (fun _ -> f) t0
+
+(** val pt_fold :
+    (Zarith_shim.z -> 'a1 -> 'a2 -> 'a2) -> 'a1 ptree -> 'a2 -> 'a2 **)
+
+let rec pt_fold f t0 acc =
+  match t0 with
+  | Empty0 -> acc
+  | Leaf (k, v) -> f k v acc
+  | Branch (_, _, l, r) -> pt_fold f r (pt_fold f l acc)
+
+(** val pt_to_list_acc :
+    'a1 ptree -> (Zarith_shim.z * 'a1) list -> (Zarith_shim.z * 'a1) list **)
+
+let rec pt_to_list_acc t0 acc =
+  match t0 with
+  | Empty0 -> acc
+  | Leaf (k, v) -> (k, v) :: acc
+  | Branch (_, _, l, r) -> pt_to_list_acc l (pt_to_list_acc r acc)
+
+(** val pt_to_list : 'a1 ptree -> (Zarith_shim.z * 'a1) list **)
+
+let pt_to_list t0 =
+  pt_to_list_acc t0 []
+
+(** val pt_generic_merge_hc :
+    ('a3 ptree -> 'a3 ptree) -> ('a1 ptree -> 'a2 ptree -> 'a3 ptree option)
+    -> ('a1 ptree -> 'a3 ptree) -> ('a2 ptree -> 'a3 ptree) -> (Zarith_shim.z
+    -> 'a1 -> 'a2 -> 'a3 option) -> 'a1 ptree -> 'a2 ptree -> 'a3 ptree **)
+
+let rec pt_generic_merge_hc intern fast_same on_left on_right decide_both t1 =
+  let rec go2 t2 =
+    match fast_same t1 t2 with
+    | Some res1 -> res1
+    | None ->
+      (match t1 with
+       | Empty0 -> on_right t2
+       | Leaf (k1, v1) ->
+         (match t2 with
+          | Empty0 -> on_left t1
+          | Leaf (k2, v2) ->
+            if Zarith_shim.z_eqb k1 k2
+            then (match decide_both k1 v1 v2 with
+                  | Some c -> intern (Leaf (k1, c))
+                  | None -> Empty0)
+            else join_opt_hc intern (encode_key k1) (on_left t1)
+                   (encode_key k2) (on_right t2)
+          | Branch (p2, b2, l2, r2) ->
+            let u1 = encode_key k1 in
+            if match_prefix u1 p2 b2
+            then if Coq_Z.testbit u1 b2
+                 then mk_branch_hc intern p2 b2 (on_right l2) (go2 r2)
+                 else mk_branch_hc intern p2 b2 (go2 l2) (on_right r2)
+            else join_opt_hc intern u1 (on_left t1) p2 (on_right t2))
+       | Branch (p1, b1, l1, r1) ->
+         (match t2 with
+          | Empty0 -> on_left t1
+          | Leaf (k2, _) ->
+            let u2 = encode_key k2 in
+            if match_prefix u2 p1 b1
+            then if Coq_Z.testbit u2 b1
+                 then mk_branch_hc intern p1 b1 (on_left l1)
+                        (pt_generic_merge_hc intern fast_same on_left on_right
+                          decide_both r1 t2)
+                 else mk_branch_hc intern p1 b1
+                        (pt_generic_merge_hc intern fast_same on_left on_right
+                          decide_both l1 t2)
+                        (on_left r1)
+            else join_opt_hc intern p1 (on_left t1) u2 (on_right t2)
+          | Branch (p2, b2, l2, r2) ->
+            if (&&) (Zarith_shim.z_eqb b1 b2) (Zarith_shim.z_eqb p1 p2)
+            then mk_branch_hc intern p1 b1
+                   (pt_generic_merge_hc intern fast_same on_left on_right
+                     decide_both l1 l2)
+                   (pt_generic_merge_hc intern fast_same on_left on_right
+                     decide_both r1 r2)
+            else if (&&) (Zarith_shim.z_ltb b2 b1) (match_prefix p2 p1 b1)
+                 then if Coq_Z.testbit p2 b1
+                      then mk_branch_hc intern p1 b1 (on_left l1)
+                             (pt_generic_merge_hc intern fast_same on_left
+                               on_right decide_both r1 t2)
+                      else mk_branch_hc intern p1 b1
+                             (pt_generic_merge_hc intern fast_same on_left
+                               on_right decide_both l1 t2)
+                             (on_left r1)
+                 else if (&&) (Zarith_shim.z_ltb b1 b2)
+                           (match_prefix p1 p2 b2)
+                      then if Coq_Z.testbit p1 b2
+                           then mk_branch_hc intern p2 b2 (on_right l2)
+                                  (go2 r2)
+                           else mk_branch_hc intern p2 b2 (go2 l2)
+                                  (on_right r2)
+                      else join_opt_hc intern p1 (on_left t1) p2 (on_right t2)))
+  in go2
+
+(** val pt_join_hc :
+    ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 ->
+    'a1 -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1) -> 'a1 ptree -> 'a1
+    ptree -> 'a1 ptree **)
+
+let pt_join_hc intern fast_eq val_fast_eq decide t1 t2 =
+  pt_generic_merge_hc intern (fun a b -> if fast_eq a b then Some a else None)
+    (fun t0 -> t0) (fun t0 -> t0) (fun k v1 v2 -> Some
+    (if val_fast_eq v1 v2 then v1 else decide k v1 v2)) t1 t2
+
+(** val pt_inter_hc :
+    ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 ->
+    'a1 -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1 option) -> 'a1 ptree
+    -> 'a1 ptree -> 'a1 ptree **)
+
+let pt_inter_hc intern fast_eq val_fast_eq decide t1 t2 =
+  pt_generic_merge_hc intern (fun a b -> if fast_eq a b then Some a else None)
+    (fun _ -> Empty0) (fun _ -> Empty0) (fun k v1 v2 ->
+    if val_fast_eq v1 v2 then Some v1 else decide k v1 v2) t1 t2
+
+(** val pt_widen_hc :
+    ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 ->
+    'a1 -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1) -> 'a1 ptree -> 'a1
+    ptree -> 'a1 ptree **)
+
+let pt_widen_hc intern fast_eq val_fast_eq widen_val t1 t2 =
+  pt_generic_merge_hc intern (fun a b -> if fast_eq a b then Some a else None)
+    (fun t0 -> t0) (fun t0 -> t0) (fun k v1 v2 -> Some
+    (if val_fast_eq v1 v2 then v1 else widen_val k v1 v2)) t1 t2
+
+type pred_mode =
+| Pred_Universal
+| Pred_Existential
+
+type fast_decision =
+| FD_True
+| FD_False
+| FD_Unknown
+
+(** val combine_mode : pred_mode -> bool -> bool -> bool **)
+
+let combine_mode mode1 b1 b2 =
+  match mode1 with
+  | Pred_Universal -> (&&) b1 b2
+  | Pred_Existential -> (||) b1 b2
+
+(** val pt_binary_predicate :
+    pred_mode -> ('a1 ptree -> 'a2 ptree -> fast_decision) -> (Zarith_shim.z
+    -> 'a1 -> 'a2 -> bool) -> ('a1 ptree -> bool) -> ('a2 ptree -> bool) ->
+    'a1 ptree -> 'a2 ptree -> bool **)
+
+let rec pt_binary_predicate mode1 decide_fast decide_both decide_left decide_right t1 =
+  let rec go2 t2 =
+    match decide_fast t1 t2 with
+    | FD_True -> true
+    | FD_False -> false
+    | FD_Unknown ->
+      (match t1 with
+       | Empty0 -> decide_right t2
+       | Leaf (k1, v1) ->
+         (match t2 with
+          | Empty0 -> decide_left t1
+          | Leaf (k2, v2) ->
+            if Zarith_shim.z_eqb k1 k2
+            then decide_both k1 v1 v2
+            else combine_mode mode1 (decide_left t1) (decide_right t2)
+          | Branch (p2, b2, l2, r2) ->
+            let u1 = encode_key k1 in
+            if match_prefix u1 p2 b2
+            then if Coq_Z.testbit u1 b2
+                 then combine_mode mode1 (decide_right l2) (go2 r2)
+                 else combine_mode mode1 (go2 l2) (decide_right r2)
+            else combine_mode mode1 (decide_left t1) (decide_right t2))
+       | Branch (p1, b1, l1, r1) ->
+         (match t2 with
+          | Empty0 -> decide_left t1
+          | Leaf (k2, _) ->
+            let u2 = encode_key k2 in
+            if match_prefix u2 p1 b1
+            then if Coq_Z.testbit u2 b1
+                 then combine_mode mode1 (decide_left l1)
+                        (pt_binary_predicate mode1 decide_fast decide_both
+                          decide_left decide_right r1 t2)
+                 else combine_mode mode1
+                        (pt_binary_predicate mode1 decide_fast decide_both
+                          decide_left decide_right l1 t2)
+                        (decide_left r1)
+            else combine_mode mode1 (decide_left t1) (decide_right t2)
+          | Branch (p2, b2, l2, r2) ->
+            if (&&) (Zarith_shim.z_eqb b1 b2) (Zarith_shim.z_eqb p1 p2)
+            then combine_mode mode1
+                   (pt_binary_predicate mode1 decide_fast decide_both
+                     decide_left decide_right l1 l2)
+                   (pt_binary_predicate mode1 decide_fast decide_both
+                     decide_left decide_right r1 r2)
+            else if (&&) (Zarith_shim.z_ltb b2 b1) (match_prefix p2 p1 b1)
+                 then if Coq_Z.testbit p2 b1
+                      then combine_mode mode1 (decide_left l1)
+                             (pt_binary_predicate mode1 decide_fast
+                               decide_both decide_left decide_right r1 t2)
+                      else combine_mode mode1
+                             (pt_binary_predicate mode1 decide_fast
+                               decide_both decide_left decide_right l1 t2)
+                             (decide_left r1)
+                 else if (&&) (Zarith_shim.z_ltb b1 b2)
+                           (match_prefix p1 p2 b2)
+                      then if Coq_Z.testbit p1 b2
+                           then combine_mode mode1 (decide_right l2) (go2 r2)
+                           else combine_mode mode1 (go2 l2) (decide_right r2)
+                      else combine_mode mode1 (decide_left t1)
+                             (decide_right t2)))
+  in go2
+
+(** val decide_fast_inclusion :
+    ('a1 ptree -> 'a1 ptree -> bool) -> 'a1 ptree -> 'a1 ptree ->
+    fast_decision **)
+
+let decide_fast_inclusion fast_eq t1 t2 =
+  if fast_eq t1 t2
+  then FD_True
+  else (match t1 with
+        | Empty0 -> FD_True
+        | _ -> FD_Unknown)
+
+(** val pt_is_included :
+    ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 ->
+    bool) -> 'a1 ptree -> 'a1 ptree -> bool **)
+
+let pt_is_included fast_eq val_fast_eq val_le t1 t2 =
+  pt_binary_predicate Pred_Universal (decide_fast_inclusion fast_eq)
+    (fun _ v1 v2 -> if val_fast_eq v1 v2 then true else val_le v1 v2)
+    pt_is_empty (fun _ -> true) t1 t2
+
+(** val pt_equal :
+    ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 ->
+    bool) -> 'a1 ptree -> 'a1 ptree -> bool **)
+
+let pt_equal fast_eq val_fast_eq val_eq t1 t2 =
+  pt_binary_predicate Pred_Universal (fun a b ->
+    if fast_eq a b then FD_True else FD_Unknown) (fun _ v1 v2 ->
+    if val_fast_eq v1 v2 then true else val_eq v1 v2) pt_is_empty pt_is_empty
+    t1 t2
+
+type pset = unit ptree
+
+(** val ps_empty : pset **)
+
+let ps_empty =
+  pt_empty
+
+(** val ps_is_empty : pset -> bool **)
+
+let ps_is_empty =
+  pt_is_empty
+
+(** val ps_add_hc : (pset -> pset) -> Zarith_shim.z -> pset -> pset **)
+
+let ps_add_hc intern k s =
+  pt_add_hc intern k () s
+
+(** val ps_remove_hc : (pset -> pset) -> Zarith_shim.z -> pset -> pset **)
+
+let ps_remove_hc =
+  pt_remove_hc
+
+(** val ps_union_hc :
+    (pset -> pset) -> (pset -> pset -> bool) -> pset -> pset -> pset **)
+
+let ps_union_hc intern fast_eq s1 s2 =
+  pt_join_hc intern fast_eq (fun _ _ -> true) (fun _ _ _ -> ()) s1 s2
+
+(** val ps_fold : (Zarith_shim.z -> 'a1 -> 'a1) -> pset -> 'a1 -> 'a1 **)
+
+let ps_fold f s acc =
+  pt_fold (fun k _ a -> f k a) s acc
+
+(** val ps_elements : pset -> Zarith_shim.z list **)
+
+let ps_elements s =
+  map fst (pt_to_list s)
+
+type var_id = Zarith_shim.z
 
 (** val prec64 : Zarith_shim.z **)
 
@@ -11236,15 +11953,6 @@ let make_pair x y =
        then Some ({ vp_fst = y; vp_snd = x }, true)
        else None
 
-(** val pair_compare : var_pair -> var_pair -> int **)
-
-let pair_compare p1 p2 =
-  (fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-    (fun _ -> Zarith_shim.z_compare p1.vp_snd p2.vp_snd)
-    (fun _ -> (-1))
-    (fun _ -> 1)
-    (Zarith_shim.z_compare p1.vp_fst p2.vp_fst)
-
 type oct_val =
 | OVInt of itv
 | OVFloat of fval64
@@ -11294,75 +12002,159 @@ type diamond = { d_add : oct_val; d_sub : oct_val }
 let diamond_kind d =
   ov_kind d.d_add
 
+(** val opt_Z_eqb : Zarith_shim.z option -> Zarith_shim.z option -> bool **)
+
+let opt_Z_eqb a b =
+  match a with
+  | Some x -> (match b with
+               | Some y -> Zarith_shim.z_eqb x y
+               | None -> false)
+  | None -> (match b with
+             | Some _ -> false
+             | None -> true)
+
+(** val itv_eqb0 : itv -> itv -> bool **)
+
+let itv_eqb0 t1 t2 =
+  (&&)
+    ((&&) ((&&) (opt_Z_eqb t1.min t2.min) (opt_Z_eqb t1.max0 t2.max0))
+      (Zarith_shim.z_eqb t1.rem t2.rem))
+    (Zarith_shim.z_eqb t1.modu t2.modu)
+
+(** val fval_eqb : fval64 -> fval64 -> bool **)
+
+let fval_eqb f1 f2 =
+  match f1 with
+  | FNaN -> (match f2 with
+             | FNaN -> true
+             | FItv (_, _, _) -> false)
+  | FItv (lo1, hi1, n1) ->
+    (match f2 with
+     | FNaN -> false
+     | FItv (lo2, hi2, n2) ->
+       (&&)
+         ((&&) (flt_eqb prec64 emax64 lo1 lo2)
+           (flt_eqb prec64 emax64 hi1 hi2))
+         (eqb n1 n2))
+
+(** val ov_eqb : oct_val -> oct_val -> bool **)
+
+let ov_eqb v1 v2 =
+  match v1 with
+  | OVInt t1 ->
+    (match v2 with
+     | OVInt t2 -> itv_eqb0 t1 t2
+     | OVFloat _ -> false)
+  | OVFloat f1 ->
+    (match v2 with
+     | OVInt _ -> false
+     | OVFloat f2 -> fval_eqb f1 f2)
+
+(** val diamond_eqb : diamond -> diamond -> bool **)
+
+let diamond_eqb d1 d2 =
+  (&&) (ov_eqb d1.d_add d2.d_add) (ov_eqb d1.d_sub d2.d_sub)
+
+type bit_ranges = (Zarith_shim.z * Zarith_shim.z) list option
+
+type omz_map = bit_ranges ptree
+
+type oct_mzone =
+| OMZTop
+| OMZMap of omz_map
+
+type oct_vdep = { vd_var : var_id; vd_data : oct_mzone;
+                  vd_indirect : oct_mzone }
+
+type oct_row = diamond ptree
+
+type oct_map = oct_row ptree
+
+type itv_map = oct_val ptree
+
+type rel_map = pset ptree
+
+type dep_map = pset ptree
+
+type vdep_map = oct_vdep ptree
+
 type oct_entry = { oe_pair : var_pair; oe_diamond : diamond }
 
 type itv_entry = { ie_var : var_id; ie_val : oct_val }
 
-type rel_entry = { re_var : var_id; re_adj : var_id list }
+type oct_state = { os_octs : oct_map; os_itvs : itv_map; os_rels : rel_map;
+                   os_deps : dep_map }
 
-type dep_entry = { de_var : var_id; de_zones : zone_id list }
+type oct_hc_hooks = { hc_intern_row : (oct_row -> oct_row);
+                      hc_fast_eq_row : (oct_row -> oct_row -> bool);
+                      hc_val_eq_diam : (diamond -> diamond -> bool);
+                      hc_intern_oct : (oct_map -> oct_map);
+                      hc_fast_eq_oct : (oct_map -> oct_map -> bool);
+                      hc_intern_itv : (itv_map -> itv_map);
+                      hc_fast_eq_itv : (itv_map -> itv_map -> bool);
+                      hc_val_eq_ov : (oct_val -> oct_val -> bool);
+                      hc_intern_pset : (pset -> pset);
+                      hc_fast_eq_pset : (pset -> pset -> bool);
+                      hc_intern_pmap : (pset ptree -> pset ptree);
+                      hc_fast_eq_pmap : (pset ptree -> pset ptree -> bool);
+                      hc_intern_omz : (omz_map -> omz_map);
+                      hc_fast_eq_omz : (omz_map -> omz_map -> bool);
+                      hc_val_eq_br : (bit_ranges -> bit_ranges -> bool);
+                      hc_intern_vdep : (vdep_map -> vdep_map);
+                      hc_fast_eq_vdep : (vdep_map -> vdep_map -> bool);
+                      hc_val_eq_vdep : (oct_vdep -> oct_vdep -> bool) }
 
-type oct_state = { os_octs : oct_entry list; os_itvs : itv_entry list;
-                   os_rels : rel_entry list; os_deps : dep_entry list }
+(** val oct_hc_default : oct_hc_hooks **)
 
-(** val oct_find_aux : var_pair -> oct_entry list -> diamond option **)
-
-let rec oct_find_aux p = function
-| [] -> None
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> Some e.oe_diamond)
-     (fun _ -> None)
-     (fun _ -> oct_find_aux p es)
-     (pair_compare p e.oe_pair))
+let oct_hc_default =
+  { hc_intern_row = (fun x -> x); hc_fast_eq_row = (fun _ _ -> false);
+    hc_val_eq_diam = (fun _ _ -> false); hc_intern_oct = (fun x -> x);
+    hc_fast_eq_oct = (fun _ _ -> false); hc_intern_itv = (fun x -> x);
+    hc_fast_eq_itv = (fun _ _ -> false); hc_val_eq_ov = (fun _ _ -> false);
+    hc_intern_pset = (fun x -> x); hc_fast_eq_pset = (fun _ _ -> false);
+    hc_intern_pmap = (fun x -> x); hc_fast_eq_pmap = (fun _ _ -> false);
+    hc_intern_omz = (fun x -> x); hc_fast_eq_omz = (fun _ _ -> false);
+    hc_val_eq_br = (fun _ _ -> false); hc_intern_vdep = (fun x -> x);
+    hc_fast_eq_vdep = (fun _ _ -> false); hc_val_eq_vdep = (fun _ _ ->
+    false) }
 
 (** val oct_find : var_pair -> oct_state -> diamond option **)
 
 let oct_find p st =
-  oct_find_aux p st.os_octs
-
-(** val itv_find_aux : var_id -> itv_entry list -> oct_val option **)
-
-let rec itv_find_aux v = function
-| [] -> None
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> Some e.ie_val)
-     (fun _ -> None)
-     (fun _ -> itv_find_aux v es)
-     (Zarith_shim.z_compare v e.ie_var))
+  match pt_find p.vp_fst st.os_octs with
+  | Some row -> pt_find p.vp_snd row
+  | None -> None
 
 (** val itv_find : var_id -> oct_state -> oct_val option **)
 
 let itv_find v st =
-  itv_find_aux v st.os_itvs
+  pt_find v st.os_itvs
 
-(** val rel_find_aux : var_id -> rel_entry list -> var_id list **)
+(** val rel_find_set : var_id -> oct_state -> pset **)
 
-let rec rel_find_aux v = function
-| [] -> []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> e.re_adj)
-     (fun _ -> [])
-     (fun _ -> rel_find_aux v es)
-     (Zarith_shim.z_compare v e.re_var))
+let rel_find_set v st =
+  match pt_find v st.os_rels with
+  | Some s -> s
+  | None -> ps_empty
 
 (** val rel_find : var_id -> oct_state -> var_id list **)
 
 let rel_find v st =
-  rel_find_aux v st.os_rels
+  ps_elements (rel_find_set v st)
 
-(** val dep_find_aux : var_id -> dep_entry list -> zone_id list **)
+(** val oct_entries : oct_state -> oct_entry list **)
 
-let rec dep_find_aux v = function
-| [] -> []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> e.de_zones)
-     (fun _ -> [])
-     (fun _ -> dep_find_aux v es)
-     (Zarith_shim.z_compare v e.de_var))
+let oct_entries st =
+  flat_map (fun xr ->
+    map (fun yd -> { oe_pair = { vp_fst = (fst xr); vp_snd = (fst yd) };
+      oe_diamond = (snd yd) }) (pt_to_list (snd xr)))
+    (pt_to_list st.os_octs)
+
+(** val itv_entries : oct_state -> itv_entry list **)
+
+let itv_entries st =
+  map (fun kv -> { ie_var = (fst kv); ie_val = (snd kv) })
+    (pt_to_list st.os_itvs)
 
 (** val ov_is_included : oct_val -> oct_val -> bool **)
 
@@ -11592,168 +12384,203 @@ let diamond_transitive d_xy d_yz =
       | OBot -> OBot
       | OVal s -> OVal { d_add = a; d_sub = s }))
 
-(** val z_insert :
-    Zarith_shim.z -> Zarith_shim.z list -> Zarith_shim.z list **)
+(** val pt_narrow_hc :
+    ('a1 ptree -> 'a1 ptree) -> ('a1 ptree -> 'a1 ptree -> bool) -> ('a1 ->
+    'a1 -> bool) -> (Zarith_shim.z -> 'a1 -> 'a1 -> 'a1 oct_result) -> 'a1
+    ptree -> 'a1 ptree -> 'a1 ptree oct_result **)
 
-let rec z_insert x = function
-| [] -> x :: []
-| y :: ys ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> y :: ys)
-     (fun _ -> x :: (y :: ys))
-     (fun _ -> y :: (z_insert x ys))
-     (Zarith_shim.z_compare x y))
+let rec pt_narrow_hc intern fast_eq val_fast_eq narrow_val t1 =
+  let rec go2 t2 =
+    if fast_eq t1 t2
+    then OVal t1
+    else (match t1 with
+          | Empty0 -> OVal t2
+          | Leaf (k1, v1) ->
+            (match t2 with
+             | Empty0 -> OVal t1
+             | Leaf (k2, v2) ->
+               if Zarith_shim.z_eqb k1 k2
+               then if val_fast_eq v1 v2
+                    then OVal (intern (Leaf (k1, v1)))
+                    else (match narrow_val k1 v1 v2 with
+                          | OBot -> OBot
+                          | OVal v -> OVal (intern (Leaf (k1, v))))
+               else OVal
+                      (join_ne_hc intern (encode_key k1) t1 (encode_key k2)
+                        t2)
+             | Branch (p2, b2, l2, r2) ->
+               let u1 = encode_key k1 in
+               if match_prefix u1 p2 b2
+               then if Coq_Z.testbit u1 b2
+                    then (match go2 r2 with
+                          | OBot -> OBot
+                          | OVal r' -> OVal (mk_branch_hc intern p2 b2 l2 r'))
+                    else (match go2 l2 with
+                          | OBot -> OBot
+                          | OVal l' -> OVal (mk_branch_hc intern p2 b2 l' r2))
+               else OVal (join_ne_hc intern u1 t1 p2 t2))
+          | Branch (p1, b1, l1, r1) ->
+            (match t2 with
+             | Empty0 -> OVal t1
+             | Leaf (k2, _) ->
+               let u2 = encode_key k2 in
+               if match_prefix u2 p1 b1
+               then if Coq_Z.testbit u2 b1
+                    then (match pt_narrow_hc intern fast_eq val_fast_eq
+                                  narrow_val r1 t2 with
+                          | OBot -> OBot
+                          | OVal r' -> OVal (mk_branch_hc intern p1 b1 l1 r'))
+                    else (match pt_narrow_hc intern fast_eq val_fast_eq
+                                  narrow_val l1 t2 with
+                          | OBot -> OBot
+                          | OVal l' -> OVal (mk_branch_hc intern p1 b1 l' r1))
+               else OVal (join_ne_hc intern p1 t1 u2 t2)
+             | Branch (p2, b2, l2, r2) ->
+               if (&&) (Zarith_shim.z_eqb b1 b2) (Zarith_shim.z_eqb p1 p2)
+               then (match pt_narrow_hc intern fast_eq val_fast_eq narrow_val
+                             l1 l2 with
+                     | OBot -> OBot
+                     | OVal l' ->
+                       (match pt_narrow_hc intern fast_eq val_fast_eq
+                                narrow_val r1 r2 with
+                        | OBot -> OBot
+                        | OVal r' -> OVal (mk_branch_hc intern p1 b1 l' r')))
+               else if (&&) (Zarith_shim.z_ltb b2 b1) (match_prefix p2 p1 b1)
+                    then if Coq_Z.testbit p2 b1
+                         then (match pt_narrow_hc intern fast_eq val_fast_eq
+                                       narrow_val r1 t2 with
+                               | OBot -> OBot
+                               | OVal r' ->
+                                 OVal (mk_branch_hc intern p1 b1 l1 r'))
+                         else (match pt_narrow_hc intern fast_eq val_fast_eq
+                                       narrow_val l1 t2 with
+                               | OBot -> OBot
+                               | OVal l' ->
+                                 OVal (mk_branch_hc intern p1 b1 l' r1))
+                    else if (&&) (Zarith_shim.z_ltb b1 b2)
+                              (match_prefix p1 p2 b2)
+                         then if Coq_Z.testbit p1 b2
+                              then (match go2 r2 with
+                                    | OBot -> OBot
+                                    | OVal r' ->
+                                      OVal (mk_branch_hc intern p2 b2 l2 r'))
+                              else (match go2 l2 with
+                                    | OBot -> OBot
+                                    | OVal l' ->
+                                      OVal (mk_branch_hc intern p2 b2 l' r2))
+                         else OVal (join_ne_hc intern p1 t1 p2 t2)))
+  in go2
 
-(** val z_union :
-    Zarith_shim.z list -> Zarith_shim.z list -> Zarith_shim.z list **)
+(** val rel_add_edge_hc :
+    oct_hc_hooks -> var_id -> var_id -> rel_map -> rel_map **)
 
-let rec z_union l1 l2 =
-  match l1 with
-  | [] -> l2
-  | x :: xs -> z_insert x (z_union xs l2)
+let rel_add_edge_hc h x y rels =
+  pt_replace_hc h.hc_intern_pmap (fun opt ->
+    let s = match opt with
+            | Some s0 -> s0
+            | None -> ps_empty in
+    Some (ps_add_hc h.hc_intern_pset y s)) x rels
 
-(** val rel_add_edge :
-    var_id -> var_id -> rel_entry list -> rel_entry list **)
+(** val rel_remove_edge_hc :
+    oct_hc_hooks -> var_id -> var_id -> rel_map -> rel_map **)
 
-let rec rel_add_edge x y = function
-| [] -> { re_var = x; re_adj = (y :: []) } :: []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> { re_var = e.re_var; re_adj =
-     (z_insert y e.re_adj) } :: es)
-     (fun _ -> { re_var = x; re_adj = (y :: []) } :: (e :: es))
-     (fun _ -> e :: (rel_add_edge x y es))
-     (Zarith_shim.z_compare x e.re_var))
+let rel_remove_edge_hc h x y rels =
+  pt_replace_hc h.hc_intern_pmap (fun opt ->
+    match opt with
+    | Some s0 ->
+      let s' = ps_remove_hc h.hc_intern_pset y s0 in
+      if ps_is_empty s' then None else Some s'
+    | None -> None) x rels
 
-(** val rels_from_octs_acc :
-    oct_entry list -> rel_entry list -> rel_entry list **)
+(** val oct_insert_hc :
+    oct_hc_hooks -> var_pair -> diamond -> oct_map -> oct_map **)
 
-let rec rels_from_octs_acc octs acc =
-  match octs with
-  | [] -> acc
-  | e :: es ->
-    let acc1 = rel_add_edge e.oe_pair.vp_fst e.oe_pair.vp_snd acc in
-    let acc2 = rel_add_edge e.oe_pair.vp_snd e.oe_pair.vp_fst acc1 in
-    rels_from_octs_acc es acc2
+let oct_insert_hc h p d m =
+  pt_replace_hc h.hc_intern_oct (fun opt ->
+    let row = match opt with
+              | Some r0 -> r0
+              | None -> pt_empty in
+    Some (pt_add_hc h.hc_intern_row p.vp_snd d row)) p.vp_fst m
 
-(** val rels_from_octs : oct_entry list -> rel_entry list **)
+(** val oct_remove_entry_hc :
+    oct_hc_hooks -> var_id -> var_id -> oct_map -> oct_map **)
 
-let rels_from_octs octs =
-  rels_from_octs_acc octs []
+let oct_remove_entry_hc h x y m =
+  pt_replace_hc h.hc_intern_oct (fun opt ->
+    match opt with
+    | Some r0 ->
+      let r' = pt_remove_hc h.hc_intern_row y r0 in
+      if pt_is_empty r' then None else Some r'
+    | None -> None) x m
 
-(** val oct_insert :
-    var_pair -> diamond -> oct_entry list -> oct_entry list **)
+(** val rels_from_octs_hc : oct_hc_hooks -> oct_map -> rel_map **)
 
-let rec oct_insert p d = function
-| [] -> { oe_pair = p; oe_diamond = d } :: []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> { oe_pair = p; oe_diamond = d } :: es)
-     (fun _ -> { oe_pair = p; oe_diamond = d } :: (e :: es))
-     (fun _ -> e :: (oct_insert p d es))
-     (pair_compare p e.oe_pair))
-
-(** val itv_insert : var_id -> oct_val -> itv_entry list -> itv_entry list **)
-
-let rec itv_insert v ov = function
-| [] -> { ie_var = v; ie_val = ov } :: []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> { ie_var = v; ie_val = ov } :: es)
-     (fun _ -> { ie_var = v; ie_val = ov } :: (e :: es))
-     (fun _ -> e :: (itv_insert v ov es))
-     (Zarith_shim.z_compare v e.ie_var))
-
-(** val itv_remove : var_id -> itv_entry list -> itv_entry list **)
-
-let rec itv_remove v = function
-| [] -> []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> es)
-     (fun _ -> e :: es)
-     (fun _ -> e :: (itv_remove v es))
-     (Zarith_shim.z_compare v e.ie_var))
-
-(** val dep_insert :
-    var_id -> zone_id list -> dep_entry list -> dep_entry list **)
-
-let rec dep_insert v zs = function
-| [] -> { de_var = v; de_zones = zs } :: []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> { de_var = v; de_zones = zs } :: es)
-     (fun _ -> { de_var = v; de_zones = zs } :: (e :: es))
-     (fun _ -> e :: (dep_insert v zs es))
-     (Zarith_shim.z_compare v e.de_var))
-
-(** val dep_remove : var_id -> dep_entry list -> dep_entry list **)
-
-let rec dep_remove v = function
-| [] -> []
-| e :: es ->
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> es)
-     (fun _ -> e :: es)
-     (fun _ -> e :: (dep_remove v es))
-     (Zarith_shim.z_compare v e.de_var))
-
-(** val dep_union_aux : dep_entry list -> dep_entry list -> dep_entry list **)
-
-let rec dep_union_aux l1 l2 =
-  match l1 with
-  | [] -> l2
-  | e :: es ->
-    let rest = dep_union_aux es l2 in
-    dep_insert e.de_var (z_union e.de_zones (dep_find_aux e.de_var rest)) rest
+let rels_from_octs_hc h octs =
+  pt_fold (fun x row acc ->
+    pt_fold (fun y _ acc' ->
+      rel_add_edge_hc h y x (rel_add_edge_hc h x y acc')) row acc)
+    octs pt_empty
 
 (** val oct_top : oct_state **)
 
 let oct_top =
-  { os_octs = []; os_itvs = []; os_rels = []; os_deps = [] }
+  { os_octs = pt_empty; os_itvs = pt_empty; os_rels = pt_empty; os_deps =
+    pt_empty }
 
-(** val oct_set_interval : var_id -> oct_val -> oct_state -> oct_state **)
+(** val oct_set_interval_hc :
+    oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state **)
 
-let oct_set_interval v ov st =
+let oct_set_interval_hc h v ov st =
   let itvs' =
     if ov_is_top ov
-    then itv_remove v st.os_itvs
-    else itv_insert v ov st.os_itvs
+    then pt_remove_hc h.hc_intern_itv v st.os_itvs
+    else pt_add_hc h.hc_intern_itv v ov st.os_itvs
   in
   { os_octs = st.os_octs; os_itvs = itvs'; os_rels = st.os_rels; os_deps =
   st.os_deps }
+
+(** val oct_narrow_interval_hc :
+    oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state oct_result **)
+
+let oct_narrow_interval_hc h v ov st =
+  match itv_find v st with
+  | Some ov0 ->
+    if h.hc_val_eq_ov ov0 ov
+    then OVal st
+    else (match ov_narrow ov0 ov with
+          | OBot -> OBot
+          | OVal ov' -> OVal (oct_set_interval_hc h v ov' st))
+  | None -> OVal (oct_set_interval_hc h v ov st)
 
 (** val oct_narrow_interval :
     var_id -> oct_val -> oct_state -> oct_state oct_result **)
 
 let oct_narrow_interval v ov st =
-  match itv_find v st with
-  | Some ov0 ->
-    (match ov_narrow ov0 ov with
-     | OBot -> OBot
-     | OVal ov' -> OVal (oct_set_interval v ov' st))
-  | None -> OVal (oct_set_interval v ov st)
+  oct_narrow_interval_hc oct_hc_default v ov st
 
-(** val oct_add_diamond_nosat :
-    var_pair -> diamond -> oct_state -> oct_state oct_result **)
+(** val oct_add_diamond_nosat_hc :
+    oct_hc_hooks -> var_pair -> diamond -> oct_state -> oct_state oct_result **)
 
-let oct_add_diamond_nosat p d st =
+let oct_add_diamond_nosat_hc h p d st =
   if diamond_is_top d
   then OVal st
   else (match oct_find p st with
         | Some d0 ->
-          (match diamond_narrow d0 d with
-           | OBot -> OBot
-           | OVal d' ->
-             let octs' = oct_insert p d' st.os_octs in
-             let rels1 = rel_add_edge p.vp_fst p.vp_snd st.os_rels in
-             let rels2 = rel_add_edge p.vp_snd p.vp_fst rels1 in
-             OVal { os_octs = octs'; os_itvs = st.os_itvs; os_rels = rels2;
-             os_deps = st.os_deps })
+          if h.hc_val_eq_diam d0 d
+          then OVal st
+          else (match diamond_narrow d0 d with
+                | OBot -> OBot
+                | OVal d' ->
+                  let octs' = oct_insert_hc h p d' st.os_octs in
+                  let rels1 = rel_add_edge_hc h p.vp_fst p.vp_snd st.os_rels
+                  in
+                  let rels2 = rel_add_edge_hc h p.vp_snd p.vp_fst rels1 in
+                  OVal { os_octs = octs'; os_itvs = st.os_itvs; os_rels =
+                  rels2; os_deps = st.os_deps })
         | None ->
-          let octs' = oct_insert p d st.os_octs in
-          let rels1 = rel_add_edge p.vp_fst p.vp_snd st.os_rels in
-          let rels2 = rel_add_edge p.vp_snd p.vp_fst rels1 in
+          let octs' = oct_insert_hc h p d st.os_octs in
+          let rels1 = rel_add_edge_hc h p.vp_fst p.vp_snd st.os_rels in
+          let rels2 = rel_add_edge_hc h p.vp_snd p.vp_fst rels1 in
           OVal { os_octs = octs'; os_itvs = st.os_itvs; os_rels = rels2;
           os_deps = st.os_deps })
 
@@ -11779,11 +12606,11 @@ let rec oct_related_diamonds_aux x adj st =
 let oct_related_diamonds x st =
   oct_related_diamonds_aux x (rel_find x st) st
 
-(** val oct_saturate_list :
-    var_id -> diamond -> (var_id * diamond) list -> oct_state -> oct_state
-    oct_result **)
+(** val oct_saturate_list_hc :
+    oct_hc_hooks -> var_id -> diamond -> (var_id * diamond) list -> oct_state
+    -> oct_state oct_result **)
 
-let rec oct_saturate_list src d_src_mid adj st =
+let rec oct_saturate_list_hc h src d_src_mid adj st =
   match adj with
   | [] -> OVal st
   | p :: rest ->
@@ -11795,298 +12622,285 @@ let rec oct_saturate_list src d_src_mid adj st =
        then (match diamond_transitive d_src_mid d_mid_z with
              | OBot -> OBot
              | OVal d_src_z ->
-               (match oct_add_diamond_nosat p1 (diamond_swap sw d_src_z) st with
+               (match oct_add_diamond_nosat_hc h p1 (diamond_swap sw d_src_z)
+                        st with
                 | OBot -> OBot
-                | OVal st' -> oct_saturate_list src d_src_mid rest st'))
-       else oct_saturate_list src d_src_mid rest st
-     | None -> oct_saturate_list src d_src_mid rest st)
+                | OVal st' -> oct_saturate_list_hc h src d_src_mid rest st'))
+       else oct_saturate_list_hc h src d_src_mid rest st
+     | None -> oct_saturate_list_hc h src d_src_mid rest st)
 
-(** val oct_add_diamond :
-    bool -> var_id -> var_id -> diamond -> oct_state -> oct_state oct_result **)
+(** val oct_add_diamond_hc :
+    oct_hc_hooks -> bool -> var_id -> var_id -> diamond -> oct_state ->
+    oct_state oct_result **)
 
-let oct_add_diamond saturate x y d st =
+let oct_add_diamond_hc h saturate x y d st =
   match make_pair x y with
   | Some p0 ->
     let (p, sw) = p0 in
-    (match oct_add_diamond_nosat p (diamond_swap sw d) st with
+    (match oct_add_diamond_nosat_hc h p (diamond_swap sw d) st with
      | OBot -> OBot
      | OVal st1 ->
        if saturate
        then let adj_y = oct_related_diamonds y st1 in
-            (match oct_saturate_list x d adj_y st1 with
+            (match oct_saturate_list_hc h x d adj_y st1 with
              | OBot -> OBot
              | OVal st2 ->
                let adj_x = oct_related_diamonds x st2 in
-               oct_saturate_list y (diamond_swap true d) adj_x st2)
+               oct_saturate_list_hc h y (diamond_swap true d) adj_x st2)
        else OVal st1)
   | None -> OVal st
 
-(** val oct_add :
-    bool -> var_id -> var_id -> operation -> oct_val -> oct_state -> oct_state
-    oct_result **)
+(** val oct_add_hc :
+    oct_hc_hooks -> bool -> var_id -> var_id -> operation -> oct_val ->
+    oct_state -> oct_state oct_result **)
 
-let oct_add saturate x y op v st =
-  oct_add_diamond saturate x y (diamond_make op v) st
+let oct_add_hc h saturate x y op v st =
+  oct_add_diamond_hc h saturate x y (diamond_make op v) st
 
-(** val oct_octs_included : oct_state -> oct_entry list -> bool **)
+(** val diamond_le_refl : diamond -> diamond -> bool **)
 
-let rec oct_octs_included st1 = function
-| [] -> true
-| e :: es ->
-  (match oct_find e.oe_pair st1 with
-   | Some d1 ->
-     (&&) (diamond_is_included d1 e.oe_diamond) (oct_octs_included st1 es)
-   | None -> false)
+let diamond_le_refl d2 d1 =
+  (||) (diamond_is_included d1 d2) (diamond_eqb d1 d2)
 
-(** val oct_itvs_included : oct_state -> itv_entry list -> bool **)
+(** val ov_le_refl : oct_val -> oct_val -> bool **)
 
-let rec oct_itvs_included st1 = function
-| [] -> true
-| e :: es ->
-  (match itv_find e.ie_var st1 with
-   | Some ov1 -> (&&) (ov_is_included ov1 e.ie_val) (oct_itvs_included st1 es)
-   | None -> false)
+let ov_le_refl v2 v1 =
+  (||) (ov_is_included v1 v2) (ov_eqb v1 v2)
+
+(** val oct_row_included_hc : oct_hc_hooks -> oct_row -> oct_row -> bool **)
+
+let oct_row_included_hc h row2 row1 =
+  pt_is_included h.hc_fast_eq_row h.hc_val_eq_diam diamond_le_refl row2 row1
+
+(** val oct_is_included_hc :
+    oct_hc_hooks -> oct_state -> oct_state -> bool **)
+
+let oct_is_included_hc h st1 st2 =
+  (&&)
+    (pt_is_included h.hc_fast_eq_oct h.hc_fast_eq_row (oct_row_included_hc h)
+      st2.os_octs st1.os_octs)
+    (pt_is_included h.hc_fast_eq_itv h.hc_val_eq_ov ov_le_refl st2.os_itvs
+      st1.os_itvs)
 
 (** val oct_is_included : oct_state -> oct_state -> bool **)
 
 let oct_is_included st1 st2 =
-  (&&) (oct_octs_included st1 st2.os_octs) (oct_itvs_included st1 st2.os_itvs)
+  oct_is_included_hc oct_hc_default st1 st2
 
-(** val infer_diamond_opt : var_pair -> oct_state -> diamond option **)
+(** val infer_row_with_other_hc :
+    oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+    var_id -> oct_row -> oct_row **)
 
-let infer_diamond_opt p st =
-  match itv_find p.vp_fst st with
-  | Some v1 ->
-    (match itv_find p.vp_snd st with
-     | Some v2 ->
-       if var_kind_eqb (ov_kind v1) (ov_kind v2)
-       then Some (diamond_from_intervals v1 v2)
-       else None
-     | None -> None)
-  | None -> None
+let infer_row_with_other_hc h comb from_left other x row =
+  match itv_find x other with
+  | Some vx ->
+    pt_filter_map_hc h.hc_intern_row (fun y d ->
+      match itv_find y other with
+      | Some vy ->
+        if var_kind_eqb (ov_kind vx) (ov_kind vy)
+        then let d_inf = diamond_from_intervals vx vy in
+             if var_kind_eqb (diamond_kind d) (diamond_kind d_inf)
+             then let d' = if from_left then comb d d_inf else comb d_inf d in
+                  if diamond_is_top d' then None else Some d'
+             else None
+        else None
+      | None -> None) row
+  | None -> pt_empty
 
-(** val merge_octs_join_like :
-    (diamond -> diamond -> diamond) -> bool -> oct_state -> oct_state ->
-    oct_entry list -> oct_entry list -> oct_entry list **)
+(** val infer_octs_with_other_hc :
+    oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+    oct_map -> oct_map **)
 
-let rec merge_octs_join_like comb infer_itvs st1 st2 l1 =
-  let rec go l2 =
-    match l1 with
-    | [] ->
-      (match l2 with
-       | [] -> []
-       | e2 :: es2 ->
-         if infer_itvs
-         then (match infer_diamond_opt e2.oe_pair st1 with
-               | Some d1 ->
-                 if var_kind_eqb (diamond_kind d1)
-                      (diamond_kind e2.oe_diamond)
-                 then let d = comb d1 e2.oe_diamond in
-                      if diamond_is_top d
-                      then go es2
-                      else { oe_pair = e2.oe_pair; oe_diamond =
-                             d } :: (go es2)
-                 else go es2
-               | None -> go es2)
-         else [])
-    | e1 :: es1 ->
-      (match l2 with
-       | [] ->
-         if infer_itvs
-         then (match infer_diamond_opt e1.oe_pair st2 with
-               | Some d2 ->
-                 if var_kind_eqb (diamond_kind e1.oe_diamond)
-                      (diamond_kind d2)
-                 then let d = comb e1.oe_diamond d2 in
-                      if diamond_is_top d
-                      then merge_octs_join_like comb infer_itvs st1 st2 es1 []
-                      else { oe_pair = e1.oe_pair; oe_diamond =
-                             d } :: (merge_octs_join_like comb infer_itvs st1
-                                      st2 es1 [])
-                 else merge_octs_join_like comb infer_itvs st1 st2 es1 []
-               | None -> merge_octs_join_like comb infer_itvs st1 st2 es1 [])
-         else []
-       | e2 :: es2 ->
-         ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-            (fun _ ->
-            let rest = merge_octs_join_like comb infer_itvs st1 st2 es1 es2 in
-            if var_kind_eqb (diamond_kind e1.oe_diamond)
-                 (diamond_kind e2.oe_diamond)
-            then let d = comb e1.oe_diamond e2.oe_diamond in
-                 if diamond_is_top d
-                 then rest
-                 else { oe_pair = e1.oe_pair; oe_diamond = d } :: rest
-            else rest)
-            (fun _ ->
-            let rest =
-              merge_octs_join_like comb infer_itvs st1 st2 es1 (e2 :: es2)
+let infer_octs_with_other_hc h comb from_left other m =
+  pt_filter_map_hc h.hc_intern_oct (fun x row ->
+    let r = infer_row_with_other_hc h comb from_left other x row in
+    if pt_is_empty r then None else Some r) m
+
+(** val oct_diamond_comb_opt :
+    oct_hc_hooks -> (diamond -> diamond -> diamond) -> diamond -> diamond ->
+    diamond option **)
+
+let oct_diamond_comb_opt h comb d1 d2 =
+  if h.hc_val_eq_diam d1 d2
+  then Some d1
+  else if diamond_eqb d1 d2
+       then Some d1
+       else if var_kind_eqb (diamond_kind d1) (diamond_kind d2)
+            then let d = comb d1 d2 in
+                 if diamond_is_top d then None else Some d
+            else None
+
+(** val merge_row_join_like_hc :
+    oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+    oct_state -> var_id -> oct_row -> oct_row -> oct_row option **)
+
+let merge_row_join_like_hc h comb infer_itvs st1 st2 x row1 row2 =
+  if h.hc_fast_eq_row row1 row2
+  then Some row1
+  else if pt_equal h.hc_fast_eq_row h.hc_val_eq_diam diamond_eqb row1 row2
+       then Some row1
+       else let r =
+              pt_generic_merge_hc h.hc_intern_row (fun a b ->
+                if h.hc_fast_eq_row a b then Some a else None) (fun a ->
+                if infer_itvs
+                then infer_row_with_other_hc h comb true st2 x a
+                else Empty0) (fun b ->
+                if infer_itvs
+                then infer_row_with_other_hc h comb false st1 x b
+                else Empty0) (fun _ d1 d2 ->
+                oct_diamond_comb_opt h comb d1 d2) row1 row2
             in
-            if infer_itvs
-            then (match infer_diamond_opt e1.oe_pair st2 with
-                  | Some d2 ->
-                    if var_kind_eqb (diamond_kind e1.oe_diamond)
-                         (diamond_kind d2)
-                    then let d = comb e1.oe_diamond d2 in
-                         if diamond_is_top d
-                         then rest
-                         else { oe_pair = e1.oe_pair; oe_diamond = d } :: rest
-                    else rest
-                  | None -> rest)
-            else rest)
-            (fun _ ->
-            let rest = go es2 in
-            if infer_itvs
-            then (match infer_diamond_opt e2.oe_pair st1 with
-                  | Some d1 ->
-                    if var_kind_eqb (diamond_kind d1)
-                         (diamond_kind e2.oe_diamond)
-                    then let d = comb d1 e2.oe_diamond in
-                         if diamond_is_top d
-                         then rest
-                         else { oe_pair = e2.oe_pair; oe_diamond = d } :: rest
-                    else rest
-                  | None -> rest)
-            else rest)
-            (pair_compare e1.oe_pair e2.oe_pair)))
-  in go
+            if pt_is_empty r then None else Some r
 
-(** val merge_itvs_join_like :
-    (oct_val -> oct_val -> oct_val) -> itv_entry list -> itv_entry list ->
-    itv_entry list **)
+(** val merge_octs_join_like_hc :
+    oct_hc_hooks -> (diamond -> diamond -> diamond) -> bool -> oct_state ->
+    oct_state -> oct_map **)
 
-let rec merge_itvs_join_like comb l1 =
-  let rec go l2 =
-    match l1 with
-    | [] -> []
-    | e1 :: es1 ->
-      (match l2 with
-       | [] -> []
-       | e2 :: es2 ->
-         ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-            (fun _ ->
-            let rest = merge_itvs_join_like comb es1 es2 in
-            if var_kind_eqb (ov_kind e1.ie_val) (ov_kind e2.ie_val)
-            then let ov = comb e1.ie_val e2.ie_val in
-                 if ov_is_top ov
-                 then rest
-                 else { ie_var = e1.ie_var; ie_val = ov } :: rest
-            else rest)
-            (fun _ -> merge_itvs_join_like comb es1 (e2 :: es2))
-            (fun _ -> go es2)
-            (Zarith_shim.z_compare e1.ie_var e2.ie_var)))
-  in go
+let merge_octs_join_like_hc h comb infer_itvs st1 st2 =
+  pt_generic_merge_hc h.hc_intern_oct (fun a b ->
+    if h.hc_fast_eq_oct a b then Some a else None) (fun a ->
+    if infer_itvs then infer_octs_with_other_hc h comb true st2 a else Empty0)
+    (fun b ->
+    if infer_itvs then infer_octs_with_other_hc h comb false st1 b else Empty0)
+    (fun x row1 row2 ->
+    merge_row_join_like_hc h comb infer_itvs st1 st2 x row1 row2) st1.os_octs
+    st2.os_octs
+
+(** val oct_ov_comb_opt :
+    oct_hc_hooks -> (oct_val -> oct_val -> oct_val) -> oct_val -> oct_val ->
+    oct_val option **)
+
+let oct_ov_comb_opt h comb v1 v2 =
+  if h.hc_val_eq_ov v1 v2
+  then Some v1
+  else if ov_eqb v1 v2
+       then Some v1
+       else if var_kind_eqb (ov_kind v1) (ov_kind v2)
+            then let ov = comb v1 v2 in if ov_is_top ov then None else Some ov
+            else None
+
+(** val merge_itvs_join_like_hc :
+    oct_hc_hooks -> (oct_val -> oct_val -> oct_val) -> itv_map -> itv_map ->
+    itv_map **)
+
+let merge_itvs_join_like_hc h comb m1 m2 =
+  pt_inter_hc h.hc_intern_itv h.hc_fast_eq_itv h.hc_val_eq_ov (fun _ v1 v2 ->
+    oct_ov_comb_opt h comb v1 v2) m1 m2
+
+(** val dep_union_hc : oct_hc_hooks -> dep_map -> dep_map -> dep_map **)
+
+let dep_union_hc h d1 d2 =
+  pt_widen_hc h.hc_intern_pmap h.hc_fast_eq_pmap (fun _ _ -> false)
+    (fun _ s1 s2 ->
+    if h.hc_fast_eq_pset s1 s2
+    then s1
+    else ps_union_hc h.hc_intern_pset h.hc_fast_eq_pset s1 s2) d1 d2
+
+(** val oct_join_hc :
+    oct_hc_hooks -> bool -> oct_state -> oct_state -> oct_state **)
+
+let oct_join_hc h infer_itvs st1 st2 =
+  let octs = merge_octs_join_like_hc h diamond_join infer_itvs st1 st2 in
+  let itvs = merge_itvs_join_like_hc h ov_join st1.os_itvs st2.os_itvs in
+  let rels =
+    if h.hc_fast_eq_oct octs st1.os_octs
+    then st1.os_rels
+    else if h.hc_fast_eq_oct octs st2.os_octs
+         then st2.os_rels
+         else rels_from_octs_hc h octs
+  in
+  let deps = dep_union_hc h st1.os_deps st2.os_deps in
+  { os_octs = octs; os_itvs = itvs; os_rels = rels; os_deps = deps }
 
 (** val oct_join : bool -> oct_state -> oct_state -> oct_state **)
 
 let oct_join infer_itvs st1 st2 =
+  oct_join_hc oct_hc_default infer_itvs st1 st2
+
+(** val oct_widen_hc :
+    oct_hc_hooks -> bool -> Zarith_shim.z list -> oct_state -> oct_state ->
+    oct_state **)
+
+let oct_widen_hc h infer_itvs hints st1 st2 =
   let octs =
-    merge_octs_join_like diamond_join infer_itvs st1 st2 st1.os_octs
-      st2.os_octs
+    merge_octs_join_like_hc h (diamond_widen hints) infer_itvs st1 st2
   in
-  let itvs = merge_itvs_join_like ov_join st1.os_itvs st2.os_itvs in
-  let rels = rels_from_octs octs in
-  let deps = dep_union_aux st1.os_deps st2.os_deps in
+  let itvs =
+    merge_itvs_join_like_hc h (ov_widen hints) st1.os_itvs st2.os_itvs
+  in
+  let rels =
+    if h.hc_fast_eq_oct octs st1.os_octs
+    then st1.os_rels
+    else if h.hc_fast_eq_oct octs st2.os_octs
+         then st2.os_rels
+         else rels_from_octs_hc h octs
+  in
+  let deps = dep_union_hc h st1.os_deps st2.os_deps in
   { os_octs = octs; os_itvs = itvs; os_rels = rels; os_deps = deps }
 
 (** val oct_widen :
     bool -> Zarith_shim.z list -> oct_state -> oct_state -> oct_state **)
 
 let oct_widen infer_itvs hints st1 st2 =
-  let octs =
-    merge_octs_join_like (diamond_widen hints) infer_itvs st1 st2 st1.os_octs
-      st2.os_octs
-  in
-  let itvs = merge_itvs_join_like (ov_widen hints) st1.os_itvs st2.os_itvs in
-  let rels = rels_from_octs octs in
-  let deps = dep_union_aux st1.os_deps st2.os_deps in
-  { os_octs = octs; os_itvs = itvs; os_rels = rels; os_deps = deps }
+  oct_widen_hc oct_hc_default infer_itvs hints st1 st2
 
-(** val merge_octs_narrow :
-    oct_entry list -> oct_entry list -> oct_entry list oct_result **)
+(** val merge_octs_narrow_hc :
+    oct_hc_hooks -> oct_map -> oct_map -> oct_map oct_result **)
 
-let rec merge_octs_narrow l1 =
-  let rec go l2 =
-    match l1 with
-    | [] -> OVal l2
-    | e1 :: es1 ->
-      (match l2 with
-       | [] -> OVal l1
-       | e2 :: es2 ->
-         ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-            (fun _ ->
-            match diamond_narrow e1.oe_diamond e2.oe_diamond with
-            | OBot -> OBot
-            | OVal d ->
-              (match merge_octs_narrow es1 es2 with
-               | OBot -> OBot
-               | OVal rest ->
-                 OVal ({ oe_pair = e1.oe_pair; oe_diamond = d } :: rest)))
-            (fun _ ->
-            match merge_octs_narrow es1 (e2 :: es2) with
-            | OBot -> OBot
-            | OVal rest -> OVal (e1 :: rest))
-            (fun _ ->
-            match go es2 with
-            | OBot -> OBot
-            | OVal rest -> OVal (e2 :: rest))
-            (pair_compare e1.oe_pair e2.oe_pair)))
-  in go
+let merge_octs_narrow_hc h m1 m2 =
+  pt_narrow_hc h.hc_intern_oct h.hc_fast_eq_oct (fun _ _ -> false)
+    (fun _ r1 r2 ->
+    pt_narrow_hc h.hc_intern_row h.hc_fast_eq_row h.hc_val_eq_diam (fun _ ->
+      diamond_narrow) r1 r2)
+    m1 m2
 
-(** val merge_itvs_narrow :
-    itv_entry list -> itv_entry list -> itv_entry list oct_result **)
+(** val merge_itvs_narrow_hc :
+    oct_hc_hooks -> itv_map -> itv_map -> itv_map oct_result **)
 
-let rec merge_itvs_narrow l1 =
-  let rec go l2 =
-    match l1 with
-    | [] -> OVal l2
-    | e1 :: es1 ->
-      (match l2 with
-       | [] -> OVal l1
-       | e2 :: es2 ->
-         ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-            (fun _ ->
-            match ov_narrow e1.ie_val e2.ie_val with
-            | OBot -> OBot
-            | OVal ov ->
-              (match merge_itvs_narrow es1 es2 with
-               | OBot -> OBot
-               | OVal rest ->
-                 OVal ({ ie_var = e1.ie_var; ie_val = ov } :: rest)))
-            (fun _ ->
-            match merge_itvs_narrow es1 (e2 :: es2) with
-            | OBot -> OBot
-            | OVal rest -> OVal (e1 :: rest))
-            (fun _ ->
-            match go es2 with
-            | OBot -> OBot
-            | OVal rest -> OVal (e2 :: rest))
-            (Zarith_shim.z_compare e1.ie_var e2.ie_var)))
-  in go
+let merge_itvs_narrow_hc h m1 m2 =
+  pt_narrow_hc h.hc_intern_itv h.hc_fast_eq_itv h.hc_val_eq_ov (fun _ ->
+    ov_narrow) m1 m2
+
+(** val oct_narrow_hc :
+    oct_hc_hooks -> oct_state -> oct_state -> oct_state oct_result **)
+
+let oct_narrow_hc h st1 st2 =
+  match merge_octs_narrow_hc h st1.os_octs st2.os_octs with
+  | OBot -> OBot
+  | OVal octs ->
+    (match merge_itvs_narrow_hc h st1.os_itvs st2.os_itvs with
+     | OBot -> OBot
+     | OVal itvs ->
+       let rels =
+         if h.hc_fast_eq_oct octs st1.os_octs
+         then st1.os_rels
+         else if h.hc_fast_eq_oct octs st2.os_octs
+              then st2.os_rels
+              else rels_from_octs_hc h octs
+       in
+       OVal { os_octs = octs; os_itvs = itvs; os_rels = rels; os_deps =
+       (dep_union_hc h st1.os_deps st2.os_deps) })
 
 (** val oct_narrow : oct_state -> oct_state -> oct_state oct_result **)
 
 let oct_narrow st1 st2 =
-  match merge_octs_narrow st1.os_octs st2.os_octs with
-  | OBot -> OBot
-  | OVal octs ->
-    (match merge_itvs_narrow st1.os_itvs st2.os_itvs with
-     | OBot -> OBot
-     | OVal itvs ->
-       OVal { os_octs = octs; os_itvs = itvs; os_rels = (rels_from_octs octs);
-         os_deps = (dep_union_aux st1.os_deps st2.os_deps) })
+  oct_narrow_hc oct_hc_default st1 st2
 
-(** val oct_forget_var : var_id -> oct_state -> oct_state **)
+(** val oct_forget_var_hc :
+    oct_hc_hooks -> var_id -> oct_state -> oct_state **)
 
-let oct_forget_var x st =
+let oct_forget_var_hc h x st =
+  let adj = rel_find_set x st in
+  let octs0 = pt_remove_hc h.hc_intern_oct x st.os_octs in
   let octs' =
-    filter (fun e ->
-      (&&) (negb (Zarith_shim.z_eqb e.oe_pair.vp_fst x))
-        (negb (Zarith_shim.z_eqb e.oe_pair.vp_snd x)))
-      st.os_octs
+    ps_fold (fun y acc ->
+      if Zarith_shim.z_ltb y x then oct_remove_entry_hc h y x acc else acc)
+      adj octs0
   in
-  let itvs' = itv_remove x st.os_itvs in
-  let rels' = rels_from_octs octs' in
-  let deps' = dep_remove x st.os_deps in
+  let rels0 = pt_remove_hc h.hc_intern_pmap x st.os_rels in
+  let rels' = ps_fold (fun y acc -> rel_remove_edge_hc h y x acc) adj rels0 in
+  let itvs' = pt_remove_hc h.hc_intern_itv x st.os_itvs in
+  let deps' = pt_remove_hc h.hc_intern_pmap x st.os_deps in
   { os_octs = octs'; os_itvs = itvs'; os_rels = rels'; os_deps = deps' }
 
 (** val comparison_range : oct_rel_op -> Zarith_shim.z -> itv **)
@@ -12204,24 +13018,25 @@ let oct_infer_var_interval x k st =
   in
   oct_infer_var_aux k init (oct_related_diamonds x st) st
 
-(** val oct_assume_double :
-    var_id -> oct_rel_op -> Zarith_shim.z -> oct_state -> oct_state oct_result **)
+(** val oct_assume_double_hc :
+    oct_hc_hooks -> var_id -> oct_rel_op -> Zarith_shim.z -> oct_state ->
+    oct_state oct_result **)
 
-let oct_assume_double x cmp0 c st =
+let oct_assume_double_hc hc x cmp0 c st =
   match cmp0 with
   | RLt ->
-    oct_narrow_interval x
+    oct_narrow_interval_hc hc x
       (ov_range_int None (Some
         (Zarith_shim.z_fdiv (Zarith_shim.z_sub c Zarith_shim.z_one)
           (Zarith_shim.z_2p Zarith_shim.z_one))))
       st
   | RLe ->
-    oct_narrow_interval x
+    oct_narrow_interval_hc hc x
       (ov_range_int None (Some
         (Zarith_shim.z_fdiv c (Zarith_shim.z_2p Zarith_shim.z_one))))
       st
   | RGt ->
-    oct_narrow_interval x
+    oct_narrow_interval_hc hc x
       (ov_range_int (Some
         (Zarith_shim.z_fdiv
           (Zarith_shim.z_add c (Zarith_shim.z_2p Zarith_shim.z_one))
@@ -12229,7 +13044,7 @@ let oct_assume_double x cmp0 c st =
         None)
       st
   | RGe ->
-    oct_narrow_interval x
+    oct_narrow_interval_hc hc x
       (ov_range_int (Some
         (Zarith_shim.z_fdiv (Zarith_shim.z_add c Zarith_shim.z_one)
           (Zarith_shim.z_2p Zarith_shim.z_one)))
@@ -12239,7 +13054,7 @@ let oct_assume_double x cmp0 c st =
     if (fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)
          c
     then OBot
-    else oct_narrow_interval x
+    else oct_narrow_interval_hc hc x
            (ov_singleton_int
              (Zarith_shim.z_fdiv c (Zarith_shim.z_2p Zarith_shim.z_one)))
            st
@@ -12255,19 +13070,19 @@ let oct_assume_double x cmp0 c st =
                           (Zarith_shim.z_fdiv c (Zarith_shim.z_2p
                             Zarith_shim.z_one))) with
                 | Bottom -> OBot
-                | Value tx' -> OVal (oct_set_interval x (OVInt tx') st))
+                | Value tx' -> OVal (oct_set_interval_hc hc x (OVInt tx') st))
              | OVFloat _ -> OVal st)
           | None -> OVal st)
     else OVal st
 
-(** val oct_assume_rel :
-    bool -> var_id -> var_id -> operation -> oct_rel_op -> Zarith_shim.z ->
-    oct_state -> oct_state oct_result **)
+(** val oct_assume_rel_hc :
+    oct_hc_hooks -> bool -> var_id -> var_id -> operation -> oct_rel_op ->
+    Zarith_shim.z -> oct_state -> oct_state oct_result **)
 
-let oct_assume_rel saturate x y op_arith cmp0 c st =
+let oct_assume_rel_hc hc saturate x y op_arith cmp0 c st =
   if Zarith_shim.z_eqb x y
   then (match op_arith with
-        | OpAdd -> oct_assume_double x cmp0 c st
+        | OpAdd -> oct_assume_double_hc hc x cmp0 c st
         | OpSub ->
           if eval_rel_op_Z_bool cmp0 Zarith_shim.z_zero c
           then OVal st
@@ -12283,27 +13098,47 @@ let oct_assume_rel saturate x y op_arith cmp0 c st =
            | OVInt t0 ->
              (match diff_if_one t0 (inject_singleton c) with
               | Bottom -> OBot
-              | Value t' -> oct_add saturate x y op_arith (OVInt t') st)
+              | Value t' -> oct_add_hc hc saturate x y op_arith (OVInt t') st)
            | OVFloat _ -> OVal st)
         | _ ->
-          oct_add saturate x y op_arith (OVInt (comparison_range cmp0 c)) st)
+          oct_add_hc hc saturate x y op_arith (OVInt
+            (comparison_range cmp0 c)) st)
+
+(** val oct_assume_cmp_hc :
+    oct_hc_hooks -> bool -> var_id -> var_id -> oct_rel_op -> oct_state ->
+    oct_state oct_result **)
+
+let oct_assume_cmp_hc hc saturate x y cmp0 st =
+  oct_assume_rel_hc hc saturate x y OpSub cmp0 Zarith_shim.z_zero st
 
 (** val oct_assume_cmp :
     bool -> var_id -> var_id -> oct_rel_op -> oct_state -> oct_state
     oct_result **)
 
 let oct_assume_cmp saturate x y cmp0 st =
-  oct_assume_rel saturate x y OpSub cmp0 Zarith_shim.z_zero st
+  oct_assume_cmp_hc oct_hc_default saturate x y cmp0 st
+
+(** val oct_assign_unknown_hc :
+    oct_hc_hooks -> var_id -> oct_state -> oct_state **)
+
+let oct_assign_unknown_hc =
+  oct_forget_var_hc
 
 (** val oct_assign_unknown : var_id -> oct_state -> oct_state **)
 
-let oct_assign_unknown =
-  oct_forget_var
+let oct_assign_unknown x st =
+  oct_assign_unknown_hc oct_hc_default x st
+
+(** val oct_assign_const_hc :
+    oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state **)
+
+let oct_assign_const_hc hc x c st =
+  oct_set_interval_hc hc x c (oct_forget_var_hc hc x st)
 
 (** val oct_assign_const : var_id -> oct_val -> oct_state -> oct_state **)
 
 let oct_assign_const x c st =
-  oct_set_interval x c (oct_forget_var x st)
+  oct_assign_const_hc oct_hc_default x c st
 
 (** val diamond_self_shift : bool -> bool -> oct_val -> diamond -> diamond **)
 
@@ -12322,23 +13157,44 @@ let diamond_self_shift is_fst neg_x delta d =
                    (ov_add d.d_sub delta) }
   else diamond_top (diamond_kind d)
 
-(** val oct_self_shift_entry :
-    var_id -> bool -> oct_val -> oct_entry -> oct_entry **)
+(** val oct_self_shift_col_hc :
+    oct_hc_hooks -> var_id -> bool -> oct_val -> var_id -> oct_map -> oct_map **)
 
-let oct_self_shift_entry x neg_x delta e =
-  if Zarith_shim.z_eqb e.oe_pair.vp_fst x
-  then { oe_pair = e.oe_pair; oe_diamond =
-         (diamond_self_shift true neg_x delta e.oe_diamond) }
-  else if Zarith_shim.z_eqb e.oe_pair.vp_snd x
-       then { oe_pair = e.oe_pair; oe_diamond =
-              (diamond_self_shift false neg_x delta e.oe_diamond) }
-       else e
+let oct_self_shift_col_hc hc x neg_x delta a octs =
+  if Zarith_shim.z_ltb a x
+  then (match pt_find a octs with
+        | Some r ->
+          (match pt_find x r with
+           | Some d ->
+             let r' =
+               pt_add_hc hc.hc_intern_row x
+                 (diamond_self_shift false neg_x delta d) r
+             in
+             pt_add_hc hc.hc_intern_oct a r' octs
+           | None -> octs)
+        | None -> octs)
+  else octs
 
-(** val oct_assign_self_shift :
-    var_id -> bool -> oct_val -> oct_state -> oct_state **)
+(** val oct_self_shift_octs_hc :
+    oct_hc_hooks -> var_id -> bool -> oct_val -> oct_state -> oct_map **)
 
-let oct_assign_self_shift x neg_x delta st =
-  let octs' = map (oct_self_shift_entry x neg_x delta) st.os_octs in
+let oct_self_shift_octs_hc hc x neg_x delta st =
+  let octs1 =
+    match pt_find x st.os_octs with
+    | Some r ->
+      let r' =
+        pt_map_hc hc.hc_intern_row (diamond_self_shift true neg_x delta) r
+      in
+      pt_add_hc hc.hc_intern_oct x r' st.os_octs
+    | None -> st.os_octs
+  in
+  ps_fold (oct_self_shift_col_hc hc x neg_x delta) (rel_find_set x st) octs1
+
+(** val oct_assign_self_shift_hc :
+    oct_hc_hooks -> var_id -> bool -> oct_val -> oct_state -> oct_state **)
+
+let oct_assign_self_shift_hc hc x neg_x delta st =
+  let octs' = oct_self_shift_octs_hc hc x neg_x delta st in
   let st_octs = { os_octs = octs'; os_itvs = st.os_itvs; os_rels = st.os_rels;
     os_deps = st.os_deps }
   in
@@ -12348,31 +13204,39 @@ let oct_assign_self_shift x neg_x delta st =
      then let vx' =
             if neg_x then ov_sub (ov_neg vx) delta else ov_sub vx delta
           in
-          oct_set_interval x vx' st_octs
-     else { os_octs = octs'; os_itvs = (itv_remove x st.os_itvs); os_rels =
+          oct_set_interval_hc hc x vx' st_octs
+     else { os_octs = octs'; os_itvs =
+            (pt_remove_hc hc.hc_intern_itv x st.os_itvs); os_rels =
             st.os_rels; os_deps = st.os_deps }
    | None -> st_octs)
 
-(** val oct_assign_copy_offset :
-    bool -> var_id -> var_id -> bool -> oct_val -> oct_state -> oct_state
-    oct_result **)
+(** val oct_assign_copy_offset_hc :
+    oct_hc_hooks -> bool -> var_id -> var_id -> bool -> oct_val -> oct_state
+    -> oct_state oct_result **)
 
-let oct_assign_copy_offset saturate x y neg_y c st =
+let oct_assign_copy_offset_hc hc saturate x y neg_y c st =
   if Zarith_shim.z_eqb x y
-  then OVal (oct_assign_self_shift x neg_y (ov_neg c) st)
-  else let st1 = oct_forget_var x st in
+  then OVal (oct_assign_self_shift_hc hc x neg_y (ov_neg c) st)
+  else let st1 = oct_forget_var_hc hc x st in
        let st2 =
          match itv_find y st with
          | Some vy ->
            if var_kind_eqb (ov_kind vy) (ov_kind c)
            then let vx = if neg_y then ov_add (ov_neg vy) c else ov_add vy c
                 in
-                oct_set_interval x vx st1
+                oct_set_interval_hc hc x vx st1
            else st1
          | None -> st1
        in
        let rel_op = if neg_y then OpAdd else OpSub in
-       oct_add saturate x y rel_op c st2
+       oct_add_hc hc saturate x y rel_op c st2
+
+(** val oct_assign_copy_offset :
+    bool -> var_id -> var_id -> bool -> oct_val -> oct_state -> oct_state
+    oct_result **)
+
+let oct_assign_copy_offset saturate x y neg_y c st =
+  oct_assign_copy_offset_hc oct_hc_default saturate x y neg_y c st
 
 (** val int_min_bound : Zarith_shim.z -> bool -> Zarith_shim.z **)
 
@@ -12409,11 +13273,11 @@ let itv_fits_bounds bits signed0 t0 =
         | None -> false)
      | None -> false)
 
-(** val oct_assign_int_checked :
-    bool -> Zarith_shim.z -> bool -> var_id -> var_id -> bool -> Zarith_shim.z
-    -> oct_state -> oct_state oct_result **)
+(** val oct_assign_int_checked_hc :
+    oct_hc_hooks -> bool -> Zarith_shim.z -> bool -> var_id -> var_id -> bool
+    -> Zarith_shim.z -> oct_state -> oct_state oct_result **)
 
-let oct_assign_int_checked saturate bits signed0 x y neg_y c st =
+let oct_assign_int_checked_hc hc saturate bits signed0 x y neg_y c st =
   let res_itv =
     match itv_find y st with
     | Some o ->
@@ -12426,13 +13290,21 @@ let oct_assign_int_checked saturate bits signed0 x y neg_y c st =
     | None -> top
   in
   if itv_fits_bounds bits signed0 res_itv
-  then oct_assign_copy_offset saturate x y neg_y (ov_singleton_int c) st
+  then oct_assign_copy_offset_hc hc saturate x y neg_y (ov_singleton_int c) st
   else let wrapped =
          if Zarith_shim.z_leb Zarith_shim.z_one bits
          then OVInt (cast bits signed0 res_itv)
          else ov_top VKInt0
        in
-       OVal (oct_assign_const x wrapped st)
+       OVal (oct_assign_const_hc hc x wrapped st)
+
+(** val oct_assign_int_checked :
+    bool -> Zarith_shim.z -> bool -> var_id -> var_id -> bool -> Zarith_shim.z
+    -> oct_state -> oct_state oct_result **)
+
+let oct_assign_int_checked saturate bits signed0 x y neg_y c st =
+  oct_assign_int_checked_hc oct_hc_default saturate bits signed0 x y neg_y c
+    st
 
 (** val kind_int : var_kind -> bool **)
 
@@ -12443,8 +13315,9 @@ let kind_int = function
 (** val int_only_b : oct_state -> bool **)
 
 let int_only_b st =
-  (&&) (forallb (fun e -> kind_int (diamond_kind e.oe_diamond)) st.os_octs)
-    (forallb (fun e -> kind_int (ov_kind e.ie_val)) st.os_itvs)
+  (&&)
+    (forallb (fun e -> kind_int (diamond_kind e.oe_diamond)) (oct_entries st))
+    (forallb (fun e -> kind_int (ov_kind e.ie_val)) (itv_entries st))
 
 (** val op_forget : ident -> oct_state -> oct_state **)
 

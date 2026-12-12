@@ -121,7 +121,7 @@ offline `framac-dropin-src:local` container.
 
 ## 5. Shipped Results and Plan Deviations
 
-- **Proofs.** 109 Theorems and 53 Lemmas (3,798 lines of Rocq). 103 theorems
+- **Proofs.** 109 Theorems and 53 Lemmas (3,793 lines of Rocq). 103 theorems
   are closed and 6 are Stdlib.Reals-only. There are 0 `Admitted` and 0 custom
   axioms.
 - **Extraction.** 47 operations: 39 verified and 8 `_upstream`.

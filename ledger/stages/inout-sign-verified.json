@@ -166,6 +166,78 @@
   "theorems_reported": 228,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "api_io_assign",
+    "file": "rocq/InoutSignApi.v",
+    "line": 182,
+    "text": "The inout transfer functions take the input and output zones of a statement as arguments; they do not read expressions or statements."
+   },
+   {
+    "at": "precise_access",
+    "file": "rocq/SimpleMemory.v",
+    "line": 156,
+    "text": "The sign-domain memory binds a base to one value and the concrete memory maps a base to at most one integer; an access is precise only at offset zero with the size of the variable."
+   },
+   {
+    "at": "binop",
+    "file": "rocq/HcexprsSpec.v",
+    "line": 33,
+    "text": "In the hash-consed expression type, binary operators other than plus, minus and multiplication share one tagged constructor, and constant kinds and cast types are integer tags."
+   },
+   {
+    "at": "scalar_typ",
+    "file": "rocq/SignValue.v",
+    "line": 183,
+    "text": "In the sign transfer functions, non-integer scalar types are one catch-all constructor."
+   }
+  ],
+  "model": "A sign value is a record of three booleans (may be positive, zero, negative) with forward transfer functions; the sign domain state is a Patricia tree from variable keys to values. The inout state is a record of four memory zones (over-approximated outputs and inputs, sure outputs, operational inputs), and hash-consed expressions are a mutually inductive expression and lvalue syntax.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/SignValue.v",
+    "kind": "record",
+    "line": 22,
+    "name": "sign"
+   },
+   {
+    "count": 4,
+    "file": "rocq/InoutDomain.v",
+    "kind": "record",
+    "line": 62,
+    "name": "inout"
+   },
+   {
+    "count": 7,
+    "file": "rocq/HcexprsSpec.v",
+    "kind": "inductive",
+    "line": 35,
+    "name": "exp"
+   },
+   {
+    "count": 3,
+    "file": "rocq/HcexprsSpec.v",
+    "kind": "inductive",
+    "line": 43,
+    "name": "lval"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 197,
@@ -198,7 +270,7 @@
    "Qed": 340
   },
   "files": 9,
-  "lines": 5436,
+  "lines": 5422,
   "no_quantifier_or_binder": 23,
   "section_assumptions": {
    "Context": 0,

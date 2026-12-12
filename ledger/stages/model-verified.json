@@ -221,6 +221,78 @@
   "theorems_reported": 405,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "model",
+    "file": "rocq/ModelTypes.v",
+    "line": 750,
+    "text": "The memory state binds a base to an offsetmap of the offsetmap stage, whose cells hold integer scalars with initialization and escaping flags; pointer and float contents have no constructor."
+   },
+   {
+    "at": "base_info",
+    "file": "rocq/ModelTypes.v",
+    "line": 625,
+    "text": "A base is an integer identifier described by a kind, a validity and a read-only flag taken from an environment function; C types and variable declarations are not part of the description."
+   },
+   {
+    "at": "lmap_state",
+    "file": "rocq/LmapParam.v",
+    "line": 44,
+    "text": "In the parametric part the map type and the offsetmap type are type parameters, not defined by the model."
+   },
+   {
+    "at": "cstate",
+    "file": "rocq/ModelTypes.v",
+    "line": 729,
+    "text": "Concrete memory is one bit-indexed block per base identifier plus a liveness flag per base."
+   }
+  ],
+  "model": "A memory state is bottom, top, or a sorted association list from a base identifier to an offsetmap. A zone maps bases to sets of bit intervals, a location pairs a set of bit addresses with a size, and a second map type, parameterized by a value lattice, maps bases to interval-indexed lists of values.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/ModelTypes.v",
+    "kind": "inductive",
+    "line": 750,
+    "name": "model"
+   },
+   {
+    "count": 2,
+    "file": "rocq/ModelTypes.v",
+    "kind": "inductive",
+    "line": 806,
+    "name": "zone"
+   },
+   {
+    "count": 2,
+    "file": "rocq/ModelTypes.v",
+    "kind": "record",
+    "line": 855,
+    "name": "location"
+   },
+   {
+    "count": 3,
+    "file": "rocq/ModelTypes.v",
+    "kind": "inductive",
+    "line": 923,
+    "name": "lmap_bitwise"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 398,
@@ -252,7 +324,7 @@
    "Qed": 808
   },
   "files": 12,
-  "lines": 14881,
+  "lines": 14874,
   "no_quantifier_or_binder": 64,
   "section_assumptions": {
    "Context": 0,

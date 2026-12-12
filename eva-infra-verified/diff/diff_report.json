@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "framac_version": "34.0~beta (Selenium)",
+  "framac_version": "35.0~~dev (Bromine)",
   "seed": 42,
   "part_a_oracle": {
     "passed": true,

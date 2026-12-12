@@ -33,7 +33,7 @@ Rocq `9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OCaml `5.5.2`, Zarith
 | [`./rocq/DomainProductApi.v`](./rocq/DomainProductApi.v) | 271 | 13 | Extracted API |
 | [`./rocq/DomainProductCompCertBridge.v`](./rocq/DomainProductCompCertBridge.v) | 250 | 7 | CompCert `3.18` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 157 | 12 | Witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 338 | 0 | Audit and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 314 | 0 | Audit and extraction |
 
 Total: `96` Theorems, `37` Lemmas, `0` `Admitted`.
 

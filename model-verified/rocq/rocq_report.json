@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 61.409,
+  "build_time_seconds": 168.822,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -53,7 +53,7 @@
     "NegativeWitnesses.v": 28,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14881,
+  "rocq_loc_total": 14874,
   "rocq_loc_by_file": {
     "ModelTypes.v": 930,
     "MemoryZone.v": 1344,
@@ -66,12 +66,12 @@
     "ModelApi.v": 717,
     "ModelCompCertBridge.v": 1326,
     "NegativeWitnesses.v": 1164,
-    "Extract.v": 736
+    "Extract.v": 729
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/model_core_rocq.ml": 6775,
-    "extracted/model_core_rocq.mli": 1774
+    "extracted/model_core_rocq.ml": 6910,
+    "extracted/model_core_rocq.mli": 1787
   },
   "negative_witnesses": {
     "bug_memory_zone_of_bases_extra_bit": "refuted",

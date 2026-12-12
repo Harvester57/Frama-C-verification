@@ -404,7 +404,6 @@ Extract Inlined Constant Z.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Z.div => "Zarith_shim.z_fdiv".
 Extract Inlined Constant Z.modulo => "Zarith_shim.z_fmod".
 Extract Inlined Constant Z.div_eucl => "Zarith_shim.z_fdiv_rem".
-Extract Inlined Constant Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Z.quot => "Zarith_shim.z_quot".
 Extract Inlined Constant Z.rem => "Zarith_shim.z_rem".
 Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".

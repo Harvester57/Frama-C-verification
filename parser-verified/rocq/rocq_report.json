@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 16.172,
+  "build_time_seconds": 24.656,
   "parser_build_warning_count": 37,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/parser_core_rocq.ml": "681ee707d3ca158a02baa47605f45305b3f4a9fbcea46350a3ee92185acf5dd9",
-    "extracted/parser_core_rocq.mli": "03b7d6badb9f72e14b46e60835e625ead89b138348ab88eed1199ee40dffd8fd"
+    "extracted/parser_core_rocq.ml": "c33e5e81551b84c0c003106cfb75b02e7821484b8d920c85d7bf0e75afc02f62",
+    "extracted/parser_core_rocq.mli": "0c45e972cf2f4bbe2534103411169c23cab20bebcf01e54c6561bd34d7ed8493"
   },
   "exported_operations_count": 93,
   "verified_operations_count": 56,
@@ -363,7 +363,7 @@
     "ParserCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7633,
+  "rocq_loc_total": 7628,
   "rocq_loc_by_file": {
     "ParserTypes.v": 434,
     "CLexerCore.v": 904,
@@ -375,12 +375,12 @@
     "NegativeWitnesses.v": 777,
     "ParserApi.v": 473,
     "ParserCompCertBridge.v": 709,
-    "Extract.v": 489
+    "Extract.v": 484
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/parser_core_rocq.ml": 4965,
-    "extracted/parser_core_rocq.mli": 1170
+    "extracted/parser_core_rocq.ml": 5027,
+    "extracted/parser_core_rocq.mli": 1174
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

@@ -1,5 +1,23 @@
 # Formally Verified `Cvalue_core` Prototype (Rocq 9.2 + Upstream CompCert 3.18 `Values` Bridge + `Offsetmap_core` Composition + C99 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract value is either a top over a set of bases with an origin tag, or a sorted association list from a base identifier to an offset value. An offset value is a finite integer set, a single- or double-precision float interval, or an integer interval with congruence; forward and backward operations are indexed by a type descriptor.
+>
+> **Central types:** `ival` (inductive type, `4` constructors, [`CvalTypes.v`](./rocq/CvalTypes.v)); `cval` (inductive type, `2` constructors, [`CvalTypes.v`](./rocq/CvalTypes.v)); `base_set` (inductive type, `2` constructors, [`CvalTypes.v`](./rocq/CvalTypes.v)); `ctype` (inductive type, `3` constructors, [`CvalTypes.v`](./rocq/CvalTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Bases are integer identifiers; variable names, base kinds and allocation sites are not part of the value type. (`base_id` in [`CvalTypes.v`](./rocq/CvalTypes.v))
+> - The origin of an imprecise value is one integer tag; the type does not distinguish kinds of origin. (`origin` in [`CvalTypes.v`](./rocq/CvalTypes.v))
+> - The type descriptor has integer, float and pointer cases; struct, union, array and function types have no constructor. (`ctype` in [`CvalTypes.v`](./rocq/CvalTypes.v))
+>
+> **Operations:** `165` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype implementing and proving Frama-C's unified integer/float/pointer abstract value domain (`Int_set`, unified `Ival`, `Addresses.Bytes`, `Cvalue.V`, `Cvalue_forward`, and `Cvalue_backward` — **106 exported operations**) in **Rocq 9.2.0** with **zero `Admitted`** and **zero custom axioms**, composing directly with [`Ival_core`](../ival-verified/README.md), [`Fval_core`](../fval-verified/README.md), and [`Offsetmap_core`](../offsetmap-verified/README.md) as sibling dune theories, linking directly to upstream **CompCert `3.18`** (`compcert.common.Values`, `compcert.lib.Integers`, `compcert.lib.Floats`, `compcert.lib.IEEE754_extra`, `compcert.common.Memdata`, `compcert.common.Memory`) with zero manual CompCert mirrors, extracting directly to native **OCaml 5.5.2** with audited Zarith and IEEE-754 shims (byte-identical to [`fval-verified/rocq/`](../fval-verified/rocq/)), and validating against live **Frama-C 34.0~beta** plus a real 4-way C99 `gcc`/`clang` ground-truth oracle — with zero modifications to Frama-C itself.
 
 ---

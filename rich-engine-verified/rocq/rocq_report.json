@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 94.739,
+  "build_time_seconds": 80.076,
   "rich_engine_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/rich_engine_core_rocq.ml": "32186246cc53711a5c7e36c7acc4738973fb0b837ec90f140af7295d9bc8cc56",
-    "extracted/rich_engine_core_rocq.mli": "bed6462285a166d8d5b5f4f6d699cf49b9c361e19e0873c5eb6eaf8781126e22"
+    "extracted/rich_engine_core_rocq.ml": "cf0e27dc9df36de3dfe459e0cf6ae7b836ac62685a2d047516c37a9446c81c6a",
+    "extracted/rich_engine_core_rocq.mli": "6ed8c36b1affd268b37b33d4c67f1d41032df832a98e5565bc5749702320e8e7"
   },
   "exported_operations_count": 12,
   "assumptions_checked": 104,
@@ -238,25 +238,25 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7550,
+  "rocq_loc_total": 7541,
   "rocq_loc_by_file": {
     "RichMemTypes.v": 506,
     "RichOffsetmap.v": 936,
     "RichModel.v": 973,
-    "OctProduct.v": 827,
+    "OctProduct.v": 830,
     "RichEval.v": 803,
     "RichTransfer.v": 2046,
     "RichEngineApi.v": 499,
     "RichClightBridge.v": 460,
     "NegativeWitnesses.v": 90,
-    "Extract.v": 410
+    "Extract.v": 398
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/rich_engine_core_rocq.ml": 14164,
-    "extracted/rich_engine_core_rocq.mli": 3346
+    "extracted/rich_engine_core_rocq.ml": 15037,
+    "extracted/rich_engine_core_rocq.mli": 3613
   },
   "negative_witnesses": {},
   "design_trap_theorems": [
@@ -272,7 +272,7 @@
   "precondition_witnesses": {},
   "diff_report": {
     "status": "passed",
-    "frama_c_version": "34.0~beta (Selenium)",
+    "frama_c_version": "35.0~~dev (Bromine)",
     "known_bug_ids": [],
     "documented_precondition_ids": []
   },

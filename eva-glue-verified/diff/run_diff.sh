@@ -93,25 +93,31 @@ ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -linkpkg \
   || harness_failure "partc_model failed to build"
 ./partc_model > "${BUILD_DIR}/partc_model.jsonl" || harness_failure "partc_model failed"
 
-# Optional (v): the drop-in verified-equality plug-in with
-# eva-glue-verified/patches/fix_198_and_adapters.patch applied to a copy.
+# Optional (v): the drop-in verified-equality plug-in with the fix of
+# eva-glue-verified/patches/fix_198_and_adapters.patch: applied to a copy, or already in the sources.
 PLUGINS=""
 if [[ "${DROPIN}" = "1" && -f "${REPO_ROOT}/dropin-integration/eva_plugins/build.sh" ]]; then
   DT="${BUILD_DIR}/dropin_tree"
   rm -rf "${DT}"
   mkdir -p "${DT}"
-  for d in dropin-integration inout-sign-verified equality-verified taint-verified symbolic-locs-verified fval-verified; do
+  # Every directory dropin-integration/eva_plugins/build.sh reads: it links the cores of all eight
+  # drop-in domains into dropin_common.cmxs, whichever adapter is asked for.
+  for d in dropin-integration inout-sign-verified equality-verified taint-verified symbolic-locs-verified fval-verified \
+           octagons-verified gauges-verified bitwise-offsm-verified multidim-glue-verified; do
     [[ -d "${REPO_ROOT}/${d}" ]] && cp -r "${REPO_ROOT}/${d}" "${DT}/${d}"
   done
   PATCH="${ROOT_DIR}/patches/fix_198_and_adapters.patch"
-  if (cd "${DT}" && git apply --check "${PATCH}" && git apply "${PATCH}") > dropin_apply.log 2>&1 \
-     && grep -q "v, Alarmset.all" "${DT}/dropin-integration/eva_plugins/verified_equality/verified_equality.ml" \
+  # The fix of the patch was later merged into the drop-in sources, where the patch no longer
+  # applies. Either way the plug-in is built only from sources that carry the fix (checked next).
+  (cd "${DT}" && git apply --check "${PATCH}" && git apply "${PATCH}") > dropin_apply.log 2>&1 \
+    || echo "[diff-C] fix patch not applied to the staged drop-in sources (see dropin_apply.log)"
+  if grep -q "v, Alarmset.all" "${DT}/dropin-integration/eva_plugins/verified_equality/verified_equality.ml" \
      && DROPIN_ADAPTERS=verified_equality bash "${DT}/dropin-integration/eva_plugins/build.sh" "${DT}" "${BUILD_DIR}/plugins" \
         > dropin_build.log 2>&1 \
      && frama-c -load-module "${BUILD_DIR}/plugins/dropin_common.cmxs,${BUILD_DIR}/plugins/verified_equality.cmxs" \
         -eva-domains help 2>&1 | grep -q "verified-equality"; then
     PLUGINS="${BUILD_DIR}/plugins"
-    echo "[diff-C] patched verified-equality drop-in plug-in built"
+    echo "[diff-C] verified-equality drop-in plug-in built from sources that carry the fix"
   else
     echo "[diff-C] drop-in plug-in not built (see ${BUILD_DIR}/dropin_apply.log, dropin_build.log); Part C (v) skipped"
     tail -n 5 dropin_apply.log dropin_build.log 2>/dev/null || true

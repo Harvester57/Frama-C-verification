@@ -212,23 +212,19 @@ Extract Inlined Constant Z.pos_sub => "Zarith_shim.z_sub".
 Extract Inlined Constant Z.pow_pos => "Zarith_shim.z_pow".
 Extract Inlined Constant Z.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Z.of_N => "(fun x -> x)".
-Extract Inlined Constant Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Z.div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
 Extract Inlined Constant Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant BinPos.Pos.gcd => "Zarith_shim.z_gcd".
-Extract Inlined Constant BinPos.Pos.gcdn => "(fun _ a b -> Zarith_shim.z_gcd a b)".
-Extract Inlined Constant BinPos.Pos.size_nat => "(fun _ -> 0)".
 Extract Inlined Constant BinPos.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant BinPos.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant BinPos.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant BinPos.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant BinPos.Pos.compare => "Zarith_shim.z_compare".
-Extract Inlined Constant BinPos.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_N => "Zarith_shim.z_pred".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2_up => "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.Nsucc_double => "Zarith_shim.z_succ_double".
@@ -240,8 +236,7 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.lxor => "Zarith_shim.z_lxor"
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.mul => "Zarith_shim.z_mul".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare => "Zarith_shim.z_compare".
-Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
-Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_pos => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_double => "Zarith_shim.z_succ_double".
@@ -250,18 +245,12 @@ Extract Inlined Constant Corelib.BinNums.NatDef.N.ldiff => "(fun a b -> Zarith_s
 Extract Inlined Constant Corelib.BinNums.NatDef.N.lxor => "Zarith_shim.z_lxor".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.leb => "Zarith_shim.z_leb".
-Extract Inlined Constant Corelib.BinNums.NatDef.N.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 Extract Inlined Constant BinPos.Pos.mul => "Zarith_shim.z_mul".
 Extract Inlined Constant BinPos.Pos.leb => "Zarith_shim.z_leb".
-Extract Inlined Constant BinPos.Pos.sqrtrem => "(fun a -> (a, a))".
-Extract Inlined Constant BinPos.Pos.sqrtrem_step => "(fun _ _ p -> p)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.leb => "Zarith_shim.z_leb".
-Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sqrtrem => "(fun a -> (a, a))".
-Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sqrtrem_step => "(fun _ _ p -> p)".
-Extract Inlined Constant Z.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.succ_double => "Zarith_shim.z_succ_double".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.pred_double => "Zarith_shim.z_pred_double".
@@ -276,10 +265,8 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.ltb => "Zarith_shim.z_ltb".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.max => "Zarith_shim.z_max".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 
 (* IEEE-754 float type, rounding modes, and audited Float_shim primitives *)
@@ -334,13 +321,13 @@ Extract Inlined Constant FvalFloat.flt_trunc_to_Z => "(fun _ _ -> Float_shim.f_t
 (* Inline overflow-free IEEE-754 bit-level conversions & floor/ceil-to-Z
    without modifying zarith_shim.ml or float_shim.ml. *)
 Extract Inlined Constant IvalUnified.flt32_to_bits =>
-  "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
+  "(fun f -> let b = Stdlib.Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int32.logand (Stdlib.Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
 Extract Inlined Constant IvalUnified.flt32_of_bits =>
-  "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int32.logor acc bit) in Int32.float_of_bits (go 0 b 0l))".
+  "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int32.logor acc bit) in Stdlib.Int32.float_of_bits (go 0 b 0l))".
 Extract Inlined Constant IvalUnified.flt64_to_bits =>
-  "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
+  "(fun f -> let b = Stdlib.Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int64.logand (Stdlib.Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
 Extract Inlined Constant IvalUnified.flt64_of_bits =>
-  "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int64.logor acc bit) in Int64.float_of_bits (go 0 b 0L))".
+  "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int64.logor acc bit) in Stdlib.Int64.float_of_bits (go 0 b 0L))".
 Extract Inlined Constant IvalUnified.flt_floor_to_Z =>
   "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_floor x))".
 Extract Inlined Constant IvalUnified.flt_ceil_to_Z =>
@@ -365,14 +352,15 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.iter =>
 Extract Inlined Constant BinPos.Pos.size =>
   "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))".
 
-(* [Binary.B2BSN] converts a CompCert floating-point constant to the
-   single-NaN float type realized by an OCaml [float], so the constructor
-   of a finite float is reachable here: [B754_finite s m e] is the float
-   [(-1)^s * m * 2^e], exact for every bounded mantissa and exponent (the
-   mantissa is below [2^53] and the value is representable, so both the
-   integer conversion and [ldexp] are exact).  The match function stays a
-   stub: no extracted function matches on a float (checked after each
-   extraction). *)
+(* The constructor realizations below are those a use of [Binary.B2BSN]
+   would need: [B754_finite s m e] is the float [(-1)^s * m * 2^e], exact
+   for every bounded mantissa and exponent (the mantissa is below [2^53]
+   and the value is representable, so both the integer conversion and
+   [ldexp] are exact).  The extracted code does not reach them: as in
+   Engine_core, a float is built from its bit pattern
+   ([IvalUnified.flt32_of_bits] / [IvalUnified.flt64_of_bits]).  The match
+   function stays a stub: no extracted function matches on a float
+   (checked after each extraction). *)
 Extract Inductive BinarySingleNaN.binary_float => "float"
   [ "Float_shim.f_zero"
     "Float_shim.f_inf"

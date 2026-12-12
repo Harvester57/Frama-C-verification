@@ -28,6 +28,8 @@ module Pos :
   | IsNul
   | IsPos of Zarith_shim.z
   | IsNeg
+
+  val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int
  end
 
 module Coq_Pos :
@@ -36,10 +38,28 @@ module Coq_Pos :
   | IsNul
   | IsPos of Zarith_shim.z
   | IsNeg
+
+  val succ_double_mask : mask -> mask
+
+  val double_mask : mask -> mask
+
+  val double_pred_mask : Zarith_shim.z -> mask
+
+  val sub_mask : Zarith_shim.z -> Zarith_shim.z -> mask
+
+  val sub_mask_carry : Zarith_shim.z -> Zarith_shim.z -> mask
+
+  val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int
+
+  val size_nat : Zarith_shim.z -> int
+
+  val gcdn : int -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
  end
 
 module Z :
  sig
+  val pos_div_eucl :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z
  end
 
 val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list

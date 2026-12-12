@@ -31,9 +31,9 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/MemExecApi.v`](./rocq/MemExecApi.v) | 744 | 11 | 10 | Exported non-dependent `MEMEXEC_CORE` API (`34` `api_*` operations + `memexec_exported_ops`), concrete instances, fixed/upstream recursion & memexec handlers |
 | [`./rocq/MemExecCompCertBridge.v`](./rocq/MemExecCompCertBridge.v) | 650 | 14 | 7 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 213 | 13 | 0 | `6` catalogued negative witnesses (`3` live bugs `#32`/`#33`/`#34`, `3` formal contract design traps) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 300 | 0 | 0 | Assumption audit (`76`/`76`) and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 276 | 0 | 0 | Assumption audit (`76`/`76`) and OCaml extraction directives |
 
-Total: `3,899` lines, `76` Theorems, `45` Lemmas, `121` proved statements, `0` `Admitted`.
+Total: `3,875` lines, `76` Theorems, `45` Lemmas, `121` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom Partition
 
@@ -68,7 +68,7 @@ A refutation applies to the faithful upstream transcription in the Rocq model (`
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts the `34` `api_*` operations plus `memexec_exported_ops` from `MemExecApi` to [`./rocq/extracted/memexec_core_rocq.ml`](./rocq/extracted/memexec_core_rocq.ml) (`1,309` lines) and [`./rocq/extracted/memexec_core_rocq.mli`](./rocq/extracted/memexec_core_rocq.mli) (`474` lines). Gate 4 and [`./tests/test_memexec_verified.py`](./tests/test_memexec_verified.py) verify zero `Obj.magic`, zero `assert false`, zero physical equality (`==`), zero mutable state (`ref`, `:=`, `mutable`), zero float primitives, and byte-identity with a fresh build.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts the `34` `api_*` operations plus `memexec_exported_ops` from `MemExecApi` to [`./rocq/extracted/memexec_core_rocq.ml`](./rocq/extracted/memexec_core_rocq.ml) (`1,332` lines) and [`./rocq/extracted/memexec_core_rocq.mli`](./rocq/extracted/memexec_core_rocq.mli) (`475` lines). Gate 4 and [`./tests/test_memexec_verified.py`](./tests/test_memexec_verified.py) verify zero `Obj.magic`, zero `assert false`, zero physical equality (`==`), zero mutable state (`ref`, `:=`, `mutable`), zero float primitives, and byte-identity with a fresh build.
 
 ### 2.2 Shim
 

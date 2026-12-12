@@ -20,8 +20,8 @@ This document audits the proof inventory, axiom footprint, CompCert bridge assum
 | [rocq/ApronGlueApi.v](./rocq/ApronGlueApi.v) | 157 | 0 | 0 | Unified OCaml extraction facade |
 | [rocq/ApronGlueCompCertBridge.v](./rocq/ApronGlueCompCertBridge.v) | 353 | 11 | 1 | Direct upstream CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | 548 | 24 | 1 | `12` machine-checked `refute_buggy_*` / `fixed_*` witness pairs |
-| [rocq/Extract.v](./rocq/Extract.v) | 312 | 0 | 0 | `78` `Print Assumptions` audits and OCaml extraction directives |
-| **Total** | **5,008** | **78** | **58** | **136 proved statements, 0 `Admitted`** |
+| [rocq/Extract.v](./rocq/Extract.v) | 288 | 0 | 0 | `78` `Print Assumptions` audits and OCaml extraction directives |
+| **Total** | **4,984** | **78** | **58** | **136 proved statements, 0 `Admitted`** |
 
 ## 3. Axiom Audit (`Print Assumptions`)
 
@@ -49,7 +49,7 @@ The bridge proves:
 
 ## 5. Extraction Boundary and `zarith_shim.ml`
 
-- **Extracted artifacts:** [rocq/extracted/apron_glue_core_rocq.ml](./rocq/extracted/apron_glue_core_rocq.ml) (`1,996` lines, `61,570` bytes, SHA-256 `1998c486b024546d0c86b157fff181b4354fd3053c6886fbf2fd48cf40adb116`) and [rocq/extracted/apron_glue_core_rocq.mli](./rocq/extracted/apron_glue_core_rocq.mli) (`595` lines, `17,062` bytes, SHA-256 `2a44a23943c8b1e7f3343c5567a404a6a174e0ad744663a7e4d87a12ffff7628`).
+- **Extracted artifacts:** [rocq/extracted/apron_glue_core_rocq.ml](./rocq/extracted/apron_glue_core_rocq.ml) (`2,204` lines, `68,515` bytes, SHA-256 `aea645826380b395ac96772a32f53bcf03fcf462ca912581f04158546fdf20b4`) and [rocq/extracted/apron_glue_core_rocq.mli](./rocq/extracted/apron_glue_core_rocq.mli) (`595` lines, `17,690` bytes, SHA-256 `50373648b0cb70326a27cd033fc709049beb80dc75cb2a668ddaf304fdc846a2`).
 - **Extraction hygiene:** Verified zero occurrences of `Obj.magic`, `assert false`, `==`, `ref`, `:=`, and `Float.` in both `.ml` and `.mli` (Gate 4 of `verify.sh` and `test_zarith_shim_parity_and_extraction_hygiene`).
 - **Arithmetic shim:** [rocq/zarith_shim.ml](./rocq/zarith_shim.ml) (SHA-256 `63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724`) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml). No `float_shim.ml` is present.
 - **Compile & smoke test (Gate 5):** Compiled with `ocamlopt` (`OCaml 5.5.2` + `zarith.1.14`) and executed against direct smoke tests exercising `api_apron_translate_expr`, `api_apron_coerce`, `api_apron_truncate_interval`, `api_apron_reduce_itv`, `api_apron_assign`, `api_apron_start_call`, `api_apron_enter_scope`, `api_apron_is_included`, `api_loc_prod_size_checked`, `api_loc_prod_is_volatile`, and `api_ctx_prod_narrow`.

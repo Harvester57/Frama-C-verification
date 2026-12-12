@@ -1,5 +1,24 @@
 # `MemExec_core`: Formally Verified Model of Frama-C Eva Interprocedural MemExec & Recursion
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A call cache as a list of entries (function identifier, argument list, input bases, filtered input state, output bases and output states) over an abstract domain given as a record of relate, filter, reuse and equality functions. It also has read and write footprints of a statement language over base identifiers, a call-target dispatch function, and a renaming of bases for recursive calls.
+>
+> **Central types:** `memexec_domain` (record, `6` fields, [`MemExecContract.v`](./rocq/MemExecContract.v)); `cache_entry` (record, `7` fields, [`MemExecCache.v`](./rocq/MemExecCache.v)); `prod_state` (definition, [`MemExecApi.v`](./rocq/MemExecApi.v)); `imp_stmt` (inductive type, `7` constructors, [`InoutRecursion.v`](./rocq/InoutRecursion.v)).
+>
+> **Limits of the model:**
+>
+> - A concrete store maps a base identifier to one value; offsets inside a base are not modelled in stores. (`store` in [`MemExecContract.v`](./rocq/MemExecContract.v))
+> - Statements list the bases they read and write; expressions and values are not part of the statement syntax. (`imp_stmt` in [`InoutRecursion.v`](./rocq/InoutRecursion.v))
+> - The exported cache operations are instantiated at one state type: a list from a base to an integer interval, paired with a relational state made of difference constraints between two bases and a list of modified bases. (`prod_state` in [`MemExecApi.v`](./rocq/MemExecApi.v))
+> - Function identifiers and call arguments in the exported cache are integers and optional integers. (`api_cache_empty` in [`MemExecApi.v`](./rocq/MemExecApi.v))
+>
+> **Operations:** `32` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `3` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `MemExec_core` is a Rocq `9.2.0` formal model and verified implementation of Frama-C `34.0~beta`'s Eva interprocedural call-caching (`mem_exec.{ml,mli}`), input/output footprint restriction (`inout_access.{ml,mli}`), call dispatch (`function_calls.{ml,mli}`), and recursion-unrolling (`recursion.{ml,mli}`) engine, along with cross-domain `Domain_product` soundness contracts for `relate`, `filter`, `reuse`, and recursive scope lifecycle. The model is composed over five sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`), proved sound with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` `Clight` / `ClightBigstep`, extracted to OCaml `5.5.2`, and differentially tested against live Frama-C `34.0~beta` and a four-way `gcc` / `clang` C99 oracle. It follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
 
 The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_memexec_verified.py`](./tests/test_memexec_verified.py) checks the headline figures against both reports.
@@ -17,7 +36,7 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/MemExecCompCertBridge.v`](./rocq/MemExecCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Values`, `Memory`, `Globalenvs`, `Events`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `6` catalogued negative witnesses (`13` closed theorems: `3` confirmed live Frama-C defects `#32`/`#33`/`#34`, `3` formal contract design traps) |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`76`/`76`), OCaml extraction directives |
-| [`./rocq/extracted/memexec_core_rocq.ml`](./rocq/extracted/memexec_core_rocq.ml), [`./rocq/extracted/memexec_core_rocq.mli`](./rocq/extracted/memexec_core_rocq.mli) | Committed extraction (`1,309` and `474` lines) |
+| [`./rocq/extracted/memexec_core_rocq.ml`](./rocq/extracted/memexec_core_rocq.ml), [`./rocq/extracted/memexec_core_rocq.mli`](./rocq/extracted/memexec_core_rocq.mli) | Committed extraction (`1,332` and `475` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim (`121` lines), byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_memexec_oracle.c`](./diff/c99_memexec_oracle.c) | C99 interprocedural & recursion oracle (`42` UB-free programs, `950` lines, `304` 4-way lines, `346` parsed records) |
@@ -76,10 +95,10 @@ The `3` `_upstream` values are faithful transcriptions of the three newly confir
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
 | Proved statements | `121`: `76` Theorems + `45` Lemmas, `0` `Admitted`, `0` custom axioms |
 | `Print Assumptions` | `76` theorems audited: `62` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `4` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `3,899` lines in `7` `.v` files (`27.894s` clean offline build) |
+| Rocq size | `3,875` lines in `7` `.v` files (`27.894s` clean offline build) |
 | CompCert bridge | `14` theorems + `7` lemmas (`10` Reals-only, `4` with `Events` parameters) |
 | Negative witnesses | `6` entries, `13` closed theorems: `3` `bug` (confirmed live, Issues `#32`, `#33`, `#34`), `3` `design` |
-| Extraction | `34` `api_*` operations (+ `memexec_exported_ops`); `1,309`-line `.ml`, `474`-line `.mli`; no `Obj.magic`, `assert false`, `==`, mutable reference, or float primitive; byte-identical to committed files |
+| Extraction | `34` `api_*` operations (+ `memexec_exported_ops`); `1,332`-line `.ml`, `475`-line `.mli`; no `Obj.magic`, `assert false`, `==`, mutable reference, or float primitive; byte-identical to committed files |
 | C99 oracle (Part A) | `42` programs, `950` lines, `304` 4-way byte-identical output lines (`gcc`/`clang`, `-O2`/`-O0`, ASan/UBSan clean), `346` parsed records |
 | Live Frama-C oracle (Part B) | `13` Eva configurations (`228` checks each across 12 runs, `192` checks on `oracle_equality` skipping recursive programs `19..27` due to tracked Issue `#22`): `0` misses |
 | Seeded C99 snippets (Part C) | `100` snippets, `244` 4-way records, `0` dropped by ASan/UBSan, `0` misses across `{snip_memexec, snip_nomemexec, snip_oct}` (`229` checks each) and `snip_eq` (`184` checks, skipping recursive branch due to Issue `#22`) |

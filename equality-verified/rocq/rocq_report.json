@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 111.053,
+  "build_time_seconds": 146.219,
   "equality_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,8 +27,8 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/equality_core_rocq.ml": "e5f6fd3d1300175e548b1277fb0005926228be3181b777b3e68217b2f5bf5d61",
-    "extracted/equality_core_rocq.mli": "2251dd3d2be4350d8307f6515bcfba221c26037387020356160b1e9529d933f4"
+    "extracted/equality_core_rocq.ml": "18e78e0fce7d22008069c27626c88474e86137a0afe7472e0e1ea921b858c28a",
+    "extracted/equality_core_rocq.mli": "3eb4d0457f03ed0bbf2af13f2ff585bad1cb45a40c423b4b165208713e92b8a6"
   },
   "exported_operations_count": 131,
   "assumptions_checked": 306,
@@ -427,7 +427,7 @@
     "NegativeWitnesses.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 13863,
+  "rocq_loc_total": 13839,
   "rocq_loc_by_file": {
     "EqTypes.v": 1749,
     "EqPartition.v": 3958,
@@ -436,12 +436,12 @@
     "EqApi.v": 880,
     "EqCompCertBridge.v": 1755,
     "NegativeWitnesses.v": 668,
-    "Extract.v": 640
+    "Extract.v": 616
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/equality_core_rocq.ml": 4039,
-    "extracted/equality_core_rocq.mli": 1163
+    "extracted/equality_core_rocq.ml": 4071,
+    "extracted/equality_core_rocq.mli": 1166
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

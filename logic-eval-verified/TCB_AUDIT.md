@@ -33,9 +33,9 @@ Rocq `9.2` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`, u
 | [`./rocq/LogicEvalApi.v`](./rocq/LogicEvalApi.v) | 319 | 30 | 0 | Exported API (64 `api_*` values) and API-level theorems |
 | [`./rocq/LogicCompCertBridge.v`](./rocq/LogicCompCertBridge.v) | 499 | 19 | 7 | Direct CompCert `3.18` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 515 | 44 | 15 | 13 catalogued negative witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 398 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 384 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: 4803 lines, 151 theorems, 69 lemmas, 220 proved statements, 0 `Admitted`.
+Total: 4789 lines, 151 theorems, 69 lemmas, 220 proved statements, 0 `Admitted`.
 
 ### 1.4 Axiom partition
 
@@ -75,7 +75,7 @@ That each transcription is faithful to the cited upstream lines is trusted. It i
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 64 `LogicEvalApi.api_*` values to [`./rocq/extracted/logic_eval_core_rocq.ml`](./rocq/extracted/logic_eval_core_rocq.ml) (3,059 lines) and its `.mli` (778 lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 64 `LogicEvalApi.api_*` values to [`./rocq/extracted/logic_eval_core_rocq.ml`](./rocq/extracted/logic_eval_core_rocq.ml) (3,225 lines) and its `.mli` (778 lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 

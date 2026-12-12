@@ -1,5 +1,24 @@
 # `Mthread_core`: Formally Verified Model of the Eva Mthread & Concurrency Core
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A domain state holding a thread register, a mutex register, a return value and a result map; an abstract memory that is top or a map from base identifiers to abstract values, where an abstract value is top or a finite set of integers. An interference table lists per-thread interferences, each made of an abstract memory, a lock set and a read and write access footprint, together with a set of shared identifiers.
+>
+> **Central types:** `mt_domain_state` (record, `4` fields, [`LocksetDomain.v`](./rocq/LocksetDomain.v)); `abs_mem` (inductive type, `2` constructors, [`MthreadTypes.v`](./rocq/MthreadTypes.v)); `aval` (inductive type, `2` constructors, [`MthreadTypes.v`](./rocq/MthreadTypes.v)); `interf_table` (record, `2` fields, [`Interferences.v`](./rocq/Interferences.v)).
+>
+> **Limits of the model:**
+>
+> - An abstract value is top or a finite set of integers; intervals, pointers and floating-point values are not cases of the value type. (`aval` in [`MthreadTypes.v`](./rocq/MthreadTypes.v))
+> - Abstract and concrete memory are indexed by base identifier only; offsets inside a base are not part of the memory map. (`abs_mem` in [`MthreadTypes.v`](./rocq/MthreadTypes.v))
+> - Thread code has no syntax tree: the step relation of a thread is a parameter over program positions, and an action is one of no-op, write, lock, unlock or spawn. (`step_spec` in [`MthreadFixpoint.v`](./rocq/MthreadFixpoint.v))
+> - The result over all threads is a function from thread and position to abstract state constrained by a post-fixpoint predicate; no exported operation computes it, and the exported iteration injects interferences into one abstract memory under a fuel bound. (`is_mt_postfixpoint` in [`MthreadFixpoint.v`](./rocq/MthreadFixpoint.v))
+>
+> **Operations:** `98` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `Mthread_core` is a Rocq `9.2.0` formalization of Frama-C `34.0~beta` Eva's concurrent thread-interference engine and Mthread abstract domain (`frama-c-eva/core/engine/concurrency/{interferences.ml,thread.ml}`, `domains/mthread/{mt_domain.ml,mt_register.ml,mt_utils.ml}`, and `mthread/{mt_shared_vars.ml,mt_mutexes.ml,mt_memory.ml,mt_analysis_fixpoint.ml,mt_interferences.ml,mt_cfg.ml,mt_analysis_hooks.ml}`, options `-eva -mthread`). It models thread and must-lock mutex registers with multiplicity (`MUnique` / `MReplicated`), weak-update transfers on imprecise key sets, `Top` error fallback on imprecise unlocks, `Mt_domain` lattice and `Mem_exec` replay, lockset-based mutual exclusion, footprint-aware interference inclusion (`interf_is_included`), per-position delayed widening (`by_pos_add_and_widen`), self-replicated interference applicability, unconditional RW+WW shared-base discovery (including escaped stack locals), unlock-time cross-domain interference injection, pre-state CFG lockset capture, and a global multi-thread fixpoint. It is proved sound with respect to a sequentially-consistent concrete interleaving operational semantics, extracted to OCaml `5.5.2`, bridged directly to upstream CompCert `3.18` `Clight` / `ClightBigstep` (zero manual CompCert mirrors), and tested differentially against live Frama-C `34.0~beta` and a 4-way C99 POSIX `pthreads` + interleaving oracle. It follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
 
 The differential and oracle figures below come from [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)), and the Rocq proof gates are checked by [`./rocq/verify.sh`](./rocq/verify.sh) and [`./tests/test_mthread_verified.py`](./tests/test_mthread_verified.py).
@@ -18,7 +37,7 @@ The differential and oracle figures below come from [`./diff/diff_report.json`](
 | [`./rocq/MthreadCompCertBridge.v`](./rocq/MthreadCompCertBridge.v) | Direct bridge over upstream CompCert `3.18` `Memory`, `Values`, `Integers`, `Clight`, and `ClightBigstep` (`bridge_clight_interleaving_sound`) plus `3` concrete worked examples |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | Closed refutation (`refute_*`) and fixed-spec (`fixed_*_satisfies_spec`) theorems for all `9` confirmed live Frama-C `34.0~beta` defects (`#95`-`#103`) and `2` design witnesses |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` audit for all `164` Theorems and Zarith OCaml extraction directives |
-| [`./rocq/extracted/mthread_core_rocq.ml`](./rocq/extracted/mthread_core_rocq.ml), [`./rocq/extracted/mthread_core_rocq.mli`](./rocq/extracted/mthread_core_rocq.mli) | Committed OCaml extraction (`1,911` and `677` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
+| [`./rocq/extracted/mthread_core_rocq.ml`](./rocq/extracted/mthread_core_rocq.ml), [`./rocq/extracted/mthread_core_rocq.mli`](./rocq/extracted/mthread_core_rocq.mli) | Committed OCaml extraction (`1,934` and `677` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline Rocq verification script and machine-readable proof report (`211` proved statements, `0` `Admitted`, `0` custom axioms) |
 | [`./diff/c99_mthread_oracle.c`](./diff/c99_mthread_oracle.c) | 4-way (`gcc`/`clang`, `-O2`/`-O0`, `-pthread`) + ASan/UBSan C99 oracle (`9` real POSIX `pthreads` counterexample witnesses + `60` deterministic SC interleaving scenarios) |
@@ -50,7 +69,7 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (offline 6-gate `verif
 
 | Stage / Part | Check | Result |
 | :--- | :--- | :--- |
-| **Rocq 6-gate verification** | `8` `.v` files (`5,511` LoC), `164` Theorems + `47` Lemmas (`211` proved statements) | `6/6` gates passed; `0` `Admitted`; `164/164` `Print Assumptions` audited (`147` closed -- 100% of all `6` core modules, `11` `Stdlib.Reals`-only and `6` `Stdlib.Reals + CompCert` in `MthreadCompCertBridge.v`, `0` unexpected axioms); `9/9` live defects + `2/2` design witnesses refuted and proved fixed |
+| **Rocq 6-gate verification** | `8` `.v` files (`5,504` LoC), `164` Theorems + `47` Lemmas (`211` proved statements) | `6/6` gates passed; `0` `Admitted`; `164/164` `Print Assumptions` audited (`147` closed -- 100% of all `6` core modules, `11` `Stdlib.Reals`-only and `6` `Stdlib.Reals + CompCert` in `MthreadCompCertBridge.v`, `0` unexpected axioms); `9/9` live defects + `2/2` design witnesses refuted and proved fixed |
 | **Part A (C99 pthreads + SC oracle)** | `9` real POSIX `pthreads` deterministic-handshake counterexamples + `60` SC interleaving scenarios (`69` lines) | Byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` (`-std=c99 -Wall -Wextra -Werror -pthread`) and `clang -O1 -fsanitize=address,undefined` (`0` sanitizer errors); `9/9` pthreads witnesses confirmed |
 | **Part B (Live Frama-C defects)** | Live `frama-c -eva -mthread` reproducers for all `9` confirmed defects (`#95`-`#103`) plus sound controls (`-mt-write-races` for `#99`, plain Cvalue for `#101`) | `9/9` live defects reproduced; both controls verified sound |
 | **Part C (Generated snippets)** | `40` seeded multithreaded C99 snippets x `2` Eva configs (`default`, `-eva-slevel 8`), `80` runs total | `0` timeouts, `0` unsoundness |

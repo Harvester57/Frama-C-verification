@@ -86,10 +86,10 @@ The glue of the domain (`cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml`, 
 | `MultidimApi.v` | 123 | 0 | 0 |
 | `MultidimCompCertBridge.v` | 1,727 | 29 | 63 |
 | `NegativeWitnesses.v` | 690 | 28 | 4 |
-| `Extract.v` | 387 | 0 | 0 |
-| Total | `9,698` | `124` | `267` |
+| `Extract.v` | 363 | 0 | 0 |
+| Total | `9,674` | `124` | `267` |
 
-`verify.sh` passes 6/6 gates. Of the `124` theorems, `95` are closed under the global context, `24` depend only on the 4 standard `Stdlib` axioms that CompCert pulls in and `5` additionally on CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`; all `29` are the bridge theorems, so no bridge theorem is closed. There is no `Admitted` and no axiom of our own. The API exports 63 operations; the extraction has `3,319` lines (`939` for the `.mli`) and references 20 names of the Zarith shim. The build of the multidim theory emits one warning (`multidim_build_warning_count: 1`).
+`verify.sh` passes 6/6 gates. Of the `124` theorems, `95` are closed under the global context, `24` depend only on the 4 standard `Stdlib` axioms that CompCert pulls in and `5` additionally on CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`; all `29` are the bridge theorems, so no bridge theorem is closed. There is no `Admitted` and no axiom of our own. The API exports 63 operations; the extraction has `3,510` lines (`959` for the `.mli`) and references 20 names of the Zarith shim. The build of the multidim theory emits one warning (`multidim_build_warning_count: 1`).
 
 One point differs from what Sections 0 and 1 suggest: the dune stanza lists the five sibling theories, but the `.v` files import only `IvalVerified` and `CvalueVerified`.
 

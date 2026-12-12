@@ -99,6 +99,76 @@
   "theorems_reported": 138,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "term",
+    "file": "rocq/WbSequent.v",
+    "line": 22,
+    "text": "Terms are integer-valued; there is no real, floating-point or pointer term form."
+   },
+   {
+    "file": "rocq/WbSequent.v",
+    "text": "Quantifiers range over a finite carrier list passed as a parameter."
+   },
+   {
+    "at": "form",
+    "file": "rocq/WbSequent.v",
+    "line": 43,
+    "text": "Hypothesis steps keep their logical content only; the state and probe step kinds are omitted."
+   },
+   {
+    "at": "theory",
+    "file": "rocq/WbWhy3Export.v",
+    "line": 175,
+    "text": "For the external-prover export, a theory is a name with a list of property names and a logic symbol is a name with an identifier."
+   }
+  ],
+  "model": "Sequents made of nested hypothesis steps and a goal formula over integer terms with uninterpreted unary functions, bitwise operators and functional arrays, with tactics as functions from a sequent to an optional list of sequents. Separate models cover symbol naming, theory imports, triggers and literal parsing for the external-prover export, a prover result cache, proof status per behaviour, and a control-flow graph given as a list of nodes with a kind and successor indices.",
+  "types": [
+   {
+    "count": 12,
+    "file": "rocq/WbSequent.v",
+    "kind": "inductive",
+    "line": 22,
+    "name": "term"
+   },
+   {
+    "count": 14,
+    "file": "rocq/WbSequent.v",
+    "kind": "inductive",
+    "line": 43,
+    "name": "form"
+   },
+   {
+    "count": 3,
+    "file": "rocq/WbSequent.v",
+    "kind": "inductive",
+    "line": 62,
+    "name": "step"
+   },
+   {
+    "count": 2,
+    "file": "rocq/WbSequent.v",
+    "kind": "inductive",
+    "line": 66,
+    "name": "seq"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 275,
@@ -133,7 +203,7 @@
    "Qed": 281
   },
   "files": 11,
-  "lines": 5661,
+  "lines": 5658,
   "no_quantifier_or_binder": 45,
   "section_assumptions": {
    "Context": 0,

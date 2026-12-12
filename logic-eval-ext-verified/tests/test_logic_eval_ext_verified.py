@@ -388,7 +388,7 @@ def test_rocq_report_matches_sources() -> None:
 
 def _assert_diff_report_valid(d: dict[str, Any]) -> None:
     assert d["status"] == "passed"
-    assert d["frama_c_version"].startswith("34.0~beta")
+    assert d["frama_c_version"].startswith("35.0~~dev")
     a = d["part_a_c99_oracle"]
     assert a["status"] == "passed" and all(a["facts"].values())
     assert a["singleton_classification_mismatches"] == []

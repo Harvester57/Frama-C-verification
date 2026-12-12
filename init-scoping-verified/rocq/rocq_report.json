@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 44.362,
+  "build_time_seconds": 69.144,
   "init_scoping_build_warning_count": 0,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/init_scoping_core_rocq.ml": "beb34788df9d54cccfa7c3c9e6135865a13ff349b27ef93b045a71bce0415e8e",
-    "extracted/init_scoping_core_rocq.mli": "64708c04da1c949be0c26170b20f41e3766072a80f345fee8988a5b6aed695ee"
+    "extracted/init_scoping_core_rocq.ml": "a6da9eb293a18d517dee6b8e6ebf61d9a93f56222a18954be01a44ef8cd3d9ec",
+    "extracted/init_scoping_core_rocq.mli": "c3a32dc867c73bc1125e56fc3be0437049e19de49d542171e3894862d22686a8"
   },
   "exported_operations_count": 43,
   "assumptions_checked": 109,
@@ -227,7 +227,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6577,
+  "rocq_loc_total": 6564,
   "rocq_loc_by_file": {
     "InitScopingTypes.v": 1170,
     "GlobalInit.v": 923,
@@ -236,14 +236,14 @@
     "InitScopingApi.v": 213,
     "InitScopingCompCertBridge.v": 1471,
     "NegativeWitnesses.v": 341,
-    "Extract.v": 406
+    "Extract.v": 393
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/init_scoping_core_rocq.ml": 2718,
-    "extracted/init_scoping_core_rocq.mli": 706
+    "extracted/init_scoping_core_rocq.ml": 2843,
+    "extracted/init_scoping_core_rocq.mli": 716
   },
   "negative_witnesses": {
     "bug_union_volatile_init": "refuted",
@@ -319,7 +319,7 @@
   "precondition_witnesses": {},
   "diff_report": {
     "status": "passed",
-    "frama_c_version": "34.0~beta (Selenium)",
+    "frama_c_version": "35.0~~dev (Bromine)",
     "known_bug_ids": [
       "bug_cvalue_init_float_ignores_special_float",
       "bug_lib_entry_fc_mutable_strinit_crash",

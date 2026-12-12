@@ -111,6 +111,76 @@
   "theorems_reported": 84,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "api_is_finite",
+    "file": "rocq/LogicEvalExtApi.v",
+    "line": 21,
+    "text": "No syntax type for ACSL predicates is defined; each predicate is its own operation from abstract arguments to a status."
+   },
+   {
+    "at": "term",
+    "file": "rocq/Labels.v",
+    "line": 49,
+    "text": "The term syntax under labels has integer constants, cell reads, addition and the at-label construct only."
+   },
+   {
+    "file": "rocq/LogicEvalExtApi.v",
+    "text": "Reals are rationals, and the floating-point operations of the interface are on double precision only."
+   },
+   {
+    "at": "api_active_behaviors",
+    "file": "rocq/LogicEvalExtApi.v",
+    "line": 89,
+    "text": "Behaviors, assigns and from clauses have no syntax type; the corresponding operations take statuses and integer lists."
+   }
+  ],
+  "model": "A collection of separate operations that return a three-valued status: classification of an abstract double, arithmetic and comparison on real intervals with optional rational bounds, lifetime predicates on a state giving each base a kind and an abstract lifetime, initialization predicates on lists of byte flags, and behavior and specification status combinators. Terms under labels are a syntax with integer constants, cell reads, addition and the at-label construct.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/ExtCommon.v",
+    "kind": "inductive",
+    "line": 16,
+    "name": "status"
+   },
+   {
+    "count": 4,
+    "file": "rocq/Labels.v",
+    "kind": "inductive",
+    "line": 49,
+    "name": "term"
+   },
+   {
+    "count": 2,
+    "file": "rocq/FloatReal.v",
+    "kind": "inductive",
+    "line": 201,
+    "name": "ritv"
+   },
+   {
+    "count": 3,
+    "file": "rocq/Lifetime.v",
+    "kind": "record",
+    "line": 69,
+    "name": "astate"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 81,
@@ -153,7 +223,7 @@
    "Qed": 134
   },
   "files": 10,
-  "lines": 2933,
+  "lines": 2909,
   "no_quantifier_or_binder": 40,
   "section_assumptions": {
    "Context": 0,

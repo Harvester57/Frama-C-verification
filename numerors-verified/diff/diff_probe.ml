@@ -303,14 +303,19 @@ let d5 () =
   (match e_abs (E.api_value_cast E.F32 eg) with
    | Some ae -> record "E5_cast_singleton_real_rounding_fixed" (e_mem ae (Q.sub g r160)) "extracted contains it"
    | None -> record "E5_cast_singleton_real_rounding_fixed" true "extracted top");
-  (* #139 control on 34.0~beta: [0 .. 4] - [0 .. 1] keeps an error. *)
+  (* #139, a regression of master: [0 .. 4] - [0 .. 1] is declared exact there, and keeps an error on
+     34.0~beta. run_diff.sh says in LIVE_TARGET which of the two this Frama-C is. *)
   let l = N.make (A.between Q.zero (Q.of_int 4)) A.zero A.zero dbl in
   let r' = N.make (A.between Q.zero Q.one) A.zero A.zero dbl in
   let d = N.(l - r') in
   let ab = A.bounds (N.absolute d) in
-  record "D5_sterbenz_zero_endpoint_control_beta"
-    (not (Q.equal ab.Field.lower Q.zero && Q.equal ab.Field.upper Q.zero))
-    "34.0~beta keeps a non-zero error (the master regression is checked live)";
+  let zero_error = Q.equal ab.Field.lower Q.zero && Q.equal ab.Field.upper Q.zero in
+  (match (try Sys.getenv "LIVE_TARGET" with Not_found -> "beta") with
+   | "master" ->
+     record "D5_sterbenz_zero_endpoint_reproduced" zero_error "master declares [0 .. 4] - [0 .. 1] exact"
+   | _ ->
+     record "D5_sterbenz_zero_endpoint_control_beta" (not zero_error)
+       "34.0~beta keeps a non-zero error (the master regression is checked live)");
   record "E5_sterbenz_zero_endpoint_fixed"
     (not (E.api_linear_exact (e_itv Q.zero (Q.of_int 4)) (e_itv Q.zero Q.one))) "not exact"
 

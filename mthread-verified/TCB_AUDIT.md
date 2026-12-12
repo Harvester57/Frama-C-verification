@@ -37,8 +37,8 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`38.415` s offline cl
 | [`./rocq/MthreadApi.v`](./rocq/MthreadApi.v) | 368 | 9 | 0 | `111` exported `api_*` operations + faithful `_upstream` models for `#95`-`#103` and `2` design witnesses |
 | [`./rocq/MthreadCompCertBridge.v`](./rocq/MthreadCompCertBridge.v) | 855 | 18 | 7 | Upstream CompCert `3.18` `Memory`/`Clight`/`ClightBigstep` interleaving bridge (`bridge_clight_interleaving_sound`) + `3` worked examples |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 514 | 23 | 0 | Closed refutation + fixed-spec theorems for all `9` live defects (`#95`-`#103`) and `2` design witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 398 | 0 | 0 | `Print Assumptions` audit (`164` Theorems) and extraction directives |
-| **Total** | **5,511** | **164** | **47** | **`211` proved statements, `0` `Admitted`, `147` closed, `11` `Stdlib.Reals`-only, `6` `Stdlib.Reals + CompCert`, `0` unexpected axioms** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 391 | 0 | 0 | `Print Assumptions` audit (`164` Theorems) and extraction directives |
+| **Total** | **5,504** | **164** | **47** | **`211` proved statements, `0` `Admitted`, `147` closed, `11` `Stdlib.Reals`-only, `6` `Stdlib.Reals + CompCert`, `0` unexpected axioms** |
 
 ### 1.4 CompCert `3.18` Interleaving Bridge Boundary
 
@@ -48,7 +48,7 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`38.415` s offline cl
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Extracted Files:** [`./rocq/extracted/mthread_core_rocq.ml`](./rocq/extracted/mthread_core_rocq.ml) (`1,911` lines) and [`./rocq/extracted/mthread_core_rocq.mli`](./rocq/extracted/mthread_core_rocq.mli) (`677` lines), exporting `111` `api_*` operations.
+- **Extracted Files:** [`./rocq/extracted/mthread_core_rocq.ml`](./rocq/extracted/mthread_core_rocq.ml) (`1,934` lines) and [`./rocq/extracted/mthread_core_rocq.mli`](./rocq/extracted/mthread_core_rocq.mli) (`677` lines), exporting `111` `api_*` operations.
 - **Shim:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is SHA-256 identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked mechanically by [`./rocq/verify.sh`](./rocq/verify.sh) and [`./tests/test_mthread_verified.py`](./tests/test_mthread_verified.py)). No float shim and no C FFI stubs are used.
 - **Trusted Components:** Rocq `9.2.0` kernel and extraction mechanism, upstream CompCert `3.18` definitions, OCaml `5.5.2` compiler/runtime (`ocamlopt`), Zarith `1.14` / GMP, [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), and the faithfulness of the concrete SC interleaving semantics (`conc_step`, `gamma_mt_state`, `interf_covers_write`) and `_upstream` models to Frama-C `34.0~beta`'s Mthread and concurrency OCaml sources.
 - **Outside the Proof TCB:** [`./diff/c99_mthread_oracle.c`](./diff/c99_mthread_oracle.c), [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), and [`./tests/test_mthread_verified.py`](./tests/test_mthread_verified.py) are independent checking harnesses; a bug in them cannot invalidate a Rocq theorem.

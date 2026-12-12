@@ -91,6 +91,78 @@
   "theorems_reported": 78,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "ApronManager",
+    "file": "rocq/ApronDomain.v",
+    "line": 110,
+    "text": "The numerical manager is a record of operations taken as a parameter; the only instance defined is an interval box, and no octagon or polyhedra manager is defined."
+   },
+   {
+    "at": "c_exp",
+    "file": "rocq/ApronTypes.v",
+    "line": 454,
+    "text": "Apron expressions and variable valuations range over mathematical integers; a floating-point C expression is a single constructor without payload."
+   },
+   {
+    "at": "c_lval",
+    "file": "rocq/ApronTypes.v",
+    "line": 397,
+    "text": "A memory lvalue carries only its type; no address expression is attached."
+   },
+   {
+    "at": "apron_unop",
+    "file": "rocq/ApronTypes.v",
+    "line": 308,
+    "text": "The Apron unary operator is negation only, and the binary operators are addition, subtraction, multiplication, division and modulo."
+   }
+  ],
+  "model": "A translation from an integer C expression type to Apron tree expressions and constraints (constants, intervals, variables, negation and binary arithmetic over mathematical integers), and domain operations written against a record of numerical-manager operations. One executable manager is defined: a box that is bottom or a list binding variables to integer intervals; location and context products are defined over record interfaces.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/ApronTypes.v",
+    "kind": "inductive",
+    "line": 454,
+    "name": "c_exp"
+   },
+   {
+    "count": 5,
+    "file": "rocq/ApronTypes.v",
+    "kind": "inductive",
+    "line": 324,
+    "name": "apron_texpr"
+   },
+   {
+    "count": 14,
+    "file": "rocq/ApronDomain.v",
+    "kind": "record",
+    "line": 110,
+    "name": "ApronManager"
+   },
+   {
+    "count": 2,
+    "file": "rocq/ApronBoxManager.v",
+    "kind": "inductive",
+    "line": 20,
+    "name": "box_state"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "path": "apron-glue-verified/rocq/rocq_report.json"
@@ -117,7 +189,7 @@
    "Qed": 136
   },
   "files": 9,
-  "lines": 5008,
+  "lines": 4984,
   "no_quantifier_or_binder": 26,
   "section_assumptions": {
    "Context": 0,

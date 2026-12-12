@@ -1,5 +1,24 @@
 # Stage A: `Hptmap_core` (`hptmap-verified`)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A big-endian Patricia tree representing a finite map from integer keys to values of a parameter type, with empty, leaf and branch nodes, and a set type obtained by instantiating the value type with the unit type. Operations include lookup, insertion, removal, folds, merges, joins, intersections, differences and comparison predicates.
+>
+> **Central types:** `ptree` (inductive type, `3` constructors, [`HptTree.v`](./rocq/HptTree.v)); `pset` (definition, [`HptSet.v`](./rocq/HptSet.v)).
+>
+> **Limits of the model:**
+>
+> - Keys are integers, encoded to non-negative integers before branching; keys of other types are not modelled. (`encode_key` in [`HptKeyBits.v`](./rocq/HptKeyBits.v))
+> - Hash-consing appears as an interning function parameter specified to be the identity; the weak table is outside the model. ([`HptTree.v`](./rocq/HptTree.v))
+> - Physical-equality shortcuts enter as callback parameters with a stated hypothesis. ([`HptCombine.v`](./rocq/HptCombine.v))
+> - A branch node stores a prefix, a branching bit and two subtrees; no node tag or cached per-subtree value is stored. (`ptree` in [`HptTree.v`](./rocq/HptTree.v))
+>
+> **Operations:** `90` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `4` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal Rocq `9.2` (Track B) verification, pure OCaml `5.5.2` extraction,
 weak-table hash-consed OCaml adapter, offline differential testing against
 real Frama-C `35.0~~dev` (`framac-dropin-src:local`, commit `438c6df4c2`)
@@ -14,7 +33,7 @@ assumptions are documented candidly in [./TCB_AUDIT.md](./TCB_AUDIT.md).
 | Metric | Value | Source |
 | --- | --- | --- |
 | Track / Stack | Track B (`rocq-core 9.2.0`, `coq-flocq 4.2.2`, `coq-compcert 3.18`, `OCaml 5.5.2`, `zarith 1.14`) | [./docker/Dockerfile.rocq](./docker/Dockerfile.rocq) |
-| Rocq Modules / LoC | 10 `.v` files, `6,192` LoC (max `1,187` LoC/file) | [./diff/rocq_report.json](./diff/rocq_report.json) |
+| Rocq Modules / LoC | 10 `.v` files, `6,189` LoC (max `1,187` LoC/file) | [./diff/rocq_report.json](./diff/rocq_report.json) |
 | Proved Statements | `191` total (`130` `Theorem`s + `61` `Lemma`s) | [./diff/rocq_report.json](./diff/rocq_report.json) |
 | Axiom Audit (`Print Assumptions`) | `130 / 130` `Closed under the global context` (`0` axioms of any kind) | [./rocq/Extract.v](./rocq/Extract.v) |
 | Proof & Extraction Hygiene | `0` `Admitted`, `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, `zarith_shim.ml` byte-identical to `fval-verified` | [./verify.sh](./verify.sh) |
@@ -34,7 +53,7 @@ assumptions are documented candidly in [./TCB_AUDIT.md](./TCB_AUDIT.md).
 - [./rocq/HptLattice.v](./rocq/HptLattice.v) (`678` LoC, `26` theorems, `1` lemma): Partial-order laws for `pt_is_included`, semilattice laws for `pt_join` and `pt_inter`, widening upper-bound soundness (`pt_widen_upper_l`, `pt_widen_upper_r`), difference laws, and total-order laws for `pt_compare`.
 - [./rocq/HptSet.v](./rocq/HptSet.v) (`391` LoC, `31` theorems, `2` lemmas): Set specialization `pset := ptree unit` (`ps_*` ops, `wf_pset_canonical`, boolean algebra & subset laws).
 - [./rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (`265` LoC, `12` theorems): Refutation, fixed-spec, and companion value theorems for `HPT-01` .. `HPT-04`.
-- [./rocq/HptmapApi.v](./rocq/HptmapApi.v) (`113` LoC) & [./rocq/Extract.v](./rocq/Extract.v) (`384` LoC): Complete `Print Assumptions` audit and OCaml extraction to [./rocq/extracted/hptmap_core_rocq.ml](./rocq/extracted/hptmap_core_rocq.ml) and [./rocq/extracted/hptmap_core_rocq.mli](./rocq/extracted/hptmap_core_rocq.mli).
+- [./rocq/HptmapApi.v](./rocq/HptmapApi.v) (`113` LoC) & [./rocq/Extract.v](./rocq/Extract.v) (`381` LoC): Complete `Print Assumptions` audit and OCaml extraction to [./rocq/extracted/hptmap_core_rocq.ml](./rocq/extracted/hptmap_core_rocq.ml) and [./rocq/extracted/hptmap_core_rocq.mli](./rocq/extracted/hptmap_core_rocq.mli).
 
 ### OCaml Hash-Consed Adapter, Diff Harness, and Benchmark ([./diff/](./diff/))
 

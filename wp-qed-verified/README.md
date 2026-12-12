@@ -1,5 +1,24 @@
 # `WpQed_core`: Formally Verified Model of Frama-C WP and Qed Simplifier
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A term language with integer terms, integer-indexed array terms and boolean terms, with constructor functions that rewrite terms, an evaluator over an environment, and substitution. Further modules define functions on concrete integers for fixed-width conversions and bitwise operations, on floating-point bit patterns, and on addresses given as a base and an offset with a memory that maps an address to an integer.
+>
+> **Central types:** `qint` (inductive type, `10` constructors, [`QedCore.v`](./rocq/QedCore.v)); `qarr` (inductive type, `3` constructors, [`QedCore.v`](./rocq/QedCore.v)); `qbool` (inductive type, `13` constructors, [`QedCore.v`](./rocq/QedCore.v)); `wp_addr` (record, `2` fields, [`WpMemory.v`](./rocq/WpMemory.v)).
+>
+> **Limits of the model:**
+>
+> - Terms are integer terms, arrays from integers to integers and boolean terms; real-valued terms, records, function applications and quantifiers are not constructors. (`qint` in [`QedCore.v`](./rocq/QedCore.v))
+> - The integer-conversion, bitwise, floating-point and memory operations take concrete integers, booleans and addresses, not terms. (`api_to_cint` in [`WpQedApi.v`](./rocq/WpQedApi.v))
+> - Memory is a function from an address (a base and an offset) to an integer. (`typed_mem` in [`WpMemory.v`](./rocq/WpMemory.v))
+> - Floating-point values use a representation with a single NaN; NaN payloads are not modelled. (`f32` in [`WpFloat.v`](./rocq/WpFloat.v))
+>
+> **Operations:** `111` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `37` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `WpQed_core` is a Rocq `9.2.0` formal model, verification suite, and extracted OCaml core covering the **Frama-C `34.0~beta` (Selenium) WP and Qed simplifier** across 14 upstream modules (`qed/term.ml`, `wp/Cint.ml`, `wp/Cmath.ml`, `wp/TacBitrange.ml`, `wp/Cfloat.ml`, `wp_share/why3/frama_c_wp/cfloat.mlw`, `wp/CodeSemantics.ml`, `wp/MemBytes.ml`, `wp/MemAddr.ml`, `wp/MemMemory.ml`, `wp/MemTyped.ml`, `wp/MemVar.ml`, `wp/MemLoader.ml`, `wp/RefUsage.ml`, `wp/Cstring.ml`) spanning four subsystems:
 
 - **Qed Core & WP Integer Arithmetic** ([`./rocq/QedCore.v`](./rocq/QedCore.v), [`./rocq/WpArith.v`](./rocq/WpArith.v)): term normalization, contextual `consequence`, affine/GCD congruence rules, truncated `cdiv`/`cmod`, array `Aget`/`Aset`/`Acst` equality and alpha-safe substitution, `Cint` range/conversion simplification, `CBool` downcast guard, and `a > 0`-guarded `Cmath.pow`.
@@ -18,7 +37,7 @@ Verification and differential metrics are recorded in [`./rocq/rocq_report.json`
 | Metric | Value | Source |
 | :--- | :--- | :--- |
 | Rocq gates passed | `6/6` (`0` `Admitted`, `0` custom axioms, `0` unexpected axioms) | [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
-| Proved statements | `448` (`353` Theorems + `95` Lemmas) across `9` `.v` files (`7,127` LoC) | [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
+| Proved statements | `448` (`353` Theorems + `95` Lemmas) across `9` `.v` files (`7,124` LoC) | [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | Assumption classes | `274` closed, `77` Stdlib.Reals-only, `2` Stdlib.Reals + CompCert `Events` (`WpQedCompCertBridge.v` only) | [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | CompCert `3.18` bridge | `41` Theorems + `21` Lemmas (`17` closed, `22` Reals, `2` `ClightBigstep`) | [`./rocq/WpQedCompCertBridge.v`](./rocq/WpQedCompCertBridge.v) |
 | Exported OCaml API | `148` operations (`111` verified + `37` `_upstream`), zero `Obj.magic`/`assert false`/`==`/mutable refs/`Rdefinitions`/`Classical` | [`./rocq/extracted/wp_qed_core_rocq.mli`](./rocq/extracted/wp_qed_core_rocq.mli) |
@@ -43,7 +62,7 @@ Verification and differential metrics are recorded in [`./rocq/rocq_report.json`
 | [`./rocq/WpQedCompCertBridge.v`](./rocq/WpQedCompCertBridge.v) | Direct upstream CompCert `3.18` bridge (`Integers`, `Floats`, `Values`, `Memdata`, `Memory`, `Cop`, `Clight`, `ClightBigstep`; `41` Theorems, `21` Lemmas) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `34` paired `refute_buggy_*` and `fixed_*_satisfies_spec` witnesses (`68` Theorems) covering all `26` live-reproduced defects plus `8` model-level refutations |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all `353` Theorems and native OCaml + Zarith extraction directives |
-| [`./rocq/extracted/wp_qed_core_rocq.ml`](./rocq/extracted/wp_qed_core_rocq.ml), [`./rocq/extracted/wp_qed_core_rocq.mli`](./rocq/extracted/wp_qed_core_rocq.mli) | Committed OCaml extraction (`4,207` / `1,177` LoC; byte-identical to fresh Rocq extraction) |
+| [`./rocq/extracted/wp_qed_core_rocq.ml`](./rocq/extracted/wp_qed_core_rocq.ml), [`./rocq/extracted/wp_qed_core_rocq.mli`](./rocq/extracted/wp_qed_core_rocq.mli) | Committed OCaml extraction (`4,303` / `1,183` LoC; byte-identical to fresh Rocq extraction) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) | Extraction shims, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml), [`../fval-verified/rocq/float_shim.ml`](../fval-verified/rocq/float_shim.ml), and [`../fval-verified/rocq/float_shim_stubs.c`](../fval-verified/rocq/float_shim_stubs.c) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Offline 6-gate verification script and audited report |
 | [`./diff/c99_wp_qed_oracle.c`](./diff/c99_wp_qed_oracle.c), [`./diff/diff_driver.py`](./diff/diff_driver.py), [`./diff/seeded_snippets.py`](./diff/seeded_snippets.py), [`./diff/diff_probe_upstream.ml`](./diff/diff_probe_upstream.ml), [`./diff/diff_probe_extracted.ml`](./diff/diff_probe_extracted.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json) | Offline 5-part differential suite, `24` live CLI reproducers + `24` controls under `./diff/live/`, and report |

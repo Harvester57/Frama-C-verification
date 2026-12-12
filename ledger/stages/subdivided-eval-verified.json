@@ -83,6 +83,72 @@
   "theorems_reported": 78,
   "unexpected": null
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "api_subdiv_evaluate",
+    "file": "rocq/SubdivApi.v",
+    "line": 105,
+    "text": "The generic loop receives the expression evaluator as a function from a list of abstract values to a disjunct; it does not inspect expression syntax."
+   },
+   {
+    "at": "lval_occ",
+    "file": "rocq/SubdivEval.v",
+    "line": 36,
+    "text": "An lvalue occurrence is an identifier with a volatility flag and a singleton-location flag; the lvalue itself is not modelled."
+   },
+   {
+    "at": "mini_temp_occs",
+    "file": "rocq/SubdivApi.v",
+    "line": 136,
+    "text": "In the expression instance only temporaries are collected as subdivision candidates; variable occurrences contribute none."
+   }
+  ],
+  "model": "Splitting of an abstract value into two halves, enumeration of its elements, and a budgeted loop that re-evaluates an expression through a supplied evaluation function on split hypotheses, collecting a value, an alarm set and the hypotheses per disjunct. One instance runs the loop on the expression syntax of the sibling engine stage.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/SubdivEval.v",
+    "kind": "record",
+    "line": 177,
+    "name": "subdiv_disjunct"
+   },
+   {
+    "count": 3,
+    "file": "rocq/SubdivEval.v",
+    "kind": "record",
+    "line": 36,
+    "name": "lval_occ"
+   },
+   {
+    "count": 2,
+    "file": "../cvalue-verified/rocq/CvalTypes.v",
+    "kind": "inductive",
+    "line": 258,
+    "name": "cval"
+   },
+   {
+    "count": 11,
+    "file": "../engine-verified/rocq/EngineApi.v",
+    "kind": "inductive",
+    "line": 144,
+    "name": "mini_expr"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 33,
@@ -125,7 +191,7 @@
    "Qed": 145
   },
   "files": 6,
-  "lines": 4467,
+  "lines": 4454,
   "no_quantifier_or_binder": 11,
   "section_assumptions": {
    "Context": 0,

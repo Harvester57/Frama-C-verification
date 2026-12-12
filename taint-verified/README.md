@@ -1,5 +1,24 @@
 # `Taint_core`: Formally Verified Model of the Eva Taint Domain
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A taint state per namespace made of a zone of data-tainted bits, a zone of control-tainted bits, a set of active assume statements and a tainted-call flag, with zones as maps from base identifiers to bit intervals. Transfer operations for assignment, assumption, calls, scopes and annotations take the zones that expressions and lvalues depend on.
+>
+> **Central types:** `single_taint_state` (record, `4` fields, [`TaintTypes.v`](./rocq/TaintTypes.v)); `multi_taint_state` (inductive type, `2` constructors, [`TaintTypes.v`](./rocq/TaintTypes.v)); `tzone` (inductive type, `2` constructors, [`TaintZone.v`](./rocq/TaintZone.v)); `deps` (record, `2` fields, [`TaintDomain.v`](./rocq/TaintDomain.v)).
+>
+> **Limits of the model:**
+>
+> - Expressions are given by two zones, the bits read for the value and the bits read for addresses; expression syntax is not an argument of the transfers. (`deps` in [`TaintDomain.v`](./rocq/TaintDomain.v))
+> - A condition is given by the zone it reads. (`api_mt_assume` in [`TaintApi.v`](./rocq/TaintApi.v))
+> - The post-dominator relation between statements is a function supplied by the caller. (`ts_assign` in [`TaintDomain.v`](./rocq/TaintDomain.v))
+> - Hash-consing and fast equality are a record of functions supplied by the caller. (`taint_hc_hooks` in [`TaintTypes.v`](./rocq/TaintTypes.v))
+>
+> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `Taint_core` is a Rocq `9.2.0` formalization of the "taint" abstract domain of Frama-C `34.0~beta` Eva (`frama-c-eva/core/domains/taint_domain.ml`, option `-eva-domains taint`). It models the three-point taint lattice (`Untainted < Indirect < Direct`), bit-granular taint maps over `ModelVerified.LmapBitwise` and `ModelVerified.MemoryZone`, single-taint and multi-namespace taint states (data zones, control zones, active `assume_stmts`, and `tainted_call`), expression and lvalue taint evaluation, strong and weak assignments, control-taint propagation across branches and calls, ACSL taint/untaint annotations, `assigns` / `logic_assign` specifications, automatic buffer tainting, interprocedural recursion scoping, and `Mem_exec` `relate`/`filter`/`reuse`. It is proved sound with respect to a relational two-execution non-interference concretization `gamma_taint`, extracted to OCaml `5.5.2`, bridged directly to upstream CompCert `3.18` `Clight` / `ClightBigstep` (zero manual CompCert mirrors), and tested differentially against live Frama-C `34.0~beta` and a 4-way C99 paired-input non-interference oracle. It follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
 
 The differential and oracle figures below come from [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)), and the Rocq proof gates are checked by [`./rocq/verify.sh`](./rocq/verify.sh) and [`./tests/test_taint_verified.py`](./tests/test_taint_verified.py).
@@ -20,7 +39,7 @@ The differential and oracle figures below come from [`./diff/diff_report.json`](
 | [`./rocq/TaintCompCertBridge.v`](./rocq/TaintCompCertBridge.v) | Two-execution Clight non-interference bridge over upstream CompCert `3.18` `ClightBigstep.exec_stmt` (`Sskip`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse`, `Sloop`, `Scall` / `eval_funcall`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | Closed refutation (`refute_buggy_*`) and fixed-spec (`fixed_*_satisfies_spec`) theorems for all `8` confirmed Frama-C `34.0~beta` `Taint_domain` soundness defects (`#33`, `#34`, `#43`..`#48`), plus `#33` recursion-substitution and argument-swap companions |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` audit for all `287` Theorems and OCaml extraction directives |
-| [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml), [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) | Committed OCaml extraction (`4,829` and `1,672` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
+| [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml), [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) | Committed OCaml extraction (`4,895` and `1,679` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline Rocq verification script and machine-readable proof report (`405` proved statements, `0` `Admitted`, `0` custom axioms) |
 | [`./diff/c99_taint_oracle.c`](./diff/c99_taint_oracle.c) | 4-way (`gcc`/`clang`, `-O2`/`-O0`) + ASan/UBSan paired-input non-interference C99 oracle (`60` programs, `132` paired-input verdicts) |
@@ -56,7 +75,7 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (offline 6-gate `verif
 
 | Stage / Part | Check | Result |
 | :--- | :--- | :--- |
-| **Rocq 6-gate verification** | `10` `.v` files (`10,847` LoC), `287` Theorems + `129` Lemmas (`416` proved statements) | `6/6` gates passed; `0` `Admitted`; `287/287` `Print Assumptions` audited (`269` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms); `8/8` defects refuted and proved fixed |
+| **Rocq 6-gate verification** | `10` `.v` files (`10,840` LoC), `287` Theorems + `129` Lemmas (`416` proved statements) | `6/6` gates passed; `0` `Admitted`; `287/287` `Print Assumptions` audited (`269` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms); `8/8` defects refuted and proved fixed |
 | **Stage D `Hptmap_core` micro-benchmark** | `api_mt_join_hc` + `api_mt_is_included_hc` (2,000 iters, 1 changed base) | `N=64`: `6.37ms -> 0.96ms` (`6.6x`), `N=256`: `30.18ms -> 0.96ms` (`31.4x`), `N=512`: `63.27ms -> 0.97ms` (`65.4x`) -- flat O(1) subtree sharing |
 | **Part A (C99 paired-input oracle)** | `60` UB-free C99 programs, `811` output lines, `132` paired-input verdicts (`75` concretely tainted, `57` untainted) | Byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` (`-std=c99 -Wall -Wextra -Werror`) and `clang -O1 -fsanitize=address,undefined` (0 sanitizer errors) |
 | **Part B (Live Frama-C on oracle)** | 3 configs (`default`, `-eva-slevel 16`, `-eva-no-memexec`), `396` checks total | `0` misses on `default` and `-eva-no-memexec`; `1` miss on `-eva-slevel 16` (`prog_31:p31_0_x`), attributed to newly discovered defect `#48`, `0` unexplained misses |

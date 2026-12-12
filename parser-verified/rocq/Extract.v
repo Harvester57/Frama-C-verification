@@ -285,11 +285,9 @@ Extract Inlined Constant Z.gtb => "Zarith_shim.z_gtb".
 Extract Inlined Constant Z.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Z.div => "Zarith_shim.z_fdiv".
 Extract Inlined Constant Z.modulo =>
-  "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)".
+  "Zarith_shim.z_fmod".
 Extract Inlined Constant Z.div_eucl =>
-  "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
-Extract Inlined Constant Z.pos_div_eucl =>
-  "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
+  "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Z.quot => "Zarith_shim.z_quot".
 Extract Inlined Constant Z.rem => "Zarith_shim.z_rem".
 Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
@@ -365,7 +363,6 @@ Extract Inlined Constant Corelib.BinNums.NatDef.N.ldiff => "(fun a b -> Zarith_s
 Extract Inlined Constant Corelib.BinNums.NatDef.N.lxor => "Zarith_shim.z_lxor".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.leb => "Zarith_shim.z_leb".
-Extract Inlined Constant Corelib.BinNums.NatDef.N.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.succ_double => "Zarith_shim.z_succ_double".
@@ -381,10 +378,8 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.ltb => "Zarith_shim.z_ltb".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.max => "Zarith_shim.z_max".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.pos_div_eucl =>
-  "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div_eucl =>
-  "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
+  "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.even =>
   "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".

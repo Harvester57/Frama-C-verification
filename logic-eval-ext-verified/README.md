@@ -1,5 +1,24 @@
 # LogicEvalExt_core: Verified Extended ACSL Evaluation for Frama-C Eva
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A collection of separate operations that return a three-valued status: classification of an abstract double, arithmetic and comparison on real intervals with optional rational bounds, lifetime predicates on a state giving each base a kind and an abstract lifetime, initialization predicates on lists of byte flags, and behavior and specification status combinators. Terms under labels are a syntax with integer constants, cell reads, addition and the at-label construct.
+>
+> **Central types:** `status` (inductive type, `3` constructors, [`ExtCommon.v`](./rocq/ExtCommon.v)); `term` (inductive type, `4` constructors, [`Labels.v`](./rocq/Labels.v)); `ritv` (inductive type, `2` constructors, [`FloatReal.v`](./rocq/FloatReal.v)); `astate` (record, `3` fields, [`Lifetime.v`](./rocq/Lifetime.v)).
+>
+> **Limits of the model:**
+>
+> - No syntax type for ACSL predicates is defined; each predicate is its own operation from abstract arguments to a status. (`api_is_finite` in [`LogicEvalExtApi.v`](./rocq/LogicEvalExtApi.v))
+> - The term syntax under labels has integer constants, cell reads, addition and the at-label construct only. (`term` in [`Labels.v`](./rocq/Labels.v))
+> - Reals are rationals, and the floating-point operations of the interface are on double precision only. ([`LogicEvalExtApi.v`](./rocq/LogicEvalExtApi.v))
+> - Behaviors, assigns and from clauses have no syntax type; the corresponding operations take statuses and integer lists. (`api_active_behaviors` in [`LogicEvalExtApi.v`](./rocq/LogicEvalExtApi.v))
+>
+> **Operations:** `52` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `7` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 This stage verifies the parts of the Frama-C `34.0~beta` Eva logic evaluation that [`../logic-eval-verified/`](../logic-eval-verified/README.md) does not cover: floating-point and real ACSL terms, memory-lifetime and indeterminate-memory predicates, multi-label `\at`, loop annotations, behaviors, specification transfer and the library fallback. It also reports the live defects that the hunt confirmed in these parts of the analyzer.
 
 | Item | Value |
@@ -7,7 +26,7 @@ This stage verifies the parts of the Frama-C `34.0~beta` Eva logic evaluation th
 | Upstream files | `legacy/eval_terms.ml`, `legacy/eval_op.ml`, `legacy/eval_annots.ml`, `legacy/logic_inout.ml`, `engine/transfer_logic.ml`, `engine/transfer_specification.ml`, `utils/active_behaviors.ml`, `utils/library_functions.ml` |
 | Stack | Track B: Rocq `9.2.0`, Flocq `4.2.2`, CompCert `3.18`, OCaml `5.5.2`, Zarith `1.14` |
 | Composition | read-only on `IvalVerified` and `FvalVerified` |
-| Proofs | 10 files, 2933 lines, 84 theorems and 50 lemmas, 0 `Admitted`, 0 custom axioms |
+| Proofs | 10 files, 2909 lines, 84 theorems and 50 lemmas, 0 `Admitted`, 0 custom axioms |
 | Axiom audit | 81 theorems closed under the global context, 3 with the `Stdlib.Reals` axioms and the CompCert `Events` parameters, all 3 in the bridge |
 | Extraction | 59 `api_*` operations in `extracted/logic_eval_ext_core_rocq.{ml,mli}`, with the Zarith and float shims of `fval-verified` (byte-identical) |
 | Differential suite | C99 oracle (4 compilers, ASan/UBSan), 7 of 7 reproducers with controls, 60 snippets and 690 checks with 0 unsound, 3200 comparisons with the installed `Fval` and `Ival`, 23930 replay checks of the extraction |

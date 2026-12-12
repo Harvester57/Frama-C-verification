@@ -1,5 +1,24 @@
 # `EvalTransfer_core`: Formally Verified Model of Eva's Valuation-Based Evaluator and Statement Transfer
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A forward and backward evaluator over an integer expression type (constants, reads of a variable or memory cell, unary and binary operators, casts) that fills a cache of records holding an interval, a reductness, a volatile flag, alarms and candidate bases. Statement transfer covers assignment, block copy, assumption, sequence and conditional over an abstract memory that maps a base and a cell offset to an abstract cell.
+>
+> **Central types:** `expr` (inductive type, `6` constructors, [`ValuationTypes.v`](./rocq/ValuationTypes.v)); `vrecord` (record, `6` fields, [`ValuationTypes.v`](./rocq/ValuationTypes.v)); `amem` (definition, [`ValuationTypes.v`](./rocq/ValuationTypes.v)); `stmt` (inductive type, `6` constructors, [`EvalTransferApi.v`](./rocq/EvalTransferApi.v)).
+>
+> **Limits of the model:**
+>
+> - Expressions are integer-valued: there is no constructor for floating-point constants or operators, and a pointer is the integer identifier of a base. (`expr` in [`ValuationTypes.v`](./rocq/ValuationTypes.v))
+> - A concrete cell is uninitialized or a mathematical integer. (`cval` in [`ValuationTypes.v`](./rocq/ValuationTypes.v))
+> - The statement type has no loop and no call constructor; a call is a separate transfer taking a callee record whose body is an abstract summary function. (`stmt` in [`EvalTransferApi.v`](./rocq/EvalTransferApi.v))
+> - An abstract cell holds an optional interval and a may-be-uninitialized flag; memory is indexed by base and cell offset. (`acell` in [`ValuationTypes.v`](./rocq/ValuationTypes.v))
+>
+> **Operations:** `29` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `EvalTransfer_core` is a Rocq model of the core of Frama-C `34.0~beta` Eva that evaluates expressions and transfers statements: the `Valuation` cache of [`engine/evaluation.ml`](https://git.frama-c.com/pub/frama-c) (forward evaluation with alarms, backward reduction, the `reductness` and volatile bookkeeping) and the assignment, assumption, `switch` and call transfer of `engine/transfer_stmt.ml`, with the write-back of `domains/cvalue/cvalue_transfer.ml`. It is proved sound against an explicit concrete semantics, bridged to upstream CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`), extracted to OCaml, and validated offline against live Frama-C `34.0~beta` and a four-way `gcc`/`clang` C99 oracle.
 
 Where [`../engine-verified/README.md`](../engine-verified/README.md) and [`../rich-engine-verified/README.md`](../rich-engine-verified/README.md) verify standalone abstract interpreters of a mini AST, this stage verifies Eva's own evaluation mechanics: the cache records and their `reductness` (`Unreduced`, `Reduced`, `Created`, `Dull`, the four constructors of 34.0~beta; there is no `Dumped`), the volatile flag that blocks every reduction, the forward reductions triggered by alarms, the backward propagation through operators, casts and memory reads, the write-back of reduced lvalues, `Copy` against `Assign`, and the back-propagation of formals to actual arguments after a call.
@@ -47,7 +66,7 @@ The verification found **3 live defects** in Frama-C `34.0~beta`, each tracked o
 
 ## Summary of Verified Results
 
-- **4694 lines** of Rocq in 8 files: **40 theorems** and **148 lemmas**; 30 theorems closed under the global context and 10 depending only on the 4 standard `Stdlib.Reals` axioms (CompCert values and Flocq binary32); no axiom of our own, `0` `Admitted`.
+- **4680 lines** of Rocq in 8 files: **40 theorems** and **148 lemmas**; 30 theorems closed under the global context and 10 depending only on the 4 standard `Stdlib.Reals` axioms (CompCert values and Flocq binary32); no axiom of our own, `0` `Admitted`.
 - **28 operations** in the extracted `EVAL_TRANSFER_CORE` interface; the extraction has no `Obj.magic`, `assert false`, physical equality or mutable reference.
 - **Differential suite**: **213 oracle lines** agreeing byte for byte across `gcc -O2/-O0`, `clang -O2/-O0` and `clang` ASan/UBSan and all confirmed on the extracted core; **56 snippets** (747 concrete runs, 52 of them reaching the probe) on which both live Eva and the extracted core contain every concrete value; 14 direct checks of the cited upstream source lines; the 3 live defects reproduced.
 

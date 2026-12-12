@@ -173,6 +173,78 @@
   "theorems_reported": 222,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "sym_expr",
+    "file": "rocq/SymLocTypes.v",
+    "line": 52,
+    "text": "Key expressions have integer and float constants, scalar variables, dereferences, address-of, unary and binary operators and casts; struct fields and array indices are not constructors."
+   },
+   {
+    "at": "lower_cexp_tagged",
+    "file": "rocq/SymLocsCexp.v",
+    "line": 402,
+    "text": "Field and index offsets of the raw syntax are lowered to pointer additions; bitfields and fields not aligned on a byte are rejected."
+   },
+   {
+    "at": "scalar_ty",
+    "file": "rocq/SymLocTypes.v",
+    "line": 37,
+    "text": "Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors."
+   },
+   {
+    "at": "api_update",
+    "file": "rocq/SymLocApi.v",
+    "line": 146,
+    "text": "The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller."
+   }
+  ],
+  "model": "A state of maps keyed by symbolic expressions (constants, scalar variables, dereferences, address-of, operators and casts): a value per key, a dependency zone per key, and reverse indexes from bases to keys. Operations add, remove and invalidate keys and join states, and a concrete evaluator gives the expressions a value in a memory of cells.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/SymLocTypes.v",
+    "kind": "inductive",
+    "line": 52,
+    "name": "sym_expr"
+   },
+   {
+    "count": 4,
+    "file": "rocq/SymLocTypes.v",
+    "kind": "record",
+    "line": 2303,
+    "name": "sl_state"
+   },
+   {
+    "count": 3,
+    "file": "rocq/SymLocDomain.v",
+    "kind": "record",
+    "line": 72,
+    "name": "val_entry"
+   },
+   {
+    "count": 2,
+    "file": "rocq/SymLocTypes.v",
+    "kind": "record",
+    "line": 519,
+    "name": "cmem"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 97,
@@ -215,7 +287,7 @@
    "Qed": 424
   },
   "files": 8,
-  "lines": 8167,
+  "lines": 8153,
   "no_quantifier_or_binder": 45,
   "section_assumptions": {
    "Context": 0,

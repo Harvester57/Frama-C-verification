@@ -101,6 +101,78 @@
   "theorems_reported": 121,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "expr",
+    "file": "rocq/CilConstFold.v",
+    "line": 35,
+    "text": "Folded expressions are integer-kinded (constants, variables, unary and binary operators, casts, conditionals); statements, functions, declarations and pointer values have no type in the model."
+   },
+   {
+    "at": "atype",
+    "file": "rocq/CilTypes.v",
+    "line": 246,
+    "text": "Arithmetic types are an integer kind, a bit-field of an integer kind, or float or double; pointer, array, struct and function types are not constructors."
+   },
+   {
+    "at": "fdesc",
+    "file": "rocq/CilLayout.v",
+    "line": 55,
+    "text": "Layout takes field descriptors with a size, an alignment, an optional bit-field width and an alignment request; the type of a field is not represented."
+   },
+   {
+    "at": "otype",
+    "file": "rocq/CilInit.v",
+    "line": 33,
+    "text": "Initialized objects are trees of scalars, arrays, structs and unions whose scalar values are integers."
+   }
+  ],
+  "model": "Integer kinds with sizes read from a machine description record, integer conversions and promotions on arithmetic types, layout of a list of field descriptors, evaluation and folding of integer-kinded expressions, and elaboration of designated initializers into value trees. A small read-expression language models substitution of constant globals.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/CilTypes.v",
+    "kind": "inductive",
+    "line": 246,
+    "name": "atype"
+   },
+   {
+    "count": 6,
+    "file": "rocq/CilConstFold.v",
+    "kind": "inductive",
+    "line": 35,
+    "name": "expr"
+   },
+   {
+    "count": 4,
+    "file": "rocq/CilLayout.v",
+    "kind": "record",
+    "line": 55,
+    "name": "fdesc"
+   },
+   {
+    "count": 2,
+    "file": "rocq/CilInit.v",
+    "kind": "inductive",
+    "line": 53,
+    "name": "init"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 86,
@@ -145,7 +217,7 @@
    "Qed": 230
   },
   "files": 9,
-  "lines": 4647,
+  "lines": 4644,
   "no_quantifier_or_binder": 56,
   "section_assumptions": {
    "Context": 0,

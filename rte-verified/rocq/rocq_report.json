@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 72.088,
+  "build_time_seconds": 88.75,
   "rte_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 7,
@@ -33,8 +33,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/rte_core_rocq.ml": "518caa85d519f87fcdf47849da685c68b6cf1c6cd5b552e8df91bb77c9235b0f",
-    "extracted/rte_core_rocq.mli": "fc23705400f63d363dc1a49a8c8fb6776c6d4e49c55df144642bd1d6429ca849"
+    "extracted/rte_core_rocq.ml": "54aacc275c56ea05684471be73c5707f0c3b92b830ba068e0cb0b9b1af8ecacf",
+    "extracted/rte_core_rocq.mli": "a0e35980bd6bdf379eda3c1a6f62177c121440ddd7a503b008e51bb6cbc3cbbf"
   },
   "exported_operations_count": 45,
   "verified_operations_count": 35,
@@ -242,7 +242,7 @@
     "NegativeWitnesses.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6286,
+  "rocq_loc_total": 6283,
   "rocq_loc_by_file": {
     "RteTypes.v": 526,
     "RteFloat.v": 243,
@@ -257,14 +257,14 @@
     "RteMono.v": 396,
     "RteCompCertBridge.v": 318,
     "NegativeWitnesses.v": 180,
-    "Extract.v": 292
+    "Extract.v": 289
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/rte_core_rocq.ml": 6231,
-    "extracted/rte_core_rocq.mli": 1438
+    "extracted/rte_core_rocq.ml": 6328,
+    "extracted/rte_core_rocq.mli": 1445
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

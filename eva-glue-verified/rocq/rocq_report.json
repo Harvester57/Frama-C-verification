@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 10.567,
+  "build_time_seconds": 16.772,
   "eva_glue_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 13,
@@ -32,8 +32,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eva_glue_core_rocq.ml": "5bab16cbdfad461b3db6bf7fa74c8a7797f44d01e6dd0a6e9f40c917b01ee0eb",
-    "extracted/eva_glue_core_rocq.mli": "08d382c59549cead6afd0405aef7b90a3b47efca72e46e1713a0fc059b41bbb2"
+    "extracted/eva_glue_core_rocq.ml": "a16de12771d060d7dd8ca35717b14af296a9412886cef7b394506082bb993c68",
+    "extracted/eva_glue_core_rocq.mli": "165cbfed9002b157debe249890c029bc8cbf758d08e977989929a57071e3b095"
   },
   "exported_operations_count": 54,
   "verified_operations_count": 48,
@@ -229,7 +229,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 2944,
+  "rocq_loc_total": 2941,
   "rocq_loc_by_file": {
     "EvaGlueTypes.v": 148,
     "EvaAlarmset.v": 420,
@@ -240,12 +240,12 @@
     "EvaGlueApi.v": 82,
     "EvaGlueCompCertBridge.v": 471,
     "NegativeWitnesses.v": 214,
-    "Extract.v": 269
+    "Extract.v": 266
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/eva_glue_core_rocq.ml": 1268,
-    "extracted/eva_glue_core_rocq.mli": 464
+    "extracted/eva_glue_core_rocq.ml": 1301,
+    "extracted/eva_glue_core_rocq.mli": 467
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

@@ -69,6 +69,78 @@
   "theorems_reported": 104,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "rstmt",
+    "file": "rocq/RichEngineApi.v",
+    "line": 132,
+    "text": "The statement syntax has no goto or label constructor, and a call names its callee by identifier; there is no call through a function pointer."
+   },
+   {
+    "at": "rich_prog",
+    "file": "rocq/RichEngineApi.v",
+    "line": 213,
+    "text": "The program syntax has no global variable: a program is a list of composite definitions, a list of functions and an entry identifier."
+   },
+   {
+    "at": "rt_fun_body",
+    "file": "rocq/RichTransfer.v",
+    "line": 1910,
+    "text": "The depth of analyzed calls is bounded by a parameter; deeper calls and recursion beyond the bound use a fallback result."
+   },
+   {
+    "at": "rich_next",
+    "file": "rocq/RichEngineApi.v",
+    "line": 284,
+    "text": "Arguments of the analyzed function are integer intervals."
+   }
+  ],
+  "model": "An abstract interpreter over programs given as composite definitions and functions, whose bodies are typed expressions and structured statements including direct calls and switch, translated to CompCert Clight. An abstract state is bottom or a triple of a temporaries map, a block-indexed memory of typed slices, and an octagon state.",
+  "types": [
+   {
+    "count": 11,
+    "file": "rocq/RichEngineApi.v",
+    "kind": "inductive",
+    "line": 81,
+    "name": "rexpr"
+   },
+   {
+    "count": 14,
+    "file": "rocq/RichEngineApi.v",
+    "kind": "inductive",
+    "line": 132,
+    "name": "rstmt"
+   },
+   {
+    "count": 2,
+    "file": "rocq/RichEngineApi.v",
+    "kind": "inductive",
+    "line": 147,
+    "name": "rcases"
+   },
+   {
+    "count": 2,
+    "file": "rocq/RichEval.v",
+    "kind": "inductive",
+    "line": 52,
+    "name": "rstate"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 34,
@@ -111,7 +183,7 @@
    "Qed": 338
   },
   "files": 10,
-  "lines": 7550,
+  "lines": 7541,
   "no_quantifier_or_binder": 8,
   "section_assumptions": {
    "Context": 0,

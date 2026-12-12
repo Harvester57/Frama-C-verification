@@ -1,6 +1,6 @@
 {
   "stage": "logic-eval-ext-verified",
-  "frama_c_version": "34.0~beta (Selenium)",
+  "frama_c_version": "35.0~~dev (Bromine)",
   "seed": 42,
   "status": "passed",
   "oracle_programs": 75,

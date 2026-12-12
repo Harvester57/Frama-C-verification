@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 21.215,
+  "build_time_seconds": 35.86,
   "eva_infra_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -28,8 +28,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eva_infra_core_rocq.ml": "8d5185cab9fa5abdd76e7db1f6a60461a9f2656a9d09b96dee5c20659e50aede",
-    "extracted/eva_infra_core_rocq.mli": "ae87d24ebc9486e2ab72122179969562e0bc74aee112fecd6af7541eb49e3a8b"
+    "extracted/eva_infra_core_rocq.ml": "095e9b022fc424154e6f113c2b1b981ae756ffb271895caee8b171cb1893f578",
+    "extracted/eva_infra_core_rocq.mli": "9f270dcb10ddd3202c62ea1089499120ecee26a473816974f401120fdedc855d"
   },
   "exported_operations_count": 63,
   "assumptions_checked": 107,
@@ -237,7 +237,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3521,
+  "rocq_loc_total": 3507,
   "rocq_loc_by_file": {
     "EvaAstSpec.v": 778,
     "EvaAutomata.v": 257,
@@ -247,12 +247,12 @@
     "EvaInfraApi.v": 353,
     "EvaInfraCompCertBridge.v": 253,
     "NegativeWitnesses.v": 348,
-    "Extract.v": 351
+    "Extract.v": 337
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/eva_infra_core_rocq.ml": 2071,
-    "extracted/eva_infra_core_rocq.mli": 614
+    "extracted/eva_infra_core_rocq.ml": 2136,
+    "extracted/eva_infra_core_rocq.mli": 620
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

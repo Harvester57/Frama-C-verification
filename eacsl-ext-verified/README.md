@@ -1,5 +1,24 @@
 # `EacslExt_core`: Formally Verified Model of the Extended Frama-C E-ACSL Subsystems
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A set of models of runtime-checking subsystems: contract behaviours as records of evaluated booleans with behaviour counting, a table of labelled pre-state values, a trie of memory blocks with address, size, flags and initialisation bits plus a list of safe locations, a temporal state of timestamped blocks, and term types for logic normalisation and an intermediate expression language. Operations are lookups, validity and initialisation queries, and checks over these records.
+>
+> **Central types:** `bt_state` (record, `2` fields, [`EacslExtBittree.v`](./rocq/EacslExtBittree.v)); `pt_tree` (inductive type, `3` constructors, [`EacslExtBittree.v`](./rocq/EacslExtBittree.v)); `bt_block` (record, `5` fields, [`EacslExtBittree.v`](./rocq/EacslExtBittree.v)); `behavior_eval` (record, `3` fields, [`EacslExtContract.v`](./rocq/EacslExtContract.v)).
+>
+> **Limits of the model:**
+>
+> - A contract behaviour is a record of already evaluated booleans for its assumes, requires and ensures clauses, not a predicate syntax tree. (`behavior_eval` in [`EacslExtContract.v`](./rocq/EacslExtContract.v))
+> - Logic terms of the normaliser model have constant, numof, sum and call forms only. (`lterm` in [`EacslExtLogic.v`](./rocq/EacslExtLogic.v))
+> - The intermediate-language expression type has constant, variable, coercion and conditional forms over four arithmetic types. (`il_exp` in [`EacslExtLogic.v`](./rocq/EacslExtLogic.v))
+> - A memory block is an integer address, a size, two flags and a list of initialisation bits; block contents are not stored. (`bt_block` in [`EacslExtBittree.v`](./rocq/EacslExtBittree.v))
+>
+> **Operations:** `43` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `29` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 44 of the verification campaign. `EacslExt_core` formalizes the remaining Frama-C E-ACSL subsystems outside Stage 33 ([`../eacsl-verified/README.md`](../eacsl-verified/README.md), issues `#182`-`#191`) in Rocq 9.2 against upstream CompCert 3.18, extracts the verified core to OCaml 5.5.2, and validates it differentially offline against the live plugin and both its `segment` and `bittree` C runtimes.
 
 Upstream under test: Frama-C `35.0~~dev (Bromine)`, git commit `438c6df4c2`, from local image `framac-dropin-src:local` (see [`../docs/PLAN_EACSL_EXT_VERIFIED.md`](../docs/PLAN_EACSL_EXT_VERIFIED.md)).
@@ -18,8 +37,8 @@ Modeled subsystems (upstream paths under `plugins/e-acsl/src/` and `plugins/e-ac
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | Proved statements | 146 (131 Theorems + 15 Lemmas), 0 `Admitted` |
 | Assumption audit (every Theorem) | 124 closed, 5 Stdlib.Reals only, 2 Stdlib.Reals + CompCert `Events` parameters (all 7 in the bridge), 0 unexpected axioms |
-| Rocq sources | 8 files, 3,350 lines (largest: [`./rocq/EacslExtBittree.v`](./rocq/EacslExtBittree.v), 547) |
-| Extracted OCaml | [`./rocq/extracted/eacsl_ext_core_rocq.ml`](./rocq/extracted/eacsl_ext_core_rocq.ml) (2,122 lines) and `.mli` (642 lines); 72 `api_*` operations (43 verified + 29 `_upstream`) |
+| Rocq sources | 8 files, 3,347 lines (largest: [`./rocq/EacslExtBittree.v`](./rocq/EacslExtBittree.v), 547) |
+| Extracted OCaml | [`./rocq/extracted/eacsl_ext_core_rocq.ml`](./rocq/extracted/eacsl_ext_core_rocq.ml) (2,187 lines) and `.mli` (642 lines); 72 `api_*` operations (43 verified + 29 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 28 confirmed, issues `#254` to `#281` |
 

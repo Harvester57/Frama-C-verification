@@ -32,7 +32,7 @@ Rocq `9.2`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OC
 | [`./rocq/EvalTransferApi.v`](./rocq/EvalTransferApi.v) | 393 | 3 | 6 | Interface, statement interpreter |
 | [`./rocq/EvalTransferCompCertBridge.v`](./rocq/EvalTransferCompCertBridge.v) | 291 | 16 | 5 | CompCert `3.18` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 325 | 9 | 6 | Defect refutations, fixed specifications, traps |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 248 | 0 | 0 | Audit directives and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 234 | 0 | 0 | Audit directives and extraction |
 
 ### 1.4 Axiom partition
 

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -350,6 +351,76 @@ def test_extraction_hygiene_and_api_ops() -> None:
     assert exported == expected, f"Mismatch: missing={expected - exported}, extra={exported - expected}"
 
 
+OPERATION_CHECK_KINDS = (
+    "property",
+    "reference",
+    "twin",
+    "lattice_law",
+    "non_interference",
+    "defect_contrast",
+)
+
+
+def _probe_definition(src: str, name: str) -> str:
+    """The text of a top-level definition of the probe, up to the next one."""
+    start = src.index(f"\nlet {name} ")
+    end = src.find("\nlet ", start + 1)
+    return src[start : end if end != -1 else len(src)]
+
+
+def _probe_called_ops() -> set[str]:
+    src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    return set(re.findall(r'mark "(api_[A-Za-z0-9_]+)"', _probe_definition(src, "exercise_all_86_ops")))
+
+
+@pytest.mark.unit
+def test_diff_probe_suite_lists_follow_the_code() -> None:
+    """An operation a suite list names is used in the function of that suite."""
+    src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    assert len(_probe_called_ops()) == 86
+    suites = {
+        "lattice_law_ops": "run_taint_core_lattice_and_ni",
+        "non_interference_ops": "run_taint_core_lattice_and_ni",
+        "defect_contrast_ops": "run_part_e_bug_contrasts",
+    }
+    for list_name, function in suites.items():
+        listed = re.findall(r'"(api_[A-Za-z0-9_]+)"', _probe_definition(src, list_name))
+        assert listed, list_name
+        body = _probe_definition(src, function)
+        for op in listed:
+            # z_var and z_byte build their zone with api_z_inject
+            used = f"T.{op}" in body or (op == "api_z_inject" and "z_var" in body)
+            assert used, f"{op} is in {list_name} but {function} does not use it"
+        assert set(listed) <= set(REQUIRED_TAINT_OPS)
+    kinds = re.findall(r'"([a-z_]+)"', _probe_definition(src, "op_check_kinds"))
+    assert tuple(kinds) == OPERATION_CHECK_KINDS
+
+
+OP_CHECK_MUTANTS = DIFF_DIR / "op_check_mutants.py"
+
+
+@pytest.mark.unit
+def test_op_check_mutants_apply_to_the_committed_core(tmp_path: Path) -> None:
+    """Every mutant can be written: its text is in the committed extraction, and each operation of a suite
+    list has a wrong result defined for its result type.  Running them needs OCaml (the test below)."""
+    res = subprocess.run(
+        [sys.executable, str(OP_CHECK_MUTANTS), "generate", str(tmp_path / "out")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    names = (tmp_path / "out" / "mutants.txt").read_text(encoding="utf-8").split()
+    assert len(names) == len(set(names))
+    src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    listed = {
+        op
+        for suite in ("lattice_law_ops", "non_interference_ops", "defect_contrast_ops")
+        for op in re.findall(r'"(api_[A-Za-z0-9_]+)"', _probe_definition(src, suite))
+    }
+    assert {name.split("__")[1] for name in names if name.startswith("result__")} == listed
+
+
 @pytest.mark.unit
 def test_c99_oracle_structure() -> None:
     src = (DIFF_DIR / "c99_taint_oracle.c").read_text(encoding="utf-8")
@@ -369,10 +440,27 @@ def test_diff_report_parts_a_through_e() -> None:
     assert rep["schema_version"] == 1
     assert rep["status"] == "passed"
     assert rep["passed"] is True
-    assert rep["api_exported_ops"] == 86
-    assert rep["ops_tested"] == 86
+    assert rep["api_exported_ops"] == len(REQUIRED_TAINT_OPS)
+    assert rep["ops_tested"] == len(REQUIRED_TAINT_OPS)
     assert rep["api_ops_missing"] == []
     assert rep["api_ops_unexpected"] == []
+
+    # Per operation: an operation is asserted, or it is one of those the probe only calls.
+    checks = rep["part_e_operation_checks"]
+    assert checks["failures"] == 0
+    assert checks["failure_samples"] == []
+    assert checks["twin_control_cases_differing"] > 0
+    assert checks["compared_with_stock_frama_c"] == []
+    rows = {row["op"]: row["checks"] for row in checks["operations"]}
+    assert set(rows) == set(REQUIRED_TAINT_OPS)
+    called_only = set(checks["called_only"])
+    assert called_only == {op for op, kinds in rows.items() if not kinds}
+    assert called_only <= _probe_called_ops()
+    assert checks["asserted"] == len(rows) - len(called_only) == rep["ops_asserted"]
+    for op, kinds in rows.items():
+        for kind, counts in kinds.items():
+            assert kind in OPERATION_CHECK_KINDS, (op, kind)
+            assert counts["evaluated"] > 0 and counts["failed"] == 0, (op, kind)
 
     # Part A
     part_a = rep["part_a_oracle"]
@@ -506,3 +594,48 @@ def test_offline_docker_diff_suite(tmp_path: Path) -> None:
         assert rep["passed"] is True
     finally:
         subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+MUTANT_RUN_TIMEOUT = 1800
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run the offline mutant run")
+def test_offline_docker_op_check_mutants(tmp_path: Path) -> None:
+    """What the probe says each operation's result reaches is tested on changed copies of the extraction: an
+    assertion of the operation fails for each body mutant, and each suite fails for a wrong result of each
+    operation its list names."""
+    out = tmp_path / "in"
+    subprocess.run([sys.executable, str(OP_CHECK_MUTANTS), "generate", str(out)], check=True)
+    cid = subprocess.check_output(
+        [
+            "docker",
+            "create",
+            "--network=none",
+            FRAMAC_IMAGE,
+            "bash",
+            "-lc",
+            "cp -r /tmp/in /tmp/work && bash /tmp/work/run.sh",
+        ],
+        text=True,
+    ).strip()
+    try:
+        subprocess.run(["docker", "cp", str(out), f"{cid}:/tmp/in"], check=True)
+        res = subprocess.run(
+            ["docker", "start", "-a", cid],
+            timeout=MUTANT_RUN_TIMEOUT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        assert res.returncode == 0, res.stderr[-2000:]
+    finally:
+        subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log = tmp_path / "mutants.log"
+    log.write_text(res.stdout, encoding="utf-8")
+    verdict = subprocess.run(
+        [sys.executable, str(OP_CHECK_MUTANTS), "check", str(log)], capture_output=True, text=True, check=False
+    )
+    assert verdict.returncode == 0, verdict.stdout

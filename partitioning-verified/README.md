@@ -1,5 +1,24 @@
 # Formally Verified `Partitioning_core` Prototype (Rocq 9.2 + Upstream CompCert 3.18 `Clight` / `ClightBigstep` + C99 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Partition keys made of a rationing stamp, a branch history, a stack of loop-unrolling markers, a list of splits and an optional return split; partitioned stores and flows are lists of key and abstract-state buckets of the sibling engine stage plus an alarm set. Transfers apply slevel, split, merge and unroll directives over a directive-annotated mini statement language, and an iterator walks a weak topological ordering of integer nodes.
+>
+> **Central types:** `part_key` (record, `5` fields, [`PartitionTypes.v`](./rocq/PartitionTypes.v)); `pflow` (record, `2` fields, [`PartitionTypes.v`](./rocq/PartitionTypes.v)); `pstore` (record, `2` fields, [`PartitionTypes.v`](./rocq/PartitionTypes.v)); `part_stmt` (inductive type, `9` constructors, [`PartitionApi.v`](./rocq/PartitionApi.v)).
+>
+> **Limits of the model:**
+>
+> - The statement syntax is the mini statement type of the sibling engine stage wrapped with directive constructors; neither type has a constructor for function calls, goto or switch. (`part_stmt` in [`PartitionApi.v`](./rocq/PartitionApi.v))
+> - A split in a key is a pair of integers (split identifier and value); the split expression is not stored in the key. (`part_key` in [`PartitionTypes.v`](./rocq/PartitionTypes.v))
+> - Ascending and descending iteration are bounded by fuel counters in the widening configuration. (`widen_config` in [`PartitionTypes.v`](./rocq/PartitionTypes.v))
+> - The iterator works on an association list from integer node identifiers to partitioned stores; the transfer function of each node is an argument. (`api_p_wto_eval` in [`PartitionApi.v`](./rocq/PartitionApi.v))
+>
+> **Operations:** `64` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype of Frama-C `34.0~beta`'s Eva state partitioning, automatic loop unrolling, return-value splitting, and Bourdoncle WTO fixpoint iteration subsystem (`partitioning/partition.ml`, `trace_partitioning.ml`, `auto_loop_unroll.ml`, `split_return.ml`, `per_stmt_slevel.ml`, `engine/iterator.ml`, `utils/widen.ml`) (**60 exported operations**).
 
 The theory `PartitioningVerified` is proved in **Rocq 9.2.0** with **zero `Admitted`** and **zero custom axioms**, composed directly and read-only on the six sibling theories [`Ival_core`](../ival-verified/README.md), [`Fval_core`](../fval-verified/README.md), [`Offsetmap_core`](../offsetmap-verified/README.md), [`Cvalue_core`](../cvalue-verified/README.md), [`Model_core`](../model-verified/README.md), and [`Engine_core`](../engine-verified/README.md) (no proof duplication, no edits to sibling `.v` files), and proved sound against upstream **CompCert `3.18`** `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}` with zero manual CompCert mirrors. It is extracted to native **OCaml 5.5.2** with the three audited shims of [`../fval-verified/rocq/`](../fval-verified/README.md) (byte-identical copies), and validated offline against live **Frama-C 34.0~beta** Eva and a 4-way C99 `gcc`/`clang` ground-truth oracle, with zero modifications to Frama-C itself.
@@ -9,7 +28,7 @@ The theory `PartitioningVerified` is proved in **Rocq 9.2.0** with **zero `Admit
 ## File Index
 
 - **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`partitioning-rocq:local`; byte-identical `ARG`/`FROM`/`RUN`/`ENV` layers before `LABEL` to [`../engine-verified/docker/Dockerfile.rocq`](../engine-verified/docker/Dockerfile.rocq) for Docker layer-cache sharing)
-- **Rocq Formalization & Proofs (`6,993` LoC across `8` `.v` files, `273` proved statements = `162` Theorems + `111` Lemmas, recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) by [`./rocq/verify.sh`](./rocq/verify.sh)):**
+- **Rocq Formalization & Proofs (`6,980` LoC across `8` `.v` files, `273` proved statements = `162` Theorems + `111` Lemmas, recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) by [`./rocq/verify.sh`](./rocq/verify.sh)):**
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `PartitioningVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified EngineVerified`
   - [`./rocq/PartitionTypes.v`](./rocq/PartitionTypes.v): partition keys (`part_key`, `loop_marker`, total lexicographic order), directives (`PDSlevel`, `PDMergeAll`, `PDSplit`, `PDMerge`, `PDUnroll`, `PDMergeAfterLoop`, `PDSplitReturn`), partitioned `pstore`/`pflow`/`pout`, loop-unroll bound AST, Bourdoncle WTO component tree (`wto_elem`), widening config, well-formedness, and bucket-union concretizations (`744` LoC, `10` Theorems, `18` Lemmas)
   - [`./rocq/PartitionStore.v`](./rocq/PartitionStore.v): partitioned `Store` and `Flow` operations (`empty`, `singleton`, `top`, `add`, `join`/`union`, `widen`, `narrow`, `is_included`, `collapse`, `enforce_slevel`, `ration`, `split_branch`, `split_values`, `merge_split`, `merge_all`, `merge_after_loop`, `tag_return`, `flow_to_store`, `store_to_flow`, `pflow_transfer`, `sanitize`) with well-formedness and bucket-union soundness (`1,629` LoC, `62` Theorems, `50` Lemmas)
@@ -18,10 +37,10 @@ The theory `PartitioningVerified` is proved in **Rocq 9.2.0** with **zero `Admit
   - [`./rocq/PartitionApi.v`](./rocq/PartitionApi.v): partitioned branch splitting, dynamic hint extraction, return-key extraction, partitioned Clight statement transfer (`ptransfer_stmt`, `panalyze_stmt`), directive-annotated `part_stmt` analyzer, and 60-operation non-dependent `PARTITIONING_CORE` extraction API (`api_p_exported_ops := 60`) (`881` LoC, `15` Theorems, `1` Lemma)
   - [`./rocq/PartitionCompCertBridge.v`](./rocq/PartitionCompCertBridge.v): end-to-end soundness against upstream CompCert `3.18` `Clight` and `ClightBigstep.exec_stmt` (`exec_stmt_partitioned_sound`, `exec_loop_unroll_clight_sound`, `exec_loop_auto_unroll_clight_sound`, `wto_loop_head_clight_sound`, `partitioned_zero_alarm_safety`, `partitioned_Sset_no_alarm_defined`, `partitioned_Sassign_no_alarm_progress`, and concrete `Mem.alloc` non-vacuity witness `partitioned_clight_loop_nonvacuity_witness`) (`1,556` LoC, `35` Theorems, `22` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): `12` closed negative-witness theorems (`Closed under the global context`, `315` LoC) refuting all `4` live Frama-C `34.0~beta` defects (`PART-01`..`PART-04`, GitHub Issues `#68`..`#71`) and proving the corrected specifications
-  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level `Theorem` (`162`/`162`) and OCaml extraction directives (`482` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level `Theorem` (`162`/`162`) and OCaml extraction directives (`469` LoC)
 - **Audited Shims, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC): byte-identical to [`../fval-verified/rocq/`](../fval-verified/README.md)
-  - [`./rocq/extracted/partitioning_core_rocq.ml`](./rocq/extracted/partitioning_core_rocq.ml) (`14,345` LoC), [`./rocq/extracted/partitioning_core_rocq.mli`](./rocq/extracted/partitioning_core_rocq.mli) (`3,364` LoC)
+  - [`./rocq/extracted/partitioning_core_rocq.ml`](./rocq/extracted/partitioning_core_rocq.ml) (`14,592` LoC), [`./rocq/extracted/partitioning_core_rocq.mli`](./rocq/extracted/partitioning_core_rocq.mli) (`3,393` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh) (`6` gates), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & C99 Oracle:**
   - [`./diff/c99_partitioning_oracle.c`](./diff/c99_partitioning_oracle.c) (`1,408` LoC, `40` programs), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`1,616` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`159` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -51,10 +70,10 @@ Proof metrics come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (wr
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 Proof Suite** | PASS | `273` proved statements (`162` Theorems + `111` Lemmas) across `6,993` LoC in `8` `.v` files; isolated 7-theory offline dune build (`72.037s`); **`0` `Admitted`**, **`0` custom axioms** |
+| **Rocq 9.2.0 Proof Suite** | PASS | `273` proved statements (`162` Theorems + `111` Lemmas) across `6,980` LoC in `8` `.v` files; isolated 7-theory offline dune build (`72.037s`); **`0` `Admitted`**, **`0` custom axioms** |
 | **`Print Assumptions` Audit** | PASS | `162`/`162` theorems audited: `137` `Closed under the global context` (100% of `PartitionTypes`, `PartitionStore`, `WtoIterator`, `LoopUnroll`, `NegativeWitnesses`), `11` `Stdlib.Reals`-only, `14` `Stdlib.Reals` + CompCert `Events` parameters (`exec_stmt`), `0` unexpected axioms |
 | **Upstream CompCert `3.18` Clight Bridge** | PASS | `35` Theorems + `22` Lemmas in [`./rocq/PartitionCompCertBridge.v`](./rocq/PartitionCompCertBridge.v) directly importing `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`; concrete `Mem.alloc` non-vacuity witness; `0` manual mirrors |
-| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/partitioning_core_rocq.ml` (`14,345` LoC) + `.mli` (`3,364` LoC); `60` exported ops; **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; byte-identical to fresh extraction |
+| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/partitioning_core_rocq.ml` (`14,592` LoC) + `.mli` (`3,393` LoC); `60` exported ops; **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; byte-identical to fresh extraction |
 | **Part A: Extracted `Partitioning_core` API** | PASS | `16,404` API cases (store/flow slevel collapse, rationing, splitting, merging, auto-loop-unroll exactness and hazard rejection, WTO delay/period schedule, end-to-end `api_p_analyze`/`api_p_analyze_part`): **`0` soundness failures**, `0` crashes |
 | **Part B: C99 `gcc`/`clang` Oracle Programs** | PASS | `40` programs across `6` groups, `680` concrete records bit-for-bit identical across `gcc`/`clang` (`-O2`/`-O0`) + ASan/UBSan; `7,077` Frama-C checks across `7` monotonic partitioning configs: **`0` soundness failures**, `0` crashes; alarms drop `34 -> 1`, tighter variables rise `0 -> 40` (`0` wider) |
 | **Part C: Seeded Generated Snippets** | PASS | `120` snippets, `1,188` concrete runs (`ubsan+asan+msan` clean); `8,316` Frama-C checks across `7` configs: **`0` soundness failures**, `0` crashes |

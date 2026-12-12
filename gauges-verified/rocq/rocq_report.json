@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 72.094,
+  "build_time_seconds": 118.288,
   "gauges_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,8 +27,8 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/gauges_core_rocq.ml": "f9f7a536bb2b6d6c6732da326347324a5f80481d141996b5507f05fb7c5c43c3",
-    "extracted/gauges_core_rocq.mli": "799b22035d36e4435fc3266d7e61ff675a8622c5b9386c0fb001df985056b0da"
+    "extracted/gauges_core_rocq.ml": "bc91e28c4528185cfcbb1f199db1fc542916060f25912460da09309687bede92",
+    "extracted/gauges_core_rocq.mli": "2e673f4f2c11572183304a804666467a952934395ff58fa2099232c07ba4eee1"
   },
   "exported_operations_count": 125,
   "assumptions_checked": 379,
@@ -503,7 +503,7 @@
     "NegativeWitnesses.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 12819,
+  "rocq_loc_total": 12795,
   "rocq_loc_by_file": {
     "GaugesTypes.v": 924,
     "GaugesBounds.v": 2636,
@@ -513,12 +513,12 @@
     "GaugesApi.v": 669,
     "GaugesCompCertBridge.v": 2259,
     "NegativeWitnesses.v": 838,
-    "Extract.v": 713
+    "Extract.v": 689
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/gauges_core_rocq.ml": 3251,
-    "extracted/gauges_core_rocq.mli": 1045
+    "extracted/gauges_core_rocq.ml": 3452,
+    "extracted/gauges_core_rocq.mli": 1068
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -756,7 +756,7 @@
     "schema_version": 1,
     "status": "passed",
     "passed": true,
-    "frama_c_version": "34.0~beta",
+    "frama_c_version": "35.0~~dev",
     "known_bug_ids": [
       "bug_gauges_absolute_pointer_wrap",
       "bug_gauges_pointer_narrow_cast"

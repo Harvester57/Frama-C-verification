@@ -117,6 +117,78 @@
   "theorems_reported": 162,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "part_stmt",
+    "file": "rocq/PartitionApi.v",
+    "line": 435,
+    "text": "The statement syntax is the mini statement type of the sibling engine stage wrapped with directive constructors; neither type has a constructor for function calls, goto or switch."
+   },
+   {
+    "at": "part_key",
+    "file": "rocq/PartitionTypes.v",
+    "line": 40,
+    "text": "A split in a key is a pair of integers (split identifier and value); the split expression is not stored in the key."
+   },
+   {
+    "at": "widen_config",
+    "file": "rocq/PartitionTypes.v",
+    "line": 527,
+    "text": "Ascending and descending iteration are bounded by fuel counters in the widening configuration."
+   },
+   {
+    "at": "api_p_wto_eval",
+    "file": "rocq/PartitionApi.v",
+    "line": 763,
+    "text": "The iterator works on an association list from integer node identifiers to partitioned stores; the transfer function of each node is an argument."
+   }
+  ],
+  "model": "Partition keys made of a rationing stamp, a branch history, a stack of loop-unrolling markers, a list of splits and an optional return split; partitioned stores and flows are lists of key and abstract-state buckets of the sibling engine stage plus an alarm set. Transfers apply slevel, split, merge and unroll directives over a directive-annotated mini statement language, and an iterator walks a weak topological ordering of integer nodes.",
+  "types": [
+   {
+    "count": 5,
+    "file": "rocq/PartitionTypes.v",
+    "kind": "record",
+    "line": 40,
+    "name": "part_key"
+   },
+   {
+    "count": 2,
+    "file": "rocq/PartitionTypes.v",
+    "kind": "record",
+    "line": 568,
+    "name": "pflow"
+   },
+   {
+    "count": 2,
+    "file": "rocq/PartitionTypes.v",
+    "kind": "record",
+    "line": 560,
+    "name": "pstore"
+   },
+   {
+    "count": 9,
+    "file": "rocq/PartitionApi.v",
+    "kind": "inductive",
+    "line": 435,
+    "name": "part_stmt"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 137,
@@ -159,7 +231,7 @@
    "Qed": 273
   },
   "files": 8,
-  "lines": 6993,
+  "lines": 6980,
   "no_quantifier_or_binder": 15,
   "section_assumptions": {
    "Context": 0,

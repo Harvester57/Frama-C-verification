@@ -75,7 +75,7 @@ Every Docker run is offline (`--network=none`) and uses `docker create`, `docker
 
 | Item | Value |
 | :--- | :--- |
-| Rocq sources | 9 files, 4803 lines, the largest has 767 lines |
+| Rocq sources | 9 files, 4789 lines, the largest has 767 lines |
 | Proved statements | 151 theorems and 69 lemmas, 0 `Admitted` |
 | Axiom audit | 143 closed under the global context, 4 with the `Stdlib.Reals` axioms, 4 with those and the CompCert `Events` parameters; the 8 that are not closed are in the bridge; 0 custom axioms |
 | Extraction | 64 operations, byte-identical to the committed files, no `Obj.magic`, `assert false`, `==` or mutable reference |

@@ -29,8 +29,8 @@ Proof counts, LoC, extraction SHA-256 digests, and `Print Assumptions` totals ar
 | [`./rocq/InitScopingApi.v`](./rocq/InitScopingApi.v) | 213 | 4 | 0 | 4 | 0 | 0 |
 | [`./rocq/InitScopingCompCertBridge.v`](./rocq/InitScopingCompCertBridge.v) | 1,471 | 28 | 48 | 22 | 5 | 1 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 341 | 17 | 0 | 17 | 0 | 0 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 406 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6,577** | **109** | **128** | **103** | **5** | **1** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 393 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **6,564** | **109** | **128** | **103** | **5** | **1** |
 
 ### Axiom Partition
 
@@ -56,7 +56,7 @@ Proof counts, LoC, extraction SHA-256 digests, and `Print Assumptions` totals ar
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Extracted artifacts:** [`./rocq/extracted/init_scoping_core_rocq.ml`](./rocq/extracted/init_scoping_core_rocq.ml) (`2,718` LoC, SHA-256 `beb34788df9d54cccfa7c3c9e6135865a13ff349b27ef93b045a71bce0415e8e`) and [`./rocq/extracted/init_scoping_core_rocq.mli`](./rocq/extracted/init_scoping_core_rocq.mli) (`706` LoC, SHA-256 `64708c04da1c949be0c26170b20f41e3766072a80f345fee8988a5b6aed695ee`).
+- **Extracted artifacts:** [`./rocq/extracted/init_scoping_core_rocq.ml`](./rocq/extracted/init_scoping_core_rocq.ml) (`2,843` LoC, SHA-256 `a6da9eb293a18d517dee6b8e6ebf61d9a93f56222a18954be01a44ef8cd3d9ec`) and [`./rocq/extracted/init_scoping_core_rocq.mli`](./rocq/extracted/init_scoping_core_rocq.mli) (`706` LoC, SHA-256 `c3a32dc867c73bc1125e56fc3be0437049e19de49d542171e3894862d22686a8`).
 - **Extraction hygiene:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`, `0` occurrences of float pruning stubs, and `0` references to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array`, or `Bytes`.
 - **Byte-identical shims:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), and [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC) are byte-identical copies of [`../fval-verified/rocq/`](../fval-verified/README.md) (audited in [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md)).
 - **Trusted toolchain:** Rocq `9.2.0` kernel and OCaml extractor, `coq-compcert.3.18`, `coq-flocq.4.2.2`, OCaml `5.5.2`, `zarith.1.14` / GMP, GCC / glibc for `float_shim_stubs.c`, and the five read-only sibling theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`).

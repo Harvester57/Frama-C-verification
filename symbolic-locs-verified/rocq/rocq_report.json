@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 80.928,
+  "build_time_seconds": 138.583,
   "symbolic_locs_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -30,8 +30,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/symbolic_locs_core_rocq.ml": "70cf2b7457ae49d35108b97c77b3c070c369e42da6f759b284d60dd2a8f4c56f",
-    "extracted/symbolic_locs_core_rocq.mli": "8de31b3b6e71ef29c79390394827bb2f7a1e7df1d851aa87b00ec52a84d23919"
+    "extracted/symbolic_locs_core_rocq.ml": "8c5431a0066bdbde4330b5804ca1116d40fb0dc13e24f8c0662732d145b5db73",
+    "extracted/symbolic_locs_core_rocq.mli": "7819b72cfc2e9b99aa3845fbe59660c1cd17bc8d37739373d88f95e1a8cbc89d"
   },
   "exported_operations_count": 121,
   "assumptions_checked": 222,
@@ -346,7 +346,7 @@
     "NegativeWitnesses.v": 20,
     "Extract.v": 0
   },
-  "rocq_loc_total": 8167,
+  "rocq_loc_total": 8153,
   "rocq_loc_by_file": {
     "SymLocTypes.v": 2352,
     "SymLocState.v": 1178,
@@ -355,14 +355,14 @@
     "SymLocApi.v": 403,
     "SymLocCompCertBridge.v": 1202,
     "NegativeWitnesses.v": 497,
-    "Extract.v": 592
+    "Extract.v": 578
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/symbolic_locs_core_rocq.ml": 4937,
-    "extracted/symbolic_locs_core_rocq.mli": 1297
+    "extracted/symbolic_locs_core_rocq.ml": 5105,
+    "extracted/symbolic_locs_core_rocq.mli": 1313
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

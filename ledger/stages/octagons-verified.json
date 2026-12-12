@@ -188,6 +188,78 @@
   "theorems_reported": 299,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "oct_binop",
+    "file": "rocq/OctCexp.v",
+    "line": 1223,
+    "text": "The expression tree has constants, variable reads, negation, addition, subtraction, pointer-offset forms, comparisons and casts; multiplication, division, shifts and bitwise operators have no constructor."
+   },
+   {
+    "at": "oct_cexp",
+    "file": "rocq/OctCexp.v",
+    "line": 1231,
+    "text": "A variable read is a variable identifier carrying its abstract values and a type tag; offsets inside a variable are not part of the expression tree."
+   },
+   {
+    "at": "oct_val",
+    "file": "rocq/OctTypes.v",
+    "line": 235,
+    "text": "Float bounds are double-precision intervals; there is no single-precision case."
+   },
+   {
+    "at": "oct_cexp",
+    "file": "rocq/OctCexp.v",
+    "line": 1231,
+    "text": "Each expression node carries an optional abstract value supplied by the caller."
+   }
+  ],
+  "model": "The state holds, for ordered pairs of variable identifiers, a diamond bounding the sum and the difference of the two variables, together with per-variable intervals and relation and dependency indexes kept in Patricia trees. A bound is an integer interval with congruence or a double-precision float interval, and transfer functions read a typed expression tree.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/OctTypes.v",
+    "kind": "inductive",
+    "line": 235,
+    "name": "oct_val"
+   },
+   {
+    "count": 2,
+    "file": "rocq/OctTypes.v",
+    "kind": "record",
+    "line": 364,
+    "name": "diamond"
+   },
+   {
+    "count": 4,
+    "file": "rocq/OctTypes.v",
+    "kind": "record",
+    "line": 585,
+    "name": "oct_state"
+   },
+   {
+    "count": 5,
+    "file": "rocq/OctCexp.v",
+    "kind": "inductive",
+    "line": 1231,
+    "name": "oct_cexp"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 98,
@@ -229,7 +301,7 @@
    "Qed": 510
   },
   "files": 9,
-  "lines": 14626,
+  "lines": 14602,
   "no_quantifier_or_binder": 18,
   "section_assumptions": {
    "Context": 5,

@@ -382,7 +382,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     assert data["status"] == "passed"
     assert data["domain"] == "mthread"
-    assert "34.0~beta" in data["frama_c_version"]
+    assert "35.0~~dev" in data["frama_c_version"]
     assert data["oracle_lines"] == 69
     assert data["oracle_scenarios"] == 60
 

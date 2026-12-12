@@ -115,6 +115,78 @@
   "theorems_reported": 107,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "eva_lval",
+    "file": "rocq/EvaAstSpec.v",
+    "line": 252,
+    "text": "Lvalues are a variable or a field of an lvalue; pointer dereference and array indexing are not constructors."
+   },
+   {
+    "at": "eva_binop",
+    "file": "rocq/EvaAstSpec.v",
+    "line": 229,
+    "text": "Binary operators are addition, subtraction, multiplication, relations and logical and/or; division, remainder, shifts and bitwise operators are not constructors."
+   },
+   {
+    "at": "transition",
+    "file": "rocq/EvaAutomata.v",
+    "line": 189,
+    "text": "Graph transitions carry integer identifiers for conditions, assigned variables and callees, not expressions; the graph is a given list of edges and no function builds it from a function body."
+   },
+   {
+    "at": "cval_state",
+    "file": "rocq/BuiltinsDispatch.v",
+    "line": 118,
+    "text": "The analysis state seen by builtin calls is a record of a reachability flag, an optional integer return value and a list of bases."
+   }
+  ],
+  "model": "An expression tree with constants, lvalues (a variable or a field), unary and binary operators, casts and address-of, each node tagged with a C type, with helper functions on it. Further modules give a graph as a list of edges with integer-labelled transitions, integer ranges and widening thresholds, result requests and responses, and argument and result checks for builtin calls.",
+  "types": [
+   {
+    "count": 7,
+    "file": "rocq/EvaAstSpec.v",
+    "kind": "inductive",
+    "line": 53,
+    "name": "ctyp"
+   },
+   {
+    "count": 2,
+    "file": "rocq/EvaAstSpec.v",
+    "kind": "inductive",
+    "line": 252,
+    "name": "eva_lval"
+   },
+   {
+    "count": 6,
+    "file": "rocq/EvaAstSpec.v",
+    "kind": "inductive",
+    "line": 296,
+    "name": "eva_exp_node"
+   },
+   {
+    "count": 1,
+    "file": "rocq/EvaAstSpec.v",
+    "kind": "inductive",
+    "line": 303,
+    "name": "eva_exp"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 100,
@@ -147,7 +219,7 @@
    "Qed": 121
   },
   "files": 9,
-  "lines": 3521,
+  "lines": 3507,
   "no_quantifier_or_binder": 11,
   "section_assumptions": {
    "Context": 0,

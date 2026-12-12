@@ -1,5 +1,24 @@
 # parser-verified: `Parser_core` (Stage 45)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A parser from a list of expression tokens to a C expression tree with integer constants, variables, unary, binary and conditional operators, and a parser from annotation tokens to an annotation expression tree that adds relations, sizeof, quantifiers and let. Around them are byte-string functions for integer literals, comment and annotation boundaries, line directives and escape decoding, a scoped typedef and identifier environment, a parameter-declaration disambiguation rule, and models of annotation attachment and classification.
+>
+> **Central types:** `c_tok` (inductive type, `27` constructors, [`ParserTypes.v`](./rocq/ParserTypes.v)); `c_expr` (inductive type, `5` constructors, [`ParserTypes.v`](./rocq/ParserTypes.v)); `acsl_tok` (inductive type, `39` constructors, [`ParserTypes.v`](./rocq/ParserTypes.v)); `acsl_expr` (inductive type, `10` constructors, [`ParserTypes.v`](./rocq/ParserTypes.v)).
+>
+> **Limits of the model:**
+>
+> - The C token type has integer, identifier, named-type, parenthesis and operator tokens; it has no keyword, brace, semicolon or string-literal token. (`c_tok` in [`ParserTypes.v`](./rocq/ParserTypes.v))
+> - The C syntax tree has expressions only: constant, variable, unary, binary and conditional. (`c_expr` in [`ParserTypes.v`](./rocq/ParserTypes.v))
+> - No function maps a byte string to a list of C tokens; the C expression parser takes a token list as input. (`api_parse_c_expr` in [`ParserApi.v`](./rocq/ParserApi.v))
+> - The statement type is a skeleton with assignment, label, ghost sequence, block and contract forms, in which an assignment carries only an integer identifier. (`c_stmt_item` in [`CParserCore.v`](./rocq/CParserCore.v))
+>
+> **Operations:** `56` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `37` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 This stage formally models, and proves in Rocq 9.2 against CompCert 3.18 and
 Flocq 4.2.2, the C and ACSL lexer/parser front end of Frama-C 35.0~~dev
 (Bromine, commit `438c6df4c2`, Docker image `framac-dropin-src:local`), closing
@@ -23,7 +42,7 @@ differential suite.
 ## Results
 
 - **Proofs:** 213 Theorems and 53 Lemmas (266 proved statements across 11 Rocq
-  files, 7,633 LoC), with 0 `Admitted` and 0 custom axioms. 206 theorems are
+  files, 7,628 LoC), with 0 `Admitted` and 0 custom axioms. 206 theorems are
   closed under the global context; 7 theorems in
   [ParserCompCertBridge.v](./rocq/ParserCompCertBridge.v) depend only on
   `Stdlib.Reals` axioms imported via CompCert `Float.from_parsed`, Flocq `B2R`,
@@ -75,8 +94,8 @@ differential suite.
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Refutation/fix proofs for all 11 defects (#331-#341) | 68 | 0 | 777 |
 | [ParserApi.v](./rocq/ParserApi.v) | Unified 93-operation extracted API | 12 | 0 | 473 |
 | [ParserCompCertBridge.v](./rocq/ParserCompCertBridge.v) | CompCert 3.18 (`Integers`, `Floats`, `Ctypes`, `Cop`) & Flocq 4.2.2 | 29 | 7 | 709 |
-| [Extract.v](./rocq/Extract.v) | 213 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 489 |
-| **Total** | **All 8 upstream parser modules (6,882 LoC)** | **213** | **53** | **7,633** |
+| [Extract.v](./rocq/Extract.v) | 213 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 484 |
+| **Total** | **All 8 upstream parser modules (6,882 LoC)** | **213** | **53** | **7,628** |
 
 ## Confirmed Live Defects
 

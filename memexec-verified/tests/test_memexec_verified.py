@@ -213,6 +213,7 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
         "z_max",
         "z_min",
         "z_one",
+        "z_pos_case",
         "z_zero",
     }
 )
@@ -689,9 +690,7 @@ def test_extracted_ocaml_hygiene() -> None:
     assert set(re.findall(r"\bZarith_shim\.([A-Za-z0-9_]+)", ml_code)) == EXTRACTED_ZARITH_NAMES
     assert set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code)) == set()
 
-    extract_raw = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
     for stub in INEXACT_EXTRACTION_STUBS:
-        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares stub {stub}"
         assert stub not in ml_code, f"inexact extraction stub {stub} reached extracted code"
 
     rdata = _load_rocq_report()

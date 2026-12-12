@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 49.588,
+  "build_time_seconds": 138.537,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -46,7 +46,7 @@
     "NegativeWitnesses.v": 6,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14294,
+  "rocq_loc_total": 14287,
   "rocq_loc_by_file": {
     "BuiltinsMemTypes.v": 1201,
     "BuiltinsMemory.v": 2385,
@@ -55,12 +55,12 @@
     "BuiltinsCompCertBridge.v": 2640,
     "BuiltinsMemApi.v": 213,
     "NegativeWitnesses.v": 704,
-    "Extract.v": 340
+    "Extract.v": 333
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/builtins_mem_core_rocq.ml": 5157,
-    "extracted/builtins_mem_core_rocq.mli": 1253
+    "extracted/builtins_mem_core_rocq.ml": 5292,
+    "extracted/builtins_mem_core_rocq.mli": 1266
   },
   "negative_witnesses": {
     "bug_memset_imprecise_extra_oob_bottom": "refuted",

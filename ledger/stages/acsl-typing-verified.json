@@ -101,6 +101,78 @@
   "theorems_reported": 109,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "api_arith_binop_type",
+    "file": "rocq/AcslTypingApi.v",
+    "line": 74,
+    "text": "No function takes an annotation syntax tree and returns a typed term; typing rules are separate functions from types to types."
+   },
+   {
+    "at": "term",
+    "file": "rocq/AcslLogicConst.v",
+    "line": 31,
+    "text": "Terms are integer constants, variables, negation and binary arithmetic; memory access, pointers, labels, function application and real-valued terms are not constructors."
+   },
+   {
+    "at": "ctype",
+    "file": "rocq/AcslTypes.v",
+    "line": 203,
+    "text": "C types have no struct, union or named-type constructor."
+   },
+   {
+    "at": "ik_bits",
+    "file": "rocq/AcslTypes.v",
+    "line": 36,
+    "text": "Integer kind sizes are fixed constants for one machine description."
+   }
+  ],
+  "model": "Logic types and C types with unification, arithmetic promotion, cast elaboration and conversion rules given as functions on types; integer terms and predicates with an evaluator and constructor functions for predicates. Further functions cover constant folding, literal coercion, behaviour merging, checks on inductive definitions, name lookup and label checks.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/AcslTypes.v",
+    "kind": "inductive",
+    "line": 203,
+    "name": "ctype"
+   },
+   {
+    "count": 8,
+    "file": "rocq/AcslTypes.v",
+    "kind": "inductive",
+    "line": 214,
+    "name": "ltype"
+   },
+   {
+    "count": 4,
+    "file": "rocq/AcslLogicConst.v",
+    "kind": "inductive",
+    "line": 31,
+    "name": "term"
+   },
+   {
+    "count": 13,
+    "file": "rocq/AcslLogicConst.v",
+    "kind": "inductive",
+    "line": 75,
+    "name": "pred"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 103,
@@ -135,7 +207,7 @@
    "Qed": 162
   },
   "files": 14,
-  "lines": 3798,
+  "lines": 3793,
   "no_quantifier_or_binder": 29,
   "section_assumptions": {
    "Context": 0,

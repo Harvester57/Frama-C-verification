@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 38.415,
+  "build_time_seconds": 114.422,
   "mthread_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -28,8 +28,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/mthread_core_rocq.ml": "c35cdb617179453a5f92dee3c1033291936e4067a54ff2d36733da20946988da",
-    "extracted/mthread_core_rocq.mli": "0bd85308e440ed10c06fea8b00abf751637946604d69cdfe0d7ffaad677ecb57"
+    "extracted/mthread_core_rocq.ml": "e032e38aff655af758732c721996c27981dc0d138eccdf8946afd651d6063059",
+    "extracted/mthread_core_rocq.mli": "19c8aa39c6d3d61bce5ced62cb0909f9224c2d27a8a8f6efab6c6cc31c6e899a"
   },
   "exported_operations_count": 111,
   "assumptions_checked": 164,
@@ -286,7 +286,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5511,
+  "rocq_loc_total": 5504,
   "rocq_loc_by_file": {
     "MthreadTypes.v": 1066,
     "LocksetDomain.v": 997,
@@ -295,12 +295,12 @@
     "MthreadApi.v": 368,
     "MthreadCompCertBridge.v": 855,
     "NegativeWitnesses.v": 514,
-    "Extract.v": 398
+    "Extract.v": 391
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/mthread_core_rocq.ml": 1911,
-    "extracted/mthread_core_rocq.mli": 677
+    "extracted/mthread_core_rocq.ml": 1934,
+    "extracted/mthread_core_rocq.mli": 678
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

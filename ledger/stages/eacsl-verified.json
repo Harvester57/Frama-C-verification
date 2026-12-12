@@ -120,6 +120,78 @@
   "theorems_reported": 168,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "term",
+    "file": "rocq/EacslTypes.v",
+    "line": 117,
+    "text": "Terms are integer-valued; real and floating-point terms, logic functions and labels are not constructors of the term type."
+   },
+   {
+    "at": "term",
+    "file": "rocq/EacslTypes.v",
+    "line": 117,
+    "text": "Dereference and the memory predicates take a pointer variable index and an element size, not an arbitrary pointer-valued term."
+   },
+   {
+    "at": "cexp",
+    "file": "rocq/EacslTranslate.v",
+    "line": 45,
+    "text": "The translation target is an expression type; statements, declarations and functions of the instrumented program are not modelled."
+   },
+   {
+    "at": "block",
+    "file": "rocq/EacslTypes.v",
+    "line": 145,
+    "text": "The observation memory is a list of blocks, each with a base, a size, liveness, read-only and heap flags and a per-byte initialisation function."
+   }
+  ],
+  "model": "A translation from a term and predicate language over integers (arithmetic, shifts, bitwise operators, conditionals, let, dereference, bounded quantifiers and memory predicates) to an expression language with guards and quantifier loops, with evaluators for both. The program state has integer variables, pointer variables, a load function and an observation memory made of a list of blocks.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/EacslTypes.v",
+    "kind": "inductive",
+    "line": 117,
+    "name": "term"
+   },
+   {
+    "count": 13,
+    "file": "rocq/EacslTypes.v",
+    "kind": "inductive",
+    "line": 126,
+    "name": "pred"
+   },
+   {
+    "count": 20,
+    "file": "rocq/EacslTranslate.v",
+    "kind": "inductive",
+    "line": 45,
+    "name": "cexp"
+   },
+   {
+    "count": 4,
+    "file": "rocq/EacslTypes.v",
+    "kind": "record",
+    "line": 210,
+    "name": "state"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 137,
@@ -164,7 +236,7 @@
    "Qed": 256
   },
   "files": 9,
-  "lines": 5261,
+  "lines": 5258,
   "no_quantifier_or_binder": 44,
   "section_assumptions": {
    "Context": 0,
