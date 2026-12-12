@@ -655,6 +655,11 @@ def test_extraction_gate_checks_the_quotations_of_a_shared_text_finding() -> Non
     pinned = extraction.review([unit], dict(_DEMO_ALLOW, unsettled=[pin]), _demo_probe())
     assert _problems(pinned) == {}
     assert pinned["unsettled"] == [{"stage": "demo-verified", "rocq": "Z.to_pos", "ocaml": "(fun x -> x)"}]
+    # The same holds for a text any identity function extracts to, when it is only passed as a value.
+    only_to_pos = _DEMO_DIRECTIVES + 'Extract Inlined Constant Z.to_pos => "(fun x -> x)".\n'
+    passed = _demo_unit("let api_q l = List.map (fun x -> x) l", only_to_pos)
+    assert _problems(extraction.review([passed], _DEMO_ALLOW, _demo_probe())) == {"shared_use_not_listed": 1}
+    assert _problems(extraction.review([passed], dict(_DEMO_ALLOW, unsettled=[pin]), _demo_probe())) == {}
     gone = _demo_unit("let api_q d = d", directives)
     assert _problems(extraction.review([gone], dict(_DEMO_ALLOW, unsettled=[pin]), _demo_probe())) == {
         "unsettled_without_use": 1
@@ -716,6 +721,42 @@ def test_extraction_collect_stops_when_an_extraction_file_has_no_ocaml(monkeypat
     monkeypatch.setattr(extraction, "targets_of", lambda root, rel: [])
     with pytest.raises(SystemExit, match="no tracked OCaml file"):
         extraction.collect(REPO_ROOT)
+
+
+_SCOPE_EXTRACT = (
+    "From Stdlib Require Import ExtrOcamlBasic.\n"
+    'Extract Inlined Constant Z.add => "Zarith_shim.z_add".\n'
+    'Extraction "demo_core_rocq.ml" api_f.\n'
+)
+
+
+@pytest.mark.unit
+def test_extraction_collect_reads_every_rocq_file_and_every_target(tmp_path: Path) -> None:
+    """A directive, a library or a target outside what the gate reads stops the build instead of passing."""
+    good = {
+        "demo-verified/rocq/Extract.v": _SCOPE_EXTRACT,
+        "demo-verified/rocq/extracted/demo_core_rocq.ml": "let api_f a b = Zarith_shim.z_add a b\n",
+    }
+    (unit,) = extraction.collect(_git_repo(tmp_path / "good", good))
+    assert unit["libraries"] == ["ExtrOcamlBasic"] and len(unit["directives"]) == 1
+
+    # A directive that does not start its line, in a file with no other directive, still brings the file in.
+    elsewhere = dict(good) | {
+        "demo-verified/rocq/Api.v": 'Definition f := 0. Extract Constant f => "1".\nExtraction "api.ml" f.\n',
+        "demo-verified/rocq/api.ml": "let f = 1\n",
+    }
+    assert "demo-verified/rocq/Api.v" in extraction.extraction_files(_git_repo(tmp_path / "elsewhere", elsewhere))
+    with pytest.raises(SystemExit, match=r"Api\.v: parsed 0 of 1"):
+        extraction.collect(tmp_path / "elsewhere")
+
+    stray = dict(good) | {"demo-verified/rocq/Common.v": "From Stdlib Require Export ExtrOcamlZInt.\n"}
+    with pytest.raises(SystemExit, match=r"Common\.v requires ExtrOcamlZInt"):
+        extraction.collect(_git_repo(tmp_path / "stray", stray))
+
+    two = dict(good)
+    two["demo-verified/rocq/Extract.v"] += 'Extraction "second_core_rocq.ml" api_g.\n'
+    with pytest.raises(SystemExit, match="second_core_rocq.ml is not a tracked file"):
+        extraction.collect(_git_repo(tmp_path / "two", two))
 
 
 @pytest.mark.unit

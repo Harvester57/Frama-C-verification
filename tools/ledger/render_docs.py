@@ -345,8 +345,9 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
         "distinct Rocq definitions among the recorded uses",
         kind="recorded",
     )
-    shared_pairs = sum(len(e["use"].get("shared", [])) for e in not_accepted)
-    settled = sum(1 for f in ex["findings"] if f["how"] == "shared")
+    unattributable = ("shared", "generic")
+    shared_pairs = sum(len(e["use"].get(how, [])) for e in not_accepted for how in unattributable)
+    settled = sum(1 for f in ex["findings"] if f["how"] in unattributable)
     n_shared = fig.add(
         "extraction.shared_text_pairs",
         shared_pairs,
@@ -427,7 +428,8 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
             "| :--- | :--- | :--- | :--- | :--- |",
             *finding_rows,
             "",
-            f"Not settled. In {n_shared} cases a not-accepted realization shares its text with an accepted one in a file whose OCaml uses that text; "
+            f"Not settled. In {n_shared} cases the extracted OCaml of a file uses the text of a not-accepted realization, and the text alone does not show "
+            "which Rocq definition it stands for: an accepted realization of that file has the same text (or the text is one any identity function extracts to, passed as a value); "
             f"for {n_unsettled} of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. "
             "For those cases the gate does not decide whether a not-accepted realization is used. They are pinned in the allowlist, so a new one fails the gate. "
             "Re-extracting each stage with a distinct marker text per definition would settle them; that has not been done.",

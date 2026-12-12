@@ -106,15 +106,27 @@ def required_libraries(src: str) -> list[str]:
 
 
 def extraction_files(root: Path) -> list[str]:
-    """Tracked Rocq files that hold at least one extraction directive."""
-    return [f for f in tracked_files(root, "*.v") if _START.search(strip_comments(read_text(root / f)))]
+    """Tracked Rocq files that hold at least one extraction directive.
+
+    Every tracked `.v` file is read, and the looser pattern of `directive_starts` decides, so a
+    directive in a form or a place the parser does not expect still brings its file in, where the
+    count check of `collect` stops the build."""
+    return [
+        f for f in tracked_files(root, "*.v") if "Extract" in (src := read_text(root / f)) and directive_starts(src)
+    ]
 
 
 def targets_of(root: Path, rel: str) -> list[str]:
     """The tracked OCaml files an extraction file writes: its targets, in its folder or below."""
     folder = rel.rsplit("/", 1)[0]
-    names = sorted(set(_TARGET.findall(strip_comments(read_text(root / rel)))))
-    return sorted({f for name in names for f in tracked_files(root, f":(glob){folder}/**/{name}")})
+    found: set[str] = set()
+    for name in sorted(set(_TARGET.findall(strip_comments(read_text(root / rel))))):
+        files = tracked_files(root, f":(glob){folder}/**/{name}")
+        if not files:
+            # A target that is not found would take its realizations out of the review without a trace.
+            raise SystemExit(f"{rel}: its extraction target {name} is not a tracked file in {folder}")
+        found.update(files)
+    return sorted(found)
 
 
 def short_name(name: str) -> str:
@@ -292,7 +304,17 @@ def load_probe(root: Path) -> dict[str, Any]:
 def collect(root: Path) -> list[dict[str, Any]]:
     """One unit per extraction file: its directives, its extracted OCaml and its integer shim."""
     units = []
-    for rel in extraction_files(root):
+    files = extraction_files(root)
+    # A library required from a file without directives reaches the extraction through an import, where
+    # the review of the extraction files would not see it.
+    stray = [
+        f"{f} requires {', '.join(names)}"
+        for f in tracked_files(root, "*.v")
+        if f not in files and "Extr" in (text := read_text(root / f)) and (names := required_libraries(text))
+    ]
+    if stray:
+        raise SystemExit("extraction library required outside an extraction file: " + "; ".join(stray))
+    for rel in files:
         src = read_text(root / rel)
         directives = parse_directives(src)
         if len(directives) != directive_starts(src):
@@ -484,10 +506,11 @@ def review(
                 live[key] = use
             if use["how"] in ("applied", "value") and key not in listed:
                 unlisted.append({"stage": stage, "rocq": e["rocq"], "ocaml": e["ocaml"][:200], "how": use["how"]})
-    # A text shared with an accepted realization settles nothing. The cases present today are pinned in
-    # the allowlist under [[unsettled]], so that a new one does not pass unnoticed.
+    # A text shared with an accepted realization settles nothing, and neither does a text any identity
+    # function extracts to when it is only passed as a value. The cases present today are pinned in the
+    # allowlist under [[unsettled]], so that a new one does not pass unnoticed.
     pinned = {(stage, u["rocq"], u["ocaml"]) for u in allowlist.get("unsettled", []) for stage in u["stages"]}
-    shared = {key for key, use in live.items() if use["how"] == "shared"}
+    shared = {key for key, use in live.items() if use["how"] in ("shared", "generic")}
     new_shared = sorted(shared - listed - pinned)
     stale_pins = sorted(pinned - (shared - listed))
     # A finding states where a realization that does not compute its Rocq function is used. Where the OCaml
@@ -591,8 +614,9 @@ def problem_lines(report: dict[str, Any]) -> list[str]:
         for entry in p["library_unreviewed"]
     ]
     lines += [
-        f"{entry}: this text also realizes a function it does compute, so the OCaml does not show which one is used; "
-        f"establish it from the Rocq source and record a finding, or list the case under [[unsettled]] in {ALLOWLIST}"
+        f"{entry}: this text also realizes a function it does compute, or is a text any identity function extracts to, "
+        "so the OCaml does not show which Rocq definition is used; establish it from the Rocq source and record a "
+        f"finding, or list the case under [[unsettled]] in {ALLOWLIST}"
         for entry in p["shared_use_not_listed"]
     ]
     lines += [
