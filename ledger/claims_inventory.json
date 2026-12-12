@@ -2784,12 +2784,12 @@
      "text": "8"
     },
     {
-     "context": "`Equality_core` catalogs **4 confirmed live Frama-C `34.0~",
+     "context": "`Equality_core` catalogs **4 Frama-C `34.0~beta` defects**",
      "line": 70,
      "text": "4"
     },
     {
-     "context": "med live Frama-C `34.0~beta` defects** (3 soundness, 1 crash; all repro",
+     "context": "logs **4 Frama-C `34.0~beta` defects** (3 soundness, 1 crash; all repro",
      "line": 70,
      "text": "3"
     },
@@ -2799,12 +2799,12 @@
      "text": "1"
     },
     {
-     "context": "`Multidim_core` catalogs **10 confirmed live Frama-C `34.0~",
+     "context": "`Multidim_core` catalogs **10 Frama-C `34.0~beta` defects**",
      "line": 79,
      "text": "10"
     },
     {
-     "context": "med live Frama-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10",
+     "context": "ogs **10 Frama-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10",
      "line": 79,
      "text": "8"
     },
@@ -2844,12 +2844,12 @@
      "text": "10"
     },
     {
-     "context": "`MemExec_core` catalogs **3 confirmed live Frama-C `34.0~",
+     "context": "`MemExec_core` catalogs **3 Frama-C `34.0~beta` defects**",
      "line": 96,
      "text": "3"
     },
     {
-     "context": "live Frama-C `34.0~beta` defects** (all 3 soundness, GitHub Issues `#32",
+     "context": "**3 Frama-C `34.0~beta` defects** (all 3 soundness, GitHub Issues `#32",
      "line": 96,
      "text": "3"
     },
@@ -2885,21 +2885,6 @@
     }
    ],
    "flagged_wording": [
-    {
-     "context": "`Equality_core` catalogs **4 confirmed live Frama-C `34.0~beta` defe",
-     "line": 70,
-     "text": "confirmed"
-    },
-    {
-     "context": "`Multidim_core` catalogs **10 confirmed live Frama-C `34.0~beta` defe",
-     "line": 79,
-     "text": "confirmed"
-    },
-    {
-     "context": "`MemExec_core` catalogs **3 confirmed live Frama-C `34.0~beta` defe",
-     "line": 96,
-     "text": "confirmed"
-    },
     {
      "context": "../AGENTS.md`                Section 1, confirmed defects are tracked as GitHub",
      "line": 515,

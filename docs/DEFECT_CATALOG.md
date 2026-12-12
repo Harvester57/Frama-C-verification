@@ -67,7 +67,7 @@ Its catalog also records 4 design assumptions, 2 documented preconditions and 3 
 
 Its Rocq catalog also records 5 design-level findings and 3 documented preconditions on the model (never live defects), and the probe records 8 rejected candidates; see [`../gauges-verified/README.md`](../gauges-verified/README.md). No upstream report is created in this repository for them either.
 
-`Equality_core` catalogs **4 confirmed live Frama-C `34.0~beta` defects** (3 soundness, 1 crash; all reproduced live in [`../equality-verified/diff/diff_report.json`](../equality-verified/diff/diff_report.json), formally refuted in [`../equality-verified/rocq/NegativeWitnesses.v`](../equality-verified/rocq/NegativeWitnesses.v), and fixed in the verified operations):
+`Equality_core` catalogs **4 Frama-C `34.0~beta` defects** (3 soundness, 1 crash; all reproduced live in [`../equality-verified/diff/diff_report.json`](../equality-verified/diff/diff_report.json), formally refuted in [`../equality-verified/rocq/NegativeWitnesses.v`](../equality-verified/rocq/NegativeWitnesses.v), and fixed in the verified operations):
 
 | Domain | Frama-C `34.0~beta` Defect | Failure Class | Concrete Witness | Frama-C `34.0~beta` Behavior | Verified Behavior |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -76,7 +76,7 @@ Its Rocq catalog also records 5 design-level findings and 3 documented precondit
 | `Equality_core` | `Eva__Equality.Set.union` (`bug_union_partition_corrupt`; `equality.ml:320-330`) | Soundness (partition invariant corruption) | Transitive merge of overlapping classes (`9/200` random trials + deterministic witness) | Leaves stale smaller classes; violates `subset b (union a b)` and associativity | Single-pass canonical merge preserves pairwise disjointness |
 | `Equality_core` | `Eva__Equality.Set.choose` (`bug_choose_empty_dep_only`; `equality.ml:359-360`) | Fatal crash (`Not_found` on `mem (choose s) s`) | Non-empty map with dependency-only lvalue (`b = a + 1`) | `choose` returns empty class (`cardinal = 0`); `mem` raises `Not_found` | Returns only non-trivial equivalence classes (`None` if none) |
 
-`Multidim_core` catalogs **10 confirmed live Frama-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10 replayed live from [`../multidim-verified/diff/live/`](../multidim-verified/diff/live/) with closed refutation theorems in [`../multidim-verified/rocq/NegativeWitnesses.v`](../multidim-verified/rocq/NegativeWitnesses.v): 5 on the modelled core and 5 on reduced models of the unmodelled Eva glue):
+`Multidim_core` catalogs **10 Frama-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10 replayed live from [`../multidim-verified/diff/live/`](../multidim-verified/diff/live/) with closed refutation theorems in [`../multidim-verified/rocq/NegativeWitnesses.v`](../multidim-verified/rocq/NegativeWitnesses.v): 5 on the modelled core and 5 on reduced models of the unmodelled Eva glue):
 
 | Domain | Frama-C `34.0~beta` Defect | Failure Class | Reproducer | Witness Basis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -93,7 +93,7 @@ Its Rocq catalog also records 5 design-level findings and 3 documented precondit
 
 `MultidimGlue_core` upgrades all 8 live glue/guard defects in the table above (`#25`-`#31` and `oracle_addrof_crash`) from reduced models to full negative witnesses directly on exported `MultidimGlue_core` operations (plus 1 latent design witness `narrow_drops_referers` in [`../multidim-glue-verified/rocq/NegativeWitnesses.v`](../multidim-glue-verified/rocq/NegativeWitnesses.v)) and replays all 10 live reproducers soundly under `-eva-domains multidim-glue` (counted once above, not double-counted).
 
-`MemExec_core` catalogs **3 confirmed live Frama-C `34.0~beta` defects** (all 3 soundness, GitHub Issues `#32`-`#34`; all reproduced live in [`../memexec-verified/diff/diff_report.json`](../memexec-verified/diff/diff_report.json), formally refuted in [`../memexec-verified/rocq/NegativeWitnesses.v`](../memexec-verified/rocq/NegativeWitnesses.v), and fixed in the verified operations):
+`MemExec_core` catalogs **3 Frama-C `34.0~beta` defects** (all 3 soundness, GitHub Issues `#32`-`#34`; all reproduced live in [`../memexec-verified/diff/diff_report.json`](../memexec-verified/diff/diff_report.json), formally refuted in [`../memexec-verified/rocq/NegativeWitnesses.v`](../memexec-verified/rocq/NegativeWitnesses.v), and fixed in the verified operations):
 
 | Domain | Frama-C `34.0~beta` Defect | Failure Class | Concrete Witness | Frama-C `34.0~beta` Behavior | Verified Behavior |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -512,4 +512,4 @@ Stages 14-32 (`BitwiseOffsm_core` through `WpQed_core`) uncover **145 additional
 
 *Note: Stage 49 `WpGap_core` also isolates and fixes the default `Typed` root cause of `#288` (`RefUsage` + `MemVar` + `Factory`, counted once under `WpRegionWhy3_core`).*
 
-See each domain's `README.md` in the [Verified Domains](../README.md#verified-domains-50-stages) table for full details. Per [`../AGENTS.md`](../AGENTS.md) Section 1, confirmed defects are tracked as GitHub issues on `Harvester57/Frama-C-verification` and no ad-hoc upstream bug report files are created in this repository.
+See each domain's `README.md` in the stage index of the [repository overview](../README.md) for full details. Per [`../AGENTS.md`](../AGENTS.md) Section 1, confirmed defects are tracked as GitHub issues on `Harvester57/Frama-C-verification` and no ad-hoc upstream bug report files are created in this repository.
