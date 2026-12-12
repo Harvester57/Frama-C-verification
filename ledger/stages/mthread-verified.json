@@ -26,7 +26,557 @@
   "interface": [
    "mthread-verified/rocq/extracted/mthread_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 5,
+    "A2": 0,
+    "B": 4,
+    "C": 68,
+    "D": 0,
+    "unmeasured": 21
+   },
+   "counted_under_another_name": 1,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_eva_ext_cores",
+     "files_are_those_measured": true,
+     "functions": 223,
+     "functions_called": 9,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_ext_cores",
+     "module": "mthread_core_rocq",
+     "values": 36
+    }
+   ],
+   "operations": {
+    "api_access_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_access_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_access_make": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_access_write_bases": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_applicable": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_aval_bot": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_aval_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_aval_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_aval_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_aval_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_aval_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_by_pos_add_and_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_can_thread_interfere": {
+     "calls": {
+      "analysis_default": 62367
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cfg_locks_pre": {
+     "calls": {
+      "analysis_default": 7137
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_compute_shared_bases": {
+     "calls": {
+      "analysis_default": 48
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_fixpoint_inject_iter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_inject": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_inject_after_change": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_inject_after_unlock": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_interf_is_included": {
+     "calls": {
+      "analysis_default": 123
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_interf_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_interf_make": {
+     "calls": {
+      "analysis_default": 246
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_interf_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itbl_make": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_locksets_protect": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mem_get": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_overwrite": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_project": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_set": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mem_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mem_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mr_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mr_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mr_lock": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mr_locked": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mr_register": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mr_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mr_unlock": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ms_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ms_leb": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ms_locked": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_ms_unlocked": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mt_default": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mt_empty": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_filter_memexec": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_locked": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_make": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_narrow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_reuse_memexec": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mt_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mt_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mult_is_replicated": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mult_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mult_replicated": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_mult_unique": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_tba_make": {
+     "calls": {
+      "analysis_default": 127
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_tr_cancel": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_register": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_start": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_status": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_suspend": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tr_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_tri_eqb": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tri_false": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_tri_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tri_leb": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tri_maybe_false": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tri_maybe_true": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tri_true": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_tri_unknown": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_ts_default": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_ts_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ts_leb": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ts_make": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ts_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_write_summary_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zone_base": {
+     "calls": {
+      "analysis_default": 333
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_zone_bottom": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_zone_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zone_join": {
+     "calls": {
+      "analysis_default": 333
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_zone_top": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_zset_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_disjoint": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_zset_eqb": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_inter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_memb": {
+     "calls": {
+      "analysis_default": 3693
+     },
+     "class": "B",
+     "counted_under": [
+      "zset_memb"
+     ],
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_zset_remove": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_subset": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zset_union": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 111,
   "roots_not_in_interface": [],
   "source": [

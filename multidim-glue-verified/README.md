@@ -12,7 +12,7 @@
 > - The assignment transfer receives the destination location, an optional source index expression and the assigned value already computed. (`dom_assign` in [`MultidimDomain.v`](./rocq/MultidimDomain.v))
 > - Hash-consing and fast equality are a record of functions supplied by the caller. (`cm_hc` in [`CellMemory.v`](./rocq/CellMemory.v))
 >
-> **Operations:** `108` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `108` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `14` class A2, `12` class B, `78` class C; `4` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

@@ -21,7 +21,325 @@
   "interface": [
    "eacsl-verified/rocq/extracted/eacsl_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "conjoin_opt",
+    "gmp_init_verified",
+    "operand_ok",
+    "quantif_guard_types",
+    "range_size_types",
+    "real_binop_type",
+    "regs_term",
+    "rem_type",
+    "type_of_itv"
+   ],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 2,
+    "C": 52,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_v5_cores",
+     "files_are_those_measured": true,
+     "functions": 302,
+     "functions_called": 11,
+     "instrumented": true,
+     "library": "frama_c_verified_v5_cores",
+     "module": "eacsl_core_rocq",
+     "values": 4
+    }
+   ],
+   "operations": {
+    "api_arith_translates": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_base_addr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_block_length": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_c_div_overflow": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_c_feq": {
+     "calls": {
+      "analysis_default": 12,
+      "analysis_test_module": 62
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_cint_max": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cint_min": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_clamp_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_emit_literal": {
+     "calls": {
+      "analysis_default": 12,
+      "analysis_test_module": 62
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_eval_binop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_pred": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_term": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_f32_to_q": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_f64_eq_real": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_f64_is_finite": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_f64_is_nan": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_f64_lt_real": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_f64_to_q": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_freeable": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_gmp_init_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_in_cint": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_interval_of_term": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_mul": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_quot": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_shl": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_shr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_itv_sub": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_machine_eval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_offset": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_print_g12": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_q_trunc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_quantif_guard_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_exec": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_exec_typed": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_exists_ast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_exists_conj": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_forall": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_initialized": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_valid": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_valid_range": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rac_valid_read": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_range_size_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rem_type": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sem_initialized": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sem_valid": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sem_valid_read": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_separated": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_shadow_access_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_slice_valid": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_temporal_reuse": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_type_of_itv": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_type_of_term": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_wrap": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 68,
   "roots_not_in_interface": [],
   "source": [

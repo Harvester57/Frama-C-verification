@@ -37,7 +37,262 @@
   "interface": [
    "cil-verified/rocq/extracted/cil_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "elab",
+    "eval_binop",
+    "eval_unop",
+    "fold_bin",
+    "fold_strict",
+    "never_ub",
+    "place",
+    "subst"
+   ],
+   "classes": {
+    "A1": 1,
+    "A2": 0,
+    "B": 6,
+    "C": 29,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 4,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_non_eva_cores",
+     "files_are_those_measured": true,
+     "functions": 250,
+     "functions_called": 16,
+     "instrumented": true,
+     "library": "frama_c_verified_non_eva_cores",
+     "module": "cil_core_rocq",
+     "values": 9
+    }
+   ],
+   "operations": {
+    "api_bool_of_double_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cond_const": {
+     "calls": {
+      "analysis_default": 53
+     },
+     "class": "A1",
+     "counted_under": [
+      "cond_const"
+     ],
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_const_fold": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_const_value": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_conv_at": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_conv_ik": {
+     "calls": {
+      "analysis_test_module": 10
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_double_to_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_binop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_r": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_unop": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_field_offsets": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_get_at": {
+     "calls": {
+      "analysis_default": 12
+     },
+     "class": "B",
+     "counted_under": [
+      "get_at"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_hex_double_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_hex_single_bits": {
+     "calls": {
+      "analysis_default": 243,
+      "analysis_test_module": 41,
+      "analysis_verified_domain": 8
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ik_align": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ik_max": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ik_min": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ik_signed": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ik_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_in_ik": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_initialize": {
+     "calls": {
+      "analysis_default": 6
+     },
+     "class": "B",
+     "counted_under": [
+      "initialize"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_integer_promotion": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_literal_type": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_long_to_double_bits": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_long_to_single_bits": {
+     "calls": {
+      "analysis_default": 8
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_need_cast": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rank": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_scalar_fd": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sizeof_array": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "B",
+     "counted_under": [
+      "sizeof_array"
+     ],
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_struct_align": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_struct_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_subst": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ternary_type": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_union_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_usual_arith_conv": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 1,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 47,
   "roots_not_in_interface": [],
   "source": [

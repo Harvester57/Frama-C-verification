@@ -21,7 +21,116 @@
   "interface": [
    "rich-engine-verified/rocq/extracted/rich_engine_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 0,
+    "C": 18,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": false,
+   "modules": [],
+   "operations": {
+    "rexpr_to_clight": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_alarm_key_kind": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_alarm_key_site": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_alarm_kinds": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_alarms": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_alarms_all_but": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_analyze": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_cenv": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_exported_ops": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_funcs": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_main": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_mem_top": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_no_return": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_ret_defined": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_ret_obs": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rich_ret_signed": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rstmt_to_clight": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "rtype_to_clight": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 18,
   "roots_not_in_interface": [],
   "source": [

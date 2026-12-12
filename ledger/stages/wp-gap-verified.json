@@ -37,7 +37,225 @@
   "interface": [
    "wp-gap-verified/rocq/extracted/wp_gap_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "count_nat",
+    "driver_kind_fixed",
+    "place_of_access",
+    "ra_cup",
+    "rec_ddata_entries_fixed",
+    "refusage_fixed",
+    "tu_global_addrof",
+    "wg_refusage_param_fixed",
+    "wprte_missing_fixed"
+   ],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 4,
+    "C": 28,
+    "D": 0,
+    "unmeasured": 1
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_wp_gap_cores",
+     "files_are_those_measured": true,
+     "functions": 144,
+     "functions_called": 13,
+     "instrumented": true,
+     "library": "frama_c_verified_wp_gap_cores",
+     "module": "wp_gap_core_rocq",
+     "values": 4
+    }
+   ],
+   "operations": {
+    "api_arctrig_domain_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bitrange_land_leq_cond": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_bitwised_eq": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bitwised_mask": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cabs": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_caveat_main_sep": {
+     "calls": {
+      "analysis_default": 1045,
+      "analysis_test_module": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_ctor_retained_globs": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_decode_sint": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_decode_uint": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_driver_lookup_bool": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_encode_init": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_encode_sint": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_encode_uint": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_float_guard": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_heap_free_region_allowed": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_heap_malloc_free_roundtrip": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pow_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pow_int_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_proofscript_pending": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ptr_comparable": {
+     "calls": {
+      "analysis_default": 5
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
+    },
+    "api_ptr_subset": {
+     "calls": {
+      "analysis_default": 6
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_rec_ddata_count": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_refusage_288_is_heap": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_refusage_param_byaddr_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_region_add_field_range_strict": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_region_merge_size": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_seq_repeat_len": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sqrt_lin0_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sqrt_lin1_ok": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_tac_range_covers": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_vset_descr_is_empty": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_wpreached_por_false_is_dead": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_wprte_missing_sf": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 48,
   "roots_not_in_interface": [],
   "source": [

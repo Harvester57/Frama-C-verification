@@ -60,7 +60,659 @@
   "interface": [
    "hptmap-verified/rocq/extracted/hptmap_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "decide_fast_inclusion",
+    "decide_fast_intersection",
+    "match_prefix"
+   ],
+   "classes": {
+    "A1": 8,
+    "A2": 0,
+    "B": 24,
+    "C": 56,
+    "D": 0,
+    "unmeasured": 2
+   },
+   "counted_under_another_name": 4,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/lib/utils/verified_hptmap_kernel",
+     "files_are_those_measured": true,
+     "functions": 113,
+     "functions_called": 34,
+     "instrumented": true,
+     "library": "frama_c_verified_hptmap_kernel",
+     "module": "hptmap_core_rocq",
+     "values": 2
+    }
+   ],
+   "operations": {
+    "decode_key": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "encode_key": {
+     "calls": {
+      "analysis_default": 82514,
+      "analysis_test_module": 26398,
+      "analysis_verified_domain": 622
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "5 of 5 calling values have a result not derived from it"
+    },
+    "ps_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_add_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_cardinal": {
+     "calls": {
+      "analysis_default": 68
+     },
+     "class": "A1",
+     "counted_under": [
+      "pt_cardinal"
+     ],
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "ps_compare": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_diff": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_diff_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_elements": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "ps_equal": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_filter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_filter_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_fold": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_fold_rev": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_inter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_inter_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_intersects": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_is_empty": {
+     "calls": {
+      "analysis_default": 1516551,
+      "analysis_test_module": 9772688,
+      "analysis_verified_domain": 26895
+     },
+     "class": "A1",
+     "counted_under": [
+      "pt_is_empty"
+     ],
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "ps_is_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_max_elt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_mem": {
+     "calls": {
+      "analysis_default": 1177717,
+      "analysis_test_module": 730555,
+      "analysis_verified_domain": 20187
+     },
+     "class": "A1",
+     "counted_under": [
+      "pt_mem"
+     ],
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "ps_min_elt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_of_list": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_of_list_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_remove": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_remove_hc": {
+     "calls": {
+      "analysis_default": 1353000,
+      "analysis_test_module": 2600367,
+      "analysis_verified_domain": 13961
+     },
+     "class": "B",
+     "counted_under": [
+      "pt_remove_hc"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "ps_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_singleton_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_subset": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_union": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "ps_union_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_add": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_add_hc": {
+     "calls": {
+      "analysis_default": 3925771,
+      "analysis_test_module": 10589212,
+      "analysis_verified_domain": 69412
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_binary_predicate": {
+     "calls": {
+      "analysis_default": 221236,
+      "analysis_test_module": 2339800,
+      "analysis_verified_domain": 7476
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "pt_cardinal": {
+     "calls": {
+      "analysis_default": 68
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "pt_comp_prefixes": {
+     "calls": {
+      "analysis_default": 7387,
+      "analysis_test_module": 65731,
+      "analysis_verified_domain": 72
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_compare": {
+     "calls": {
+      "analysis_default": 68077,
+      "analysis_test_module": 39502,
+      "analysis_verified_domain": 225
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_diff": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_diff_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_diff_with_shape": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_diff_with_shape_hc": {
+     "calls": {
+      "analysis_default": 193
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "pt_equal": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_filter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_filter_hc": {
+     "calls": {
+      "analysis_default": 659602,
+      "analysis_test_module": 1362701,
+      "analysis_verified_domain": 8216
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_filter_map": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_filter_map_hc": {
+     "calls": {
+      "analysis_default": 1306175,
+      "analysis_test_module": 13643955,
+      "analysis_verified_domain": 16552
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_find": {
+     "calls": {
+      "analysis_default": 4185796,
+      "analysis_test_module": 19437723,
+      "analysis_verified_domain": 42721
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 4 calling values have a result not derived from it"
+    },
+    "pt_fold": {
+     "calls": {
+      "analysis_default": 8714015,
+      "analysis_test_module": 9410089,
+      "analysis_verified_domain": 1616531
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "pt_fold_rev": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_generic_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_generic_join_hc": {
+     "calls": {
+      "analysis_default": 4085
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_generic_merge": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_generic_merge_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_inter": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_inter_hc": {
+     "calls": {
+      "analysis_default": 35276,
+      "analysis_test_module": 10622,
+      "analysis_verified_domain": 1105
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_inter_with_shape": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_inter_with_shape_hc": {
+     "calls": {
+      "analysis_default": 30721,
+      "analysis_test_module": 9180,
+      "analysis_verified_domain": 1213
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_intersects": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_is_empty": {
+     "calls": {
+      "analysis_default": 1516551,
+      "analysis_test_module": 9772688,
+      "analysis_verified_domain": 26895
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "pt_is_included": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_is_singleton": {
+     "calls": {
+      "analysis_default": 19586630,
+      "analysis_test_module": 59178737,
+      "analysis_verified_domain": 324997
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "pt_join": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_join_hc": {
+     "calls": {
+      "analysis_default": 796451,
+      "analysis_test_module": 662083,
+      "analysis_verified_domain": 17947
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_map": {
+     "calls": {
+      "analysis_default": 1106,
+      "analysis_test_module": 15922,
+      "analysis_verified_domain": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_map_hc": {
+     "calls": {
+      "analysis_default": 25773,
+      "analysis_test_module": 2133,
+      "analysis_verified_domain": 1227
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "pt_mapi": {
+     "calls": {
+      "analysis_default": 1106,
+      "analysis_test_module": 15922,
+      "analysis_verified_domain": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_mapi_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_max_binding": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_mem": {
+     "calls": {
+      "analysis_default": 1177717,
+      "analysis_test_module": 730555,
+      "analysis_verified_domain": 20187
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "pt_merge": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_merge_hc": {
+     "calls": {
+      "analysis_default": 57883,
+      "analysis_test_module": 37759,
+      "analysis_verified_domain": 2363
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_min_binding": {
+     "calls": {
+      "analysis_default": 14302,
+      "analysis_test_module": 42495,
+      "analysis_verified_domain": 206
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "pt_of_list": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_of_list_hc": {
+     "calls": {
+      "analysis_default": 29624,
+      "analysis_test_module": 3936,
+      "analysis_verified_domain": 1720
+     },
+     "class": "C",
+     "flagged": {
+      "result_ignored": 1
+     },
+     "reason": "every_application_not_live",
+     "why": "every application passes constants or made-up data, or drops the result"
+    },
+    "pt_partition_with_shape": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_partition_with_shape_hc": {
+     "calls": {
+      "analysis_default": 63
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "pt_prefix_match": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
+    },
+    "pt_remove": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_remove_hc": {
+     "calls": {
+      "analysis_default": 1353000,
+      "analysis_test_module": 2600367,
+      "analysis_verified_domain": 13961
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_replace": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_replace_hc": {
+     "calls": {
+      "analysis_default": 15568
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_replace_key": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_replace_key_hc": {
+     "calls": {
+      "analysis_default": 1106,
+      "analysis_test_module": 15922,
+      "analysis_verified_domain": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "pt_singleton": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_singleton_hc": {
+     "calls": {
+      "analysis_default": 9009295,
+      "analysis_test_module": 20764103,
+      "analysis_verified_domain": 139982
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "pt_to_list": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_widen": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_widen_hc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 94,
   "roots_not_in_interface": [],
   "source": [

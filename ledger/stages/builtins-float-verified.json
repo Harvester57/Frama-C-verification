@@ -29,7 +29,250 @@
   "interface": [
    "builtins-float-verified/rocq/extracted/builtins_float_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 13,
+    "C": 19,
+    "D": 0,
+    "unmeasured": 1
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_cores",
+     "files_are_those_measured": true,
+     "functions": 122,
+     "functions_called": 13,
+     "instrumented": true,
+     "library": "frama_c_verified_cores",
+     "module": "builtins_float_core_rocq",
+     "values": 6
+    }
+   ],
+   "operations": {
+    "api_abstract_max": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_abstract_min": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_acos": {
+     "calls": {
+      "analysis_default": 8
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_add_watch": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_asin": {
+     "calls": {
+      "analysis_default": 7
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_atan": {
+     "calls": {
+      "analysis_default": 36
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_atan2": {
+     "calls": {
+      "analysis_default": 29,
+      "analysis_test_module": 12100
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_aux_split": {
+     "calls": {
+      "analysis_default": 208
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_builtin_arity1_double": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_builtin_arity1_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_builtin_arity2_double": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_builtin_arity2_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ceil": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cos": {
+     "calls": {
+      "analysis_default": 29,
+      "analysis_test_module": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_exp": {
+     "calls": {
+      "analysis_default": 10,
+      "analysis_test_module": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_exported_ops": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_fabs": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_float_interval_contract": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_floor": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_fmod": {
+     "calls": {
+      "analysis_default": 35,
+      "analysis_test_module": 12100
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_interval_contract": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_log": {
+     "calls": {
+      "analysis_default": 8,
+      "analysis_test_module": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_log10": {
+     "calls": {
+      "analysis_default": 7,
+      "analysis_test_module": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_next_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pi_up": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pow": {
+     "calls": {
+      "analysis_default": 959,
+      "analysis_test_module": 12100,
+      "analysis_verified_domain": 7
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_prev_float": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_remove_special": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_round": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sin": {
+     "calls": {
+      "analysis_default": 35,
+      "analysis_test_module": 110
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_split_v": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sqrt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_trunc": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 36,
   "roots_not_in_interface": [],
   "source": [

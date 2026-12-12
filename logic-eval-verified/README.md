@@ -12,7 +12,7 @@
 > - Set results, subset, comprehensions, alignment, casts from floating-point values and aggregate initialization are separate decision functions outside the term and predicate syntax. ([`UpstreamModels.v`](./rocq/UpstreamModels.v))
 > - An abstract state is a list binding a pair of base and offset to an abstract value or to uninitialized. (`astate` in [`MemPredicates.v`](./rocq/MemPredicates.v))
 >
-> **Operations:** `50` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `14` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `50` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `14` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `12` class B, `33` class C; `4` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `3` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

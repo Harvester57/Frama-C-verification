@@ -24,7 +24,470 @@
   "interface": [
    "parser-verified/rocq/extracted/parser_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "can_merge_polarity_requires",
+    "mk_unary_plus",
+    "step_state_verified"
+   ],
+   "classes": {
+    "A1": 6,
+    "A2": 0,
+    "B": 26,
+    "C": 23,
+    "D": 0,
+    "unmeasured": 1
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "src/verified_v4_cores",
+     "files_are_those_measured": true,
+     "functions": 319,
+     "functions_called": 38,
+     "instrumented": true,
+     "library": "frama_c_verified_v4_cores",
+     "module": "parser_core_rocq",
+     "values": 60
+    }
+   ],
+   "operations": {
+    "api_acsl_char_list_value": {
+     "calls": {
+      "analysis_default": 4895,
+      "analysis_test_module": 3220,
+      "analysis_verified_domain": 480
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_acsl_expr_type": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_acsl_sizeof_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_attach_decl_spec": {
+     "calls": {
+      "analysis_default": 194706,
+      "analysis_test_module": 161603,
+      "analysis_verified_domain": 8925
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: partly_synthetic_arguments (1); 1 of 1 calling values have a result not derived from it"
+    },
+    "api_attach_ghost_spec": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "passed on as a function by 1 values"
+    },
+    "api_attach_label_spec": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_classify_acsl_annot": {
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "C",
+     "flagged": {
+      "constant_arguments": 1
+     },
+     "reason": "every_application_not_live",
+     "single_input": true,
+     "why": "every application passes constants or made-up data, or drops the result"
+    },
+    "api_concat_loop_assigns_alloc": {
+     "calls": {
+      "analysis_default": 7,
+      "analysis_test_module": 2
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_decode_c_hex_escape": {
+     "calls": {
+      "analysis_default": 22
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_decode_utf8_codepoints": {
+     "calls": {
+      "analysis_default": 65773,
+      "analysis_test_module": 96
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 3 values"
+    },
+    "api_desugar_rel_chain": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ends_with_line_splice": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_env_of_list": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_escape_acsl_label": {
+     "calls": {
+      "analysis_default": 7
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_eval_acsl_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eval_c_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_has_loop_alloc_for": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_has_loop_assigns_for": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_has_premature_close": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_jump_target_stmt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lex_acsl_hex_escape": {
+     "calls": {
+      "analysis_default": 9
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_lex_acsl_oct_escape": {
+     "calls": {
+      "analysis_default": 10289,
+      "analysis_test_module": 6762,
+      "analysis_verified_domain": 1008
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_lex_acsl_simple_escape": {
+     "calls": {
+      "analysis_default": 118,
+      "analysis_test_module": 32
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_lex_acsl_stream": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lex_acsl_stream_with_state": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
+    },
+    "api_lex_acsl_ucn": {
+     "calls": {
+      "analysis_default": 7
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_lex_c_int": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lex_utf8_step": {
+     "calls": {
+      "analysis_default": 37565,
+      "analysis_test_module": 34381,
+      "analysis_verified_domain": 3344
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_lh_add_ident": {
+     "calls": {
+      "analysis_default": 401748,
+      "analysis_test_module": 402186,
+      "analysis_verified_domain": 17248
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_lh_add_type": {
+     "calls": {
+      "analysis_default": 44872,
+      "analysis_test_module": 22978,
+      "analysis_verified_domain": 2290
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_lh_classify": {
+     "calls": {
+      "analysis_default": 889840,
+      "analysis_test_module": 708255,
+      "analysis_verified_domain": 35592
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_lh_empty": {
+     "class": "unmeasured",
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_lh_enter_typedef": {
+     "calls": {
+      "analysis_default": 351636,
+      "analysis_test_module": 288547,
+      "analysis_verified_domain": 15059
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_lh_eval_for_scope": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lh_eval_ghost_proto": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lh_exit_typedef": {
+     "calls": {
+      "analysis_default": 351576,
+      "analysis_test_module": 288545,
+      "analysis_verified_domain": 15059
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "api_lh_is_typedef": {
+     "calls": {
+      "analysis_default": 381997,
+      "analysis_test_module": 317063,
+      "analysis_verified_domain": 17642
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_lh_pop": {
+     "calls": {
+      "analysis_default": 310991,
+      "analysis_test_module": 266476,
+      "analysis_verified_domain": 12984
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_lh_push": {
+     "calls": {
+      "analysis_default": 311051,
+      "analysis_test_module": 266478,
+      "analysis_verified_domain": 12984
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_parse_acsl_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_parse_c_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_parse_inductive_cases": {
+     "calls": {
+      "analysis_default": 45,
+      "analysis_test_module": 40
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_parse_param_paren": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_pp_close_annot_comment": {
+     "calls": {
+      "analysis_default": 29388,
+      "analysis_test_module": 29233,
+      "analysis_verified_domain": 2158
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 2 values"
+    },
+    "api_pp_decode_utf8": {
+     "calls": {
+      "analysis_default": 99082,
+      "analysis_test_module": 123802,
+      "analysis_verified_domain": 6468
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_pp_emit_oneline": {
+     "calls": {
+      "analysis_default": 6150,
+      "analysis_test_module": 1338,
+      "analysis_verified_domain": 208
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_pp_encode_utf8": {
+     "calls": {
+      "analysis_default": 111830,
+      "analysis_test_module": 70507,
+      "analysis_verified_domain": 10272
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_pp_scan_annotations": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_pp_strip_line_directive": {
+     "calls": {
+      "analysis_default": 99082,
+      "analysis_test_module": 123802,
+      "analysis_verified_domain": 6468
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_scan_comment_or_annot": {
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "passed on as a function by 1 values"
+    },
+    "api_scan_ghost_else": {
+     "calls": {
+      "analysis_default": 29,
+      "analysis_test_module": 1
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 2 values"
+    },
+    "api_scan_line_ref": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_scan_linedir_filename": {
+     "calls": {
+      "analysis_default": 276788,
+      "analysis_test_module": 137045,
+      "analysis_verified_domain": 16340
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 2 values"
+    },
+    "api_step_oneline_ghost": {
+     "calls": {
+      "analysis_default": 7626,
+      "analysis_test_module": 739,
+      "analysis_verified_domain": 160
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "passed on as a function by 1 values"
+    },
+    "api_stmts_inside_contract": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ty_of_list": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 4,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 93,
   "roots_not_in_interface": [],
   "source": [

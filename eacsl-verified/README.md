@@ -12,7 +12,7 @@
 > - The translation target is an expression type; statements, declarations and functions of the instrumented program are not modelled. (`cexp` in [`EacslTranslate.v`](./rocq/EacslTranslate.v))
 > - The observation memory is a list of blocks, each with a base, a size, liveness, read-only and heap flags and a per-byte initialisation function. (`block` in [`EacslTypes.v`](./rocq/EacslTypes.v))
 >
-> **Operations:** `54` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `14` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `54` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `14` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `2` class B, `52` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `9` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

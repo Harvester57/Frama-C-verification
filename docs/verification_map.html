@@ -519,10 +519,11 @@
       <div class="card">
         <div class="kpi-label">Use Inside Frama-C</div>
         <div class="kpi-val-row">
-          <span class="kpi-plain">Not measured</span>
+          <span id="kpi-classes" class="kpi-plain"></span>
         </div>
+        <div id="kpi-classes-note" class="kpi-note"></div>
         <div id="kpi-dropin" class="kpi-note"></div>
-        <div class="kpi-note">Naming a module is a fact about the text of the patches. Which operations run on live data is not measured.</div>
+        <div class="kpi-note">Naming a module is a fact about the text of the patches. The classes come from a measurement of the verified fork over its own assessment and the upstream test suites; the rule of each class and its limits are in the TCB document.</div>
       </div>
     </section>
 
@@ -591,6 +592,16 @@
   "context_commands": 7,
   "catalog_rows": 461,
   "catalog_rows_citing_no_issue": 50,
+  "classes": {
+   "A1": 161,
+   "A2": 57,
+   "B": 521,
+   "C": 2543,
+   "D": 0,
+   "unmeasured": 194
+  },
+  "classes_taken_on": "2026-12-12",
+  "classes_unclassified": "constants, which a call counter cannot see",
   "github": {
    "issues": 444,
    "soundness_label": 357,
@@ -614,6 +625,15 @@
      "lemmas": 193,
      "other_kinds": 1,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 2,
+      "A2": 0,
+      "B": 2,
+      "C": 40,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -630,6 +650,15 @@
      "lemmas": 249,
      "other_kinds": 0,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 20,
+      "A2": 0,
+      "B": 19,
+      "C": 14,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -646,6 +675,15 @@
      "lemmas": 323,
      "other_kinds": 0,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 31,
+      "A2": 0,
+      "B": 13,
+      "C": 62,
+      "D": 0,
+      "unmeasured": 11
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -662,6 +700,15 @@
      "lemmas": 305,
      "other_kinds": 0,
      "catalog_rows": 10,
+     "classes": {
+      "A1": 12,
+      "A2": 0,
+      "B": 54,
+      "C": 90,
+      "D": 0,
+      "unmeasured": 9
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -678,6 +725,15 @@
      "lemmas": 403,
      "other_kinds": 0,
      "catalog_rows": 11,
+     "classes": {
+      "A1": 28,
+      "A2": 0,
+      "B": 20,
+      "C": 105,
+      "D": 0,
+      "unmeasured": 14
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -694,6 +750,15 @@
      "lemmas": 79,
      "other_kinds": 0,
      "catalog_rows": 7,
+     "classes": {
+      "A1": 0,
+      "A2": 5,
+      "B": 23,
+      "C": 62,
+      "D": 0,
+      "unmeasured": 7
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -710,6 +775,15 @@
      "lemmas": 273,
      "other_kinds": 12,
      "catalog_rows": 8,
+     "classes": {
+      "A1": 6,
+      "A2": 0,
+      "B": 1,
+      "C": 41,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -726,6 +800,15 @@
      "lemmas": 128,
      "other_kinds": 0,
      "catalog_rows": 6,
+     "classes": {
+      "A1": 3,
+      "A2": 0,
+      "B": 10,
+      "C": 25,
+      "D": 0,
+      "unmeasured": 6
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -742,6 +825,15 @@
      "lemmas": 187,
      "other_kinds": 0,
      "catalog_rows": 5,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 13,
+      "C": 19,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -758,6 +850,15 @@
      "lemmas": 112,
      "other_kinds": 0,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 5,
+      "A2": 5,
+      "B": 17,
+      "C": 72,
+      "D": 0,
+      "unmeasured": 7
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -774,6 +875,15 @@
      "lemmas": 114,
      "other_kinds": 0,
      "catalog_rows": 10,
+     "classes": {
+      "A1": 3,
+      "A2": 0,
+      "B": 10,
+      "C": 30,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -795,6 +905,15 @@
      "lemmas": 211,
      "other_kinds": 0,
      "catalog_rows": 3,
+     "classes": {
+      "A1": 0,
+      "A2": 6,
+      "B": 19,
+      "C": 105,
+      "D": 0,
+      "unmeasured": 7
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -811,6 +930,15 @@
      "lemmas": 310,
      "other_kinds": 3,
      "catalog_rows": 2,
+     "classes": {
+      "A1": 0,
+      "A2": 11,
+      "B": 10,
+      "C": 89,
+      "D": 0,
+      "unmeasured": 9
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -827,6 +955,15 @@
      "lemmas": 236,
      "other_kinds": 0,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 0,
+      "A2": 4,
+      "B": 19,
+      "C": 95,
+      "D": 0,
+      "unmeasured": 7
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -843,6 +980,15 @@
      "lemmas": 267,
      "other_kinds": 9,
      "catalog_rows": 10,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 0,
+      "C": 63,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": false,
      "named_by_dropin": false,
      "dropin_layers": 0,
      "report_matches_sources": true,
@@ -859,6 +1005,15 @@
      "lemmas": 108,
      "other_kinds": 0,
      "catalog_rows": 0,
+     "classes": {
+      "A1": 0,
+      "A2": 14,
+      "B": 12,
+      "C": 78,
+      "D": 0,
+      "unmeasured": 4
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -875,6 +1030,15 @@
      "lemmas": 129,
      "other_kinds": 0,
      "catalog_rows": 6,
+     "classes": {
+      "A1": 1,
+      "A2": 5,
+      "B": 18,
+      "C": 99,
+      "D": 0,
+      "unmeasured": 12
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -891,6 +1055,15 @@
      "lemmas": 202,
      "other_kinds": 0,
      "catalog_rows": 5,
+     "classes": {
+      "A1": 0,
+      "A2": 7,
+      "B": 15,
+      "C": 88,
+      "D": 0,
+      "unmeasured": 5
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -907,6 +1080,15 @@
      "lemmas": 25,
      "other_kinds": 0,
      "catalog_rows": 10,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 4,
+      "C": 70,
+      "D": 0,
+      "unmeasured": 20
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -923,6 +1105,15 @@
      "lemmas": 47,
      "other_kinds": 0,
      "catalog_rows": 9,
+     "classes": {
+      "A1": 5,
+      "A2": 0,
+      "B": 4,
+      "C": 68,
+      "D": 0,
+      "unmeasured": 21
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -939,6 +1130,15 @@
      "lemmas": 58,
      "other_kinds": 0,
      "catalog_rows": 5,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 0,
+      "C": 41,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -960,6 +1160,15 @@
      "lemmas": 457,
      "other_kinds": 0,
      "catalog_rows": 2,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 3,
+      "C": 58,
+      "D": 0,
+      "unmeasured": 7
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -976,6 +1185,15 @@
      "lemmas": 234,
      "other_kinds": 0,
      "catalog_rows": 0,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 0,
+      "C": 18,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": false,
      "named_by_dropin": false,
      "dropin_layers": 0,
      "report_matches_sources": true,
@@ -992,6 +1210,15 @@
      "lemmas": 45,
      "other_kinds": 0,
      "catalog_rows": 3,
+     "classes": {
+      "A1": 2,
+      "A2": 0,
+      "B": 2,
+      "C": 23,
+      "D": 0,
+      "unmeasured": 5
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1008,6 +1235,15 @@
      "lemmas": 67,
      "other_kinds": 0,
      "catalog_rows": 1,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 1,
+      "C": 31,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1024,6 +1260,15 @@
      "lemmas": 69,
      "other_kinds": 0,
      "catalog_rows": 13,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 12,
+      "C": 33,
+      "D": 0,
+      "unmeasured": 4
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1040,6 +1285,15 @@
      "lemmas": 111,
      "other_kinds": 0,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 0,
+      "C": 57,
+      "D": 0,
+      "unmeasured": 6
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1056,6 +1310,15 @@
      "lemmas": 37,
      "other_kinds": 0,
      "catalog_rows": 2,
+     "classes": {
+      "A1": 2,
+      "A2": 0,
+      "B": 1,
+      "C": 40,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1072,6 +1335,15 @@
      "lemmas": 148,
      "other_kinds": 0,
      "catalog_rows": 3,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 0,
+      "C": 27,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1088,6 +1360,15 @@
      "lemmas": 50,
      "other_kinds": 0,
      "catalog_rows": 7,
+     "classes": {
+      "A1": 2,
+      "A2": 0,
+      "B": 5,
+      "C": 45,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1104,6 +1385,15 @@
      "lemmas": 14,
      "other_kinds": 0,
      "catalog_rows": 14,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 0,
+      "C": 32,
+      "D": 0,
+      "unmeasured": 8
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1120,6 +1410,15 @@
      "lemmas": 60,
      "other_kinds": 2,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 3,
+      "C": 41,
+      "D": 0,
+      "unmeasured": 4
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": false,
@@ -1136,6 +1435,15 @@
      "lemmas": 118,
      "other_kinds": 0,
      "catalog_rows": 10,
+     "classes": {
+      "A1": 5,
+      "A2": 0,
+      "B": 32,
+      "C": 98,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1157,6 +1465,15 @@
      "lemmas": 95,
      "other_kinds": 0,
      "catalog_rows": 26,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 17,
+      "C": 93,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1173,6 +1490,15 @@
      "lemmas": 88,
      "other_kinds": 0,
      "catalog_rows": 10,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 2,
+      "C": 52,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1189,6 +1515,15 @@
      "lemmas": 109,
      "other_kinds": 0,
      "catalog_rows": 13,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 6,
+      "C": 29,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -1205,6 +1540,15 @@
      "lemmas": 192,
      "other_kinds": 1,
      "catalog_rows": 6,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 7,
+      "C": 26,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1221,6 +1565,15 @@
      "lemmas": 62,
      "other_kinds": 0,
      "catalog_rows": 9,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 8,
+      "C": 16,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1237,6 +1590,15 @@
      "lemmas": 110,
      "other_kinds": 0,
      "catalog_rows": 12,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 9,
+      "C": 43,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -1253,6 +1615,15 @@
      "lemmas": 43,
      "other_kinds": 0,
      "catalog_rows": 16,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 10,
+      "C": 26,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1269,6 +1640,15 @@
      "lemmas": 53,
      "other_kinds": 0,
      "catalog_rows": 8,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 3,
+      "C": 35,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -1285,6 +1665,15 @@
      "lemmas": 145,
      "other_kinds": 0,
      "catalog_rows": 11,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 5,
+      "C": 27,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 3,
      "report_matches_sources": true,
@@ -1301,6 +1690,15 @@
      "lemmas": 143,
      "other_kinds": 0,
      "catalog_rows": 12,
+     "classes": {
+      "A1": 2,
+      "A2": 0,
+      "B": 10,
+      "C": 20,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1317,6 +1715,15 @@
      "lemmas": 108,
      "other_kinds": 0,
      "catalog_rows": 20,
+     "classes": {
+      "A1": 4,
+      "A2": 0,
+      "B": 15,
+      "C": 28,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1333,6 +1740,15 @@
      "lemmas": 15,
      "other_kinds": 0,
      "catalog_rows": 28,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 2,
+      "C": 41,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1349,6 +1765,15 @@
      "lemmas": 53,
      "other_kinds": 0,
      "catalog_rows": 11,
+     "classes": {
+      "A1": 6,
+      "A2": 0,
+      "B": 26,
+      "C": 23,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1365,6 +1790,15 @@
      "lemmas": 204,
      "other_kinds": 19,
      "catalog_rows": 36,
+     "classes": {
+      "A1": 1,
+      "A2": 0,
+      "B": 10,
+      "C": 53,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": false,
@@ -1381,6 +1815,15 @@
      "lemmas": 61,
      "other_kinds": 0,
      "catalog_rows": 4,
+     "classes": {
+      "A1": 8,
+      "A2": 0,
+      "B": 24,
+      "C": 56,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": true,
@@ -1397,6 +1840,15 @@
      "lemmas": 104,
      "other_kinds": 0,
      "catalog_rows": 38,
+     "classes": {
+      "A1": 5,
+      "A2": 0,
+      "B": 21,
+      "C": 88,
+      "D": 0,
+      "unmeasured": 2
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 2,
      "report_matches_sources": true,
@@ -1413,6 +1865,15 @@
      "lemmas": 158,
      "other_kinds": 1,
      "catalog_rows": 8,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 4,
+      "C": 28,
+      "D": 0,
+      "unmeasured": 1
+     },
+     "in_the_fork": true,
      "named_by_dropin": true,
      "dropin_layers": 1,
      "report_matches_sources": false,
@@ -1425,8 +1886,8 @@
  "open": [
   {
    "title": "Use inside Frama-C",
-   "text": "No measurement exists per operation. The patches and adapters name extracted modules, which shows where calls were added. It does not show that a call runs, or on what data.",
-   "plan": "Phase 2"
+   "text": "The class of an operation is measured over the fork's own assessment and the upstream test suites only. The two best classes say that no branch of the calling function bypasses the extracted code, not that no hand-written logic surrounds it; most operations are in the class that no analysis of those suites calls.",
+   "plan": "Phase 4"
   },
   {
    "title": "Defect evidence",
@@ -1474,7 +1935,7 @@
   },
   {
    "claim": "48 extracted cores wired live, eliminating 438 GitHub issues",
-   "reason": "no per-operation liveness measurement and no issue-to-fix list; Phases 2 and 3"
+   "reason": "replaced by the measured class of each operation (row Use inside Frama-C); no issue-to-fix list; Phase 3"
   },
   {
    "claim": "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)",
@@ -1519,8 +1980,21 @@
       return stages.reduce((total, stage) => total + pick(stage), 0);
     }
 
+    const CLASS_NAMES = ["A1", "A2", "B", "C"];
+
+    function classesOf(stages) {
+      if (!S.classes) return "no class computed";
+      return CLASS_NAMES.map(name => num(sum(stages, stage => stage.classes[name]))).join(" / ");
+    }
+
     function renderHeadline() {
       document.getElementById("hdr-context").innerHTML = md(DATA.context);
+      document.getElementById("kpi-classes").textContent = S.classes
+        ? CLASS_NAMES.map(name => `${name} ${num(S.classes[name])}`).join(" / ")
+        : "No class computed";
+      document.getElementById("kpi-classes-note").textContent = S.classes
+        ? `Stage operations per class, measured ${S.classes_taken_on}. ${num(S.classes.unmeasured)} have no class: ${S.classes_unclassified}.`
+        : "The measurements of the verified fork are missing or describe different states of it.";
       document.getElementById("kpi-stages").textContent = num(S.stages);
       document.getElementById("kpi-roots").textContent = `${num(S.roots)} extraction roots`;
       document.getElementById("kpi-roots-split").textContent =
@@ -1572,7 +2046,7 @@
             </div>
             <div class="mod-foot mono">
               <span>Named by drop-in sources: ${num(named)} of ${num(p.stages.length)}</span>
-              <span>Use in Frama-C: not measured</span>
+              <span>Classes A1 / A2 / B / C: ${classesOf(p.stages)}</span>
             </div>
           </button>
         `;
@@ -1596,6 +2070,7 @@
             <div class="stage-scope">${md(stage.scope)}</div>
           </td>
           <td class="num mono">${num(stage.roots)}${stage.upstream_models ? ` (${num(stage.upstream_models)})` : ""}</td>
+          <td class="num mono">${classesOf([stage])}${stage.in_the_fork ? "" : " (not in the fork)"}</td>
           <td class="num mono">${num(statementsOf(stage))}</td>
           <td class="num mono">${num(stage.catalog_rows)}</td>
           <td>${stage.named_by_dropin
@@ -1624,12 +2099,14 @@
         </div>
         <div class="callout">
           Ops are extraction roots, with models of upstream behaviour in parentheses. Catalog rows are the rows of the defect catalog that name the core.
-          Proof report is the stage's own report compared with its committed sources. Whether an operation runs inside Frama-C is not measured for any stage.
+          Proof report is the stage's own report compared with its committed sources. Classes are the stage operations of class A1 / A2 / B / C in the verified fork,
+          measured over its own assessment and the upstream test suites: A1 and A2 are called by analyses with no hand-written result beside the extracted one in the calling function
+          (A2 inside a verified domain that an analysis must ask for), B is called next to hand-written logic or from a flagged call site, C is not called by any analysis across its module's interface.
         </div>
         <table class="stage-table">
           <thead>
             <tr>
-              <th class="num">#</th><th>Core and scope</th><th class="num">Ops</th><th class="num">Statements</th>
+              <th class="num">#</th><th>Core and scope</th><th class="num">Ops</th><th class="num">Classes</th><th class="num">Statements</th>
               <th class="num">Catalog rows</th><th>Drop-in sources</th><th>Proof report</th>
             </tr>
           </thead>

@@ -41,18 +41,22 @@ What is counted, and what is not:
 Each process writes its counts when it exits, one file per core library, into the directory named by
 the environment variable `FC_VERIFIED_COVERAGE_DIR`; without that variable nothing is written. A
 process killed by a signal writes nothing. Every file starts with the executable, working directory
-and command line of its process, and `collect` sorts processes into four kinds from that line:
+and command line of its process, and `collect` sorts processes into five kinds from that line:
 
   * `analysis_default`: a `frama-c` process given at least one C source (or a saved analysis,
     `-load file`), no OCaml code through `-load-module`, `-load-script` or `-load-library`, and no
-    `verified-*` Eva domain. Only the two `analysis_*` kinds count as Frama-C running on a program.
+    `verified-*` Eva domain. Only the three `analysis_*` kinds count as Frama-C running on a program.
     The build-tree binary that the test suites run under the name `frama-c` is such a process.
   * `analysis_verified_domain`: the same, with `-eva-domains` naming at least one `verified-*`
     domain: an analysis that opts in to a verified domain.
-  * `loaded_code`: a `frama-c` process that loads OCaml code (a `.cmxs`, `.ml`, ... file; naming
-    a plug-in is not loading code) from the command line. A probe that
-    calls an extracted function directly is such a process, and so is an upstream test with its
-    own test module; their calls are kept in a separate column.
+  * `analysis_test_module`: a `frama-c` process given a C source that loads OCaml code, all of it
+    from the test directories of upstream Frama-C (`tests/`, `plugins/*/tests/`), and names no
+    `verified-*` domain. Such a module drives Frama-C on the test's program. The kind exists only
+    when no source file of those directories names an extracted module or library, which `collect`
+    checks and records; otherwise these processes are `loaded_code`.
+  * `loaded_code`: any other `frama-c` process that loads OCaml code (a `.cmxs`, `.ml`, ... file;
+    naming a plug-in is not loading code) from the command line. A probe that calls an extracted
+    function directly is such a process; its calls are kept in a separate column.
   * `other`: any other executable, or a `frama-c` process without a C source.
 """
 
@@ -61,6 +65,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import sys
 from collections import defaultdict
@@ -71,8 +76,8 @@ MANIFEST = "verified/VERIFIED_MANIFEST.json"
 SUFFIX = "_uninstrumented"
 CAP = 64
 ENV = "FC_VERIFIED_COVERAGE_DIR"
-KINDS = ("analysis_default", "analysis_verified_domain", "loaded_code", "other")
-ANALYSES = KINDS[:2]
+KINDS = ("analysis_default", "analysis_verified_domain", "analysis_test_module", "loaded_code", "other")
+ANALYSES = KINDS[:3]
 LOADERS = ("-load-module", "-load-script", "-load-library")
 CODE_SUFFIXES = (".cmxs", ".cmxa", ".cma", ".cmo", ".ml")
 SEPARATOR = "\x1f"
@@ -365,23 +370,62 @@ def _option_values(argv: list[str], names: tuple[str, ...]) -> list[str]:
     return values
 
 
-def process_kind(executable: str, argv: list[str]) -> str:
-    """The kind of a process, from its command line (see the module text)."""
+def upstream_test_directories(root: Path) -> list[Path]:
+    """The test directories that the fork inherits from upstream Frama-C (its own are under `verified/`)."""
+    found = [root / "tests", *sorted(root.glob("plugins/*/tests")), *sorted(root.glob("src/plugins/*/tests"))]
+    return [directory for directory in found if directory.is_dir()]
+
+
+def upstream_tests_naming_extracted_code(root: Path) -> list[str]:
+    """OCaml and dune files of the upstream test directories that name an extracted module or core library."""
+    names = {module["module"] for module in extracted_modules(root)}
+    names |= {module["library"] for module in extracted_modules(root) if module["library"]}
+    pattern = re.compile("|".join(sorted(re.escape(name) for name in names)), re.IGNORECASE)
+    naming = []
+    for directory in upstream_test_directories(root):
+        for path in sorted(directory.rglob("*")):
+            if path.is_file() and (path.suffix in (".ml", ".mli") or path.name.startswith(("dune", "test_config"))):
+                if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                    naming.append(path.relative_to(root).as_posix())
+    return naming
+
+
+def in_upstream_tests(cwd: str, loaded: str, tree: str) -> bool:
+    """Whether a loaded file lies in a test directory of the tree at `tree`, outside `verified/`."""
+    full = posixpath.normpath(posixpath.join(cwd, loaded))
+    prefix = tree.rstrip("/") + "/"
+    if not full.startswith(prefix):
+        return False
+    relative = full[len(prefix) :].removeprefix("_build/default/").split("/")
+    return relative[0] != "verified" and "tests" in relative[:-1]
+
+
+def process_kind(executable: str, argv: list[str], cwd: str = "", tree: str | None = None) -> str:
+    """The kind of a process, from its command line (see the module text).
+
+    `tree` is where the fork stood when the process ran, or None when a file of the upstream test
+    directories names extracted code: a process that loads code is then never an analysis.
+    """
     # The installed binary, the binary of the build tree (the test suites run it as `frama-c`), or a copy.
     if not (Path(executable).name in ("frama-c", "entry_point.exe") or Path(argv[0]).name == "frama-c"):
         return "other"
+    has_source = any(arg.endswith((".c", ".i")) and not arg.startswith("-") for arg in argv[1:])
+    has_program = has_source or bool(_option_values(argv, ("-load",)))  # `-load file`: a saved analysis
+    verified_domain = any("verified-" in value for value in _option_values(argv, ("-eva-domains",)))
     # `-load-module eva,report` names plug-ins; `-load-module ../probe.cmxs` loads code.
     loaded = [part for value in _option_values(argv, LOADERS) for part in value.split(",")]
-    if any(part.endswith(CODE_SUFFIXES) for part in loaded):
-        return "loaded_code"
-    has_source = any(arg.endswith((".c", ".i")) and not arg.startswith("-") for arg in argv[1:])
-    if not (has_source or _option_values(argv, ("-load",))):  # `-load file`: a saved analysis of a program
+    code = [part for part in loaded if part.endswith(CODE_SUFFIXES)]
+    if code:
+        from_upstream_tests = tree is not None and all(in_upstream_tests(cwd, part, tree) for part in code)
+        return "analysis_test_module" if from_upstream_tests and has_program and not verified_domain else "loaded_code"
+    if not has_program:
         return "other"
-    domains = _option_values(argv, ("-eva-domains",))
-    return "analysis_verified_domain" if any("verified-" in value for value in domains) else "analysis_default"
+    return "analysis_verified_domain" if verified_domain else "analysis_default"
 
 
-def _read_counts(directory: Path) -> tuple[dict[tuple[str, str, str], dict[str, dict[str, Any]]], dict[str, Any]]:
+def _read_counts(
+    directory: Path, tree: str | None
+) -> tuple[dict[tuple[str, str, str], dict[str, dict[str, Any]]], dict[str, Any]]:
     """Counts per (library, module, function) and process kind, and what the directory held."""
     counts: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = {}
     files = 0
@@ -396,7 +440,7 @@ def _read_counts(directory: Path) -> tuple[dict[tuple[str, str, str], dict[str, 
             continue
         _, executable, cwd, command = lines[0].split("\t")
         argv = command.split(SEPARATOR)
-        kind = process_kind(executable, argv)
+        kind = process_kind(executable, argv, cwd, tree)
         # One process writes one file per core library: the same header names the same process.
         if (executable, cwd, command) not in processes[kind]:
             executables[Path(executable).name] += 1
@@ -425,12 +469,19 @@ def _read_counts(directory: Path) -> tuple[dict[tuple[str, str, str], dict[str, 
     return counts, facts
 
 
-def collect(root: Path, suites: list[tuple[str, Path]], out: Path, digest: str, meta: dict[str, Any]) -> int:
-    """Join the declared functions of every extracted interface with what the suites recorded."""
+def collect(
+    root: Path, suites: list[tuple[str, Path]], out: Path, digest: str, meta: dict[str, Any], recorded_root: str
+) -> int:
+    """Join the declared functions of every extracted interface with what the suites recorded.
+
+    `recorded_root` is the path of the tree when the suites ran (the working directories in the
+    count files start with it); `root` is where the same tree is read now.
+    """
+    naming = upstream_tests_naming_extracted_code(root)
     per_suite = {}
     suite_facts = {}
     for name, directory in suites:
-        per_suite[name], suite_facts[name] = _read_counts(directory)
+        per_suite[name], suite_facts[name] = _read_counts(directory, None if naming else recorded_root)
     declared: list[dict[str, Any]] = []
     for module in extracted_modules(root):
         mli = root / module["directory"] / f"{module['module']}.mli"
@@ -472,10 +523,13 @@ def collect(root: Path, suites: list[tuple[str, Path]], out: Path, digest: str, 
         return max(row["distinct_inputs"].get(kind, 0) for kind in ANALYSES) == 1
 
     report = {
-        "schema": 2,
+        "schema": 3,
         "manifest_digest": digest,
         **meta,
         "suites": suite_facts,
+        # Empty: a process that loads only upstream test modules cannot be calling an extracted function itself.
+        "upstream_test_files_naming_extracted_code": naming,
+        "upstream_test_directories": len(upstream_test_directories(root)),
         "method": "calls across the interface of each extracted module, counted by generated wrappers "
         "(tools/ledger/coverage_instrument.py of Frama-C-Verification). Calls inside a module are not counted, "
         "values declared in nested modules are not listed, and a value that is not a function cannot be counted.",
@@ -483,7 +537,9 @@ def collect(root: Path, suites: list[tuple[str, Path]], out: Path, digest: str, 
             "analysis_default": "frama-c given a C source or a saved analysis, no OCaml code through -load-module, "
             "-load-script or -load-library, and no verified-* Eva domain",
             "analysis_verified_domain": "the same, with -eva-domains naming a verified-* domain",
-            "loaded_code": "frama-c loading OCaml code from the command line (a probe, or a test with its own module)",
+            "analysis_test_module": "frama-c given a C source, loading OCaml code only from the test directories "
+            "of upstream Frama-C, none of whose files names an extracted module, and no verified-* Eva domain",
+            "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
             "other": "any other executable, or frama-c without a C source or a saved analysis",
         },
         "distinct_inputs_cap_per_process": CAP,
@@ -497,7 +553,14 @@ def collect(root: Path, suites: list[tuple[str, Path]], out: Path, digest: str, 
             "functions_called_in_an_analysis": len(called(*ANALYSES)),
             "functions_called_in_a_default_analysis": len(called("analysis_default")),
             "functions_called_only_with_a_verified_domain": sum(
-                1 for r in called("analysis_verified_domain") if "analysis_default" not in r["calls"]
+                1
+                for r in called("analysis_verified_domain")
+                if not any(kind in r["calls"] for kind in ("analysis_default", "analysis_test_module"))
+            ),
+            "functions_called_in_an_analysis_only_with_a_test_module": sum(
+                1
+                for r in called("analysis_test_module")
+                if not any(kind in r["calls"] for kind in ("analysis_default", "analysis_verified_domain"))
             ),
             "functions_called_in_an_analysis_with_one_input": sum(1 for r in called(*ANALYSES) if one_input(r)),
             "functions_called_only_by_loaded_code_or_other": sum(
@@ -522,6 +585,7 @@ def main() -> int:
     parser.add_argument("--digest", default="", help="manifest digest taken before `apply` (collect)")
     parser.add_argument("--out", type=Path, default=Path("live_coverage.json"))
     parser.add_argument("--meta", action="append", default=[], help="KEY=VALUE copied into the report (collect)")
+    parser.add_argument("--recorded-root", default="", help="path of the tree when the suites ran (default: --root)")
     args = parser.parse_args()
     if args.command == "apply":
         return apply(args.root)
@@ -534,7 +598,8 @@ def main() -> int:
     if not re.fullmatch(r"[0-9a-f]{64}", args.digest):
         raise SystemExit("coverage: collect needs --digest, the output of `digest` on the tree before `apply`")
     meta = dict(m.split("=", 1) for m in args.meta)
-    return collect(args.root, suites, args.out, args.digest, meta)
+    recorded_root = args.recorded_root or args.root.resolve().as_posix()
+    return collect(args.root, suites, args.out, args.digest, meta, recorded_root)
 
 
 if __name__ == "__main__":

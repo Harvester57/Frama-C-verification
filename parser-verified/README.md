@@ -12,7 +12,7 @@
 > - No function maps a byte string to a list of C tokens; the C expression parser takes a token list as input. (`api_parse_c_expr` in [`ParserApi.v`](./rocq/ParserApi.v))
 > - The statement type is a skeleton with assignment, label, ghost sequence, block and contract forms, in which an assignment carries only an integer identifier. (`c_stmt_item` in [`CParserCore.v`](./rocq/CParserCore.v))
 >
-> **Operations:** `56` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `37` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `56` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `37` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `6` class A1, `26` class B, `23` class C; `1` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `4` of the operations that analyses call received the same arguments in every counted call. Analyses also call `3` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

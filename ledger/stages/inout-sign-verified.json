@@ -31,7 +31,1109 @@
   "interface": [
    "inout-sign-verified/rocq/extracted/inout_sign_core_rocq.mli"
   ],
-  "liveness_class": "unmeasured",
+  "liveness": {
+   "called_not_exported": [
+    "backward_binop",
+    "forward_binop",
+    "forward_cast",
+    "insert_itv",
+    "itv_of_list",
+    "rewrap_integer"
+   ],
+   "classes": {
+    "A1": 5,
+    "A2": 5,
+    "B": 17,
+    "C": 72,
+    "D": 0,
+    "unmeasured": 7
+   },
+   "counted_under_another_name": 5,
+   "has_differential_report": true,
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "plugins/verified_eva_domains/cores",
+     "files_are_those_measured": true,
+     "functions": 328,
+     "functions_called": 25,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_cores",
+     "module": "inout_sign_core_rocq",
+     "values": 25
+    },
+    {
+     "directory": "src/verified_eva_v10_cores",
+     "files_are_those_measured": true,
+     "functions": 328,
+     "functions_called": 8,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_v10_cores",
+     "module": "inout_sign_core_rocq",
+     "values": 25
+    }
+   ],
+   "operations": {
+    "api_assume_non_zero": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_backward_binop": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_backward_comp_right": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bitwise_and": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bitwise_not": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bitwise_or": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_bitwise_xor": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_catenate": {
+     "calls": {
+      "analysis_default": 27
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_cdiv": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cmod": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cmp_value": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eaddrof_var": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ecint": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ecreal": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eindex_var": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_emul": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_eplus": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_evar": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_exp_eqb": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_forward_binop": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_forward_cast": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_hashcons": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_inject_int": {
+     "calls": {
+      "analysis_verified_domain": 10
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "counted_under": [
+      "inject_int"
+     ],
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_io": {
+     "calls": {
+      "analysis_default": 85
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_io_assign": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_io_assume": {
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_io_empty": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_io_entry_state": {
+     "calls": {
+      "analysis_default": 5
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_io_finalize_call": {
+     "calls": {
+      "analysis_default": 9
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_io_is_included": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_io_join": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_io_narrow": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_io_remove_variables": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_io_top": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_io_view": {
+     "calls": {
+      "analysis_default": 44
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_loc_garbled": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_loc_map": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_loc_top": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_logical_and": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_logical_not": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_logical_or": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_math_binop": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_mul": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_neg_unop": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_plus": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_ps_add": {
+     "calls": {
+      "analysis_verified_domain": 1123
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
+    "api_ps_empty": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_reduce_with_ints": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_replace": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_rewrap_integer": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sc_assign_hc": {
+     "calls": {
+      "analysis_verified_domain": 1376
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sc_bind_entries_hc": {
+     "calls": {
+      "analysis_verified_domain": 668
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sc_bind_loc_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sc_constant": {
+     "calls": {
+      "analysis_verified_domain": 2070
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_sc_finalize_call_hc": {
+     "calls": {
+      "analysis_verified_domain": 200
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sc_find_hc": {
+     "calls": {
+      "analysis_verified_domain": 2156
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sc_forward_unop": {
+     "calls": {
+      "analysis_verified_domain": 21
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sc_sign_cmp": {
+     "calls": {
+      "analysis_verified_domain": 6
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sc_sign_code": {
+     "calls": {
+      "analysis_default": 1686,
+      "analysis_verified_domain": 62747
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_sc_start_call_hc": {
+     "calls": {
+      "analysis_verified_domain": 193
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sign": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sign_eqb": {
+     "calls": {
+      "analysis_verified_domain": 7044
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "counted_under": [
+      "sign_eqb"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
+    },
+    "api_sign_flags": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sign_is_included": {
+     "calls": {
+      "analysis_verified_domain": 792
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "counted_under": [
+      "s_is_included"
+     ],
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_sign_join": {
+     "calls": {
+      "analysis_verified_domain": 4
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "counted_under": [
+      "s_join"
+     ],
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sign_mem": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sign_narrow": {
+     "calls": {
+      "analysis_verified_domain": 41435
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "counted_under": [
+      "s_narrow"
+     ],
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sign_of_ints": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sign_top": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_sm_add": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_add_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_binding": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_bindings": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_filter_shape_hc": {
+     "calls": {
+      "analysis_verified_domain": 278
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sm_finalize_recursive_call": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_finalize_recursive_call_shape_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_find": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_is_included": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_is_included_hc": {
+     "calls": {
+      "analysis_verified_domain": 1
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+    },
+    "api_sm_join": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_join_hc": {
+     "calls": {
+      "analysis_verified_domain": 1118
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sm_narrow": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_narrow_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_of_list": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_of_list_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_overwrite_shape_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_remove": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_remove_hc": {
+     "calls": {
+      "analysis_verified_domain": 110
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sm_remove_variables": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_remove_variables_hc": {
+     "calls": {
+      "analysis_verified_domain": 245
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sm_reuse": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_reuse_shape_hc": {
+     "calls": {
+      "analysis_verified_domain": 14
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_sm_start_recursive_call": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_start_recursive_call_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_sm_top": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_sm_widen_hc": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_syntactic_addr_count": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_syntactic_read_count": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_var_info": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_wrap": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zone_bottom": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_zone_is_included": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zone_join": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zone_mem_base": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_zone_top": {
+     "class": "unmeasured",
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
+    },
+    "api_zone_var": {
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    }
+   },
+   "single_input": 4,
+   "stale": false,
+   "upstream_models_called": []
+  },
   "roots": 113,
   "roots_not_in_interface": [],
   "source": [

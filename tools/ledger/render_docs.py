@@ -17,6 +17,7 @@ from typing import Any
 
 import claims
 import ledgerlib
+import render_liveness
 from ledgerlib import REPO_ROOT, read_text
 
 INVENTORY_PATH = "ledger/claims_inventory.json"
@@ -33,7 +34,7 @@ WITHDRAWN = (
     ("463 confirmed live defects", "no per-defect evidence record; Phase 3"),
     (
         "48 extracted cores wired live, eliminating 438 GitHub issues",
-        "no per-operation liveness measurement and no issue-to-fix list; Phases 2 and 3",
+        "replaced by the measured class of each operation (row Use inside Frama-C); no issue-to-fix list; Phase 3",
     ),
     (
         "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)",
@@ -73,8 +74,10 @@ def _source_link(path: str) -> str:
     return f"[`{path.rsplit('/', 1)[-1]}`]({target})"
 
 
-def render_scope(stage: dict[str, Any], st: dict[str, Any], fig: Figures) -> str:
-    """The scope box of one stage README: what the Rocq model contains and what it leaves out."""
+def render_scope(stage: dict[str, Any], st: dict[str, Any], live: dict[str, Any], fig: Figures) -> str:
+    """The scope box of one stage README: what the Rocq model contains and what it leaves out.
+
+    `live` is the summary of the measurements of the verified fork (`summary["liveness"]`)."""
     directory, facts, ops = stage["dir"], st["scope"], st["operations"]
     types = []
     for t in facts["types"]:
@@ -127,7 +130,7 @@ def render_scope(stage: dict[str, Any], st: dict[str, Any], fig: Figures) -> str
             lines.append(f"> - {bound['text']} ({where})")
     lines += [
         ">",
-        f"> **Operations:** {operations}. Whether Frama-C calls an operation on live data is not measured yet.",
+        f"> **Operations:** {operations}. " + render_liveness.scope_sentence(directory, ops["liveness"], live, fig),
         ">",
         f"> **Last offline replay:** {_scope_replay(directory, st.get('replay', {}), fig)} The text below this box was "
         "written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may "
@@ -209,9 +212,11 @@ class Figures:
         self.entries[key] = {"value": value, "source": source, "formula": formula, "kind": kind}
 
 
-# The reports a figure may be relayed from: the stage proof reports, the realization probe, and the
-# companion reports registered in `ledgerlib.COMPANION_REPORTS`.
+# The reports a figure may be relayed from: the stage proof reports, the realization probe, the two
+# measurements of the verified fork, and the companion reports registered in `ledgerlib.COMPANION_REPORTS`.
 RELAYED_SOURCES = (
+    render_liveness.COVERAGE,
+    render_liveness.AUDIT,
     "*/rocq/rocq_report.json",
     "*-verified/diff/rocq_report.json",
     "ledger/extraction_probe.json",
@@ -815,9 +820,10 @@ def _load(path: str) -> dict[str, Any]:
 OPEN_ITEMS = (
     (
         "Use inside Frama-C",
-        "No measurement exists per operation. The patches and adapters name extracted modules, which shows where calls "
-        "were added. It does not show that a call runs, or on what data.",
-        "Phase 2",
+        "The class of an operation is measured over the fork's own assessment and the upstream test suites only. "
+        "The two best classes say that no branch of the calling function bypasses the extracted code, not that no "
+        "hand-written logic surrounds it; most operations are in the class that no analysis of those suites calls.",
+        "Phase 4",
     ),
     (
         "Defect evidence",
@@ -881,6 +887,9 @@ def render_dashboard(
             "lemmas": kinds.get("Lemma", 0),
             "other_kinds": st["statements"]["total"] - kinds.get("Theorem", 0) - kinds.get("Lemma", 0),
             "catalog_rows": summary["catalog"]["rows_by_core"].get(s["core"], 0),
+            # Stage operations per class in the verified fork; None when no class is computed.
+            "classes": st["operations"]["liveness"]["classes"] if summary["liveness"]["measured"] else None,
+            "in_the_fork": st["operations"]["liveness"]["in_the_fork"],
             "named_by_dropin": bool(st["dropin"]["files_naming_a_module"]),
             "dropin_layers": len(st["dropin"]["layers"]),
             "report_matches_sources": not st["relayed_audit"]["files_differing_from_sources"],
@@ -925,6 +934,13 @@ def render_dashboard(
             "context_commands": value("statements.context_commands"),
             "catalog_rows": value("catalog.rows"),
             "catalog_rows_citing_no_issue": value("catalog.rows_citing_no_issue"),
+            "classes": summary["liveness"]["classes"] if summary["liveness"]["measured"] else None,
+            "classes_taken_on": summary["liveness"].get("taken_on", {}).get("coverage"),
+            "classes_unclassified": (
+                render_liveness.unclassified(summary["liveness"]["reasons"].get("unmeasured", {}))
+                if summary["liveness"]["measured"]
+                else None
+            ),
             "github": github,
             "patch_layers": value("integration.patch_layers"),
             "patch_files": value("integration.patch_files"),
@@ -1106,12 +1122,14 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
 
     replay_section, replay_row = render_replay(summary["replay"], registry, fig)
     hooks_section, hook_blocks = render_hooks(summary, fig)
+    live = summary["liveness"]
+    liveness_section = render_liveness.section(live, registry, stages, summary["replay"], fig)
     headline = "\n".join(
         [
             f"Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **{summary['stages']} staged theories**: "
             "proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. "
             f"In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), {layers} patch layers add calls to the "
-            "extracted code to Frama-C; which operations then run on live data is not measured yet. "
+            f"extracted code to Frama-C; {render_liveness.headline_clause(live)}. "
             "Every figure in this block is recomputed from files committed in this repository by "
             "[`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.",
             "",
@@ -1120,7 +1138,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             f"| **Verified stages** | {n_stages} | [`./ledger/stages.toml`](./ledger/stages.toml) ([index](#verified-stages-{summary['stages']})) |",
             f"| **Exported operations** | {roots} extraction roots: {own} stage operations + {upstream} models of upstream behaviour (name contains `upstream` or `buggy`). "
             f"The stages' own reports state other counts in {n_self_differ} stages ([list](./docs/TCB_AND_BRIDGES.md#counts-stated-by-the-stage-reports)) | `Extraction` command of each stage's `rocq/Extract.v` |",
-            f"| **Use inside Frama-C** | Not measured per operation yet. {layers} patch layers ({patches} patch files) add calls to extracted code, and the drop-in sources name an extracted module of {named} of the {n_stages} stages; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |",
+            render_liveness.readme_row(live, own, fig),
             f"| **Proved statements** | {total} in the stage directories: {theorems} Theorems + {lemmas} Lemmas + {others} Corollaries, Examples and Remarks. {closed} ({closed_pct}) have no quantifier or binder in their statement; that is a text heuristic, which does not see assumptions taken from an enclosing section. "
             f"Separately, the stages' own reports say they passed {audited_total} statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
@@ -1160,16 +1178,17 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "<details>",
         f"<summary>Full index of the {summary['stages']} stages (operations, proved statements, catalog rows and per-stage documents)</summary>",
         "",
-        "Ops: extraction roots, with models of upstream behaviour in parentheses. Statements: Theorems + Lemmas (+ other kinds). "
-        "Catalog rows: rows of the defect catalog that name the core. Whether an operation runs inside Frama-C is not measured yet for any stage.",
+        "Ops: extraction roots, with models of upstream behaviour in parentheses. Classes: stage operations of class "
+        "A1 / A2 / B / C in the verified fork, as defined in the row *Use inside Frama-C* (`-` where no class is computed). "
+        "Statements: Theorems + Lemmas (+ other kinds). Catalog rows: rows of the defect catalog that name the core.",
         "",
     ]
     for pillar in pillars:
         index += [
             f"### {pillar}",
             "",
-            "| # | Core | Scope | Ops | Statements | Catalog rows | Links |",
-            "| :-: | :--- | :--- | ---: | ---: | ---: | :--- |",
+            "| # | Core | Scope | Ops | Classes | Statements | Catalog rows | Links |",
+            "| :-: | :--- | :--- | ---: | :-: | ---: | ---: | :--- |",
         ]
         for s in (s for s in registry if s["pillar"] == pillar):
             st = stages[s["dir"]]
@@ -1177,11 +1196,12 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             ops_cell = f"{o['roots']} ({o['upstream_model_roots']})" if o["upstream_model_roots"] else f"{o['roots']}"
             rest = st["statements"]["total"] - k.get("Theorem", 0) - k.get("Lemma", 0)
             stm_cell = f"{k.get('Theorem', 0)} + {k.get('Lemma', 0)}" + (f" + {rest}" if rest else "")
+            class_cell = render_liveness.index_cell(o["liveness"], live)
             index.append(
-                f"| {s['number']} | **`{s['core']}`** | {s['scope']} | {ops_cell} | {stm_cell} | {cat['rows_by_core'].get(s['core'], 0)} | {s['links']} |"
+                f"| {s['number']} | **`{s['core']}`** | {s['scope']} | {ops_cell} | {class_cell} | {stm_cell} | {cat['rows_by_core'].get(s['core'], 0)} | {s['links']} |"
             )
             fig.entries[f"stage.{s['dir']}"] = {
-                "value": {"ops": ops_cell, "statements": stm_cell},
+                "value": {"ops": ops_cell, "classes": class_cell, "statements": stm_cell},
                 "source": f"ledger/stages/{s['dir']}.json",
                 "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
                 "kind": "computed",
@@ -1378,7 +1398,8 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         f"{layers} patch layers ({patches} patch files) add calls to extracted code to Frama-C `35.0~~dev`. The patches and the hand-written "
         f"adapters name an extracted module of {named} of the {n_stages} stages"
         + (f" (all but {not_named})" if not_named else "")
-        + ". That is a fact about their text: which operations run on live data, and which tracked issues that fixes, is not measured yet. "
+        + ". That is a fact about their text. What the fork does with each operation is measured (row *Use inside Frama-C* "
+        "above); which tracked issues the patches fix is not. "
         "The patched tree is published as a directly compilable fork with Docker images at "
         "[Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork)."
     )
@@ -1495,7 +1516,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     companions = render_companions(summary, fig)
 
     dashboard = render_dashboard(registry, stages, summary, fig)
-    scope_boxes = {f"{s['dir']}/README.md": {"scope": render_scope(s, stages[s["dir"]], fig)} for s in registry}
+    scope_boxes = {f"{s['dir']}/README.md": {"scope": render_scope(s, stages[s["dir"]], live, fig)} for s in registry}
 
     inventory = {
         "status": "every surface is listed: the Markdown of this repository and the stage map from the tree (stage, "
@@ -1523,6 +1544,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "self-reports": self_reports,
             "replay": replay_section,
             "hook-tables": hooks_section,
+            "liveness": liveness_section,
             "extraction-realizations": extraction_section,
         },
         "docs/verification_map.html": {"dashboard-data": dashboard},

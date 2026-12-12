@@ -520,9 +520,211 @@
   ],
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
+ "liveness": {
+  "called_not_exported": 155,
+  "classes": {
+   "A1": 161,
+   "A2": 57,
+   "B": 521,
+   "C": 2543,
+   "D": 0,
+   "unmeasured": 194
+  },
+  "counted_under_another_name": 53,
+  "coverage": {
+   "compared_with_the_uninstrumented_build": {
+    "baseline": "the same tree, built and assessed in the same container before the wrappers were generated",
+    "expected_differences": [
+     "manifest_audit"
+    ],
+    "sections_different": [
+     "manifest_audit"
+    ],
+    "sections_identical": 19,
+    "upstream_suites": {
+     "classified_precision_diffs": 54,
+     "classified_soundness_fixes": 218,
+     "identical_cases": 3041,
+     "total_cases": 3313,
+     "unexpected_diffs": 0
+    },
+    "upstream_suites_identical": true
+   },
+   "distinct_inputs_cap_per_process": 64,
+   "method": "calls across the interface of each extracted module, counted by generated wrappers (tools/ledger/coverage_instrument.py of Frama-C-Verification). Calls inside a module are not counted, values declared in nested modules are not listed, and a value that is not a function cannot be counted.",
+   "process_kinds": {
+    "analysis_default": "frama-c given a C source or a saved analysis, no OCaml code through -load-module, -load-script or -load-library, and no verified-* Eva domain",
+    "analysis_test_module": "frama-c given a C source, loading OCaml code only from the test directories of upstream Frama-C, none of whose files names an extracted module, and no verified-* Eva domain",
+    "analysis_verified_domain": "the same, with -eva-domains naming a verified-* domain",
+    "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
+    "other": "any other executable, or frama-c without a C source or a saved analysis"
+   },
+   "second_run": {
+    "call_counts_differing": 43,
+    "functions_compared": 15763,
+    "taken_on": "2026-12-12"
+   },
+   "suites": {
+    "harness": {
+     "distinct_command_lines": {
+      "analysis_default": 834,
+      "analysis_test_module": 0,
+      "analysis_verified_domain": 215,
+      "loaded_code": 41,
+      "other": 195
+     },
+     "executables": {
+      "frama-c": 1280,
+      "glue_upgrade_probe.exe": 1,
+      "hptmap_kernel_suite.exe": 1,
+      "rte_wp_glue_probe.exe": 1,
+      "v4_v6_engine_glue_probe.exe": 1,
+      "v7_apron_probe.exe": 1
+     },
+     "files": 10885,
+     "unreadable_files_or_lines": 0
+    },
+    "ptests": {
+     "distinct_command_lines": {
+      "analysis_default": 2861,
+      "analysis_test_module": 492,
+      "analysis_verified_domain": 0,
+      "loaded_code": 0,
+      "other": 47
+     },
+     "executables": {
+      "coherent_compare_hash_types.exe": 1,
+      "entry_point.exe": 3397,
+      "remove_attrs_deep.exe": 1,
+      "string_literal.exe": 1
+     },
+     "files": 22076,
+     "unreadable_files_or_lines": 0
+    }
+   },
+   "totals": {
+    "directories": 14,
+    "directories_instrumented": 13,
+    "functions": 16423,
+    "functions_called_in_a_default_analysis": 721,
+    "functions_called_in_an_analysis": 935,
+    "functions_called_in_an_analysis_only_with_a_test_module": 13,
+    "functions_called_in_an_analysis_with_one_input": 128,
+    "functions_called_only_by_loaded_code_or_other": 79,
+    "functions_called_only_with_a_verified_domain": 201,
+    "functions_never_called": 14749,
+    "functions_not_instrumented": 660,
+    "modules": 51,
+    "values": 968
+   },
+   "upstream_test_files_naming_extracted_code": []
+  },
+  "coverage_record": "ledger/live_coverage.json",
+  "frama_c": "35.0~~dev (Bromine)",
+  "image": {
+   "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+  },
+  "manifest_digest": "ead7719091de94ae5a8085bfb89ae782f6dedc921c32d1bff07c23cc041cad25",
+  "measured": true,
+  "reasons": {
+   "A1": {
+    "default": 161
+   },
+   "A2": {
+    "opt_in_callers": 57
+   },
+   "B": {
+    "hand_written_beside": 521
+   },
+   "C": {
+    "absent": 81,
+    "every_application_not_live": 45,
+    "not_called": 2417
+   },
+   "unmeasured": {
+    "constant": 194
+   }
+  },
+  "single_input": 98,
+  "stages_in_the_fork": 48,
+  "stages_stale": [],
+  "taken_on": {
+   "coverage": "2026-12-12",
+   "wiring": "2026-12-12"
+  },
+  "upstream_models_called": 0,
+  "wiring": {
+   "inputs": {
+    "hand_written_sources": 907,
+    "manifest_files_by_kind": {
+     "adapter": 10,
+     "audited_shim": 17,
+     "extracted_core": 102,
+     "fc_certc_tool": 7
+    },
+    "sources_by_origin": {
+     "added": 37,
+     "patched": 237,
+     "upstream": 633
+    },
+    "typed_trees_read": 1028,
+    "unreadable": []
+   },
+   "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
+   "rules": {
+    "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
+    "constant_probe": "a function `unit -> bool` whose body is a closed constant, on a line the fork added",
+    "dummy_identifier": "a value whose name contains `dummy`, on a line the fork added",
+    "identical_arms": "a `match` over such a call whose arms are all the same expression",
+    "identical_branches": "`if c then X else X` on a line the fork added",
+    "partly_constant_record": "a call given a record with constant fields next to live ones",
+    "partly_synthetic_arguments": "a call with one made-up argument next to a live one",
+    "result_discarded": "`let _ = ...` or `e1; e2` discarding an expression holding such a call",
+    "result_ignored": "`ignore (...)` or `... |> ignore` over an expression holding such a call",
+    "result_unused": "`let x = <call> in body` where `body` never mentions `x`",
+    "shadowed_binding": "a top-level value bound twice in one module, the later binding calling an extracted function",
+    "synthetic_arguments": "a call whose arguments are all closed constants or made-up data such as `List.map (fun _ -> c) xs`",
+    "unit_argument": "a call to an extracted function whose only argument is `()`"
+   },
+   "totals": {
+    "call_sites": 1386,
+    "extracted_functions_applied": 1068,
+    "extracted_values_named": 1174,
+    "flagged_sites": 200,
+    "flagged_sites_by_rule": {
+     "constant_arguments": 126,
+     "constant_probe": 0,
+     "dummy_identifier": 6,
+     "identical_arms": 0,
+     "identical_branches": 0,
+     "partly_constant_record": 10,
+     "partly_synthetic_arguments": 1,
+     "result_discarded": 6,
+     "result_ignored": 1,
+     "result_unused": 0,
+     "shadowed_binding": 49,
+     "synthetic_arguments": 1,
+     "unit_argument": 0
+    },
+    "functions_with_a_flagged_site": 142,
+    "functions_with_every_site_flagged_not_live": 75,
+    "references": 1563,
+    "values_calling_an_extracted_function": 979,
+    "values_returning_only_core_results": 355,
+    "values_with_a_native_result": 624
+   }
+  },
+  "wiring_record": "ledger/wiring_audit.json"
+ },
  "operations": {
   "liveness_class": {
-   "unmeasured": 4021
+   "A1": 161,
+   "A2": 57,
+   "B": 521,
+   "C": 2543,
+   "D": 0,
+   "unmeasured": 194
   },
   "roots": 4021,
   "roots_not_in_interface": 0,
