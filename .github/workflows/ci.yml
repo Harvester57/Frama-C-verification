@@ -44,16 +44,23 @@ jobs:
       # reads only committed files, so it runs on every branch.
       - name: Extraction realizations are reviewed
         run: python tools/ledger/check_extraction.py
-      # Same paths as the Quick Start in README.md, plus the ledger tools. Other Python scripts in
+      # The specification scan and the mutation reports are compared with the committed .v files:
+      # a report made from other sources, or one whose controls failed, fails here. Neither
+      # command runs Rocq.
+      - name: Specification scan is current
+        run: python tools/specreview/scan.py --check
+      - name: Mutation reports are current
+        run: python tools/specreview/mutate.py --check
+      # Same paths as the Quick Start in README.md, plus the ledger and specification-review tools. Other Python scripts in
       # the repository are not lint-clean yet (208 findings at the baseline tag) and are not gated.
       - name: Ruff
         run: |
-          paths="tools/ledger *-verified/tests dropin-integration/tests cil-clight-bridge/tests wp-why3-proofcheck/tests realworld-benchmark/tests aes128-case-study/tests"
+          paths="tools/ledger tools/specreview *-verified/tests dropin-integration/tests cil-clight-bridge/tests wp-why3-proofcheck/tests realworld-benchmark/tests aes128-case-study/tests"
           python -m ruff check $paths
           python -m ruff format --check $paths
       # The test directories have 10 import-not-found errors at the baseline tag and are not gated.
-      - name: Mypy (ledger tools)
-        run: python -m mypy tools/ledger
+      - name: Mypy (ledger and specification-review tools)
+        run: python -m mypy tools/ledger tools/specreview
       - name: Host test suite
         env:
           PYTHONIOENCODING: utf-8
