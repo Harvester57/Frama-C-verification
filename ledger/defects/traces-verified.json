@@ -1,0 +1,805 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "cli"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_backward_epsilon_path",
+   "impact": null,
+   "issue": 81,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_81_backward_epsilon.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_81_backward_epsilon.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:278-290,646-672"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "cli"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_base_is_included_drops_branch",
+   "impact": null,
+   "issue": 72,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_72_base_is_included.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_72_base_is_included.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:357-358,700-701"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "ocaml"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_copy_edges_empty_exit_not_found",
+   "impact": null,
+   "issue": 78,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "ocaml:Eva__Traces_domain.D"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:646-672,1253"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "ocaml"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_is_included_top_false",
+   "impact": null,
+   "issue": 73,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "ocaml:Eva__Traces_domain.D"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:542,674-681,352-358"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "cli+ocaml"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_join_not_same_origin_crash",
+   "impact": null,
+   "issue": 75,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_75_not_same_origin.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_75_not_same_origin.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:541,643,683-687,703,1257-1266"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "cli"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_post_analysis_bottom_top_crash",
+   "impact": null,
+   "issue": 80,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_80_post_bottom.c",
+       "repro_80_post_top.c"
+      ],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_80_post_bottom.c + repro_80_post_top.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:1288-1299"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "cli"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_rec_call_scope_shadowing",
+   "impact": null,
+   "issue": 77,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_77_rec_scope_shadowing.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_77_rec_scope_shadowing.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:1140-1154,951-965"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "ocaml"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_top_loop_ops_crash",
+   "impact": null,
+   "issue": 79,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "ocaml:Eva__Traces_domain.D"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:757-768,1210-1255"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "cli"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_unify_loop_rec_divergence",
+   "impact": null,
+   "issue": 76,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_76_unify_loop_rec.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_76_unify_loop_rec.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:757-768,1223-1229,1243-1249"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_ok": true
+    },
+    "labels": {
+     "mode": "ocaml"
+    },
+    "reproduced": {
+     "reproduced_with_traces": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "traces_unroll_open_join_corrupts_trace",
+   "impact": null,
+   "issue": 74,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "ocaml:Eva__Traces_domain.D"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "traces-verified/diff/diff_report.json"
+   },
+   "stage": "traces-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "traces_domain.ml:376-377,504-509"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from traces-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "traces-verified"
+}

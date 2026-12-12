@@ -1,0 +1,4040 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM \\nothing"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "03e1013716b1fe102b2a0a0e38f64cd78323de13cfd5c37f5388f7df40b347bd",
+      "limit_seconds": 300,
+      "output_sha256": "4efd3c78411e094b8a28a7d7fb52b2bdad3f71a0a228084bafd06260bdae4eb9",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "[from] Function f:",
+       "  \\result FROM \\nothing",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c bug_fps01.c -main f -deps"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM x"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b1436c6a2c21bff4fe2b6a83c8cbdc216103beec2a913af56d2bcd15c997989f",
+      "limit_seconds": 300,
+      "output_sha256": "ea5153b044fb7eb4710a7a639c0b0535ffcbcb73c123da2a7c4fccd0697d8a31",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "[from] Function f:",
+       "  \\result FROM x",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c ctl_fps01.c -main f -deps"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "2aa727c6d9998da7d0695268abbd5905d9ef142c2563ae590172504993305edc"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "2aa727c6d9998da7d0695268abbd5905d9ef142c2563ae590172504993305edc"
+       }
+      },
+      "file": "exec_fps01.c",
+      "inputs_sha256": "231fe2fd747610623b6064cb778a0a127f9dc8ca13ebdb00361622fddad1f214"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-01",
+   "impact": null,
+   "issue": 311,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps01.c",
+       "-main",
+       "f",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM \\nothing"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps01.c"
+      ],
+      "inputs_sha256": "03e1013716b1fe102b2a0a0e38f64cd78323de13cfd5c37f5388f7df40b347bd",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps01.c -main f -deps"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps01.c",
+       "-main",
+       "f",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM x"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps01.c"
+      ],
+      "inputs_sha256": "b1436c6a2c21bff4fe2b6a83c8cbdc216103beec2a913af56d2bcd15c997989f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps01.c -main f -deps"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "f(5)=5 f(9)=9\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_fps01.c",
+      "inputs_sha256": "231fe2fd747610623b6064cb778a0a127f9dc8ca13ebdb00361622fddad1f214"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_from_array_compound_init_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "From local array CompoundInit overwrites explicit initializers with Deps.bottom (\\result FROM \\nothing)",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM b"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "\\result FROM a"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "db482ac7438752444d1fa655b118332d3b1b9f69229c80347051d649ef6b8dd4",
+      "limit_seconds": 300,
+      "output_sha256": "997fe60d501935955873b9dac58a1267c3f68646e6b64523c7db68026a983d18",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  y FROM a (and SELF)",
+       "  \\result FROM b",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c bug_fps02.c -deps"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM a; b"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6fdf55f19b4fcb44c29cfc8d3828457dfe6e2729621e887de2c3c215f9763575",
+      "limit_seconds": 300,
+      "output_sha256": "4a053b88ec01023c43d085a3606a54656330b81d504a280c66b4c5db94d31059",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  y FROM a",
+       "  \\result FROM a; b",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c ctl_fps02.c -deps"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-02",
+   "impact": null,
+   "issue": 312,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps02.c",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM b"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "\\result FROM a"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps02.c"
+      ],
+      "inputs_sha256": "db482ac7438752444d1fa655b118332d3b1b9f69229c80347051d649ef6b8dd4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps02.c -deps"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps02.c",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM a; b"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps02.c"
+      ],
+      "inputs_sha256": "6fdf55f19b4fcb44c29cfc8d3828457dfe6e2729621e887de2c3c215f9763575",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps02.c -deps"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_from_proto_overlap_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "From prototype assigns clobbers overlapping clauses via sequential strong updates (drops a)",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "g FROM c; x"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "g FROM c; x; y"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c54137cdbc0088a6474b860b481b08d7f048a540499aae6b19ebbae2c3c1b445",
+      "limit_seconds": 300,
+      "output_sha256": "8e547ac8742f17c735184bc2bf887ef5901987111a39d96c02c1a612b1dfc3f3",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  g FROM c; x (and SELF)",
+       "  \\result FROM c; x",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c bug_fps03.c -eva-unroll-recursive-calls 2 -deps"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "g FROM c; x; y"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7fbb29383a93eaf325e0d220e0306180771b452be36abdbb482eca3214c35a53",
+      "limit_seconds": 300,
+      "output_sha256": "ffe0c5a9f22a31619988ce4a37ac23e334e110523545f56bdc2dd1d87306401b",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  g FROM c; x; y",
+       "  \\result FROM c; x; y",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c ctl_fps03.c -deps"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-03",
+   "impact": null,
+   "issue": 313,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps03.c",
+       "-eva-unroll-recursive-calls",
+       "2",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "g FROM c; x"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "g FROM c; x; y"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps03.c"
+      ],
+      "inputs_sha256": "c54137cdbc0088a6474b860b481b08d7f048a540499aae6b19ebbae2c3c1b445",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps03.c -eva-unroll-recursive-calls 2 -deps"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps03.c",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "g FROM c; x; y"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps03.c"
+      ],
+      "inputs_sha256": "7fbb29383a93eaf325e0d220e0306180771b452be36abdbb482eca3214c35a53",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps03.c -deps"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_from_recursion_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "From -deps drops recursive dependency y on 0-alarm unrolled recursion",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM \\nothing"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2710f3c5d09d8f0ad40a602cd96c9c0574e758a4b7d26259753e09929eaa876c",
+      "limit_seconds": 300,
+      "output_sha256": "47e0c06883795e59c086e7f786c868b3c2f1997f44044e1a643e7246e672a8d1",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  reg FROM \\nothing",
+       "  \\result FROM \\nothing",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c bug_fps04.c -deps"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM reg"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b4bc4967b98d30ef30b43f6ce543cd2e377ab2be1e7e0e9e8212c7d9c6491644",
+      "limit_seconds": 300,
+      "output_sha256": "0343f0b0e691a849e5b7b6e6db15fa5c4bba297b45c42bba9eb3cee40640ee3e",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "[from] Function main:",
+       "  \\result FROM reg",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c ctl_fps04.c -deps"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-04",
+   "impact": null,
+   "issue": 314,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps04.c",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM \\nothing"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps04.c"
+      ],
+      "inputs_sha256": "2710f3c5d09d8f0ad40a602cd96c9c0574e758a4b7d26259753e09929eaa876c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps04.c -deps"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps04.c",
+       "-deps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM reg"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps04.c"
+      ],
+      "inputs_sha256": "b4bc4967b98d30ef30b43f6ce543cd2e377ab2be1e7e0e9e8212c7d9c6491644",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps04.c -deps"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_volatile_update_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "From ignores volatile on strong update (\\result FROM \\nothing)",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "p1"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "q2"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "868e16146da5c5e697431b1e5ac712272fbc5a773818e265ed1c72887254ee4f",
+      "limit_seconds": 300,
+      "output_sha256": "09f3392bee27e27290031007b6e2b9fe10910ac2790797a15627a4e66d216c7d",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "[from] entry point:",
+       "  \\result FROM p1; q2; c; a; b",
+       "[from] ====== END OF CALLWISE DEPENDENCIES ======"
+      ],
+      "text": "frama-c bug_fps05.c -calldeps"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "\\result FROM a"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "FROM a; p1"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6c6f04b671f2864d0ca2d0ff8c3ef3456ccf32c5e84c9d20a57455f40cd3c957",
+      "limit_seconds": 300,
+      "output_sha256": "cf0d972553f837df953d380ce8cab6803b5c1122bed7c443a10223d5520c854d",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "[from] entry point:",
+       "  \\result FROM a",
+       "[from] ====== END OF CALLWISE DEPENDENCIES ======"
+      ],
+      "text": "frama-c ctl_fps05.c -calldeps"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-05",
+   "impact": null,
+   "issue": 315,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps05.c",
+       "-calldeps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "p1"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "q2"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps05.c"
+      ],
+      "inputs_sha256": "868e16146da5c5e697431b1e5ac712272fbc5a773818e265ed1c72887254ee4f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps05.c -calldeps"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps05.c",
+       "-calldeps"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "\\result FROM a"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "FROM a; p1"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps05.c"
+      ],
+      "inputs_sha256": "6c6f04b671f2864d0ca2d0ff8c3ef3456ccf32c5e84c9d20a57455f40cd3c957",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps05.c -calldeps"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_callwise_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "From -calldeps merges indirect calls per callsite, leaking dead callee formals p1 and q2",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "y = 1;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "if (cond)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3eae848e9d4a8252c8974cfc4fc3bf56073c01302053a58a4d5f998ce2d2c66d",
+      "limit_seconds": 300,
+      "output_sha256": "15916a5cf6c87c5bb60d72a01b63927d53e74946efedac6dbc236ace605fdc7a",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  if (! cond) y = 1;",
+       "  return y;",
+       "}"
+      ],
+      "text": "frama-c bug_fps06.c -main f -slice-return f -then-on Slicing export -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "if (! cond)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4861be8c535137d67a6c90d1cc2237c53744c7d4adf8a599f3fd1ff32fd1f8c3",
+      "limit_seconds": 300,
+      "output_sha256": "125c2b0b3bc48fb70d20e072b1e5bbba304cd240a7c04d559bd945814c9d9914",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  if (! cond) y = 1;",
+       "  return y;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps06.c -main f -slice-return f -then-on Slicing export -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "c7d361ff6eb37c80dc18d7e7b68ff4c6fbf33fe5c4283de50230b0c23814a4dd"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "c7d361ff6eb37c80dc18d7e7b68ff4c6fbf33fe5c4283de50230b0c23814a4dd"
+       }
+      },
+      "file": "exec_fps06.c",
+      "inputs_sha256": "35818136d3a9840e901f1922f49af159de8f03280b85317308901e715733b8ea"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-06",
+   "impact": null,
+   "issue": 316,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps06.c",
+       "-main",
+       "f",
+       "-slice-return",
+       "f",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "y = 1;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "if (cond)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps06.c"
+      ],
+      "inputs_sha256": "3eae848e9d4a8252c8974cfc4fc3bf56073c01302053a58a4d5f998ce2d2c66d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps06.c -main f -slice-return f -then-on Slicing export -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps06.c",
+       "-main",
+       "f",
+       "-slice-return",
+       "f",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "if (! cond)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps06.c"
+      ],
+      "inputs_sha256": "4861be8c535137d67a6c90d1cc2237c53744c7d4adf8a599f3fd1ff32fd1f8c3",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps06.c -main f -slice-return f -then-on Slicing export -print"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "f(1,1,1)=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_fps06.c",
+      "inputs_sha256": "35818136d3a9840e901f1922f49af159de8f03280b85317308901e715733b8ea"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_pdg_nested_loop_postdom_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "PDG PdgPostdom.preds drops outer-loop entry on nested loops; -slice-return deletes if(cond) and returns 1 instead of 0",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "int a[2];"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "= {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "9b5396dbc7f932bee5493ce201b2cbcaa67d68aed06f3bd5b807b9dbf104f90c",
+      "limit_seconds": 300,
+      "output_sha256": "560576e74369e907ff74d16cc688517b066b40785f5d09b58516feb8768af050",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = a[1];",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c bug_fps07.c -slice-return main -then-on Slicing export -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "a[1] = 0;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "86a5f934b193e9af188b40f2f01500257fcf53b5b766410473a3ebd8e3a83653",
+      "limit_seconds": 300,
+      "output_sha256": "52e26ca97b7b2ea8562abed2189953719349440104eab0b29cddff1b72066a63",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = a[1];",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps07.c -slice-return main -then-on Slicing export -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "56ce60f1fd86612b883b9f98d0f4e76692f71078f24155d1c9d33fd17edd08cc"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "56ce60f1fd86612b883b9f98d0f4e76692f71078f24155d1c9d33fd17edd08cc"
+       }
+      },
+      "file": "exec_fps07.c",
+      "inputs_sha256": "35ffcddaf37d5384906da6f6968fc3a82be7616ff1b6163519925333ec0deb64"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-07",
+   "impact": null,
+   "issue": 317,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps07.c",
+       "-slice-return",
+       "main",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "int a[2];"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "= {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps07.c"
+      ],
+      "inputs_sha256": "9b5396dbc7f932bee5493ce201b2cbcaa67d68aed06f3bd5b807b9dbf104f90c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps07.c -slice-return main -then-on Slicing export -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps07.c",
+       "-slice-return",
+       "main",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "a[1] = 0;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps07.c"
+      ],
+      "inputs_sha256": "86a5f934b193e9af188b40f2f01500257fcf53b5b766410473a3ebd8e3a83653",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps07.c -slice-return main -then-on Slicing export -print"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "a[1]=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_fps07.c",
+      "inputs_sha256": "35ffcddaf37d5384906da6f6968fc3a82be7616ff1b6163519925333ec0deb64"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_pdg_partial_array_init_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "PDG process_init ignores implicit zero-init in partial array CompoundInit; -slice-return drops initializer (UB)",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "(*p)();"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "void (*p)(void)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "ad4df07680384604c5e95013e38329163141de8f3a2e4aca76bbd1a8c0c38092",
+      "limit_seconds": 300,
+      "output_sha256": "0ceb621b50baf4db57a63f966bf264786e736859e20a62abf0120e3bf01cc15f",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  (*p)();",
+       "  return;",
+       "}"
+      ],
+      "text": "frama-c bug_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "f_slice_1();"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "22825398cd84b393d69ec788518597c0a3da59b63d69dd318caa3286e1d53f26",
+      "limit_seconds": 300,
+      "output_sha256": "edd1874e59897c1dd101482bc06ef85bf55a1116ca24de084130fd0b48d21260",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  if (c) f_slice_1();",
+       "  return;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-08",
+   "impact": null,
+   "issue": 318,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps08.c",
+       "-main",
+       "caller",
+       "-slice-assert",
+       "f",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "(*p)();"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "void (*p)(void)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps08.c"
+      ],
+      "inputs_sha256": "ad4df07680384604c5e95013e38329163141de8f3a2e4aca76bbd1a8c0c38092",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps08.c",
+       "-main",
+       "caller",
+       "-slice-assert",
+       "f",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "f_slice_1();"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps08.c"
+      ],
+      "inputs_sha256": "22825398cd84b393d69ec788518597c0a3da59b63d69dd318caa3286e1d53f26",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_pdg_indirect_call_ctrl_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "PDG indirect-call CallCtrl drops func_dpds and VarDecl; -slice-assert emits (*p)() with undeclared p",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "Out(g)"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "In(g)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "ec4a0f79e56ac3c8dd532d3cf97a4a3d140174ac30c3eff6c1dc46f05f4ed2d4",
+      "limit_seconds": 300,
+      "output_sha256": "5baae7537a1f7e1d28f41351f4e57526677d8591412d7580245f73c2215bb87a",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "   -[--d]-> 16",
+       " {n18}: OutRet",
+       "   -[--d]-> 17"
+      ],
+      "text": "frama-c bug_fps09.c -pdg -fct-pdg ext"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "In(g)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c95924d0c691b1c8fb7c7eb6bee57746e4cf589c3883d26b7aa3646efdc19106",
+      "limit_seconds": 300,
+      "output_sha256": "7eb1843ac4d464c5c87797d0d824627c806d514964d757e3acd9770a7dc599f5",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "   -[--d]-> 15",
+       " {n17}: OutRet",
+       "   -[--d]-> 16"
+      ],
+      "text": "frama-c ctl_fps09.c -pdg -fct-pdg ext"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-09",
+   "impact": null,
+   "issue": 319,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps09.c",
+       "-pdg",
+       "-fct-pdg",
+       "ext"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "Out(g)"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "In(g)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps09.c"
+      ],
+      "inputs_sha256": "ec4a0f79e56ac3c8dd532d3cf97a4a3d140174ac30c3eff6c1dc46f05f4ed2d4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps09.c -pdg -fct-pdg ext"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps09.c",
+       "-pdg",
+       "-fct-pdg",
+       "ext"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "In(g)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps09.c"
+      ],
+      "inputs_sha256": "c95924d0c691b1c8fb7c7eb6bee57746e4cf589c3883d26b7aa3646efdc19106",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps09.c -pdg -fct-pdg ext"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_pdg_spec_ret_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "PDG finalize_pdg for spec-only functions resolves \\result in post-assigns state, dropping In(g)",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "FPS-10",
+   "impact": null,
+   "issue": 320,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps10.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS10_SAW_INNER_WRITE=false"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS10_block_after"
+      },
+      "files": [
+       "bug_fps10.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS10_block_after frama-c bug_fps10.c -load-module @PROBE_CMXS"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps10.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS10_SAW_INNER_WRITE=true"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS10_block_after_ctl"
+      },
+      "files": [
+       "ctl_fps10.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "control",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS10_block_after_ctl frama-c ctl_fps10.c -load-module @PROBE_CMXS"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_pdg_block_after_state_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "PDG Sets.find_location_nodes_at_stmt ~before:false reads entry stmt.succs on Block, missing writes inside block",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "FPS-11",
+   "impact": null,
+   "issue": 321,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps11.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "kind": "stdout_contains",
+        "text": "FPS11_CRASH=Assert_failure"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS11_merge_slices"
+      },
+      "files": [
+       "bug_fps11.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS11_merge_slices frama-c bug_fps11.c -load-module @PROBE_CMXS"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps11.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS11_MERGE_OK=true"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS11_merge_slices"
+      },
+      "files": [
+       "ctl_fps11.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "control",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS11_merge_slices frama-c ctl_fps11.c -load-module @PROBE_CMXS"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_pdg_signature_merge_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "PdgIndex.Signature.merge crashes (Assert_failure) when implicit_inputs <> [] in merge_slices",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "int f(int a)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "58300621ea5e7bc1acec31205308cea24567fb33a6e127f31cdd1571fc0b4b08",
+      "limit_seconds": 300,
+      "output_sha256": "0468748bf196654234bc2d1571df4d2118474e621af2289eeaf5963145fc74a7",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  tmp_0 = (*fp)(10,y);",
+       "  return tmp_0;",
+       "}"
+      ],
+      "text": "frama-c bug_fps12.c -sparecode-analysis -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "int f(int a, int b)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "bd1868b0a102c301045d59867872971be81c9f2c37194538f5af99c83dd8298c",
+      "limit_seconds": 300,
+      "output_sha256": "e54400378fa74bf17df6da5e921b1602e2aee551ff4d7bdd6a8f0bcbe433444a",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  tmp_0 = (*fp)(10,y);",
+       "  return tmp_0;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps12.c -sparecode-analysis -then-last -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-12",
+   "impact": null,
+   "issue": 322,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps12.c",
+       "-sparecode-analysis",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "int f(int a)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps12.c"
+      ],
+      "inputs_sha256": "58300621ea5e7bc1acec31205308cea24567fb33a6e127f31cdd1571fc0b4b08",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps12.c -sparecode-analysis -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps12.c",
+       "-sparecode-analysis",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "int f(int a, int b)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps12.c"
+      ],
+      "inputs_sha256": "bd1868b0a102c301045d59867872971be81c9f2c37194538f5af99c83dd8298c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps12.c -sparecode-analysis -then-last -print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_sparecode_sig_preservation_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Sparecode mutates signature of address-taken function f(int a, int b) to f(int a)",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "assert x == 5;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "x = 5;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f1cb6d31dcb42b255e07b49c0136ca36e5baad2f101543d4af7ea5f8a98ca521",
+      "limit_seconds": 300,
+      "output_sha256": "c6eb475ef3c17ab5de45c466718582289a3782f0c1d90b43ec151d12cd1adbcf",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  x = 0;",
+       "  return x;",
+       "}"
+      ],
+      "text": "frama-c bug_fps13.c -no-unicode -sparecode-analysis -sparecode-no-annot -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "x = 5;"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "assert x == 5;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3ebce87339009fc80e47388b1463a97489bffcd4ab2eeee87e6dac4244d60ab9",
+      "limit_seconds": 300,
+      "output_sha256": "eaec88f1c62be64fb87e42e3c24c819b5a7363555d9fdb294b23dd75cfa9afbf",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  x = 0;",
+       "  return x;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps13.c -no-unicode -sparecode-analysis -then-last -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-13",
+   "impact": null,
+   "issue": 323,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps13.c",
+       "-no-unicode",
+       "-sparecode-analysis",
+       "-sparecode-no-annot",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "assert x == 5;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "x = 5;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps13.c"
+      ],
+      "inputs_sha256": "f1cb6d31dcb42b255e07b49c0136ca36e5baad2f101543d4af7ea5f8a98ca521",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps13.c -no-unicode -sparecode-analysis -sparecode-no-annot -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps13.c",
+       "-no-unicode",
+       "-sparecode-analysis",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "x = 5;"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "assert x == 5;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps13.c"
+      ],
+      "inputs_sha256": "3ebce87339009fc80e47388b1463a97489bffcd4ab2eeee87e6dac4244d60ab9",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps13.c -no-unicode -sparecode-analysis -then-last -print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_sparecode_preservation_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Sparecode ignores -sparecode-no-annot: deletes x = 5 while keeping assert x == 5",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "assert g == 42;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "g = 42;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "cbe21afac692db23a0bb12a3cbc3925843dc9f6c366281557ec9e75cb1a815e7",
+      "limit_seconds": 300,
+      "output_sha256": "579bc93ddf2b7af666811e8e52cac67e5c86a0194307c349be9a2a0e1e6f853f",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  int r = f_slice_1();",
+       "  return r;",
+       "}"
+      ],
+      "text": "frama-c bug_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "g = 42;"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "assert g == 42;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "be4d85aa46eaa36173484d45fe31595d50aac5397d8fe74e1885e7369dc29fa1",
+      "limit_seconds": 300,
+      "output_sha256": "23802a2e4ddd6d6a7e3b6b681443f4d717f4ee63d1804ea8c4e5a739ce6a13d3",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  int r = f_slice_1();",
+       "  return r;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-14",
+   "impact": null,
+   "issue": 324,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps14.c",
+       "-no-unicode",
+       "-no-slice-callers",
+       "-slice-return",
+       "main",
+       "-slice-assert",
+       "f",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "assert g == 42;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "g = 42;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps14.c"
+      ],
+      "inputs_sha256": "cbe21afac692db23a0bb12a3cbc3925843dc9f6c366281557ec9e75cb1a815e7",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps14.c",
+       "-no-unicode",
+       "-no-slice-callers",
+       "-slice-return",
+       "main",
+       "-slice-assert",
+       "f",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "g = 42;"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "assert g == 42;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps14.c"
+      ],
+      "inputs_sha256": "be4d85aa46eaa36173484d45fe31595d50aac5397d8fe74e1885e7369dc29fa1",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_slicing_inimpl_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Slicing apply_change_call filters InImpl via C-only Inout, deleting g = 42 while keeping assert g == 42",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; 1 other reproducer of the row was not run",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "x = 42;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f0a562ae2e11435451124139e218ee9d8165ef2274f428c6bddb03f49fc450bd",
+      "limit_seconds": 300,
+      "output_sha256": "b907e27442bd6313c5545ee83c79b1b4339d1fc0add59dc12b2611361d177dda",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "{",
+       "  return;",
+       "}"
+      ],
+      "text": "frama-c bug_fps15.c -slice-rd x -then-on Slicing export -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "x = 42;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "1ca847ee23fe11d25c3db6266e52c8c17a4ac2c194b7c55de284e81a1ec8c7ea",
+      "limit_seconds": 300,
+      "output_sha256": "e0d8a84e900e4cc37ce930a5a54e284670cc2ccd58b19f238ba23a3a548328df",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  int y = x;",
+       "  return;",
+       "}"
+      ],
+      "text": "frama-c ctl_fps15.c -slice-rd x -then-on Slicing export -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-15",
+   "impact": null,
+   "issue": 325,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps15.c",
+       "-slice-rd",
+       "x",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "x = 42;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps15.c"
+      ],
+      "inputs_sha256": "f0a562ae2e11435451124139e218ee9d8165ef2274f428c6bddb03f49fc450bd",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps15.c -slice-rd x -then-on Slicing export -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps15.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS15_SWAPPED=true"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS15_api_swap"
+      },
+      "files": [
+       "bug_fps15.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS15_api_swap frama-c bug_fps15.c -load-module @PROBE_CMXS"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps15.c",
+       "-slice-rd",
+       "x",
+       "-then-on",
+       "Slicing export",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "x = 42;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps15.c"
+      ],
+      "inputs_sha256": "1ca847ee23fe11d25c3db6266e52c8c17a4ac2c194b7c55de284e81a1ec8c7ea",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps15.c -slice-rd x -then-on Slicing export -print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_slicing_rd_postcond_api_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Slicing -slice-rd misses return x and Slicing.Api.Mark.is_data/is_addr are swapped",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "G = 1;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4a506d9117319d7bef19bb4256049fb842b87930888150813ea55ee9a8fcc8c1",
+      "limit_seconds": 300,
+      "output_sha256": "c065b9e3bff15dc7d543096f6f25697020e0f1da87d82d8130ef7766142eabce",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "[impact] impacted statements of stmt(s) 6 are:",
+       "    bug_fps16.c:9 (sid 8): if(x) <..>bug_fps16.c:10 (sid 9): callee();",
+       "[impact] analysis done"
+      ],
+      "text": "frama-c bug_fps16.c -impact-annot main -impact-print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "G = 1;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "da7f80741107beb69c48fa273fdffaa7fb4d64d0a7521a38eead0bff5db37d62",
+      "limit_seconds": 300,
+      "output_sha256": "d8826c80bd60fda69466d4e1e49c1f5c781111cfef5a5f86e040b38073235e60",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "[impact] impacted statements of stmt(s) 3 are:",
+       "    ctl_fps16.c:6 (sid 5): if(x) <..>ctl_fps16.c:7 (sid 6): G = 1;",
+       "[impact] analysis done"
+      ],
+      "text": "frama-c ctl_fps16.c -impact-annot main -impact-print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-16",
+   "impact": null,
+   "issue": 326,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps16.c",
+       "-impact-annot",
+       "main",
+       "-impact-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "G = 1;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps16.c"
+      ],
+      "inputs_sha256": "4a506d9117319d7bef19bb4256049fb842b87930888150813ea55ee9a8fcc8c1",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps16.c -impact-annot main -impact-print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps16.c",
+       "-impact-annot",
+       "main",
+       "-impact-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "G = 1;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps16.c"
+      ],
+      "inputs_sha256": "da7f80741107beb69c48fa273fdffaa7fb4d64d0a7521a38eead0bff5db37d62",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps16.c -impact-annot main -impact-print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_impact_callee_ctrl_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Impact filter unconditionally drops callee InCtrl entry node, missing G = 1 inside if(x) callee()",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "x = G;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7670f985d2cbd080e51b1926095d2865e690726c95bf887dc912fd9ca287384f",
+      "limit_seconds": 300,
+      "output_sha256": "0b43b7757f5d47869940360ae5387e681cc5530cbd0dd09334076dc5766157f5",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "[pdg] done for function main",
+       "[impact] impacted statements of stmt(s) 6 are:",
+       "[impact] analysis done"
+      ],
+      "text": "frama-c bug_fps17.c -impact-annot main -impact-print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "x = v;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "954bd710f83fe030164692669b5f21318f573de9f85c37760bc4b5a9e77d6aa2",
+      "limit_seconds": 300,
+      "output_sha256": "5a64f7690af72817f1c78926910d5b9b572bfd2259bf82be9539da0638d4f8d0",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    ctl_fps17.c:3 (sid 1): int x = v;ctl_fps17.c:4 (sid 2): int y = x + 1;",
+       "    ctl_fps17.c:9 (sid 7): callee(G);",
+       "[impact] analysis done"
+      ],
+      "text": "frama-c ctl_fps17.c -impact-annot main -impact-print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-17",
+   "impact": null,
+   "issue": 327,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps17.c",
+       "-impact-annot",
+       "main",
+       "-impact-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "x = G;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps17.c"
+      ],
+      "inputs_sha256": "7670f985d2cbd080e51b1926095d2865e690726c95bf887dc912fd9ca287384f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps17.c -impact-annot main -impact-print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps17.c",
+       "-impact-annot",
+       "main",
+       "-impact-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "x = v;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps17.c"
+      ],
+      "inputs_sha256": "954bd710f83fe030164692669b5f21318f573de9f85c37760bc4b5a9e77d6aa2",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps17.c -impact-annot main -impact-print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_impact_implicit_down_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Impact misses downward InImpl propagation when no SigCallKey is impacted",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "ub = s.b;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "ua = s.a;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a2cd87ebbe661ec9a3135a810773f450f7b9a9a1d0af72f096d6dd37fdf4d02b",
+      "limit_seconds": 300,
+      "output_sha256": "4e1f640c5563659013230bc44a782c56cd199842d1f7e149e7512e8ea9a34868",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "    bug_fps18.c:15 (sid 26): __retres = ua + ub;",
+       "    bug_fps18.c:15 (sid 33): return __retres;",
+       "[impact] analysis done"
+      ],
+      "text": "frama-c bug_fps18.c -impact-annot leaf -impact-print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "ua = s.a;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "445e2927e9ae15c8174957e8a9650dbf14b045e5748df12ac1e34eb43dc0604b",
+      "limit_seconds": 300,
+      "output_sha256": "a6c53542778fd2b7009100043eb3988ea1307f464c71e0e1a2f4ac3e8422e0bf",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    ctl_fps18.c:10 (sid 10): g1();ctl_fps18.c:11 (sid 11): int ua = s.a;",
+       "    ctl_fps18.c:12 (sid 13): return ua;",
+       "[impact] analysis done"
+      ],
+      "text": "frama-c ctl_fps18.c -impact-annot leaf -impact-print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-18",
+   "impact": null,
+   "issue": 328,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps18.c",
+       "-impact-annot",
+       "leaf",
+       "-impact-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "ub = s.b;"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "ua = s.a;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps18.c"
+      ],
+      "inputs_sha256": "a2cd87ebbe661ec9a3135a810773f450f7b9a9a1d0af72f096d6dd37fdf4d02b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps18.c -impact-annot leaf -impact-print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps18.c",
+       "-impact-annot",
+       "leaf",
+       "-impact-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "ua = s.a;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps18.c"
+      ],
+      "inputs_sha256": "445e2927e9ae15c8174957e8a9650dbf14b045e5748df12ac1e34eb43dc0604b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps18.c -impact-annot leaf -impact-print"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_impact_zone_join_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Impact add_to_do_aux overwrites cur.zone on indirect callsite, dropping ua = s.a",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "Assertion 'A_false'"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "3 Completely validated"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a295a90c71aa32358aff1576a1adf69c6f7a36a81bda90e04422e51a680ca195",
+      "limit_seconds": 300,
+      "output_sha256": "301e16ce22e6f35173a5be1ed4ea56a71598b3a3c3295de1f1dbebc5d61fd171",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     3 Completely validated",
+       "     3 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_fps19.c -eva -eva-partition-path 2 -eva-remove-redundant-alarms -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "Assertion 'A_post'"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "1 Locally validated"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "5605990d65f2a27f83d1221f8de021e5eb281fb830c0411b2909815e811b5508",
+      "limit_seconds": 300,
+      "output_sha256": "ae89d988fac4e41a6f22b6fa2b2806c1bc9a43574abc15b204feb80c7168e459",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_fps19_asm.c -eva -eva-remove-redundant-alarms -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "Locally validated"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "met": true,
+        "text": "2 Completely validated"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "82090bf89d545e7bb5454f30808f5d85f2ba5eff7a823981ebbc2626e91ac545",
+      "limit_seconds": 300,
+      "output_sha256": "83121f04255fc6ea424e2f34b95ee7d7d24a290af254f477c8c8f7129328152b",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     2 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_fps19.c -eva -eva-remove-redundant-alarms -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "0a9cc433eb25eda1626d48e394f171e9904284411c505aea93549dd5aa1fd37a"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "0a9cc433eb25eda1626d48e394f171e9904284411c505aea93549dd5aa1fd37a"
+       }
+      },
+      "file": "exec_fps19.c",
+      "inputs_sha256": "f5a4528d8f8b159d46dca8696b4bb77b9853c499dcae512ba42d54cc29f05eb9"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "FPS-19",
+   "impact": null,
+   "issue": 329,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps19.c",
+       "-eva",
+       "-eva-partition-path",
+       "2",
+       "-eva-remove-redundant-alarms",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "Assertion 'A_false'"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "3 Completely validated"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps19.c"
+      ],
+      "inputs_sha256": "a295a90c71aa32358aff1576a1adf69c6f7a36a81bda90e04422e51a680ca195",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps19.c -eva -eva-partition-path 2 -eva-remove-redundant-alarms -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps19_asm.c",
+       "-eva",
+       "-eva-remove-redundant-alarms",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "Assertion 'A_post'"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "1 Locally validated"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_fps19_asm.c"
+      ],
+      "inputs_sha256": "5605990d65f2a27f83d1221f8de021e5eb281fb830c0411b2909815e811b5508",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_fps19_asm.c -eva -eva-remove-redundant-alarms -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps19.c",
+       "-eva",
+       "-eva-remove-redundant-alarms",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "Locally validated"
+       },
+       {
+        "kind": "stdout_not_contains",
+        "text": "2 Completely validated"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fps19.c"
+      ],
+      "inputs_sha256": "82090bf89d545e7bb5454f30808f5d85f2ba5eff7a823981ebbc2626e91ac545",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_fps19.c -eva -eva-remove-redundant-alarms -report"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "flag=0 x=-5 x_gt_0=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_fps19.c",
+      "inputs_sha256": "f5a4528d8f8b159d46dca8696b4bb77b9853c499dcae512ba42d54cc29f05eb9"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_datascope_rm_asserts_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Scope Datascope (-eva-remove-redundant-alarms) ignores AAssert behavior guards and inline asm outputs, marking FALSE assertions Valid",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "FPS-20",
+   "impact": null,
+   "issue": 330,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps20.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS20_ZONES_HAS_X=false"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS20_zones_compound"
+      },
+      "files": [
+       "bug_fps20.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS20_zones_compound frama-c bug_fps20.c -load-module @PROBE_CMXS"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "bug_fps20_bw.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS20_BW_SWALLOWED=true"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS20_bw_scope"
+      },
+      "files": [
+       "bug_fps20_bw.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS20_bw_scope frama-c bug_fps20_bw.c -load-module @PROBE_CMXS"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_fps20.c",
+       "-load-module",
+       "@PROBE_CMXS"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "FPS20_ZONES_HAS_X=true"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {
+       "FPS_PROBE_MODE": "FPS20_zones_compound_ctl"
+      },
+      "files": [
+       "ctl_fps20.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line loads a module built by the stage's script",
+      "role": "control",
+      "source": "manifest",
+      "text": "FPS_PROBE_MODE=FPS20_zones_compound_ctl frama-c ctl_fps20.c -load-module @PROBE_CMXS"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [
+     "fixed_scope_bw_zones_defs_satisfies_spec"
+    ],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "from-pdg-slicing-verified/diff/diff_report.json"
+   },
+   "stage": "from-pdg-slicing-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Scope Zones drops CompoundInit defs and BackwardScope swallows Modif on non-Instr",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from from-pdg-slicing-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "from-pdg-slicing-verified"
+}

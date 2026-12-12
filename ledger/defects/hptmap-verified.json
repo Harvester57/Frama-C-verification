@@ -1,0 +1,252 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "HPT-01",
+   "impact": null,
+   "issue": 416,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "hptmap-verified/diff/diff_report.json"
+   },
+   "stage": "hptmap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Hptmap.replace fails to collapse Empty Branch children on None deletion",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/lib/utils/hptmap.ml:868-899"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "HPT-02",
+   "impact": null,
+   "issue": 417,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "hptmap-verified/diff/diff_report.json"
+   },
+   "stage": "hptmap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Hptmap.replace_key hardcodes ~symmetric:true ~idempotent:true on internal join",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/lib/utils/hptmap.ml:1321-1337"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "HPT-03",
+   "impact": null,
+   "issue": 418,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "hptmap-verified/diff/diff_report.json"
+   },
+   "stage": "hptmap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Hptmap.Make initial_values crashes with assert false on lists of length >= 2",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/lib/utils/hptmap.ml:648-666"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "HPT-04",
+   "impact": null,
+   "issue": 419,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "hptmap-verified/diff/diff_report.json"
+   },
+   "stage": "hptmap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Hptmap.pretty_prefix evaluates match_prefix on leaf mask -1, printing [[]]",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/lib/utils/hptmap.ml:1340-1361"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from hptmap-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "hptmap-verified"
+}

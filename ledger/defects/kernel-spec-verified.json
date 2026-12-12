@@ -1,0 +1,1903 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "7f8190c4a0a12cedf127544fe97e4de7605456e6f22dd7e6513e332cde28a51b",
+      "limit_seconds": 300,
+      "output_sha256": "68729b376c2db5a2b5c0bae6b0620f40cd288afa1fa5083546d779e6c2f61119",
+      "role": "reproducer",
+      "seconds": 1.0,
+      "tail": [
+       "     3 To be validated",
+       "     9 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "3dbce7d2da608083196e369b0d2d62fc7cbb1f1ce7a0ce02f9ef50d872d7dd59",
+      "limit_seconds": 300,
+      "output_sha256": "083bfb703a6c0d4fb3659b93e05a57781c58ec7d7ed8972348709d37f19ae648",
+      "role": "control",
+      "seconds": 0.9,
+      "tail": [
+       "     2 To be validated",
+       "    12 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_callsite_fptr_proxy",
+   "impact": null,
+   "issue": 214,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_callsite_fptr_proxy.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_callsite_fptr_proxy.c"
+      ],
+      "inputs_sha256": "7f8190c4a0a12cedf127544fe97e4de7605456e6f22dd7e6513e332cde28a51b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_callsite_fptr_proxy.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_callsite_fptr_proxy.c"
+      ],
+      "inputs_sha256": "3dbce7d2da608083196e369b0d2d62fc7cbb1f1ce7a0ce02f9ef50d872d7dd59",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "97f4cfb8ea9f1ce1959f41e3efc752c97ac6d070d4e2f6f9a0907eb81626f2f8",
+      "limit_seconds": 300,
+      "output_sha256": "bd0f36ecb0d0b1b808b942dcfa0868e2746cd3550ec300d4c7a43e492cfbabb1",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 Total",
+       "--------------------------------------------------------------------------------",
+       "[report] Classification"
+      ],
+      "text": "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "891930ccd0d9852a9f059f4b88e03b76c4d352a8ca320686136afc94db3c9609",
+      "limit_seconds": 300,
+      "output_sha256": "feaec631c8827bc5d031c9eac00806ef9568d1e88181f0558cb2d4e81413e06e",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "[REVIEW:unclassified.unknown] main_assert_P",
+       "[report] Reviews     :    1",
+       "[report] Unclassified:    1"
+      ],
+      "text": "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_classify_invalid_under_hyp",
+   "impact": null,
+   "issue": 213,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_classify_invalid_under_hyp.c",
+       "-eva",
+       "-then",
+       "-report",
+       "-then",
+       "-report-classify",
+       "-report-exit"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_classify_invalid_under_hyp.c"
+      ],
+      "inputs_sha256": "97f4cfb8ea9f1ce1959f41e3efc752c97ac6d070d4e2f6f9a0907eb81626f2f8",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "bug_classify_invalid_under_hyp.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "report",
+      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c bug_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_classify_invalid_under_hyp.c",
+       "-eva",
+       "-then",
+       "-report",
+       "-then",
+       "-report-classify",
+       "-report-exit"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_classify_invalid_under_hyp.c"
+      ],
+      "inputs_sha256": "891930ccd0d9852a9f059f4b88e03b76c4d352a8ca320686136afc94db3c9609",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "ctrl_classify_invalid_under_hyp.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
+      "role": "control",
+      "source": "report",
+      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c ctrl_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -rep",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "d5094e72732f12a445fcafa960f65c2c6809ca4239512b384ec456d4ee820501",
+      "limit_seconds": 300,
+      "output_sha256": "5b14dada916a6b1d4f3ba637b5f23fe42c8f1f306c7495e3022f4d73fd0f98d3",
+      "role": "reproducer",
+      "seconds": 21.2,
+      "tail": [
+       "     7 To be validated",
+       "    12 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "3da2c11bd3dc863be78a3c998edaf6ac4b25764f0a2f61d87b81284e1130203a",
+      "limit_seconds": 300,
+      "output_sha256": "ba5668cc06e9a1994e391c355b7992078894bb86bc57d3369bd68f039996f060",
+      "role": "control",
+      "seconds": 0.9,
+      "tail": [
+       "     1 To be validated",
+       "     7 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_cycle_memo_order",
+   "impact": null,
+   "issue": 212,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_cycle_memo_order.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_cycle_memo_order.c"
+      ],
+      "inputs_sha256": "d5094e72732f12a445fcafa960f65c2c6809ca4239512b384ec456d4ee820501",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "bug_cycle_memo_order.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "report",
+      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_cycle_memo_order.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_cycle_memo_order.c"
+      ],
+      "inputs_sha256": "3da2c11bd3dc863be78a3c998edaf6ac4b25764f0a2f61d87b81284e1130203a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "ctrl_cycle_memo_order.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
+      "role": "control",
+      "source": "report",
+      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: the command line sets a variable or loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_false_reachable_dead",
+   "impact": null,
+   "issue": 215,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "bug_false_reachable_dead.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
+      "role": "reproducer",
+      "source": "report",
+      "text": "DIFF_PROBE_MODE=script DIFF_EMITS=1:pQ:T:;2:pQ:FAR:;1:pP:T:pU;2:pP:FAR:;1:pU:DK: DIFF_QUERY=pP,pQ,pU DIFF_PROBE_OUT=dump.json frama-c bug_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "ctrl_false_reachable_dead.c"
+      ],
+      "kind": "probe",
+      "limit_seconds": null,
+      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
+      "role": "control",
+      "source": "report",
+      "text": "DIFF_PROBE_MODE=script DIFF_EMITS=1:pP:T:;2:pP:FAR: DIFF_QUERY=pP DIFF_PROBE_OUT=dump.json frama-c ctrl_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "022a0cf443b3c071724e143f16e105e009a887b39249d8421cc5e14ee899b622",
+      "limit_seconds": 300,
+      "output_sha256": "656aef61390a16ea49df07611f6d2a101aa99bb2c421f6d8da309e6040f12518",
+      "role": "reproducer",
+      "seconds": 0.7,
+      "tail": [
+       "     3 To be validated",
+       "    17 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "e660e3ca2d9a26e7ee42f4c6ab83b6cc39d0d4fe2297d9334719a56976fcf00e",
+      "limit_seconds": 300,
+      "output_sha256": "4ff2e6d1f55a98fa1654eaa6ce65e8ce67687e2d0eae1faccf96e3062e6d0ce2",
+      "role": "control",
+      "seconds": 0.7,
+      "tail": [
+       "     3 To be validated",
+       "    17 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_ghost_builtin_write",
+   "impact": null,
+   "issue": 222,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_ghost_builtin_write.c",
+       "-machdep",
+       "gcc_x86_64",
+       "-wp",
+       "-wp-rte",
+       "-wp-prover",
+       "alt-ergo,z3",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-wp-fct",
+       "main",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_ghost_builtin_write.c"
+      ],
+      "inputs_sha256": "022a0cf443b3c071724e143f16e105e009a887b39249d8421cc5e14ee899b622",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_ghost_builtin_write.c",
+       "-machdep",
+       "gcc_x86_64",
+       "-wp",
+       "-wp-rte",
+       "-wp-prover",
+       "alt-ergo,z3",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-wp-fct",
+       "main",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_ghost_builtin_write.c"
+      ],
+      "inputs_sha256": "e660e3ca2d9a26e7ee42f4c6ab83b6cc39d0d4fe2297d9334719a56976fcf00e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "bf08a81c34332c11e2ab7b62abf6a5cee4fbc9894adb6d770ef05d136802fc8b",
+      "limit_seconds": 300,
+      "output_sha256": "82a3c005cdb6bf8bd68362466bd6e6ebca46b78dcc1132bc19482563512efc67",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 Unreachable",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+     },
+     {
+      "checks": [],
+      "exit_code": 1,
+      "inputs_sha256": "f77dd0713d068df5fb72148bb81531af01f176467c200e10066fb33ae8e3cf96",
+      "limit_seconds": 300,
+      "output_sha256": "8ef36bcdaeb0b5ca2b4306c7832a13d70b626b7a191d8f59dda487e8829117f4",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ctrl_ghost_nonterm_call.c:13: Ghost code breaks CFG starting at:",
+       "  /*@ ghost while (1) ; */",
+       "[kernel] Frama-C aborted: invalid user input."
+      ],
+      "text": "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_ghost_nonterm_call",
+   "impact": null,
+   "issue": 223,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_ghost_nonterm_call.c",
+       "-machdep",
+       "gcc_x86_64",
+       "-eva",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_ghost_nonterm_call.c"
+      ],
+      "inputs_sha256": "bf08a81c34332c11e2ab7b62abf6a5cee4fbc9894adb6d770ef05d136802fc8b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_ghost_nonterm_call.c",
+       "-machdep",
+       "gcc_x86_64",
+       "-eva",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_ghost_nonterm_call.c"
+      ],
+      "inputs_sha256": "f77dd0713d068df5fb72148bb81531af01f176467c200e10066fb33ae8e3cf96",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-time",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "adffa2ef1a71aea5e20f21636f73bd7d7483ca2410eed21715c675f4ac294157",
+      "limit_seconds": 300,
+      "output_sha256": "a86d3b3f57ffe1cbf59589242f5b6fde765607f9de5eef64398b4f15ab6a6619",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  int t = 10 / r;",
+       "  return t;",
+       "}"
+      ],
+      "text": "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "9867d7610b49fb3400ca2af6663f5496887179f5f75b85682d37082073950987",
+      "limit_seconds": 300,
+      "output_sha256": "33714a6db1f2c43e4093ae4dc18c8838465f56207eb7be0402899556e82c671b",
+      "role": "control",
+      "seconds": 10.7,
+      "tail": [
+       "  int t = 10 / r;",
+       "  return t;",
+       "}"
+      ],
+      "text": "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_reduc_congruence_negative",
+   "impact": null,
+   "issue": 226,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_reduc_congruence_negative.c",
+       "-eva",
+       "-reduc",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "10",
+       "-wp-par",
+       "1",
+       "-wp-prop=I1",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_reduc_congruence_negative.c"
+      ],
+      "inputs_sha256": "adffa2ef1a71aea5e20f21636f73bd7d7483ca2410eed21715c675f4ac294157",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_reduc_congruence_negative.c",
+       "-eva",
+       "-reduc",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "10",
+       "-wp-par",
+       "1",
+       "-wp-prop=P4",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_reduc_congruence_negative.c"
+      ],
+      "inputs_sha256": "9867d7610b49fb3400ca2af6663f5496887179f5f75b85682d37082073950987",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prov",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "b6a562ca3c5bb6fa1a608a81a249379faa15aada6203262f9a98e9274221e9f4",
+      "limit_seconds": 300,
+      "output_sha256": "49d330eec90ce354b7c00cb4b0380ce44dc981145b1059a9dbc50ef942d1ac02",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  int t = 10 / r;",
+       "  return t;",
+       "}"
+      ],
+      "text": "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "1cbc465e10922f638a280c3dd59ef6710ddad0676599961c79a5a8a1bf636d6b",
+      "limit_seconds": 300,
+      "output_sha256": "6ce25481de1d7b968aadaca841bcc27bffd8bde656c58a32cecea53d72d3775d",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  __retres = t + (big > (double)0);",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "e47441460b862227680691a089f10c147e7fd2735d84e11b56e5fc2cb8586b39",
+      "limit_seconds": 300,
+      "output_sha256": "02eb376f4557335d809c01e9321a4c3f95effb5095f4594d5bd69d3e13424cb4",
+      "role": "control",
+      "seconds": 0.7,
+      "tail": [
+       "     2 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_reduc_float_bound_inward",
+   "impact": null,
+   "issue": 225,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_reduc_float_bound_inward.c",
+       "-eva",
+       "-reduc",
+       "-reduc-gen-annot",
+       "all",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-prop",
+       "B1",
+       "-wp-timeout",
+       "10",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_reduc_float_bound_inward.c"
+      ],
+      "inputs_sha256": "b6a562ca3c5bb6fa1a608a81a249379faa15aada6203262f9a98e9274221e9f4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "bug_reduc_float_bound_inward_rte.c",
+       "-eva",
+       "-reduc",
+       "-reduc-gen-annot",
+       "all",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "10",
+       "-wp-par",
+       "1",
+       "-wp-prop=Eva",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_reduc_float_bound_inward_rte.c"
+      ],
+      "inputs_sha256": "1cbc465e10922f638a280c3dd59ef6710ddad0676599961c79a5a8a1bf636d6b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_reduc_float_bound_inward.c",
+       "-eva",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-prop",
+       "B1",
+       "-wp-timeout",
+       "10",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_reduc_float_bound_inward.c"
+      ],
+      "inputs_sha256": "e47441460b862227680691a089f10c147e7fd2735d84e11b56e5fc2cb8586b39",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "bug"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_reduc_nan_false",
+   "impact": null,
+   "issue": 224,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_reduc_nan_false.c",
+       "-warn-special-float",
+       "none",
+       "-eva",
+       "-reduc",
+       "-reduc-gen-annot",
+       "all",
+       "-then",
+       "-print",
+       "-no-unicode",
+       "-ocode",
+       "out.c"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "bug_reduc_nan_false.c",
+       "out.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -print -no-unicode -ocode out.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "out.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-wp-prop",
+       "A3"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "out.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_reduc_nan_false.c",
+       "-warn-special-float",
+       "none",
+       "-eva",
+       "-then",
+       "-print",
+       "-no-unicode",
+       "-ocode",
+       "out.c"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "ctrl_reduc_nan_false.c",
+       "out.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -print -no-unicode -ocode out.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "out.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-wp-prop",
+       "A3"
+      ],
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "out.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "its source files are not found together in the stage's diff folder",
+      "role": "control",
+      "source": "report",
+      "text": "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "design"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -r",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "5abfb9764327f57b6ea5e3b5746f696aaea767d7de9b27580d0eb7fd370f1e3c",
+      "limit_seconds": 300,
+      "output_sha256": "e89ead9bc1174469482206c3da45fa9a6b7257100a31f1f1197a5195d29b69c3",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "4b80f62a046ad20fd48ac0265d61fec08b6505cd4cb48e5ef5f7f640f806d4a1",
+      "limit_seconds": 300,
+      "output_sha256": "5511fa379cc558edd8502faa9ad2366ed7ac4ea8609a69a7e56fe7b847fffb85",
+      "role": "control",
+      "seconds": 20.7,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "design_asm_memory_clobber",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_asm_memory_clobber.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_asm_memory_clobber.c"
+      ],
+      "inputs_sha256": "5abfb9764327f57b6ea5e3b5746f696aaea767d7de9b27580d0eb7fd370f1e3c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_asm_memory_clobber.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_asm_memory_clobber.c"
+      ],
+      "inputs_sha256": "4b80f62a046ad20fd48ac0265d61fec08b6505cd4cb48e5ef5f7f640f806d4a1",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {
+     "class": "design"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -t",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "f8314b91e95ab47c408fc41ad17b2343bc97a6b3f2873f02c0095736803df183",
+      "limit_seconds": 300,
+      "output_sha256": "aebfb89e4d0410d6afa2ec4b5546937bba4e0a836d6c3ecbe097b1d37e8a6d6b",
+      "role": "reproducer",
+      "seconds": 0.6,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "2022f45334dbc34c0c990deb080f62327092697cacc70bdbcb7c4cd81dcaea23",
+      "limit_seconds": 300,
+      "output_sha256": "c256ecb438b524f43f4979c12520eee65e78de09419aafee54e243d8b556e93e",
+      "role": "control",
+      "seconds": 20.8,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "design_infer_assigns_ptr_to_ptr",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_infer_assigns_ptr_to_ptr.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_infer_assigns_ptr_to_ptr.c"
+      ],
+      "inputs_sha256": "f8314b91e95ab47c408fc41ad17b2343bc97a6b3f2873f02c0095736803df183",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctrl_infer_assigns_ptr_to_ptr.c",
+       "-wp",
+       "-wp-prover",
+       "alt-ergo",
+       "-wp-timeout",
+       "20",
+       "-wp-par",
+       "1",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_infer_assigns_ptr_to_ptr.c"
+      ],
+      "inputs_sha256": "2022f45334dbc34c0c990deb080f62327092697cacc70bdbcb7c4cd81dcaea23",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "kernel-spec-verified/diff/diff_report.json"
+   },
+   "stage": "kernel-spec-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from kernel-spec-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "kernel-spec-verified"
+}

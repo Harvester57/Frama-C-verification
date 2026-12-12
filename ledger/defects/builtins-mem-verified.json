@@ -1,0 +1,500 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash_and_soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_calloc_reallocarray_off_by_one_max_bytes",
+   "impact": null,
+   "issue": 56,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_malloc.ml:502-503"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_is_base_aligned_div_by_zero",
+   "impact": null,
+   "issue": 50,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_memory.ml:584-585"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_memset_imprecise_extra_oob_bottom",
+   "impact": null,
+   "issue": 49,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_memory.ml:290-296"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_realloc_imprecise_loses_data",
+   "impact": null,
+   "issue": 55,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_malloc.ml:806-810"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_string_read_exact_char_truncate",
+   "impact": null,
+   "issue": 51,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_string.ml:66-68"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_string_return_pointer_null_overwrite",
+   "impact": null,
+   "issue": 52,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_string.ml:298"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_string_return_top_crash",
+   "impact": null,
+   "issue": 53,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_string.ml:302-305,382-383"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_vla_free_strong_on_weak_base",
+   "impact": null,
+   "issue": 54,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_reproducers.defects",
+    "path": "builtins-mem-verified/diff/diff_report.json"
+   },
+   "stage": "builtins-mem-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/plugins/eva/domains/cvalue/builtins_malloc.ml:665"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from builtins-mem-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "builtins-mem-verified"
+}

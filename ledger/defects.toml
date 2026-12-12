@@ -1,0 +1,76 @@
+# Where each stage's differential report (`<stage>/diff/diff_report.json`) keeps its defect rows,
+# and where the stage commits the command lines it runs for them.
+#
+# The convention needs no entry: a top-level list `live_defects`, else `known_bugs`, whose rows carry
+# `id`, else `bug_id`, else `defect_id`. An entry below is needed only where a stage departs from it.
+#
+#   lists        paths of the lists that hold one row per defect (dots separate nested keys). A JSON
+#                object is read as a list whose keys are the ids.
+#   id           name of the field that identifies a row, when it is none of the three above.
+#   skip         the stage has rows that look like defects and are not; the reason is printed.
+#   manifest     file of the stage, relative to it, that lists for each defect the commands the
+#                stage's script runs, the folder of each and the checks applied to its output. The
+#                commands and checks are then taken from it, not from the report.
+#   wp_common    how the stage's script adds the manifest's `wp_common` options to a command:
+#                "append"   at the end, when the command has `-wp` and no `-wp-cache`;
+#                "after-wp" after `frama-c -wp`, when the command starts with those two words.
+#   common_flags "eva": the manifest's `common_eva_flags` go after `frama-c` when the command has
+#                no `-eva`.
+#
+# The last three transcribe `run_case` of each stage's `diff/diff_driver.py`. Read by
+# tools/ledger/defects.py. A stage with no entry and no conventional list fails the build.
+
+[stages.bitwise-offsm-verified]
+lists = ["part_d_direct_ocaml_and_live_defects.live_defects"]
+id = "diff_report_id"
+
+[stages.builtins-float-verified]
+lists = ["part_b_live_reproducers.reproducers"]
+
+[stages.builtins-mem-verified]
+lists = ["live_reproducers.defects"]
+
+[stages.numerors-verified]
+lists = ["part_b_live_reproducers.cases"]
+
+[stages.taint-verified]
+lists = ["part_d_live_defects.defects"]
+
+[stages.wp-qed-verified]
+lists = ["part_b_live_defects.live_defects", "part_d_upstream_ocaml_api.api_defects"]
+
+[stages.rich-engine-verified]
+skip = "its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a defect report"
+
+[stages.acsl-typing-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "append"
+
+[stages.parser-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "append"
+
+[stages.wp-vc-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "append"
+
+[stages.kernel-stdlib-aux-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "append"
+
+[stages.wp-backend-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "after-wp"
+
+[stages.wp-gap-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.wp-region-why3-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.from-pdg-slicing-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.eva-gap-verified]
+manifest = "diff/live/manifest.json"
+common_flags = "eva"

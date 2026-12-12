@@ -1,0 +1,2333 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'A'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "20 Completely validated"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d80041f15059597769c05bd41ee18f40ae71dd30b3afe2a384fbb2069856f6b9",
+      "limit_seconds": 300,
+      "output_sha256": "df1832243c266a46e677f59db28d0adc7ec69f4e47405cfdb571b4bf9cae83e9",
+      "role": "reproducer",
+      "seconds": 0.9,
+      "tail": [
+       "    20 Completely validated",
+       "    20 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp -wp-prover qed,alt-ergo,z3 -wp-timeout 5 -wp-cache none -wp-par 2 -wp-model Caveat -wp-no-rte -wp-check-memory-model bug_caveat_nullable.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unknown"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0ddbc444245fbf9c626ee72eab5fd7329d8a05719c5af19a693427af9d1ff4e0",
+      "limit_seconds": 300,
+      "output_sha256": "c94ed3ecac3c02cb2358b9a0b80b558c1d007e8efba5026d80bdc3f32284fcb0",
+      "role": "control",
+      "seconds": 1.2,
+      "tail": [
+       "     2 To be validated",
+       "    22 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp -wp-prover qed,alt-ergo,z3 -wp-timeout 5 -wp-cache none -wp-par 2 -wp-model Caveat -wp-no-rte -wp-check-memory-model ctl_caveat_nullable.c -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "a0dd41f28749d0e5dcd56be758af597ad139ff3cf294a919a26cce423c743be9"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "a0dd41f28749d0e5dcd56be758af597ad139ff3cf294a919a26cce423c743be9"
+       }
+      },
+      "file": "bug_caveat_nullable.c",
+      "inputs_sha256": "76525de2024c27cc70af8fcd9078a3f9c096d8efc9971eaee5ea36266ce48f39"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_caveat_nullable_missing_sep",
+   "impact": null,
+   "issue": 422,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo,z3",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-model",
+       "Caveat",
+       "-wp-no-rte",
+       "-wp-check-memory-model",
+       "bug_caveat_nullable.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'A'"
+       },
+       {
+        "kind": "contains",
+        "text": "20 Completely validated"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_caveat_nullable.c"
+      ],
+      "inputs_sha256": "d80041f15059597769c05bd41ee18f40ae71dd30b3afe2a384fbb2069856f6b9",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -wp -wp-prover qed,alt-ergo,z3 -wp-timeout 5 -wp-cache none -wp-par 2 -wp-model Caveat -wp-no-rte -wp-check-memory-model bug_caveat_nullable.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo,z3",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-model",
+       "Caveat",
+       "-wp-no-rte",
+       "-wp-check-memory-model",
+       "ctl_caveat_nullable.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "contains",
+        "text": "Unknown"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_caveat_nullable.c"
+      ],
+      "inputs_sha256": "0ddbc444245fbf9c626ee72eab5fd7329d8a05719c5af19a693427af9d1ff4e0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -wp -wp-prover qed,alt-ergo,z3 -wp-timeout 5 -wp-cache none -wp-par 2 -wp-model Caveat -wp-no-rte -wp-check-memory-model ctl_caveat_nullable.c -then -report"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "g=1\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_caveat_nullable.c",
+      "inputs_sha256": "76525de2024c27cc70af8fcd9078a3f9c096d8efc9971eaee5ea36266ce48f39"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "MemoryContext.main_separation omits non-nullable separation when nullable_args is non-empty: Caveat -wp-check-memory-model proves aliasing call and false postcondition A",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Builtin my_not undefined with signature (bool)"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0211ab0fd791a102588c2aa1618ef1638075aefdc5f307c5b534f361ee0e2c88",
+      "limit_seconds": 300,
+      "output_sha256": "3be299a2d0d5cc7ed50e8276698c100e22901f60578ff22de1ebf2db48e8907e",
+      "role": "reproducer",
+      "seconds": 0.6,
+      "tail": [
+       "     2 To be validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_drv.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-driver bug_drv.driver -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6e0d277738a01637cb8617d9776557db51c2e8d0a73110f7f540f8793f67db69",
+      "limit_seconds": 300,
+      "output_sha256": "6d6acd23c5276294bcf46d7a42eac54df4c1b6adf1e95067005946363c19e079",
+      "role": "control",
+      "seconds": 0.6,
+      "tail": [
+       "     4 Completely validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_drv.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-driver ctl_drv.driver -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_driver_boolean_kind",
+   "impact": null,
+   "issue": 429,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_drv.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-driver",
+       "bug_drv.driver",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "contains",
+        "text": "Builtin my_not undefined with signature (bool)"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_drv.c"
+      ],
+      "inputs_sha256": "0211ab0fd791a102588c2aa1618ef1638075aefdc5f307c5b534f361ee0e2c88",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_drv.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-driver bug_drv.driver -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_drv.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-driver",
+       "ctl_drv.driver",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_drv.c"
+      ],
+      "inputs_sha256": "6e0d277738a01637cb8617d9776557db51c2e8d0a73110f7f540f8793f67db69",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_drv.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-driver ctl_drv.driver -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "driver.ml:61 maps BOOLEAN to LogicBuiltins.A instead of B, breaking external driver lookup for boolean-typed logic functions",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Address of logic value"
+       }
+      ],
+      "exit_code": 1,
+      "inputs_sha256": "f7adf3a2b23620b4f9cba2c12bbba2919f79bdbdf27bc9add52f2ac95d8dedb7",
+      "limit_seconds": 300,
+      "output_sha256": "cae565708d63ea4c6566340034dbe9a175faff9ec3ca97ea39277c8a9c8e0d0c",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "[wp] Warning: Missing RTE guards",
+       "[wp] bug_refusage_param_byaddr.c:4: User Error: Address of logic value (var:x)",
+       "[kernel] Plug-in wp aborted: invalid user input."
+      ],
+      "text": "frama-c bug_refusage_param_byaddr.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Assertion 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b94848eac33e20b92b6b06d8e9a55dcc7f1503ecc28bc5a357358184377fb948",
+      "limit_seconds": 300,
+      "output_sha256": "9d4a92873528b515849d69b5ae38af43fbed0ba8448f416ca28cab2e1370b4a2",
+      "role": "control",
+      "seconds": 11.0,
+      "tail": [
+       "     2 To be validated",
+       "    13 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_refusage_param_byaddr.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_refusage_param_byaddr",
+   "impact": null,
+   "issue": 427,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_refusage_param_byaddr.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo,z3,cvc5",
+       "-wp-timeout",
+       "10",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2"
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "Address of logic value"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_refusage_param_byaddr.c"
+      ],
+      "inputs_sha256": "f7adf3a2b23620b4f9cba2c12bbba2919f79bdbdf27bc9add52f2ac95d8dedb7",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_refusage_param_byaddr.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_refusage_param_byaddr.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo,z3,cvc5",
+       "-wp-timeout",
+       "10",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Assertion 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_refusage_param_byaddr.c"
+      ],
+      "inputs_sha256": "b94848eac33e20b92b6b06d8e9a55dcc7f1503ecc28bc5a357358184377fb948",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_refusage_param_byaddr.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "RefUsage.param maps ByAddr to E.bot, dropping caller &x when callee spec mentions &p and aborting WP with Address of logic value",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "9a3961aecd5404629926e3f7b7058225d109f49e6ee11a58aaf9a0e424eb49f1",
+      "limit_seconds": 300,
+      "output_sha256": "783188c82b3290c6dd16167a59ee49bfbdba324e69c986ec0387318938291eb4",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "     4 Completely validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp bug_bitrange_zero.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5 -wp-cache none -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'B'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d922261fe76171ee8cf0ddf3041d29429434ba433f90e5b658a19b9664c06a50",
+      "limit_seconds": 300,
+      "output_sha256": "4cdd9d225afc843a3d49aa4dd24a16454a860496f2dea00c9070cf5602f78b23",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "     4 Completely validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp bug_bitrange_neg.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5 -wp-cache none -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "1a70a3f874d4a76940b7c440b83bb13052e0807821023a3c386a2e977b808ff7",
+      "limit_seconds": 300,
+      "output_sha256": "7c586d6bb32ce553910549e804db92a485a497d575608b76730c80576fedfb60",
+      "role": "control",
+      "seconds": 5.8,
+      "tail": [
+       "     2 To be validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp ctl_bitrange_zero.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Post-condition 'B'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b8b33e7697ba676870afaf61c7b034412c74ce8113a622aad511300340df0b86",
+      "limit_seconds": 300,
+      "output_sha256": "0e62a3ca7b889987a1e6ede2f94ed9fd4fee56427df12b1eb3f8e6de1eb3cd09",
+      "role": "control",
+      "seconds": 5.8,
+      "tail": [
+       "     2 To be validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp ctl_bitrange_neg.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "e46e0491aa8590fb530351fd0ace0cb17d2ca5423f22429d5211a31a2f02a1b4"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "e46e0491aa8590fb530351fd0ace0cb17d2ca5423f22429d5211a31a2f02a1b4"
+       }
+      },
+      "file": "tactics/tac_bitrange/bug_bitrange_zero.c",
+      "inputs_sha256": "2750f7d0627403d02071fd2d0f5711ae5cddb30eb7e54de8a4138de549049b1e"
+     },
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "b4ca99b2fcc2a3ca20ac9a7d35e0ad207f06c1231b03db1290dad8ce25142500"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "b4ca99b2fcc2a3ca20ac9a7d35e0ad207f06c1231b03db1290dad8ce25142500"
+       }
+      },
+      "file": "tactics/tac_bitrange/bug_bitrange_neg.c",
+      "inputs_sha256": "9347851e44334c4ed4b9abf90de199df95cf33794061c2799d86942e294a6d6d"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_tac_bitrange_land_any",
+   "impact": null,
+   "issue": 425,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "bug_bitrange_zero.c",
+       "-wp-prover",
+       "script,alt-ergo",
+       "-wp-session",
+       "s",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live/tactics/tac_bitrange",
+      "env": {},
+      "files": [
+       "bug_bitrange_zero.c"
+      ],
+      "inputs_sha256": "9a3961aecd5404629926e3f7b7058225d109f49e6ee11a58aaf9a0e424eb49f1",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -wp bug_bitrange_zero.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5 -wp-cache none -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "bug_bitrange_neg.c",
+       "-wp-prover",
+       "script,alt-ergo",
+       "-wp-session",
+       "s",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'B'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live/tactics/tac_bitrange",
+      "env": {},
+      "files": [
+       "bug_bitrange_neg.c"
+      ],
+      "inputs_sha256": "d922261fe76171ee8cf0ddf3041d29429434ba433f90e5b658a19b9664c06a50",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -wp bug_bitrange_neg.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5 -wp-cache none -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "ctl_bitrange_zero.c",
+       "-wp-prover",
+       "alt-ergo,z3,cvc5",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live/tactics/tac_bitrange",
+      "env": {},
+      "files": [
+       "ctl_bitrange_zero.c"
+      ],
+      "inputs_sha256": "1a70a3f874d4a76940b7c440b83bb13052e0807821023a3c386a2e977b808ff7",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -wp ctl_bitrange_zero.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "ctl_bitrange_neg.c",
+       "-wp-prover",
+       "alt-ergo,z3,cvc5",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Post-condition 'B'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live/tactics/tac_bitrange",
+      "env": {},
+      "files": [
+       "ctl_bitrange_neg.c"
+      ],
+      "inputs_sha256": "b8b33e7697ba676870afaf61c7b034412c74ce8113a622aad511300340df0b86",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -wp ctl_bitrange_neg.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "r=1 le=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "tactics/tac_bitrange/bug_bitrange_zero.c",
+      "inputs_sha256": "2750f7d0627403d02071fd2d0f5711ae5cddb30eb7e54de8a4138de549049b1e"
+     },
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "r=0 le=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "tactics/tac_bitrange/bug_bitrange_neg.c",
+      "inputs_sha256": "9347851e44334c4ed4b9abf90de199df95cf33794061c2799d86942e294a6d6d"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "TacBitrange.land_leq (~positive:false) uses F.p_any instead of F.p_all, proving (-1 & 1) <= 0 and (-6 & 0) <= -5 Valid via Wp.bitrange script",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "already defined"
+       }
+      ],
+      "exit_code": 1,
+      "inputs_sha256": "7cc59a3c698a8cacb632704dc308f18a500934d8801875e4d8d7f41e912c644c",
+      "limit_seconds": 300,
+      "output_sha256": "bc928a74bbf84924239109bdf136f21b87f5f6243e0322999cf0205a28694722",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  logic type my_thy::MyThy::tree is already defined. Ignoring global annotation",
+       "[kernel] User Error: warning annot-error treated as fatal error.",
+       "[kernel] Frama-C aborted: invalid user input."
+      ],
+      "text": "frama-c bug_why3import_rec.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-library ."
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "752b1711615d28dadfa67d460fbe5102637e7e2757289352fb794651f117c9a7",
+      "limit_seconds": 300,
+      "output_sha256": "05af99870bcc8825d6f8e11492136b30e83dd72374b1c6f3f1821782e486dfa8",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "     4 Completely validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_why3import.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-library . -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_why3import_recursive_ddata",
+   "impact": null,
+   "issue": 428,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_why3import_rec.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-library",
+       "."
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "already defined"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_why3import_rec.c"
+      ],
+      "inputs_sha256": "7cc59a3c698a8cacb632704dc308f18a500934d8801875e4d8d7f41e912c644c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_why3import_rec.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-library ."
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_why3import.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-library",
+       ".",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_why3import.c"
+      ],
+      "inputs_sha256": "752b1711615d28dadfa67d460fbe5102637e7e2757289352fb794651f117c9a7",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_why3import.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-library . -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Why3Import.lt_of_ts registers env.tenv after cli_of_constr, duplicating recursive Ddata types and aborting Frama-C",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Assertion 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c65463ec0e4b40e547e0bc790dc522802bdfef728083013f202cb99ea7978963",
+      "limit_seconds": 300,
+      "output_sha256": "7f6d097180a69adbde95451f7cbd7ac03d4c84936b7153a8e931b9ef374a97a9",
+      "role": "reproducer",
+      "seconds": 0.6,
+      "tail": [
+       "     2 To be validated",
+       "    12 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_wp_from_nothing_typed.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Assertion 'A'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "328aef82804e1a0e67558a7a13cc69c4c4ba935e9ea7cf42ac00e9731a6aaae6",
+      "limit_seconds": 300,
+      "output_sha256": "3e7a5b0567ee72f6c914db9504142354b70225c94479b096f426b761fc4e159a",
+      "role": "control",
+      "seconds": 10.9,
+      "tail": [
+       "     3 To be validated",
+       "    12 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_wp_from_nothing_typed.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -wp-model Typed+raw -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "7b519d327803fabd4c74e1b993360e8d48b414771a12d0a868d6edf7cfec50bb"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "7b519d327803fabd4c74e1b993360e8d48b414771a12d0a868d6edf7cfec50bb"
+       }
+      },
+      "file": "bug_wp_from_nothing_typed.c",
+      "inputs_sha256": "eb6c7cb4a3859d48eddc0d631a54bddf7815a4e02cb198624e343e725072dab5"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_wp_from_nothing_typed",
+   "impact": null,
+   "issue": 288,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_wp_from_nothing_typed.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo,z3,cvc5",
+       "-wp-timeout",
+       "10",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Assertion 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_wp_from_nothing_typed.c"
+      ],
+      "inputs_sha256": "c65463ec0e4b40e547e0bc790dc522802bdfef728083013f202cb99ea7978963",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_wp_from_nothing_typed.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_wp_from_nothing_typed.c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo,z3,cvc5",
+       "-wp-timeout",
+       "10",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-model",
+       "Typed+raw",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Assertion 'A'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_wp_from_nothing_typed.c"
+      ],
+      "inputs_sha256": "328aef82804e1a0e67558a7a13cc69c4c4ba935e9ea7cf42ac00e9731a6aaae6",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_wp_from_nothing_typed.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -wp-model Typed+raw -then -report"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "x=2\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_wp_from_nothing_typed.c",
+      "inputs_sha256": "eb6c7cb4a3859d48eddc0d631a54bddf7815a4e02cb198624e343e725072dab5"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Typed root cause of #288: RefUsage/MemVar keeps x in private scalar chunk SVAR x under default Typed, proving assert A: x == 1 Valid; Typed+raw control leaves A unproved",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'F'"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'OOB'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "95243c5384370d1188647d71d31271baf0b06661f88c1348983ac397ffca8a2a",
+      "limit_seconds": 300,
+      "output_sha256": "0f46c19294e3023a8672fe553fc324428126feb89c71a7645a9276256bdf392e",
+      "role": "reproducer",
+      "seconds": 0.6,
+      "tail": [
+       "     8 Completely validated",
+       "     8 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 bug_ptr_comparable.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Post-condition 'F'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4eed25e7a87d9274449653b93cea3563fd5a852d5c08078b2b96890c10ee9ea0",
+      "limit_seconds": 300,
+      "output_sha256": "aed6cf72672d0d2792bbf0fdb18c8efc7597e4091821c88336674e4ca13fc0ac",
+      "role": "control",
+      "seconds": 0.6,
+      "tail": [
+       "     2 To be validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 ctl_ptr_comparable.c -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "43558d5918883cf1cf1d7b8dd29e099972350d04ba92ba723b9b0546adc69af3"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "43558d5918883cf1cf1d7b8dd29e099972350d04ba92ba723b9b0546adc69af3"
+       }
+      },
+      "file": "bug_ptr_comparable.c",
+      "inputs_sha256": "8e13152f0d79c8176e26953dee90f802f296e6c6e6bd5d056fa5b46c3f02a85c"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_wp_pointer_comparable",
+   "impact": null,
+   "issue": 424,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "bug_ptr_comparable.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'F'"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'OOB'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_ptr_comparable.c"
+      ],
+      "inputs_sha256": "95243c5384370d1188647d71d31271baf0b06661f88c1348983ac397ffca8a2a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 bug_ptr_comparable.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "ctl_ptr_comparable.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Post-condition 'F'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_ptr_comparable.c"
+      ],
+      "inputs_sha256": "4eed25e7a87d9274449653b93cea3563fd5a852d5c08078b2b96890c10ee9ea0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 ctl_ptr_comparable.c -then -report"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "eq=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_ptr_comparable.c",
+      "inputs_sha256": "8e13152f0d79c8176e26953dee90f802f296e6c6e6bd5d056fa5b46c3f02a85c"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "LogicSemantics compiles \\pointer_comparable(a,b) solely as base(a)==base(b), proving \\false from (&x, NULL) and validating OOB (&a[0]+10, &a[0])",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "met": true,
+        "prop": "Post-condition 'F'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "23a427e7654fc7decd023eea53ce7eed292aafd221dc9228a953e7f151aeda69",
+      "limit_seconds": 300,
+      "output_sha256": "3cc650f116f1e986373902d2cf29d08d68295f653aa13d5f3cb7549ec58f91f2",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "     4 Completely validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 bug_subset_union.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "met": true,
+        "prop": "Post-condition 'F'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b63cb1a4543257592648031d070ae529b50f54d8e4746ed3e7151132d46f9eae",
+      "limit_seconds": 300,
+      "output_sha256": "2e21f4c704263ba50566018b09a36f76ff5b4d299b78b7b533326de116301f82",
+      "role": "control",
+      "seconds": 0.6,
+      "tail": [
+       "     2 To be validated",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 ctl_subset_union.c -then -report"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_wp_subset_union",
+   "impact": null,
+   "issue": 423,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "bug_subset_union.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status",
+        "prop": "Post-condition 'F'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_subset_union.c"
+      ],
+      "inputs_sha256": "23a427e7654fc7decd023eea53ce7eed292aafd221dc9228a953e7f151aeda69",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 bug_subset_union.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "ctl_subset_union.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "expect": "Valid",
+        "kind": "status_not",
+        "prop": "Post-condition 'F'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_subset_union.c"
+      ],
+      "inputs_sha256": "b63cb1a4543257592648031d070ae529b50f54d8e4746ed3e7151132d46f9eae",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 ctl_subset_union.c -then -report"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalues.subset encodes pointer-set union inclusion as exists-branch inclusion, proving ensures F: \\false Valid by Qed",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "is_nan_or_infinite"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2ff1ea786cfd6567ca2a88be7b776a68e69dca3a287c445a70963456d2ccb842",
+      "limit_seconds": 300,
+      "output_sha256": "96ca53db60fbef9a9fdd61bb903131b243ccf6720d8051604150b11dbbca6cb3",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  __retres = x + y;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -no-rte -warn-special-float non-finite -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-rte -then -print"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Missing RTE guards"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e9c38f932b3336cbeb6d8b55fda08ceed957266a3b396d75f073d0ed43e09e0f",
+      "limit_seconds": 300,
+      "output_sha256": "7d2b235d65ecb352c368c7bf54fcfb0aa6fefb03ba26c42d6498bb250e4e89a4",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "[wp:pedantic-assigns] bug_wprte_special_float.c:7: Warning:",
+       "  No 'assigns' specification for function 'f_wprte'.",
+       "  Callers assumptions might be imprecise."
+      ],
+      "text": "frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -no-rte -warn-special-float non-finite -wp -wp-prover qed -wp-cache none"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "is_nan_or_infinite"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6c60bacea05f571bb91cbe5fa7bdc607b9277f88ac67446bb5150c84f61889aa",
+      "limit_seconds": 300,
+      "output_sha256": "bba9118894c00179510451b842866ec1e03dd4f67683215ebded551fbb339db0",
+      "role": "control",
+      "seconds": 5.7,
+      "tail": [
+       "  __retres = x + y;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c ctl_wprte_special_float.c -warn-special-float non-finite -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-rte -then -print"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "f7625a1e7c9a26e6ca13c2ef20abb03da065cb64d22e67b2e3b641056a51cc8a"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "f7625a1e7c9a26e6ca13c2ef20abb03da065cb64d22e67b2e3b641056a51cc8a"
+       }
+      },
+      "file": "bug_wprte_special_float.c",
+      "inputs_sha256": "a4b2b88066c714f491e295b43a7a850faa9f41ada4a4bd6bafed7fcdb1b89588"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_wprte_special_float_status",
+   "impact": null,
+   "issue": 426,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "bug_wprte_special_float.c",
+       "-warn-special-float",
+       "none",
+       "-rte",
+       "-rte-float-to-int",
+       "-then",
+       "-no-rte",
+       "-warn-special-float",
+       "non-finite",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-rte",
+       "-then",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "absent",
+        "text": "is_nan_or_infinite"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_wprte_special_float.c"
+      ],
+      "inputs_sha256": "2ff1ea786cfd6567ca2a88be7b776a68e69dca3a287c445a70963456d2ccb842",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -no-rte -warn-special-float non-finite -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-rte -then -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "bug_wprte_special_float.c",
+       "-warn-special-float",
+       "none",
+       "-rte",
+       "-rte-float-to-int",
+       "-then",
+       "-no-rte",
+       "-warn-special-float",
+       "non-finite",
+       "-wp",
+       "-wp-prover",
+       "qed",
+       "-wp-cache",
+       "none"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "absent",
+        "text": "Missing RTE guards"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_wprte_special_float.c"
+      ],
+      "inputs_sha256": "e9c38f932b3336cbeb6d8b55fda08ceed957266a3b396d75f073d0ed43e09e0f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -no-rte -warn-special-float non-finite -wp -wp-prover qed -wp-cache none"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "ctl_wprte_special_float.c",
+       "-warn-special-float",
+       "non-finite",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-timeout",
+       "5",
+       "-wp-cache",
+       "none",
+       "-wp-par",
+       "2",
+       "-wp-rte",
+       "-then",
+       "-print"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit"
+       },
+       {
+        "kind": "contains",
+        "text": "is_nan_or_infinite"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_wprte_special_float.c"
+      ],
+      "inputs_sha256": "6c60bacea05f571bb91cbe5fa7bdc607b9277f88ac67446bb5150c84f61889aa",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c ctl_wprte_special_float.c -warn-special-float non-finite -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-rte -then -print"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "stdout_eq",
+        "text": "finite=0\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_wprte_special_float.c",
+      "inputs_sha256": "a4b2b88066c714f491e295b43a7a850faa9f41ada4a4bd6bafed7fcdb1b89588"
+     }
+    ],
+    "oracle": null,
+    "ub_clean": true
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "wp-gap-verified/diff/diff_report.json"
+   },
+   "stage": "wp-gap-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "wpRTE.ml:97 checks RteGen.Generator.Float_to_int.is_computed for special float, silently skipping is_finite RTE guards and Missing RTE guards warnings",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from wp-gap-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "wp-gap-verified"
+}

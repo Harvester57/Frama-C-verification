@@ -1,0 +1,470 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_cvalue_backward_binop_float",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue_backward.backward_binop crashes with Assert_failure on type-punned Ival.Float res_value in Eq/Ne/Lt/Le (and PlusA/MinusA/Mod)",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/values/cvalue_backward.ml:351"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_cvalue_cast_int_to_float_inverse_int",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.V.cast_int_to_float_inverse / Ival.cast_int_to_float_inverse crashes with Assert_failure on integer Ival.Set {5}",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/ival.ml:260"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_cvalue_cast_int_to_int_float",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.V.cast_int_to_int ~size:8 ~signed:false crashes with Assert_failure on an Ival.Float ({1.0})",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/ival.ml:512"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness_alarm_defect"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_cvalue_forward_assume_pointer_float",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue_forward.assume_pointer({1.0}) returns Unknown({0}), spuriously collapsing non-zero float 1.0 (0x3f800000) to NULL",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/values/cvalue_forward.ml (assume_pointer)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_cvalue_forward_binop_int_float",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue_forward.forward_binop_int crashes with Assert_failure on type-punned Ival.Float ({1.0}) in PlusA/MinusA/Div",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/ival.ml:424"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_cvalue_merge_distinct_bits_float",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Cvalue.V.merge_distinct_bits crashes with Assert_failure when merging an Ival.Float ({1.0}) with an integer",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/ival.ml:424"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "precision_defect"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_int_val_forward_comp",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Int_val.forward_comp checks intersects i2 i2 instead of intersects i1 i2, returning Unknown for Req/Rneq on disjoint congruences [0..20],0%2 and [1..21],1%2",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/int_val.ml:549"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness_lattice_violation"
+    },
+    "reproduced": {
+     "reproduced_and_fixed": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_ival_narrow_zero_neg_zero",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "cvalue-verified/diff/diff_report.json"
+   },
+   "stage": "cvalue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Ival.narrow {0} {-0.0} returns {-0.0} even though is_included {-0.0} {0} = false and +0.0 (0x00000000) vs -0.0 (0x80000000) are disjoint IEEE-754 bit patterns",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "src/kernel/services/abstract_interp/ival.ml (Ival.narrow)"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from cvalue-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "cvalue-verified"
+}

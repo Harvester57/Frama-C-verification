@@ -1,0 +1,1704 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "19d87f050ae41cb3c248c61523a22c88c1bc3bc9099a1c15755476f9fd41a458",
+      "limit_seconds": 300,
+      "output_sha256": "0006fe11af53222713174c1be87bd3634113eda85cb996ea517b718fa3effec0",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim copy_loses_referers.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "ee61d65896607f5665970c84ef97a9f92040c9ce20f77f642509458d5e4719bd",
+      "limit_seconds": 300,
+      "output_sha256": "ff42aa51bc44d2d0d2f6a5cdfc3775ce52cc3169f3670190a1fc78bd06868611",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim copy_loses_referers.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_copy_loses_referers",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "copy_loses_referers.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "copy_loses_referers.c"
+      ],
+      "inputs_sha256": "19d87f050ae41cb3c248c61523a22c88c1bc3bc9099a1c15755476f9fd41a458",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim copy_loses_referers.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "copy_loses_referers.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "copy_loses_referers.c"
+      ],
+      "inputs_sha256": "ee61d65896607f5665970c84ef97a9f92040c9ce20f77f642509458d5e4719bd",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim copy_loses_referers.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "A struct copy copies the segmentation of the source with its symbolic bounds, but the destination base is not registered as a referer of the bound variables: a later write to the index variable leaves the bounds of the copy unchanged, so the copy claims the value at the new index.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/cell_memory.ml:337-343 (replace), 310-326 (write'), 626-637 (start_call); typed_memory.ml:606-613 (overwrite)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "f0c50ffd9a295d8ab4b52a9006deaafdb0e3d209d6970d81f051ccadc9532f8f",
+      "limit_seconds": 300,
+      "output_sha256": "6350ccafe2c6860b13a8b4258e164b23386b7d3f87ac20ebaf62bd705dba452e",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim linearity_addrof.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "8c7439216f5419bf324d68af811334394ede66dedb03f6731889418e96450e14",
+      "limit_seconds": 300,
+      "output_sha256": "bf1c9d26a426a0152fd07caf39247ad4d51c455fe6a227049b37953596fa4e77",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim linearity_addrof.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_linearity_addrof",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "linearity_addrof.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "linearity_addrof.c"
+      ],
+      "inputs_sha256": "f0c50ffd9a295d8ab4b52a9006deaafdb0e3d209d6970d81f051ccadc9532f8f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim linearity_addrof.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "linearity_addrof.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "linearity_addrof.c"
+      ],
+      "inputs_sha256": "8c7439216f5419bf324d68af811334394ede66dedb03f6731889418e96450e14",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim linearity_addrof.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "A bound such as &b[j] - &b[0] depends on j, but linearity j is 0 because the walk stops at AddrOf: assigning j keeps the bound unchanged, so the segment silently moves with j and the later read is bottom without alarm.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/segmentation.ml:137-160 (Bound.linearity: AddrOf _ / StartOf _ -> Z.zero), 224-240 (Bound.incr)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "a62289a005c57bc91c04a99fb94b67e4fe3d4ae2624bb69aa54d87581286d2bc",
+      "limit_seconds": 300,
+      "output_sha256": "04e3351aa1a8326c9faadaf9d5725c099bf71ce26918a7075fb14394235e040a",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key=+progress,d-multidim memexec_stale_bounds.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "75931caae550b0b9f2a59b4db0e6b57d6db4f6f7ae24526e68d5866e671e9a45",
+      "limit_seconds": 300,
+      "output_sha256": "4ecd807479357e7d9d24faad24b5619e41b94772c206fc3de209ea750b103037",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key=+progress,d-multidim memexec_stale_bounds.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_memexec_stale_bounds",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key=+progress,d-multidim",
+       "memexec_stale_bounds.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "memexec_stale_bounds.c"
+      ],
+      "inputs_sha256": "a62289a005c57bc91c04a99fb94b67e4fe3d4ae2624bb69aa54d87581286d2bc",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key=+progress,d-multidim memexec_stale_bounds.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key=+progress,d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key=+progress,d-multidim",
+       "memexec_stale_bounds.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "memexec_stale_bounds.c"
+      ],
+      "inputs_sha256": "75931caae550b0b9f2a59b4db0e6b57d6db4f6f7ae24526e68d5866e671e9a45",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key=+progress,d-multidim memexec_stale_bounds.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "With the default memexec cache, replaying a cached call that modifies a variable used in the bounds of an array of the caller restores the variable but not the array: the bounds are neither shifted nor made constant.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/cell_memory.ml:774 (relate = empty), 779-780 (reuse), 446-452 (overwrite)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 4,
+      "inputs_sha256": "c7fc39658de15cc16c956e7a30fcd71d8702ce67cc95b46d8f615a45cf32644c",
+      "limit_seconds": 300,
+      "output_sha256": "7ab8acb76f6405626929301f64476e284d741576697731d7331f67488f201306",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim oracle_addrof_crash.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "daa577d26d06370e6107cf2e2f1b8b5bef1e93fb458c47afee28ce9095f54a1e",
+      "limit_seconds": 300,
+      "output_sha256": "151e6a97ac5501aa423febcf71b90da41ead577cb0d28e860d4d99c037da052b",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim oracle_addrof_crash.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_oracle_addrof_crash",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "oracle_addrof_crash.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "oracle_addrof_crash.c"
+      ],
+      "inputs_sha256": "c7fc39658de15cc16c956e7a30fcd71d8702ce67cc95b46d8f615a45cf32644c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim oracle_addrof_crash.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "oracle_addrof_crash.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "oracle_addrof_crash.c"
+      ],
+      "inputs_sha256": "daa577d26d06370e6107cf2e2f1b8b5bef1e93fb458c47afee28ce9095f54a1e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim oracle_addrof_crash.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "An index expression that contains &x or an array-to-pointer decay is accepted as a symbolic bound, but the oracle of the domain aborts as soon as that bound must be compared.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/cell_oracle.ml:42-45 (default_oracle, Self.fatal); accepted earlier by segmentation.ml:139-140 (linearity: AddrOf/StartOf -> 0)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "crash",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 125,
+      "inputs_sha256": "d9ee2d33431004a22c637f2620284e61e09fa9fbeaf5d3782adc8823b068b863",
+      "limit_seconds": 300,
+      "output_sha256": "5b738e640e4ab61d54a9f875be2eddb96ddafb03e11f6e7e06e18d364458794e",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim partition_empty_crash.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "99a3d363f58da6dbc7d15139cb59943456a25d370eaa7c3c465daa9f78a55fc3",
+      "limit_seconds": 300,
+      "output_sha256": "ace783c0e8a4012a24ffeed9e9558954fdbcdd9048d04bd3d9e2086033fba0b7",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim partition_empty_crash.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_partition_empty_crash",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "partition_empty_crash.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "partition_empty_crash.c"
+      ],
+      "inputs_sha256": "d9ee2d33431004a22c637f2620284e61e09fa9fbeaf5d3782adc8823b068b863",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim partition_empty_crash.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "partition_empty_crash.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "partition_empty_crash.c"
+      ],
+      "inputs_sha256": "99a3d363f58da6dbc7d15139cb59943456a25d370eaa7c3c465daa9f78a55fc3",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim partition_empty_crash.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "The annotation array_partition a, 0, i; on an array without segmentation, with bounds that are equal at that point, builds a segmentation whose only segment is empty; the next update removes it and the invariant check fails.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/segmentation.ml:515-518 (check: [] -> assert false) via remove_empty_segments:521-534; created by typed_memory.ml:531-537 (add_segmentation_bounds on Raw)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "e648fb3cc794d92ef025ed46e9e1cd37a2d7053d8f53eb80f39b5f57a38b11e1",
+      "limit_seconds": 300,
+      "output_sha256": "39934b176227d6934f25fbff779cc6eca8067246aac32a77e3b82cf4d6d2532e",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim pointer_index_range.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "f910d7a0644af5801672deacd5a6fd2ba852d46d9e6185bd3442e4e03f1db6cc",
+      "limit_seconds": 300,
+      "output_sha256": "2f58aa9bd8bd78a9e150889e2b7c118b18a03eafba36a6803b18e09ac62f4206",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim pointer_index_range.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_pointer_index_range",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "pointer_index_range.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "pointer_index_range.c"
+      ],
+      "inputs_sha256": "e648fb3cc794d92ef025ed46e9e1cd37a2d7053d8f53eb80f39b5f57a38b11e1",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim pointer_index_range.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "pointer_index_range.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "pointer_index_range.c"
+      ],
+      "inputs_sha256": "f910d7a0644af5801672deacd5a6fd2ba852d46d9e6185bd3442e4e03f1db6cc",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim pointer_index_range.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "p[i] with p pointing into an inner array is located at inner[k + i] without checking the size of the inner array: a byte pointer walking over a two-dimensional unsigned char array writes to the wrong cell of the model.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/abstract_offset.ml:96-115 (add_index, 'TODO: is the new range inside bounds ?'), called from cell_location.ml:58-69, 83-86"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "5cd7423307c8d5df09c0a4478898b503ae11588100b87addf7c3261d98c239d5",
+      "limit_seconds": 300,
+      "output_sha256": "13108c6b2713271ed59e87b753ae868b522f2a08600df22a4eed6e3f654b6cf7",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim scope_drops_referers.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "b10d8912ccadcd6c168e75824e3828928191a373f84cd9e7282f9193b8182858",
+      "limit_seconds": 300,
+      "output_sha256": "2c01194768dee61fb8f591fdcd4d2a8cdc7afcd048230f50e54e4c8eb885715f",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim scope_drops_referers.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_scope_drops_referers",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "scope_drops_referers.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "scope_drops_referers.c"
+      ],
+      "inputs_sha256": "5cd7423307c8d5df09c0a4478898b503ae11588100b87addf7c3261d98c239d5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim scope_drops_referers.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "scope_drops_referers.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "scope_drops_referers.c"
+      ],
+      "inputs_sha256": "b10d8912ccadcd6c168e75824e3828928191a373f84cd9e7282f9193b8182858",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim scope_drops_referers.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "The annotation eva_domain_scope multidim, a; executed after a already has symbolic bounds removes the map entries of the bound variables together with their referer sets: later writes to those variables no longer update a.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/cell_memory.ml:212-217 (set_tracking), 741-747 (eva_domain_scope)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "0a876525a7206710566544795c4e17315db45eb46b69028d4ec3e40f3db92858",
+      "limit_seconds": 300,
+      "output_sha256": "d0f036020ec34cd0ff86f84f02d667b846550a9be34cf9fc27c63e1925da6d08",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim union_padding.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "22081fe5a442152023e3ef312a941b71783efbd6521844e754dde15cf1400db8",
+      "limit_seconds": 300,
+      "output_sha256": "80ffb21feefc74efaed0d7e0edf17328f71fe9b4300809027bda28540d75b9f0",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim union_padding.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_union_padding",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "union_padding.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "union_padding.c"
+      ],
+      "inputs_sha256": "0a876525a7206710566544795c4e17315db45eb46b69028d4ec3e40f3db92858",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim union_padding.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "union_padding.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "union_padding.c"
+      ],
+      "inputs_sha256": "22081fe5a442152023e3ef312a941b71783efbd6521844e754dde15cf1400db8",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim union_padding.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "raw (Union u) returns the bits of the active member only and drops union_padding. A test of the small member (if (u.c == 0)) switches the union node to that member; the later read of the larger member u.i is answered from the small member alone, and the branch the program takes is dead code for Eva,",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/typed_memory.ml:228 (raw, Union case); reached from read:440-444, to_value:236, unify:363-364, update:465-472"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "64c2a61b22640b718f5edd73cd991bb287110963a924b0670bd607a42eb583d2",
+      "limit_seconds": 300,
+      "output_sha256": "a9dd7d52c7ed23a06abba472136a193c296af4f6c8675c34dc94d89b2dd0cb9a",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim unsigned_wrap_bound.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "27141e522805e3d584e70ad47bb83df44f4fa9402a175b61bf0c62ee42ae83ba",
+      "limit_seconds": 300,
+      "output_sha256": "358cedde4d288157eaf2379f4ea01f3ec3ff6c2d858a0113ebca959da7e0d03e",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim unsigned_wrap_bound.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_unsigned_wrap_bound",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "unsigned_wrap_bound.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "unsigned_wrap_bound.c"
+      ],
+      "inputs_sha256": "64c2a61b22640b718f5edd73cd991bb287110963a924b0670bd607a42eb583d2",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim unsigned_wrap_bound.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "unsigned_wrap_bound.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "unsigned_wrap_bound.c"
+      ],
+      "inputs_sha256": "27141e522805e3d584e70ad47bb83df44f4fa9402a175b61bf0c62ee42ae83ba",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim unsigned_wrap_bound.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "Bound.of_exp turns the C expression e + c into the mathematical bound e + c. For an unsigned type the C value is taken modulo 2^N, so a[i + 4294967295u] (that is a[i - 1]) is recorded at index i + 4294967295 and a[0] is believed unchanged.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/segmentation.ml:166-184 (Bound.of_exp), 199-202 (to_int_val), 253-271 (cmp)"
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "category": "soundness",
+     "class": "known_bug",
+     "status": "reproduced_live"
+    },
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "3a15c5a43dcac57e956be5ae1cc80d2db530f24ede65e9ec643f38411e0d9529",
+      "limit_seconds": 300,
+      "output_sha256": "46f14ba4273c056714696ea66d018a3153b7a0e06ed31faad449d043cdf13500",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim unsigned_wrap_incr.c"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "5984b652b6f2606a12a9bd6a7cf3ffd3c93aa4a90da7fe1d5a8de5bcf9dfb9a6",
+      "limit_seconds": 300,
+      "output_sha256": "67635bf735b1750bd16687993b634ef64040021afe064c2df7d2fdc9e1b48e99",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim unsigned_wrap_incr.c"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_multidim_unsigned_wrap_incr",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-domains",
+       "multidim",
+       "-eva-msg-key",
+       "d-multidim",
+       "unsigned_wrap_incr.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "unsigned_wrap_incr.c"
+      ],
+      "inputs_sha256": "3a15c5a43dcac57e956be5ae1cc80d2db530f24ede65e9ec643f38411e0d9529",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-domains multidim -eva-msg-key d-multidim unsigned_wrap_incr.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "// OPTS: -eva-msg-key d-multidim"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-msg-key=-initial-state,-final-states",
+       "-eva-msg-key",
+       "d-multidim",
+       "unsigned_wrap_incr.c"
+      ],
+      "checks": [],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "unsigned_wrap_incr.c"
+      ],
+      "inputs_sha256": "5984b652b6f2606a12a9bd6a7cf3ffd3c93aa4a90da7fe1d5a8de5bcf9dfb9a6",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c -no-unicode -eva -eva-no-show-progress -eva-msg-key=-initial-state,-final-states -eva-msg-key d-multidim unsigned_wrap_incr.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "known_bugs",
+    "path": "multidim-verified/diff/diff_report.json"
+   },
+   "stage": "multidim-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": "i = i + c rewrites every bound i + j into i + j - c in unbounded integers. When the unsigned variable wraps (i-- at 0) the rewritten bounds no longer denote the same cells: a[0] is believed to be the cell i + 1.",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": "plugins/eva/src/domains/multidim/cell_memory.ml:234-249 (update_var_references, incr); segmentation.ml:224-240 (Bound.incr)"
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from multidim-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "multidim-verified"
+}

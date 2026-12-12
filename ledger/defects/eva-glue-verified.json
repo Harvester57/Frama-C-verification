@@ -1,0 +1,1815 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "043eab124b249ddcebc5457256e9b65bfb66955926c17869abd6b70a904d8f7f",
+      "limit_seconds": 300,
+      "output_sha256": "a8d88c94d5f869caf4a4dd79c427d78d980ed54f7dbe6794f67266447e8c5c6c",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "4e3aeaaccd3134f909650e1f7e8b7638931291ed785a5af732b46a68d57f03d5",
+      "limit_seconds": 300,
+      "output_sha256": "c6e0db77e2023e536d1da315199fc60b318ac89291a0732a81629d3fa14f94ca",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "60f48b0ebce41fa8735f308cdf126ae90d03921733782eddf32577660a6d296b",
+      "limit_seconds": 300,
+      "output_sha256": "4b0497bdc7a633ddea150e42978f505e14e40702088327d4e8e57dca737da6f9",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "fd3aaf429be1fabcc4e19839facc99c5828478cd462c323de735184ad7756cc2",
+      "limit_seconds": 300,
+      "output_sha256": "fd18fdca4a74c03c5225c6e2de08a3c9379a6fe9e5a1a6443dc2635f5670bc4a",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_59_free_dangling",
+   "impact": null,
+   "issue": 198,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_59_free_dangling.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_59_free_dangling.c"
+      ],
+      "inputs_sha256": "043eab124b249ddcebc5457256e9b65bfb66955926c17869abd6b70a904d8f7f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_59_free_dangling.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_59_free_dangling.c"
+      ],
+      "inputs_sha256": "4e3aeaaccd3134f909650e1f7e8b7638931291ed785a5af732b46a68d57f03d5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_59_free_dangling.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_59_free_dangling.c"
+      ],
+      "inputs_sha256": "60f48b0ebce41fa8735f308cdf126ae90d03921733782eddf32577660a6d296b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_59_free_dangling.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_59_free_dangling.c"
+      ],
+      "inputs_sha256": "fd3aaf429be1fabcc4e19839facc99c5828478cd462c323de735184ad7756cc2",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "59a125fa758c3b2834f10c77e4a91ff722c191e56f37a8fa97721ec0bc0c8388",
+      "limit_seconds": 300,
+      "output_sha256": "501a6222f426a5bc79a36116deaf249a87814a75b29019c03cd09545696e328e",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "a05a9892b0699e0caf91ecac8c14495eeff20976e98e42e012d82d7b8b17bb9b",
+      "limit_seconds": 300,
+      "output_sha256": "5ef33eb38566a77a43a5e397c554f0029555c2877193e146095933d9265e6682",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "db91c8d63902b0ccbd6c1a40ef6c3e9024faa5a4596e30d601dbb4d7912e343d",
+      "limit_seconds": 300,
+      "output_sha256": "8e28187b5e331a943074b04da65ec53d2e6e7e9a1c0de8f3c7faad24a38c7798",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "2513c77cb30c8ea8117a1d23240d06d1dba494789d99ed07313d80611e2c526c",
+      "limit_seconds": 300,
+      "output_sha256": "eddfd6aa7250e97bd308f6d1585b79b9e7a9b1807fa3dd8cf2e70ed31c8b4ac8",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_eq_free",
+   "impact": null,
+   "issue": 198,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_eq_free.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_eq_free.c"
+      ],
+      "inputs_sha256": "59a125fa758c3b2834f10c77e4a91ff722c191e56f37a8fa97721ec0bc0c8388",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_eq_free.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_eq_free.c"
+      ],
+      "inputs_sha256": "a05a9892b0699e0caf91ecac8c14495eeff20976e98e42e012d82d7b8b17bb9b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_eq_free.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_eq_free.c"
+      ],
+      "inputs_sha256": "db91c8d63902b0ccbd6c1a40ef6c3e9024faa5a4596e30d601dbb4d7912e343d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_eq_free.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_eq_free.c"
+      ],
+      "inputs_sha256": "2513c77cb30c8ea8117a1d23240d06d1dba494789d99ed07313d80611e2c526c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "020cc237ad13f39d096d372f6c52e9b34dc5176695ffbe5a33c616de31ed2485",
+      "limit_seconds": 300,
+      "output_sha256": "055e2d85487e191be364f38ad67459c74be182ce8b5ab61e6d03beccba928816",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "3a425fda48a8b65e5306bb26ebc1bae0ee418d1268e009d6dc5741f40dde1c1e",
+      "limit_seconds": 300,
+      "output_sha256": "90069a8408cd79f43b279e464d22b3f8285107ff993ac631a5b27f3c29520e1c",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "9d984407b407a81cf7a4c9180ea181f7cb1d10ce01e65ff93df7e01b60b9cb9e",
+      "limit_seconds": 300,
+      "output_sha256": "18c855b3f2cc3e530700ad9147deef76e61d4fe3bc3641ef54eeebe0e2c54b16",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "5c1dd23ba8df63e0c0418a093282d66b674e36f46a69b1697447859017744bec",
+      "limit_seconds": 300,
+      "output_sha256": "18c855b3f2cc3e530700ad9147deef76e61d4fe3bc3641ef54eeebe0e2c54b16",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_eq_inconsistent_bottom",
+   "impact": null,
+   "issue": 198,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_eq_inconsistent_bottom.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_eq_inconsistent_bottom.c"
+      ],
+      "inputs_sha256": "020cc237ad13f39d096d372f6c52e9b34dc5176695ffbe5a33c616de31ed2485",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_eq_inconsistent_bottom.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_eq_inconsistent_bottom.c"
+      ],
+      "inputs_sha256": "3a425fda48a8b65e5306bb26ebc1bae0ee418d1268e009d6dc5741f40dde1c1e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_eq_inconsistent_bottom.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_eq_inconsistent_bottom.c"
+      ],
+      "inputs_sha256": "9d984407b407a81cf7a4c9180ea181f7cb1d10ce01e65ff93df7e01b60b9cb9e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_eq_inconsistent_bottom.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_eq_inconsistent_bottom.c"
+      ],
+      "inputs_sha256": "5c1dd23ba8df63e0c0418a093282d66b674e36f46a69b1697447859017744bec",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "a7c59f7b00b84a61708950f289f37aa7d715b26aacc633295fc88604ff9dc9bb",
+      "limit_seconds": 300,
+      "output_sha256": "e0eddd461b24a688774f114582a713440ddf313014ccbc01941f1169e6d170c0",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "74a31775ef82eda3a7bde5cac018dde401501827b86173f46e08044b30f0ae72",
+      "limit_seconds": 300,
+      "output_sha256": "105fdfd8cb11a1dfb508a3158a2b617f23f2aeff496cf9e1f73699780fdc44fe",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "a782e15a5d0edfae9eeef178d8166408d2e46a1a8f334b48c5f26358b89bd54f",
+      "limit_seconds": 300,
+      "output_sha256": "52fb60c7a01aea9ac804eb1b4bb88717291c06c43c070769bf7ac2910869b4da",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "62c7f1f7a6741e1c19f958cf50073c8049670d5202e69608df49ee7bd8391425",
+      "limit_seconds": 300,
+      "output_sha256": "52fb60c7a01aea9ac804eb1b4bb88717291c06c43c070769bf7ac2910869b4da",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_eq_scope",
+   "impact": null,
+   "issue": 198,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_eq_scope.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_eq_scope.c"
+      ],
+      "inputs_sha256": "a7c59f7b00b84a61708950f289f37aa7d715b26aacc633295fc88604ff9dc9bb",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_eq_scope.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_eq_scope.c"
+      ],
+      "inputs_sha256": "74a31775ef82eda3a7bde5cac018dde401501827b86173f46e08044b30f0ae72",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_eq_scope.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_eq_scope.c"
+      ],
+      "inputs_sha256": "a782e15a5d0edfae9eeef178d8166408d2e46a1a8f334b48c5f26358b89bd54f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_eq_scope.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue,equality"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_eq_scope.c"
+      ],
+      "inputs_sha256": "62c7f1f7a6741e1c19f958cf50073c8049670d5202e69608df49ee7bd8391425",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_help_unknown_option",
+   "impact": null,
+   "issue": 218,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_help_unknown_option.sh"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "bash live/bug_help_unknown_option.sh"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_help_unknown_option.sh"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [],
+      "kind": "other",
+      "limit_seconds": null,
+      "not_runnable": "not a frama-c command line",
+      "role": "control",
+      "source": "report",
+      "text": "bash live/ctrl_help_unknown_option.sh"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "a3cc5db9704d014b7e8baa7ea19b81f829daa48a9ba8685f9b99b2619bb8d140",
+      "limit_seconds": 300,
+      "output_sha256": "ad170c88cebdabf244bfe01a7417e9a32122edeb3552c957f09cea6f94ffec9c",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "52e99afb9fbad92cb6ffe90e4c6c9137556afbbb7f8f1954d97db310cff8abd5",
+      "limit_seconds": 300,
+      "output_sha256": "6c0a4686483c9279475a9c381cb0dcbf48d088522466e914f706868cf7a459f7",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 2"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "a89a587af79a3e6cf03ba20f685ed53a1dd4c5bffff22d8c7a7f4b867f9ba73a",
+      "limit_seconds": 300,
+      "output_sha256": "6c0807a0168f72c5a6c2fa3667d09c8f04ce762aedc6772448895b884db3e269",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "2e1461cbb5b4d213b780ac5947c90d58ce901a5e5343647cf6547ce4ad2add77",
+      "limit_seconds": 300,
+      "output_sha256": "86aca3ab9aefb87110744cb31dda1662fc40b8273f80664bd97ed3fe5c84bd85",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3 -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "d0737fc42b01bfd92d3ad0f01fd4c0c46e3dd3852e2139677f0af6182e500550",
+      "limit_seconds": 300,
+      "output_sha256": "cc42a97db02b1c64b3e5f15f517c55e94027aa69d78050ed1219fcf018c15cc8",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "332d6e0e954dd7726656e30f8591eed7cffa3f7b5667b53f0c031c6c0e5f741f",
+      "limit_seconds": 300,
+      "output_sha256": "5972009c13f6c8c2b67ae5b5ede3902ab9f6cf0a7d1822c507fc6109b120b3d8",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 2"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "e4004bb846da90c43d7c9bc1f180537bb86c9b4aaf8ce95b45cb38bb9fafd14a",
+      "limit_seconds": 300,
+      "output_sha256": "d0d617909d1fcad12088b47222acd9699145be66d0b0c1f5db69a667e1a15f64",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_precision3",
+   "impact": null,
+   "issue": 198,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_precision3.c"
+      ],
+      "inputs_sha256": "a3cc5db9704d014b7e8baa7ea19b81f829daa48a9ba8685f9b99b2619bb8d140",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "2"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_precision3.c"
+      ],
+      "inputs_sha256": "52e99afb9fbad92cb6ffe90e4c6c9137556afbbb7f8f1954d97db310cff8abd5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 2"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "3"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_precision3.c"
+      ],
+      "inputs_sha256": "a89a587af79a3e6cf03ba20f685ed53a1dd4c5bffff22d8c7a7f4b867f9ba73a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "3",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_precision3.c"
+      ],
+      "inputs_sha256": "2e1461cbb5b4d213b780ac5947c90d58ce901a5e5343647cf6547ce4ad2add77",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3 -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_precision3.c"
+      ],
+      "inputs_sha256": "d0737fc42b01bfd92d3ad0f01fd4c0c46e3dd3852e2139677f0af6182e500550",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-domains cvalue"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "2"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_precision3.c"
+      ],
+      "inputs_sha256": "332d6e0e954dd7726656e30f8591eed7cffa3f7b5667b53f0c031c6c0e5f741f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 2"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_precision3.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "3"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_precision3.c"
+      ],
+      "inputs_sha256": "e4004bb846da90c43d7c9bc1f180537bb86c9b4aaf8ce95b45cb38bb9fafd14a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -th",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "65e5f640155cc10c1e33b6cc080209c424d55952ef2706063ad9f7423cc9a6c4",
+      "limit_seconds": 300,
+      "output_sha256": "a3465e7b7dbd48ddaa404c52a16a8fa041b971fe326e69623a0df35b44a04b73",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -then -eva-domains cvalue -eva-precision 3 -eva"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "07d44e44b5026749d28aa54ffc39f0186bfbe748dbd845820324566470a5774c",
+      "limit_seconds": 300,
+      "output_sha256": "6710b4c1c54fcf05522a90885c7ade63efc95a52915f908edab5cc8b0a44e597",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 10 -eva-precision 3 -eva"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "727d0a3f9b69f999ba30a7a890f9a1f6af96ec7a9c744fb8268398140a8b9f47",
+      "limit_seconds": 300,
+      "output_sha256": "2d46077c8d0e32472c07d4c24cde4d8b0722aa73950602c990c931d43f8bd8a2",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-domains cvalue -eva-precision 3"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "557c743a109d9d8ee8e157989be70cf4cc54c87d5e2787c9940f60d8c2bda8f6",
+      "limit_seconds": 300,
+      "output_sha256": "ba0a470def30c57aef8b38e533db775cc3b498492971cfb07d5cffae758cd7d5",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 12 -eva-precision 3 -eva"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "77cd92f15e228ef7bffed31cccf95c937d7c694e1599f60efe46c59f955fbf13",
+      "limit_seconds": 300,
+      "output_sha256": "4a15ec5f38cba566888ed60896e3be9baa9e7feb1fe15a3b08eba23e54f85fd4",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-slevel 10 -eva-precision 3"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_precision_then_override",
+   "impact": null,
+   "issue": 216,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_precision_then_override.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "0",
+       "-then",
+       "-eva-domains",
+       "cvalue",
+       "-eva-precision",
+       "3",
+       "-eva"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_precision_then_override.c"
+      ],
+      "inputs_sha256": "65e5f640155cc10c1e33b6cc080209c424d55952ef2706063ad9f7423cc9a6c4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -then -eva-domains cvalue -eva-precision 3 -eva"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_precision_then_override.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "1",
+       "-then",
+       "-eva-slevel",
+       "10",
+       "-eva-precision",
+       "3",
+       "-eva"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_precision_then_override.c"
+      ],
+      "inputs_sha256": "07d44e44b5026749d28aa54ffc39f0186bfbe748dbd845820324566470a5774c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 10 -eva-precision 3 -eva"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_precision_then_override.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-domains",
+       "cvalue",
+       "-eva-precision",
+       "3"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_precision_then_override.c"
+      ],
+      "inputs_sha256": "727d0a3f9b69f999ba30a7a890f9a1f6af96ec7a9c744fb8268398140a8b9f47",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-domains cvalue -eva-precision 3"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_precision_then_override.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-precision",
+       "1",
+       "-then",
+       "-eva-slevel",
+       "12",
+       "-eva-precision",
+       "3",
+       "-eva"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_precision_then_override.c"
+      ],
+      "inputs_sha256": "557c743a109d9d8ee8e157989be70cf4cc54c87d5e2787c9940f60d8c2bda8f6",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 12 -eva-precision 3 -eva"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_precision_then_override.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-eva-slevel",
+       "10",
+       "-eva-precision",
+       "3"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_precision_then_override.c"
+      ],
+      "inputs_sha256": "77cd92f15e228ef7bffed31cccf95c937d7c694e1599f60efe46c59f955fbf13",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-slevel 10 -eva-precision 3"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "controls_ok": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced_live": true
+    }
+   },
+   "confirmed": null,
+   "evidence_note": "the row commits no expected output for: frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shif",
+   "evidence_state": "no-committed-expected-output",
+   "evidence_tier": null,
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "2d796e8b74b21aaf884870d48d3bfb9b1e8d679bca07061860c3a8686d9e6259",
+      "limit_seconds": 300,
+      "output_sha256": "3a8b594e0a42dd1c1e3d05aa21506a317d047c859fbc5a2b964081457af59901",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shift-negative"
+     },
+     {
+      "checks": [],
+      "exit_code": 0,
+      "inputs_sha256": "6f712322d4bd99c1bee28ab34bdeea981bdc13830bb9d56b5ef6c69ba4109ea0",
+      "limit_seconds": 300,
+      "output_sha256": "a195b4f12425043cc171a0635f86d3c6b3797e702b4f7bb7754e8ea89871878b",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c live/ctrl_shift_lhs_message_direction.c -eva -eva-no-show-progress"
+     }
+    ],
+    "date": "2026-12-12",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
+   "id": "bug_shift_lhs_message_direction",
+   "impact": null,
+   "issue": 217,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "live/bug_shift_lhs_message_direction.c",
+       "-eva",
+       "-eva-no-show-progress",
+       "-warn-right-shift-negative"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/bug_shift_lhs_message_direction.c"
+      ],
+      "inputs_sha256": "2d796e8b74b21aaf884870d48d3bfb9b1e8d679bca07061860c3a8686d9e6259",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "report",
+      "text": "frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shift-negative"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "live/ctrl_shift_lhs_message_direction.c",
+       "-eva",
+       "-eva-no-show-progress"
+      ],
+      "checks": [],
+      "copy_root": "diff",
+      "cwd": "diff",
+      "env": {},
+      "files": [
+       "live/ctrl_shift_lhs_message_direction.c"
+      ],
+      "inputs_sha256": "6f712322d4bd99c1bee28ab34bdeea981bdc13830bb9d56b5ef6c69ba4109ea0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "report",
+      "text": "frama-c live/ctrl_shift_lhs_message_direction.c -eva -eva-no-show-progress"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "live_defects",
+    "path": "eva-glue-verified/diff/diff_report.json"
+   },
+   "stage": "eva-glue-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "inputs_unchanged_since": true,
+    "status": "passed",
+    "taken_on": "2026-12-12"
+   },
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from eva-glue-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "eva-glue-verified"
+}
