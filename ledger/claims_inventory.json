@@ -2580,6 +2580,30 @@
    "source": "ledger/extraction_allowlist.toml",
    "value": 8
   },
+  "extraction.libraries": {
+   "formula": "distinct extraction libraries the extraction files require",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 3
+  },
+  "extraction.library.ExtrOcamlBasic": {
+   "formula": "extraction files that require this library",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 51
+  },
+  "extraction.library.ExtrOcamlNativeString": {
+   "formula": "extraction files that require this library",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 1
+  },
+  "extraction.library.ExtrOcamlString": {
+   "formula": "extraction files that require this library",
+   "kind": "computed",
+   "source": "ledger/extraction_realizations.json",
+   "value": 1
+  },
   "extraction.not_accepted": {
    "formula": "distinct realizations whose verdict is `differs` or `placeholder`",
    "kind": "computed",
@@ -2935,7 +2959,7 @@
    "value": 88
   },
   "extraction.shared_text_pairs_unsettled": {
-   "formula": "shared-text pairs (ledger/extraction_realizations.json) with no recorded use",
+   "formula": "shared-text pairs (ledger/extraction_realizations.json) with no recorded use; each is pinned under [[unsettled]]",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
    "value": 85
@@ -3072,180 +3096,193 @@
    "source": "ledger/stages.toml",
    "value": 17
   },
-  "self_report.apron-glue-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.apron-glue-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "apron-glue-verified/rocq/Extract.v, apron-glue-verified/**/*.v and apron-glue-verified/rocq/rocq_report.json",
+   "source": "apron-glue-verified/rocq/Extract.v and apron-glue-verified/**/*.v",
    "value": {
-    "reported_operations": "not stated",
-    "reported_theorems": "not stated",
     "roots": 43,
     "theorems": 78
    }
   },
-  "self_report.bitwise-offsm-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.bitwise-offsm-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "bitwise-offsm-verified/rocq/Extract.v, bitwise-offsm-verified/**/*.v and bitwise-offsm-verified/rocq/rocq_report.json",
+   "source": "bitwise-offsm-verified/rocq/Extract.v and bitwise-offsm-verified/**/*.v",
    "value": {
-    "reported_operations": 63,
-    "reported_theorems": 167,
     "roots": 105,
     "theorems": 167
    }
   },
-  "self_report.builtins-float-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.builtins-float-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "builtins-float-verified/rocq/Extract.v, builtins-float-verified/**/*.v and builtins-float-verified/rocq/rocq_report.json",
+   "source": "builtins-float-verified/rocq/Extract.v and builtins-float-verified/**/*.v",
    "value": {
-    "reported_operations": 35,
-    "reported_theorems": 84,
     "roots": 36,
     "theorems": 84
    }
   },
-  "self_report.builtins-mem-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.builtins-mem-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "builtins-mem-verified/rocq/Extract.v, builtins-mem-verified/**/*.v and builtins-mem-verified/rocq/rocq_report.json",
+   "source": "builtins-mem-verified/rocq/Extract.v and builtins-mem-verified/**/*.v",
    "value": {
-    "reported_operations": 48,
-    "reported_theorems": 148,
     "roots": 49,
     "theorems": 148
    }
   },
-  "self_report.domain-product-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.domain-product-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "domain-product-verified/rocq/Extract.v, domain-product-verified/**/*.v and domain-product-verified/rocq/rocq_report.json",
+   "source": "domain-product-verified/rocq/Extract.v and domain-product-verified/**/*.v",
    "value": {
-    "reported_operations": 47,
-    "reported_theorems": 96,
     "roots": 48,
     "theorems": 96
    }
   },
-  "self_report.engine-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.engine-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "engine-verified/rocq/Extract.v, engine-verified/**/*.v and engine-verified/rocq/rocq_report.json",
+   "source": "engine-verified/rocq/Extract.v and engine-verified/**/*.v",
    "value": {
-    "reported_operations": 64,
-    "reported_theorems": 175,
     "roots": 68,
     "theorems": 175
    }
   },
-  "self_report.eva-glue-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.eva-glue-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "eva-glue-verified/rocq/Extract.v, eva-glue-verified/**/*.v and eva-glue-verified/rocq/rocq_report.json",
+   "source": "eva-glue-verified/rocq/Extract.v and eva-glue-verified/**/*.v",
    "value": {
-    "reported_operations": 54,
-    "reported_theorems": 95,
     "roots": 54,
     "theorems": 93
    }
   },
-  "self_report.eval-transfer-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.eval-transfer-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "eval-transfer-verified/rocq/Extract.v, eval-transfer-verified/**/*.v and eval-transfer-verified/rocq/rocq_report.json",
+   "source": "eval-transfer-verified/rocq/Extract.v and eval-transfer-verified/**/*.v",
    "value": {
-    "reported_operations": 28,
-    "reported_theorems": 40,
     "roots": 29,
     "theorems": 40
    }
   },
-  "self_report.fval-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.fval-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "fval-verified/rocq/Extract.v, fval-verified/**/*.v and fval-verified/rocq/rocq_report.json",
+   "source": "fval-verified/rocq/Extract.v and fval-verified/**/*.v",
    "value": {
-    "reported_operations": "not stated",
-    "reported_theorems": 242,
     "roots": 54,
     "theorems": 242
    }
   },
-  "self_report.hptmap-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.hptmap-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "hptmap-verified/rocq/Extract.v, hptmap-verified/**/*.v and hptmap-verified/diff/rocq_report.json",
+   "source": "hptmap-verified/rocq/Extract.v and hptmap-verified/**/*.v",
    "value": {
-    "reported_operations": "not stated",
-    "reported_theorems": 130,
     "roots": 94,
     "theorems": 130
    }
   },
-  "self_report.init-scoping-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.init-scoping-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "init-scoping-verified/rocq/Extract.v, init-scoping-verified/**/*.v and init-scoping-verified/rocq/rocq_report.json",
+   "source": "init-scoping-verified/rocq/Extract.v and init-scoping-verified/**/*.v",
    "value": {
-    "reported_operations": 43,
-    "reported_theorems": 109,
     "roots": 44,
     "theorems": 109
    }
   },
-  "self_report.ival-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.ival-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "ival-verified/rocq/Extract.v, ival-verified/**/*.v and ival-verified/rocq/rocq_report.json",
+   "source": "ival-verified/rocq/Extract.v and ival-verified/**/*.v",
    "value": {
-    "reported_operations": "not stated",
-    "reported_theorems": 174,
     "roots": 45,
     "theorems": 174
    }
   },
-  "self_report.memexec-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.memexec-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "memexec-verified/rocq/Extract.v, memexec-verified/**/*.v and memexec-verified/rocq/rocq_report.json",
+   "source": "memexec-verified/rocq/Extract.v and memexec-verified/**/*.v",
    "value": {
-    "reported_operations": 34,
-    "reported_theorems": 76,
     "roots": 35,
     "theorems": 76
    }
   },
-  "self_report.model-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.model-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "model-verified/rocq/Extract.v, model-verified/**/*.v and model-verified/rocq/rocq_report.json",
+   "source": "model-verified/rocq/Extract.v and model-verified/**/*.v",
    "value": {
-    "reported_operations": 166,
-    "reported_theorems": 405,
     "roots": 167,
     "theorems": 405
    }
   },
-  "self_report.multidim-glue-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.multidim-glue-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "multidim-glue-verified/rocq/Extract.v, multidim-glue-verified/**/*.v and multidim-glue-verified/rocq/rocq_report.json",
+   "source": "multidim-glue-verified/rocq/Extract.v and multidim-glue-verified/**/*.v",
    "value": {
-    "reported_operations": "not stated",
-    "reported_theorems": "not stated",
     "roots": 108,
     "theorems": 175
    }
   },
-  "self_report.numerors-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+  "self_report.computed.numerors-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
-   "source": "numerors-verified/rocq/Extract.v, numerors-verified/**/*.v and numerors-verified/rocq/rocq_report.json",
+   "source": "numerors-verified/rocq/Extract.v and numerors-verified/**/*.v",
    "value": {
-    "reported_operations": 50,
-    "reported_theorems": 89,
     "roots": 51,
     "theorems": 89
+   }
+  },
+  "self_report.computed.partitioning-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/Extract.v and partitioning-verified/**/*.v",
+   "value": {
+    "roots": 64,
+    "theorems": 162
+   }
+  },
+  "self_report.computed.rich-engine-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/Extract.v and rich-engine-verified/**/*.v",
+   "value": {
+    "roots": 18,
+    "theorems": 104
+   }
+  },
+  "self_report.computed.specialized-plugins-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/Extract.v and specialized-plugins-verified/**/*.v",
+   "value": {
+    "roots": 116,
+    "theorems": 193
+   }
+  },
+  "self_report.computed.subdivided-eval-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/rocq/Extract.v and subdivided-eval-verified/**/*.v",
+   "value": {
+    "roots": 35,
+    "theorems": 78
+   }
+  },
+  "self_report.computed.wp-gap-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/Extract.v and wp-gap-verified/**/*.v",
+   "value": {
+    "roots": 48,
+    "theorems": 171
    }
   },
   "self_report.operations_sum": {
@@ -3254,37 +3291,193 @@
    "source": "*/rocq/rocq_report.json",
    "value": 3612
   },
-  "self_report.partitioning-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
-   "kind": "computed",
-   "source": "partitioning-verified/rocq/Extract.v, partitioning-verified/**/*.v and partitioning-verified/rocq/rocq_report.json",
+  "self_report.relayed.apron-glue-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "apron-glue-verified/rocq/rocq_report.json",
    "value": {
-    "reported_operations": 60,
-    "reported_theorems": 162,
-    "roots": 64,
+    "operations": "not stated",
+    "theorems": "not stated"
+   }
+  },
+  "self_report.relayed.bitwise-offsm-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "bitwise-offsm-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 63,
+    "theorems": 167
+   }
+  },
+  "self_report.relayed.builtins-float-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "builtins-float-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 35,
+    "theorems": 84
+   }
+  },
+  "self_report.relayed.builtins-mem-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "builtins-mem-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 48,
+    "theorems": 148
+   }
+  },
+  "self_report.relayed.domain-product-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "domain-product-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 47,
+    "theorems": 96
+   }
+  },
+  "self_report.relayed.engine-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "engine-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 64,
+    "theorems": 175
+   }
+  },
+  "self_report.relayed.eva-glue-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "eva-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 54,
+    "theorems": 95
+   }
+  },
+  "self_report.relayed.eval-transfer-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "eval-transfer-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 28,
+    "theorems": 40
+   }
+  },
+  "self_report.relayed.fval-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "fval-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": "not stated",
+    "theorems": 242
+   }
+  },
+  "self_report.relayed.hptmap-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "hptmap-verified/diff/rocq_report.json",
+   "value": {
+    "operations": "not stated",
+    "theorems": 130
+   }
+  },
+  "self_report.relayed.init-scoping-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "init-scoping-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 43,
+    "theorems": 109
+   }
+  },
+  "self_report.relayed.ival-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "ival-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": "not stated",
+    "theorems": 174
+   }
+  },
+  "self_report.relayed.memexec-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "memexec-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 34,
+    "theorems": 76
+   }
+  },
+  "self_report.relayed.model-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "model-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 166,
+    "theorems": 405
+   }
+  },
+  "self_report.relayed.multidim-glue-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "multidim-glue-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": "not stated",
+    "theorems": "not stated"
+   }
+  },
+  "self_report.relayed.numerors-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "numerors-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 50,
+    "theorems": 89
+   }
+  },
+  "self_report.relayed.partitioning-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "partitioning-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 60,
     "theorems": 162
    }
   },
-  "self_report.rich-engine-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
-   "kind": "computed",
-   "source": "rich-engine-verified/rocq/Extract.v, rich-engine-verified/**/*.v and rich-engine-verified/rocq/rocq_report.json",
+  "self_report.relayed.rich-engine-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "rich-engine-verified/rocq/rocq_report.json",
    "value": {
-    "reported_operations": 12,
-    "reported_theorems": 104,
-    "roots": 18,
+    "operations": 12,
     "theorems": 104
    }
   },
-  "self_report.specialized-plugins-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
-   "kind": "computed",
-   "source": "specialized-plugins-verified/rocq/Extract.v, specialized-plugins-verified/**/*.v and specialized-plugins-verified/rocq/rocq_report.json",
+  "self_report.relayed.specialized-plugins-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "specialized-plugins-verified/rocq/rocq_report.json",
    "value": {
-    "reported_operations": 116,
-    "reported_theorems": 212,
-    "roots": 116,
-    "theorems": 193
+    "operations": 116,
+    "theorems": 212
+   }
+  },
+  "self_report.relayed.subdivided-eval-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "subdivided-eval-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 34,
+    "theorems": 78
+   }
+  },
+  "self_report.relayed.wp-gap-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "wp-gap-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 48,
+    "theorems": 172
    }
   },
   "self_report.stages_differing": {
@@ -3298,28 +3491,6 @@
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
    "value": 45
-  },
-  "self_report.subdivided-eval-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
-   "kind": "computed",
-   "source": "subdivided-eval-verified/rocq/Extract.v, subdivided-eval-verified/**/*.v and subdivided-eval-verified/rocq/rocq_report.json",
-   "value": {
-    "reported_operations": 34,
-    "reported_theorems": 78,
-    "roots": 35,
-    "theorems": 78
-   }
-  },
-  "self_report.wp-gap-verified": {
-   "formula": "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
-   "kind": "computed",
-   "source": "wp-gap-verified/rocq/Extract.v, wp-gap-verified/**/*.v and wp-gap-verified/rocq/rocq_report.json",
-   "value": {
-    "reported_operations": 48,
-    "reported_theorems": 172,
-    "roots": 48,
-    "theorems": 171
-   }
   },
   "shim.float_shim.ml.caee97fa1ed2.lines": {
    "formula": "lines of the file",
@@ -4152,102 +4323,102 @@
    "figures": [
     {
      "context": ", `*`, unary minus and integer casts at 32 and 64 bits, `Sset`, sequence",
-     "line": 215,
+     "line": 217,
      "text": "32"
     },
     {
      "context": "unary minus and integer casts at 32 and 64 bits, `Sset`, sequences, cond",
-     "line": 215,
+     "line": 217,
      "text": "64"
     },
     {
      "context": "e 39 (`WpRegionWhy3_core`) bridges WP's 11 Why3 standard theories (`cint",
-     "line": 215,
+     "line": 217,
      "text": "11"
     },
     {
      "context": "exact rational float literals (`(double)0.1`) directly against upstream C",
-     "line": 215,
+     "line": 217,
      "text": "0.1"
     },
     {
      "context": "mall-set arithmetic and bitwise cases (`514` Frama-C-tighter differential",
-     "line": 225,
+     "line": 227,
      "text": "514"
     },
     {
      "context": "in`, and `api_iv_bitwise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0",
-     "line": 225,
+     "line": 227,
      "text": "0"
     },
     {
      "context": "twise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0` are kept as canonic",
-     "line": 225,
+     "line": 227,
      "text": "0.0"
     },
     {
      "context": "ations, which accounts for most of the `29` incomparable cases. The `Off",
-     "line": 225,
+     "line": 227,
      "text": "29"
     },
     {
      "context": "nd `NaN` flags separately (most of the `484` Frama-C-tighter differential",
-     "line": 226,
+     "line": 228,
      "text": "484"
     },
     {
      "context": "_widen` and `api_m_narrow` account for `403` of the `666` Frama-C-tighter",
-     "line": 227,
+     "line": 229,
      "text": "403"
     },
     {
      "context": "api_m_narrow` account for `403` of the `666` Frama-C-tighter differential",
-     "line": 227,
+     "line": 229,
      "text": "666"
     },
     {
      "context": "'s default configuration is tighter on `87` of the `268` observed variab",
-     "line": 228,
+     "line": 230,
      "text": "87"
     },
     {
      "context": "onfiguration is tighter on `87` of the `268` observed variables of the or",
-     "line": 228,
+     "line": 230,
      "text": "268"
     },
     {
      "context": "ariables of the oracle programs and on `1,566` of the `3,598` of the genera",
-     "line": 228,
+     "line": 230,
      "text": "1,566"
     },
     {
      "context": "oracle programs and on `1,566` of the `3,598` of the generated snippets. K",
-     "line": 228,
+     "line": 230,
      "text": "3,598"
     },
     {
      "context": "ecise than upstream's gauges domain on `99` of the `2,072` compared show",
-     "line": 229,
+     "line": 231,
      "text": "99"
     },
     {
      "context": "pstream's gauges domain on `99` of the `2,072` compared show points of the",
-     "line": 229,
+     "line": 231,
      "text": "2,072"
     },
     {
      "context": "oints of the generated snippets and on `3` of the `634` of the oracle p",
-     "line": 229,
+     "line": 231,
      "text": "3"
     },
     {
      "context": "e generated snippets and on `3` of the `634` of the oracle programs.",
-     "line": 229,
+     "line": 231,
      "text": "634"
     },
     {
      "context": "only interleaving over `Mint32` offset `0` without thread `join`; `Doma",
-     "line": 235,
+     "line": 237,
      "text": "0"
     }
    ],

@@ -37,6 +37,11 @@ ACCEPTED = ("checked", "trusted", "mapping")
 _START = re.compile(r"(?m)^[ \t]*Extract[ \t\n]+(Inlined[ \t\n]+Constant|Constant|Inductive)\b")
 _STRING = re.compile(r'"((?:[^"]|"")*)"')
 _NAME = re.compile(r"[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*")
+_TOKEN = re.compile(r'"((?:[^"]|"")*)"|([A-Za-z_][\w\']*(?:\.[A-Za-z_][\w\']*)*)')
+_LOOSE = re.compile(r"\bExtract\s+(?:(?:Inlined|Foreign)\s+)?(?:Constant|Inductive)\b")
+_REQUIRE = re.compile(r"(?m)^[ \t]*(?:From[ \t]+[\w.]+[ \t]+)?Require\b")
+_LIBRARY = re.compile(r"Extr[A-Z]\w*")
+_IMPLICIT = re.compile(r"\bExtraction\s+Implicit\b")
 _TARGET = re.compile(r'(?m)^[ \t]*(?:Recursive\s+|Separate\s+)?Extraction\s+"([^"]+)"')
 
 
@@ -59,9 +64,9 @@ def _sentence_end(src: str, start: int) -> int:
 def parse_directives(src: str) -> list[dict[str, Any]]:
     """The extraction directives of one Rocq file, in order.
 
-    Each is {kind, name, strings}: `strings` are the OCaml texts of the directive. For a constant
-    there is one. For an inductive they are the type, then the constructors, then the match
-    function when one is given.
+    Each is {kind, name, strings}: `strings` are the OCaml texts of the directive, quoted or written
+    as a bare identifier. For a constant there is one. For an inductive they are the type, then the
+    constructors, then the match function when one is given.
     """
     src = strip_comments(src)
     out = []
@@ -71,7 +76,10 @@ def parse_directives(src: str) -> list[dict[str, Any]]:
         name = _NAME.search(sentence[:arrow])
         if not name:
             raise ValueError(f"extraction directive without a name: {sentence[:60]!r}")
-        strings = [s.replace('""', '"') for s in _STRING.findall(sentence[arrow:])]
+        strings = [
+            t.group(1).replace('""', '"') if t.group(1) is not None else t.group(2)
+            for t in _TOKEN.finditer(sentence[arrow + 2 :])
+        ]
         if not strings:
             raise ValueError(f"extraction directive without a realization: {name.group(0)}")
         out.append({"kind": re.sub(r"\s+", " ", m.group(1)), "name": name.group(0), "strings": strings})
@@ -79,8 +87,22 @@ def parse_directives(src: str) -> list[dict[str, Any]]:
 
 
 def directive_starts(src: str) -> int:
-    """How many extraction directives a Rocq file starts; `parse_directives` must return as many."""
-    return len(_START.findall(strip_comments(src)))
+    """How many extraction directives a Rocq file holds; `parse_directives` must return as many.
+
+    Counted with a looser pattern than the parser's (anywhere on a line, `Foreign` included) on text
+    whose string literals are emptied, so that the comparison is not the parser checking itself."""
+    return len(_LOOSE.findall(_STRING.sub('""', strip_comments(src))))
+
+
+def required_libraries(src: str) -> list[str]:
+    """Extraction libraries a Rocq file requires (`ExtrOcamlBasic`, ...). Each brings directives of
+    its own, which this module does not parse."""
+    src = strip_comments(src)
+    names: set[str] = set()
+    for m in _REQUIRE.finditer(src):
+        sentence = src[m.start() : _sentence_end(src, m.end())]
+        names.update(last for name in _NAME.findall(sentence) if _LIBRARY.fullmatch(last := name.rsplit(".", 1)[-1]))
+    return sorted(names)
 
 
 def extraction_files(root: Path) -> list[str]:
@@ -132,6 +154,7 @@ _KEYWORDS = frozenset(
 _OPEN, _CLOSE = "([{", ")]}"
 _ITEM = re.compile(r"[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*|\d[\w.]*")
 _SPACE = re.compile(r"\s+")
+_CHAR_LITERAL = re.compile(r"'(?:[^\\'\n]|\\(?:[\\'\"ntbr ]|\d{3}|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}))'")
 
 
 def blank_ocaml(src: str) -> str:
@@ -151,6 +174,8 @@ def blank_ocaml(src: str) -> str:
             if src[i] != "\n":
                 out[i] = " "
             i += 1
+        elif src[i] == "'" and (literal := _CHAR_LITERAL.match(src, i)):
+            i = literal.end()  # '"' is a character, not the start of a string
         elif src[i] == '"':
             j = i + 1
             while j < n and src[j] != '"':
@@ -273,6 +298,9 @@ def collect(root: Path) -> list[dict[str, Any]]:
         if len(directives) != directive_starts(src):
             raise SystemExit(f"{rel}: parsed {len(directives)} of {directive_starts(src)} extraction directives")
         ocaml = "\n".join(read_text(root / t) for t in targets_of(root, rel) if t.endswith(".ml"))
+        if not ocaml.strip():
+            # Without the extracted OCaml every realization of the file would be reported as unused.
+            raise SystemExit(f"{rel}: no tracked OCaml file found for its Extraction targets")
         folder = rel.rsplit("/", 1)[0]
         shims = {
             module: shim_definitions(read_text(root / folder / file)) if (root / folder / file).is_file() else None
@@ -286,6 +314,8 @@ def collect(root: Path) -> list[dict[str, Any]]:
                 "ocaml": ocaml,
                 "shim": shim_hash(root, rel),
                 "shim_definitions": shims,
+                "libraries": required_libraries(src),
+                "implicit": len(_IMPLICIT.findall(strip_comments(src))),
             }
         )
     return units
@@ -328,6 +358,14 @@ def review(
     probe_gaps: list[dict[str, str]] = []
     missing_shim: set[str] = set()
     total = 0
+    # Libraries of the Rocq distribution that carry directives of their own: accepted by name only.
+    reviewed_libraries = {entry["name"]: entry for entry in allowlist.get("libraries", [])}
+    requiring: dict[str, list[str]] = {}
+    for unit in units:
+        for name in unit.get("libraries", []):
+            requiring.setdefault(name, []).append(unit["file"])
+        if unit.get("implicit"):
+            unreviewed.append({"file": unit["file"], "rocq": "Extraction Implicit", "ocaml": "erases arguments"})
 
     def entry(rocq: str, part: str, text: str, verdict: str, basis: str, detail: str) -> dict[str, Any]:
         e = entries.setdefault(
@@ -446,6 +484,12 @@ def review(
                 live[key] = use
             if use["how"] in ("applied", "value") and key not in listed:
                 unlisted.append({"stage": stage, "rocq": e["rocq"], "ocaml": e["ocaml"][:200], "how": use["how"]})
+    # A text shared with an accepted realization settles nothing. The cases present today are pinned in
+    # the allowlist under [[unsettled]], so that a new one does not pass unnoticed.
+    pinned = {(stage, u["rocq"], u["ocaml"]) for u in allowlist.get("unsettled", []) for stage in u["stages"]}
+    shared = {key for key, use in live.items() if use["how"] == "shared"}
+    new_shared = sorted(shared - listed - pinned)
+    stale_pins = sorted(pinned - (shared - listed))
     # A finding states where a realization that does not compute its Rocq function is used. Where the OCaml
     # text settles it (`applied`), the ledger counts the occurrences. Where the text is shared with an
     # accepted realization, the finding quotes the Rocq source and the extracted expression, and both
@@ -485,6 +529,7 @@ def review(
     stale_allow = sorted(
         [f"{n} => {t[:60]}" for (n, t) in constants if (n, t) not in used_allow]
         + [f"inductive {n}: {' | '.join(t)[:60]}" for (n, t) in inductives if (n, t) not in used_allow]
+        + [f"library {n}" for n in reviewed_libraries if n not in requiring]
     )
     return {
         "extraction_files": len(units),
@@ -492,8 +537,19 @@ def review(
         "verdicts": dict(sorted(Counter(e["verdict"] for e in realizations).items())),
         "realizations": realizations,
         "findings": reported,
+        "libraries": [
+            {"name": name, "files": len(files), "why": reviewed_libraries.get(name, {}).get("why", "")}
+            for name, files in sorted(requiring.items())
+        ],
+        "unsettled": [{"stage": stage, "rocq": rocq, "ocaml": text} for stage, rocq, text in sorted(shared - listed)],
         "problems": {
             "unreviewed": unreviewed,
+            "library_unreviewed": [
+                f"{file} requires {name}"
+                for name, files in sorted(requiring.items())
+                if name not in reviewed_libraries
+                for file in files
+            ],
             "probe_missing": probe_gaps,
             "shim_identifier_missing": sorted(missing_shim),
             "use_not_listed": sorted(unlisted, key=lambda u: (u["stage"], u["rocq"], u["ocaml"])),
@@ -501,6 +557,8 @@ def review(
                 f"{f['stage']}: {f['rocq']}" for f in findings if (f["stage"], f["rocq"], f["ocaml"]) not in live
             ],
             "finding_evidence_missing": bad_evidence,
+            "shared_use_not_listed": [f"{stage}: {rocq} => {text[:80]}" for stage, rocq, text in new_shared],
+            "unsettled_without_use": [f"{stage}: {rocq} => {text[:80]}" for stage, rocq, text in stale_pins],
             "allowlist_entry_without_directive": stale_allow,
         },
     }
@@ -526,6 +584,19 @@ def problem_lines(report: dict[str, Any]) -> list[str]:
     ]
     lines += [
         f"finding whose quoted evidence is not in the tree ({ALLOWLIST}): {f}" for f in p["finding_evidence_missing"]
+    ]
+    lines += [
+        f"{entry}: an extraction library whose directives nobody reviewed; add it under [[libraries]] in {ALLOWLIST} "
+        "only after reading it"
+        for entry in p["library_unreviewed"]
+    ]
+    lines += [
+        f"{entry}: this text also realizes a function it does compute, so the OCaml does not show which one is used; "
+        f"establish it from the Rocq source and record a finding, or list the case under [[unsettled]] in {ALLOWLIST}"
+        for entry in p["shared_use_not_listed"]
+    ]
+    lines += [
+        f"[[unsettled]] entry with no shared use left, remove it: {entry}" for entry in p["unsettled_without_use"]
     ]
     lines += [f"{ALLOWLIST} entry that matches no directive: {a}" for a in p["allowlist_entry_without_directive"]]
     return lines

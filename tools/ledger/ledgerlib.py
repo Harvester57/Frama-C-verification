@@ -740,6 +740,8 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
         "not_accepted_by_use": dict(sorted(uses.items())),
         "findings": len(realizations["findings"]),
         "stages_with_findings": sorted({f["stage"] for f in realizations["findings"]}),
+        "unsettled": len(realizations["unsettled"]),
+        "libraries": {lib["name"]: lib["files"] for lib in realizations["libraries"]},
         "gate_problems": sum(len(v) for v in realizations["problems"].values()),
     }
     summary["companions"] = companion_reports(root)

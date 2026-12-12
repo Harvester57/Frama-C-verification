@@ -122,6 +122,23 @@
    "stage": "numerors-verified"
   }
  ],
+ "libraries": [
+  {
+   "files": 51,
+   "name": "ExtrOcamlBasic",
+   "why": "Maps `bool`, `option`, `unit`, `list`, `prod`, `sumbool` and `sumor` to the OCaml types of the same shape, `andb` and `orb` to `(&&)` and `(||)`, and `eq_rew_r_dep` to the identity on its last argument."
+  },
+  {
+   "files": 1,
+   "name": "ExtrOcamlNativeString",
+   "why": "Maps `string` to the native OCaml string, with its constructors, its match function and five string functions written in OCaml. It also loads `ExtrOcamlChar` and `ExtrOcamlBasic`."
+  },
+  {
+   "files": 1,
+   "name": "ExtrOcamlString",
+   "why": "Maps `string` to `char list`. It also loads `ExtrOcamlChar`, which maps `ascii` and `byte` to `char` with conversion functions written in OCaml, and `ExtrOcamlBasic`."
+  }
+ ],
  "probe": {
   "cases": 317,
   "file": "ledger/extraction_probe.json",
@@ -134,9 +151,12 @@
   "allowlist_entry_without_directive": [],
   "finding_evidence_missing": [],
   "finding_without_use": [],
+  "library_unreviewed": [],
   "probe_missing": [],
+  "shared_use_not_listed": [],
   "shim_identifier_missing": [],
   "unreviewed": [],
+  "unsettled_without_use": [],
   "use_not_listed": []
  },
  "realizations": [
@@ -3328,6 +3348,433 @@
    "part": "constructor 1",
    "rocq": "unit",
    "verdict": "mapping"
+  }
+ ],
+ "unsettled": [
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "apron-glue-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "apron-glue-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "builtins-float-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "builtins-float-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "builtins-mem-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "builtins-mem-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "cil-verified"
+  },
+  {
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "rocq": "Pos.div2",
+   "stage": "cil-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "cil-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "cvalue-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "cvalue-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "domain-product-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "domain-product-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "eacsl-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "eacsl-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "engine-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_mask",
+   "stage": "equality-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_pred_mask",
+   "stage": "equality-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.succ_double_mask",
+   "stage": "equality-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "eva-gap-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "eva-gap-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "eva-infra-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "eva-infra-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "eval-transfer-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "eval-transfer-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "fval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "fval-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_mask",
+   "stage": "gauges-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_pred_mask",
+   "stage": "gauges-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.succ_double_mask",
+   "stage": "gauges-verified"
+  },
+  {
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "rocq": "Pos.div2",
+   "stage": "hptmap-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "init-scoping-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "init-scoping-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "ival-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "ival-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "logic-eval-ext-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_mask",
+   "stage": "logic-eval-ext-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_pred_mask",
+   "stage": "logic-eval-ext-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "logic-eval-ext-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.succ_double_mask",
+   "stage": "logic-eval-ext-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "logic-eval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "logic-eval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "model-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "model-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "multidim-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "multidim-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "numerors-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_mask",
+   "stage": "numerors-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_pred_mask",
+   "stage": "numerors-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "numerors-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.succ_double_mask",
+   "stage": "numerors-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "octagons-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_mask",
+   "stage": "octagons-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.double_pred_mask",
+   "stage": "octagons-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Pos.succ_double_mask",
+   "stage": "octagons-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.to_pos",
+   "stage": "octagons-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "offsetmap-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "offsetmap-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "partitioning-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "partitioning-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "partitioning-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "partitioning-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "rich-engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "rich-engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "rich-engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "rich-engine-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "rte-verified"
+  },
+  {
+   "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
+   "rocq": "Pos.div2",
+   "stage": "rte-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "rte-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "subdivided-eval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "subdivided-eval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "subdivided-eval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "subdivided-eval-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "symbolic-locs-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "symbolic-locs-verified"
+  },
+  {
+   "ocaml": "(fun x -> x)",
+   "rocq": "Z.to_pos",
+   "stage": "symbolic-locs-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "taint-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "taint-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "N.sub",
+   "stage": "traces-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_sub",
+   "rocq": "Pos.sub",
+   "stage": "traces-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "N.pos_div_eucl",
+   "stage": "wp-qed-verified"
+  },
+  {
+   "ocaml": "Zarith_shim.z_fdiv_rem",
+   "rocq": "Z.pos_div_eucl",
+   "stage": "wp-qed-verified"
   }
  ],
  "verdicts": {

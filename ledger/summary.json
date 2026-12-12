@@ -175,6 +175,11 @@
   "extraction_files": 51,
   "findings": 8,
   "gate_problems": 0,
+  "libraries": {
+   "ExtrOcamlBasic": 51,
+   "ExtrOcamlNativeString": 1,
+   "ExtrOcamlString": 1
+  },
   "not_accepted_by_use": {
    "absent": 423,
    "applied": 5,
@@ -189,6 +194,7 @@
    "numerors-verified",
    "parser-verified"
   ],
+  "unsettled": 85,
   "verdicts": {
    "checked": 102,
    "differs": 16,

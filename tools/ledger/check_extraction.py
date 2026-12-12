@@ -27,7 +27,8 @@ def main() -> int:
         return 1
     live = sum(1 for f in report["findings"] if f["live"])
     print(
-        f"extraction realizations: every directive has a verdict; {live} uses of a non-faithful realization are on record"
+        f"extraction realizations: every directive has a verdict; {live} uses of a non-faithful realization are on "
+        f"record and {len(report['unsettled'])} shared-text cases are not settled (pinned)"
     )
     return 0
 

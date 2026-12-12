@@ -549,6 +549,27 @@ def test_extraction_directives_are_parsed_in_every_form() -> None:
     )
     assert extraction.directive_starts(_DEMO_DIRECTIVES) == len(got)
     assert extraction.short_name("Corelib.BinNums.IntDef.Z.add") == "Z.add"
+    (bare,) = extraction.parse_directives('Extract Inductive list => list [ "[]" "( :: )" ].\n')
+    assert bare["strings"] == ["list", "[]", "( :: )"], "the OCaml type may be a bare identifier"
+    (unquoted,) = extraction.parse_directives("Extract Inductive bool => bool [ true false ].\n")
+    assert unquoted["strings"] == ["bool", "true", "false"]
+    # The count the parser is held to uses a looser pattern than the parser, so a form the parser does
+    # not know is a difference between the two and stops the build in `collect`.
+    foreign = _DEMO_DIRECTIVES + '  Extract Foreign Constant Demo.f => "demo_f".\n'
+    assert extraction.directive_starts(foreign) == len(got) + 1
+    assert extraction.directive_starts('Definition s := "Extract Constant a => b.".\n(* Extract Constant c *)\n') == 0
+
+
+@pytest.mark.unit
+def test_extraction_libraries_are_read_from_require_sentences_only() -> None:
+    src = (
+        "From Stdlib Require Extraction.\n"
+        "From Stdlib Require Import ExtrOcamlBasic\n  ExtrOcamlNativeString.\n"
+        "Require Stdlib.extraction.ExtrOcamlZInt.\n"
+        "(* Require Import ExtrOcamlNatInt. *)\n"
+        "Definition ExtrOcamlString := 0.\n"
+    )
+    assert extraction.required_libraries(src) == ["ExtrOcamlBasic", "ExtrOcamlNativeString", "ExtrOcamlZInt"]
 
 
 @pytest.mark.unit
@@ -566,6 +587,14 @@ def test_extraction_occurrences_tell_application_value_and_match_arm() -> None:
     assert count("let f = Zarith_shim.z_sub a b", "Zarith_shim.z_sub") == {"applied": 1}
     blanked = extraction.blank_ocaml('let s = "(fun x -> x) y" (* (fun x -> x) y *) in s')
     assert count(blanked, lam) == {} and len(blanked) == len('let s = "(fun x -> x) y" (* (fun x -> x) y *) in s')
+    # A double quote written as a character must not open a string: everything after it would be read
+    # as string content, or string content as code.
+    for quote in ("'\"'", "'\\\"'"):
+        after = extraction.blank_ocaml(f"let q = {quote} in (fun x -> x) y")
+        assert count(after, lam) == {"applied": 1}, quote
+        inside = extraction.blank_ocaml(f'let q = {quote} in let s = "(fun x -> x) y" in s')
+        assert count(inside, lam) == {}, quote
+    assert count(extraction.blank_ocaml("let f (x : 'a) (y : 'b) = (fun x -> x) y"), lam) == {"applied": 1}
 
 
 @pytest.mark.unit
@@ -619,9 +648,17 @@ def test_extraction_gate_checks_the_quotations_of_a_shared_text_finding() -> Non
         'Extract Inlined Constant Z.to_pos => "(fun x -> x)".\nExtract Inlined Constant Z.of_N => "(fun x -> x)".\n'
     )
     unit = _demo_unit("let api_q d =\n  (fun x -> x)   d", directives)
-    assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe())) == {}, (
-        "a shared text settles nothing by itself"
+    assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe())) == {"shared_use_not_listed": 1}, (
+        "a shared text settles nothing, so the case must be recorded or pinned"
     )
+    pin = {"rocq": "Z.to_pos", "ocaml": "(fun x -> x)", "stages": ["demo-verified"]}
+    pinned = extraction.review([unit], dict(_DEMO_ALLOW, unsettled=[pin]), _demo_probe())
+    assert _problems(pinned) == {}
+    assert pinned["unsettled"] == [{"stage": "demo-verified", "rocq": "Z.to_pos", "ocaml": "(fun x -> x)"}]
+    gone = _demo_unit("let api_q d = d", directives)
+    assert _problems(extraction.review([gone], dict(_DEMO_ALLOW, unsettled=[pin]), _demo_probe())) == {
+        "unsettled_without_use": 1
+    }
     evidence = {"source": "demo-verified/rocq/Api.v", "contains": "Z.to_pos d", "extracted": "(fun x -> x) d"}
     finding = {
         "stage": "demo-verified",
@@ -637,6 +674,10 @@ def test_extraction_gate_checks_the_quotations_of_a_shared_text_finding() -> Non
         return _problems(extraction.review([unit], dict(_DEMO_ALLOW, findings=[finding]), _demo_probe(), files.get))
 
     assert run(dict(finding, evidence=[evidence])) == {}
+    both = dict(_DEMO_ALLOW, findings=[dict(finding, evidence=[evidence])], unsettled=[pin])
+    assert _problems(extraction.review([unit], both, _demo_probe(), sources.get)) == {"unsettled_without_use": 1}, (
+        "a case that a finding settles is no longer unsettled"
+    )
     assert run(finding) == {"finding_evidence_missing": 1}
     assert run(dict(finding, evidence=[evidence]), {}) == {"finding_evidence_missing": 1}
     assert run(dict(finding, evidence=[dict(evidence, extracted="(fun x -> x) e")])) == {"finding_evidence_missing": 1}
@@ -648,6 +689,33 @@ def test_extraction_gate_needs_a_probe_record_for_the_shim_in_the_tree() -> None
     assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe(shim="another shim"))) == {"probe_missing": 2}
     unit["shim_definitions"]["Zarith_shim"].discard("z_add")
     assert _problems(extraction.review([unit], _DEMO_ALLOW, _demo_probe())) == {"shim_identifier_missing": 1}
+
+
+@pytest.mark.unit
+def test_extraction_gate_rejects_an_extraction_library_nobody_reviewed() -> None:
+    unit = dict(_demo_unit("let api_f a b = Zarith_shim.z_add a b"), libraries=["ExtrOcamlBasic", "ExtrOcamlZInt"])
+    reviewed = dict(_DEMO_ALLOW, libraries=[{"name": "ExtrOcamlBasic", "why": "read"}])
+    report = extraction.review([unit], reviewed, _demo_probe())
+    assert _problems(report) == {"library_unreviewed": 1}
+    assert "ExtrOcamlZInt" in extraction.problem_lines(report)[0]
+    assert report["libraries"] == [
+        {"name": "ExtrOcamlBasic", "files": 1, "why": "read"},
+        {"name": "ExtrOcamlZInt", "files": 1, "why": ""},
+    ]
+    both = dict(_DEMO_ALLOW, libraries=[*reviewed["libraries"], {"name": "ExtrOcamlZInt", "why": "read"}])
+    assert _problems(extraction.review([unit], both, _demo_probe())) == {}
+    unused = extraction.review([_demo_unit("let api_f a b = Zarith_shim.z_add a b")], both, _demo_probe())
+    assert _problems(unused) == {"allowlist_entry_without_directive": 2}, "a reviewed library nobody requires is stale"
+    implicit = dict(_demo_unit("let api_f a b = Zarith_shim.z_add a b"), implicit=1)
+    assert _problems(extraction.review([implicit], _DEMO_ALLOW, _demo_probe())) == {"unreviewed": 1}
+
+
+@pytest.mark.unit
+def test_extraction_collect_stops_when_an_extraction_file_has_no_ocaml(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without the extracted OCaml every realization of a file would be reported as unused."""
+    monkeypatch.setattr(extraction, "targets_of", lambda root, rel: [])
+    with pytest.raises(SystemExit, match="no tracked OCaml file"):
+        extraction.collect(REPO_ROOT)
 
 
 @pytest.mark.unit
@@ -672,6 +740,16 @@ def test_extraction_gate_passes_on_the_tree_and_fails_when_a_record_is_dropped()
     fewer = copy.deepcopy(allow)
     fewer["constants"][0]["pairs"].pop(0)
     assert _problems(extraction.review(units, fewer, probe, read)).keys() == {"unreviewed"}
+
+    fewer = copy.deepcopy(allow)
+    unpinned = fewer["unsettled"][0]["stages"].pop(0)
+    lines = extraction.problem_lines(extraction.review(units, fewer, probe, read))
+    assert len(lines) == 1 and unpinned in lines[0] and "[[unsettled]]" in lines[0]
+
+    fewer = copy.deepcopy(allow)
+    fewer["libraries"] = [lib for lib in fewer["libraries"] if lib["name"] != "ExtrOcamlBasic"]
+    report = extraction.review(units, fewer, probe, read)
+    assert _problems(report) == {"library_unreviewed": len(units)}, "every extraction file requires ExtrOcamlBasic"
 
 
 @pytest.mark.unit

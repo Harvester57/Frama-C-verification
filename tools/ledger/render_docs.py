@@ -353,12 +353,31 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
         src,
         "pairs of a not-accepted realization and an extraction file whose OCaml uses its text, where an accepted realization has the same text",
     )
+    if len(ex["unsettled"]) != shared_pairs - settled:
+        raise SystemExit("extraction realizations: the unsettled list and the shared-text counts disagree")
     n_unsettled = fig.add(
         "extraction.shared_text_pairs_unsettled",
-        shared_pairs - settled,
+        len(ex["unsettled"]),
         allow,
-        f"shared-text pairs ({src}) with no recorded use",
+        f"shared-text pairs ({src}) with no recorded use; each is pinned under [[unsettled]]",
         kind="recorded",
+    )
+    library_parts = []
+    for lib in ex["libraries"]:
+        required_by = fig.add(
+            "extraction.library." + lib["name"], lib["files"], src, "extraction files that require this library"
+        )
+        library_parts.append(f"`{lib['name']}` (required by {required_by})")
+    n_libraries = fig.add(
+        "extraction.libraries", len(ex["libraries"]), src, "distinct extraction libraries the extraction files require"
+    )
+    library_line = (
+        f"Directives that are not counted above. The extraction files require {n_libraries} extraction libraries of the Rocq distribution: "
+        + ", ".join(library_parts)
+        + ". Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. "
+        "They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in "
+        f"[`../{allow}`](../{allow}). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to "
+        "machine integers, which overflow."
     )
     n_not_accepted = fig.add(
         "extraction.not_accepted",
@@ -389,6 +408,8 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
             "",
             probe_line,
             "",
+            library_line,
+            "",
             f"The {n_not_accepted} realizations that are not accepted (`differs` or `placeholder`). *Declared in* counts extraction files. *Use* reads "
             "the committed extracted OCaml of those files: *applied* means the text is applied to an argument and realizes nothing else in that file; "
             "*text shared* means the text occurs, but an accepted realization of the same file has the same text, so the OCaml alone does not show "
@@ -407,18 +428,21 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
             *finding_rows,
             "",
             f"Not settled. In {n_shared} cases a not-accepted realization shares its text with an accepted one in a file whose OCaml uses that text; "
-            f"for {n_unsettled} of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. Re-extracting each stage with a distinct marker text per definition "
-            "would settle them; that has not been done.",
+            f"for {n_unsettled} of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. "
+            "For those cases the gate does not decide whether a not-accepted realization is used. They are pinned in the allowlist, so a new one fails the gate. "
+            "Re-extracting each stage with a distinct marker text per definition would settle them; that has not been done.",
             "",
             "[`../tools/ledger/check_extraction.py`](../tools/ledger/check_extraction.py) runs in CI on every push. It fails when a directive has no verdict, "
-            "when a probed directive has no probe record, when a directive names a shim function the shim does not define, when the extracted OCaml applies "
-            "a not-accepted realization that is not in the table of recorded uses, and when a recorded use or one of its quotations is no longer in the tree. "
-            "It passes today because the uses above are recorded, not because they are accepted.",
+            "when a probed directive has no probe record, when a directive names a shim function the shim does not define, when an extraction file requires "
+            "an extraction library that is not on the reviewed list or uses `Extraction Implicit`, when the extracted OCaml applies "
+            "a not-accepted realization that is not in the table of recorded uses, when a shared-text case appears that is neither recorded nor pinned, "
+            "and when a recorded use, one of its quotations or a pinned case is no longer in the tree. "
+            "It passes today because the uses above are recorded and the unsettled cases are pinned, not because they are accepted.",
         ]
     )
     summary_line = (
         f"- **Extraction realizations:** {directives} extraction directives replace Rocq definitions by unchecked OCaml text. Of {distinct} distinct "
-        f"realizations, {n_not_accepted} do not compute their Rocq definition on every argument, and {n_findings} uses of them reach committed "
+        f"realizations, {n_not_accepted} are known not to compute their Rocq definition on every argument, and {n_findings} uses of them reach committed "
         f"extracted OCaml in {n_finding_stages} stages; {n_unsettled} further cases are not settled. See "
         "[`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md#extraction-realizations)."
     )
@@ -467,7 +491,7 @@ OPEN_ITEMS = (
         "Extraction directives replace Rocq definitions by OCaml text that no proof covers. Some of that text does not compute "
         "its Rocq definition, and committed extracted code uses some of it. The uses found are recorded and none is corrected; "
         "where a text is shared with a faithful realization, the use is not settled.",
-        "Phase 5",
+        "Phase 1",  # the plan puts this gate, and "zero unallowlisted realizations", in the Phase 1 exit gate
     ),
     (
         "Assumption audits",
@@ -1053,20 +1077,27 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     for s in self_differing:
         st = stages[s["dir"]]
         report = st["self_report"]
-        row_cells = {
-            "roots": st["operations"]["roots"],
-            "reported_operations": report.get("exported_operations_count", "not stated"),
-            "theorems": st["statements"]["by_kind"].get("Theorem", 0),
-            "reported_theorems": report.get("theorem_count", "not stated"),
+        computed_cells = {"roots": st["operations"]["roots"], "theorems": st["statements"]["by_kind"].get("Theorem", 0)}
+        relayed_cells = {
+            "operations": report.get("exported_operations_count", "not stated"),
+            "theorems": report.get("theorem_count", "not stated"),
         }
         fig.record(
-            f"self_report.{s['dir']}",
-            row_cells,
-            f"{s['dir']}/rocq/Extract.v, {s['dir']}/**/*.v and {report['path']}",
-            "extraction roots and `Theorem` statements (computed) beside `exported_operations_count` and `theorem_count` of the report (relayed)",
+            f"self_report.computed.{s['dir']}",
+            computed_cells,
+            f"{s['dir']}/rocq/Extract.v and {s['dir']}/**/*.v",
+            "extraction roots and statements introduced by `Theorem`",
+        )
+        fig.record(
+            f"self_report.relayed.{s['dir']}",
+            relayed_cells,
+            report["path"],
+            "fields `exported_operations_count` and `theorem_count`",
+            kind="relayed",
         )
         self_rows.append(
-            f"| {s['number']} | **`{s['core']}`** | {row_cells['roots']} | {row_cells['reported_operations']} | {row_cells['theorems']} | {row_cells['reported_theorems']} |"
+            f"| {s['number']} | **`{s['core']}`** | {computed_cells['roots']} | {relayed_cells['operations']} | "
+            f"{computed_cells['theorems']} | {relayed_cells['theorems']} |"
         )
     reported = ops["self_reported_exported_operations"]
     n_reporting = fig.add(

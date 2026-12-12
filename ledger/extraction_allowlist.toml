@@ -355,6 +355,169 @@ ocaml = [
 ]
 why = "Standard mapping of a Rocq datatype to the OCaml datatype of the same shape."
 
+# Extraction libraries of the Rocq distribution that the extraction files require. Each carries directives
+# of its own, which the gate does not parse. They are accepted by name, as part of the trusted Rocq
+# distribution, after reading the file shipped in the proof image (Rocq 9.2, image `rte-rocq:local`,
+# 2026-12-12). A library that is not listed fails the gate: several libraries of the distribution map
+# `nat` or `Z` to machine integers, which overflow.
+
+[[libraries]]
+name = "ExtrOcamlBasic"
+why = "Maps `bool`, `option`, `unit`, `list`, `prod`, `sumbool` and `sumor` to the OCaml types of the same shape, `andb` and `orb` to `(&&)` and `(||)`, and `eq_rew_r_dep` to the identity on its last argument."
+
+[[libraries]]
+name = "ExtrOcamlString"
+why = "Maps `string` to `char list`. It also loads `ExtrOcamlChar`, which maps `ascii` and `byte` to `char` with conversion functions written in OCaml, and `ExtrOcamlBasic`."
+
+[[libraries]]
+name = "ExtrOcamlNativeString"
+why = "Maps `string` to the native OCaml string, with its constructors, its match function and five string functions written in OCaml. It also loads `ExtrOcamlChar` and `ExtrOcamlBasic`."
+
+# Cases where a realization that is not accepted shares its OCaml text with an accepted realization of the
+# same file, and that file's extracted OCaml uses the text. The OCaml alone does not show which Rocq
+# definition an occurrence stands for, and nobody has established it from the Rocq sources. They are pinned
+# here so that a NEW case fails the gate. An entry is removed when the case is settled: by a finding, or
+# because the text is no longer used.
+
+[[unsettled]]
+rocq = "N.pos_div_eucl"
+ocaml = "Zarith_shim.z_fdiv_rem"
+stages = [
+  "cil-verified",
+  "eacsl-verified",
+  "engine-verified",
+  "partitioning-verified",
+  "rich-engine-verified",
+  "rte-verified",
+  "subdivided-eval-verified",
+  "wp-qed-verified",
+]
+
+[[unsettled]]
+rocq = "N.sub"
+ocaml = "Zarith_shim.z_sub"
+stages = [
+  "apron-glue-verified",
+  "builtins-float-verified",
+  "builtins-mem-verified",
+  "cvalue-verified",
+  "domain-product-verified",
+  "engine-verified",
+  "eva-gap-verified",
+  "eva-infra-verified",
+  "eval-transfer-verified",
+  "fval-verified",
+  "init-scoping-verified",
+  "ival-verified",
+  "logic-eval-ext-verified",
+  "logic-eval-verified",
+  "model-verified",
+  "multidim-verified",
+  "numerors-verified",
+  "octagons-verified",
+  "offsetmap-verified",
+  "partitioning-verified",
+  "rich-engine-verified",
+  "subdivided-eval-verified",
+  "symbolic-locs-verified",
+  "taint-verified",
+  "traces-verified",
+]
+
+[[unsettled]]
+rocq = "Pos.div2"
+ocaml = "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)"
+stages = [
+  "cil-verified",
+  "hptmap-verified",
+  "rte-verified",
+]
+
+[[unsettled]]
+rocq = "Pos.double_mask"
+ocaml = "(fun x -> x)"
+stages = [
+  "equality-verified",
+  "gauges-verified",
+  "logic-eval-ext-verified",
+  "numerors-verified",
+  "octagons-verified",
+]
+
+[[unsettled]]
+rocq = "Pos.double_pred_mask"
+ocaml = "(fun x -> x)"
+stages = [
+  "equality-verified",
+  "gauges-verified",
+  "logic-eval-ext-verified",
+  "numerors-verified",
+  "octagons-verified",
+]
+
+[[unsettled]]
+rocq = "Pos.sub"
+ocaml = "Zarith_shim.z_sub"
+stages = [
+  "apron-glue-verified",
+  "builtins-float-verified",
+  "builtins-mem-verified",
+  "cvalue-verified",
+  "domain-product-verified",
+  "engine-verified",
+  "eva-gap-verified",
+  "eva-infra-verified",
+  "eval-transfer-verified",
+  "fval-verified",
+  "init-scoping-verified",
+  "ival-verified",
+  "logic-eval-ext-verified",
+  "logic-eval-verified",
+  "model-verified",
+  "multidim-verified",
+  "numerors-verified",
+  "offsetmap-verified",
+  "partitioning-verified",
+  "rich-engine-verified",
+  "subdivided-eval-verified",
+  "symbolic-locs-verified",
+  "taint-verified",
+  "traces-verified",
+]
+
+[[unsettled]]
+rocq = "Pos.succ_double_mask"
+ocaml = "(fun x -> x)"
+stages = [
+  "equality-verified",
+  "gauges-verified",
+  "logic-eval-ext-verified",
+  "numerors-verified",
+  "octagons-verified",
+]
+
+[[unsettled]]
+rocq = "Z.pos_div_eucl"
+ocaml = "Zarith_shim.z_fdiv_rem"
+stages = [
+  "cil-verified",
+  "eacsl-verified",
+  "engine-verified",
+  "partitioning-verified",
+  "rich-engine-verified",
+  "rte-verified",
+  "subdivided-eval-verified",
+  "wp-qed-verified",
+]
+
+[[unsettled]]
+rocq = "Z.to_pos"
+ocaml = "(fun x -> x)"
+stages = [
+  "octagons-verified",
+  "symbolic-locs-verified",
+]
+
 # Uses, in committed extracted OCaml, of a realization that does not compute its Rocq function.
 # basis "text":   the realization text is applied in the extracted OCaml and realizes nothing else in that
 #                 stage; the ledger counts the occurrences.
