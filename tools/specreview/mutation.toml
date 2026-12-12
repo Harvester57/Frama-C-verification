@@ -1,0 +1,32 @@
+# Per-stage rules of tools/specreview/mutate.py.
+#
+# top     least precise value of a result type, tried as the whole body of a definition
+# const   constants tried as the whole body of a predicate
+# lift    for a result type, the argument type that can stand for it and how: {} is the argument
+# protected  definitions never mutated: the concretisation and what the grid file decides with
+# concretisation  the predicates that relate an abstract value to concrete ones
+# must_be_killed  mutants that the stage's theorems are known to reject; the run is void otherwise
+# grid_module     the stage's file under tools/specreview/grids/ (grids, decision procedures)
+
+[stages.ival-verified]
+grid_module = "IvalGrid"
+compiler = "rocq compile"
+protected = ["gamma", "wf", "bound_le", "bound_ge", "eval_rel"]
+concretisation = ["gamma"]
+
+[stages.ival-verified.top]
+"itv" = ["top"]
+"or_bottom itv" = ["Value top"]
+"or_bottom (option itv)" = ["Value None"]
+"truth" = ["Unknown"]
+
+[stages.ival-verified.const]
+"bool" = ["true", "false"]
+
+[stages.ival-verified.lift]
+"or_bottom itv" = ["itv", "Value {}"]
+
+[[stages.ival-verified.must_be_killed]]
+definition = "mem"
+operator = "const"
+replacement = "true"
