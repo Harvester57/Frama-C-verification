@@ -2,18 +2,15 @@
  "external_surfaces": {
   "fork_readme": {
    "branch": "verified-main",
-   "commit": "580d1ca72a3da13f718bb1d68e9cac7fe4cb4fdb",
-   "figures": 41,
+   "commit": "4ca31377bbb709172ed07a958423437ae527388a",
+   "figures": 0,
    "file": "README.md",
-   "flagged_wording": {
-    "confirmed": 1,
-    "eliminates": 1
-   },
-   "lines": 203,
-   "note": "hand-written; no figure in it is recomputed, and Phase 1 replaces its headline during the next fork sync",
+   "flagged_wording": {},
+   "lines": 216,
+   "note": "its figures sit in blocks generated from the fork's manifest and assessment lists by `verified/scripts/render_readme.py`, which the fork CI checks; the text outside them carries no figure",
    "repository": "Harvester57/Frama-C-verified-fork",
-   "sha256": "b9258f99e2eeb96262046e195c937c099fcf5874bf75d04f8473b94d3bb3dde5",
-   "status": "unsupported",
+   "sha256": "66b8216256e8760134cb5f5abac3bc19fedb811cdf6db25058462fbb2eaa85b2",
+   "status": "generated blocks only",
    "uncommitted_changes": false
   },
   "github_issues": {
@@ -49,7 +46,7 @@
   "upstream_packages": {
    "commit": "e9ce1e4d2fe1d0486260e42ab89643d441dc889f",
    "documents": 200,
-   "figures": 9562,
+   "figures": 9577,
    "flagged_wording": {
     "100%": 10,
     "confirmed": 17,
@@ -61,7 +58,7 @@
    "folder": "docs/upstream/frama-c",
    "note": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until the Phase 3 triage",
    "repository": "the sibling `frama-c` checkout",
-   "sha256_of_all": "01b55274f746c743a5b4ffd67035fc681aaad2d49707d0fca1bc352dd2ef387c",
+   "sha256_of_all": "1fdd3365d6693d2cb241d5b8df9e894a4bfd3c5f08be6f3de8c20e950ef0df0a",
    "status": "unsupported",
    "uncommitted_changes": true
   }
@@ -3402,6 +3399,12 @@
    "source": "ledger/live_coverage.json",
    "value": 14
   },
+  "liveness.coverage.fork_commit": {
+   "formula": "`fork_checkout.commit`",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": "4ca31377bb"
+  },
   "liveness.coverage.frama_c": {
    "formula": "`frama_c` field",
    "kind": "relayed",
@@ -3413,12 +3416,6 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 16423
-  },
-  "liveness.coverage.functions_not_instrumented": {
-   "formula": "functions of a directory no run instrumented",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 660
   },
   "liveness.coverage.image": {
    "formula": "first digits of `image`",
@@ -3448,19 +3445,31 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 50
+   "value": 39
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 15763
+   "value": 16423
   },
   "liveness.coverage.sections_identical": {
    "formula": "sections of the fork assessment whose tallies equal those of the uninstrumented build",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 19
+  },
+  "liveness.coverage.suite.fc_certc": {
+   "formula": "`suites.<name>.distinct_command_lines`: processes by kind, as the collector reads their command line",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": {
+    "analysis_default": 0,
+    "analysis_test_module": 0,
+    "analysis_verified_domain": 0,
+    "loaded_code": 0,
+    "other": 41
+   }
   },
   "liveness.coverage.suite.harness": {
    "formula": "`suites.<name>.distinct_command_lines`: processes by kind, as the collector reads their command line",
@@ -3509,6 +3518,12 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 1737
+  },
+  "liveness.fork_commit": {
+   "formula": "`fork_checkout.commit`",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": "4ca31377bb"
   },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",

@@ -537,6 +537,43 @@
     "expected_differences": [
      "manifest_audit"
     ],
+    "fc_certc": {
+     "baseline": "the same corpus certified twice by the validator built from the same files without the wrapper",
+     "cases": {
+      "adversarial_bridge_gate_total": 17,
+      "adversarial_cross_arch_gate_total": 2,
+      "adversarial_multitu_gate_total": 6,
+      "adversarial_total": 35,
+      "adversarial_ub_gate_total": 10,
+      "cross_arch_matrix_total": 12,
+      "multitu_total": 2,
+      "realworld_total": 3,
+      "showcase_total": 5
+     },
+     "image": "sha256:adac495f1e88a43c25d21142444e738e17b410731bb2b1a49c6d56b1b8a49bf5",
+     "left_out_as_timings": [
+      "ccomp_median_ms",
+      "ccomp_qemu_median_ms",
+      "ccomp_vs_clang_o2_ratio",
+      "ccomp_vs_gcc_o2_ratio",
+      "clang_o2_median_ms",
+      "cross_gcc_qemu_median_ms",
+      "gcc_o2_median_ms",
+      "median_ms",
+      "pipeline_seconds"
+     ],
+     "reports_identical": true,
+     "status": [
+      "passed",
+      "passed"
+     ],
+     "unstable_between_baselines": [
+      ".cross_arch_matrix[].binary_sha256",
+      ".realworld_modules[].binary_sha256",
+      ".showcase_modules[].binary_sha256"
+     ],
+     "workload": "cil-clight-bridge/showcase/run_showcase.py of Frama-C-Verification, with the fork's verified/fc_certc"
+    },
     "sections_different": [
      "manifest_audit"
     ],
@@ -560,11 +597,25 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 50,
-    "functions_compared": 15763,
+    "call_counts_differing": 39,
+    "functions_compared": 16423,
     "taken_on": "2026-12-12"
    },
    "suites": {
+    "fc_certc": {
+     "distinct_command_lines": {
+      "analysis_default": 0,
+      "analysis_test_module": 0,
+      "analysis_verified_domain": 0,
+      "loaded_code": 0,
+      "other": 41
+     },
+     "executables": {
+      "cil_clight_validator.exe": 41
+     },
+     "files": 41,
+     "unreadable_files_or_lines": 0
+    },
     "harness": {
      "distinct_command_lines": {
       "analysis_default": 834,
@@ -604,16 +655,16 @@
    },
    "totals": {
     "directories": 14,
-    "directories_instrumented": 13,
+    "directories_instrumented": 14,
     "functions": 16423,
     "functions_called_in_a_default_analysis": 720,
     "functions_called_in_an_analysis": 934,
     "functions_called_in_an_analysis_only_with_a_test_module": 13,
     "functions_called_in_an_analysis_with_one_input": 127,
-    "functions_called_only_by_loaded_code_or_other": 79,
+    "functions_called_only_by_loaded_code_or_other": 246,
     "functions_called_only_with_a_verified_domain": 201,
-    "functions_never_called": 14750,
-    "functions_not_instrumented": 660,
+    "functions_never_called": 15243,
+    "functions_not_instrumented": 0,
     "modules": 51,
     "values": 968,
     "values_in_nested_modules": 1737
@@ -622,8 +673,16 @@
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
-   "coverage": null,
-   "wiring": null
+   "coverage": {
+    "commit": "4ca31377bbb709172ed07a958423437ae527388a",
+    "origin_verified_main": "4ca31377bbb709172ed07a958423437ae527388a",
+    "tracked_changes": 0
+   },
+   "wiring": {
+    "commit": "4ca31377bbb709172ed07a958423437ae527388a",
+    "origin_verified_main": "4ca31377bbb709172ed07a958423437ae527388a",
+    "tracked_changes": 0
+   }
   },
   "frama_c": "35.0~~dev (Bromine)",
   "image": {

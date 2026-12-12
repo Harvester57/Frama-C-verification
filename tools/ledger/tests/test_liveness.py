@@ -973,7 +973,12 @@ def test_the_committed_record_lists_every_top_level_value_of_the_interfaces_it_m
     directories = {module["directory"] for module in record["modules"]}
     assert len(directories) == record["totals"]["directories"] == 14
     not_instrumented = {module["directory"] for module in record["modules"] if not module["instrumented"]}
-    assert not_instrumented == {"verified/fc_certc"}  # no dune library there: the one directory not counted
+    # verified/fc_certc has no dune library: it is counted only by a run of its own (coverage_certc.py).
+    certc = compared.get("fc_certc")
+    assert not_instrumented == (set() if certc else {"verified/fc_certc"})
+    assert ("fc_certc" in record["suites"]) == bool(certc)
+    if certc:
+        assert certc["reports_identical"] and record["totals"]["functions_not_instrumented"] == 0
     held_twice = Counter(module["module"] for module in record["modules"])
     assert sorted(name for name, copies in held_twice.items() if copies == 2) == [
         "bitwise_offsm_rocq",

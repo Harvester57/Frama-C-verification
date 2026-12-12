@@ -1,16 +1,13 @@
 {
  "fork_readme": {
   "branch": "verified-main",
-  "commit": "580d1ca72a3da13f718bb1d68e9cac7fe4cb4fdb",
-  "figures": 41,
+  "commit": "4ca31377bbb709172ed07a958423437ae527388a",
+  "figures": 0,
   "file": "README.md",
-  "flagged_wording": {
-   "confirmed": 1,
-   "eliminates": 1
-  },
-  "lines": 203,
+  "flagged_wording": {},
+  "lines": 216,
   "repository": "Harvester57/Frama-C-verified-fork",
-  "sha256": "b9258f99e2eeb96262046e195c937c099fcf5874bf75d04f8473b94d3bb3dde5",
+  "sha256": "66b8216256e8760134cb5f5abac3bc19fedb811cdf6db25058462fbb2eaa85b2",
   "uncommitted_changes": false
  },
  "github_issues": {
@@ -1821,7 +1818,7 @@
  "upstream_packages": {
   "commit": "e9ce1e4d2fe1d0486260e42ab89643d441dc889f",
   "documents": 200,
-  "figures": 9562,
+  "figures": 9577,
   "flagged_wording": {
    "100%": 10,
    "confirmed": 17,
@@ -1832,7 +1829,7 @@
   },
   "folder": "docs/upstream/frama-c",
   "repository": "the sibling `frama-c` checkout",
-  "sha256_of_all": "01b55274f746c743a5b4ffd67035fc681aaad2d49707d0fca1bc352dd2ef387c",
+  "sha256_of_all": "1fdd3365d6693d2cb241d5b8df9e894a4bfd3c5f08be6f3de8c20e950ef0df0a",
   "uncommitted_changes": true
  }
 }

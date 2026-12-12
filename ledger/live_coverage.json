@@ -4,6 +4,43 @@
   "expected_differences": [
    "manifest_audit"
   ],
+  "fc_certc": {
+   "baseline": "the same corpus certified twice by the validator built from the same files without the wrapper",
+   "cases": {
+    "adversarial_bridge_gate_total": 17,
+    "adversarial_cross_arch_gate_total": 2,
+    "adversarial_multitu_gate_total": 6,
+    "adversarial_total": 35,
+    "adversarial_ub_gate_total": 10,
+    "cross_arch_matrix_total": 12,
+    "multitu_total": 2,
+    "realworld_total": 3,
+    "showcase_total": 5
+   },
+   "image": "sha256:adac495f1e88a43c25d21142444e738e17b410731bb2b1a49c6d56b1b8a49bf5",
+   "left_out_as_timings": [
+    "ccomp_median_ms",
+    "ccomp_qemu_median_ms",
+    "ccomp_vs_clang_o2_ratio",
+    "ccomp_vs_gcc_o2_ratio",
+    "clang_o2_median_ms",
+    "cross_gcc_qemu_median_ms",
+    "gcc_o2_median_ms",
+    "median_ms",
+    "pipeline_seconds"
+   ],
+   "reports_identical": true,
+   "status": [
+    "passed",
+    "passed"
+   ],
+   "unstable_between_baselines": [
+    ".cross_arch_matrix[].binary_sha256",
+    ".realworld_modules[].binary_sha256",
+    ".showcase_modules[].binary_sha256"
+   ],
+   "workload": "cil-clight-bridge/showcase/run_showcase.py of Frama-C-Verification, with the fork's verified/fc_certc"
+  },
   "sections_different": [
    "manifest_audit"
   ],
@@ -18,6 +55,11 @@
   "upstream_suites_identical": true
  },
  "distinct_inputs_cap_per_process": 64,
+ "fork_checkout": {
+  "commit": "4ca31377bbb709172ed07a958423437ae527388a",
+  "origin_verified_main": "4ca31377bbb709172ed07a958423437ae527388a",
+  "tracked_changes": 0
+ },
  "frama_c": "35.0~~dev (Bromine)",
  "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
  "manifest_digest": "edf159d93200b3d5d3afca0c3569a1d6fcc06d0689740b0265e040547bcb8a1f",
@@ -5173,7 +5215,7 @@
        "ptests": 1780638
       },
       "analysis_test_module": {
-       "ptests": 3787690
+       "ptests": 3787711
       },
       "analysis_verified_domain": {
        "harness": 26781
@@ -5204,10 +5246,10 @@
      "calls": {
       "analysis_default": {
        "harness": 125770,
-       "ptests": 367339
+       "ptests": 367342
       },
       "analysis_test_module": {
-       "ptests": 545326
+       "ptests": 545327
       },
       "analysis_verified_domain": {
        "harness": 2000
@@ -5236,7 +5278,7 @@
      "calls": {
       "analysis_default": {
        "harness": 476,
-       "ptests": 82036
+       "ptests": 82040
       },
       "analysis_test_module": {
        "ptests": 26398
@@ -5263,7 +5305,7 @@
      "calls": {
       "analysis_default": {
        "harness": 822,
-       "ptests": 279126
+       "ptests": 279129
       },
       "analysis_test_module": {
        "ptests": 429289
@@ -5301,10 +5343,10 @@
      "calls": {
       "analysis_default": {
        "harness": 567900,
-       "ptests": 3357946
+       "ptests": 3357936
       },
       "analysis_test_module": {
-       "ptests": 10589228
+       "ptests": 10589212
       },
       "analysis_verified_domain": {
        "harness": 69412
@@ -5318,8 +5360,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 149774,
-      "analysis_test_module": 20845,
+      "analysis_default": 149778,
+      "analysis_test_module": 20843,
       "analysis_verified_domain": 13760,
       "loaded_code": 1764,
       "other": 237
@@ -5336,10 +5378,10 @@
      "calls": {
       "analysis_default": {
        "harness": 9461,
-       "ptests": 211850
+       "ptests": 211861
       },
       "analysis_test_module": {
-       "ptests": 2339656
+       "ptests": 2339836
       },
       "analysis_verified_domain": {
        "harness": 7476
@@ -5353,7 +5395,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 46540,
+      "analysis_default": 46539,
       "analysis_test_module": 10914,
       "analysis_verified_domain": 4100,
       "loaded_code": 196,
@@ -5479,7 +5521,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 36181,
+      "analysis_default": 36180,
       "analysis_test_module": 9336,
       "analysis_verified_domain": 3753,
       "loaded_code": 83,
@@ -5507,7 +5549,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 13538,
+      "analysis_default": 13537,
       "analysis_test_module": 10195,
       "analysis_verified_domain": 1209,
       "loaded_code": 15
@@ -5539,7 +5581,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 58567,
-      "analysis_test_module": 12684,
+      "analysis_test_module": 12685,
       "analysis_verified_domain": 5614,
       "loaded_code": 345,
       "other": 145
@@ -5556,10 +5598,10 @@
      "calls": {
       "analysis_default": {
        "harness": 528316,
-       "ptests": 8185716
+       "ptests": 8185699
       },
       "analysis_test_module": {
-       "ptests": 9410097
+       "ptests": 9410089
       },
       "analysis_verified_domain": {
        "harness": 1616531
@@ -5573,7 +5615,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 86773,
+      "analysis_default": 86769,
       "analysis_test_module": 14552,
       "analysis_verified_domain": 12879,
       "loaded_code": 521,
@@ -5607,10 +5649,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2079,
-       "ptests": 33510
+       "ptests": 33477
       },
       "analysis_test_module": {
-       "ptests": 10661
+       "ptests": 10607
       },
       "analysis_verified_domain": {
        "harness": 1105
@@ -5673,7 +5715,7 @@
        "ptests": 1488601
       },
       "analysis_test_module": {
-       "ptests": 9772732
+       "ptests": 9772701
       },
       "analysis_verified_domain": {
        "harness": 26895
@@ -5704,10 +5746,10 @@
      "calls": {
       "analysis_default": {
        "harness": 798331,
-       "ptests": 18790984
+       "ptests": 18788181
       },
       "analysis_test_module": {
-       "ptests": 59178842
+       "ptests": 59178461
       },
       "analysis_verified_domain": {
        "harness": 324997
@@ -5721,7 +5763,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 73897,
+      "analysis_default": 73894,
       "analysis_test_module": 14301,
       "analysis_verified_domain": 7960,
       "loaded_code": 447,
@@ -5738,10 +5780,10 @@
      "calls": {
       "analysis_default": {
        "harness": 96392,
-       "ptests": 700473
+       "ptests": 700665
       },
       "analysis_test_module": {
-       "ptests": 661901
+       "ptests": 655097
       },
       "analysis_verified_domain": {
        "harness": 17947
@@ -5755,7 +5797,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 76058,
+      "analysis_default": 76056,
       "analysis_test_module": 13948,
       "analysis_verified_domain": 10790,
       "loaded_code": 355,
@@ -5786,7 +5828,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 112,
-      "analysis_test_module": 313,
+      "analysis_test_module": 312,
       "analysis_verified_domain": 72,
       "other": 3
      },
@@ -5891,10 +5933,10 @@
      "calls": {
       "analysis_default": {
        "harness": 3463,
-       "ptests": 54461
+       "ptests": 54465
       },
       "analysis_test_module": {
-       "ptests": 37811
+       "ptests": 37633
       },
       "analysis_verified_domain": {
        "harness": 2363
@@ -5939,8 +5981,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 3372,
-      "analysis_test_module": 2703,
+      "analysis_default": 3346,
+      "analysis_test_module": 2704,
       "analysis_verified_domain": 80,
       "loaded_code": 2,
       "other": 1
@@ -6025,7 +6067,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 33942,
+      "analysis_default": 33941,
       "analysis_test_module": 11938,
       "analysis_verified_domain": 2054,
       "loaded_code": 39,
@@ -6086,10 +6128,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1121758,
-       "ptests": 7887825
+       "ptests": 7887547
       },
       "analysis_test_module": {
-       "ptests": 20764114
+       "ptests": 20764075
       },
       "analysis_verified_domain": {
        "harness": 139982
@@ -6103,9 +6145,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 132617,
+      "analysis_default": 132626,
       "analysis_test_module": 18387,
-      "analysis_verified_domain": 13760,
+      "analysis_verified_domain": 13758,
       "loaded_code": 1950,
       "other": 2231
      },
@@ -6646,10 +6688,10 @@
      "calls": {
       "analysis_default": {
        "harness": 6805,
-       "ptests": 478407
+       "ptests": 478136
       },
       "analysis_test_module": {
-       "ptests": 1001803
+       "ptests": 1001756
       },
       "analysis_verified_domain": {
        "harness": 7908
@@ -6779,10 +6821,10 @@
      "calls": {
       "analysis_default": {
        "harness": 38043,
-       "ptests": 2866066
+       "ptests": 2865512
       },
       "analysis_test_module": {
-       "ptests": 8909455
+       "ptests": 8909377
       },
       "analysis_verified_domain": {
        "harness": 42441
@@ -7064,10 +7106,10 @@
      "calls": {
       "analysis_default": {
        "harness": 89464,
-       "ptests": 6119913
+       "ptests": 6119359
       },
       "analysis_test_module": {
-       "ptests": 13534390
+       "ptests": 13534312
       },
       "analysis_verified_domain": {
        "harness": 129897
@@ -7095,10 +7137,10 @@
      "calls": {
       "analysis_default": {
        "harness": 59487,
-       "ptests": 4000427
+       "ptests": 3999128
       },
       "analysis_test_module": {
-       "ptests": 12782534
+       "ptests": 12782324
       },
       "analysis_verified_domain": {
        "harness": 60341
@@ -7543,10 +7585,10 @@
      "calls": {
       "analysis_default": {
        "harness": 12267,
-       "ptests": 1584139
+       "ptests": 1584019
       },
       "analysis_test_module": {
-       "ptests": 1558378
+       "ptests": 1558067
       },
       "analysis_verified_domain": {
        "harness": 12079
@@ -8001,10 +8043,10 @@
      "calls": {
       "analysis_default": {
        "harness": 894504,
-       "ptests": 8599649
+       "ptests": 8599387
       },
       "analysis_test_module": {
-       "ptests": 26084619
+       "ptests": 26084940
       },
       "analysis_verified_domain": {
        "harness": 153717
@@ -8218,10 +8260,10 @@
      "calls": {
       "analysis_default": {
        "harness": 49954,
-       "ptests": 2047602
+       "ptests": 2047509
       },
       "analysis_test_module": {
-       "ptests": 9623699
+       "ptests": 9623697
       },
       "analysis_verified_domain": {
        "harness": 48019
@@ -8265,10 +8307,10 @@
      "calls": {
       "analysis_default": {
        "harness": 41931,
-       "ptests": 3275648
+       "ptests": 3275657
       },
       "analysis_test_module": {
-       "ptests": 5652198
+       "ptests": 5651558
       },
       "analysis_verified_domain": {
        "harness": 19283
@@ -8298,10 +8340,10 @@
      "calls": {
       "analysis_default": {
        "harness": 4574,
-       "ptests": 146950
+       "ptests": 146954
       },
       "analysis_test_module": {
-       "ptests": 210060
+       "ptests": 210103
       },
       "analysis_verified_domain": {
        "harness": 14508
@@ -8331,10 +8373,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1672,
-       "ptests": 27530
+       "ptests": 27533
       },
       "analysis_test_module": {
-       "ptests": 7760
+       "ptests": 7787
       },
       "analysis_verified_domain": {
        "harness": 1015
@@ -8365,7 +8407,7 @@
        "ptests": 289120
       },
       "analysis_test_module": {
-       "ptests": 1077415
+       "ptests": 1077383
       },
       "analysis_verified_domain": {
        "harness": 1172
@@ -8393,10 +8435,10 @@
      "calls": {
       "analysis_default": {
        "harness": 791363,
-       "ptests": 18164886
+       "ptests": 18162192
       },
       "analysis_test_module": {
-       "ptests": 54852751
+       "ptests": 54852402
       },
       "analysis_verified_domain": {
        "harness": 307264
@@ -9361,7 +9403,7 @@
        "ptests": 1454
       },
       "analysis_test_module": {
-       "ptests": 353
+       "ptests": 374
       },
       "analysis_verified_domain": {
        "harness": 205
@@ -9568,7 +9610,7 @@
        "ptests": 5791
       },
       "analysis_test_module": {
-       "ptests": 827666
+       "ptests": 827663
       },
       "analysis_verified_domain": {
        "harness": 68
@@ -10186,10 +10228,10 @@
      "calls": {
       "analysis_default": {
        "harness": 25480,
-       "ptests": 1062706
+       "ptests": 1062619
       },
       "analysis_test_module": {
-       "ptests": 2171815
+       "ptests": 2171961
       },
       "analysis_verified_domain": {
        "harness": 16053
@@ -10576,8 +10618,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 34870,
-      "analysis_test_module": 12720,
+      "analysis_default": 34869,
+      "analysis_test_module": 12721,
       "analysis_verified_domain": 2939,
       "loaded_code": 110,
       "other": 33
@@ -10646,7 +10688,7 @@
        "ptests": 191226
       },
       "analysis_test_module": {
-       "ptests": 1478622
+       "ptests": 1478618
       },
       "analysis_verified_domain": {
        "harness": 3720
@@ -10676,10 +10718,10 @@
      "calls": {
       "analysis_default": {
        "harness": 3308,
-       "ptests": 442218
+       "ptests": 441782
       },
       "analysis_test_module": {
-       "ptests": 94135
+       "ptests": 94228
       },
       "analysis_verified_domain": {
        "harness": 3413
@@ -11317,7 +11359,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1069,
+      "analysis_default": 1071,
       "analysis_test_module": 17
      },
      "lower_bound": [
@@ -11344,7 +11386,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 33526,
+      "analysis_default": 33528,
       "analysis_test_module": 12951,
       "analysis_verified_domain": 2640,
       "loaded_code": 90,
@@ -11490,8 +11532,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 45330,
-      "analysis_test_module": 13780,
+      "analysis_default": 45329,
+      "analysis_test_module": 13779,
       "analysis_verified_domain": 4005,
       "loaded_code": 130,
       "other": 14
@@ -12179,10 +12221,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1482,
-       "ptests": 21600
+       "ptests": 21603
       },
       "analysis_test_module": {
-       "ptests": 14525
+       "ptests": 14463
       },
       "analysis_verified_domain": {
        "harness": 1095
@@ -12301,7 +12343,7 @@
        "ptests": 969
       },
       "analysis_test_module": {
-       "ptests": 2138
+       "ptests": 2149
       },
       "loaded_code": {
        "harness": 6
@@ -12371,10 +12413,10 @@
      "calls": {
       "analysis_default": {
        "harness": 408,
-       "ptests": 58342
+       "ptests": 58359
       },
       "analysis_test_module": {
-       "ptests": 14123
+       "ptests": 13637
       },
       "analysis_verified_domain": {
        "harness": 4775
@@ -12487,10 +12529,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2964,
-       "ptests": 395708727
+       "ptests": 395723389
       },
       "analysis_test_module": {
-       "ptests": 2940123
+       "ptests": 2940100
       },
       "analysis_verified_domain": {
        "harness": 4074858
@@ -12599,10 +12641,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2783,
-       "ptests": 245100913
+       "ptests": 245109593
       },
       "analysis_test_module": {
-       "ptests": 2232849
+       "ptests": 2232826
       },
       "analysis_verified_domain": {
        "harness": 2412843
@@ -12635,7 +12677,7 @@
        "ptests": 28230
       },
       "analysis_test_module": {
-       "ptests": 21328
+       "ptests": 21327
       },
       "analysis_verified_domain": {
        "harness": 388
@@ -12655,10 +12697,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1310,
-       "ptests": 227044
+       "ptests": 226744
       },
       "analysis_test_module": {
-       "ptests": 6777
+       "ptests": 6717
       },
       "analysis_verified_domain": {
        "harness": 3568
@@ -12687,10 +12729,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1008566,
-       "ptests": 283504209
+       "ptests": 283513578
       },
       "analysis_test_module": {
-       "ptests": 9872883
+       "ptests": 9872819
       },
       "analysis_verified_domain": {
        "harness": 2782103
@@ -12703,9 +12745,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 54304,
-      "analysis_test_module": 13974,
-      "analysis_verified_domain": 5354,
+      "analysis_default": 54303,
+      "analysis_test_module": 13973,
+      "analysis_verified_domain": 5355,
       "loaded_code": 255,
       "other": 34
      },
@@ -12745,10 +12787,10 @@
      "calls": {
       "analysis_default": {
        "harness": 865,
-       "ptests": 473018
+       "ptests": 472883
       },
       "analysis_test_module": {
-       "ptests": 463224
+       "ptests": 463222
       },
       "analysis_verified_domain": {
        "harness": 1925
@@ -12897,10 +12939,10 @@
      "calls": {
       "analysis_default": {
        "harness": 12120,
-       "ptests": 625119
+       "ptests": 624819
       },
       "analysis_test_module": {
-       "ptests": 1261790
+       "ptests": 1261730
       },
       "analysis_verified_domain": {
        "harness": 11477
@@ -12925,10 +12967,10 @@
      "calls": {
       "analysis_default": {
        "harness": 28286,
-       "ptests": 2563294
+       "ptests": 2562740
       },
       "analysis_test_module": {
-       "ptests": 7630554
+       "ptests": 7630476
       },
       "analysis_verified_domain": {
        "harness": 32673
@@ -13008,7 +13050,7 @@
        "ptests": 200327
       },
       "analysis_test_module": {
-       "ptests": 1508684
+       "ptests": 1508705
       },
       "analysis_verified_domain": {
        "harness": 3878
@@ -13113,10 +13155,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2402,
-       "ptests": 581135
+       "ptests": 580835
       },
       "analysis_test_module": {
-       "ptests": 370066
+       "ptests": 370006
       },
       "analysis_verified_domain": {
        "harness": 6471
@@ -33613,14 +33655,1937 @@
    ]
   },
   {
-   "called": {},
+   "called": {
+    "ae_get": {
+     "calls": {
+      "other": {
+       "fc_certc": 19887960
+      }
+     },
+     "distinct_inputs": {
+      "other": 679
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "ae_set": {
+     "calls": {
+      "other": {
+       "fc_certc": 230688
+      }
+     },
+     "distinct_inputs": {
+      "other": 835
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "alloc_plan_lookup": {
+     "calls": {
+      "other": {
+       "fc_certc": 3915
+      }
+     },
+     "distinct_inputs": {
+      "other": 15
+     },
+     "lower_bound": []
+    },
+    "api_abs_eval_expr": {
+     "calls": {
+      "other": {
+       "fc_certc": 80390
+      }
+     },
+     "distinct_inputs": {
+      "other": 585
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "api_check_cfg_fixpoint_rel": {
+     "calls": {
+      "other": {
+       "fc_certc": 4474
+      }
+     },
+     "distinct_inputs": {
+      "other": 117
+     },
+     "lower_bound": []
+    },
+    "api_check_cfg_module_rel": {
+     "calls": {
+      "other": {
+       "fc_certc": 162
+      }
+     },
+     "distinct_inputs": {
+      "other": 42
+     },
+     "lower_bound": []
+    },
+    "api_check_composite_env": {
+     "calls": {
+      "other": {
+       "fc_certc": 63
+      }
+     },
+     "distinct_inputs": {
+      "other": 13
+     },
+     "lower_bound": []
+    },
+    "api_check_machdep": {
+     "calls": {
+      "other": {
+       "fc_certc": 63
+      }
+     },
+     "distinct_inputs": {
+      "other": 3
+     },
+     "lower_bound": []
+    },
+    "api_cil_alignof": {
+     "calls": {
+      "other": {
+       "fc_certc": 716
+      }
+     },
+     "distinct_inputs": {
+      "other": 62
+     },
+     "lower_bound": []
+    },
+    "api_cil_sizeof": {
+     "calls": {
+      "other": {
+       "fc_certc": 136
+      }
+     },
+     "distinct_inputs": {
+      "other": 51
+     },
+     "lower_bound": []
+    },
+    "api_error_code": {
+     "calls": {
+      "other": {
+       "fc_certc": 26
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "api_error_detail": {
+     "calls": {
+      "other": {
+       "fc_certc": 26
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "api_norm_clight_body": {
+     "calls": {
+      "other": {
+       "fc_certc": 162
+      }
+     },
+     "distinct_inputs": {
+      "other": 103
+     },
+     "lower_bound": []
+    },
+    "api_validate_expr": {
+     "calls": {
+      "other": {
+       "fc_certc": 1
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "api_validate_function": {
+     "calls": {
+      "other": {
+       "fc_certc": 234
+      }
+     },
+     "distinct_inputs": {
+      "other": 140
+     },
+     "lower_bound": []
+    },
+    "api_validate_multi_tu_checked": {
+     "calls": {
+      "other": {
+       "fc_certc": 14
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "api_validate_program": {
+     "calls": {
+      "other": {
+       "fc_certc": 62
+      }
+     },
+     "distinct_inputs": {
+      "other": 31
+     },
+     "lower_bound": []
+    },
+    "apply_ret_lin": {
+     "calls": {
+      "other": {
+       "fc_certc": 17077
+      }
+     },
+     "distinct_inputs": {
+      "other": 496
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "av_le": {
+     "calls": {
+      "other": {
+       "fc_certc": 687997
+      }
+     },
+     "distinct_inputs": {
+      "other": 530
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "bia_eqb": {
+     "calls": {
+      "other": {
+       "fc_certc": 7956
+      }
+     },
+     "distinct_inputs": {
+      "other": 22
+     },
+     "lower_bound": []
+    },
+    "btype_elem_align": {
+     "calls": {
+      "other": {
+       "fc_certc": 196
+      }
+     },
+     "distinct_inputs": {
+      "other": 9
+     },
+     "lower_bound": []
+    },
+    "btype_elem_size": {
+     "calls": {
+      "other": {
+       "fc_certc": 54
+      }
+     },
+     "distinct_inputs": {
+      "other": 5
+     },
+     "lower_bound": []
+    },
+    "btype_eqb": {
+     "calls": {
+      "other": {
+       "fc_certc": 4206
+      }
+     },
+     "distinct_inputs": {
+      "other": 67
+     },
+     "lower_bound": []
+    },
+    "btype_int_repr": {
+     "calls": {
+      "other": {
+       "fc_certc": 13
+      }
+     },
+     "distinct_inputs": {
+      "other": 3
+     },
+     "lower_bound": []
+    },
+    "btype_strip_volatile": {
+     "calls": {
+      "other": {
+       "fc_certc": 2710
+      }
+     },
+     "distinct_inputs": {
+      "other": 21
+     },
+     "lower_bound": []
+    },
+    "btype_volatile": {
+     "calls": {
+      "other": {
+       "fc_certc": 4721
+      }
+     },
+     "distinct_inputs": {
+      "other": 33
+     },
+     "lower_bound": []
+    },
+    "call_post_rel": {
+     "calls": {
+      "other": {
+       "fc_certc": 70567
+      }
+     },
+     "distinct_inputs": {
+      "other": 266
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "call_post_slots": {
+     "calls": {
+      "other": {
+       "fc_certc": 70567
+      }
+     },
+     "distinct_inputs": {
+      "other": 160
+     },
+     "lower_bound": []
+    },
+    "cba_eqb": {
+     "calls": {
+      "other": {
+       "fc_certc": 91882
+      }
+     },
+     "distinct_inputs": {
+      "other": 50
+     },
+     "lower_bound": []
+    },
+    "cd_fields": {
+     "calls": {
+      "other": {
+       "fc_certc": 508
+      }
+     },
+     "distinct_inputs": {
+      "other": 12
+     },
+     "lower_bound": []
+    },
+    "cd_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 1451
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "cd_is_struct": {
+     "calls": {
+      "other": {
+       "fc_certc": 399
+      }
+     },
+     "distinct_inputs": {
+      "other": 12
+     },
+     "lower_bound": []
+    },
+    "cd_sizeof": {
+     "calls": {
+      "other": {
+       "fc_certc": 318
+      }
+     },
+     "distinct_inputs": {
+      "other": 12
+     },
+     "lower_bound": []
+    },
+    "cf_body": {
+     "calls": {
+      "other": {
+       "fc_certc": 234
+      }
+     },
+     "distinct_inputs": {
+      "other": 109
+     },
+     "lower_bound": []
+    },
+    "cf_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 337
+      }
+     },
+     "distinct_inputs": {
+      "other": 109
+     },
+     "lower_bound": []
+    },
+    "cf_vars": {
+     "calls": {
+      "other": {
+       "fc_certc": 234
+      }
+     },
+     "distinct_inputs": {
+      "other": 109
+     },
+     "lower_bound": []
+    },
+    "cfg_rel_is_slot_preserving": {
+     "calls": {
+      "other": {
+       "fc_certc": 164
+      }
+     },
+     "distinct_inputs": {
+      "other": 86
+     },
+     "lower_bound": []
+    },
+    "check_and_apply_call_dlist": {
+     "calls": {
+      "other": {
+       "fc_certc": 70567
+      }
+     },
+     "distinct_inputs": {
+      "other": 140
+     },
+     "lower_bound": []
+    },
+    "check_dcs_mod_only_dlists": {
+     "calls": {
+      "other": {
+       "fc_certc": 9
+      }
+     },
+     "distinct_inputs": {
+      "other": 9
+     },
+     "lower_bound": []
+    },
+    "check_mod_frame_ranges_ok": {
+     "calls": {
+      "other": {
+       "fc_certc": 12
+      }
+     },
+     "distinct_inputs": {
+      "other": 10
+     },
+     "lower_bound": []
+    },
+    "check_mod_params_ok": {
+     "calls": {
+      "other": {
+       "fc_certc": 15
+      }
+     },
+     "distinct_inputs": {
+      "other": 10
+     },
+     "lower_bound": []
+    },
+    "check_return_dlist": {
+     "calls": {
+      "other": {
+       "fc_certc": 10
+      }
+     },
+     "distinct_inputs": {
+      "other": 10
+     },
+     "lower_bound": []
+    },
+    "check_return_lin_at_node": {
+     "calls": {
+      "other": {
+       "fc_certc": 2
+      }
+     },
+     "distinct_inputs": {
+      "other": 2
+     },
+     "lower_bound": []
+    },
+    "cil_lval_typeof": {
+     "calls": {
+      "other": {
+       "fc_certc": 48
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "clear_flow_alias": {
+     "calls": {
+      "other": {
+       "fc_certc": 119759
+      }
+     },
+     "distinct_inputs": {
+      "other": 285
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "clight_typeof": {
+     "calls": {
+      "other": {
+       "fc_certc": 9502
+      }
+     },
+     "distinct_inputs": {
+      "other": 565
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "cn_instr": {
+     "calls": {
+      "other": {
+       "fc_certc": 1279157
+      }
+     },
+     "distinct_inputs": {
+      "other": 691
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "cn_pc": {
+     "calls": {
+      "other": {
+       "fc_certc": 294178
+      }
+     },
+     "distinct_inputs": {
+      "other": 687
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "copy_prefix_entailed": {
+     "calls": {
+      "other": {
+       "fc_certc": 114
+      }
+     },
+     "distinct_inputs": {
+      "other": 62
+     },
+     "lower_bound": []
+    },
+    "cp_composites": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 17
+     },
+     "lower_bound": []
+    },
+    "cp_functions": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 17
+     },
+     "lower_bound": []
+    },
+    "cp_globals": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 17
+     },
+     "lower_bound": []
+    },
+    "cp_main": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 17
+     },
+     "lower_bound": []
+    },
+    "cpe_eqb": {
+     "calls": {
+      "other": {
+       "fc_certc": 27
+      }
+     },
+     "distinct_inputs": {
+      "other": 4
+     },
+     "lower_bound": []
+    },
+    "dcs_in_raws": {
+     "calls": {
+      "other": {
+       "fc_certc": 27
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "dfe_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 3672
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "dfe_off": {
+     "calls": {
+      "other": {
+       "fc_certc": 3672
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "dfe_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 3672
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "dl_adj": {
+     "calls": {
+      "other": {
+       "fc_certc": 418636
+      }
+     },
+     "distinct_inputs": {
+      "other": 27
+     },
+     "lower_bound": []
+    },
+    "dl_aliases": {
+     "calls": {
+      "other": {
+       "fc_certc": 417445
+      }
+     },
+     "distinct_inputs": {
+      "other": 28
+     },
+     "lower_bound": []
+    },
+    "dl_frames": {
+     "calls": {
+      "other": {
+       "fc_certc": 418458
+      }
+     },
+     "distinct_inputs": {
+      "other": 42
+     },
+     "lower_bound": []
+    },
+    "dl_frees": {
+     "calls": {
+      "other": {
+       "fc_certc": 419257
+      }
+     },
+     "distinct_inputs": {
+      "other": 27
+     },
+     "lower_bound": []
+    },
+    "dl_idx_vars": {
+     "calls": {
+      "other": {
+       "fc_certc": 417444
+      }
+     },
+     "distinct_inputs": {
+      "other": 28
+     },
+     "lower_bound": []
+    },
+    "dl_lists": {
+     "calls": {
+      "other": {
+       "fc_certc": 419574
+      }
+     },
+     "distinct_inputs": {
+      "other": 30
+     },
+     "lower_bound": []
+    },
+    "dl_nodes": {
+     "calls": {
+      "other": {
+       "fc_certc": 421617
+      }
+     },
+     "distinct_inputs": {
+      "other": 28
+     },
+     "lower_bound": []
+    },
+    "dl_num_alias": {
+     "calls": {
+      "other": {
+       "fc_certc": 417421
+      }
+     },
+     "distinct_inputs": {
+      "other": 27
+     },
+     "lower_bound": []
+    },
+    "dl_num_vars": {
+     "calls": {
+      "other": {
+       "fc_certc": 418420
+      }
+     },
+     "distinct_inputs": {
+      "other": 27
+     },
+     "lower_bound": []
+    },
+    "dl_phase": {
+     "calls": {
+      "other": {
+       "fc_certc": 1252263
+      }
+     },
+     "distinct_inputs": {
+      "other": 30
+     },
+     "lower_bound": []
+    },
+    "dl_raws": {
+     "calls": {
+      "other": {
+       "fc_certc": 417455
+      }
+     },
+     "distinct_inputs": {
+      "other": 27
+     },
+     "lower_bound": []
+    },
+    "dla_lids": {
+     "calls": {
+      "other": {
+       "fc_certc": 48
+      }
+     },
+     "distinct_inputs": {
+      "other": 2
+     },
+     "lower_bound": []
+    },
+    "dla_nonempty": {
+     "calls": {
+      "other": {
+       "fc_certc": 24
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "dla_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 48
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "dle_hi": {
+     "calls": {
+      "other": {
+       "fc_certc": 4234
+      }
+     },
+     "distinct_inputs": {
+      "other": 9
+     },
+     "lower_bound": []
+    },
+    "dle_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 6741
+      }
+     },
+     "distinct_inputs": {
+      "other": 11
+     },
+     "lower_bound": []
+    },
+    "dle_nonempty": {
+     "calls": {
+      "other": {
+       "fc_certc": 2225
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "dle_off": {
+     "calls": {
+      "other": {
+       "fc_certc": 6351
+      }
+     },
+     "distinct_inputs": {
+      "other": 9
+     },
+     "lower_bound": []
+    },
+    "dle_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 6447
+      }
+     },
+     "distinct_inputs": {
+      "other": 11
+     },
+     "lower_bound": []
+    },
+    "dlist_is_raw_only": {
+     "calls": {
+      "other": {
+       "fc_certc": 1032
+      }
+     },
+     "distinct_inputs": {
+      "other": 27
+     },
+     "lower_bound": []
+    },
+    "dlist_phase_le": {
+     "calls": {
+      "other": {
+       "fc_certc": 417421
+      }
+     },
+     "distinct_inputs": {
+      "other": 7
+     },
+     "lower_bound": []
+    },
+    "dlist_transfer_alloc": {
+     "calls": {
+      "other": {
+       "fc_certc": 3915
+      }
+     },
+     "distinct_inputs": {
+      "other": 48
+     },
+     "lower_bound": []
+    },
+    "dlist_transfer_branch_cmp": {
+     "calls": {
+      "other": {
+       "fc_certc": 143278
+      }
+     },
+     "distinct_inputs": {
+      "other": 314
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "dlist_transfer_load": {
+     "calls": {
+      "other": {
+       "fc_certc": 106612
+      }
+     },
+     "distinct_inputs": {
+      "other": 251
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "dlist_transfer_set": {
+     "calls": {
+      "other": {
+       "fc_certc": 98767
+      }
+     },
+     "distinct_inputs": {
+      "other": 344
+     },
+     "lower_bound": []
+    },
+    "dlist_transfer_store": {
+     "calls": {
+      "other": {
+       "fc_certc": 79838
+      }
+     },
+     "distinct_inputs": {
+      "other": 248
+     },
+     "lower_bound": []
+    },
+    "dnv_alias_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 11859
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "dnv_lids": {
+     "calls": {
+      "other": {
+       "fc_certc": 7906
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "dnv_non_sent": {
+     "calls": {
+      "other": {
+       "fc_certc": 3976
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "dnv_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 8149
+      }
+     },
+     "distinct_inputs": {
+      "other": 8
+     },
+     "lower_bound": []
+    },
+    "dre_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 102
+      }
+     },
+     "distinct_inputs": {
+      "other": 2
+     },
+     "lower_bound": []
+    },
+    "dre_off": {
+     "calls": {
+      "other": {
+       "fc_certc": 68
+      }
+     },
+     "distinct_inputs": {
+      "other": 2
+     },
+     "lower_bound": []
+    },
+    "dre_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 68
+      }
+     },
+     "distinct_inputs": {
+      "other": 2
+     },
+     "lower_bound": []
+    },
+    "fd_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 823
+      }
+     },
+     "distinct_inputs": {
+      "other": 42
+     },
+     "lower_bound": []
+    },
+    "fd_offset": {
+     "calls": {
+      "other": {
+       "fc_certc": 633
+      }
+     },
+     "distinct_inputs": {
+      "other": 42
+     },
+     "lower_bound": []
+    },
+    "fd_type": {
+     "calls": {
+      "other": {
+       "fc_certc": 926
+      }
+     },
+     "distinct_inputs": {
+      "other": 42
+     },
+     "lower_bound": []
+    },
+    "find_dla": {
+     "calls": {
+      "other": {
+       "fc_certc": 24
+      }
+     },
+     "distinct_inputs": {
+      "other": 1
+     },
+     "lower_bound": []
+    },
+    "find_dnv": {
+     "calls": {
+      "other": {
+       "fc_certc": 4196
+      }
+     },
+     "distinct_inputs": {
+      "other": 17
+     },
+     "lower_bound": []
+    },
+    "fs_alias": {
+     "calls": {
+      "other": {
+       "fc_certc": 20806
+      }
+     },
+     "distinct_inputs": {
+      "other": 118
+     },
+     "lower_bound": []
+    },
+    "fs_av": {
+     "calls": {
+      "other": {
+       "fc_certc": 14063
+      }
+     },
+     "distinct_inputs": {
+      "other": 121
+     },
+     "lower_bound": []
+    },
+    "fs_base": {
+     "calls": {
+      "other": {
+       "fc_certc": 15298
+      }
+     },
+     "distinct_inputs": {
+      "other": 124
+     },
+     "lower_bound": []
+    },
+    "fs_off": {
+     "calls": {
+      "other": {
+       "fc_certc": 15182
+      }
+     },
+     "distinct_inputs": {
+      "other": 117
+     },
+     "lower_bound": []
+    },
+    "fs_ty": {
+     "calls": {
+      "other": {
+       "fc_certc": 14902
+      }
+     },
+     "distinct_inputs": {
+      "other": 117
+     },
+     "lower_bound": []
+    },
+    "gv_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 192
+      }
+     },
+     "distinct_inputs": {
+      "other": 16
+     },
+     "lower_bound": []
+    },
+    "gv_init": {
+     "calls": {
+      "other": {
+       "fc_certc": 7
+      }
+     },
+     "distinct_inputs": {
+      "other": 5
+     },
+     "lower_bound": []
+    },
+    "gv_readonly": {
+     "calls": {
+      "other": {
+       "fc_certc": 20
+      }
+     },
+     "distinct_inputs": {
+      "other": 10
+     },
+     "lower_bound": []
+    },
+    "gv_type": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 10
+     },
+     "lower_bound": []
+    },
+    "ib_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 4848
+      }
+     },
+     "distinct_inputs": {
+      "other": 126
+     },
+     "lower_bound": []
+    },
+    "instantiate_param_ptr_rel": {
+     "calls": {
+      "other": {
+       "fc_certc": 85
+      }
+     },
+     "distinct_inputs": {
+      "other": 20
+     },
+     "lower_bound": []
+    },
+    "int_repr_eqb": {
+     "calls": {
+      "other": {
+       "fc_certc": 352
+      }
+     },
+     "distinct_inputs": {
+      "other": 2
+     },
+     "lower_bound": []
+    },
+    "is_supported_mem_btype": {
+     "calls": {
+      "other": {
+       "fc_certc": 1036
+      }
+     },
+     "distinct_inputs": {
+      "other": 11
+     },
+     "lower_bound": []
+    },
+    "kf_body": {
+     "calls": {
+      "other": {
+       "fc_certc": 486
+      }
+     },
+     "distinct_inputs": {
+      "other": 118
+     },
+     "lower_bound": []
+    },
+    "kf_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 103
+      }
+     },
+     "distinct_inputs": {
+      "other": 44
+     },
+     "lower_bound": []
+    },
+    "kf_params": {
+     "calls": {
+      "other": {
+       "fc_certc": 1177
+      }
+     },
+     "distinct_inputs": {
+      "other": 118
+     },
+     "lower_bound": []
+    },
+    "kf_vars": {
+     "calls": {
+      "other": {
+       "fc_certc": 162
+      }
+     },
+     "distinct_inputs": {
+      "other": 118
+     },
+     "lower_bound": []
+    },
+    "kill_dlist_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 17077
+      }
+     },
+     "distinct_inputs": {
+      "other": 36
+     },
+     "lower_bound": []
+    },
+    "kill_rel_bundle": {
+     "calls": {
+      "other": {
+       "fc_certc": 17077
+      }
+     },
+     "distinct_inputs": {
+      "other": 249
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "kp_composites": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "kp_functions": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "kp_globals": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "kp_main": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 18
+     },
+     "lower_bound": []
+    },
+    "lookup_flow_slot": {
+     "calls": {
+      "other": {
+       "fc_certc": 7784
+      }
+     },
+     "distinct_inputs": {
+      "other": 238
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "lookup_rel_callee_summary": {
+     "calls": {
+      "other": {
+       "fc_certc": 76045
+      }
+     },
+     "distinct_inputs": {
+      "other": 84
+     },
+     "lower_bound": []
+    },
+    "negate_cmp_op": {
+     "calls": {
+      "other": {
+       "fc_certc": 143254
+      }
+     },
+     "distinct_inputs": {
+      "other": 5
+     },
+     "lower_bound": []
+    },
+    "nth_z_opt": {
+     "calls": {
+      "other": {
+       "fc_certc": 278
+      }
+     },
+     "distinct_inputs": {
+      "other": 109
+     },
+     "lower_bound": []
+    },
+    "preserve_frame_slots": {
+     "calls": {
+      "other": {
+       "fc_certc": 1001
+      }
+     },
+     "distinct_inputs": {
+      "other": 64
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "ptr_rel_entailed": {
+     "calls": {
+      "other": {
+       "fc_certc": 1359005
+      }
+     },
+     "distinct_inputs": {
+      "other": 988
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "ptr_rel_eqb": {
+     "calls": {
+      "other": {
+       "fc_certc": 4800537
+      }
+     },
+     "distinct_inputs": {
+      "other": 609
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_bias": {
+     "calls": {
+      "other": {
+       "fc_certc": 1024034
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_cals": {
+     "calls": {
+      "other": {
+       "fc_certc": 1064212
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_cbnds": {
+     "calls": {
+      "other": {
+       "fc_certc": 1020194
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_cps": {
+     "calls": {
+      "other": {
+       "fc_certc": 1016130
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_cstrs": {
+     "calls": {
+      "other": {
+       "fc_certc": 1017250
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_dbs": {
+     "calls": {
+      "other": {
+       "fc_certc": 6210503
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rb_rels": {
+     "calls": {
+      "other": {
+       "fc_certc": 2793073
+      }
+     },
+     "distinct_inputs": {
+      "other": 502
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rcs_callable": {
+     "calls": {
+      "other": {
+       "fc_certc": 162
+      }
+     },
+     "distinct_inputs": {
+      "other": 86
+     },
+     "lower_bound": []
+    },
+    "rcs_ret_av": {
+     "calls": {
+      "other": {
+       "fc_certc": 70567
+      }
+     },
+     "distinct_inputs": {
+      "other": 75
+     },
+     "lower_bound": []
+    },
+    "rcs_ret_lin": {
+     "calls": {
+      "other": {
+       "fc_certc": 22555
+      }
+     },
+     "distinct_inputs": {
+      "other": 37
+     },
+     "lower_bound": []
+    },
+    "record_flow_load_alias": {
+     "calls": {
+      "other": {
+       "fc_certc": 106612
+      }
+     },
+     "distinct_inputs": {
+      "other": 424
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "refine_env_cmp": {
+     "calls": {
+      "other": {
+       "fc_certc": 143230
+      }
+     },
+     "distinct_inputs": {
+      "other": 650
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "refine_flow_slots_from_env": {
+     "calls": {
+      "other": {
+       "fc_certc": 156072
+      }
+     },
+     "distinct_inputs": {
+      "other": 650
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "refine_switch_case": {
+     "calls": {
+      "other": {
+       "fc_certc": 32
+      }
+     },
+     "distinct_inputs": {
+      "other": 24
+     },
+     "lower_bound": []
+    },
+    "refine_switch_default": {
+     "calls": {
+      "other": {
+       "fc_certc": 16
+      }
+     },
+     "distinct_inputs": {
+      "other": 12
+     },
+     "lower_bound": []
+    },
+    "rel_branch_bool_env": {
+     "calls": {
+      "other": {
+       "fc_certc": 12746
+      }
+     },
+     "distinct_inputs": {
+      "other": 152
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_branch_cmp_can_refine": {
+     "calls": {
+      "other": {
+       "fc_certc": 71639
+      }
+     },
+     "distinct_inputs": {
+      "other": 615
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_expr_eval_av": {
+     "calls": {
+      "other": {
+       "fc_certc": 365623
+      }
+     },
+     "distinct_inputs": {
+      "other": 824
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_inv_lookup": {
+     "calls": {
+      "other": {
+       "fc_certc": 6067
+      }
+     },
+     "distinct_inputs": {
+      "other": 714
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_load_result_av": {
+     "calls": {
+      "other": {
+       "fc_certc": 106612
+      }
+     },
+     "distinct_inputs": {
+      "other": 436
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_state_le": {
+     "calls": {
+      "other": {
+       "fc_certc": 856902
+      }
+     },
+     "distinct_inputs": {
+      "other": 111
+     },
+     "lower_bound": []
+    },
+    "rel_transfer_alloc": {
+     "calls": {
+      "other": {
+       "fc_certc": 3915
+      }
+     },
+     "distinct_inputs": {
+      "other": 214
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_transfer_branch_bool_cond": {
+     "calls": {
+      "other": {
+       "fc_certc": 12746
+      }
+     },
+     "distinct_inputs": {
+      "other": 192
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_transfer_branch_cmp": {
+     "calls": {
+      "other": {
+       "fc_certc": 143278
+      }
+     },
+     "distinct_inputs": {
+      "other": 656
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_transfer_load": {
+     "calls": {
+      "other": {
+       "fc_certc": 106612
+      }
+     },
+     "distinct_inputs": {
+      "other": 587
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_transfer_set": {
+     "calls": {
+      "other": {
+       "fc_certc": 98767
+      }
+     },
+     "distinct_inputs": {
+      "other": 719
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rel_transfer_store": {
+     "calls": {
+      "other": {
+       "fc_certc": 79838
+      }
+     },
+     "distinct_inputs": {
+      "other": 532
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rs_dl": {
+     "calls": {
+      "other": {
+       "fc_certc": 1975006
+      }
+     },
+     "distinct_inputs": {
+      "other": 689
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rs_env": {
+     "calls": {
+      "other": {
+       "fc_certc": 1606674
+      }
+     },
+     "distinct_inputs": {
+      "other": 689
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rs_rel": {
+     "calls": {
+      "other": {
+       "fc_certc": 1975618
+      }
+     },
+     "distinct_inputs": {
+      "other": 689
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "rs_slots": {
+     "calls": {
+      "other": {
+       "fc_certc": 1975175
+      }
+     },
+     "distinct_inputs": {
+      "other": 689
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "ss_id": {
+     "calls": {
+      "other": {
+       "fc_certc": 443
+      }
+     },
+     "distinct_inputs": {
+      "other": 40
+     },
+     "lower_bound": []
+    },
+    "store_in_frame": {
+     "calls": {
+      "other": {
+       "fc_certc": 1033
+      }
+     },
+     "distinct_inputs": {
+      "other": 36
+     },
+     "lower_bound": []
+    },
+    "strip_ptr_casts_var": {
+     "calls": {
+      "other": {
+       "fc_certc": 6209
+      }
+     },
+     "distinct_inputs": {
+      "other": 28
+     },
+     "lower_bound": []
+    },
+    "tu_cil": {
+     "calls": {
+      "other": {
+       "fc_certc": 144
+      }
+     },
+     "distinct_inputs": {
+      "other": 15
+     },
+     "lower_bound": []
+    },
+    "tu_clight": {
+     "calls": {
+      "other": {
+       "fc_certc": 144
+      }
+     },
+     "distinct_inputs": {
+      "other": 15
+     },
+     "lower_bound": []
+    },
+    "tu_exports": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 15
+     },
+     "lower_bound": []
+    },
+    "tu_imports": {
+     "calls": {
+      "other": {
+       "fc_certc": 36
+      }
+     },
+     "distinct_inputs": {
+      "other": 15
+     },
+     "lower_bound": []
+    },
+    "unwrap_int_temp": {
+     "calls": {
+      "other": {
+       "fc_certc": 6296
+      }
+     },
+     "distinct_inputs": {
+      "other": 50
+     },
+     "lower_bound": []
+    },
+    "update_flow_slots_by_store": {
+     "calls": {
+      "other": {
+       "fc_certc": 78837
+      }
+     },
+     "distinct_inputs": {
+      "other": 406
+     },
+     "lower_bound": [
+      "other"
+     ]
+    },
+    "z_in_list": {
+     "calls": {
+      "other": {
+       "fc_certc": 5150
+      }
+     },
+     "distinct_inputs": {
+      "other": 39
+     },
+     "lower_bound": []
+    }
+   },
    "core": "CilClightBridge_core",
    "directory": "verified/fc_certc",
-   "instrumented": false,
-   "library": "",
+   "instrumented": true,
+   "library": "fc_certc",
    "module": "cil_clight_bridge_core_rocq",
-   "never_called": [],
-   "not_instrumented": [
+   "never_called": [
     "implb",
     "negb",
     "fst",
@@ -33640,9 +35605,6 @@
     "bsignedness_eqb",
     "bintsize_eqb",
     "bfloatsize_eqb",
-    "btype_volatile",
-    "btype_strip_volatile",
-    "btype_eqb",
     "md_ptr_size",
     "md_big_endian",
     "md_char_signed",
@@ -33666,50 +35628,22 @@
     "cc_align_float64",
     "cil_machdep_eqb",
     "compcert_target_cfg_eqb",
-    "fd_id",
-    "fd_type",
-    "fd_offset",
     "fd_is_bitfield",
-    "cd_id",
-    "cd_is_struct",
     "cd_packed",
-    "cd_sizeof",
     "cd_alignof",
-    "cd_fields",
     "bunop_eqb",
     "bbinop_eqb",
     "cil_typeof",
-    "cil_lval_typeof",
     "cil_lval_to_expr",
-    "clight_typeof",
     "init_datum_eqb",
     "init_list_eqb",
-    "gv_id",
-    "gv_type",
-    "gv_readonly",
     "gv_volatile",
-    "gv_init",
-    "cf_id",
     "cf_return",
     "cf_params",
-    "cf_vars",
-    "cf_body",
-    "kf_id",
     "kf_return",
-    "kf_params",
-    "kf_vars",
     "kf_temps",
-    "kf_body",
     "cp_machdep",
-    "cp_composites",
-    "cp_globals",
-    "cp_functions",
-    "cp_main",
     "kp_target",
-    "kp_composites",
-    "kp_globals",
-    "kp_functions",
-    "kp_main",
     "split_bits",
     "pos_of_z",
     "expected_ptr_size",
@@ -33777,19 +35711,13 @@
     "validate_function",
     "validate_functions",
     "validate_program",
-    "ss_id",
     "ss_is_func",
     "ss_type",
     "ss_readonly",
     "ss_volatile",
     "sym_sig_eqb",
-    "tu_cil",
-    "tu_clight",
-    "tu_exports",
-    "tu_imports",
     "lookup_sym",
     "ib_name",
-    "ib_id",
     "name_eqb",
     "lookup_id_by_name",
     "lookup_name_by_id",
@@ -33839,12 +35767,7 @@
     "f_bits_decode_scaled",
     "f64_bits_to_fin_bounds",
     "f32_bits_to_fin_bounds",
-    "btype_elem_size",
-    "btype_elem_align",
     "int_bounds_of_btype",
-    "ae_get",
-    "ae_set",
-    "av_le",
     "ae_le",
     "av_is_i32_safe",
     "av_is_u32_safe",
@@ -33880,11 +35803,9 @@
     "abs_expr_ub_free",
     "refine_lt_true",
     "refine_lt_false",
-    "negate_cmp_op",
     "flip_cmp_op",
     "refine_itv_cmp",
     "refine_av_cmp",
-    "refine_env_cmp",
     "ms_base",
     "ms_off",
     "ms_ty",
@@ -33893,7 +35814,6 @@
     "cs_arg_reqs",
     "cs_ret_av",
     "cs_preserves_slots",
-    "is_supported_mem_btype",
     "av_of_loaded_btype",
     "abs_ptr_aligned_ok",
     "ptr_expr_is_aligned",
@@ -33903,16 +35823,12 @@
     "slot_preserved_by_store",
     "slots_preserved_by_store",
     "lookup_callee_summary",
-    "cn_pc",
-    "cn_instr",
     "cg_entry",
     "cg_entry_env",
     "cg_nodes",
     "inv_lookup",
     "check_edge",
     "check_call_args",
-    "refine_switch_case",
-    "refine_switch_default",
     "check_switch_cases",
     "is_num_btype",
     "refine_ptr_bool",
@@ -33931,26 +35847,16 @@
     "cfg_is_slot_preserving",
     "check_cfg_module_aux",
     "check_cfg_module",
-    "fs_base",
-    "fs_off",
-    "fs_ty",
-    "fs_av",
-    "fs_alias",
     "flow_inv_lookup",
-    "lookup_flow_slot",
     "flow_alias_le",
     "flow_slots_le",
     "check_flow_edge",
     "clear_slot_alias",
-    "clear_flow_alias",
     "set_slot_load_alias",
-    "record_flow_load_alias",
     "flow_load_result_av",
     "refine_flow_slot_from_env",
-    "refine_flow_slots_from_env",
     "update_flow_slot_by_store",
     "update_flow_slots_by_store_list",
-    "update_flow_slots_by_store",
     "check_flow_switch_cases",
     "check_cfg_node_flow",
     "check_cfg_nodes_flow",
@@ -33966,20 +35872,15 @@
     "check_flow_return_summary",
     "check_cfg_module_flow_aux",
     "check_cfg_module_flow",
-    "int_repr_eqb",
-    "btype_int_repr",
     "av_bounds_for_repr",
-    "ptr_rel_eqb",
     "cba_tmp",
     "cba_ptr",
     "cba_ir",
     "cba_nz",
-    "cba_eqb",
     "bia_tmp",
     "bia_src",
     "bia_idx",
     "bia_ir",
-    "bia_eqb",
     "pair_distinct",
     "av_is_nonnull_ptr",
     "av_ptr_align",
@@ -33994,8 +35895,6 @@
     "vars_equal_by_diff",
     "var_known_nonzero",
     "cstr_known_non_nul",
-    "strip_ptr_casts_var",
-    "unwrap_int_temp",
     "expr_int_bounds",
     "rel_ptr_add_var_rem_lb_all",
     "rel_ptr_expr_info",
@@ -34009,14 +35908,6 @@
     "cpe_ir",
     "cpe_len",
     "cpe_extra",
-    "cpe_eqb",
-    "rb_rels",
-    "rb_cstrs",
-    "rb_cbnds",
-    "rb_cals",
-    "rb_cps",
-    "rb_bias",
-    "rb_dbs",
     "ptr_rel_mentions",
     "kill_rels",
     "kill_cstrs",
@@ -34025,7 +35916,6 @@
     "kill_cps",
     "kill_bias",
     "kill_dbs",
-    "kill_rel_bundle",
     "copy_rels_for_var",
     "copy_dbs_for_var",
     "shift_rem_rels",
@@ -34036,91 +35926,35 @@
     "advance_cps_on_inc",
     "const_int_of_expr",
     "int_add_const_exact",
-    "rel_transfer_set",
     "resolve_dec_of_rels",
     "promote_copy_cstrs",
     "btype_wide_int_repr",
-    "rel_transfer_branch_cmp",
     "rel_transfer_branch_bool",
-    "rel_transfer_load",
     "store_base_var",
-    "rel_transfer_store",
     "ptr_vars_in_env",
-    "rel_transfer_alloc",
-    "ptr_rel_entailed",
-    "copy_prefix_entailed",
     "rel_bundle_le",
-    "dle_id",
-    "dle_var",
-    "dle_off",
-    "dle_hi",
-    "dle_nonempty",
-    "dla_var",
-    "dla_lids",
-    "dla_nonempty",
-    "dre_id",
-    "dre_var",
-    "dre_off",
-    "dfe_id",
-    "dfe_var",
-    "dfe_off",
-    "dnv_var",
-    "dnv_lids",
-    "dnv_non_sent",
-    "dnv_alias_var",
-    "dl_lists",
-    "dl_aliases",
-    "dl_raws",
-    "dl_frees",
-    "dl_nodes",
-    "dl_adj",
-    "dl_idx_vars",
-    "dl_num_vars",
-    "dl_num_alias",
-    "dl_frames",
-    "dl_phase",
     "ptr_var_const_offset",
     "find_dle_at",
     "find_dre_at",
     "find_dfe_at",
-    "find_dla",
-    "find_dnv",
     "list_field_valid",
     "item_field_valid",
-    "z_in_list",
     "dlist_ptr_valid_access",
     "dlist_load_u32_bounds",
-    "kill_dlist_var",
-    "dlist_transfer_set",
-    "dlist_transfer_load",
     "expr_is_zero_u32",
     "expr_is_null_ptr",
     "is_scalar_or_ptr_btype",
-    "store_in_frame",
-    "dlist_is_raw_only",
     "rhs_is_num_delta",
-    "dlist_transfer_store",
-    "dlist_transfer_branch_cmp",
     "all_lids",
     "all_rids",
     "all_fids",
     "dlist_alloc_plan_ok",
-    "dlist_transfer_alloc",
     "subset_z",
-    "dlist_phase_le",
     "dlist_state_le",
-    "rs_env",
-    "rs_slots",
-    "rs_rel",
-    "rs_dl",
-    "rel_inv_lookup",
-    "alloc_plan_lookup",
     "ae_has_bot",
-    "rel_state_le",
     "check_rel_edge",
     "rel_inv_slots_supported",
     "dcs_in_lists",
-    "dcs_in_raws",
     "dcs_in_frees",
     "dcs_in_node",
     "dcs_out_lists",
@@ -34128,10 +35962,7 @@
     "dcs_promotes_raw",
     "dcs_mod_only_dlists",
     "rcs_id",
-    "rcs_callable",
     "rcs_arg_reqs",
-    "rcs_ret_av",
-    "rcs_ret_lin",
     "rcs_preserves_slots",
     "rcs_in_slots",
     "rcs_out_slots",
@@ -34140,22 +35971,14 @@
     "rcs_in_rels",
     "rcs_in_cstrs",
     "rcs_dlist_spec",
-    "lookup_rel_callee_summary",
     "nth_expr_opt",
-    "nth_z_opt",
-    "rel_expr_eval_av",
     "rel_expr_ub_ok",
     "rel_ptr_arg_av",
     "rel_ptr_access_ok",
     "dlist_var_is_valid_node",
-    "rel_load_result_av",
     "slot_covered_by_frames",
-    "preserve_frame_slots",
     "mark_cstr_alias_nz",
     "propagate_cstr_alias_nz",
-    "rel_transfer_branch_bool_cond",
-    "rel_branch_bool_env",
-    "rel_branch_cmp_can_refine",
     "rel_cond_bool_typed",
     "check_rel_switch_cases",
     "check_rel_call_args",
@@ -34171,10 +35994,6 @@
     "build_out_slots",
     "arg_ptr_const_off",
     "slot_disjoint_from_raws",
-    "call_post_slots",
-    "call_post_rel",
-    "apply_ret_lin",
-    "check_and_apply_call_dlist",
     "check_cfg_node_rel",
     "check_cfg_nodes_rel",
     "check_cfg_fixpoint_rel",
@@ -34186,17 +36005,10 @@
     "crme_inv",
     "crme_summary",
     "check_entry_in_slots",
-    "instantiate_param_ptr_rel",
     "check_entry_rel_bundle",
     "check_entry_dlist",
-    "check_return_lin_at_node",
     "check_return_out_slots",
-    "check_return_dlist",
     "check_rel_return_summary",
-    "cfg_rel_is_slot_preserving",
-    "check_mod_frame_ranges_ok",
-    "check_dcs_mod_only_dlists",
-    "check_mod_params_ok",
     "check_cfg_module_rel_aux",
     "check_cfg_module_rel",
     "z_in_list_b",
@@ -34249,39 +36061,26 @@
     "is_skip_stmt",
     "lower_stmt",
     "lower_clight_function",
-    "api_error_code",
-    "api_error_detail",
-    "api_check_machdep",
-    "api_check_composite_env",
-    "api_cil_sizeof",
-    "api_cil_alignof",
     "api_validate_type",
     "api_validate_lval",
-    "api_validate_expr",
     "api_validate_stmt",
     "api_validate_global",
-    "api_validate_function",
-    "api_validate_program",
     "api_validate_multi_tu",
     "api_check_id_bijection",
     "api_check_tu_id_agreement",
     "api_check_tu_ids_covered",
     "api_validate_extern_spec_table",
-    "api_validate_multi_tu_checked",
     "api_norm_cil_body",
-    "api_norm_clight_body",
-    "api_abs_eval_expr",
     "api_abs_expr_ub_free",
     "api_check_cfg_fixpoint",
     "api_check_cfg_fixpoint_ext",
     "api_check_cfg_module",
     "api_check_cfg_fixpoint_flow",
     "api_check_cfg_module_flow",
-    "api_check_cfg_fixpoint_rel",
-    "api_check_cfg_module_rel",
     "api_collect_addr_taken_stmt",
     "api_lower_clight_function"
    ],
+   "not_instrumented": [],
    "sha256_ml": "b0bca814fc21e1f3397f59c72736d1f0afa90413063e4c2d4937f4908b3b5fa3",
    "sha256_mli": "9eed42b18a89a31b90cd45b155161b027116a25c9875f76a10814dda3ec7627d",
    "source": "cil-clight-bridge/rocq/extracted/cil_clight_bridge_core_rocq.ml",
@@ -34334,12 +36133,26 @@
  },
  "schema": 1,
  "second_run": {
-  "call_counts_differing": 50,
-  "functions_compared": 15763,
+  "call_counts_differing": 39,
+  "functions_compared": 16423,
   "taken_on": "2026-12-12"
  },
  "source": "tools/ledger/coverage_run.py on a checkout of the fork; reduced by tools/ledger/live_coverage.py",
  "suites": {
+  "fc_certc": {
+   "distinct_command_lines": {
+    "analysis_default": 0,
+    "analysis_test_module": 0,
+    "analysis_verified_domain": 0,
+    "loaded_code": 0,
+    "other": 41
+   },
+   "executables": {
+    "cil_clight_validator.exe": 41
+   },
+   "files": 41,
+   "unreadable_files_or_lines": 0
+  },
   "harness": {
    "distinct_command_lines": {
     "analysis_default": 834,
@@ -34380,16 +36193,16 @@
  "taken_on": "2026-12-12",
  "totals": {
   "directories": 14,
-  "directories_instrumented": 13,
+  "directories_instrumented": 14,
   "functions": 16423,
   "functions_called_in_a_default_analysis": 720,
   "functions_called_in_an_analysis": 934,
   "functions_called_in_an_analysis_only_with_a_test_module": 13,
   "functions_called_in_an_analysis_with_one_input": 127,
-  "functions_called_only_by_loaded_code_or_other": 79,
+  "functions_called_only_by_loaded_code_or_other": 246,
   "functions_called_only_with_a_verified_domain": 201,
-  "functions_never_called": 14750,
-  "functions_not_instrumented": 660,
+  "functions_never_called": 15243,
+  "functions_not_instrumented": 0,
   "modules": 51,
   "values": 968,
   "values_in_nested_modules": 1737
