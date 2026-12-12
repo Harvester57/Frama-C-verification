@@ -16,14 +16,17 @@ harmless one. What it looks for:
 - section assumptions: `Hypothesis`, `Variable` and `Context` commands, the statements generalised
   over them when the section closes, and whether an audited statement is among them;
 - assumed, never concluded: a predicate defined in the stage that audited statements take as a
-  premise and that no statement of the stage concludes. This list needs no decision: it says which
-  premises a positive witness (step 3 of the phase) has to show satisfiable.
+  premise and that no statement of the stage establishes. The list says which premises a positive
+  witness (step 3 of the phase) has to show satisfiable;
+- premises about the conclusion: such a predicate whose definition names the very function the
+  conclusion is about, so the statement assumes a property of what it concludes on.
 
-A tautology, a default-True branch or a section hypothesis needs a decision, matched against
-ledger/specreview/decisions.toml: `limitation` (the statement says less than its name; the reason
-says what), `example` (it is an instance, not a general statement) or `no_issue` (the rule flagged
-something harmless; the reason says why). A decision that matches no finding is an error; a finding
-with no decision is counted as undecided. A finding goes away when the source is fixed.
+A tautology, a default-True branch, a section hypothesis or a premise about the conclusion needs a
+decision, matched against ledger/specreview/decisions.toml: `limitation` (the statement says less
+than its name; the reason says what), `example` (it is an instance, not a general statement) or
+`no_issue` (the rule flagged something harmless; the reason says why). A decision that matches no
+finding is an error; a finding with no decision is counted as undecided. A finding goes away when
+the source is fixed.
 """
 
 from __future__ import annotations
@@ -42,37 +45,49 @@ import ledgerlib  # noqa: E402
 OUTPUT = "ledger/specreview/scan.json"
 DECISIONS = "ledger/specreview/decisions.toml"
 RESOLUTIONS = ("example", "limitation", "no_issue")
-NEEDS_DECISION = ("tautology", "default_true_branch", "section_hypothesis")
+NEEDS_DECISION = ("tautology", "default_true_branch", "section_hypothesis", "premise_about_the_conclusion")
 
 RULES = {
     "statement": "a Theorem, Lemma, Corollary, Fact, Remark, Proposition or Example with a terminated proof, "
     "as the ledger census counts them",
     "closed_statement": "no `forall` in the statement and nothing bound before its colon",
-    "premises": "the statement is split at the arrows outside brackets, after its leading `forall` binders; "
-    "the last part is the conclusion, and an `exists` or a negation ends the split",
-    "tautology": "the conclusion is `True`; or it is `L = R` or `L <-> R` with the same text for L and R; "
-    "or its text is the text of one of the statement's premises or binder types",
+    "clauses": "the statement is read through its `forall` binders, its arrows outside brackets and its "
+    "`exists`; a conjunction outside brackets gives one clause per conjunct, each with the premises met "
+    "before it. A clause is a list of premises and a conclusion; a negation ends the reading. A hypothesis "
+    "written as a binder `(H : P x)` is compared with conclusions but is not read as a premise",
+    "tautology": "a clause holds whatever the definitions are when its conclusion is `True`; or is `L = R` "
+    "or `L <-> R` with the same text for L and R; or has the text of one of its premises, of a conjunct of a "
+    "premise that is a plain conjunction, or of a binder type. A statement is a tautology, and needs a "
+    "decision, when every one of its clauses is such; a statement with some such clauses is listed under "
+    "tautological_clauses and needs none",
     "default_true_branch": "a branch `| pattern => True` of a `match` in a Definition, Fixpoint, Function or Let. "
     "Pattern classes: base (`[]`, `nil`, `O`, `0`, tuples of them), top (a constructor whose name is or ends "
     "in Top, Any, All or Unknown), wildcard (`_`, tuples of `_`), absent (`None`), constructor (any other). "
-    "The definition is concluded when a statement's conclusion names it, directly or through other "
+    "The definition is concluded when the conclusion of a clause names it, directly or through other "
     "definitions of the stage. A decision is needed for a wildcard, absent or constructor branch of a "
-    "concluded definition",
+    "concluded definition; every other branch is listed with the class that cleared it",
     "restated_by": "a statement depending on an assumption-like name whose conclusion has the text of the "
     "assumption's conclusion, or applies the same stage-defined name first",
     "section_assumption": "a `Hypothesis`, `Variable` or `Context` command between `Section` and `End`. A "
     "statement of the section depends on a bound name when its statement or proof names it, directly or "
     "through definitions and statements of the section that do. A `Variable` or `Context` name is called "
     "assumption-like when its type has `=`, `<>`, `<`, `>`, `/\\`, `\\/`, `<->`, `~`, `True` or `False` in "
-    "it. A proof can use a hypothesis without naming it (`auto`, `eauto`, `assumption`), so the names a "
+    "it, or applies a name the stage defines with result `Prop`. A proof can use a hypothesis without naming it (`auto`, `eauto`, `assumption`), so the names a "
     "statement depends on by this rule are a lower bound. A decision is therefore needed for each "
     "`Hypothesis` name, and each assumption-like name, of a section in which an audited statement is stated "
     "after it, whether or not that statement names it",
     "audited": "the statement is named by a `Print Assumptions` command in a tracked file of the stage",
+    "established": "a name is established when it is the name a clause's conclusion applies, or one side "
+    "of the relation the conclusion states, or is reached from such a name through the definitions of the "
+    "stage read the same way (a definition whose body is a `match`, `fun`, `fix`, `let` or `if` passes on "
+    "every name of its body)",
     "assumed_never_concluded": "a name defined in the stage by Definition, Fixpoint, Function or Inductive, "
-    "which an audited statement applies as a whole premise (`name args`, with no relation or connective "
-    "outside brackets), and which no statement of the stage names in its conclusion, directly or through "
-    "other definitions",
+    "which a clause of an audited statement applies as a premise or as a conjunct of one (`name args`, with "
+    "no relation or connective outside brackets), and which is not established",
+    "premise_about_the_conclusion": "an assumed, never concluded name, itself a Definition, Fixpoint or "
+    "Function, whose body names a function (Definition, Fixpoint, Function) that the conclusion of the same "
+    "clause is about: the applied name, or one side of its relation. An inductive relation taken as a "
+    "premise (an evaluation judgement) is not flagged",
 }
 
 _IDENT = re.compile(r"[A-Za-z_][\w']*")
@@ -171,45 +186,136 @@ def binder_types(binders: str) -> list[str]:
     return types
 
 
-def split_statement(statement: str) -> dict[str, Any]:
-    """Binder types, premises and conclusion of `binders : type`."""
+def split_top(text: str, token: str) -> list[str]:
+    """The parts of `text` between the occurrences of `token` outside brackets."""
+    parts = []
+    start = 0
+    while True:
+        at = find_top(text, token, start)
+        if at < 0:
+            parts.append(text[start:].strip())
+            return parts
+        parts.append(text[start:at].strip())
+        start = at + len(token)
+
+
+_ARROWS = re.compile(r"<->|->|=>|<-|:=")
+_RELATIONS = ("<>", "<=", ">=", "=", "<", ">")
+
+
+def relation_at(text: str) -> tuple[int, str] | None:
+    """The first relation sign outside brackets, arrows aside: its index and the sign."""
+    masked = _ARROWS.sub(lambda m: "\x00" * len(m.group(0)), text)
+    best: tuple[int, str] | None = None
+    for sign in _RELATIONS:
+        at = find_top(masked, sign)
+        if at >= 0 and (best is None or at < best[0] or (at == best[0] and len(sign) > len(best[1]))):
+            best = (at, sign)
+    return best
+
+
+def clauses_of(statement: str) -> dict[str, Any]:
+    """Binder types and clauses of `binders : type`.
+
+    A clause is a list of premises and one conclusion. The type is read through its `forall` binders,
+    its arrows and its `exists`; a conjunction gives one clause per conjunct, each with the premises
+    met so far, so `(A -> B) /\\ (C -> D)` has the clauses `A |- B` and `C |- D`.
+    """
     colon = find_top(statement, ":")
     binders, body = (statement[:colon], statement[colon + 1 :]) if colon >= 0 else ("", statement)
     bound = binder_types(binders)
-    premises: list[str] = []
-    body = squeeze(body)
-    while True:
-        body = unwrap(body)
-        if body.startswith("forall ") or body.startswith("forall("):
-            comma = find_top(body, ",")
-            if comma < 0:
+    clauses: list[dict[str, Any]] = []
+
+    def walk(text: str, premises: list[str]) -> None:
+        text = squeeze(text)
+        while True:
+            text = unwrap(text)
+            if text.startswith(("forall ", "forall(")):
+                comma = find_top(text, ",")
+                if comma < 0:
+                    break
+                bound.extend(binder_types(text[len("forall") : comma]))
+                text = text[comma + 1 :].strip()
+                continue
+            if text.startswith(("exists ", "exists(", "exists2 ")):
+                comma = find_top(text, ",")
+                if comma < 0:
+                    break
+                text = text[comma + 1 :].strip()
+                continue
+            if text.startswith("~"):
                 break
-            bound += binder_types(body[len("forall") : comma])
-            body = body[comma + 1 :].strip()
-            continue
-        if body.startswith(("exists ", "exists(", "exists2 ", "~")):
-            break
-        arrow = find_top(body, "->")
-        if arrow < 0:
-            break
-        premises.append(unwrap(body[:arrow]))
-        body = body[arrow + 2 :].strip()
-    return {"binder_types": bound, "premises": premises, "conclusion": unwrap(body)}
+            arrow = find_top(text, "->")
+            if arrow < 0:
+                break
+            premises = [*premises, unwrap(text[:arrow])]
+            text = text[arrow + 2 :].strip()
+        conjuncts = split_top(text, "/\\")
+        if len(conjuncts) > 1:
+            for conjunct in conjuncts:
+                walk(conjunct, premises)
+        else:
+            clauses.append({"premises": premises, "conclusion": unwrap(text)})
+
+    walk(body, [])
+    return {"binder_types": bound, "clauses": clauses}
 
 
-def tautology(parts: dict[str, Any]) -> str | None:
-    conclusion = parts["conclusion"]
+def premise_atoms(clause: dict[str, Any]) -> list[str]:
+    """The premises of a clause, a plain conjunction counted as its conjuncts.
+
+    A premise that starts with a quantifier or holds an arrow is kept whole: its conjuncts are under
+    its own binders and premises, and say nothing by themselves.
+    """
+    atoms = []
+    for premise in clause["premises"]:
+        whole = premise.startswith(("forall ", "forall(", "exists ", "exists(", "fun ")) or find_top(premise, "->") >= 0
+        atoms += [premise] if whole else [unwrap(atom) for atom in split_top(premise, "/\\")]
+    return atoms
+
+
+def conclusion_heads(conclusion: str) -> set[str]:
+    """The names a conclusion establishes something about: the applied name, or the two sides of a relation."""
+    text = unwrap(conclusion)
+    if text.startswith("~"):
+        return set()
+    for connective in ("<->", "\\/"):
+        sides = split_top(text, connective)
+        if len(sides) > 1:
+            return set().union(*(conclusion_heads(side) for side in sides))
+    relation = relation_at(text)
+    if relation and relation[0] > 0:
+        at, sign = relation
+        return {h for h in (head_of(text[:at]), head_of(text[at + len(sign) :])) if h}
+    head = head_of(text)
+    return {head} if head else set()
+
+
+def clause_tautology(clause: dict[str, Any], bound: list[str]) -> str | None:
+    """Why the clause holds whatever the definitions are, or None."""
+    conclusion = clause["conclusion"]
     if conclusion == "True":
         return "conclusion_true"
     for operator in ("<->", "="):
-        at = find_top(conclusion, operator)
-        if at > 0 and find_top(conclusion, operator, at + len(operator)) < 0:
-            left, right = unwrap(conclusion[:at]), unwrap(conclusion[at + len(operator) :])
-            if left and left == right:
-                return "same_text_on_both_sides"
-    if conclusion in parts["premises"] or conclusion in [unwrap(t) for t in parts["binder_types"]]:
+        sides = split_top(conclusion, operator)
+        if len(sides) == 2 and sides[0] and unwrap(sides[0]) == unwrap(sides[1]):
+            return "same_text_on_both_sides"
+    if conclusion in clause["premises"] or conclusion in premise_atoms(clause) or conclusion in bound:
         return "conclusion_is_a_premise"
     return None
+
+
+def tautology(parts: dict[str, Any]) -> dict[str, Any] | None:
+    """The clauses of the statement that hold whatever the definitions are, or None when there is none.
+
+    `whole` says every clause does: then the statement is true of any function.
+    """
+    bound = [unwrap(t) for t in parts["binder_types"]]
+    why = [clause_tautology(clause, bound) for clause in parts["clauses"]]
+    found = sorted({w for w in why if w})
+    if not found:
+        return None
+    return {"why": found, "clauses": len(why), "tautological": sum(1 for w in why if w), "whole": all(why)}
 
 
 def statements_of(src: str) -> list[dict[str, Any]]:
@@ -253,7 +359,7 @@ def definitions_of(src: str) -> list[dict[str, Any]]:
         body = src[start.end() : end.start() if end else len(src)]
         names = [start.group(2)]
         if start.group(1) in ("Fixpoint", "Inductive", "CoInductive", "Function"):
-            names += re.findall(r"\bwith\s+([A-Za-z_][\w']*)\s*[({:]", body)
+            names += re.findall(r"(?m)^[ \t]*with\s+([A-Za-z_][\w']*)\s*[({:]", body)
         found.append(
             {"kind": start.group(1), "name": start.group(2), "names": names, "at": start.start(), "body": body}
         )
@@ -338,9 +444,44 @@ def head_of(prop: str) -> str | None:
 def predicate_head(premise: str) -> str | None:
     """The applied name when the premise is `name args`, with no relation or connective outside brackets."""
     text = unwrap(premise)
-    if any(find_top(text, token) >= 0 for token in ("<->", "/\\", "\\/", "<>", "<=", ">=", "=", "<", ">", "~")):
+    if text.startswith(("~", "forall ", "forall(", "exists ", "exists(", "fun ")) or relation_at(text):
+        return None
+    if any(find_top(text, t) >= 0 for t in ("->", "/\\", "\\/")):
         return None
     return head_of(text)
+
+
+_PROP_SIGNATURE = re.compile(r":\s*(?:[^:]*->\s*)?Prop\s*$")
+
+
+def definition_signature(definition: dict[str, Any]) -> tuple[str, str | None]:
+    """The text of a definition before its `:=`, and the text after it (None when there is none)."""
+    at = find_top(definition["body"], ":=")
+    if at < 0:
+        return squeeze(definition["body"]), None
+    return squeeze(definition["body"][:at]), squeeze(definition["body"][at + 2 :])
+
+
+def definition_heads(definition: dict[str, Any]) -> set[str]:
+    """The names the body of a definition establishes something about, when it reads as a proposition."""
+    if definition["kind"] in ("Inductive", "CoInductive"):
+        return set()
+    _, rhs = definition_signature(definition)
+    if rhs is None:
+        return set()
+    if rhs.startswith(("match ", "fun ", "fix ", "let ", "if ")):
+        return _idents(rhs)
+    return set().union(*(conclusion_heads(c["conclusion"]) for c in clauses_of(": " + rhs)["clauses"]))
+
+
+def reach(start: set[str], through: dict[str, set[str]]) -> set[str]:
+    """The names reached from `start` by following `through`, among its keys."""
+    reached: set[str] = set()
+    frontier = {name for name in start if name in through}
+    while frontier:
+        reached |= frontier
+        frontier = {used for name in frontier for used in through[name] if used in through} - reached
+    return reached
 
 
 def audited_names(root: Path, stage_dir: str) -> set[tuple[str, str]]:
@@ -366,25 +507,35 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
         src = ledgerlib.strip_comments(ledgerlib.read_text(root / rel))
         statements = statements_of(src)
         for st in statements:
-            st["parts"] = split_statement(st["text"])
+            st["parts"] = clauses_of(st["text"])
             st["audited"] = is_audited(rel, st["name"])
         parsed[rel] = {"src": src, "statements": statements, "definitions": definitions_of(src)}
 
-    # Which definitions a conclusion reaches, through the bodies of the stage's definitions.
+    # Which definitions the conclusions reach, through the definitions of the stage. `concluded` follows
+    # every name of a conclusion and of a body: it says a definition has a part in some conclusion.
+    # `concluded_heads` follows only the name a conclusion, or a body read as a proposition, is about:
+    # it says some statement establishes the predicate.
     bodies: dict[str, set[str]] = {}
+    body_heads: dict[str, set[str]] = {}
+    functions: set[str] = set()
+    propositions: set[str] = set()
     for data in parsed.values():
         for d in data["definitions"]:
             used = _idents(d["body"])
+            heads = definition_heads(d)
+            signature, _ = definition_signature(d)
             for name in d["names"]:
                 bodies.setdefault(name, set()).update(used)
-    concluded: set[str] = set()
-    frontier = set()
-    for data in parsed.values():
-        for st in data["statements"]:
-            frontier |= _idents(st["parts"]["conclusion"]) & bodies.keys()
-    while frontier:
-        concluded |= frontier
-        frontier = {used for name in frontier for used in bodies[name] if used in bodies} - concluded
+                body_heads.setdefault(name, set()).update(heads)
+            if d["kind"] not in ("Inductive", "CoInductive"):
+                functions.update(d["names"])
+            if _PROP_SIGNATURE.search(signature) or (
+                d["kind"] in ("Inductive", "CoInductive") and re.search(r"\bProp\b", signature)
+            ):
+                propositions.update(d["names"])
+    conclusions = [c["conclusion"] for p in parsed.values() for st in p["statements"] for c in st["parts"]["clauses"]]
+    concluded = reach({name for c in conclusions for name in _idents(c)}, bodies)
+    concluded_heads = reach({name for c in conclusions for name in conclusion_heads(c)}, body_heads)
 
     closed = 0
     total = 0
@@ -392,29 +543,47 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
     branch_classes: Counter[str] = Counter()
     sections_out: list[dict[str, Any]] = []
     premise_heads: dict[str, list[str]] = {}
+    circular: dict[str, dict[str, set[str]]] = {}
+    partial: list[dict[str, Any]] = []
+    kind_of: dict[str, str] = {
+        name: d["kind"] for data in parsed.values() for d in data["definitions"] for name in d["names"]
+    }
+    cleared: list[dict[str, Any]] = []
     for rel, data in parsed.items():
         short = rel[len(stage_dir) + 1 :]
         src = data["src"]
         for st in data["statements"]:
             total += 1
             closed += int(st["closed"])
-            why = tautology(st["parts"])
-            if why:
-                hits.append(
-                    {
-                        "kind": "tautology",
-                        "file": short,
-                        "line": st["line"],
-                        "name": st["name"],
-                        "why": why,
-                        "audited": st["audited"],
-                    }
-                )
+            verdict = tautology(st["parts"])
+            if verdict:
+                finding = {
+                    "file": short,
+                    "line": st["line"],
+                    "name": st["name"],
+                    "why": verdict["why"],
+                    "clauses": verdict["clauses"],
+                    "tautological": verdict["tautological"],
+                    "audited": st["audited"],
+                }
+                if verdict["whole"]:
+                    hits.append({"kind": "tautology", **finding})
+                else:
+                    partial.append(finding)
             if st["audited"]:
-                for premise in st["parts"]["premises"]:
-                    head = predicate_head(premise)
-                    if head and head in bodies and head not in concluded:
-                        premise_heads.setdefault(head, []).append(f"{Path(short).stem}.{st['name']}")
+                for clause in st["parts"]["clauses"]:
+                    about = conclusion_heads(clause["conclusion"])
+                    for premise in premise_atoms(clause):
+                        head = predicate_head(premise)
+                        if not head or head not in bodies or head in concluded_heads:
+                            continue
+                        label = f"{Path(short).stem}.{st['name']}"
+                        premise_heads.setdefault(head, []).append(label)
+                        shared = (bodies[head] & about & functions) - {head}
+                        if shared and kind_of[head] not in ("Inductive", "CoInductive"):
+                            about_it = circular.setdefault(head, {"statements": set(), "shares": set()})
+                            about_it["statements"].add(label)
+                            about_it["shares"] |= shared
         for d in data["definitions"]:
             if d["kind"] in ("Inductive", "CoInductive"):
                 continue
@@ -423,18 +592,18 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
             for pattern, branches in sorted(patterns.items()):
                 cls = pattern_class(pattern)
                 branch_classes[f"{role}:{cls}"] += branches
+                branch = {
+                    "file": short,
+                    "line": src.count("\n", 0, d["at"]) + 1,
+                    "name": d["name"],
+                    "pattern": pattern,
+                    "pattern_class": cls,
+                    "branches": branches,
+                }
                 if role == "concluded" and cls in ("wildcard", "absent", "constructor"):
-                    hits.append(
-                        {
-                            "kind": "default_true_branch",
-                            "file": short,
-                            "line": src.count("\n", 0, d["at"]) + 1,
-                            "name": d["name"],
-                            "pattern": pattern,
-                            "pattern_class": cls,
-                            "branches": branches,
-                        }
-                    )
+                    hits.append({"kind": "default_true_branch", **branch})
+                else:
+                    cleared.append({**branch, "cleared_as": "not_concluded" if role == "not_concluded" else cls})
         for section in sections_of(src):
             assumed = assumptions_of(src, section)
             if not assumed:
@@ -445,6 +614,7 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
             other_text = "".join(p["src"] for r, p in parsed.items() if r != rel)
             bound_out = []
             for a in assumed:
+                a["assumption_like"] = a["assumption_like"] or head_of(a["type"]) in propositions
                 dependents = {a["name"]}
                 changed = True
                 while changed:
@@ -458,19 +628,16 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
                             dependents.add(s["name"])
                             changed = True
                 using = [s for s in inside_sts if s["name"] in dependents]
-                hypothesis_conclusion = split_statement(": " + a["type"])["conclusion"] if a["type"] else ""
-                head = head_of(hypothesis_conclusion)
+                assumed_texts = (
+                    {c["conclusion"] for c in clauses_of(": " + a["type"])["clauses"]} if a["type"] else set()
+                )
+                assumed_heads = {h for text in assumed_texts for h in conclusion_heads(text)} & bodies.keys()
 
                 def restates(
-                    st: dict[str, Any], assumed_text: str = hypothesis_conclusion, assumed_head: str | None = head
+                    st: dict[str, Any], texts: set[str] = assumed_texts, heads: set[str] = assumed_heads
                 ) -> bool:
-                    concluded_text = st["parts"]["conclusion"]
-                    if not assumed_text:
-                        return False
-                    same_head = (
-                        assumed_head is not None and assumed_head in bodies and head_of(concluded_text) == assumed_head
-                    )
-                    return concluded_text == assumed_text or same_head
+                    stated = [c["conclusion"] for c in st["parts"]["clauses"]]
+                    return any(text in texts or conclusion_heads(text) & heads for text in stated)
 
                 entry = {
                     "command": a["command"],
@@ -510,16 +677,30 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
         where = next(
             (rel[len(stage_dir) + 1 :], d) for rel, p in parsed.items() for d in p["definitions"] if name in d["names"]
         )
+        place = {
+            "file": where[0],
+            "line": parsed[f"{stage_dir}/{where[0]}"]["src"].count("\n", 0, where[1]["at"]) + 1,
+            "name": name,
+            "defined_by": where[1]["kind"],
+        }
         assumed_out.append(
             {
-                "file": where[0],
-                "line": parsed[f"{stage_dir}/{where[0]}"]["src"].count("\n", 0, where[1]["at"]) + 1,
-                "name": name,
-                "defined_by": where[1]["kind"],
+                **place,
                 "audited_statements_assuming": len(set(users)),
                 "first": sorted(set(users))[:3],
+                "about_the_conclusion": name in circular,
             }
         )
+        if name in circular:
+            hits.append(
+                {
+                    "kind": "premise_about_the_conclusion",
+                    **place,
+                    "shares": sorted(circular[name]["shares"]),
+                    "audited_statements": len(circular[name]["statements"]),
+                    "first": sorted(circular[name]["statements"])[:3],
+                }
+            )
     hits.sort(key=lambda h: (h["kind"], h["file"], h["line"], h["name"], h.get("pattern", "")))
     return {
         "statements": total,
@@ -527,8 +708,13 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
         "audited_statements_named": len(audited),
         "audited_statements_found": sum(1 for p in parsed.values() for s in p["statements"] if s["audited"]),
         "default_true_branches": dict(sorted(branch_classes.items())),
+        "default_true_branches_cleared_by_rule": sorted(
+            cleared, key=lambda b: (b["file"], b["line"], b["name"], b["pattern"])
+        ),
+        "section_commands": dict(sorted(Counter(b["command"] for sec in sections_out for b in sec["bound"]).items())),
         "sections_with_assumptions": sections_out,
         "assumed_never_concluded": assumed_out,
+        "tautological_clauses": sorted(partial, key=lambda f: (f["file"], f["line"])),
         "hits": hits,
     }
 
@@ -596,6 +782,13 @@ def build(root: Path = ledgerlib.REPO_ROOT) -> dict[str, Any]:
             "undecided": {kind: undecided[kind] for kind in NEEDS_DECISION},
             "sections_with_assumptions": sum(len(s["sections_with_assumptions"]) for s in stages.values()),
             "assumed_never_concluded": sum(len(s["assumed_never_concluded"]) for s in stages.values()),
+            "statements_with_a_tautological_clause": sum(len(s["tautological_clauses"]) for s in stages.values()),
+            "section_names_bound": dict(
+                sorted(sum((Counter(s["section_commands"]) for s in stages.values()), Counter()).items())
+            ),
+            "default_true_branches": dict(
+                sorted(sum((Counter(s["default_true_branches"]) for s in stages.values()), Counter()).items())
+            ),
         },
         "stages": stages,
     }
