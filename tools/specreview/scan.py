@@ -45,14 +45,17 @@ import ledgerlib  # noqa: E402
 OUTPUT = "ledger/specreview/scan.json"
 DECISIONS = "ledger/specreview/decisions.toml"
 RESOLUTIONS = ("example", "limitation", "no_issue")
+# What a decision rests on: the definition read, the statement that uses it read as well, or the use
+# taken from a read-only review of the stage.
+READ = ("definition", "definition_and_use", "definition_use_from_review")
 NEEDS_DECISION = ("tautology", "default_true_branch", "section_hypothesis", "premise_about_the_conclusion")
 
 RULES = {
     "statement": "a Theorem, Lemma, Corollary, Fact, Remark, Proposition or Example with a terminated proof, "
     "as the ledger census counts them",
     "closed_statement": "no `forall` in the statement and nothing bound before its colon",
-    "clauses": "the statement is read through its `forall` binders, its arrows outside brackets and its "
-    "`exists`; a conjunction outside brackets gives one clause per conjunct, each with the premises met "
+    "clauses": "the statement is read through its `forall` binders, its arrows outside brackets, its "
+    "`exists` and a leading `let ... in`; a conjunction outside brackets gives one clause per conjunct, each with the premises met "
     "before it. A clause is a list of premises and a conclusion; a negation ends the reading. A hypothesis "
     "written as a binder `(H : P x)` is compared with conclusions but is not read as a premise",
     "tautology": "a clause holds whatever the definitions are when its conclusion is `True`; or is `L = R` "
@@ -242,6 +245,12 @@ def clauses_of(statement: str) -> dict[str, Any]:
                 if comma < 0:
                     break
                 text = text[comma + 1 :].strip()
+                continue
+            if text.startswith("let "):
+                body_at = find_top(text, " in ")
+                if body_at < 0:
+                    break
+                text = text[body_at + len(" in ") :].strip()
                 continue
             if text.startswith("~"):
                 break
@@ -729,15 +738,19 @@ def load_decisions(root: Path) -> dict[tuple[str, str, str, str, str], dict[str,
         return {}
     decisions = {}
     for entry in tomllib.loads(ledgerlib.read_text(path)).get("decision", []):
-        missing = [k for k in ("stage", "kind", "file", "name", "resolution", "reason") if not entry.get(k)]
-        if missing or entry.get("resolution") not in RESOLUTIONS or entry.get("kind") not in NEEDS_DECISION:
+        missing = [k for k in ("stage", "kind", "file", "name", "resolution", "read", "reason") if not entry.get(k)]
+        known = (
+            entry.get("resolution") in RESOLUTIONS and entry.get("kind") in NEEDS_DECISION and entry.get("read") in READ
+        )
+        if missing or not known:
             raise SystemExit(
-                f"{DECISIONS}: entry {entry.get('stage')}/{entry.get('name')}: missing {missing} or bad kind/resolution"
+                f"{DECISIONS}: entry {entry.get('stage')}/{entry.get('name')}: missing {missing} "
+                "or bad kind/resolution/read"
             )
         key = (entry["stage"], entry["kind"], entry["file"], entry["name"], entry.get("pattern", ""))
         if key in decisions:
             raise SystemExit(f"{DECISIONS}: two decisions for {key}")
-        decisions[key] = {"resolution": entry["resolution"], "reason": entry["reason"]}
+        decisions[key] = {"resolution": entry["resolution"], "read": entry["read"], "reason": entry["reason"]}
     return decisions
 
 
@@ -748,6 +761,8 @@ def build(root: Path = ledgerlib.REPO_ROOT) -> dict[str, Any]:
     totals: Counter[str] = Counter()
     undecided: Counter[str] = Counter()
     decided: Counter[str] = Counter()
+    by_resolution: Counter[str] = Counter()
+    by_read: Counter[str] = Counter()
     for stage in ledgerlib.load_registry():
         result = scan_stage(root, stage["dir"])
         for hit in result["hits"]:
@@ -757,6 +772,8 @@ def build(root: Path = ledgerlib.REPO_ROOT) -> dict[str, Any]:
                 hit["decision"] = decisions[key]
                 used.add(key)
                 decided[hit["kind"]] += 1
+                by_resolution[decisions[key]["resolution"]] += 1
+                by_read[decisions[key]["read"]] += 1
             else:
                 hit["decision"] = None
                 undecided[hit["kind"]] += 1
@@ -780,6 +797,8 @@ def build(root: Path = ledgerlib.REPO_ROOT) -> dict[str, Any]:
             "hits": {kind: totals[kind] for kind in NEEDS_DECISION},
             "decided": {kind: decided[kind] for kind in NEEDS_DECISION},
             "undecided": {kind: undecided[kind] for kind in NEEDS_DECISION},
+            "decisions_by_resolution": {resolution: by_resolution[resolution] for resolution in RESOLUTIONS},
+            "decisions_by_what_was_read": {read: by_read[read] for read in READ},
             "sections_with_assumptions": sum(len(s["sections_with_assumptions"]) for s in stages.values()),
             "assumed_never_concluded": sum(len(s["assumed_never_concluded"]) for s in stages.values()),
             "statements_with_a_tautological_clause": sum(len(s["tautological_clauses"]) for s in stages.values()),
