@@ -64,8 +64,10 @@ RULES = {
     "statement of the section depends on a bound name when its statement or proof names it, directly or "
     "through definitions and statements of the section that do. A `Variable` or `Context` name is called "
     "assumption-like when its type has `=`, `<>`, `<`, `>`, `/\\`, `\\/`, `<->`, `~`, `True` or `False` in "
-    "it. A decision is needed for each `Hypothesis` name, and each assumption-like name, that an audited "
-    "statement depends on",
+    "it. A proof can use a hypothesis without naming it (`auto`, `eauto`, `assumption`), so the names a "
+    "statement depends on by this rule are a lower bound. A decision is therefore needed for each "
+    "`Hypothesis` name, and each assumption-like name, of a section in which an audited statement is stated "
+    "after it, whether or not that statement names it",
     "audited": "the statement is named by a `Print Assumptions` command in a tracked file of the stage",
     "assumed_never_concluded": "a name defined in the stage by Definition, Fixpoint, Function or Inductive, "
     "which an audited statement applies as a whole premise (`name args`, with no relation or connective "
@@ -477,6 +479,7 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
                     "assumption_like": a["assumption_like"],
                     "statements_depending": len(using),
                     "audited_depending": sorted(s["name"] for s in using if s["audited"]),
+                    "audited_stated_after": sorted(s["name"] for s in inside_sts if s["audited"] and s["at"] > a["at"]),
                     "named_outside_the_section": sorted(
                         s["name"]
                         for s in using
@@ -486,7 +489,7 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
                     "restated_by": sorted(s["name"] for s in using if a["assumption_like"] and restates(s)),
                 }
                 bound_out.append(entry)
-                if a["assumption_like"] and entry["audited_depending"]:
+                if a["assumption_like"] and entry["audited_stated_after"]:
                     hits.append(
                         {
                             "kind": "section_hypothesis",
@@ -494,6 +497,7 @@ def scan_stage(root: Path, stage_dir: str) -> dict[str, Any]:
                             "line": src.count("\n", 0, a["at"]) + 1,
                             "name": f"{section['name']}.{a['name']}",
                             "command": a["command"],
+                            "audited_stated_after": entry["audited_stated_after"],
                             "audited_depending": entry["audited_depending"],
                             "restated_by": entry["restated_by"],
                         }
