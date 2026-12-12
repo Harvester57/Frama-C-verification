@@ -382,7 +382,17 @@ def record(root: Path, kind: str, results: list[dict[str, Any]], image: str) -> 
     """Write the entries of this run to the committed record. A harness error is recorded as such."""
     today = datetime.date.today().isoformat()
     ids: dict[str, str] = {}
-    version = _stock_version(image) if kind == "differential" else ""
+    versions: dict[str, str] = {}
+
+    def stock(names: list[str]) -> str:
+        """The version of the first of these images that has a `frama-c` command."""
+        for name in names:
+            if name not in versions:
+                versions[name] = _stock_version(name)
+            if versions[name]:
+                return versions[name]
+        return ""
+
     by_kind: dict[str, dict[str, dict[str, Any]]] = {kind: {}}
     for result in results:
         stage = result["stage"]
@@ -401,11 +411,14 @@ def record(root: Path, kind: str, results: list[dict[str, Any]], image: str) -> 
         if "host_script" in result:
             # One script of the host may be the stage's script of both kinds.
             covered = [k for k in replays.KINDS if replays.script_of(root, stage, k) == result["host_script"]]
-        elif version:
-            entry["frama_c"] = version
         for k in covered:
             located = replays.script_of(root, stage, k)
-            by_kind.setdefault(k, {})[stage] = dict(entry, script=located, inputs=replays.inputs_digest(root, stage, k))
+            written = dict(entry, script=located, inputs=replays.inputs_digest(root, stage, k))
+            # A host script names its images itself; a container run uses the one image it was given.
+            version = stock(names if "host_script" in result else [image]) if k == "differential" else ""
+            if version:
+                written["frama_c"] = version
+            by_kind.setdefault(k, {})[stage] = written
     registered = [s["dir"] for s in ledgerlib.load_registry()]
     for stage in sorted({r["stage"] for r in results} - set(registered)):
         print(f"not recorded: {stage} is not a registered stage", flush=True)
