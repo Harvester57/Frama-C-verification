@@ -9,7 +9,12 @@
 # concretisation  the predicates that relate an abstract value to concrete ones
 # under   definitions that under-approximate, each with the statement of the stage that says so
 #         (every concrete value of the result is one of the exact set); for them the value that stands
-#         for no concrete value is the least precise one
+#         for no concrete value is the least precise one. A definition that only applies one of them
+#         takes its direction. The harness asks a direction of every mutated definition whose name
+#         says `under`, and of no other: one that under-approximates under another name is not seen.
+# direction_undeclared  definitions named as under-approximations about whose concrete values the stage
+#         has no statement, each with what was read: a whole value put for their body is in neither class
+# exact   the stage has no abstract values: an argument returned unchanged is a wrong answer there
 # sample  { per_definition = N }: a run takes N mutants of each definition, one operator after the other
 # must_be_killed  mutants that the stage's theorems are known to reject; the run is void otherwise
 # grid_module     the stage's file under tools/specreview/grids/ (grids, decision procedures); a stage
@@ -46,5 +51,214 @@ complement_under = "IvalArith.complement_under_sound"
 
 [[stages.ival-verified.must_be_killed]]
 definition = "mem"
+operator = "const"
+replacement = "true"
+
+# No grid: a mutant of this stage is killed or survives, and no survivor is classified.
+[stages.offsetmap-verified]
+protected = [
+  # concretisation
+  "gamma_offsetmap", "gamma_slice", "gamma_v", "gamma_bit", "gamma_v_conflated", "gamma_vou_val",
+  "gamma_v_masked", "gamma_v_masked_conflated", "gamma_flags_bit", "gamma_flags_word", "gamma_itvs",
+  "in_itv_list", "gamma_ival_in", "bound_le", "bound_ge", "gamma_ival_in_ext", "gamma_stitch",
+  "gamma_param_span", "gamma_om_contents", "gamma_om_mem",
+  # well-formedness
+  "wf_offsetmap", "wf_slices_from", "wf_slice", "wf_vou", "wf_v_scalar", "wf_itvs", "wf_itv_list",
+  "wf_itv_list_above", "wf_ival_in", "wf_ival_in_ext", "wf_validity", "valid_access", "wf_tr_offset",
+  "wf_v_scalar_canon", "wf_vou_canon", "wf_param_span",
+  # words the statements are written with
+  "om_size", "om_last_hi", "mem_read_slice", "mem_write_slice", "is_weak_validity",
+]
+concretisation = [
+  "gamma_offsetmap", "gamma_slice", "gamma_v", "gamma_bit", "gamma_v_conflated", "gamma_vou_val",
+  "gamma_v_masked", "gamma_v_masked_conflated", "gamma_flags_bit", "gamma_flags_word", "gamma_itvs",
+  "gamma_ival_in", "gamma_ival_in_ext", "gamma_stitch", "gamma_param_span", "gamma_om_contents", "gamma_om_mem",
+]
+
+[stages.offsetmap-verified.top]
+"v_or_uninit" = ["mk_vou (mk_v_flags false true) VTop"]
+"v_flags" = ["mk_v_flags false true"]
+"int_intervals" = ["IItvTop"]
+"v_scalar" = ["VTop"]
+
+[stages.offsetmap-verified.bottom]
+"v_or_uninit" = ["mk_vou (mk_v_flags true false) VBot"]
+"v_flags" = ["mk_v_flags true false"]
+"int_intervals" = ["IItvBot"]
+"v_scalar" = ["VBot"]
+"or_bottom offsetmap" = ["Bottom"]
+"or_bottom slice" = ["Bottom"]
+
+[stages.offsetmap-verified.const]
+"bool" = ["true", "false"]
+
+[stages.offsetmap-verified.under]
+itv_from_ival_size_under = "IntIntervals.itv_from_ival_size_under_sound"
+itv_from_ival_size_under_ext = "IntIntervalsExt.itv_from_ival_size_under_ext_sound"
+
+[stages.offsetmap-verified.direction_undeclared]
+om_update_under_approx = "a test, with a bool for result: it says whether an update approximates, and is not an approximation of anything itself"
+om_update_under = "NegativeWitnesses.fixed_update_under_satisfies_spec proves update_under_spec of it: on an overlap the result admits no memory the argument does not, and on an exact write at one offset it admits the written memory. Outside those two cases no statement says which result is the careful one"
+
+[[stages.offsetmap-verified.must_be_killed]]
+definition = "itv_mem"
+operator = "const"
+replacement = "true"
+
+# No grid, and no abstract values: the stage is a finite map, its statements are equations on `pt_find`.
+[stages.hptmap-verified]
+exact = true
+protected = [
+  "pt_find", "pt_find_aux", "encode_key", "ps_mem", "pt_mem", "ne_prefix", "ne_bit", "mask_prefix", "match_prefix",
+]
+
+[stages.hptmap-verified.const]
+"bool" = ["true", "false"]
+
+[[stages.hptmap-verified.must_be_killed]]
+definition = "pt_is_empty"
+operator = "const"
+replacement = "true"
+
+# No grid. Two files of this stage define most names: the operations are the wrappers of FvalApi.v, and the
+# definitions the statements are about are the ones those wrappers call through their module.
+[stages.fval-verified]
+protected = [
+  "gamma", "wf", "gamma_cc32", "gamma_cc64", "flt_le", "flt_lt", "is_flocq_rounded", "pos_fin_le_Z",
+  "in_z_ranges", "ranges_disjoint",
+]
+concretisation = ["gamma", "gamma_cc32", "gamma_cc64"]
+
+[stages.fval-verified.top]
+"fval prec emax" = ["FvalSpec.top prec emax"]
+"fval (prec_of p) (emax_of p)" = ["FvalSpec.top (prec_of p) (emax_of p)"]
+"fval default_prec default_emax" = ["FvalSpec.top default_prec default_emax"]
+"or_bottom (fval prec emax)" = ["Value (FvalSpec.top prec emax)"]
+"or_bottom (fval (prec_of p) (emax_of p))" = ["Value (FvalSpec.top (prec_of p) (emax_of p))"]
+"or_bottom (fval default_prec default_emax)" = ["Value (FvalSpec.top default_prec default_emax)"]
+"truth" = ["Unknown"]
+
+[stages.fval-verified.bottom]
+"or_bottom (fval prec emax)" = ["Bottom"]
+"or_bottom (fval (prec_of p) (emax_of p))" = ["Bottom"]
+"or_bottom (fval default_prec default_emax)" = ["Bottom"]
+"or_bottom (fval prec emax * fval prec emax)" = ["Bottom"]
+"or_bottom (fval (prec_of p) (emax_of p) * fval (prec_of p) (emax_of p))" = ["Bottom"]
+"or_bottom (fval p e)" = ["Bottom"]
+"or_bottom (fval p2 e2)" = ["Bottom"]
+"or_bottom (fval (prec_of Double) (emax_of Double))" = ["Bottom"]
+"or_bottom (fval (prec_of Single) (emax_of Single))" = ["Bottom"]
+"or_bottom (fval (prec_of src) (emax_of src))" = ["Bottom"]
+"or_bottom (Z * Z)" = ["Bottom"]
+
+[stages.fval-verified.const]
+"bool" = ["true", "false"]
+
+[[stages.fval-verified.must_be_killed]]
+definition = "neg"
+file = "FvalArith.v"
+operator = "arg"
+replacement = "v"
+
+# No grid.
+[stages.cvalue-verified]
+protected = [
+  # concretisation
+  "gamma_cval", "gamma_int_set", "gamma_ival", "gamma_ival_f32", "gamma_ival_f64", "gamma_ival_int",
+  "gamma_cc_val", "gamma_cc_val_s", "gamma_cc_val_u", "gamma_cval_pair", "gamma_cvou_bit", "gamma_cvou_val",
+  "gamma_cvou_word", "gamma_cvou_word_conflated", "bit_gamma",
+  # well-formedness
+  "wf_base_set", "wf_cval", "wf_cval_entry", "wf_int_set", "wf_ival", "wf_block_map", "wf_cval_pair", "wf_cvou",
+  "sorted_strict", "state_wf",
+  # words the statements are written with
+  "base_set_mem", "base_set_subset", "eval_crel", "state_covers", "ival_is_int_only", "ival_non_bottom",
+]
+concretisation = [
+  "gamma_cval", "gamma_int_set", "gamma_ival", "gamma_ival_f32", "gamma_ival_f64", "gamma_ival_int",
+  "gamma_cc_val", "gamma_cc_val_s", "gamma_cc_val_u", "gamma_cval_pair", "gamma_cvou_bit", "gamma_cvou_val",
+  "gamma_cvou_word", "gamma_cvou_word_conflated", "bit_gamma",
+]
+
+[stages.cvalue-verified.top]
+"ival" = ["ITop IvalSpec.top"]
+"cval" = ["CVTop BSTop 0"]
+"ctruth" = ["CTUnknown"]
+"base_set" = ["BSTop"]
+"IvalSpec.itv" = ["IvalSpec.top"]
+"bit_value" = ["BBoth"]
+
+[stages.cvalue-verified.bottom]
+"ival" = ["ISet nil"]
+"cval" = ["CVMap nil"]
+"base_set" = ["BSFin nil"]
+"int_set" = ["nil"]
+"cval_or_bottom (option cval)" = ["CVBot"]
+"cval_or_bottom (option ival)" = ["CVBot"]
+
+[stages.cvalue-verified.const]
+"bool" = ["true", "false"]
+
+[stages.cvalue-verified.under]
+iv_add_under = "IntValExt.iv_add_under_sound"
+iv_scale_div_under = "IntValExt.iv_scale_div_under_sound"
+iv_complement_under = "IntValExt.iv_complement_under_sound"
+
+[stages.cvalue-verified.direction_undeclared]
+cv_map_shift_under = "CvalExt.v has cv_map_shift_under_keys_sub and cv_map_shift_under_wf about it, and no statement about the values of the result"
+cv_shift_under = "CvalExt.v has no statement about the values of its result"
+cv_add_untyped_under = "CvalExt.v has cv_add_untyped_under_wf about it, and no statement about the values of the result"
+
+[[stages.cvalue-verified.must_be_killed]]
+definition = "bs_mem_b"
+operator = "const"
+replacement = "true"
+
+# No grid.
+[stages.model-verified]
+protected = [
+  # concretisation
+  "gamma_model", "gamma_zone", "gamma_loc", "gamma_addr", "gamma_base", "gamma_loc_ext", "gamma_addr_ext",
+  "gamma_lmb", "gamma_read", "gamma_lmap_state", "opt_gamma", "opt_gamma_ii", "opt_gamma_ii_ext",
+  # well-formedness
+  "wf_model", "wf_zone", "wf_loc", "wf_addr", "wf_base_info", "wf_binding", "wf_bs", "wf_env", "wf_loc_ext",
+  "wf_addr_ext", "wf_lmb", "wf_bo", "wf_bo_from", "wf_bound", "sorted_keys", "keys_ok", "ob_ok", "zb_ok",
+  "ab_ok", "ab_ext_ok",
+  # words the statements are written with
+  "bs_mem", "in_range", "loc_covers", "in_validity_surely", "possibly_valid", "surely_valid", "bit_in_base",
+  "valid_bit",
+]
+concretisation = [
+  "gamma_model", "gamma_zone", "gamma_loc", "gamma_addr", "gamma_base", "gamma_loc_ext", "gamma_addr_ext",
+  "gamma_lmb", "gamma_read", "gamma_lmap_state",
+]
+
+[stages.model-verified.top]
+"model" = ["MTop"]
+"zone" = ["ZTop CvalTypes.BSTop 0"]
+"base_set" = ["CvalTypes.BSTop"]
+"int_intervals" = ["IItvTop"]
+
+[stages.model-verified.bottom]
+"model" = ["MBottom"]
+"zone" = ["ZMap nil"]
+"base_set" = ["CvalTypes.BSFin nil"]
+"int_intervals" = ["IItvBot"]
+"or_bottom offsetmap" = ["Bottom"]
+"or_bottom (bit_offsetmap V)" = ["Bottom"]
+"or_bottom V" = ["Bottom"]
+
+[stages.model-verified.const]
+"bool" = ["true", "false"]
+
+[stages.model-verified.under]
+loc_enumerate_bits_under = "LocationsSpec.loc_enumerate_bits_under_sound"
+loc_enumerate_valid_bits_under = "LocationsSpec.loc_enumerate_valid_bits_under_sound"
+loc_enumerate_bits_under_ext = "LocationsExt.loc_enumerate_bits_under_ext_sound"
+loc_enumerate_valid_bits_under_ext = "LocationsExt.loc_enumerate_valid_bits_under_ext_sound"
+ab_to_bytes_under = "LocationsSpec.ab_to_bytes_under_sound"
+ii_div8_under = "LocationsSpec.ii_div8_under_sound"
+
+[[stages.model-verified.must_be_killed]]
+definition = "api_bs_included"
 operator = "const"
 replacement = "true"

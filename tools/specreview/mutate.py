@@ -82,18 +82,32 @@ SOUNDNESS_BREAKING = ("bottom", "cmp", "logic", "bound", "guard")
 PRECISION = ("top", "arg")
 
 
-def class_of(operator: str, under: bool) -> str:
-    """The class of a mutant. For a definition that under-approximates, the value that stands for no
-    concrete value is the least precise one, and the widest value is the one that breaks the statement."""
-    if under and operator in ("top", "bottom"):
+# The operators that put one value for the whole body: which of them loses precision only depends on
+# whether the definition over- or under-approximates.
+WHOLE_VALUE = ("top", "bottom", "arg")
+
+
+def class_of(operator: str, direction: str = "over", exact: bool = False) -> str:
+    """The class of a mutant.
+
+    `direction` is `over`, `under` or `undeclared`. For a definition that under-approximates, the value
+    that stands for no concrete value is the least precise one, and the widest value is the one that
+    breaks the statement. Where the rules name a definition without a direction, a whole value put for
+    its body is in neither class. In a stage without abstract values (`exact`), no change is a loss of
+    precision only: an argument returned unchanged is a wrong answer."""
+    if direction == "undeclared" and operator in WHOLE_VALUE:
+        return "direction-undeclared"
+    if direction == "under" and operator in ("top", "bottom"):
         operator = "bottom" if operator == "top" else "top"
-    if operator in SOUNDNESS_BREAKING:
+    if operator in SOUNDNESS_BREAKING or (exact and operator in PRECISION):
         return "soundness-breaking"
     return "precision" if operator in PRECISION else "constant"
 
 
 def unexplained(row: dict[str, Any]) -> bool:
     """A survivor that returns, at a well-formed input of the grid, something the original does not allow."""
+    if row.get("direction") == "undeclared":
+        return row["difference"]["verdict"] in ("Differs", "Drops", "Wider")
     return row["difference"]["verdict"] in (("Differs", "Wider") if row.get("under") else UNEXPLAINED)
 
 
@@ -555,6 +569,17 @@ def spelled_roots(root: Path, stage: str) -> list[tuple[str, str]]:
 SAMPLE_ORDER = ("top", "bottom", "cmp", "bound", "guard", "logic", "const", "arg")
 
 
+def is_wanted(mutant: Any, wanted: dict[str, str]) -> bool:
+    """Whether a mutant, or a row of a report, is the one a `must_be_killed` rule names."""
+    get = mutant.get if isinstance(mutant, dict) else lambda name: getattr(mutant, name)
+    return (
+        get("definition") == wanted["definition"]
+        and get("file") == wanted.get("file", get("file"))
+        and get("operator") == wanted["operator"]
+        and squeeze(str(get("replacement"))) == wanted["replacement"]
+    )
+
+
 class Stage:
     """What the tracked .v files of a stage say: definitions, statements, operations, mutants.
 
@@ -625,7 +650,8 @@ class Stage:
         }
         self.everything: set[str] = set().union(*self.reached.values()) if self.reached else set()
         self.targets = sorted(self.everything - self.protected)
-        self.under = self._under()
+        self.constants = {key for key, d in self.definitions.items() if not d.binders and d.kind == "Definition"}
+        self.under, self.undeclared, self.wraps = self._directions()
         self.mutants: list[Mutant] = []
         for key in self.targets:
             d = self.definitions[key]
@@ -740,6 +766,57 @@ class Stage:
             found.add(keys[0])
         return found
 
+    def _directions(self) -> tuple[set[str], set[str], dict[str, str]]:
+        """The definitions that under-approximate, the ones the rules name without a direction, and the
+        wrappers that take theirs from the definition they apply.
+
+        A wrapper is a definition whose body is such a definition applied to plain arguments, each one
+        of its own binders, a number, or a definition of the stage that takes no argument: what its result
+        stands for is what the applied definition's result stands for.
+        """
+        under = self._under()
+        undeclared: set[str] = set()
+        for name in self.rules.get("direction_undeclared", {}):
+            keys = [key for key, d in self.definitions.items() if name in (d.name, key)]
+            if len(keys) != 1 or keys[0] in under:
+                raise SystemExit(f"{CONFIG}: direction_undeclared {name} of {self.name}: not one definition, or cited")
+            undeclared.add(keys[0])
+        wraps: dict[str, str] = {}
+        changed = True
+        while changed:
+            changed = False
+            for key, d in self.definitions.items():
+                if key in under or key in undeclared:
+                    continue
+                start, end = d.body
+                found = list(tokens(self.blank[d.file][start:end], start))
+                if not found:
+                    continue
+                head = self.resolve(d.file, found[0][0], found[0][1])
+                own = {name for name, _ in d.binders}
+                plain = all(
+                    token in own or token.isdigit() or (self.resolve(d.file, token, at) or "") in self.constants
+                    for token, at, _ in found[1:]
+                )
+                if plain and (head in under or head in undeclared):
+                    (under if head in under else undeclared).add(key)
+                    wraps[key] = head
+                    changed = True
+        return under, undeclared, wraps
+
+    def direction(self, key: str) -> str:
+        return "under" if key in self.under else "undeclared" if key in self.undeclared else "over"
+
+    def class_of(self, mutant: Mutant) -> str:
+        return class_of(mutant.operator, self.direction(mutant.key), bool(self.rules.get("exact")))
+
+    def named_under_with_no_rule(self) -> list[str]:
+        """Reached definitions whose name says `under` and that the rules give no direction: the harness
+        asks one of each, cited, taken from what it wraps, or declared as not stated by any statement."""
+        return sorted(
+            key for key in self.targets if "under" in self.definitions[key].name and self.direction(key) == "over"
+        )
+
     def _sample(self) -> list[Mutant]:
         """The mutants a run takes: all of them, or per definition as many as the rules say, one operator
         after the other in a fixed order so that the sample follows from the sources alone."""
@@ -759,6 +836,9 @@ class Stage:
                     if queue and taken < per_definition:
                         chosen.add(queue.pop(0).id)
                         taken += 1
+        # The mutants that must be killed are the run's control: a sample that left them out would void it.
+        for wanted in self.rules.get("must_be_killed", []):
+            chosen.update(m.id for m in self.mutants if is_wanted(m, wanted))
         return [m for m in self.mutants if m.id in chosen]
 
     def affected(self, key: str) -> list[str]:
@@ -781,26 +861,32 @@ class Stage:
     def operations_of(self, key: str) -> list[str]:
         return [op for op in self.operations if key in self.reached.get(op, set())]
 
-    def coverage(self, ids: set[str]) -> dict[str, Any]:
-        """What a run of the mutants `ids` covers of the stage's operations and of what they use."""
-        run = {m.key for m in self.mutants if m.id in ids}
+    def coverage(self, ids: set[str], counted: set[str] | None = None) -> dict[str, Any]:
+        """What a run of the mutants `ids` covers of the stage's operations and of what they use.
+
+        `counted` are the ones that were killed or survived. A mutant Rocq refuses as a definition, or
+        whose rebuild did not end, says nothing of the statements: it covers no definition and no operation.
+        Without `counted`, what the run would cover if every mutant were counted."""
+        counted = ids if counted is None else counted
+        run = {m.key for m in self.mutants if m.id in counted}
         with_a_mutant = {m.key for m in self.mutants}
         return {
             "mutants_in_the_plan": len(self.mutants),
             "mutants_run": sum(m.id in ids for m in self.mutants),
+            "mutants_killed_or_survived": sum(m.id in counted for m in self.mutants),
             "sample": self.rules.get("sample"),
             "definitions_reached_from_the_operations": len(self.everything),
             "definitions_never_mutated_by_rule": len(self.protected & self.everything),
             "definitions_with_no_mutant": len(set(self.targets) - with_a_mutant),
-            "definitions_with_a_mutant_run": len(run),
+            "definitions_with_a_mutant_killed_or_survived": len(run),
             "operations": len(self.operations),
             "operations_never_mutated_by_rule": sorted(
                 op for op, key in self.operation_keys.items() if key in self.protected
             ),
-            "operations_with_a_mutant_of_their_own_definition_run": sum(
+            "operations_with_a_mutant_of_their_own_definition_killed_or_survived": sum(
                 self.operation_keys.get(op) in run for op in self.operations
             ),
-            "operations_with_no_mutant_run_in_what_they_use": sorted(
+            "operations_with_no_mutant_killed_or_survived_in_what_they_use": sorted(
                 op for op in self.operations if not self.reached[op] & run
             ),
         }
@@ -830,6 +916,14 @@ class Stage:
             "definitions_defined_twice_in_one_file": sorted(set(self.twice_in_one_file)),
             "rules_naming_no_definition": self.unknown_names(),
             "definitions_that_under_approximate": sorted(self.under),
+            # Whether the statement a rule cites for that is one of those `Print Assumptions` is run on.
+            "under_approximations_cited": {
+                name: {"statement": cited, "audited": cited.rpartition(".")[2] in self.audited}
+                for name, cited in sorted(self.rules.get("under", {}).items())
+            },
+            "definitions_with_no_declared_direction": sorted(self.undeclared),
+            "definitions_whose_direction_is_that_of_what_they_wrap": dict(sorted(self.wraps.items())),
+            "definitions_named_under_with_no_rule": self.named_under_with_no_rule(),
             "mutants": len(self.mutants),
             "mutants_selected": len(self.selected),
             "mutants_by_operator": dict(sorted(Counter(m.operator for m in self.mutants).items())),
@@ -1245,6 +1339,19 @@ class Container:
         done = self.exec(script, timeout=timeout_seconds + 120)
         return done.returncode, text_of(done), round(time.perf_counter() - began, 1)
 
+    def rebuild_all(self, timeout_seconds: int) -> tuple[int, str, float]:
+        """Compile every file of the stage again, the theories it depends on staying built.
+
+        The build tool keeps what it compiled by content and gives it back for a file it has seen, so an
+        empty line is put at the end of each file; the files are then put back as they were."""
+        stage_dir = f"{WORKSPACE}/{self.stage.name}"
+        self.exec(f"for f in {stage_dir}/*.v; do printf '\\n' >> \"$f\"; done")
+        done = self.build(timeout_seconds)
+        restored = self.exec(f"cp /tmp/stage-in/{self.stage.name}/*.v {stage_dir}/")
+        if restored.returncode != 0:
+            raise SystemExit(f"could not put the files of {self.name} back: {text_of(restored)[-300:]}")
+        return done
+
     def put(self, file: str, content: str) -> None:
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / file
@@ -1400,6 +1507,14 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
     image_id = text_of(sh(["docker", "image", "inspect", "-f", "{{.Id}}", args.image])).strip()
     if not image_id.startswith("sha256:"):
         raise SystemExit(f"image {args.image} not found locally")
+    # What the run is made with is read before the first container starts, and again before anything is
+    # written: this process runs the tool as it was when it began, whatever the files have become.
+    tool_at_start = tool_digests(root, stage)
+    uncommitted = uncommitted_tool_files(root)
+    if uncommitted and not args.out:
+        raise SystemExit(
+            f"a report in the ledger is made by the committed tool, and these differ from it: {uncommitted}"
+        )
     began = time.perf_counter()
     workers = max(1, args.workers)
     jobs = max(2, args.jobs // workers)
@@ -1424,6 +1539,17 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
                 )
         phases["baseline_builds"] = round(time.perf_counter() - began, 1)
         progress.say(f"baseline built in {workers} containers: {[seconds for _, _, seconds in baselines]} s")
+        # What a mutant that changes nothing for the proofs costs at most: the stage built again, in every
+        # container at once as the rebuilds will be. A comment-only edit does not say it: its object file is
+        # the same, and nothing that depends on it is built again.
+        mark = time.perf_counter()
+        with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+            fulls = list(pool.map(lambda c: c.rebuild_all(args.baseline_timeout), containers))
+        if any(code != 0 for code, _, _ in fulls):
+            raise SystemExit(f"the unmutated stage does not build again: exit codes {[code for code, _, _ in fulls]}")
+        full_seconds = [seconds for _, _, seconds in fulls]
+        phases["full_rebuilds"] = round(time.perf_counter() - mark, 1)
+        progress.say(f"stage built again in {workers} containers: {full_seconds} s")
         first = containers[0]
         controls: dict[str, Any] = {
             "classification": "grid" if grid else "none",
@@ -1554,7 +1680,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
             cost[file] = seconds
             controls["comment_only"][file] = "survived" if code == 0 else f"exit {code}"
             progress.say(f"comment-only edit of {file}: {controls['comment_only'][file]}, {seconds} s")
-        timeouts = {file: int(max(args.min_timeout, 3 * cost[file] + 60)) for file in files}
+        timeouts = {file: int(max(args.min_timeout, 3 * cost[file] + 60, 2 * max(full_seconds) + 60)) for file in files}
         phases["comment_only_controls"] = round(time.perf_counter() - mark, 1)
         mark = time.perf_counter()
 
@@ -1588,14 +1714,18 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
         controls["baseline_rebuilt_at_the_end"] = all(code == 0 for code, _, _ in finals)
         phases["rebuilds"] = round(time.perf_counter() - mark, 1)
         progress.say(f"rebuilds: {len(built)} in {phases['rebuilds']} s")
+        if args.log:
+            ledgerlib.write_text(Path(args.log + ".raw.json"), ledgerlib.dump_json({"built": built, "seen": witness}))
 
         rows = []
         for mutant in mutants:
             row = {k: v for k, v in asdict(mutant).items() if k not in ("start", "end")}
             row["original"], row["replacement"] = squeeze(mutant.original)[:400], squeeze(mutant.replacement)[:400]
-            row["class"] = class_of(mutant.operator, mutant.key in stage.under)
+            row["class"] = stage.class_of(mutant)
             if mutant.key in stage.under:
                 row["under"] = True
+            if mutant.key in stage.undeclared:
+                row["direction"] = "undeclared"
             row["operations"] = stage.operations_of(mutant.key)
             seen = witness[mutant.id]
             if seen.get("valid") is False:
@@ -1616,14 +1746,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
                     row["witness_file_exit"] = seen["witness_file_exit"]
             rows.append(row)
         for wanted in stage.rules.get("must_be_killed", []):
-            match = [
-                r
-                for r in rows
-                if r["definition"] == wanted["definition"]
-                and r["file"] == wanted.get("file", r["file"])
-                and r["operator"] == wanted["operator"]
-                and r["replacement"] == wanted["replacement"]
-            ]
+            match = [r for r in rows if is_wanted(r, wanted)]
             controls["must_be_killed"].append(
                 {**wanted, "outcome": match[0]["outcome"] if match else "not in this run"}
             )
@@ -1634,7 +1757,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
             "stage": stage_name,
             "partial": partial,
             **{k: v for k, v in stage.plan().items() if k != "stage"},
-            "tool": tool_digests(root, stage),
+            "tool": tool_at_start,
             "image": {"name": args.image, "id": image_id},
             "run": {
                 "date": datetime.date.today().isoformat(),
@@ -1643,6 +1766,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
                 "phase_seconds": phases,
                 "build_jobs_per_container": jobs,
                 "rebuild_seconds_after_a_comment_only_edit": cost,
+                "rebuild_seconds_of_the_whole_stage": full_seconds,
                 "rebuild_timeout_seconds": timeouts,
                 "rebuild_seconds": spread_of([r["seconds"] for r in rows if "seconds" in r]),
                 "witness_timeout_seconds": args.witness_timeout,
@@ -1655,7 +1779,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
             },
             "operators": OPERATORS,
             "controls": controls,
-            "coverage": stage.coverage({m.id for m in mutants}),
+            "coverage": stage.coverage({r["id"] for r in rows}, counted_ids(rows)),
             # With the exit code of the file that restates each: 1 is a statement Rocq refused, 124 its limit of time.
             "definitions_not_restatable": {
                 key: f"exit {copies[key][0]} after {copies[key][2]} s"
@@ -1675,6 +1799,11 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
     out = Path(args.out) if args.out else root / OUTPUT_DIR / f"{stage_name}.json"
     if partial and not args.out:
         raise SystemExit("a partial run is not written to the ledger: pass --out FILE")
+    fresh = Stage(root, stage_name, load_config(root))
+    if tool_digests(root, fresh) != tool_at_start or fresh.plan()["source_digest"] != report["source_digest"]:
+        problems.append("the tool, the stage's rules or its sources changed while the run was going")
+    if not args.out and uncommitted_tool_files(root):
+        problems.append("the tool's files differ from the committed ones")
     if problems and not args.out:
         print("controls failed, nothing is written:")
         for problem in problems:
@@ -1686,6 +1815,10 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
     for problem in problems:
         print("control failed:", problem)
     return 2 if problems else 0
+
+
+def counted_ids(rows: list[dict[str, Any]]) -> set[str]:
+    return {r["id"] for r in rows if r["outcome"] in ("killed", "survived")}
 
 
 def control_problems(report: dict[str, Any], partial: bool) -> list[str]:
@@ -1759,6 +1892,22 @@ def totals_of(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "soundness_breaking_survivors_without_an_explanation": sorted(
             r["id"] for r in breaking if unexplained(r) or r["difference"]["verdict"] not in VERDICTS
         ),
+        # An argument returned unchanged is in the precision class of the plan, and is not sound by
+        # construction as the least precise value is: a join that returns its left argument is not. Where it
+        # survived and was not compared, nothing says which it is.
+        "argument_survivors_not_compared": sorted(
+            r["id"]
+            for r in survivors
+            if r["operator"] == "arg" and r.get("class") == "precision" and r["difference"]["verdict"] not in VERDICTS
+        ),
+        # Outside the two classes, and on the same side of that gate: a predicate that became a constant, or
+        # a whole value put for a definition whose direction no statement gives, with no comparison either.
+        "other_survivors_without_an_explanation": sorted(
+            r["id"]
+            for r in survivors
+            if r.get("class") in ("constant", "direction-undeclared")
+            and (unexplained(r) or r["difference"]["verdict"] not in VERDICTS)
+        ),
         # A survivor whose whole body is a constant or one of its arguments: no statement needs what it computed.
         "survivors_that_replace_the_whole_body": [
             {"file": r["file"], "definition": r["definition"], "operator": r["operator"], "body": r["replacement"]}
@@ -1799,6 +1948,14 @@ def by_operation(stage: Stage, rows: list[dict[str, Any]], identity: dict[str, s
     return table
 
 
+def uncommitted_tool_files(root: Path) -> list[str]:
+    """The files of the tool that differ from the committed ones, as `git status --short` lists them."""
+    status = sh(["git", "-C", str(root), "status", "--short", "--", "tools/specreview"])
+    if status.returncode != 0:
+        return ["git status failed"]
+    return [line.strip() for line in status.stdout.decode("utf-8", "replace").splitlines() if line.strip()]
+
+
 def tool_digests(root: Path, stage: Stage) -> dict[str, str]:
     """What a report was made with: the tool, the grid files of a stage that has one, and the stage's own
     rules. The rules of another stage are not part of it: adding a stage leaves the other reports current."""
@@ -1834,21 +1991,33 @@ def check(root: Path, strict: bool) -> int:
             failures.append(f"{path.name}: a partial run")
         if report.get("totals") != totals_of(report["mutants"]):
             failures.append(f"{path.name}: totals do not follow from the mutants")
-        if report.get("coverage") != stage.coverage({r["id"] for r in report["mutants"]}):
+        if report.get("coverage") != stage.coverage(
+            {r["id"] for r in report["mutants"]}, counted_ids(report["mutants"])
+        ):
             failures.append(f"{path.name}: the coverage it states does not follow from its mutants and the sources")
         if (report["controls"].get("classification", "grid") == "grid") != ("grid_module" in stage.rules):
             failures.append(f"{path.name}: the stage's rules and the report disagree on whether it has a grid")
         failures += [f"{path.name}: control: {p}" for p in control_problems(report, False)]
-        unexplained_ids = report["totals"]["survivors_unexplained"] + report["totals"]["survivors_not_classified"]
-        refuting = report["totals"]["survivors_refuting_an_audited_statement_on_the_grid"]
+        # The survivors the exit gate of Phase 5 is about: one that returns what the original does not allow,
+        # and one that nothing shows to be a loss of precision only. The least precise value put for a whole
+        # body is that by construction, and its survivor is not among them: it marks its operation as bounded
+        # on one side. An argument returned unchanged is not, and is among them until it is compared.
+        totals = totals_of(report["mutants"])
+        unexplained_ids = sorted(
+            set(totals["survivors_unexplained"])
+            | set(totals["soundness_breaking_survivors_without_an_explanation"])
+            | set(totals["other_survivors_without_an_explanation"])
+            | set(totals["argument_survivors_not_compared"])
+        )
+        refuting = totals["survivors_refuting_an_audited_statement_on_the_grid"]
         if refuting:
             failures.append(
                 f"{path.name}: {refuting} survivors refute a statement that was proved: the search is wrong"
             )
         if strict and unexplained_ids:
             failures.append(
-                f"{path.name}: {len(unexplained_ids)} survivors differ from the original, or were not compared "
-                "with it, and no theorem rejects them"
+                f"{path.name}: {len(unexplained_ids)} survivors return what the original does not allow, or are "
+                "not a loss of precision only and were not shown equal to it, and no theorem rejects them"
             )
     for failure in failures:
         print(failure)
@@ -1896,7 +2065,7 @@ def main() -> int:
             for mutant in stage.mutants:
                 print(
                     f"{mutant.id} {mutant.file}:{mutant.line} {mutant.definition} {mutant.operator} "
-                    f"{class_of(mutant.operator, mutant.key in stage.under)}"
+                    f"{stage.class_of(mutant)}"
                     f"{'' if mutant in stage.selected else ' (not in the sample)'} | "
                     f"{squeeze(mutant.original)[:50]} -> {squeeze(mutant.replacement)[:50]}"
                 )
