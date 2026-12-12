@@ -2709,12 +2709,355 @@
    "value": 67
   }
  },
- "status": "partial: generated blocks only",
+ "hand_written_surfaces": {
+  "README.md": {
+   "figures": [],
+   "flagged_wording": [],
+   "note": "figures appear only inside the generated blocks",
+   "recorded": "none"
+  },
+  "docs/DEFECT_CATALOG.md": {
+   "figures": [
+    {
+     "context": "ifferential comparison on `Ival_core` (`264` `forward_comp` cases where b",
+     "line": 48,
+     "text": "264"
+    },
+    {
+     "context": "re`'s differential catalog also records 3 documented design assumptions",
+     "line": 50,
+     "text": "3"
+    },
+    {
+     "context": "ker `Bits.to_bytes_under` contract) and 4 documented precondition asser",
+     "line": 50,
+     "text": "4"
+    },
+    {
+     "context": "ine_core`'s differential probe catalogs 2 further live Frama-C `34.0~be",
+     "line": 52,
+     "text": "2"
+    },
+    {
+     "context": "-C `34.0~beta` defects (included in the 211-defect total above, listed se",
+     "line": 52,
+     "text": "211"
+    },
+    {
+     "context": "Its catalog also records 4 design assumptions, 2 documen",
+     "line": 59,
+     "text": "4"
+    },
+    {
+     "context": "alog also records 4 design assumptions, 2 documented preconditions and",
+     "line": 59,
+     "text": "2"
+    },
+    {
+     "context": "mptions, 2 documented preconditions and 3 rejected candidates; see [`..",
+     "line": 59,
+     "text": "3"
+    },
+    {
+     "context": "ges_core`'s differential probe catalogs 2 further live Frama-C `34.0~be",
+     "line": 61,
+     "text": "2"
+    },
+    {
+     "context": "the gauges domain (also included in the 211-defect total above, listed se",
+     "line": 61,
+     "text": "211"
+    },
+    {
+     "context": "Its Rocq catalog also records 5 design-level findings and 3 d",
+     "line": 68,
+     "text": "5"
+    },
+    {
+     "context": "lso records 5 design-level findings and 3 documented preconditions on t",
+     "line": 68,
+     "text": "3"
+    },
+    {
+     "context": "er live defects), and the probe records 8 rejected candidates; see [`..",
+     "line": 68,
+     "text": "8"
+    },
+    {
+     "context": "`Equality_core` catalogs **4 confirmed live Frama-C `34.0~",
+     "line": 70,
+     "text": "4"
+    },
+    {
+     "context": "med live Frama-C `34.0~beta` defects** (3 soundness, 1 crash; all repro",
+     "line": 70,
+     "text": "3"
+    },
+    {
+     "context": "a-C `34.0~beta` defects** (3 soundness, 1 crash; all reproduced live in",
+     "line": 70,
+     "text": "1"
+    },
+    {
+     "context": "`Multidim_core` catalogs **10 confirmed live Frama-C `34.0~",
+     "line": 79,
+     "text": "10"
+    },
+    {
+     "context": "med live Frama-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10",
+     "line": 79,
+     "text": "8"
+    },
+    {
+     "context": "a-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10 replayed live",
+     "line": 79,
+     "text": "2"
+    },
+    {
+     "context": "defects** (8 soundness, 2 crashes; all 10 replayed live from [`../multi",
+     "line": 79,
+     "text": "10"
+    },
+    {
+     "context": ": 5 on the modelled core and 5 on",
+     "line": 79,
+     "text": "5"
+    },
+    {
+     "context": ": 5 on the modelled core and 5 on reduced models of the unmo",
+     "line": 79,
+     "text": "5"
+    },
+    {
+     "context": "`MultidimGlue_core` upgrades all 8 live glue/guard defects in th",
+     "line": 94,
+     "text": "8"
+    },
+    {
+     "context": "ed `MultidimGlue_core` operations (plus 1 latent design witness `narrow",
+     "line": 94,
+     "text": "1"
+    },
+    {
+     "context": ") and replays all 10 live reproducers soundly unde",
+     "line": 94,
+     "text": "10"
+    },
+    {
+     "context": "`MemExec_core` catalogs **3 confirmed live Frama-C `34.0~",
+     "line": 96,
+     "text": "3"
+    },
+    {
+     "context": "live Frama-C `34.0~beta` defects** (all 3 soundness, GitHub Issues `#32",
+     "line": 96,
+     "text": "3"
+    },
+    {
+     "context": "m_core` through `WpQed_core`) uncover **145 additional unique live Frama-",
+     "line": 104,
+     "text": "145"
+    },
+    {
+     "context": "defects** (GitHub Issues `#35`-`#179`: 113 soundness bugs including 1 Fr",
+     "line": 104,
+     "text": "113"
+    },
+    {
+     "context": "5`-`#179`: 113 soundness bugs including 1 Frama-C `master` regression `",
+     "line": 104,
+     "text": "1"
+    },
+    {
+     "context": "`#79`, `#105`, `#149`, `#153`, `#170`; 26 fatal crashes / Why3 type-mis",
+     "line": 104,
+     "text": "26"
+    },
+    {
+     "context": "crashes / Why3 type-mismatch failures; 4 non-termination hangs `#69`,",
+     "line": 104,
+     "text": "4"
+    },
+    {
+     "context": "hangs `#69`, `#70`, `#76`, `#134`; and 2 precision/functional defects",
+     "line": 104,
+     "text": "2"
+    }
+   ],
+   "flagged_wording": [
+    {
+     "context": "`Equality_core` catalogs **4 confirmed live Frama-C `34.0~beta` defe",
+     "line": 70,
+     "text": "confirmed"
+    },
+    {
+     "context": "`Multidim_core` catalogs **10 confirmed live Frama-C `34.0~beta` defe",
+     "line": 79,
+     "text": "confirmed"
+    },
+    {
+     "context": "`MemExec_core` catalogs **3 confirmed live Frama-C `34.0~beta` defe",
+     "line": 96,
+     "text": "confirmed"
+    },
+    {
+     "context": "../AGENTS.md`                Section 1, confirmed defects are tracked as GitHub",
+     "line": 515,
+     "text": "confirmed"
+    }
+   ],
+   "note": "the header is generated; each table row is one defect report, and no defect has computed evidence before Phase 3",
+   "recorded": "prose",
+   "table_rows": {
+    "figures": 511,
+    "flagged_wording": {
+     "confirmed": 1,
+     "eliminated": 1,
+     "eliminates": 1
+    }
+   }
+  },
+  "docs/DOCKER_REPRODUCTION.md": {
+   "figures": [],
+   "flagged_wording": [],
+   "note": "commands and their expected output; not replayed by the ledger",
+   "recorded": "listed"
+  },
+  "docs/PLAN_*.md": {
+   "figures": 2132,
+   "files": 48,
+   "flagged_wording": {
+    "100%": 28,
+    "confirmed": 84,
+    "eliminated": 1,
+    "eliminates": 1,
+    "eliminating": 1
+   },
+   "note": "plans written when each stage was built; their statuses and figures are historical and are not recomputed",
+   "recorded": "counted"
+  },
+  "docs/TCB_AND_BRIDGES.md": {
+   "figures": [
+    {
+     "context": ", `*`, unary minus and integer casts at 32 and 64 bits, `Sset`, sequence",
+     "line": 120,
+     "text": "32"
+    },
+    {
+     "context": "unary minus and integer casts at 32 and 64 bits, `Sset`, sequences, cond",
+     "line": 120,
+     "text": "64"
+    },
+    {
+     "context": "e 39 (`WpRegionWhy3_core`) bridges WP's 11 Why3 standard theories (`cint",
+     "line": 120,
+     "text": "11"
+    },
+    {
+     "context": "exact rational float literals (`(double)0.1`) directly against upstream C",
+     "line": 120,
+     "text": "0.1"
+    },
+    {
+     "context": "mall-set arithmetic and bitwise cases (`514` Frama-C-tighter differential",
+     "line": 130,
+     "text": "514"
+    },
+    {
+     "context": "in`, and `api_iv_bitwise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0",
+     "line": 130,
+     "text": "0"
+    },
+    {
+     "context": "twise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0` are kept as canonic",
+     "line": 130,
+     "text": "0.0"
+    },
+    {
+     "context": "ations, which accounts for most of the `29` incomparable cases. The `Off",
+     "line": 130,
+     "text": "29"
+    },
+    {
+     "context": "nd `NaN` flags separately (most of the `484` Frama-C-tighter differential",
+     "line": 131,
+     "text": "484"
+    },
+    {
+     "context": "_widen` and `api_m_narrow` account for `403` of the `666` Frama-C-tighter",
+     "line": 132,
+     "text": "403"
+    },
+    {
+     "context": "api_m_narrow` account for `403` of the `666` Frama-C-tighter differential",
+     "line": 132,
+     "text": "666"
+    },
+    {
+     "context": "'s default configuration is tighter on `87` of the `268` observed variab",
+     "line": 133,
+     "text": "87"
+    },
+    {
+     "context": "onfiguration is tighter on `87` of the `268` observed variables of the or",
+     "line": 133,
+     "text": "268"
+    },
+    {
+     "context": "ariables of the oracle programs and on `1,566` of the `3,598` of the genera",
+     "line": 133,
+     "text": "1,566"
+    },
+    {
+     "context": "oracle programs and on `1,566` of the `3,598` of the generated snippets. K",
+     "line": 133,
+     "text": "3,598"
+    },
+    {
+     "context": "ecise than upstream's gauges domain on `99` of the `2,072` compared show",
+     "line": 134,
+     "text": "99"
+    },
+    {
+     "context": "pstream's gauges domain on `99` of the `2,072` compared show points of the",
+     "line": 134,
+     "text": "2,072"
+    },
+    {
+     "context": "oints of the generated snippets and on `3` of the `634` of the oracle p",
+     "line": 134,
+     "text": "3"
+    },
+    {
+     "context": "e generated snippets and on `3` of the `634` of the oracle programs.",
+     "line": 134,
+     "text": "634"
+    },
+    {
+     "context": "only interleaving over `Mint32` offset `0` without thread `join`; `Doma",
+     "line": 140,
+     "text": "0"
+    }
+   ],
+   "flagged_wording": [],
+   "note": "Section 1 is generated; the figures listed here are typed by hand and are not recomputed",
+   "recorded": "listed"
+  }
+ },
+ "markdown_not_treated_as_claims": [
+  {
+   "path": "AGENTS.md",
+   "reason": "workspace rules; its numbers are versions, limits and dates"
+  },
+  {
+   "path": "docs/ALIGNMENT_PLAN.md",
+   "reason": "the plan of this alignment work; its figures are dated findings of the assessment"
+  }
+ ],
+ "status": "partial: the root README.md, docs/ and the stage map are inventoried; the surfaces listed last are not",
  "surfaces_not_inventoried": [
-  "README.md outside the generated blocks",
   "*-verified/README.md and *-verified/TCB_AUDIT.md",
-  "docs/TCB_AND_BRIDGES.md",
-  "docs/DEFECT_CATALOG.md table rows",
+  "cil-clight-bridge, wp-why3-proofcheck, realworld-benchmark and case-study README.md files",
   "dropin-integration/**/README.md and TCB_AUDIT.md",
   "Harvester57/Frama-C-verified-fork README.md",
   "GitHub issue labels and bodies",

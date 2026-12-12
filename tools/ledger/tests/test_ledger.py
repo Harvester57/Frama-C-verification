@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import claims
 import ledgerlib
 import pytest
 import render_docs
@@ -389,3 +390,53 @@ def test_gate_detects_a_stale_ledger(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(ledgerlib, "build_all", with_one_more_root)
     assert ledgerlib.stale_files() == ["ledger/summary.json"]
+
+
+@pytest.mark.unit
+def test_claims_scan_lists_figures_and_skips_numbers_that_only_name() -> None:
+    text = "\n".join(
+        [
+            "## 2. Scope",
+            "1. Stage 33 and Sections 3 and 4 use CompCert `3.18`, OCaml `5.5.2` and `x86_64` on 2026-12-11.",
+            "The `32-bit` case holds when `0 <= k < 32`; see issues #35-#179, 8/16/32/64-bit types and [a link](./a/9.md).",
+            "<!-- BEGIN GENERATED: x (tool) -->",
+            "`4,021` roots",
+            "<!-- END GENERATED: x -->",
+            "```",
+            "timeout 1500 ./verify.sh",
+            "```",
+            "It wires `26` symbols in a 607-LoC layer, all 12/12 confirmed, 100% eliminating 3 of them.",
+        ]
+    )
+    found = claims.scan(text)
+    assert [(f["line"], f["text"]) for f in found["figures"]] == [
+        (10, "26"),
+        (10, "607"),
+        (10, "12/12"),
+        (10, "100%"),
+        (10, "3"),
+    ]
+    assert [f["text"] for f in found["flagged_wording"]] == ["confirmed", "100%", "eliminating"]
+
+
+@pytest.mark.unit
+def test_root_readme_carries_no_figure_outside_its_generated_blocks() -> None:
+    """AGENTS.md Section 3: outside the generated blocks the root README has no figure and no reserved wording."""
+    found = claims.scan(ledgerlib.read_text(REPO_ROOT / "README.md"))
+    assert found == {"figures": [], "flagged_wording": []}, found
+
+
+@pytest.mark.unit
+def test_inventory_has_a_rule_for_every_root_and_docs_markdown_file() -> None:
+    surfaces = claims.scan_surfaces(REPO_ROOT)  # raises SystemExit on a Markdown file with no rule
+    assert set(surfaces) == {pattern for pattern, _, _ in claims.SURFACES}
+    for pattern, mode, _ in claims.SURFACES:
+        entry = surfaces[pattern]
+        if mode == "none":
+            assert entry["figures"] == [] and entry["flagged_wording"] == []
+        elif mode == "counted":
+            assert entry["files"] > 0 and isinstance(entry["figures"], int)
+        else:
+            assert all({"line", "text", "context"} <= set(item) for item in entry["figures"])
+    committed = json.loads(ledgerlib.read_text(REPO_ROOT / render_docs.INVENTORY_PATH))
+    assert committed["surfaces_not_inventoried"], "drop this assertion when every surface is inventoried"

@@ -15,6 +15,7 @@ import re
 import sys
 from typing import Any
 
+import claims
 import ledgerlib
 from ledgerlib import REPO_ROOT, read_text
 
@@ -45,11 +46,10 @@ WITHDRAWN = (
 )
 
 # Surfaces whose claims are not inventoried yet (Phase 0 gate is not met while this list is non-empty).
+# The root README.md, docs/ and the stage map are inventoried: see `hand_written_surfaces`.
 PENDING_SURFACES = (
-    "README.md outside the generated blocks",
     "*-verified/README.md and *-verified/TCB_AUDIT.md",
-    "docs/TCB_AND_BRIDGES.md",
-    "docs/DEFECT_CATALOG.md table rows",
+    "cil-clight-bridge, wp-why3-proofcheck, realworld-benchmark and case-study README.md files",
     "dropin-integration/**/README.md and TCB_AUDIT.md",
     "Harvester57/Frama-C-verified-fork README.md",
     "GitHub issue labels and bodies",
@@ -673,9 +673,10 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     dashboard = render_dashboard(registry, stages, summary, fig)
 
     inventory = {
-        "status": "partial: generated blocks only",
+        "status": "partial: the root README.md, docs/ and the stage map are inventoried; the surfaces listed last are not",
         "generated_figures": dict(sorted(fig.entries.items())),
         "withdrawn_baseline_claims": [{"claim": c, "status": "unsupported", "reason": r} for c, r in WITHDRAWN],
+        "markdown_not_treated_as_claims": [{"path": path, "reason": reason} for path, reason in claims.EXCLUDED],
         "surfaces_not_inventoried": list(PENDING_SURFACES),
     }
     blocks = {
@@ -711,6 +712,8 @@ def rendered_files() -> dict[str, str]:
     """Every file this tool owns a part of, with the content it should have."""
     blocks, inventory = render_blocks()
     out = {path: apply_blocks(read_text(REPO_ROOT / path), doc_blocks, path) for path, doc_blocks in blocks.items()}
+    # Scanned after rendering, so the line numbers are those of the documents as they will be written.
+    inventory["hand_written_surfaces"] = claims.scan_surfaces(REPO_ROOT, out)
     out[INVENTORY_PATH] = ledgerlib.dump_json(inventory)
     return out
 
