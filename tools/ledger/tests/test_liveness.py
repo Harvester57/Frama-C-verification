@@ -509,6 +509,7 @@ def test_wrapped_values_and_their_arity() -> None:
     assert "include Demo_rocq_uninstrumented" in text
     assert 'Rt.register "demo_rocq" "f"' in text and "Demo_rocq_uninstrumented.f a1 a2" in text
     assert '"top"' not in text  # a constant cannot be called, so it is not wrapped
+    assert coverage_instrument.nested_values(mli) == 1  # counted, so that a report can say what it leaves out
 
 
 @pytest.mark.unit

@@ -205,8 +205,14 @@ def section(
         f"extracted interfaces declare {cov('functions', totals['functions'], 'top-level functions they declare')} "
         f"top-level functions in {cov('directories', totals['directories'], 'directories holding them')} directories; "
         f"{cov('functions_not_instrumented', totals['functions_not_instrumented'], 'functions of a directory with no dune library')} "
-        "of them, in a directory that the fork does not build with dune (`verified/fc_certc`), are not counted. Values "
-        "declared in nested modules are not listed. Processes that wrote counts, by distinct command line:",
+        "of them, in a directory that the fork does not build with dune (`verified/fc_certc`), are not counted. "
+        + (
+            f"The {cov('values_in_nested_modules', totals['values_in_nested_modules'], 'val declarations inside nested modules of the interfaces')} "
+            "values declared in nested modules have no entry. "
+            if "values_in_nested_modules" in totals
+            else "Values declared in nested modules have no entry. "
+        )
+        + "Processes that wrote counts, by distinct command line:",
         "",
         "| Suite | " + " | ".join(title for _, title in KIND_COLUMNS) + " |",
         "| :--- |" + " ---: |" * len(KIND_COLUMNS),
