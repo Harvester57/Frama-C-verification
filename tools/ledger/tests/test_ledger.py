@@ -344,8 +344,8 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
                     r"\d[\d,]*(?:\.\d+)?%?", f"{value:,}" if isinstance(value, int) else str(value)
                 )
             )
-    # Tool versions, the `#verified-stages-50` anchor, "Phase 3", "SHA-256", "AES-128".
-    allowed = {"9.2", "34.0", "35.0", "3.18", "50", "3", "256", "128"}
+    # Tool versions, the `#verified-stages-50` anchor, "Phase 3", "SHA-256", "AES-128", "P-384".
+    allowed = {"9.2", "34.0", "35.0", "3.18", "50", "3", "256", "128", "384"}
     stage_numbers = {str(s["number"]) for s in ledgerlib.load_registry()}
     for doc_blocks in blocks.values():
         for block_id, text in doc_blocks.items():

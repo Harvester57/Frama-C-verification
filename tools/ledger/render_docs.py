@@ -186,7 +186,7 @@ COMPANIONS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "p384-case-study",
         "P-384 ECDSA Case Study (`p384-case-study`)",
-        "an ISO C99 implementation of NIST P-384 arithmetic and pre-hashed FIPS 186-5 ECDSA signing and verification, with "
+        "an ISO C implementation of NIST P-384 arithmetic and pre-hashed ECDSA signing and verification, with "
         "parameters, routines and test vectors traced to a pinned commit of NSA's Foundation Cryptol specification: Rocq "
         "theorems about the field, the group law and ECDSA, Frama-C WP and RTE goals on the verified fork and on upstream "
         "Frama-C, adversarial mutants, known-answer builds with CompCert `3.18` and GCC on three architectures and Clang on "
