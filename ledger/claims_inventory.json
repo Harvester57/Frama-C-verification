@@ -3379,6 +3379,12 @@
    "source": "ledger/replay.json",
    "value": "2026-12-12"
   },
+  "scope.cil-transform-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
   "scope.cil-transform-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -4248,6 +4254,12 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-12"
+  },
+  "scope.hptmap-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
   },
   "scope.hptmap-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",

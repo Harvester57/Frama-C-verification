@@ -145,6 +145,7 @@
  },
  "replay": {
   "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
    "inputs_unchanged_since": true,
    "status": "passed",
    "taken_on": "2026-12-12"
