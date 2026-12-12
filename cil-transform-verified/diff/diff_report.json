@@ -8,8 +8,8 @@
  "seed": 42,
  "jobs": 8,
  "extracted_sha256": {
-  "extracted/cil_transform_core_rocq.ml": "6865975e331f2a035397d8374d31f82a691c5c4a00f4099abd2f6605c39688ec",
-  "extracted/cil_transform_core_rocq.mli": "4c6e60b32bb9036035b3ca9439865fd1d8f94a9448d1d5eef405f6e2f06de473"
+  "extracted/cil_transform_core_rocq.ml": "06420dcfbbc6e43759106afab83c2e3214591bca83e15f35bf6fcbed6c5d0e32",
+  "extracted/cil_transform_core_rocq.mli": "675845c378b2d8854c1f7eff28c13fb94e5e260380cd25980c44f3f8d54f1aab"
  },
  "status": "passed",
  "parts_passed": 5,
@@ -1448,7 +1448,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_terminates (Qed 0.89ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_terminates (Qed 1ms) (Alt-Ergo)",
       "[wp] Proved goals:    7 / 8",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
@@ -1491,7 +1491,7 @@
      "framac_rc": 0,
      "key_lines": [
       "[wp] [Unknown] typed_main_terminates (Alt-Ergo)",
-      "[wp] [Timeout] typed_main_assert_entry (Qed 1ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_main_assert_entry (Qed 0.86ms) (Alt-Ergo)",
       "[wp] Proved goals:    4 / 6",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
@@ -1823,8 +1823,8 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_f_assigns (Qed 0.59ms) (Alt-Ergo)",
-      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.76ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_f_assigns (Qed 0.57ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.89ms) (Alt-Ergo)",
       "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
       "[wp] Proved goals:    8 / 11",
       "[    -    ] Assigns nothing",
@@ -2380,7 +2380,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_call_dv_requires (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_call_dv_requires (Qed 1ms) (Alt-Ergo)",
       "[wp] Proved goals:    6 / 7",
       "[    -    ] Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)",
       "[    -    ] Instance of 'Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)' at initialization of 'r' (\"ctl_inline_requires_dropped.c\", line 7)"

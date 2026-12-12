@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 41.017,
+  "build_time_seconds": 103.357,
   "eva_gap_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -32,8 +32,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eva_gap_core_rocq.ml": "6b4a092006f0094ac9b5d929d46159b48d93a920bbfdb541c8c38c8d452f952b",
-    "extracted/eva_gap_core_rocq.mli": "70c6fa8ad6ef750b86ceb0cc5fb56f8088ea51a076dcc9e416c2d1fe6e5fa22c"
+    "extracted/eva_gap_core_rocq.ml": "9afba3d5a70b667b2358f28184a56ec3e1e7d23f5eb845da186915e1ae9e0cf5",
+    "extracted/eva_gap_core_rocq.mli": "d2f9d334506cd6f527d10cf5e7b28aa6ba7acd677538b14e3547050f52a81f5b"
   },
   "exported_operations_count": 148,
   "verified_operations_count": 135,
@@ -149,7 +149,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 10227,
+  "rocq_loc_total": 10219,
   "rocq_loc_by_file": {
     "EvaGapPointerMem.v": 1947,
     "EvaGapOffsmValue.v": 1047,
@@ -162,12 +162,12 @@
     "EvaGapApi.v": 506,
     "EvaGapCompCertBridge.v": 331,
     "NegativeWitnesses.v": 353,
-    "Extract.v": 592
+    "Extract.v": 584
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/eva_gap_core_rocq.ml": 6202,
-    "extracted/eva_gap_core_rocq.mli": 1540
+    "extracted/eva_gap_core_rocq.ml": 6337,
+    "extracted/eva_gap_core_rocq.mli": 1553
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

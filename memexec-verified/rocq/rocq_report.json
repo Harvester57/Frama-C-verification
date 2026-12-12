@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 27.894,
+  "build_time_seconds": 95.622,
   "memexec_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -29,8 +29,8 @@
   "signature_check_ok": true,
   "smoke_test_ok": true,
   "extracted_sha256": {
-    "extracted/memexec_core_rocq.ml": "0e100b28aa443ac2071f86b92bb52ec9f32d9e0c56c13571ea9e40fe8680ea17",
-    "extracted/memexec_core_rocq.mli": "115c4767f0f7a51776e771ce7e62fa2f717943f327f21ea84c976d9bd783d3ab"
+    "extracted/memexec_core_rocq.ml": "c01ee06a3e6387d4330b215d91bae80127ea1c659d2635395bdf376274001bff",
+    "extracted/memexec_core_rocq.mli": "f4e1c48d31595351a9db28f846b99284ef65daeb97588f727aea895cd1d09959"
   },
   "extracted_files": [
     "extracted/memexec_core_rocq.ml",
@@ -66,7 +66,7 @@
     "MemExecApi.v": 744,
     "MemExecCompCertBridge.v": 650,
     "NegativeWitnesses.v": 213,
-    "Extract.v": 300
+    "Extract.v": 276
   },
   "assumptions_checked": 76,
   "closed_under_global_context_count": 62,

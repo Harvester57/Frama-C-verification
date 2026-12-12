@@ -6,7 +6,7 @@
   "gates_passed": 5,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_seconds": 21.598,
+  "build_seconds": 29.651,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -39,9 +39,9 @@
     "HptSet.v": 391,
     "NegativeWitnesses.v": 265,
     "HptmapApi.v": 113,
-    "Extract.v": 384
+    "Extract.v": 381
   },
-  "rocq_total_loc": 6192,
+  "rocq_total_loc": 6189,
   "theorem_count": 130,
   "lemma_count": 61,
   "total_proved_statements": 191,

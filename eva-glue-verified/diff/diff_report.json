@@ -9,7 +9,7 @@
     "gcc": "14.2.0",
     "clang": "Debian clang version 19.1.7 (3+b1)",
     "ocamlopt": "5.5.2",
-    "sanitizers": "gcc ASan+UBSan only (clang ASan/UBSan runtimes missing in the image)"
+    "sanitizers": "gcc and clang ASan+UBSan"
   },
   "seed": 42,
   "status": "passed",
@@ -24,8 +24,8 @@
         "gcc -O2",
         "gcc -O0 ASan+UBSan"
       ],
-      "clang_sanitizers_available": false,
-      "clang_sanitizers_note": "clang ASan/UBSan runtime not installed (libclang_rt.*.a missing)",
+      "clang_sanitizers_available": true,
+      "clang_sanitizers_note": "available",
       "byte_identical_4way": true,
       "oracle_lines": 15,
       "gcc_static_warnings": [
@@ -892,7 +892,7 @@
         "p2": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 2",
         "p3": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 3",
         "p4": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 4",
-        "veq": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -load-module /tmp/build/plugins/dropin_common.cmxs,/tmp/build/plugins/verified_equality.cmxs -eva-domains cvalue,verified-equality"
+        "veq": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -load-module /tmp/eva-glue-diff.KFBStt/plugins/dropin_common.cmxs,/tmp/eva-glue-diff.KFBStt/plugins/verified_equality.cmxs -eva-domains cvalue,verified-equality"
       },
       "classes": {
         "always": 8,
@@ -3745,5 +3745,5 @@
     "extracted_checks": 111,
     "mutants_killed": "30/30"
   },
-  "generated": "2026-12-08T13:15:11Z"
+  "generated": "2026-12-12T03:49:27Z"
 }

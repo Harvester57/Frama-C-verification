@@ -7,8 +7,8 @@
  "seed": 42,
  "jobs": 4,
  "extracted_sha256": {
-  "extracted/kernel_spec_core_rocq.ml": "d7346bd1efe252bc4d7788bb4e2ca2901456be5101e83c3841c38e45216781e6",
-  "extracted/kernel_spec_core_rocq.mli": "d350d4c04b083cca402f55ce4b061985dc56fe0429e757a5d599509ab911d0c5",
+  "extracted/kernel_spec_core_rocq.ml": "d47e966c5b1fdb0a6e591c99e081ee4ead0ba363ad338a7ac7f664dc4786a81b",
+  "extracted/kernel_spec_core_rocq.mli": "7c93d916ce2a451070b88d9abe18d8ba65935259b94427ed9cf007b9a3ca3530",
   "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
  },
  "status": "passed",

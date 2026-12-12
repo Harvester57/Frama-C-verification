@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 80.889,
+  "build_time_seconds": 153.343,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -104,7 +104,7 @@
     "NegativeWitnesses.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7920,
+  "rocq_loc_total": 7913,
   "rocq_loc_by_file": {
     "BitwiseTypes.v": 301,
     "OffsmValue.v": 2513,
@@ -113,12 +113,12 @@
     "BitwiseOffsmApi.v": 290,
     "BitwiseCompCertBridge.v": 535,
     "NegativeWitnesses.v": 309,
-    "Extract.v": 446
+    "Extract.v": 439
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/bitwise_offsm_rocq.ml": 7781,
-    "extracted/bitwise_offsm_rocq.mli": 1674
+    "extracted/bitwise_offsm_rocq.ml": 7916,
+    "extracted/bitwise_offsm_rocq.mli": 1687
   },
   "negative_witnesses": {
     "bug_offsm_merge_list_negative_rem": "refuted",

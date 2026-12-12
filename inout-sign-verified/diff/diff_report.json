@@ -1,7 +1,7 @@
 {
   "stage": "InoutSign_core",
   "status": "passed",
-  "framac_version": "34.0~beta (Selenium)",
+  "framac_version": "35.0~~dev (Bromine)",
   "seed": 42,
   "oracle_programs": 1,
   "oracle_lines": 2777,

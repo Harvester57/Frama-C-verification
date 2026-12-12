@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 105.043,
+  "build_time_seconds": 228.533,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -49,7 +49,7 @@
     "NegativeWitnesses.v": 4,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14626,
+  "rocq_loc_total": 14602,
   "rocq_loc_by_file": {
     "OctTypes.v": 801,
     "OctDiamond.v": 1755,
@@ -59,14 +59,14 @@
     "OctApi.v": 685,
     "OctCompCertBridge.v": 1220,
     "NegativeWitnesses.v": 419,
-    "Extract.v": 691
+    "Extract.v": 667
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/octagons_core_rocq.ml": 5336,
-    "extracted/octagons_core_rocq.mli": 1497
+    "extracted/octagons_core_rocq.ml": 5536,
+    "extracted/octagons_core_rocq.mli": 1519
   },
   "negative_witnesses": {
     "refute_buggy_self_indirect_sub_delta": "refuted",

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 72.037,
+  "build_time_seconds": 144.098,
   "partitioning_build_warning_count": 13,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/partitioning_core_rocq.ml": "4d09ad43e586f7ab858f5f1c969669bdc9c90226993ab4e2e6b180d081430f90",
-    "extracted/partitioning_core_rocq.mli": "a252ca96d0f4f479bc9c176efe3824f82d556c56b341593fa3f7b70e78adf78e"
+    "extracted/partitioning_core_rocq.ml": "dcf39b270252cae1bd585f5af53be1fc4d37329006b2cb82fbae2a2e602f3002",
+    "extracted/partitioning_core_rocq.mli": "c5203156e0a5f1f15000cae53c5cf66bd18005a5cfa413aace196d081c86c0fc"
   },
   "exported_operations_count": 60,
   "assumptions_checked": 162,
@@ -280,7 +280,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6993,
+  "rocq_loc_total": 6980,
   "rocq_loc_by_file": {
     "PartitionTypes.v": 744,
     "PartitionStore.v": 1629,
@@ -289,14 +289,14 @@
     "PartitionApi.v": 881,
     "PartitionCompCertBridge.v": 1556,
     "NegativeWitnesses.v": 315,
-    "Extract.v": 482
+    "Extract.v": 469
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/partitioning_core_rocq.ml": 14345,
-    "extracted/partitioning_core_rocq.mli": 3364
+    "extracted/partitioning_core_rocq.ml": 14592,
+    "extracted/partitioning_core_rocq.mli": 3393
   },
   "negative_witnesses": {
     "bug_hierarchical_convergence_stale_index": "refuted",
@@ -344,7 +344,7 @@
   },
   "diff_report": {
     "status": "passed",
-    "frama_c_version": "34.0~beta",
+    "frama_c_version": "35.0~~dev",
     "known_bug_ids": [
       "bug_find_next_branches_cycle_diverge",
       "bug_hierarchical_convergence_stale_index",

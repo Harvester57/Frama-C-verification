@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 35.431,
+  "build_time_seconds": 63.878,
   "admitted_count": 0,
   "zero_axioms": true,
   "axiom_check_status": "closed_under_global_context",
@@ -35,7 +35,7 @@
     "IvalCompCertBridge.v": 49,
     "Extract.v": 0
   },
-  "rocq_loc_total": 9425,
+  "rocq_loc_total": 9414,
   "rocq_loc_by_file": {
     "IvalSpec.v": 537,
     "IvalLattice.v": 618,
@@ -46,12 +46,12 @@
     "IvalReduce.v": 559,
     "NegativeWitnesses.v": 340,
     "IvalCompCertBridge.v": 1741,
-    "Extract.v": 355
+    "Extract.v": 344
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/ival_core_rocq.ml": 2095,
-    "extracted/ival_core_rocq.mli": 311
+    "extracted/ival_core_rocq.ml": 2348,
+    "extracted/ival_core_rocq.mli": 334
   },
   "negative_witnesses": {
     "refute_buggy_complement_under": "refuted",

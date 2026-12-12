@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 35.579,
+  "build_time_seconds": 62.313,
   "eval_transfer_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eval_transfer_core_rocq.ml": "31f81850d0f2e3b819d59b1382bfc89e9c9cf7a0f77614f0567c55467b509b2e",
-    "extracted/eval_transfer_core_rocq.mli": "e65e62fa74f1c6b0d9b9a15885054128305df06bfc3280fe4f6e25af2bc68da7"
+    "extracted/eval_transfer_core_rocq.ml": "653df5276edd2860991135f74abe66cc15ade07968171b502e58793504213079",
+    "extracted/eval_transfer_core_rocq.mli": "2ead3282ab29229295d9160f9aaa8267919166d035a8dc0d5ac49ce21127f9aa"
   },
   "exported_operations_count": 28,
   "assumptions_checked": 40,
@@ -157,7 +157,7 @@
     "NegativeWitnesses.v": 6,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4694,
+  "rocq_loc_total": 4680,
   "rocq_loc_by_file": {
     "ValuationTypes.v": 650,
     "ForwardEval.v": 1319,
@@ -166,14 +166,14 @@
     "EvalTransferApi.v": 393,
     "EvalTransferCompCertBridge.v": 291,
     "NegativeWitnesses.v": 325,
-    "Extract.v": 248
+    "Extract.v": 234
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/eval_transfer_core_rocq.ml": 2293,
-    "extracted/eval_transfer_core_rocq.mli": 548
+    "extracted/eval_transfer_core_rocq.ml": 2428,
+    "extracted/eval_transfer_core_rocq.mli": 561
   },
   "negative_witnesses": {
     "bug_eq_bitfield_trunc": "refuted",
@@ -217,7 +217,7 @@
   "precondition_witnesses": {},
   "diff_report": {
     "status": "passed",
-    "frama_c_version": "34.0~beta (Selenium)",
+    "frama_c_version": "35.0~~dev (Bromine)",
     "known_bug_ids": [
       "bug_asm_written_formal",
       "bug_eq_bitfield_trunc",

@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 98.436,
+  "build_time_seconds": 95.146,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -49,7 +49,7 @@
     "NegativeWitnesses.v": 3,
     "Extract.v": 0
   },
-  "rocq_loc_total": 10847,
+  "rocq_loc_total": 10840,
   "rocq_loc_by_file": {
     "TaintZone.v": 1408,
     "TaintTypes.v": 751,
@@ -60,12 +60,12 @@
     "TaintApi.v": 718,
     "TaintCompCertBridge.v": 1646,
     "NegativeWitnesses.v": 422,
-    "Extract.v": 554
+    "Extract.v": 547
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/taint_core_rocq.ml": 4829,
-    "extracted/taint_core_rocq.mli": 1672
+    "extracted/taint_core_rocq.ml": 4895,
+    "extracted/taint_core_rocq.mli": 1679
   },
   "negative_witnesses": {
     "bug_taint_recursive_unscope_drops_caller_taint": "refuted",

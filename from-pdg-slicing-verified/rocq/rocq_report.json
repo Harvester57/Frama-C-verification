@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 12.57,
+  "build_time_seconds": 25.002,
   "from_pdg_slicing_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -234,7 +234,7 @@
     "FromPdgSlicingCompCertBridge.v": 21,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6606,
+  "rocq_loc_total": 6603,
   "rocq_loc_by_file": {
     "FpsBase.v": 478,
     "FpsFrom.v": 792,
@@ -245,7 +245,7 @@
     "NegativeWitnesses.v": 821,
     "FromPdgSlicingApi.v": 200,
     "FromPdgSlicingCompCertBridge.v": 1248,
-    "Extract.v": 324
+    "Extract.v": 321
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,

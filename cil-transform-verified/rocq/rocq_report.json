@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 12.264,
+  "build_time_seconds": 23.431,
   "cil_transform_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 24,
@@ -33,8 +33,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/cil_transform_core_rocq.ml": "6865975e331f2a035397d8374d31f82a691c5c4a00f4099abd2f6605c39688ec",
-    "extracted/cil_transform_core_rocq.mli": "4c6e60b32bb9036035b3ca9439865fd1d8f94a9448d1d5eef405f6e2f06de473"
+    "extracted/cil_transform_core_rocq.ml": "06420dcfbbc6e43759106afab83c2e3214591bca83e15f35bf6fcbed6c5d0e32",
+    "extracted/cil_transform_core_rocq.mli": "675845c378b2d8854c1f7eff28c13fb94e5e260380cd25980c44f3f8d54f1aab"
   },
   "exported_operations_count": 42,
   "verified_operations_count": 32,
@@ -255,7 +255,7 @@
     "CilTransformCompCertBridge.v": 3,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5256,
+  "rocq_loc_total": 5253,
   "rocq_loc_by_file": {
     "CtTypes.v": 229,
     "CtLang.v": 241,
@@ -272,14 +272,14 @@
     "CtApi.v": 263,
     "NegativeWitnesses.v": 275,
     "CilTransformCompCertBridge.v": 423,
-    "Extract.v": 276
+    "Extract.v": 273
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/cil_transform_core_rocq.ml": 2067,
-    "extracted/cil_transform_core_rocq.mli": 630
+    "extracted/cil_transform_core_rocq.ml": 2131,
+    "extracted/cil_transform_core_rocq.mli": 634
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -481,7 +481,7 @@
   ],
   "diff_report": {
     "present": true,
-    "path": "/tmp/work/cil-transform-verified/diff/diff_report.json",
+    "path": "../diff/diff_report.json",
     "status": "passed",
     "confirmed_live_ids": [
       "bug_bool_call_collapse",

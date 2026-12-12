@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 40.873,
+  "build_time_seconds": 104.7,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -96,7 +96,7 @@
     "BuiltinsFloatApi.v": 3,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5673,
+  "rocq_loc_total": 5649,
   "rocq_loc_by_file": {
     "FloatBuiltinTypes.v": 353,
     "IEEE754Helpers.v": 210,
@@ -109,15 +109,15 @@
     "BuiltinsFloatCompCertBridge.v": 162,
     "NegativeWitnesses.v": 245,
     "BuiltinsFloatApi.v": 157,
-    "Extract.v": 372
+    "Extract.v": 348
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
     "sig_check.ml": 127,
-    "extracted/builtins_float_core_rocq.ml": 1615,
-    "extracted/builtins_float_core_rocq.mli": 397
+    "extracted/builtins_float_core_rocq.ml": 1861,
+    "extracted/builtins_float_core_rocq.mli": 425
   },
   "negative_witnesses": {
     "bug_pow_nan_special_values": "refuted",

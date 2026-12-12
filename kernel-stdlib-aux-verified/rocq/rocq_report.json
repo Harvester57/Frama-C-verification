@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 45.423,
+  "build_time_seconds": 113.587,
   "ksa_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_stdlib_aux_core_rocq.ml": "31f944fadba3a016b91e652cd72cb7158a7a5a2cd0bb9b6abdd3d747f6fd0f00",
-    "extracted/kernel_stdlib_aux_core_rocq.mli": "1321796881e2c953efaa119442b1bddb928f0ead6e4bc5ee3c2432e6085af051"
+    "extracted/kernel_stdlib_aux_core_rocq.ml": "e31f6d7860168f1482524ce6511b8e046447427675388c9ddb4e6b2bc94868e9",
+    "extracted/kernel_stdlib_aux_core_rocq.mli": "bc969844e59632ee4de74e606d79df23489fcf5de9a5109f14ec229b98e30a7e"
   },
   "exported_operations_count": 203,
   "verified_operations_count": 116,
@@ -579,7 +579,7 @@
     "KsaCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14656,
+  "rocq_loc_total": 14651,
   "rocq_loc_by_file": {
     "KsaBase.v": 390,
     "KsaVariadic.v": 1398,
@@ -593,12 +593,12 @@
     "NegativeWitnesses.v": 1487,
     "KsaApi.v": 992,
     "KsaCompCertBridge.v": 1125,
-    "Extract.v": 805
+    "Extract.v": 800
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_stdlib_aux_core_rocq.ml": 12480,
-    "extracted/kernel_stdlib_aux_core_rocq.mli": 2381
+    "extracted/kernel_stdlib_aux_core_rocq.ml": 12531,
+    "extracted/kernel_stdlib_aux_core_rocq.mli": 2386
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

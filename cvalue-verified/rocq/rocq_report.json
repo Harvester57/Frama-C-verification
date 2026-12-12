@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 117.836,
+  "build_time_seconds": 240.579,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -63,7 +63,7 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 24764,
+  "rocq_loc_total": 24750,
   "rocq_loc_by_file": {
     "CvalTypes.v": 392,
     "IntSet.v": 856,
@@ -81,14 +81,14 @@
     "CvalExt.v": 1923,
     "CvalApiExt.v": 256,
     "NegativeWitnesses.v": 831,
-    "Extract.v": 1032
+    "Extract.v": 1018
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/cvalue_core_rocq.ml": 13297,
-    "extracted/cvalue_core_rocq.mli": 1926
+    "extracted/cvalue_core_rocq.ml": 13496,
+    "extracted/cvalue_core_rocq.mli": 1943
   },
   "negative_witnesses": {
     "refute_buggy_int_val_forward_comp": "refuted",

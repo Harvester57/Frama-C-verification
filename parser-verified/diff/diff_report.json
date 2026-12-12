@@ -6,8 +6,8 @@
   "network": "none",
   "seed": 42,
   "extracted_sha256": {
-    "parser_core_rocq.ml": "681ee707d3ca158a02baa47605f45305b3f4a9fbcea46350a3ee92185acf5dd9",
-    "parser_core_rocq.mli": "03b7d6badb9f72e14b46e60835e625ead89b138348ab88eed1199ee40dffd8fd"
+    "parser_core_rocq.ml": "c33e5e81551b84c0c003106cfb75b02e7821484b8d920c85d7bf0e75afc02f62",
+    "parser_core_rocq.mli": "0c45e972cf2f4bbe2534103411169c23cab20bebcf01e54c6561bd34d7ed8493"
   },
   "status": "passed",
   "parts_passed": 5,

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 61.128,
+  "build_time_seconds": 116.567,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -22,8 +22,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/subdivided_eval_rocq.ml": "f55099735a92dd0a5d777ba18ccee92407d4a1b2b0322fde674890b83624070b",
-    "extracted/subdivided_eval_rocq.mli": "93fc7576b1cad96564d8f75e01f1210c21767e1cba191dff884b50a293e7a623"
+    "extracted/subdivided_eval_rocq.ml": "d6004492b6f8f027ffc2cfb665b5e84620500dc639c67ab7bce962ab01578e73",
+    "extracted/subdivided_eval_rocq.mli": "0579a83a2b754dc5a17b36dc9e48cd6004dc6cfb359526cc50c402309c2a40b5"
   },
   "exported_operations_count": 34,
   "assumptions_checked": 78,
@@ -49,21 +49,21 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4467,
+  "rocq_loc_total": 4454,
   "rocq_loc_by_file": {
     "SubdivSplit.v": 1133,
     "SubdivEval.v": 1138,
     "SubdivApi.v": 367,
     "SubdivCompCertBridge.v": 1240,
     "NegativeWitnesses.v": 234,
-    "Extract.v": 355
+    "Extract.v": 342
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/subdivided_eval_rocq.ml": 10397,
-    "extracted/subdivided_eval_rocq.mli": 2459
+    "extracted/subdivided_eval_rocq.ml": 10646,
+    "extracted/subdivided_eval_rocq.mli": 2490
   },
   "negative_witnesses": {
     "bug_subdiv_volatile_lvalue_unsound": "refuted"
