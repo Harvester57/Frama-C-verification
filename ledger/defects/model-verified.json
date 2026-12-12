@@ -41,11 +41,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Locations.valid_part ~bitfield:false on a base of validity Known(1,6) with a 1-bit read: the byte-aligned valid offset set is empty, and reducing [1..6] to a multiple of 8 trips an assertion in Int_val. Witness: base dh_k16 = Base.register_memory_var with validity Known(1,6); Locations.valid_part Re",
    "upstream": {
     "github_labels": null,
@@ -100,11 +105,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Cvalue.Model.add_binding ~exact:true keeps the strong update for an imprecise location (lmap.ml add_binding never intersects exact with Locations.cardinal_zero_or_one, unlike paste_offsetmap): on {g32+0, l32+0} the untouched base reads {5} although it concretely still holds 1; on g32+{0,8} byte 1 re",
    "upstream": {
     "github_labels": null,
@@ -159,11 +169,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Lmap_bitwise.add_binding_loc ~exact:true writes strongly through imprecise locations: from a state where every bit of g64 and g32 is true, writing false through g64+[0..32] (32 bits), {g32+0, g64+0} (8 bits) or g64+{0,32} (8 bits) clears bits that a concrete execution leaves untouched. Witness: Make",
    "upstream": {
     "github_labels": null,
@@ -218,11 +233,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Lmap_bitwise.find on the Bottom state with a Top zone returns V.top instead of Bottom, and add_binding on Bottom with a Top zone returns Top: an unreachable state becomes reachable. Witness: Make_bitwise(bool, default false, default_is_bottom true): find bottom Memory_zone.top; add_binding ~exact:fa",
    "upstream": {
     "github_labels": null,
@@ -277,11 +297,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "With default_is_bottom = false (default = true) a missing base means all bits true, but the Hptmap fast path decide_fast_inclusion answers true whenever the left subtree is empty, so decide_snd (default <= right binding) is never called for bases bound only on the right: is_included empty {g32 = fal",
    "upstream": {
     "github_labels": null,
@@ -336,11 +361,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Lmap.merge ~into:Top t returns t: merging an empty map into Top yields the empty map (every Var base uninitialized), dropping every state Top described (lmap_sig.ml: merge adds the bindings of t into into). Witness: Cvalue.Model.merge ~into:Cvalue.Model.top Cvalue.Model.empty_map",
    "upstream": {
     "github_labels": null,
@@ -395,11 +425,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Lmap.paste_offsetmap sets had_non_bottom before checking the paste result, so pasting only at invalid offsets (g32 + 800 bits) returns the state unchanged, while add_binding on the same location returns Bottom. Witness: a reachable state binding every valid base of the universe; paste_offsetmap ~fro",
    "upstream": {
     "github_labels": [
@@ -457,11 +492,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Pasting a 0-bit offsetmap (memcpy of 0 bytes, a no-op in C) through a garbled destination Top({g32,g64}) makes the whole state Bottom: find_imprecise on the 0-size validity returns Bottom and the result is reported as unreachable. Witness: a reachable state binding every valid base; paste_offsetmap ",
    "upstream": {
     "github_labels": null,
@@ -516,11 +556,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Writing 8 bits into a base of validity Empty (size 0) has no valid target: the result must be Bottom. Witness: base dh_empty = Base.register_memory_var with validity Empty; on a reachable state binding every valid base, add_binding ~exact:true value 5 at dh_empty bit offset 0, size 8",
    "upstream": {
     "github_labels": null,
@@ -575,11 +620,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Locations.overlaps ~partial:true returns false for bits 0..7 vs bits 0..15 of the same base, which overlap without being equal (locations.mli: partial must return true when the locations may overlap without being equal). Witness: Locations.overlaps ~partial:true (g32, bit offset 0, size 8) (g32, bit",
    "upstream": {
     "github_labels": null,
@@ -634,11 +684,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Memory_zone.of_bases binds Int_Intervals.inject_bounds 0 size (inclusive): one bit past the end of every base. Witness: Memory_zone.of_bases {g32} (g32 = global char[4], 32 bits): expected bits [0..31]",
    "upstream": {
     "github_labels": null,
@@ -693,11 +748,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Bits.to_bytes_under {bit 1} returns byte {0}: Frama-C under-approximates {o e_div 8} (ival.mli:236-241), which contains 0, so this meets its own contract; the model's contract is stronger (byte ob only if bit 8*ob is in the input, the byte address of an access starting at a byte boundary). Divergent",
    "upstream": {
     "github_labels": null,
@@ -752,11 +812,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Cvalue.Model treats a missing Var base as Bottom in join/is_included although find_or_default reads it as UNINITIALIZED; joining {g32=1} with the empty map reads g32 as initialized {1}, and empty_map is_included {g32=1}. Documented design choice (cvalue.ml comment), not a bug under Eva's usage",
    "upstream": {
     "github_labels": null,
@@ -811,11 +876,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Narrowing two states whose allocated base heap_strong64 holds {1} vs {2} returns Bottom: an allocated base may be dead (unallocated), so the states still share concrete states; Eva relies on this to cut paths",
    "upstream": {
     "github_labels": null,
@@ -870,11 +940,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Cvalue.Model.reduce_{indeterminate,previous}_binding assert Locations.cardinal_zero_or_one (documented: the location must be exact); the model returns the state unchanged",
    "upstream": {
     "github_labels": null,
@@ -929,11 +1004,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Lmap_bitwise (default_is_bottom = false): add_binding on a zone over NULL (Invalid validity) is handled, but once NULL is bound explicitly with add_base, join / is_included raise Invalid_base. Binding an invalid base is outside the model's contract too (wf_lmb requires a valid size), so this is a pr",
    "upstream": {
     "github_labels": null,
@@ -988,11 +1068,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Cvalue.Model.replace_base with a substitution g32 -> g64 (offsetmaps of different sizes) joins the two offsetmaps and trips an assertion in Offsetmap.merge; the same-size substitution g32 -> l32 works. Undocumented precondition (lmap_sig.ml only says conflated offsetmaps are joined); the model retur",
    "upstream": {
     "github_labels": null,
@@ -1047,11 +1132,16 @@
    "stage": "model-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
     "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "report_written_by_the_replay": null,
     "status": "failed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": "Lmap.widen asserts false when its first argument is not included in the second (Map vs Bottom): documented precondition m1 <= m2; the model's widen is total",
    "upstream": {
     "github_labels": null,
@@ -1067,5 +1157,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from model-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "model-verified"
+ "stage": "model-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 1,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 1,
+  "calls_recorded": 2,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "failed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

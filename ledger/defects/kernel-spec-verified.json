@@ -143,10 +143,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_callsite_fptr_proxy.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_callsite_fptr_proxy.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -333,10 +361,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_classify_invalid_under_hyp.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_classify_invalid_under_hyp.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -529,10 +585,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_cycle_memo_order.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_cycle_memo_order.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -563,8 +647,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the command line sets a variable or loads a module built by the stage's script",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_false_reachable_dead",
@@ -626,10 +710,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_false_reachable_dead.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_false_reachable_dead.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -800,10 +912,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ghost_builtin_write.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_ghost_builtin_write.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -956,10 +1096,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ghost_nonterm_call.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "ctrl_ghost_nonterm_call.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1134,10 +1302,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_reduc_congruence_negative.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_reduc_congruence_negative.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1364,10 +1560,49 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_reduc_float_bound_inward.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_reduc_float_bound_inward_rte.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_reduc_float_bound_inward.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1544,10 +1779,15 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1714,10 +1954,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_asm_memory_clobber.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_asm_memory_clobber.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -1880,10 +2148,38 @@
    "stage": "kernel-spec-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_infer_assigns_ptr_to_ptr.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_infer_assigns_ptr_to_ptr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -1899,5 +2195,29 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from kernel-spec-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "kernel-spec-verified"
+ "stage": "kernel-spec-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 25,
+  "calls_given_to_no_row": {
+   "names a file run in several directories, from a folder its row does not name": 4,
+   "names a source file that no row names": 237,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 266,
+  "calls_recorded": 267,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

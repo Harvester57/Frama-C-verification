@@ -424,10 +424,82 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_constfold_div_mod_euclid_mod.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_constfold_div_mod_euclid_unroll.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "bug_constfold_div_mod_euclid_zero.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_constfold_div_mod_euclid_pos.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_constfold_div_mod_euclid_unroll.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_constfold_div_mod_euclid_zero.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -835,10 +907,82 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_inductive_positivity_ite_xor_concl.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_inductive_positivity_ite_xor_ite.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_inductive_positivity_ite_xor_wp.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_inductive_positivity_ite_xor_xor.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "ctl_inductive_positivity_ite_xor_iff.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "ctl_inductive_positivity_ite_xor_neg.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1285,10 +1429,60 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_numeric_coerce_bool_cast.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_numeric_coerce_bool_cast_255.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_numeric_coerce_bool_cast.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_numeric_coerce_bool_cast_256.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1640,10 +1834,60 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_numeric_coerce_inexact_literal_div.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_numeric_coerce_inexact_literal_ovf.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_numeric_coerce_inexact_literal_div.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_numeric_coerce_inexact_literal_ovf.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1837,10 +2081,38 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ptr_minus_incompatible.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      1
+     ],
+     "files": [
+      "ctl_ptr_minus_incompatible.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2322,10 +2594,60 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_pxor_true.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_pxor_true_eva.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_pxor_true.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_pxor_true_eva.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2503,10 +2825,38 @@
    "stage": "acsl-typing-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_same_behavior_allocation.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_same_behavior_allocation.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2525,5 +2875,27 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from acsl-typing-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "acsl-typing-verified"
+ "stage": "acsl-typing-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 32,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 81
+  },
+  "calls_on_a_source_file": 113,
+  "calls_recorded": 113,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

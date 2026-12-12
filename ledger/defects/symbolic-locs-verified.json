@@ -11,8 +11,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_free_dangling",
@@ -58,10 +58,27 @@
    "stage": "symbolic-locs-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_free_dangling.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "free() does not remove the keys whose value points into the freed base; the stale value masks the dangling-pointer alarm of the cvalue domain.",
    "upstream": {
     "github_labels": null,
@@ -86,8 +103,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_memexec_merge_crash",
@@ -133,10 +150,28 @@
    "stage": "symbolic-locs-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      125
+     ],
+     "files": [
+      "repro_memexec_merge_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Mem_exec replay merges the cached keys into a state that already binds one of them; K2V.merge aborts on its 'assert false' decide function.",
    "upstream": {
     "github_labels": null,
@@ -161,8 +196,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_memexec_stale_reuse",
@@ -208,10 +243,27 @@
    "stage": "symbolic-locs-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_memexec_stale_reuse.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Mem_exec replay re-injects a key of the cached call whose value no longer holds; the analysis then loses the only real execution.",
    "upstream": {
     "github_labels": null,
@@ -236,8 +288,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_recursive_finalize_stale",
@@ -283,10 +335,27 @@
    "stage": "symbolic-locs-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_recursive_finalize_stale.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A key created in the inner instance of a recursive call over the caller's locals survives finalize_call and contradicts the caller's later writes.",
    "upstream": {
     "github_labels": null,
@@ -311,8 +380,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_recursive_start_stale",
@@ -358,10 +427,27 @@
    "stage": "symbolic-locs-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_recursive_start_stale.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A key whose zone covers the caller's locals is kept by start_call on a recursive call; the inner instance writes those locals through an alias and the key goes stale.",
    "upstream": {
     "github_labels": null,
@@ -377,5 +463,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from symbolic-locs-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "symbolic-locs-verified"
+ "stage": "symbolic-locs-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 12,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 182,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 194,
+  "calls_recorded": 195,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

@@ -3,8 +3,995 @@
 
 Back to [repository overview](../README.md).
 
-`461` rows, `411` citing a GitHub issue (`411` distinct issues). Rows cover the fifty stages, drop-in integration ([`../dropin-integration/`](../dropin-integration/README.md)) and `wp-why3-proofcheck` ([`../wp-why3-proofcheck/`](../wp-why3-proofcheck/README.md)). The failure class of a row is this project's own label. The evidence tier of each row (C reproducer on stock Frama-C, OCaml probe, or proof only) is not computed yet; see [`./ALIGNMENT_PLAN.md`](./ALIGNMENT_PLAN.md), Phase 3.
+`461` rows, `411` citing a GitHub issue (`411` distinct issues). Rows cover the fifty stages, drop-in integration ([`../dropin-integration/`](../dropin-integration/README.md)) and `wp-why3-proofcheck` ([`../wp-why3-proofcheck/`](../wp-why3-proofcheck/README.md)). The failure class of a row is this project's own label. The tables are descriptions written by hand; what the ledger has on record for the rows of the stage reports is in [Evidence on record](#evidence-on-record).
 <!-- END GENERATED: catalog-header -->
+
+<!-- BEGIN GENERATED: catalog-evidence (python tools/ledger/render_docs.py) -->
+## Evidence on record
+
+The tables further down are descriptions written by hand; their column headers name the Frama-C version each was written against, and nothing in them is recomputed. This section is generated from [`../ledger/defects/`](../ledger/defects) by [`../tools/ledger/render_docs.py`](../tools/ledger/render_docs.py). It grades the rows that the stages' differential reports list (`<stage>/diff/diff_report.json`): `489` rows in `49` stages. A report row and a catalog row are the same defect only where the catalog row quotes the row's identifier.
+
+The runs behind this section used stock Frama-C `35.0~~dev (Bromine)` in an offline container, on `2026-12-12`. The image keeps a source tree; that its `frama-c` was built from that tree is not something a run shows.
+
+| Tier | What is on record | Rows |
+| :--- | :--- | ---: |
+| `cli` | The ledger ran the row's reproducer and its control as the stage commits them. Each ran to an answer and met every committed check, at least one of them being an output the reproducer must show. This is the only tier counted as confirmed | `117` |
+| `probe` | The stage's differential script was replayed and passed, the report in the tree is the one that run wrote, the script gave no source file to `frama-c`, and it computes the mark of the row in a file that was read. The ledger read no output of the run | `10` |
+| none | Everything else, by state in the table of each stage below | `362` |
+
+No row has an impact (soundness, crash, precision) or a reachability computed. The class shown per row is the label its stage gave it.
+
+The mark of a `probe` row is a comparison made by its stage's own script, which the ledger did not check against an oracle of its own. What the script computes, as read in the file named:
+
+- `Fval_core` ([`../fval-verified/diff/diff_probe.ml`](../fval-verified/diff/diff_probe.ml)): `check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row.
+- `Ival_core` ([`../ival-verified/diff/diff_probe.ml`](../ival-verified/diff/diff_probe.ml)): `check_bug` calls the kernel's `Int_interval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and the script passes only when the mark holds for every row.
+- `Offsetmap_core` ([`../offsetmap-verified/diff/diff_probe.ml`](../offsetmap-verified/diff/diff_probe.ml)): Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized` function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function; `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test of the stage's own extracted core. The script passes only when the mark holds for every row.
+
+### Records of a run
+
+Two kinds of record are per row, and they are counted apart. A call of the stage's script is given to a row by the file it names: by the name alone where the script ran that name in one directory, and from a folder the row names where it ran it in several.
+
+| Record | Rows |
+| :--- | ---: |
+| A command line run by the ledger on the stock image, its output read against what the stage commits | `158` |
+| A call of `frama-c` made by the stage's own script on a file that only the row names; the ledger saw it run and read nothing | `271` |
+| At least one of the two | `288` |
+| Both | `141` |
+| Neither of the two | `201` |
+
+The ledger ran `424` command lines of `13` stages: `351` have an output check committed by their stage, `1` have exit checks only and `72` have no committed check. The recorder saw `4,149` calls of `frama-c` in the replays of `47` stages; `697` name a source file that exactly one row names and `3,452` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `3` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
+
+A third record is per stage: `406` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
+
+### Issues
+
+`388` rows name a GitHub issue, or are named by exactly one catalog row that cites one; `101` rows have no issue. Of the `444` issues of the committed snapshot, `379` are reached by a row and `65` by none.
+
+<details>
+<summary>Issues of the snapshot that no row of a stage report names</summary>
+
+[#1](https://github.com/Harvester57/Frama-C-verification/issues/1), [#2](https://github.com/Harvester57/Frama-C-verification/issues/2), [#3](https://github.com/Harvester57/Frama-C-verification/issues/3), [#4](https://github.com/Harvester57/Frama-C-verification/issues/4), [#5](https://github.com/Harvester57/Frama-C-verification/issues/5), [#6](https://github.com/Harvester57/Frama-C-verification/issues/6), [#7](https://github.com/Harvester57/Frama-C-verification/issues/7), [#8](https://github.com/Harvester57/Frama-C-verification/issues/8), [#9](https://github.com/Harvester57/Frama-C-verification/issues/9), [#10](https://github.com/Harvester57/Frama-C-verification/issues/10), [#11](https://github.com/Harvester57/Frama-C-verification/issues/11), [#12](https://github.com/Harvester57/Frama-C-verification/issues/12), [#13](https://github.com/Harvester57/Frama-C-verification/issues/13), [#14](https://github.com/Harvester57/Frama-C-verification/issues/14), [#15](https://github.com/Harvester57/Frama-C-verification/issues/15), [#16](https://github.com/Harvester57/Frama-C-verification/issues/16), [#18](https://github.com/Harvester57/Frama-C-verification/issues/18), [#19](https://github.com/Harvester57/Frama-C-verification/issues/19), [#20](https://github.com/Harvester57/Frama-C-verification/issues/20), [#21](https://github.com/Harvester57/Frama-C-verification/issues/21), [#22](https://github.com/Harvester57/Frama-C-verification/issues/22), [#23](https://github.com/Harvester57/Frama-C-verification/issues/23), [#24](https://github.com/Harvester57/Frama-C-verification/issues/24), [#25](https://github.com/Harvester57/Frama-C-verification/issues/25), [#26](https://github.com/Harvester57/Frama-C-verification/issues/26), [#27](https://github.com/Harvester57/Frama-C-verification/issues/27), [#28](https://github.com/Harvester57/Frama-C-verification/issues/28), [#29](https://github.com/Harvester57/Frama-C-verification/issues/29), [#30](https://github.com/Harvester57/Frama-C-verification/issues/30), [#31](https://github.com/Harvester57/Frama-C-verification/issues/31), [#57](https://github.com/Harvester57/Frama-C-verification/issues/57), [#58](https://github.com/Harvester57/Frama-C-verification/issues/58), [#59](https://github.com/Harvester57/Frama-C-verification/issues/59), [#60](https://github.com/Harvester57/Frama-C-verification/issues/60), [#61](https://github.com/Harvester57/Frama-C-verification/issues/61), [#114](https://github.com/Harvester57/Frama-C-verification/issues/114), [#115](https://github.com/Harvester57/Frama-C-verification/issues/115), [#116](https://github.com/Harvester57/Frama-C-verification/issues/116), [#117](https://github.com/Harvester57/Frama-C-verification/issues/117), [#157](https://github.com/Harvester57/Frama-C-verification/issues/157), [#164](https://github.com/Harvester57/Frama-C-verification/issues/164), [#165](https://github.com/Harvester57/Frama-C-verification/issues/165), [#166](https://github.com/Harvester57/Frama-C-verification/issues/166), [#167](https://github.com/Harvester57/Frama-C-verification/issues/167), [#168](https://github.com/Harvester57/Frama-C-verification/issues/168), [#169](https://github.com/Harvester57/Frama-C-verification/issues/169), [#170](https://github.com/Harvester57/Frama-C-verification/issues/170), [#171](https://github.com/Harvester57/Frama-C-verification/issues/171), [#172](https://github.com/Harvester57/Frama-C-verification/issues/172), [#173](https://github.com/Harvester57/Frama-C-verification/issues/173), [#174](https://github.com/Harvester57/Frama-C-verification/issues/174), [#175](https://github.com/Harvester57/Frama-C-verification/issues/175), [#176](https://github.com/Harvester57/Frama-C-verification/issues/176), [#177](https://github.com/Harvester57/Frama-C-verification/issues/177), [#178](https://github.com/Harvester57/Frama-C-verification/issues/178), [#180](https://github.com/Harvester57/Frama-C-verification/issues/180), [#181](https://github.com/Harvester57/Frama-C-verification/issues/181), [#211](https://github.com/Harvester57/Frama-C-verification/issues/211), [#298](https://github.com/Harvester57/Frama-C-verification/issues/298), [#420](https://github.com/Harvester57/Frama-C-verification/issues/420), [#421](https://github.com/Harvester57/Frama-C-verification/issues/421), [#440](https://github.com/Harvester57/Frama-C-verification/issues/440), [#441](https://github.com/Harvester57/Frama-C-verification/issues/441), [#442](https://github.com/Harvester57/Frama-C-verification/issues/442), [#444](https://github.com/Harvester57/Frama-C-verification/issues/444)
+
+</details>
+
+### By stage
+
+| # | Core | Rows | With an issue | `cli` | `probe` | No tier | Run by the ledger | Call of the stage script |
+| :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | `Ival_core` | 3 | 0 | 0 | 3 | 0 | 0 | 0 |
+| 2 | `Fval_core` | 3 | 0 | 0 | 3 | 0 | 0 | 0 |
+| 3 | `Offsetmap_core` | 4 | 0 | 0 | 4 | 0 | 0 | 0 |
+| 4 | `Cvalue_core` | 8 | 0 | 0 | 0 | 8 | 0 | 0 |
+| 5 | `Octagons_core` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
+| 6 | `Model_core` | 18 | 1 | 0 | 0 | 18 | 0 | 0 |
+| 7 | `Engine_core` | 2 | 0 | 0 | 0 | 2 | 0 | 1 |
+| 8 | `Gauges_core` | 2 | 0 | 0 | 0 | 2 | 0 | 2 |
+| 9 | `RichEngine_core` | not read: its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a defect report | | | | | | |
+| 10 | `Equality_core` | 4 | 0 | 0 | 0 | 4 | 0 | 4 |
+| 11 | `Multidim_core` | 10 | 0 | 0 | 0 | 10 | 10 | 10 |
+| 12 | `MemExec_core` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| 13 | `MultidimGlue_core` | 10 | 0 | 0 | 0 | 10 | 0 | 10 |
+| 14 | `BitwiseOffsm_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| 15 | `SubdividedEval_core` | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
+| 16 | `Taint_core` | 8 | 8 | 0 | 0 | 8 | 0 | 8 |
+| 17 | `BuiltinsMem_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| 18 | `SymbolicLocs_core` | 5 | 0 | 0 | 0 | 5 | 0 | 5 |
+| 19 | `LogicEval_core` | 13 | 13 | 0 | 0 | 13 | 0 | 13 |
+| 20 | `InitScoping_core` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| 21 | `Partitioning_core` | 4 | 4 | 0 | 0 | 4 | 0 | 4 |
+| 22 | `Traces_core` | 10 | 10 | 0 | 0 | 10 | 0 | 6 |
+| 23 | `Mthread_core` | 9 | 9 | 0 | 0 | 9 | 0 | 9 |
+| 24 | `DomainProduct_core` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| 25 | `BuiltinsFloat_core` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| 26 | `EvalTransfer_core` | 3 | 3 | 0 | 0 | 3 | 3 | 3 |
+| 27 | `InoutSign_core` | 4 | 0 | 0 | 0 | 4 | 0 | 4 |
+| 28 | `ApronGlue_core` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| 29 | `LogicEvalExt_core` | 7 | 7 | 0 | 0 | 7 | 0 | 7 |
+| 30 | `Numerors_core` | 12 | 12 | 0 | 0 | 12 | 0 | 0 |
+| 31 | `EvaInfra_core` | 14 | 14 | 0 | 0 | 14 | 0 | 0 |
+| 32 | `WpQed_core` | 34 | 10 | 0 | 0 | 34 | 0 | 24 |
+| 33 | `Eacsl_core` | 10 | 10 | 0 | 0 | 10 | 0 | 10 |
+| 34 | `Cil_core` | 12 | 12 | 0 | 0 | 12 | 0 | 12 |
+| 35 | `Rte_core` | 6 | 6 | 0 | 0 | 6 | 0 | 6 |
+| 36 | `EvaGlue_core` | 8 | 8 | 0 | 0 | 8 | 7 | 0 |
+| 37 | `KernelSpec_core` | 11 | 9 | 0 | 0 | 11 | 9 | 10 |
+| 38 | `WpVc_core` | 12 | 12 | 12 | 0 | 0 | 12 | 12 |
+| 39 | `WpRegionWhy3_core` | 16 | 16 | 16 | 0 | 0 | 16 | 16 |
+| 40 | `AcslTyping_core` | 7 | 7 | 7 | 0 | 0 | 7 | 7 |
+| 41 | `CilTransform_core` | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
+| 42 | `WpBackend_core` | 12 | 12 | 11 | 0 | 1 | 12 | 12 |
+| 43 | `FromPdgSlicing_core` | 20 | 20 | 14 | 0 | 6 | 17 | 20 |
+| 44 | `EacslExt_core` | 28 | 28 | 0 | 0 | 28 | 0 | 0 |
+| 45 | `Parser_core` | 11 | 11 | 11 | 0 | 0 | 11 | 11 |
+| 46 | `SpecializedPlugins_core` | 36 | 36 | 0 | 0 | 36 | 0 | 0 |
+| 47 | `Hptmap_core` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| 48 | `KernelStdlibAux_core` | 38 | 38 | 31 | 0 | 7 | 38 | 35 |
+| 49 | `WpGap_core` | 9 | 9 | 8 | 0 | 1 | 9 | 9 |
+| 50 | `EvaGap_core` | 10 | 10 | 7 | 0 | 3 | 7 | 0 |
+
+### Rows
+
+<details>
+<summary><code>Ival_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_backward_mult_int_left` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_c_rem` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_complement_under` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+
+</details>
+
+<details>
+<summary><code>Fval_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_fval_backward_add` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_fval_backward_cast` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_fval_backward_sub` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+
+</details>
+
+<details>
+<summary><code>Offsetmap_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_paste_slice_bottom` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_update_itv_isotropic` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_update_under_overlap` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_v_or_uninit_widen` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+
+</details>
+
+<details>
+<summary><code>Cvalue_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_cvalue_backward_binop_float` | none | crash | none | names no reproducer |
+| `bug_cvalue_cast_int_to_float_inverse_int` | none | crash | none | names no reproducer |
+| `bug_cvalue_cast_int_to_int_float` | none | crash | none | names no reproducer |
+| `bug_cvalue_forward_assume_pointer_float` | none | soundness_alarm_defect | none | names no reproducer |
+| `bug_cvalue_forward_binop_int_float` | none | crash | none | names no reproducer |
+| `bug_cvalue_merge_distinct_bits_float` | none | crash | none | names no reproducer |
+| `bug_int_val_forward_comp` | none | precision_defect | none | names no reproducer |
+| `bug_ival_narrow_zero_neg_zero` | none | soundness_lattice_violation | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>Octagons_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_octagon_eval_ne_missing` | none | none | none | names no reproducer |
+| `bug_octagon_minuspp_unscaled` | none | none | none | names no reproducer |
+| `bug_octagon_self_indirect_sub_delta` | none | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>Model_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_base_offset_for_validity_bitfield_false` | none | crash | none | names no reproducer |
+| `bug_lmap_add_binding_exact_multibase` | none | soundness | none | names no reproducer |
+| `bug_lmap_bitwise_add_binding_loc_exact_imprecise` | none | soundness | none | names no reproducer |
+| `bug_lmap_bitwise_bottom_top_zone` | none | precision_defect | none | names no reproducer |
+| `bug_lmap_bitwise_is_included_fast_path` | none | soundness | none | names no reproducer |
+| `bug_lmap_merge_into_top` | none | soundness | none | names no reproducer |
+| `bug_lmap_paste_all_invalid_unchanged` | [#443](https://github.com/Harvester57/Frama-C-verification/issues/443) | precision_defect | none | names no reproducer |
+| `bug_lmap_paste_size0_garbled_dst` | none | soundness | none | names no reproducer |
+| `bug_lmap_write_empty_base` | none | precision_defect | none | names no reproducer |
+| `bug_locations_overlaps_partial_prefix` | none | soundness | none | names no reproducer |
+| `bug_memory_zone_of_bases_extra_bit` | none | precision_defect | none | names no reproducer |
+| `design_bits_to_bytes_under_unaligned` | none | design_assumption | none | names no reproducer |
+| `design_cvalue_missing_var_is_bottom` | none | design_assumption | none | names no reproducer |
+| `design_lmap_narrow_allocated_bottom` | none | design_assumption | none | names no reproducer |
+| `precond_cvalue_reduce_imprecise_loc` | none | precondition | none | names no reproducer |
+| `precond_lmap_bitwise_invalid_base` | none | precondition | none | names no reproducer |
+| `precond_lmap_replace_base_size_mismatch` | none | precondition | none | names no reproducer |
+| `precond_lmap_widen_not_included` | none | precondition | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>Engine_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_alarmset_combine_noncanonical` | none | precision_defect | none | names a reproducer that cannot be run as written |
+| `bug_stale_status_after_tuning_revert` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Gauges_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_gauges_absolute_pointer_wrap` | none | soundness_outside_iso_c | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_gauges_pointer_narrow_cast` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Equality_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_addr_field_stale` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_addr_index_stale` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_rec_unscope_modified_zone` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_startof_stale` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Multidim_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_multidim_copy_loses_referers` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_linearity_addrof` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_memexec_stale_bounds` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_oracle_addrof_crash` | none | crash | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_partition_empty_crash` | none | crash | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_pointer_index_range` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_scope_drops_referers` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_union_padding` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_unsigned_wrap_bound` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_multidim_unsigned_wrap_incr` | none | soundness | none | run by the ledger; the stage commits no expected output for it |
+
+</details>
+
+<details>
+<summary><code>MemExec_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_oct_rec_finalize` | [#32](https://github.com/Harvester57/Frama-C-verification/issues/32) | none | none | names no reproducer |
+| `live_taint_memexec_acsl` | [#34](https://github.com/Harvester57/Frama-C-verification/issues/34) | none | none | names no reproducer |
+| `live_taint_rec_unscope` | [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>MultidimGlue_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_multidim_copy_loses_referers` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_linearity_addrof` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_memexec_stale_bounds` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_oracle_addrof_crash` | none | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_partition_empty_crash` | none | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_pointer_index_range` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_scope_drops_referers` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_union_padding` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_unsigned_wrap_bound` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_multidim_unsigned_wrap_incr` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>BitwiseOffsm_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `offsm_bnot_float_crash` | [#38](https://github.com/Harvester57/Frama-C-verification/issues/38) | none | none | names no reproducer |
+| `offsm_cast_signed_uninit_botvalue` | [#37](https://github.com/Harvester57/Frama-C-verification/issues/37) | none | none | names no reproducer |
+| `offsm_domain_store_size0_garbled_dst` | [#17](https://github.com/Harvester57/Frama-C-verification/issues/17) | none | none | names no reproducer |
+| `offsm_domain_store_top_size_crash` | [#40](https://github.com/Harvester57/Frama-C-verification/issues/40) | none | none | names no reproducer |
+| `offsm_merge_list_negative_rem` | [#35](https://github.com/Harvester57/Frama-C-verification/issues/35) | none | none | names no reproducer |
+| `offsm_merge_list_size_mismatch_crash` | [#39](https://github.com/Harvester57/Frama-C-verification/issues/39) | none | none | names no reproducer |
+| `offsm_read_bit_uninit_to_zero` | [#36](https://github.com/Harvester57/Frama-C-verification/issues/36) | none | none | names no reproducer |
+| `offsm_shift_cast_no_strengthen` | [#41](https://github.com/Harvester57/Frama-C-verification/issues/41) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>SubdividedEval_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_subdiv_volatile_lvalue_unsound` | [#42](https://github.com/Harvester57/Frama-C-verification/issues/42) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Taint_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_taint_auto_taint_arg_only_first_byte` | [#47](https://github.com/Harvester57/Frama-C-verification/issues/47) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_is_included_ignores_assume_stmts` | [#43](https://github.com/Harvester57/Frama-C-verification/issues/43) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_logic_assign_drops_control_and_lhs_taint` | [#45](https://github.com/Harvester57/Frama-C-verification/issues/45) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_logic_assign_misclassifies_indirect_as_direct` | [#46](https://github.com/Harvester57/Frama-C-verification/issues/46) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_memexec_acsl_taint_dropped` | [#34](https://github.com/Harvester57/Frama-C-verification/issues/34) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_recursive_unscope_drops_caller_taint` | [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_slevel_one_sided_branch_drops_taint` | [#48](https://github.com/Harvester57/Frama-C-verification/issues/48) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_start_call_ignores_callee_fnptr` | [#44](https://github.com/Harvester57/Frama-C-verification/issues/44) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>BuiltinsMem_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_calloc_reallocarray_off_by_one_max_bytes` | [#56](https://github.com/Harvester57/Frama-C-verification/issues/56) | crash_and_soundness | none | names no reproducer |
+| `bug_is_base_aligned_div_by_zero` | [#50](https://github.com/Harvester57/Frama-C-verification/issues/50) | crash | none | names no reproducer |
+| `bug_memset_imprecise_extra_oob_bottom` | [#49](https://github.com/Harvester57/Frama-C-verification/issues/49) | soundness | none | names no reproducer |
+| `bug_realloc_imprecise_loses_data` | [#55](https://github.com/Harvester57/Frama-C-verification/issues/55) | soundness | none | names no reproducer |
+| `bug_string_read_exact_char_truncate` | [#51](https://github.com/Harvester57/Frama-C-verification/issues/51) | soundness | none | names no reproducer |
+| `bug_string_return_pointer_null_overwrite` | [#52](https://github.com/Harvester57/Frama-C-verification/issues/52) | soundness | none | names no reproducer |
+| `bug_string_return_top_crash` | [#53](https://github.com/Harvester57/Frama-C-verification/issues/53) | crash | none | names no reproducer |
+| `bug_vla_free_strong_on_weak_base` | [#54](https://github.com/Harvester57/Frama-C-verification/issues/54) | soundness | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>SymbolicLocs_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_free_dangling` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_memexec_merge_crash` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_memexec_stale_reuse` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_recursive_finalize_stale` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_recursive_start_stale` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>LogicEval_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_block_length_etype_crash` | [#88](https://github.com/Harvester57/Frama-C-verification/issues/88) | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_bnot_unsigned_etype` | [#82](https://github.com/Harvester57/Frama-C-verification/issues/82) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_bool_cast_noop` | [#87](https://github.com/Harvester57/Frama-C-verification/issues/87) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_comprehension_under_separated` | [#94](https://github.com/Harvester57/Frama-C-verification/issues/94) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_float_to_int_cast_range` | [#89](https://github.com/Harvester57/Frama-C-verification/issues/89) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_inactive_behavior_invalid` | [#93](https://github.com/Harvester57/Frama-C-verification/issues/93) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_integer_var_real_narrow_crash` | [#90](https://github.com/Harvester57/Frama-C-verification/issues/90) | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_nexists_positive_reduce` | [#83](https://github.com/Harvester57/Frama-C-verification/issues/83) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_not_aligned_reduce` | [#84](https://github.com/Harvester57/Frama-C-verification/issues/84) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_not_initialized_aggregate` | [#86](https://github.com/Harvester57/Frama-C-verification/issues/86) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_subset_maybe_empty` | [#85](https://github.com/Harvester57/Frama-C-verification/issues/85) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_valid_const_empty` | [#91](https://github.com/Harvester57/Frama-C-verification/issues/91) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_valid_label_ignored` | [#92](https://github.com/Harvester57/Frama-C-verification/issues/92) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>InitScoping_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_cvalue_init_float_ignores_special_float` | [#65](https://github.com/Harvester57/Frama-C-verification/issues/65) | soundness | none | names no reproducer |
+| `bug_lib_entry_fc_mutable_strinit_crash` | [#64](https://github.com/Harvester57/Frama-C-verification/issues/64) | crash | none | names no reproducer |
+| `bug_lib_entry_union_const_overwrite` | [#63](https://github.com/Harvester57/Frama-C-verification/issues/63) | soundness | none | names no reproducer |
+| `bug_memset_drops_clobbered_locals` | [#67](https://github.com/Harvester57/Frama-C-verification/issues/67) | soundness | none | names no reproducer |
+| `bug_recursion_clob_base_rename` | [#66](https://github.com/Harvester57/Frama-C-verification/issues/66) | soundness | none | names no reproducer |
+| `bug_union_volatile_init` | [#62](https://github.com/Harvester57/Frama-C-verification/issues/62) | soundness | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>Partitioning_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_find_next_branches_cycle_diverge` | [#70](https://github.com/Harvester57/Frama-C-verification/issues/70) | non_termination | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_hierarchical_convergence_stale_index` | [#68](https://github.com/Harvester57/Frama-C-verification/issues/68) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_skip_annot_loop_head_never_widens` | [#69](https://github.com/Harvester57/Frama-C-verification/issues/69) | non_termination | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_widen_hint_non_c_lval_crash` | [#71](https://github.com/Harvester57/Frama-C-verification/issues/71) | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Traces_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `traces_backward_epsilon_path` | [#81](https://github.com/Harvester57/Frama-C-verification/issues/81) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `traces_base_is_included_drops_branch` | [#72](https://github.com/Harvester57/Frama-C-verification/issues/72) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `traces_copy_edges_empty_exit_not_found` | [#78](https://github.com/Harvester57/Frama-C-verification/issues/78) | none | none | names a reproducer that cannot be run as written |
+| `traces_is_included_top_false` | [#73](https://github.com/Harvester57/Frama-C-verification/issues/73) | none | none | names a reproducer that cannot be run as written |
+| `traces_join_not_same_origin_crash` | [#75](https://github.com/Harvester57/Frama-C-verification/issues/75) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `traces_post_analysis_bottom_top_crash` | [#80](https://github.com/Harvester57/Frama-C-verification/issues/80) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `traces_rec_call_scope_shadowing` | [#77](https://github.com/Harvester57/Frama-C-verification/issues/77) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `traces_top_loop_ops_crash` | [#79](https://github.com/Harvester57/Frama-C-verification/issues/79) | none | none | names a reproducer that cannot be run as written |
+| `traces_unify_loop_rec_divergence` | [#76](https://github.com/Harvester57/Frama-C-verification/issues/76) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `traces_unroll_open_join_corrupts_trace` | [#74](https://github.com/Harvester57/Frama-C-verification/issues/74) | none | none | names a reproducer that cannot be run as written |
+
+</details>
+
+<details>
+<summary><code>Mthread_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_cfg_context_state_after_hides_call_arg_race` | [#102](https://github.com/Harvester57/Frama-C-verification/issues/102) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_imprecise_thread_create_start_ignored` | [#103](https://github.com/Harvester57/Frama-C-verification/issues/103) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_interference_is_included_ignores_access` | [#98](https://github.com/Harvester57/Frama-C-verification/issues/98) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_local_stack_ptr_shared_ignored` | [#100](https://github.com/Harvester57/Frama-C-verification/issues/100) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_self_replicated_thread_no_interference` | [#97](https://github.com/Harvester57/Frama-C-verification/issues/97) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_unlock_error_keeps_locked` | [#96](https://github.com/Harvester57/Frama-C-verification/issues/96) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_unlock_missing_domain_interference_injection` | [#101](https://github.com/Harvester57/Frama-C-verification/issues/101) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_weak_update_strong_lock_suspend` | [#95](https://github.com/Harvester57/Frama-C-verification/issues/95) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_write_only_shared_var_dropped` | [#99](https://github.com/Harvester57/Frama-C-verification/issues/99) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>DomainProduct_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_cvalue_mode_scope` | [#105](https://github.com/Harvester57/Frama-C-verification/issues/105) | none | none | names no reproducer |
+| `live_taint_mode_havoc` | [#104](https://github.com/Harvester57/Frama-C-verification/issues/104) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>BuiltinsFloat_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_ieee754_elementary_threshold` | [#108](https://github.com/Harvester57/Frama-C-verification/issues/108) | none | none | names no reproducer |
+| `live_ieee754_exactness_on_reals` | [#109](https://github.com/Harvester57/Frama-C-verification/issues/109) | none | none | names no reproducer |
+| `live_pow_nan_special_values` | [#106](https://github.com/Harvester57/Frama-C-verification/issues/106) | none | none | names no reproducer |
+| `live_split_level_overflow` | [#107](https://github.com/Harvester57/Frama-C-verification/issues/107) | none | none | names no reproducer |
+| `live_watch_outside_fatal` | [#110](https://github.com/Harvester57/Frama-C-verification/issues/110) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>EvalTransfer_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_asm_written_formal` | [#112](https://github.com/Harvester57/Frama-C-verification/issues/112) | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_eq_bitfield_trunc` | [#111](https://github.com/Harvester57/Frama-C-verification/issues/111) | soundness | none | run by the ledger; the stage commits no expected output for it |
+| `bug_f2u128_overflow` | [#113](https://github.com/Harvester57/Frama-C-verification/issues/113) | crash | none | run by the ledger; the stage commits no expected output for it |
+
+</details>
+
+<details>
+<summary><code>InoutSign_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_hcexprs_signed_zero` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_inout_call_args` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_inout_entry_initializers` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_inout_recursive_copies` | none | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>ApronGlue_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `DEF-APRON-01` | [#118](https://github.com/Harvester57/Frama-C-verification/issues/118) | soundness | none | names no reproducer |
+| `DEF-APRON-02` | [#119](https://github.com/Harvester57/Frama-C-verification/issues/119) | soundness | none | names no reproducer |
+| `DEF-APRON-03` | [#120](https://github.com/Harvester57/Frama-C-verification/issues/120) | soundness | none | names no reproducer |
+| `DEF-APRON-04` | [#121](https://github.com/Harvester57/Frama-C-verification/issues/121) | crash | none | names no reproducer |
+| `DEF-APRON-05` | [#122](https://github.com/Harvester57/Frama-C-verification/issues/122) | crash_contract | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>LogicEvalExt_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_extremum_real_empty_range_crash` | [#128](https://github.com/Harvester57/Frama-C-verification/issues/128) | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_for_behavior_annot_raw_status` | [#126](https://github.com/Harvester57/Frama-C-verification/issues/126) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_freeable_ignores_free` | [#127](https://github.com/Harvester57/Frama-C-verification/issues/127) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_from_verify_under_assigns_zone` | [#123](https://github.com/Harvester57/Frama-C-verification/issues/123) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_offsm_under_interval_misaligned` | [#129](https://github.com/Harvester57/Frama-C-verification/issues/129) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_per_behavior_unknown_assumes_active` | [#125](https://github.com/Harvester57/Frama-C-verification/issues/125) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `live_use_spec_post_valid_without_hyps` | [#124](https://github.com/Harvester57/Frama-C-verification/issues/124) | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Numerors_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `live_backward_compare_on_reals` | [#132](https://github.com/Harvester57/Frama-C-verification/issues/132) | none | none | names no reproducer |
+| `live_backward_compare_on_reals_ne` | [#132](https://github.com/Harvester57/Frama-C-verification/issues/132) | none | none | names no reproducer |
+| `live_cast_singleton_real_rounding` | [#138](https://github.com/Harvester57/Frama-C-verification/issues/138) | none | none | names no reproducer |
+| `live_double_interval_real_bounds` | [#136](https://github.com/Harvester57/Frama-C-verification/issues/136) | none | none | names no reproducer |
+| `live_elementary_log2_zero` | [#130](https://github.com/Harvester57/Frama-C-verification/issues/130) | none | none | names no reproducer |
+| `live_int_to_float_cast_exact` | [#133](https://github.com/Harvester57/Frama-C-verification/issues/133) | none | none | names no reproducer |
+| `live_pow2_scaling_underflow` | [#131](https://github.com/Harvester57/Frama-C-verification/issues/131) | none | none | names no reproducer |
+| `live_represents_double_rounding` | [#137](https://github.com/Harvester57/Frama-C-verification/issues/137) | none | none | names no reproducer |
+| `live_sqrt_absolute_scale` | [#135](https://github.com/Harvester57/Frama-C-verification/issues/135) | none | none | names no reproducer |
+| `live_sqrt_infinite_bound_hang` | [#134](https://github.com/Harvester57/Frama-C-verification/issues/134) | none | none | names no reproducer |
+| `live_sqrt_relative_top_hang` | [#134](https://github.com/Harvester57/Frama-C-verification/issues/134) | none | none | names no reproducer |
+| `live_sterbenz_zero_endpoint` | [#139](https://github.com/Harvester57/Frama-C-verification/issues/139) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>EvaInfra_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `build_field_typedef_crash` | [#142](https://github.com/Harvester57/Frama-C-verification/issues/142) | none | none | names no reproducer |
+| `builtins_misc_assert_struct` | [#153](https://github.com/Harvester57/Frama-C-verification/issues/153) | none | none | names no reproducer |
+| `builtins_result_drops_clobbered` | [#151](https://github.com/Harvester57/Frama-C-verification/issues/151) | none | none | names no reproducer |
+| `builtins_typedef_fn_and_extra_args` | [#152](https://github.com/Harvester57/Frama-C-verification/issues/152) | none | none | names no reproducer |
+| `const_fold_land_and_double_round` | [#141](https://github.com/Harvester57/Frama-C-verification/issues/141) | none | none | names no reproducer |
+| `cvalue_queries_backward_aggregate_padding` | [#147](https://github.com/Harvester57/Frama-C-verification/issues/147) | none | none | names no reproducer |
+| `eva_annotations_cases_collision` | [#146](https://github.com/Harvester57/Frama-C-verification/issues/146) | none | none | names no reproducer |
+| `eva_results_roundtrip_dead_to_valid` | [#148](https://github.com/Harvester57/Frama-C-verification/issues/148) | none | none | names no reproducer |
+| `eval_typ_bitfield_and_funptr_crash` | [#144](https://github.com/Harvester57/Frama-C-verification/issues/144) | none | none | names no reproducer |
+| `eval_typ_need_cast_pointer_alarms` | [#143](https://github.com/Harvester57/Frama-C-verification/issues/143) | none | none | names no reproducer |
+| `normalize_condition_nan` | [#140](https://github.com/Harvester57/Frama-C-verification/issues/140) | none | none | names no reproducer |
+| `red_statuses_kglobal_and_at_label` | [#150](https://github.com/Harvester57/Frama-C-verification/issues/150) | none | none | names no reproducer |
+| `results_queries_bottom_empty_top_callee` | [#149](https://github.com/Harvester57/Frama-C-verification/issues/149) | none | none | names no reproducer |
+| `widen_dynamic_top_crash` | [#145](https://github.com/Harvester57/Frama-C-verification/issues/145) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>WpQed_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `arith_pow_neg_zero` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_cfloat_neg_zero_fold` | [#162](https://github.com/Harvester57/Frama-C-verification/issues/162) | soundness | none | names no reproducer |
+| `bug_cfloat_round_of_real_uncond` | [#163](https://github.com/Harvester57/Frama-C-verification/issues/163) | soundness | none | names no reproducer |
+| `bug_cint_bittest_neg_k` | [#159](https://github.com/Harvester57/Frama-C-verification/issues/159) | soundness | none | names no reproducer |
+| `bug_cint_lsl_cmp_nonzero` | [#158](https://github.com/Harvester57/Frama-C-verification/issues/158) | soundness | none | names no reproducer |
+| `bug_cint_lsl_cst_unconstrained_shift` | [#160](https://github.com/Harvester57/Frama-C-verification/issues/160) | soundness | none | names no reproducer |
+| `bug_cint_shift_overflow_crash` | [#161](https://github.com/Harvester57/Frama-C-verification/issues/161) | crash | none | names no reproducer |
+| `bug_memaddr_int_of_addr_trunc` | [#179](https://github.com/Harvester57/Frama-C-verification/issues/179) | soundness | none | names no reproducer |
+| `bug_qed_acst_aset_eq` | [#154](https://github.com/Harvester57/Frama-C-verification/issues/154) | soundness | none | names no reproducer |
+| `bug_qed_acst_subst_alpha` | [#156](https://github.com/Harvester57/Frama-C-verification/issues/156) | soundness | none | names no reproducer |
+| `bug_qed_consequence_or_imply` | [#155](https://github.com/Harvester57/Frama-C-verification/issues/155) | soundness | none | names no reproducer |
+| `bw_lsl_cmp_nonzero` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bw_lsl_cst_neg_shift` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bw_shift_overflow_crash` | none | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_bool_if_why3_error` | none | why3_type_error | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_nan_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_neg0_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_overflow_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_sign_nan_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_neg_zero_div` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_neg_zero_mul` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_round_rtz_overflow` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_2d_array_reversal` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_addr_range_drop_offset` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_array_oob_framed_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_chunk_rank_u128_f32` | none | why3_type_error | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_layout_fits_ptr_ptr` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_layout_fits_tail_pad` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_ref_always_init_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_typed_cast_type_pun` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_typed_obj_drops_len` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_var_2d_range_check` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_var_const_local_valid` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_var_loc_compare_lt` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Eacsl_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_exists_conjunct_dropped` | [#191](https://github.com/Harvester57/Frama-C-verification/issues/191) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_float_literal_trunc` | [#182](https://github.com/Harvester57/Frama-C-verification/issues/182) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_initialized_empty_range` | [#183](https://github.com/Harvester57/Frama-C-verification/issues/183) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_quantif_guard_stale_bound` | [#186](https://github.com/Harvester57/Frama-C-verification/issues/186) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_range_size_stale_n2` | [#185](https://github.com/Harvester57/Frama-C-verification/issues/185) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_real_cast_arith_crash` | [#187](https://github.com/Harvester57/Frama-C-verification/issues/187) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_rem_int_min_overflow` | [#189](https://github.com/Harvester57/Frama-C-verification/issues/189) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_runtime_shadow_misaligned` | [#190](https://github.com/Harvester57/Frama-C-verification/issues/190) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_tif_register_unguarded` | [#184](https://github.com/Harvester57/Frama-C-verification/issues/184) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_ull_bitfield_gmp_crash` | [#188](https://github.com/Harvester57/Frama-C-verification/issues/188) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Cil_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_const_subst_volatile` | [#204](https://github.com/Harvester57/Frama-C-verification/issues/204) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_const_subst_zero_fallback` | [#203](https://github.com/Harvester57/Frama-C-verification/issues/203) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_constexpr_lnot_logic_rejected` | [#208](https://github.com/Harvester57/Frama-C-verification/issues/208) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_constfold_absorb_ub` | [#200](https://github.com/Harvester57/Frama-C-verification/issues/200) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_constfold_int_to_float_double_round` | [#201](https://github.com/Harvester57/Frama-C-verification/issues/201) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_constfold_logical_unnormalized` | [#210](https://github.com/Harvester57/Frama-C-verification/issues/210) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_constfold_overflow_wrap` | [#199](https://github.com/Harvester57/Frama-C-verification/issues/199) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_desig_brace_reinit_stale` | [#205](https://github.com/Harvester57/Frama-C-verification/issues/205) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_hexfloat_single_double_round` | [#202](https://github.com/Harvester57/Frama-C-verification/issues/202) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_packed_zero_width_bitfield_layout` | [#209](https://github.com/Harvester57/Frama-C-verification/issues/209) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_sizeof_vla_call_rejected` | [#207](https://github.com/Harvester57/Frama-C-verification/issues/207) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_union_multi_designator_rejected` | [#206](https://github.com/Harvester57/Frama-C-verification/issues/206) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>Rte_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_f2i_enum_dst` | [#193](https://github.com/Harvester57/Frama-C-verification/issues/193) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_f2i_real_arith_pred` | [#194](https://github.com/Harvester57/Frama-C-verification/issues/194) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_f2i_typedef_dst` | [#192](https://github.com/Harvester57/Frama-C-verification/issues/192) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_shift_trivial_false_invalid` | [#196](https://github.com/Harvester57/Frama-C-verification/issues/196) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_shift_trivial_zoverflow_crash` | [#197](https://github.com/Harvester57/Frama-C-verification/issues/197) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_zero_length_var_unguarded` | [#195](https://github.com/Harvester57/Frama-C-verification/issues/195) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>EvaGlue_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_59_free_dangling` | [#198](https://github.com/Harvester57/Frama-C-verification/issues/198) | none | none | run by the ledger; the stage commits no expected output for it |
+| `bug_eq_free` | [#198](https://github.com/Harvester57/Frama-C-verification/issues/198) | none | none | run by the ledger; the stage commits no expected output for it |
+| `bug_eq_inconsistent_bottom` | [#198](https://github.com/Harvester57/Frama-C-verification/issues/198) | none | none | run by the ledger; the stage commits no expected output for it |
+| `bug_eq_scope` | [#198](https://github.com/Harvester57/Frama-C-verification/issues/198) | none | none | run by the ledger; the stage commits no expected output for it |
+| `bug_help_unknown_option` | [#218](https://github.com/Harvester57/Frama-C-verification/issues/218) | none | none | names a reproducer that cannot be run as written |
+| `bug_precision3` | [#198](https://github.com/Harvester57/Frama-C-verification/issues/198) | none | none | run by the ledger; the stage commits no expected output for it |
+| `bug_precision_then_override` | [#216](https://github.com/Harvester57/Frama-C-verification/issues/216) | none | none | run by the ledger; the stage commits no expected output for it |
+| `bug_shift_lhs_message_direction` | [#217](https://github.com/Harvester57/Frama-C-verification/issues/217) | none | none | run by the ledger; the stage commits no expected output for it |
+
+</details>
+
+<details>
+<summary><code>KernelSpec_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_callsite_fptr_proxy` | [#214](https://github.com/Harvester57/Frama-C-verification/issues/214) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_classify_invalid_under_hyp` | [#213](https://github.com/Harvester57/Frama-C-verification/issues/213) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_cycle_memo_order` | [#212](https://github.com/Harvester57/Frama-C-verification/issues/212) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_false_reachable_dead` | [#215](https://github.com/Harvester57/Frama-C-verification/issues/215) | bug | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_ghost_builtin_write` | [#222](https://github.com/Harvester57/Frama-C-verification/issues/222) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_ghost_nonterm_call` | [#223](https://github.com/Harvester57/Frama-C-verification/issues/223) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_reduc_congruence_negative` | [#226](https://github.com/Harvester57/Frama-C-verification/issues/226) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_reduc_float_bound_inward` | [#225](https://github.com/Harvester57/Frama-C-verification/issues/225) | bug | none | run by the ledger; the stage commits no expected output for it |
+| `bug_reduc_nan_false` | [#224](https://github.com/Harvester57/Frama-C-verification/issues/224) | bug | none | names a reproducer that cannot be run as written |
+| `design_asm_memory_clobber` | none | design | none | run by the ledger; the stage commits no expected output for it |
+| `design_infer_assigns_ptr_to_ptr` | none | design | none | run by the ledger; the stage commits no expected output for it |
+
+</details>
+
+<details>
+<summary><code>WpVc_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_filter_branch_condition` | [#227](https://github.com/Harvester57/Frama-C-verification/issues/227) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_guarded_assigns_havoc` | [#219](https://github.com/Harvester57/Frama-C-verification/issues/219) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_indirect_call_dead_exit` | [#220](https://github.com/Harvester57/Frama-C-verification/issues/220) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_rec_logic_label_permutation` | [#228](https://github.com/Harvester57/Frama-C-verification/issues/228) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_switch_case_int64_crash` | [#221](https://github.com/Harvester57/Frama-C-verification/issues/221) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_cnf_xor` | [#233](https://github.com/Harvester57/Frama-C-verification/issues/233) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_compute_if_split` | [#231](https://github.com/Harvester57/Frama-C-verification/issues/231) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_congruence_div` | [#230](https://github.com/Harvester57/Frama-C-verification/issues/230) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_lemma_circular` | [#235](https://github.com/Harvester57/Frama-C-verification/issues/235) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_overflow_lower` | [#229](https://github.com/Harvester57/Frama-C-verification/issues/229) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_separated_empty` | [#234](https://github.com/Harvester57/Frama-C-verification/issues/234) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_split_xor` | [#232](https://github.com/Harvester57/Frama-C-verification/issues/232) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+
+</details>
+
+<details>
+<summary><code>WpRegionWhy3_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_alias_crashes` | [#292](https://github.com/Harvester57/Frama-C-verification/issues/292) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_alias_first_member_cast` | [#297](https://github.com/Harvester57/Frama-C-verification/issues/297) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_alias_global_summary` | [#295](https://github.com/Harvester57/Frama-C-verification/issues/295) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_alias_loop_fixpoint` | [#296](https://github.com/Harvester57/Frama-C-verification/issues/296) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_alias_struct_copy` | [#293](https://github.com/Harvester57/Frama-C-verification/issues/293) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_alias_union_fields` | [#294](https://github.com/Harvester57/Frama-C-verification/issues/294) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_membytes_memcpy_length` | [#282](https://github.com/Harvester57/Frama-C-verification/issues/282) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_memval_may_must` | [#289](https://github.com/Harvester57/Frama-C-verification/issues/289) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_region_bytecopy_pointer` | [#287](https://github.com/Harvester57/Frama-C-verification/issues/287) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_region_crashes` | [#290](https://github.com/Harvester57/Frama-C-verification/issues/290) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_region_field_included` | [#283](https://github.com/Harvester57/Frama-C-verification/issues/283) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_region_formals_separated` | [#284](https://github.com/Harvester57/Frama-C-verification/issues/284) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_region_global_init` | [#285](https://github.com/Harvester57/Frama-C-verification/issues/285) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_region_uintptr_roundtrip` | [#286](https://github.com/Harvester57/Frama-C-verification/issues/286) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_wp_from_nothing` | [#288](https://github.com/Harvester57/Frama-C-verification/issues/288) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_zeroalias_array_crash` | [#291](https://github.com/Harvester57/Frama-C-verification/issues/291) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+
+</details>
+
+<details>
+<summary><code>AcslTyping_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_constfold_div_mod_euclid` | [#238](https://github.com/Harvester57/Frama-C-verification/issues/238) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_inductive_positivity_ite_xor` | [#241](https://github.com/Harvester57/Frama-C-verification/issues/241) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_numeric_coerce_bool_cast` | [#240](https://github.com/Harvester57/Frama-C-verification/issues/240) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_numeric_coerce_inexact_literal` | [#236](https://github.com/Harvester57/Frama-C-verification/issues/236) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_ptr_minus_incompatible` | [#242](https://github.com/Harvester57/Frama-C-verification/issues/242) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_pxor_true` | [#237](https://github.com/Harvester57/Frama-C-verification/issues/237) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_same_behavior_allocation` | [#239](https://github.com/Harvester57/Frama-C-verification/issues/239) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+
+</details>
+
+<details>
+<summary><code>CilTransform_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_bool_call_collapse` | [#244](https://github.com/Harvester57/Frama-C-verification/issues/244) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_cond_assign_tresult` | [#243](https://github.com/Harvester57/Frama-C-verification/issues/243) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_inline_pre_label` | [#247](https://github.com/Harvester57/Frama-C-verification/issues/247) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_inline_requires_dropped` | [#253](https://github.com/Harvester57/Frama-C-verification/issues/253) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_simplify_cfg_default` | [#245](https://github.com/Harvester57/Frama-C-verification/issues/245) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_special_float_merge_assigns` | [#249](https://github.com/Harvester57/Frama-C-verification/issues/249) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_special_float_negated_requires` | [#248](https://github.com/Harvester57/Frama-C-verification/issues/248) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_ulevel_copy_name_capture` | [#251](https://github.com/Harvester57/Frama-C-verification/issues/251) | printed code | none | names a reproducer that cannot be run as written |
+| `bug_ulevel_goto_loop_label` | [#252](https://github.com/Harvester57/Frama-C-verification/issues/252) | printed code | none | names a reproducer that cannot be run as written |
+| `bug_ulevel_invariant_residual_only` | [#250](https://github.com/Harvester57/Frama-C-verification/issues/250) | soundness | none | names a reproducer that cannot be run as written |
+| `bug_ulevel_residual_loopentry` | [#246](https://github.com/Harvester57/Frama-C-verification/issues/246) | soundness | none | names a reproducer that cannot be run as written |
+
+</details>
+
+<details>
+<summary><code>WpBackend_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_cfg_asm_goto_edges` | [#308](https://github.com/Harvester57/Frama-C-verification/issues/308) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_cfg_goto_cycle_terminates` | [#309](https://github.com/Harvester57/Frama-C-verification/issues/309) | none | none | names a reproducer that cannot be run as written |
+| `bug_cfg_init_constructor` | [#310](https://github.com/Harvester57/Frama-C-verification/issues/310) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_cfloat_hex_literal` | [#305](https://github.com/Harvester57/Frama-C-verification/issues/305) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_overload_collision` | [#301](https://github.com/Harvester57/Frama-C-verification/issues/301) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_multi_behavior_shared_proof` | [#306](https://github.com/Harvester57/Frama-C-verification/issues/306) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_session_script_json_crash` | [#307](https://github.com/Harvester57/Frama-C-verification/issues/307) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_nested_step_global` | [#299](https://github.com/Harvester57/Frama-C-verification/issues/299) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_split_forall_if` | [#300](https://github.com/Harvester57/Frama-C-verification/issues/300) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_why3_builtin_theory_clash` | [#302](https://github.com/Harvester57/Frama-C-verification/issues/302) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_why3_trigger_set_typo` | [#303](https://github.com/Harvester57/Frama-C-verification/issues/303) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_why3_trigger_unbound_var` | [#304](https://github.com/Harvester57/Frama-C-verification/issues/304) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+
+</details>
+
+<details>
+<summary><code>FromPdgSlicing_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `FPS-01` | [#311](https://github.com/Harvester57/Frama-C-verification/issues/311) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-02` | [#312](https://github.com/Harvester57/Frama-C-verification/issues/312) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-03` | [#313](https://github.com/Harvester57/Frama-C-verification/issues/313) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-04` | [#314](https://github.com/Harvester57/Frama-C-verification/issues/314) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-05` | [#315](https://github.com/Harvester57/Frama-C-verification/issues/315) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-06` | [#316](https://github.com/Harvester57/Frama-C-verification/issues/316) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-07` | [#317](https://github.com/Harvester57/Frama-C-verification/issues/317) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-08` | [#318](https://github.com/Harvester57/Frama-C-verification/issues/318) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-09` | [#319](https://github.com/Harvester57/Frama-C-verification/issues/319) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-10` | [#320](https://github.com/Harvester57/Frama-C-verification/issues/320) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `FPS-11` | [#321](https://github.com/Harvester57/Frama-C-verification/issues/321) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `FPS-12` | [#322](https://github.com/Harvester57/Frama-C-verification/issues/322) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-13` | [#323](https://github.com/Harvester57/Frama-C-verification/issues/323) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-14` | [#324](https://github.com/Harvester57/Frama-C-verification/issues/324) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-15` | [#325](https://github.com/Harvester57/Frama-C-verification/issues/325) | none | none | run by the ledger; its checks are only on what the output must not contain |
+| `FPS-16` | [#326](https://github.com/Harvester57/Frama-C-verification/issues/326) | none | none | run by the ledger; its checks are only on what the output must not contain |
+| `FPS-17` | [#327](https://github.com/Harvester57/Frama-C-verification/issues/327) | none | none | run by the ledger; its checks are only on what the output must not contain |
+| `FPS-18` | [#328](https://github.com/Harvester57/Frama-C-verification/issues/328) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-19` | [#329](https://github.com/Harvester57/Frama-C-verification/issues/329) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `FPS-20` | [#330](https://github.com/Harvester57/Frama-C-verification/issues/330) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+
+</details>
+
+<details>
+<summary><code>EacslExt_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_at_gmp_memo_stale` | [#257](https://github.com/Harvester57/Frama-C-verification/issues/257) | none | none | names no reproducer |
+| `bug_at_multivar_transpose` | [#256](https://github.com/Harvester57/Frama-C-verification/issues/256) | none | none | names no reproducer |
+| `bug_at_pred_struct_eq` | [#255](https://github.com/Harvester57/Frama-C-verification/issues/255) | none | none | names no reproducer |
+| `bug_bittree_init_no_bounds` | [#275](https://github.com/Harvester57/Frama-C-verification/issues/275) | none | none | names no reproducer |
+| `bug_bittree_safeloc_missing` | [#276](https://github.com/Harvester57/Frama-C-verification/issues/276) | none | none | names no reproducer |
+| `bug_call_full_init_before` | [#259](https://github.com/Harvester57/Frama-C-verification/issues/259) | none | none | names no reproducer |
+| `bug_continue_switch_leak` | [#258](https://github.com/Harvester57/Frama-C-verification/issues/258) | none | none | names no reproducer |
+| `bug_contract_partial_count` | [#254](https://github.com/Harvester57/Frama-C-verification/issues/254) | none | none | names no reproducer |
+| `bug_freeable_safeloc` | [#273](https://github.com/Harvester57/Frama-C-verification/issues/273) | none | none | names no reproducer |
+| `bug_global_const_mark_ro` | [#268](https://github.com/Harvester57/Frama-C-verification/issues/268) | none | none | names no reproducer |
+| `bug_inductive_div_invert` | [#261](https://github.com/Harvester57/Frama-C-verification/issues/261) | none | none | names no reproducer |
+| `bug_inductive_hyp_order` | [#262](https://github.com/Harvester57/Frama-C-verification/issues/262) | none | none | names no reproducer |
+| `bug_interlang_strip_coerce` | [#265](https://github.com/Harvester57/Frama-C-verification/issues/265) | none | none | names no reproducer |
+| `bug_libc_memcpy_init` | [#278](https://github.com/Harvester57/Frama-C-verification/issues/278) | none | none | names no reproducer |
+| `bug_libc_strncat_non_nul` | [#279](https://github.com/Harvester57/Frama-C-verification/issues/279) | none | none | names no reproducer |
+| `bug_logic_array_gmp_only` | [#264](https://github.com/Harvester57/Frama-C-verification/issues/264) | none | none | names no reproducer |
+| `bug_logic_fn_memo_ival` | [#260](https://github.com/Harvester57/Frama-C-verification/issues/260) | none | none | names no reproducer |
+| `bug_logic_norm_skip_fun` | [#263](https://github.com/Harvester57/Frama-C-verification/issues/263) | none | none | names no reproducer |
+| `bug_mtracking_main_contract` | [#267](https://github.com/Harvester57/Frama-C-verification/issues/267) | none | none | names no reproducer |
+| `bug_mtracking_rec_memo` | [#266](https://github.com/Harvester57/Frama-C-verification/issues/266) | none | none | names no reproducer |
+| `bug_object_pointer_spec` | [#277](https://github.com/Harvester57/Frama-C-verification/issues/277) | none | none | names no reproducer |
+| `bug_patricia_lookup_uninit` | [#274](https://github.com/Harvester57/Frama-C-verification/issues/274) | none | none | names no reproducer |
+| `bug_rte_array_cmp_skip` | [#269](https://github.com/Harvester57/Frama-C-verification/issues/269) | none | none | names no reproducer |
+| `bug_stdio_zero_flag_argno` | [#280](https://github.com/Harvester57/Frama-C-verification/issues/280) | none | none | names no reproducer |
+| `bug_string_memcmp_overlap` | [#281](https://github.com/Harvester57/Frama-C-verification/issues/281) | none | none | names no reproducer |
+| `bug_temporal_fp_launder` | [#272](https://github.com/Harvester57/Frama-C-verification/issues/272) | none | none | names no reproducer |
+| `bug_temporal_lifo_vla` | [#271](https://github.com/Harvester57/Frama-C-verification/issues/271) | none | none | names no reproducer |
+| `bug_temporal_one_past_end` | [#270](https://github.com/Harvester57/Frama-C-verification/issues/270) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>Parser_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_clexer_comment_eat` | [#331](https://github.com/Harvester57/Frama-C-verification/issues/331) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_clexer_wide_hex_escape` | [#332](https://github.com/Harvester57/Frama-C-verification/issues/332) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_cparser_param_typedef` | [#333](https://github.com/Harvester57/Frama-C-verification/issues/333) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_cparser_spec_drop_misattach` | [#334](https://github.com/Harvester57/Frama-C-verification/issues/334) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_lexerhack_context_desync` | [#335](https://github.com/Harvester57/Frama-C-verification/issues/335) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_lexer_check_merge_stack` | [#339](https://github.com/Harvester57/Frama-C-verification/issues/339) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_lexer_hex_oct_ucn` | [#338](https://github.com/Harvester57/Frama-C-verification/issues/338) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_parser_loop_ext_drop` | [#340](https://github.com/Harvester57/Frama-C-verification/issues/340) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_parser_unary_plus` | [#341](https://github.com/Harvester57/Frama-C-verification/issues/341) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_preprocess_oneline_inject` | [#336](https://github.com/Harvester57/Frama-C-verification/issues/336) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_logic_preprocess_sentinels_linedrop` | [#337](https://github.com/Harvester57/Frama-C-verification/issues/337) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+
+</details>
+
+<details>
+<summary><code>SpecializedPlugins_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `SP-01` | [#342](https://github.com/Harvester57/Frama-C-verification/issues/342) | Soundness | none | names no reproducer |
+| `SP-02` | [#343](https://github.com/Harvester57/Frama-C-verification/issues/343) | Soundness | none | names no reproducer |
+| `SP-03` | [#344](https://github.com/Harvester57/Frama-C-verification/issues/344) | Soundness | none | names no reproducer |
+| `SP-04` | [#345](https://github.com/Harvester57/Frama-C-verification/issues/345) | Soundness | none | names no reproducer |
+| `SP-05` | [#346](https://github.com/Harvester57/Frama-C-verification/issues/346) | Soundness | none | names no reproducer |
+| `SP-06` | [#347](https://github.com/Harvester57/Frama-C-verification/issues/347) | Soundness | none | names no reproducer |
+| `SP-07` | [#348](https://github.com/Harvester57/Frama-C-verification/issues/348) | Soundness | none | names no reproducer |
+| `SP-08` | [#349](https://github.com/Harvester57/Frama-C-verification/issues/349) | Soundness | none | names no reproducer |
+| `SP-09` | [#350](https://github.com/Harvester57/Frama-C-verification/issues/350) | Soundness / Crash | none | names no reproducer |
+| `SP-10` | [#351](https://github.com/Harvester57/Frama-C-verification/issues/351) | Soundness | none | names no reproducer |
+| `SP-11` | [#352](https://github.com/Harvester57/Frama-C-verification/issues/352) | Soundness | none | names no reproducer |
+| `SP-12` | [#353](https://github.com/Harvester57/Frama-C-verification/issues/353) | Soundness | none | names no reproducer |
+| `SP-13` | [#354](https://github.com/Harvester57/Frama-C-verification/issues/354) | Soundness | none | names no reproducer |
+| `SP-14` | [#355](https://github.com/Harvester57/Frama-C-verification/issues/355) | Soundness / Crash | none | names no reproducer |
+| `SP-15` | [#356](https://github.com/Harvester57/Frama-C-verification/issues/356) | Soundness | none | names no reproducer |
+| `SP-16` | [#357](https://github.com/Harvester57/Frama-C-verification/issues/357) | Soundness | none | names no reproducer |
+| `SP-17` | [#358](https://github.com/Harvester57/Frama-C-verification/issues/358) | Crash / Hang | none | names no reproducer |
+| `SP-18` | [#359](https://github.com/Harvester57/Frama-C-verification/issues/359) | Soundness | none | names no reproducer |
+| `SP-19` | [#360](https://github.com/Harvester57/Frama-C-verification/issues/360) | Soundness | none | names no reproducer |
+| `SP-20` | [#361](https://github.com/Harvester57/Frama-C-verification/issues/361) | Soundness | none | names no reproducer |
+| `SP-21` | [#362](https://github.com/Harvester57/Frama-C-verification/issues/362) | Soundness | none | names no reproducer |
+| `SP-22` | [#363](https://github.com/Harvester57/Frama-C-verification/issues/363) | Soundness / Crash | none | names no reproducer |
+| `SP-23` | [#364](https://github.com/Harvester57/Frama-C-verification/issues/364) | Soundness / Spec | none | names no reproducer |
+| `SP-24` | [#365](https://github.com/Harvester57/Frama-C-verification/issues/365) | Soundness | none | names no reproducer |
+| `SP-25` | [#366](https://github.com/Harvester57/Frama-C-verification/issues/366) | Soundness | none | names no reproducer |
+| `SP-26` | [#367](https://github.com/Harvester57/Frama-C-verification/issues/367) | Soundness | none | names no reproducer |
+| `SP-27` | [#368](https://github.com/Harvester57/Frama-C-verification/issues/368) | Hang / Crash | none | names no reproducer |
+| `SP-28` | [#369](https://github.com/Harvester57/Frama-C-verification/issues/369) | Soundness | none | names no reproducer |
+| `SP-29` | [#370](https://github.com/Harvester57/Frama-C-verification/issues/370) | Soundness / Spec | none | names no reproducer |
+| `SP-30` | [#371](https://github.com/Harvester57/Frama-C-verification/issues/371) | Soundness | none | names no reproducer |
+| `SP-31` | [#372](https://github.com/Harvester57/Frama-C-verification/issues/372) | Soundness / Crash | none | names no reproducer |
+| `SP-32` | [#373](https://github.com/Harvester57/Frama-C-verification/issues/373) | Soundness | none | names no reproducer |
+| `SP-33` | [#374](https://github.com/Harvester57/Frama-C-verification/issues/374) | Soundness / Crash | none | names no reproducer |
+| `SP-34` | [#375](https://github.com/Harvester57/Frama-C-verification/issues/375) | Soundness | none | names no reproducer |
+| `SP-35` | [#376](https://github.com/Harvester57/Frama-C-verification/issues/376) | Soundness | none | names no reproducer |
+| `SP-36` | [#377](https://github.com/Harvester57/Frama-C-verification/issues/377) | Soundness / Crash | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>Hptmap_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `HPT-01` | [#416](https://github.com/Harvester57/Frama-C-verification/issues/416) | none | none | names no reproducer |
+| `HPT-02` | [#417](https://github.com/Harvester57/Frama-C-verification/issues/417) | none | none | names no reproducer |
+| `HPT-03` | [#418](https://github.com/Harvester57/Frama-C-verification/issues/418) | none | none | names no reproducer |
+| `HPT-04` | [#419](https://github.com/Harvester57/Frama-C-verification/issues/419) | none | none | names no reproducer |
+
+</details>
+
+<details>
+<summary><code>KernelStdlibAux_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `KSA_ANA_01` | [#390](https://github.com/Harvester57/Frama-C-verification/issues/390) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_ANA_02` | [#391](https://github.com/Harvester57/Frama-C-verification/issues/391) | none | none | run by the ledger; its checks are only on what the output must not contain |
+| `KSA_ANA_03` | [#392](https://github.com/Harvester57/Frama-C-verification/issues/392) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_ANA_04` | [#393](https://github.com/Harvester57/Frama-C-verification/issues/393) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_ANA_05` | [#394](https://github.com/Harvester57/Frama-C-verification/issues/394) | none | none | names a reproducer that cannot be run as written |
+| `KSA_ANA_06` | [#395](https://github.com/Harvester57/Frama-C-verification/issues/395) | none | none | run by the ledger; its checks are only on what the output must not contain |
+| `KSA_ATOMIC_01` | [#384](https://github.com/Harvester57/Frama-C-verification/issues/384) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_FENV_01` | [#383](https://github.com/Harvester57/Frama-C-verification/issues/383) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_01` | [#396](https://github.com/Harvester57/Frama-C-verification/issues/396) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_02` | [#397](https://github.com/Harvester57/Frama-C-verification/issues/397) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_03` | [#398](https://github.com/Harvester57/Frama-C-verification/issues/398) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_04` | [#399](https://github.com/Harvester57/Frama-C-verification/issues/399) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_05` | [#401](https://github.com/Harvester57/Frama-C-verification/issues/401) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_06` | [#403](https://github.com/Harvester57/Frama-C-verification/issues/403) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_LIBC_CORE_07` | [#405](https://github.com/Harvester57/Frama-C-verification/issues/405) | none | none | names a reproducer that cannot be run as written |
+| `KSA_LIBC_CORE_08` | [#407](https://github.com/Harvester57/Frama-C-verification/issues/407) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_MATH_01` | [#378](https://github.com/Harvester57/Frama-C-verification/issues/378) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_MATH_02` | [#379](https://github.com/Harvester57/Frama-C-verification/issues/379) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_MATH_03` | [#380](https://github.com/Harvester57/Frama-C-verification/issues/380) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_MATH_04` | [#381](https://github.com/Harvester57/Frama-C-verification/issues/381) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_MATH_05` | [#382](https://github.com/Harvester57/Frama-C-verification/issues/382) | none | none | names a reproducer that cannot be run as written |
+| `KSA_POSIX_01` | [#385](https://github.com/Harvester57/Frama-C-verification/issues/385) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_POSIX_02` | [#386](https://github.com/Harvester57/Frama-C-verification/issues/386) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_POSIX_03` | [#387](https://github.com/Harvester57/Frama-C-verification/issues/387) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_POSIX_04` | [#388](https://github.com/Harvester57/Frama-C-verification/issues/388) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_POSIX_05` | [#389](https://github.com/Harvester57/Frama-C-verification/issues/389) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_PRINT_01` | [#400](https://github.com/Harvester57/Frama-C-verification/issues/400) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_PRINT_02` | [#402](https://github.com/Harvester57/Frama-C-verification/issues/402) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_PRINT_03` | [#404](https://github.com/Harvester57/Frama-C-verification/issues/404) | none | none | run by the ledger; its checks are only on what the output must not contain |
+| `KSA_PRINT_04` | [#406](https://github.com/Harvester57/Frama-C-verification/issues/406) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_PRINT_05` | [#408](https://github.com/Harvester57/Frama-C-verification/issues/408) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_PRINT_06` | [#409](https://github.com/Harvester57/Frama-C-verification/issues/409) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_VAR_01` | [#410](https://github.com/Harvester57/Frama-C-verification/issues/410) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_VAR_02` | [#411](https://github.com/Harvester57/Frama-C-verification/issues/411) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_VAR_03` | [#412](https://github.com/Harvester57/Frama-C-verification/issues/412) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_VAR_04` | [#413](https://github.com/Harvester57/Frama-C-verification/issues/413) | none | none | run by the ledger; the stage commits no expected output for it |
+| `KSA_VAR_05` | [#414](https://github.com/Harvester57/Frama-C-verification/issues/414) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `KSA_VAR_06` | [#415](https://github.com/Harvester57/Frama-C-verification/issues/415) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+
+</details>
+
+<details>
+<summary><code>WpGap_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_caveat_nullable_missing_sep` | [#422](https://github.com/Harvester57/Frama-C-verification/issues/422) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_driver_boolean_kind` | [#429](https://github.com/Harvester57/Frama-C-verification/issues/429) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_refusage_param_byaddr` | [#427](https://github.com/Harvester57/Frama-C-verification/issues/427) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_tac_bitrange_land_any` | [#425](https://github.com/Harvester57/Frama-C-verification/issues/425) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_why3import_recursive_ddata` | [#428](https://github.com/Harvester57/Frama-C-verification/issues/428) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_wp_from_nothing_typed` | [#288](https://github.com/Harvester57/Frama-C-verification/issues/288) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_wp_pointer_comparable` | [#424](https://github.com/Harvester57/Frama-C-verification/issues/424) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_wp_subset_union` | [#423](https://github.com/Harvester57/Frama-C-verification/issues/423) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_wprte_special_float_status` | [#426](https://github.com/Harvester57/Frama-C-verification/issues/426) | none | none | run by the ledger; its checks are only on what the output must not contain |
+
+</details>
+
+<details>
+<summary><code>EvaGap_core</code></summary>
+
+| Row | Issue | Label given by the stage | Tier | State |
+| :--- | :--- | :--- | :--- | :--- |
+| `bug_base_alignof_abs_bits` | [#430](https://github.com/Harvester57/Frama-C-verification/issues/430) | none | none | names a reproducer that cannot be run as written |
+| `bug_convert_abs_adjacent_oob` | [#432](https://github.com/Harvester57/Frama-C-verification/issues/432) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_domain_mode_missing_pretty_crash` | [#438](https://github.com/Harvester57/Frama-C-verification/issues/438) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_final_empty_struct_nested_and_union` | [#431](https://github.com/Harvester57/Frama-C-verification/issues/431) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_inout_domain_volatile_and_overwrite` | [#436](https://github.com/Harvester57/Frama-C-verification/issues/436) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_int_set_complement_under_unclamped` | [#433](https://github.com/Harvester57/Frama-C-verification/issues/433) | none | none | names a reproducer that cannot be run as written |
+| `bug_mthread_trylock_and_join` | [#434](https://github.com/Harvester57/Frama-C-verification/issues/434) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_rational_of_string_hex_and_zero_exp` | [#439](https://github.com/Harvester57/Frama-C-verification/issues/439) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_recursion_check_spec_skips_unknown_requires` | [#435](https://github.com/Harvester57/Frama-C-verification/issues/435) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
+| `bug_simple_memory_remove_top_crash` | [#437](https://github.com/Harvester57/Frama-C-verification/issues/437) | none | none | names a reproducer that cannot be run as written |
+
+</details>
+<!-- END GENERATED: catalog-evidence -->
 
 | Domain | Frama-C `34.0~beta` Defect | Failure Class | Concrete Witness | Frama-C `34.0~beta` Behavior | Verified Behavior |
 | :--- | :--- | :--- | :--- | :--- | :--- |

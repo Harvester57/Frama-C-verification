@@ -95,12 +95,22 @@ def test_every_stage_is_read_or_skipped_with_a_reason(built: dict[str, Any]) -> 
 def test_a_tier_exists_only_where_a_run_is_on_record(built: dict[str, Any]) -> None:
     for file in built["files"].values():
         for record in file["defects"]:
-            if record["evidence_tier"] is not None:
+            if record["evidence_tier"] == "cli":
                 run = record["executed_run"]
                 assert run and run["image"].startswith("sha256:"), record["id"]
                 roles = {r["role"] for r in run["commands"]}
                 assert roles == {"reproducer", "control"}, record["id"]
                 assert all(c["met"] is True for r in run["commands"] for c in r["checks"]), record["id"]
+            elif record["evidence_tier"] == "probe":
+                # The run on record is the replay of the stage's script, by image id; the ledger ran nothing.
+                assert record["evidence_state"] == "stage-replay", record["id"]
+                assert defects.under_a_replay_record(record), record["id"]
+                assert all(i.startswith("sha256:") for i in record["stage_run"]["images"].values()), record["id"]
+                assert record["stage_run"]["images"] and record["executed_run"] is None, record["id"]
+                assert file["stage_script"]["runs_no_frama_c_on_a_source_file"] is True, record["id"]
+                assert any(record["claimed"]["reproduced"].values()), record["id"]
+            else:
+                assert record["evidence_tier"] is None, record["id"]
             assert (record["confirmed"] is True) == (record["evidence_tier"] == "cli")
             assert record["impact"] is None and record["reachability"] is None
 
@@ -276,6 +286,192 @@ def test_a_tier_says_when_the_stage_script_has_no_passed_replay() -> None:
     for other in (None, {"status": "failed", "inputs_unchanged_since": True}, {"status": "passed"}):
         seen = with_replay(other)
         assert seen["evidence_tier"] == "cli" and "no passed replay" in seen["evidence_note"]
+
+
+def call(*arguments: str, code: int | None = 0, ended: bool = True) -> dict[str, Any]:
+    return {
+        "argv": ["frama-c", *arguments], "cwd": "/tmp/tmp.x", "exit_code": code, "signal": None, "ended": ended,
+        "seconds": 0.4, "streams": "stdout and stderr together", "output_bytes": 12, "output_sha256": "2" * 64,
+    }  # fmt: skip
+
+
+def test_a_call_of_the_stage_script_goes_to_the_one_row_that_names_its_files() -> None:
+    first = record(ROW)
+    second = record({**ROW, "id": "bug_y", "reproducers": [".: frama-c -eva bug_y.c"], "controls": []})
+    assert defects.named_sources(first) == {"bug_x.c": {"live"}, "ctl_x.c": {"live"}}
+    calls = [
+        call("-version"),
+        call("-eva", "/tmp/tmp.x/bug_x.c"),
+        call("-wp", "ctl_x.c", code=1),
+        call("-wp", "-wp-rte", "/tmp/tmp.x/ctl_x.c"),
+        call("ctl_x.c", code=None),
+        call("ctl_x.c", code=None, ended=False),
+        call("-eva", "bug_y.c"),
+        call("-eva", "other.c"),
+        call("-eva", "bug_x.c", "bug_y.c"),
+    ]
+    left = defects.attribute([first, second], calls)
+    assert left == {
+        "names a source file that no row names": 1,
+        "names no source file": 1,
+        "names source files of more than one row": 1,
+    }
+    assert first["stage_script_calls"] == [
+        {"files": ["bug_x.c"], "calls": 1, "exit_codes": [0], "ended_by_a_signal": 0, "without_an_end": 0},
+        {"files": ["ctl_x.c"], "calls": 4, "exit_codes": [0, 1], "ended_by_a_signal": 1, "without_an_end": 1},
+    ]
+    assert [seen["files"] for seen in second["stage_script_calls"]] == [["bug_y.c"]]
+    assert "/tmp" not in json.dumps(first["stage_script_calls"]), "what varies from run to run stays in the record"
+    schema = json.loads(ledgerlib.read_text(ROOT / "ledger/schema/defect.json"))
+    assert violations(first, schema) == []
+    # A file two rows name gives its calls to neither.
+    third = record({**ROW, "id": "bug_z"})
+    fourth = record(ROW)
+    assert defects.attribute([third, fourth], [call("-eva", "bug_x.c")]) == {
+        "names source files of more than one row": 1
+    }
+    assert third["stage_script_calls"] == fourth["stage_script_calls"] == []
+
+
+def test_a_file_name_run_in_two_directories_is_given_to_a_row_only_from_the_folder_it_names() -> None:
+    """The file of a row and a file of the same name in another case are two files: the name does not tell them apart."""
+    reason = "names a file run in several directories, from a folder its row does not name"
+    row = record({**ROW, "controls": []})
+    assert defects.named_sources(row) == {"bug_x.c": {"live"}}
+    own = call("-eva", "/tmp/b.AbCdEf/live/bug_x.c")
+    other = call("-eva", "/tmp/b.AbCdEf/ctrl_case/bug_x.c")
+    assert defects.attribute([row], [own, other, call("-eva", "bug_x.c")]) == {reason: 2}
+    assert [(seen["files"], seen["calls"]) for seen in row["stage_script_calls"]] == [(["bug_x.c"], 1)]
+    # Two folders that `mktemp` drew from one template are two directories, as any other two.
+    again = record({**ROW, "controls": []})
+    drawn = [call("-eva", "/tmp/b.AbCdEf/build/bug_x.c"), call("-eva", "/tmp/b.Zz9Yy8/build/bug_x.c")]
+    assert defects.attribute([again], drawn) == {reason: 2}
+    assert again["stage_script_calls"] == []
+    # A copy of the folder the row names counts, wherever the script put it.
+    copied = record({**ROW, "controls": []})
+    both = [call("-eva", "/tmp/b.AbCdEf/live/bug_x.c"), call("-eva", "s-verified/diff/live/bug_x.c")]
+    assert defects.attribute([copied], both) == {}
+    assert [seen["calls"] for seen in copied["stage_script_calls"]] == [2]
+
+
+REPLAYED = {
+    "status": "passed",
+    "taken_on": "2026-12-12",
+    "inputs_unchanged_since": True,
+    "report_written_by_the_replay": True,
+    "images": {"i:local": "sha256:" + "a" * 64},
+}
+NO_FRAMA_C = {
+    "runs_no_frama_c_on_a_source_file": True,
+    "verdicts_computed_by_the_run": True,
+    "taken_on": "2026-12-12",
+}
+ONE_CALL = {"files": ["bug_x.c"], "calls": 1, "exit_codes": [0], "ended_by_a_signal": 0, "without_an_end": 0}
+PROBE_ROW = {"id": "bug_p", "reproduced": True, "failure_class": "soundness"}
+
+
+def staged(row: dict[str, Any], stage_run: dict[str, Any] | None, script: dict[str, Any], **more: Any) -> Any:
+    folders = cast(defects.Folders, FakeFolders())
+    made = defects.record_of(
+        "s-verified", "live_defects", row, {}, folders, None, [], set(), {}, stage_run, more.get("runs", {})
+    )
+    made["stage_script_calls"] = list(more.get("calls", []))
+    defects.stage_evidence(made, script)
+    return made
+
+
+def test_the_replay_of_a_stage_gives_tier_probe_and_never_more() -> None:
+    seen = staged(PROBE_ROW, REPLAYED, NO_FRAMA_C)
+    assert (seen["evidence_tier"], seen["evidence_state"], seen["confirmed"]) == ("probe", "stage-replay", None)
+    assert "the ledger read no output of it" in seen["evidence_note"]
+    schema = json.loads(ledgerlib.read_text(ROOT / "ledger/schema/defect.json"))
+    assert violations(seen, schema) == []
+    # Each of these takes the tier away.
+    weaker: list[tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any]]] = [
+        (PROBE_ROW, None, NO_FRAMA_C),
+        (PROBE_ROW, {**REPLAYED, "status": "failed"}, NO_FRAMA_C),
+        (PROBE_ROW, {**REPLAYED, "inputs_unchanged_since": False}, NO_FRAMA_C),
+        (PROBE_ROW, {**REPLAYED, "report_written_by_the_replay": False}, NO_FRAMA_C),
+        (PROBE_ROW, {**REPLAYED, "report_written_by_the_replay": None}, NO_FRAMA_C),
+        (PROBE_ROW, REPLAYED, {**NO_FRAMA_C, "runs_no_frama_c_on_a_source_file": None}),
+        (PROBE_ROW, REPLAYED, {**NO_FRAMA_C, "runs_no_frama_c_on_a_source_file": False}),
+        # Nobody read where the script takes the mark from, or the file changed since it was read.
+        (PROBE_ROW, REPLAYED, {**NO_FRAMA_C, "verdicts_computed_by_the_run": None}),
+        (PROBE_ROW, REPLAYED, {**NO_FRAMA_C, "verdicts_computed_by_the_run": False}),
+        ({**PROBE_ROW, "reproduced": False}, REPLAYED, NO_FRAMA_C),
+        ({"id": "bug_p"}, REPLAYED, NO_FRAMA_C),
+        ({**PROBE_ROW, "controls_ok": False}, REPLAYED, NO_FRAMA_C),
+    ]
+    for row, stage_run, script in weaker:
+        other = staged(row, stage_run, script)
+        assert (other["evidence_tier"], other["evidence_state"]) == (None, "no-reproducer-entry"), (row, stage_run)
+        assert other["confirmed"] is None
+
+
+def test_a_row_whose_file_the_script_ran_has_a_run_and_no_tier() -> None:
+    script = {**NO_FRAMA_C, "runs_no_frama_c_on_a_source_file": False}
+    seen = staged({**ROW, "reproducers": ["bug_x.c"], "controls": []}, REPLAYED, script, calls=[ONE_CALL])
+    assert (seen["evidence_tier"], seen["evidence_state"], seen["confirmed"]) == (None, "run-by-the-stage-script", None)
+    assert seen["evidence_note"].startswith("1 call of frama-c by the stage's script")
+    # What the ledger ran and read itself is not replaced by what it only saw pass by.
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    met = [{**reads[0], "met": True}]
+    folders = cast(defects.Folders, FakeFolders())
+    ran = defects.record_of(
+        "s-verified",
+        "live_defects",
+        ROW,
+        {},
+        folders,
+        manifest(reads, reads),
+        [],
+        set(),
+        {},
+        REPLAYED,
+        runs_for(met, met),
+    )
+    ran["stage_script_calls"] = [ONE_CALL]
+    before = (ran["evidence_tier"], ran["evidence_state"], ran["evidence_note"])
+    defects.stage_evidence(ran, NO_FRAMA_C)
+    assert (ran["evidence_tier"], ran["evidence_state"], ran["evidence_note"]) == before == ("cli", "met", before[2])
+
+
+def test_the_file_of_marks_counts_only_as_it_was_read(tmp_path: Any) -> None:
+    import subprocess
+
+    probe = tmp_path / "s-verified" / "diff" / "diff_probe.ml"
+    probe.parent.mkdir(parents=True)
+    probe.write_bytes(b"let reproduced = upstream x <> verified x\n")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    blob = replays.blob_of(tmp_path, "s-verified/diff/diff_probe.ml")
+    rules = {"verdicts": {"computed_in": "diff/diff_probe.ml", "blob": blob, "reading": "what was read"}}
+    assert defects.verdicts_computed(tmp_path, "s-verified", {}) is None
+    with pytest.raises(SystemExit, match="does not say what was read"):
+        defects.verdicts_computed(tmp_path, "s-verified", {"verdicts": {**rules["verdicts"], "reading": " "}})
+    assert defects.verdicts_computed(tmp_path, "s-verified", rules) is True
+    probe.write_bytes(b"let reproduced = true\n")
+    assert defects.verdicts_computed(tmp_path, "s-verified", rules) is False
+    probe.unlink()
+    assert defects.verdicts_computed(tmp_path, "s-verified", rules) is False
+
+
+def test_the_three_kinds_of_record_of_a_run_are_counted_apart(built: dict[str, Any]) -> None:
+    totals = built["summary"]["totals"]
+    kinds = totals["rows_by_record_of_a_run"]
+    assert kinds["a_command_line_run_by_the_ledger"] == sum(
+        1 for file in built["files"].values() for r in file["defects"] if r["executed_run"]
+    )
+    assert 0 <= kinds["none_of_the_three"] <= totals["rows"]
+    assert totals["evidence_tier"].get("probe", 0) <= kinds["the_replay_of_the_stage_script_that_wrote_the_report"]
+    scripts = built["summary"]["stage_scripts"]
+    assert scripts["calls_given_to_a_row"] + sum(scripts["calls_given_to_no_row"].values()) == scripts["calls_recorded"]
+    for stage, file in built["files"].items():
+        script = file["stage_script"]
+        assert "calls" not in script, stage
+        if script["runs_no_frama_c_on_a_source_file"] is True:
+            assert script["current"] and not script["scripts_that_can_go_round_the_recorder"], stage
+            assert script["calls_recorded"] > 0, stage
+            assert not any(r["stage_script_calls"] for r in file["defects"]), stage
 
 
 def test_a_run_of_changed_inputs_is_dropped() -> None:

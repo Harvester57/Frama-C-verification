@@ -17,6 +17,7 @@ from typing import Any
 
 import claims
 import ledgerlib
+import render_defects
 import render_liveness
 from ledgerlib import REPO_ROOT, read_text
 
@@ -221,6 +222,8 @@ RELAYED_SOURCES = (
     "*-verified/diff/rocq_report.json",
     "ledger/extraction_probe.json",
     "ledger/replay.json",
+    # The runs of the defect reproducers: the version the image's `frama-c` printed and the days of the runs.
+    "ledger/reproducer_runs.json",
     *(path for reports in ledgerlib.COMPANION_REPORTS.values() for path in reports),
 )
 
@@ -1143,7 +1146,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             f"Separately, the stages' own reports say they passed {audited_total} statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
             f"{hyps} `Hypothesis`, {variables} `Variable` and {contexts} `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |",
-            f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
+            f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels. {render_defects.readme_clause(summary['defects'], fig)} | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
             replay_row,
             "| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Drop-In Integration](./dropin-integration/README.md) |",
             "",
@@ -1229,9 +1232,10 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "",
             f"The [defect catalog](./docs/DEFECT_CATALOG.md) has {rows} rows; {rows_issue} cite a GitHub issue ({issues_cited} distinct issues) and {rows_no_issue} cite none. {gh_sentence}",
             "",
-            "These are reports, not graded evidence. The failure class is the label this project gave each row. `upstream-filed` records that a report was "
-            "packaged or filed upstream and says nothing about its acceptance. Whether a defect reproduces from a C file on stock Frama-C, and under which "
-            "options it is reachable, is computed in Phase 3 of [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md).",
+            "The failure class is the label this project gave each row. `upstream-filed` records that a report was packaged or filed upstream and says "
+            "nothing about its acceptance.",
+            "",
+            *render_defects.readme_table(summary["defects"], fig),
             "",
             "| Catalog label | Rows |",
             "| :--- | ---: |",
@@ -1249,9 +1253,20 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "",
             f"{rows} rows, {rows_issue} citing a GitHub issue ({issues_cited} distinct issues). Rows cover the fifty stages, drop-in integration "
             "([`../dropin-integration/`](../dropin-integration/README.md)) and `wp-why3-proofcheck` ([`../wp-why3-proofcheck/`](../wp-why3-proofcheck/README.md)). "
-            "The failure class of a row is this project's own label. The evidence tier of each row (C reproducer on stock Frama-C, OCaml probe, or proof only) "
-            "is not computed yet; see [`./ALIGNMENT_PLAN.md`](./ALIGNMENT_PLAN.md), Phase 3.",
+            "The failure class of a row is this project's own label. The tables are descriptions written by hand; what the ledger has on record for the "
+            "rows of the stage reports is in [Evidence on record](#evidence-on-record).",
         ]
+    )
+    # Rendered here and not in the table of blocks below: its figures must be in the inventory.
+    catalog_evidence = render_defects.section(
+        summary["defects"],
+        {
+            path: _load(path)
+            for path in (f"ledger/defects/{s['dir']}.json" for s in registry)
+            if (REPO_ROOT / path).exists()
+        },
+        registry,
+        fig,
     )
 
     # ---- docs/TCB_AND_BRIDGES.md: assumption audits (relayed from the stage reports) and shims (computed)
@@ -1538,7 +1553,10 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "defects": defects,
             "tcb-summary": tcb_summary,
         },
-        "docs/DEFECT_CATALOG.md": {"catalog-header": catalog_header},
+        "docs/DEFECT_CATALOG.md": {
+            "catalog-header": catalog_header,
+            "catalog-evidence": catalog_evidence,
+        },
         "docs/TCB_AND_BRIDGES.md": {
             "stage-audits": stage_audits,
             "self-reports": self_reports,

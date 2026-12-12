@@ -12,6 +12,16 @@ separates three cases per kind: the script passed and its inputs are unchanged s
 did not pass; the inputs changed after the replay, so the entry says nothing about the tree as it
 is. A stage with no entry is listed as not replayed.
 
+For a differential script that passed, the entry also holds the git blob id of the report the run
+wrote (`report`). The build compares it with the report in the tree: when they are equal, the
+committed report is the one a recorded run wrote, and not a file edited since.
+
+`ledger/frama_c_calls.json` holds, per stage, the calls of `frama-c` its differential script made
+during the recorded replay (`frama_c_recorder.py`). A stage is said to run no `frama-c` on a
+source file only when the recorder was in place and saw at least one call, no script of the
+stage has text that goes round it, and no recorded call names a source file. The list of such
+texts is not complete, which is why a stage with no recorded call at all is never said to.
+
 What the digest covers: the tracked files of the stage's own `rocq/` folder (proof) or of its
 `diff/` folder and `rocq/extracted/` (differential), without the report files the scripts write.
 It does not cover the sibling theories a stage builds on, the images, or the shared tools; a
@@ -22,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import re
 import subprocess
 from pathlib import Path
@@ -30,6 +41,7 @@ from typing import Any
 from ledgerlib import dump_json, read_text, tracked_files, write_text
 
 RECORD = "ledger/replay.json"
+CALLS = "ledger/frama_c_calls.json"
 KINDS = ("proof", "differential")
 NOTE = (
     "Written by tools/ledger/replay_stage.py --record. One entry per stage and kind of script: the status of the "
@@ -38,6 +50,14 @@ NOTE = (
 )
 _REPORT = re.compile(r"(?:^|/)[\w.-]*report[\w.-]*\.json$|\.log$")
 _IMAGE_DEFAULT = re.compile(r"\$\{\w+:-([\w./-]+:[\w.-]+)\}")
+CALLS_NOTE = (
+    "Written by tools/ledger/replay_stage.py --diff --record. Per stage: the calls of frama-c its differential "
+    "script made during the recorded replay, as tools/ledger/frama_c_recorder.py wrote them down. The output of "
+    "a call is not kept, only its size and SHA-256."
+)
+# Ways a script reaches `frama-c` without the recorder that is first on PATH.
+_ROUND_THE_RECORDER = re.compile(r"\bopam\s+(?:env|exec|switch)\b|[\w/.-]*/bin/frama-c\b|\bPATH=")
+_SOURCE_ARGUMENT = re.compile(r"[\w./+-]+\.(?:c|i|h)")
 
 
 def script_of(root: Path, stage: str, kind: str) -> str | None:
@@ -93,6 +113,106 @@ def inputs_digest(root: Path, stage: str, kind: str) -> str:
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
 
+# The file that stands in front of `frama-c` during a replay; a record names the version that made it.
+RECORDER = "tools/ledger/frama_c_recorder.py"
+
+
+def blob_of(root: Path, path: str) -> str:
+    """The git blob id of a file of the tree, or an empty string."""
+    if not (root / path).is_file():
+        return ""
+    found = subprocess.run(["git", "-C", str(root), "hash-object", path], capture_output=True, text=True, check=True)
+    return found.stdout.strip()
+
+
+def report_blob(root: Path, stage: str) -> str:
+    """The git blob id of the stage's differential report in the tree, or an empty string."""
+    return blob_of(root, f"{stage}/diff/diff_report.json")
+
+
+def round_the_recorder(root: Path, stage: str) -> list[str]:
+    """Scripts of the stage's `diff/` folder with text that can reach `frama-c` without the recorder."""
+    found = []
+    for rel in tracked_files(root, f"{stage}/diff/*"):
+        if rel.endswith((".sh", ".py")) and _ROUND_THE_RECORDER.search(read_text(root / rel)):
+            found.append(rel)
+    return sorted(found)
+
+
+def source_paths_of(call: dict[str, Any]) -> list[str]:
+    """The source files a recorded call was given, each with the directory the call read it from."""
+    found = set()
+    for token in call["argv"][1:]:
+        if _SOURCE_ARGUMENT.fullmatch(token):
+            found.add(token if token.startswith("/") else posixpath.normpath(posixpath.join(call["cwd"], token)))
+    return sorted(found)
+
+
+def source_files_of(call: dict[str, Any]) -> list[str]:
+    """Names of the source files a recorded call was given, without their directories."""
+    return sorted({posixpath.basename(path) for path in source_paths_of(call)})
+
+
+def load_calls(root: Path) -> dict[str, Any]:
+    path = root / CALLS
+    if not path.is_file():
+        return {"note": CALLS_NOTE, "stages": {}}
+    record: dict[str, Any] = json.loads(read_text(path))
+    return record
+
+
+def merge_calls(root: Path, entries: dict[str, dict[str, Any] | None], stages: list[str]) -> None:
+    """Replace the calls of the stages replayed; a stage replayed without a recorder loses its entry."""
+    record = load_calls(root)
+    record["note"] = CALLS_NOTE
+    for stage, entry in entries.items():
+        if entry is None:
+            record["stages"].pop(stage, None)
+        else:
+            record["stages"][stage] = entry
+    record["stages"] = {s: e for s, e in sorted(record["stages"].items()) if s in stages}
+    write_text(root / CALLS, dump_json(record))
+
+
+def calls_of(root: Path, stage: str, recorded: dict[str, Any]) -> dict[str, Any]:
+    """How the recorded calls of a stage stand against the tree.
+
+    `runs_no_frama_c_on_a_source_file` is True only when it was observed: the recorder saw at least
+    one call, no script of the stage has text that goes round it, the inputs are those of the
+    replay, the recorder is the one in the tree, and no call names a source file. It is None
+    when that cannot be told.
+    """
+    entry = recorded.get("stages", {}).get(stage)
+    if entry is None:
+        return {"recorded": False, "current": None, "calls": [], "runs_no_frama_c_on_a_source_file": None}
+    same_recorder = bool(entry.get("recorder")) and entry.get("recorder") == blob_of(root, RECORDER)
+    current = same_recorder and entry["inputs"] == inputs_digest(root, stage, "differential")
+    around = round_the_recorder(root, stage)
+    on_sources = [call for call in entry["calls"] if source_files_of(call)]
+    observed: bool | None = None
+    if current and not around and entry["calls"]:
+        # With no call at all the recorder may have been gone round in a way the list above misses.
+        observed = not on_sources
+    return {
+        "recorded": True,
+        "current": current,
+        "made_with_the_recorder_in_the_tree": same_recorder,
+        "taken_on": entry["taken_on"],
+        "image": entry["image"],
+        "script_status": entry["script_status"],
+        "scripts_that_can_go_round_the_recorder": around,
+        "calls": entry["calls"] if current else [],
+        "calls_recorded": len(entry["calls"]),
+        "calls_on_a_source_file": len(on_sources),
+        "calls_without_an_end": sum(1 for call in entry["calls"] if not call["ended"]),
+        # Of those, the calls whose program was not set to be killed with its recorder: it may have run on.
+        "calls_whose_program_may_have_run_on": sum(
+            1 for call in entry["calls"] if not call["ended"] and not call.get("dies_with_the_recorder")
+        ),
+        "runs_no_frama_c_on_a_source_file": observed,
+    }
+
+
 def load(root: Path) -> dict[str, Any]:
     path = root / RECORD
     if not path.is_file():
@@ -142,8 +262,14 @@ def build(root: Path, stages: list[str]) -> dict[str, Any]:
                 "status": entry["status"],
                 "taken_on": entry["taken_on"],
                 "inputs_unchanged_since": current,
+                "images": entry.get("images", {}),
                 **{key: entry[key] for key in ("frama_c", "last_line") if entry.get(key)},
             }
+            if kind == "differential":
+                # True: the report in the tree is the one the recorded run wrote. None: the record has no blob.
+                out["by_stage"][stage][kind]["report_written_by_the_replay"] = (
+                    entry["report"] == report_blob(root, stage) if entry.get("report") else None
+                )
             if not current:
                 changed.append(stage)
                 continue

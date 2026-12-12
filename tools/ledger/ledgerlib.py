@@ -387,6 +387,15 @@ _CLASSES = (
 )
 
 
+_GENERATED_BLOCK = re.compile(r"<!-- BEGIN GENERATED: \S+ .*?<!-- END GENERATED: [^>]*-->", re.S)
+
+
+def catalog_lines(root: Path) -> list[str]:
+    """Lines of the hand-written catalog. What `render_docs.py` writes into the document is left out: it
+    is computed from this ledger, and a ledger that read it back would change with every rendering."""
+    return _GENERATED_BLOCK.sub("", read_text(root / CATALOG_PATH.relative_to(REPO_ROOT))).split("\n")
+
+
 def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
     """Rows of the hand-written catalog table. The class is the catalog's own label, not evidence."""
     rows = 0
@@ -397,7 +406,7 @@ def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
     by_core: Counter[str] = Counter()
     other_domain = 0
     unlabelled: list[str] = []
-    for line in read_text(root / CATALOG_PATH.relative_to(REPO_ROOT)).split("\n"):
+    for line in catalog_lines(root):
         if not line.startswith("| ") or line.startswith("| :") or line.startswith("| Domain "):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split(" | ")]

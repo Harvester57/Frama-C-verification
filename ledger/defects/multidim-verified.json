@@ -153,10 +153,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "copy_loses_referers.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A struct copy copies the segmentation of the source with its symbolic bounds, but the destination base is not registered as a referer of the bound variables: a later write to the index variable leaves the bounds of the copy unchanged, so the copy claims the value at the new index.",
    "upstream": {
     "github_labels": null,
@@ -323,10 +340,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "linearity_addrof.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A bound such as &b[j] - &b[0] depends on j, but linearity j is 0 because the walk stops at AddrOf: assigning j keeps the bound unchanged, so the segment silently moves with j and the later read is bottom without alarm.",
    "upstream": {
     "github_labels": null,
@@ -491,10 +525,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 4,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "memexec_stale_bounds.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "With the default memexec cache, replaying a cached call that modifies a variable used in the bounds of an array of the caller restores the variable but not the array: the bounds are neither shifted nor made constant.",
    "upstream": {
     "github_labels": null,
@@ -661,10 +712,28 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      4
+     ],
+     "files": [
+      "oracle_addrof_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "An index expression that contains &x or an array-to-pointer decay is accepted as a symbolic bound, but the oracle of the domain aborts as soon as that bound must be compared.",
    "upstream": {
     "github_labels": null,
@@ -831,10 +900,28 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      125
+     ],
+     "files": [
+      "partition_empty_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "The annotation array_partition a, 0, i; on an array without segmentation, with bounds that are equal at that point, builds a segmentation whose only segment is empty; the next update removes it and the invariant check fails.",
    "upstream": {
     "github_labels": null,
@@ -1001,10 +1088,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "pointer_index_range.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "p[i] with p pointing into an inner array is located at inner[k + i] without checking the size of the inner array: a byte pointer walking over a two-dimensional unsigned char array writes to the wrong cell of the model.",
    "upstream": {
     "github_labels": null,
@@ -1171,10 +1275,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "scope_drops_referers.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "The annotation eva_domain_scope multidim, a; executed after a already has symbolic bounds removes the map entries of the bound variables together with their referer sets: later writes to those variables no longer update a.",
    "upstream": {
     "github_labels": null,
@@ -1341,10 +1462,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "union_padding.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "raw (Union u) returns the bits of the active member only and drops union_padding. A test of the small member (if (u.c == 0)) switches the union node to that member; the later read of the larger member u.i is answered from the small member alone, and the branch the program takes is dead code for Eva,",
    "upstream": {
     "github_labels": null,
@@ -1511,10 +1649,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "unsigned_wrap_bound.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Bound.of_exp turns the C expression e + c into the mathematical bound e + c. For an unsigned type the C value is taken modulo 2^N, so a[i + 4294967295u] (that is a[i - 1]) is recorded at index i + 4294967295 and a[0] is believed unchanged.",
    "upstream": {
     "github_labels": null,
@@ -1681,10 +1836,27 @@
    "stage": "multidim-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "unsigned_wrap_incr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "i = i + c rewrites every bound i + j into i + j - c in unbounded integers. When the unsigned variable wraps (i-- at 0) the rewritten bounds no longer denote the same cells: a[0] is believed to be the cell i + 1.",
    "upstream": {
     "github_labels": null,
@@ -1700,5 +1872,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from multidim-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "multidim-verified"
+ "stage": "multidim-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 31,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 26,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 57,
+  "calls_recorded": 58,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }

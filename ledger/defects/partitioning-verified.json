@@ -12,8 +12,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_find_next_branches_cycle_diverge",
@@ -59,10 +59,25 @@
    "stage": "partitioning-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 1,
+     "exit_codes": [],
+     "files": [
+      "repro_part03.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PART-03 (GitHub #70): find_next_branches for //@ split \\cases; follows single-successor edges ([_, _, v] -> find_next_branches v) without a visited set, hanging forever at 100% CPU during automaton annotation setup on any 1-successor cycle such as while (1);.",
    "upstream": {
     "github_labels": [
@@ -91,8 +106,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_hierarchical_convergence_stale_index",
@@ -148,10 +163,27 @@
    "stage": "partitioning-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_part01.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PART-01 (GitHub #68): Under -eva-hierarchical-convergence, reset_store removes Key.exceed_rationing entries from store_partition without clearing store_index. On outer iteration 2, when if (i == 0) narrows back to an inner state already recorded in store_index, Index.add suppresses propagation, leav",
    "upstream": {
     "github_labels": [
@@ -181,8 +213,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_skip_annot_loop_head_never_widens",
@@ -228,10 +260,25 @@
    "stage": "partitioning-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 1,
+     "exit_codes": [],
+     "files": [
+      "repro_part02.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PART-02 (GitHub #69): On a Skip statement carrying a partitioning annotation (//@ merge x; or //@ split x;), flow_actions_v sets store_results = false (dest.rationing = false) and Ration (limit = max_int, merge = false). When a goto loop's WTO head is that Skip statement, join skips inclusion checks",
    "upstream": {
     "github_labels": [
@@ -260,8 +307,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder",
-   "evidence_state": "not-runnable-as-written",
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_widen_hint_non_c_lval_crash",
@@ -314,10 +361,27 @@
    "stage": "partitioning-verified",
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
     "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-12"
    },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "repro_part04.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "PART-04 (GitHub #71): widen_hint_terms_of_terms catches Invalid_hint but leaves Frama_c_kernel_base.Logic_to_c.No_conversion uncaught when a //@ widen_hints lvalue references a logic constant or logic function, crashing Widen.precompute_widen_hints.",
    "upstream": {
     "github_labels": [
@@ -336,5 +400,28 @@
   }
  ],
  "note": "Generated by tools/ledger/build_ledger.py from partitioning-verified/diff/diff_report.json. See ledger/schema/defect.json.",
- "stage": "partitioning-verified"
+ "stage": "partitioning-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 5,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 5,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 10,
+  "calls_recorded": 11,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-12",
+  "verdicts_computed_by_the_run": null
+ }
 }
