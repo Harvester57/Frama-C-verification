@@ -1881,8 +1881,8 @@
      "name": "alias_path"
     }
    ],
-   "audited_statements_found": 131,
-   "audited_statements_named": 136,
+   "audited_statements_found": 130,
+   "audited_statements_named": 135,
    "closed_statements": 64,
    "core": "EacslExt_core",
    "default_true_branches": {
@@ -1903,24 +1903,11 @@
      "name": "pt_wf",
      "pattern": "PTEmpty",
      "pattern_class": "constructor"
-    },
-    {
-     "audited": true,
-     "clauses": 1,
-     "decision": null,
-     "file": "rocq/EacslExtContract.v",
-     "kind": "tautology",
-     "line": 329,
-     "name": "at_flat_index_roundtrip",
-     "tautological": 1,
-     "why": [
-      "same_text_on_both_sides"
-     ]
     }
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 146,
+   "statements": 145,
    "tautological_clauses": []
   },
   "eacsl-verified": {
@@ -9054,7 +9041,7 @@
    "default_true_branch": 103,
    "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
-   "tautology": 1
+   "tautology": 0
   },
   "section_names_bound": {
    "Context": 10,
@@ -9064,13 +9051,13 @@
   "sections_with_assumptions": 35,
   "stages": 50,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16008,
+  "statements": 16007,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 0,
    "premise_about_the_conclusion": 0,
    "section_hypothesis": 0,
-   "tautology": 1
+   "tautology": 0
   }
  }
 }

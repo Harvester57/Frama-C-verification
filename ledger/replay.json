@@ -596,7 +596,7 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "8dc65a8d31aff75bccd32513e13de16d22030eaa6ed2c6f0035089f9120b9747",
+   "inputs": "0c8223366edfda446fb63eefb85c044e550f40a703298c85ed8c397e33021fe6",
    "script": "eacsl-ext-verified/rocq/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-12"

@@ -326,10 +326,6 @@ Proof.
   assert (i1 = i2) by nia. subst. lia.
 Qed.
 
-Theorem at_flat_index_roundtrip : forall m n i j,
-  at_flat_index m n i j = at_flat_index m n i j.
-Proof. reflexivity. Qed.
-
 (* ========================================================================= *)
 (* Section 4: GMP [\old] per-occurrence storage (#257)                       *)
 (* ========================================================================= *)

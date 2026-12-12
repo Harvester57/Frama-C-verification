@@ -19,7 +19,6 @@ Print Assumptions EacslExtContract.eval_contract_post_sound.
 Print Assumptions EacslExtContract.at_eval_verified_exact.
 Print Assumptions EacslExtContract.at_flat_index_in_bounds.
 Print Assumptions EacslExtContract.at_flat_index_injective.
-Print Assumptions EacslExtContract.at_flat_index_roundtrip.
 Print Assumptions EacslExtContract.gmp_old_verified_exact.
 Print Assumptions EacslExtContract.continue_deletes_loop_locals.
 Print Assumptions EacslExtContract.continue_deletes_switch_locals.

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 18.234,
+  "build_time_seconds": 11.529,
   "eacsl_ext_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -38,8 +38,8 @@
   "exported_operations_count": 72,
   "verified_operations_count": 43,
   "upstream_operations_count": 29,
-  "assumptions_checked": 131,
-  "closed_under_global_context_count": 124,
+  "assumptions_checked": 130,
+  "closed_under_global_context_count": 123,
   "stdlib_reals_only_count": 5,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -64,7 +64,7 @@
   },
   "assumption_class_counts_by_file": {
     "EacslExtContract.v": {
-      "closed": 13,
+      "closed": 12,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -108,7 +108,6 @@
     "EacslExtContract.at_eval_verified_exact",
     "EacslExtContract.at_flat_index_in_bounds",
     "EacslExtContract.at_flat_index_injective",
-    "EacslExtContract.at_flat_index_roundtrip",
     "EacslExtContract.gmp_old_verified_exact",
     "EacslExtContract.continue_deletes_loop_locals",
     "EacslExtContract.continue_deletes_switch_locals",
@@ -236,11 +235,11 @@
     "EacslExtCompCertBridge.bridge_clight_continue_in_switch_exits_continue",
     "EacslExtCompCertBridge.bridge_clight_inductive_pattern_first_executes"
   ],
-  "theorem_count": 131,
+  "theorem_count": 130,
   "lemma_count": 15,
-  "total_proved_statements": 146,
+  "total_proved_statements": 145,
   "theorems_by_file": {
-    "EacslExtContract.v": 13,
+    "EacslExtContract.v": 12,
     "EacslExtLogic.v": 11,
     "EacslExtTracking.v": 10,
     "EacslExtBittree.v": 18,
@@ -259,16 +258,16 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3347,
+  "rocq_loc_total": 3342,
   "rocq_loc_by_file": {
-    "EacslExtContract.v": 441,
+    "EacslExtContract.v": 437,
     "EacslExtLogic.v": 432,
     "EacslExtTracking.v": 391,
     "EacslExtBittree.v": 547,
     "EacslExtApi.v": 414,
     "EacslExtCompCertBridge.v": 269,
     "NegativeWitnesses.v": 478,
-    "Extract.v": 375
+    "Extract.v": 374
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,

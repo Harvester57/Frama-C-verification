@@ -745,8 +745,8 @@
    "FunctionalExtensionality.functional_extensionality_dep": 45,
    "ProofIrrelevance.proof_irrelevance": 2
   },
-  "audited": 8974,
-  "closed": 7521,
+  "audited": 8973,
+  "closed": 7520,
   "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
   "stages_auditing_fewer_theorems_than_reported": [
    "fval-verified"
@@ -769,7 +769,7 @@
   ],
   "stdlib_reals_and_compcert": 193,
   "stdlib_reals_only": 1260,
-  "theorems_reported": 8870,
+  "theorems_reported": 8869,
   "unexpected": 0
  },
  "replay": {
@@ -924,10 +924,10 @@
    "Example": 12,
    "Lemma": 7112,
    "Remark": 1,
-   "Theorem": 8848
+   "Theorem": 8847
   },
   "files": 506,
-  "lines": 391586,
+  "lines": 391581,
   "no_quantifier_or_binder": 1735,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {
@@ -935,6 +935,6 @@
    "Hypothesis": 21,
    "Variable": 67
   },
-  "total": 16008
+  "total": 16007
  }
 }

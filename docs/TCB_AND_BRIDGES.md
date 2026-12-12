@@ -52,14 +52,14 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 41 | **`CilTransform_core`** | [`../cil-transform-verified/TCB_AUDIT.md`](../cil-transform-verified/TCB_AUDIT.md) | 72 | 72 | 62 | 6 | 4 | 0 | same | 607 |
 | 42 | **`WpBackend_core`** | [`../wp-backend-verified/TCB_AUDIT.md`](../wp-backend-verified/TCB_AUDIT.md) | 138 | 281 | 275 | 3 | 3 | 0 | same | 121 |
 | 43 | **`FromPdgSlicing_core`** | [`../from-pdg-slicing-verified/TCB_AUDIT.md`](../from-pdg-slicing-verified/TCB_AUDIT.md) | 87 | 87 | 83 | 1 | 3 | 0 | same | 121 |
-| 44 | **`EacslExt_core`** | [`../eacsl-ext-verified/TCB_AUDIT.md`](../eacsl-ext-verified/TCB_AUDIT.md) | 131 | 131 | 124 | 5 | 2 | 0 | same | 607 |
+| 44 | **`EacslExt_core`** | [`../eacsl-ext-verified/TCB_AUDIT.md`](../eacsl-ext-verified/TCB_AUDIT.md) | 130 | 130 | 123 | 5 | 2 | 0 | same | 607 |
 | 45 | **`Parser_core`** | [`../parser-verified/TCB_AUDIT.md`](../parser-verified/TCB_AUDIT.md) | 213 | 213 | 206 | 7 | 0 | 0 | same | 121 |
 | 46 | **`SpecializedPlugins_core`** | [`../specialized-plugins-verified/TCB_AUDIT.md`](../specialized-plugins-verified/TCB_AUDIT.md) | 212 | 212 | 203 | 4 | 5 | 0 | differs in 6 files | 121 |
 | 47 | **`Hptmap_core`** | [`../hptmap-verified/TCB_AUDIT.md`](../hptmap-verified/TCB_AUDIT.md) | 130 | 130 | 130 | n/r | n/r | 0 | same | 121 |
 | 48 | **`KernelStdlibAux_core`** | [`../kernel-stdlib-aux-verified/TCB_AUDIT.md`](../kernel-stdlib-aux-verified/TCB_AUDIT.md) | 412 | 412 | 386 | 24 | 2 | 0 | same | 121 |
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 172 | 172 | 159 | 13 | 0 | 0 | differs in 1 file | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
-| | **Sum** | | `8,870` | `8,974` | `7,521` | `1,260` | `193` | `0` | `3` reports differ | |
+| | **Sum** | | `8,869` | `8,973` | `7,520` | `1,260` | `193` | `0` | `3` reports differ | |
 
 How to read the relayed columns:
 

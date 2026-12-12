@@ -10,8 +10,8 @@ Scope: [`./rocq/`](./rocq/) (Rocq 9.2 formalization and OCaml extraction) and [`
 ## 2. Axiom Audit
 
 - Gate 1 of [`./rocq/verify.sh`](./rocq/verify.sh) rejects `Admitted`, `Axiom`, `Axioms`, `Parameter`, `Parameters`, `Conjecture`, `Variable`, `Variables`, `Hypothesis`, `Hypotheses`, `Context`, and `Abort` across all comment-stripped `.v` sources: 0 occurrences found.
-- Gate 3 executes `Print Assumptions` for all 131 Theorems ([`./rocq/Extract.v`](./rocq/Extract.v)) and enforces per-file assumption ceilings:
-  - 124 Theorems are strictly `Closed under the global context` (100% of `EacslExtContract.v`, `EacslExtLogic.v`, `EacslExtTracking.v`, `EacslExtBittree.v`, `EacslExtApi.v`, and `NegativeWitnesses.v`, plus 11 of 18 Theorems in `EacslExtCompCertBridge.v`).
+- Gate 3 executes `Print Assumptions` for all 130 Theorems ([`./rocq/Extract.v`](./rocq/Extract.v)) and enforces per-file assumption ceilings:
+  - 123 Theorems are strictly `Closed under the global context` (100% of `EacslExtContract.v`, `EacslExtLogic.v`, `EacslExtTracking.v`, `EacslExtBittree.v`, `EacslExtApi.v`, and `NegativeWitnesses.v`, plus 11 of 18 Theorems in `EacslExtCompCertBridge.v`).
   - 5 Theorems in `EacslExtCompCertBridge.v` depend only on the four allowlisted `Stdlib.Reals` axioms pulled in by upstream CompCert `Floats`/`Memory`/`Cop`.
   - 2 Theorems in `EacslExtCompCertBridge.v` (`bridge_clight_continue_in_switch_exits_continue`, `bridge_clight_inductive_pattern_first_executes`) depend on those plus CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`.
   - Unexpected axioms: 0.

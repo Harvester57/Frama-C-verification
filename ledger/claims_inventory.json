@@ -219,11 +219,11 @@
    "kind": "relayed",
    "source": "eacsl-ext-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "131",
-    "closed": "124",
+    "audited": "130",
+    "closed": "123",
     "reals_and_compcert": "2",
     "reals_only": "5",
-    "theorems": "131",
+    "theorems": "130",
     "unexpected": "0"
    }
   },
@@ -709,13 +709,13 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 8974
+   "value": 8973
   },
   "audit.total.closed": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 7521
+   "value": 7520
   },
   "audit.total.stdlib_reals_and_compcert": {
    "formula": "sum of the relayed column",
@@ -733,7 +733,7 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 8870
+   "value": 8869
   },
   "audit.total.unexpected": {
    "formula": "sum of the relayed column",
@@ -2021,7 +2021,7 @@
     "number": 44,
     "other_kinds": 0,
     "roots": 72,
-    "theorems": 131,
+    "theorems": 130,
     "upstream_models": 29
    }
   },
@@ -9421,7 +9421,7 @@
    "value": {
     "classes": "0 / 0 / 2 / 41",
     "ops": "72 (29)",
-    "statements": "131 + 15"
+    "statements": "130 + 15"
    }
   },
   "stage.eacsl-verified": {
@@ -9864,7 +9864,7 @@
    "formula": "lines of the tracked .v files under the stage directories",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 391586
+   "value": 391581
   },
   "statements.no_quantifier_or_binder": {
    "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
@@ -9888,13 +9888,13 @@
    "formula": "statements introduced by `Theorem`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 8848
+   "value": 8847
   },
   "statements.total": {
    "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 16008
+   "value": 16007
   },
   "statements.variable_commands": {
    "formula": "`Variable`/`Variables` commands outside comments",
