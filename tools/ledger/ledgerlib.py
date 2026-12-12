@@ -552,6 +552,29 @@ COMPANION_REPORTS: dict[str, dict[str, list[str]]] = {
             "goals_total_json",
         ],
     },
+    "p384-case-study": {
+        "p384-case-study/reports/p384_case_study_report.json": [
+            "status",
+            "pillars.rocq.theorems_audited",
+            "pillars.rocq.admitted_count",
+            "pillars.wp_replay.goals_valid_json",
+            "pillars.wp_replay.goals_total_json",
+            "pillars.wp_replay.log_proved",
+            "pillars.wp_replay.log_total",
+            "pillars.mutants.mutants_total",
+            "pillars.mutants.wp_rejected_count",
+            "pillars.mutants.kat_rejected_count",
+            "pillars.compcert_cert.kat_matrix_passed",
+            "pillars.compcert_cert.kat_matrix_total",
+            "pillars.compcert_cert.fc_certc_passed",
+            "pillars.compcert_cert.fc_certc_total",
+        ],
+        "p384-case-study/reports/wp_upstream_cross_replay_report.json": [
+            "status",
+            "goals_valid_json",
+            "goals_total_json",
+        ],
+    },
 }
 
 

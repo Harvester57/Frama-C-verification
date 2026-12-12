@@ -1472,6 +1472,108 @@
    "source": "cil-clight-bridge/reports/certc_report.json",
    "value": "passed"
   },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
+   "formula": "field `pillars.compcert_cert.fc_certc_passed`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 3
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.compcert_cert.fc_certc_total": {
+   "formula": "field `pillars.compcert_cert.fc_certc_total`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 3
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.compcert_cert.kat_matrix_passed": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_passed`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 7
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.compcert_cert.kat_matrix_total": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_total`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 7
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.mutants.kat_rejected_count": {
+   "formula": "field `pillars.mutants.kat_rejected_count`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 7
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.mutants.mutants_total": {
+   "formula": "field `pillars.mutants.mutants_total`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 7
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.mutants.wp_rejected_count": {
+   "formula": "field `pillars.mutants.wp_rejected_count`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 7
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.rocq.admitted_count": {
+   "formula": "field `pillars.rocq.admitted_count`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 0
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.rocq.theorems_audited": {
+   "formula": "field `pillars.rocq.theorems_audited`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 75
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.wp_replay.goals_total_json": {
+   "formula": "field `pillars.wp_replay.goals_total_json`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 4627
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.wp_replay.goals_valid_json": {
+   "formula": "field `pillars.wp_replay.goals_valid_json`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 4627
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.wp_replay.log_proved": {
+   "formula": "field `pillars.wp_replay.log_proved`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 4671
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:pillars.wp_replay.log_total": {
+   "formula": "field `pillars.wp_replay.log_total`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": 4671
+  },
+  "companion.p384-case-study/reports/p384_case_study_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/p384_case_study_report.json",
+   "value": "passed"
+  },
+  "companion.p384-case-study/reports/wp_upstream_cross_replay_report.json:goals_total_json": {
+   "formula": "field `goals_total_json`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 4627
+  },
+  "companion.p384-case-study/reports/wp_upstream_cross_replay_report.json:goals_valid_json": {
+   "formula": "field `goals_valid_json`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 4627
+  },
+  "companion.p384-case-study/reports/wp_upstream_cross_replay_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "p384-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": "passed"
+  },
   "companion.realworld-benchmark/reports/realworld_bench_v5_stagec_report.json:axis1_soundness.reverse_direction_pairs": {
    "formula": "field `axis1_soundness.reverse_direction_pairs`",
    "kind": "relayed",
@@ -4083,10 +4185,11 @@
  },
  "hand_written_surfaces": {
   "*-case-study/**/*.md": {
-   "figures": 133,
-   "files": 5,
+   "figures": 297,
+   "files": 10,
    "flagged_wording": {
-    "100%": 2,
+    "100%": 3,
+    "eliminate": 1,
     "eliminated": 1
    },
    "note": "the root README relays named fields of a case study's committed reports once they are registered; the case study's own documents are not recomputed",

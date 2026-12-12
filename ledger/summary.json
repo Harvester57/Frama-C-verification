@@ -119,6 +119,29 @@
     "status": "passed"
    }
   },
+  "p384-case-study": {
+   "p384-case-study/reports/p384_case_study_report.json": {
+    "pillars.compcert_cert.fc_certc_passed": 3,
+    "pillars.compcert_cert.fc_certc_total": 3,
+    "pillars.compcert_cert.kat_matrix_passed": 7,
+    "pillars.compcert_cert.kat_matrix_total": 7,
+    "pillars.mutants.kat_rejected_count": 7,
+    "pillars.mutants.mutants_total": 7,
+    "pillars.mutants.wp_rejected_count": 7,
+    "pillars.rocq.admitted_count": 0,
+    "pillars.rocq.theorems_audited": 75,
+    "pillars.wp_replay.goals_total_json": 4627,
+    "pillars.wp_replay.goals_valid_json": 4627,
+    "pillars.wp_replay.log_proved": 4671,
+    "pillars.wp_replay.log_total": 4671,
+    "status": "passed"
+   },
+   "p384-case-study/reports/wp_upstream_cross_replay_report.json": {
+    "goals_total_json": 4627,
+    "goals_valid_json": 4627,
+    "status": "passed"
+   }
+  },
   "realworld-benchmark": {
    "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json": {
     "axis1_soundness.reverse_direction_pairs": 19,

@@ -183,6 +183,30 @@ COMPANIONS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] = (
             ),
         ),
     ),
+    (
+        "p384-case-study",
+        "P-384 ECDSA Case Study (`p384-case-study`)",
+        "an ISO C99 implementation of NIST P-384 arithmetic and pre-hashed FIPS 186-5 ECDSA signing and verification, with "
+        "parameters, routines and test vectors traced to a pinned commit of NSA's Foundation Cryptol specification: Rocq "
+        "theorems about the field, the group law and ECDSA, Frama-C WP and RTE goals on the verified fork and on upstream "
+        "Frama-C, adversarial mutants, known-answer builds with CompCert `3.18` and GCC on three architectures and Clang on "
+        "one, and `fc-certc` certificates.",
+        (
+            (
+                "p384-case-study/reports/p384_case_study_report.json",
+                "status {status}; Rocq theorems audited {pillars.rocq.theorems_audited}, `Admitted` {pillars.rocq.admitted_count}; WP "
+                "goals valid {pillars.wp_replay.goals_valid_json} of {pillars.wp_replay.goals_total_json} in the JSON report and "
+                "{pillars.wp_replay.log_proved} of {pillars.wp_replay.log_total} in the log; mutants {pillars.mutants.mutants_total}, "
+                "rejected by WP {pillars.mutants.wp_rejected_count} and by the known-answer tests {pillars.mutants.kat_rejected_count}; "
+                "known-answer builds passed {pillars.compcert_cert.kat_matrix_passed} of {pillars.compcert_cert.kat_matrix_total}; "
+                "`fc-certc` runs passed {pillars.compcert_cert.fc_certc_passed} of {pillars.compcert_cert.fc_certc_total}",
+            ),
+            (
+                "p384-case-study/reports/wp_upstream_cross_replay_report.json",
+                "replay on upstream Frama-C: status {status}; WP goals valid {goals_valid_json} of {goals_total_json}",
+            ),
+        ),
+    ),
 )
 
 _FIELD = re.compile(r"\{([\w.\-]+)\}")
