@@ -4344,7 +4344,7 @@
    "formula": "of those, stages whose differential script has no passed replay on its current inputs",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 6
+   "value": 1
   },
   "liveness.taken_on": {
    "formula": "`taken_on` field",

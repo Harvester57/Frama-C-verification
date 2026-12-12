@@ -211,7 +211,7 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 
 Of the class C operations, `2,417` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `6` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Model_core`, `Engine_core`, `Taint_core`, `BuiltinsFloat_core`, `Numerors_core`, `WpQed_core`.
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
 
 What the classes do not say:
 
