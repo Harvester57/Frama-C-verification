@@ -234,7 +234,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--source-tree",
         default="/home/opam/frama-c",
-        help="directory of the image whose git commit is recorded as the source of its Frama-C",
+        help="directory of the image whose git commit is recorded, when the image keeps a source tree",
     )
     parser.add_argument("--list", action="store_true", help="print what would run, and run nothing")
     args = parser.parse_args(argv)

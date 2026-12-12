@@ -792,14 +792,15 @@
     "command_lines_run_that_met_a_committed_expected_output": 35,
     "command_lines_that_can_be_run_as_written": 35,
     "command_lines_with_a_current_run": 35,
-    "confirmed": 17,
+    "confirmed": 14,
     "evidence_state": {
-     "met": 17,
+     "met": 14,
+     "met-only-by-absence": 3,
      "not-runnable-as-written": 3
     },
     "evidence_tier": {
-     "None": 3,
-     "cli": 17
+     "None": 6,
+     "cli": 14
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -811,9 +812,10 @@
     },
     "rows": 20,
     "rows_by_tier_and_reproducer_kinds": {
+     "None: cli": 2,
+     "None: cli+probe": 1,
      "None: probe": 3,
-     "cli: cli": 16,
-     "cli: cli+probe": 1
+     "cli: cli": 14
     },
     "rows_claimed_reproduced_by_the_stage_script": 20,
     "rows_with_a_concrete_execution": 4,
@@ -1076,15 +1078,16 @@
     "command_lines_run_that_met_a_committed_expected_output": 70,
     "command_lines_that_can_be_run_as_written": 71,
     "command_lines_with_a_current_run": 71,
-    "confirmed": 34,
+    "confirmed": 31,
     "evidence_state": {
-     "met": 34,
+     "met": 31,
+     "met-only-by-absence": 3,
      "no-committed-expected-output": 1,
      "not-runnable-as-written": 3
     },
     "evidence_tier": {
-     "None": 4,
-     "cli": 34
+     "None": 7,
+     "cli": 31
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -1096,9 +1099,9 @@
     },
     "rows": 38,
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 1,
+     "None: cli": 4,
      "None: other": 3,
-     "cli: cli": 34
+     "cli: cli": 31
     },
     "rows_claimed_reproduced_by_the_stage_script": 38,
     "rows_with_a_concrete_execution": 38,
@@ -1789,12 +1792,14 @@
     "command_lines_run_that_met_a_committed_expected_output": 21,
     "command_lines_that_can_be_run_as_written": 21,
     "command_lines_with_a_current_run": 21,
-    "confirmed": 9,
+    "confirmed": 8,
     "evidence_state": {
-     "met": 9
+     "met": 8,
+     "met-only-by-absence": 1
     },
     "evidence_tier": {
-     "cli": 9
+     "None": 1,
+     "cli": 8
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -1805,7 +1810,8 @@
     },
     "rows": 9,
     "rows_by_tier_and_reproducer_kinds": {
-     "cli: cli": 9
+     "None: cli": 1,
+     "cli: cli": 8
     },
     "rows_claimed_reproduced_by_the_stage_script": 9,
     "rows_with_a_concrete_execution": 5,
@@ -2169,17 +2175,18 @@
    "command_lines_run_that_met_a_committed_expected_output": 351,
    "command_lines_that_can_be_run_as_written": 424,
    "command_lines_with_a_current_run": 424,
-   "confirmed": 124,
+   "confirmed": 117,
    "distinct_issues": 379,
    "evidence_state": {
-    "met": 124,
+    "met": 117,
+    "met-only-by-absence": 7,
     "no-committed-expected-output": 30,
     "no-reproducer-entry": 180,
     "not-runnable-as-written": 155
    },
    "evidence_tier": {
-    "None": 365,
-    "cli": 124
+    "None": 372,
+    "cli": 117
    },
    "impact_computed": 0,
    "issue_taken_from": {
@@ -2195,15 +2202,15 @@
    },
    "rows": 489,
    "rows_by_tier_and_reproducer_kinds": {
-    "None: cli": 23,
+    "None: cli": 29,
     "None: cli+other": 12,
-    "None: cli+probe": 2,
+    "None: cli+probe": 3,
     "None: file-only": 127,
     "None: none": 180,
     "None: other": 14,
     "None: probe": 7,
-    "cli: cli": 122,
-    "cli: cli+probe": 2
+    "cli: cli": 116,
+    "cli: cli+probe": 1
    },
    "rows_claimed_reproduced_by_the_stage_script": 488,
    "rows_with_a_concrete_execution": 87,
