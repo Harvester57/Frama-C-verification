@@ -21045,27 +21045,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_overflow",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacOverflow.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 3,
-     "sites": 1,
-     "value": "rewrite_lower"
-    }
-   ],
-   "callers_with_a_native_result": 1,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_overflow",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_separated",
    "callers": [
     {
@@ -26178,7 +26157,7 @@
   "typed_trees_read": 1028,
   "unreadable": []
  },
- "manifest_digest": "ead7719091de94ae5a8085bfb89ae782f6dedc921c32d1bff07c23cc041cad25",
+ "manifest_digest": "edf159d93200b3d5d3afca0c3569a1d6fcc06d0689740b0265e040547bcb8a1f",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -29573,9 +29552,9 @@
  ],
  "taken_on": "2026-12-12",
  "totals": {
-  "call_sites": 1386,
-  "extracted_functions_applied": 1068,
-  "extracted_values_named": 1174,
+  "call_sites": 1385,
+  "extracted_functions_applied": 1067,
+  "extracted_values_named": 1173,
   "flagged_sites": 200,
   "flagged_sites_by_rule": {
    "constant_arguments": 126,
@@ -29594,10 +29573,10 @@
   },
   "functions_with_a_flagged_site": 142,
   "functions_with_every_site_flagged_not_live": 75,
-  "references": 1563,
-  "values_calling_an_extracted_function": 979,
+  "references": 1562,
+  "values_calling_an_extracted_function": 978,
   "values_returning_only_core_results": 355,
-  "values_with_a_native_result": 624
+  "values_with_a_native_result": 623
  },
  "upstream_base_commit": "9cc2d1137356293066ac4a708266b283c1e7453f",
  "values_calling_a_core": [
@@ -35441,17 +35420,6 @@
    "results_native": 1,
    "results_neutral": 0,
    "value": "circular"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacOverflow.ml",
-   "has_try": false,
-   "line": 46,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
-   "results_neutral": 0,
-   "value": "rewrite_lower"
   },
   {
    "core_calls": 1,

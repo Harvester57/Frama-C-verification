@@ -2845,7 +2845,7 @@
    "formula": "names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 341
+   "value": 340
   },
   "hooks.declared_by_several_modules": {
    "formula": "unqualified names that several extracted interfaces declare; the row does not say which one it means",
@@ -3124,7 +3124,7 @@
    "formula": "such names, counted once per row",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 369
+   "value": 368
   },
   "hooks.not_declared": {
    "formula": "names that no tracked extracted interface declares",
@@ -3310,7 +3310,7 @@
    "formula": "rows whose symbol column names a lower-case OCaml value in code markup",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 243
+   "value": 242
   },
   "hooks.stages_named": {
    "formula": "stage directories to which at least one named function is attributed",
@@ -3364,13 +3364,13 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 521
+   "value": 520
   },
   "liveness.class.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 2543
+   "value": 2544
   },
   "liveness.class.D": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -3430,7 +3430,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "ead7719091de"
+   "value": "edf159d93200"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -3448,7 +3448,7 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 43
+   "value": 50
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
@@ -3504,6 +3504,12 @@
    "source": "ledger/live_coverage.json",
    "value": 0
   },
+  "liveness.coverage.values_in_nested_modules": {
+   "formula": "val declarations inside nested modules of the interfaces",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 1737
+  },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",
    "kind": "relayed",
@@ -3520,13 +3526,13 @@
    "formula": "class C operations that no analysis calls across their interface",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 2417
+   "value": 2418
   },
   "liveness.single_input": {
    "formula": "operations of classes A1, A2 and B whose counted calls in analyses all had the same argument hash",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 98
+   "value": 97
   },
   "liveness.stage.acsl-typing-verified": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -4319,12 +4325,12 @@
    "value": {
     "A1": 0,
     "A2": 0,
-    "B": 9,
-    "C": 43,
+    "B": 8,
+    "C": 44,
     "D": 0,
     "called_not_exported": 3,
     "operations": 52,
-    "single_input": 6,
+    "single_input": 5,
     "unmeasured": 0
    }
   },
@@ -4362,19 +4368,19 @@
    "formula": "extracted functions applied at least once",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1068
+   "value": 1067
   },
   "liveness.wiring.call_sites": {
    "formula": "applications of an extracted function",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1386
+   "value": 1385
   },
   "liveness.wiring.callers": {
    "formula": "functions that call an extracted function",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 979
+   "value": 978
   },
   "liveness.wiring.flagged": {
    "formula": "sites flagged by a rule",
@@ -4386,7 +4392,7 @@
    "formula": "calling functions with a result that derives from no extracted call",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 624
+   "value": 623
   },
   "liveness.wiring.sources": {
    "formula": "hand-written sources of the build",
@@ -8786,13 +8792,13 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 9
+   "value": 8
   },
   "scope.wp-vc-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 43
+   "value": 44
   },
   "scope.wp-vc-verified.liveness.called_not_exported": {
    "formula": "functions of the stage's extracted modules called in an analysis that are no exported operation",
@@ -8804,7 +8810,7 @@
    "formula": "operations of classes A1, A2 and B whose counted calls in analyses all had the same argument hash",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 6
+   "value": 5
   },
   "scope.wp-vc-verified.operations": {
    "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
@@ -9813,7 +9819,7 @@
    "kind": "computed",
    "source": "ledger/stages/wp-vc-verified.json",
    "value": {
-    "classes": "0 / 0 / 9 / 43",
+    "classes": "0 / 0 / 8 / 44",
     "ops": "65 (13)",
     "statements": "81 + 110"
    }
@@ -9981,7 +9987,7 @@
    "recorded": "none"
   },
   "dropin-integration/**/*.md": {
-   "figures": 3650,
+   "figures": 3656,
    "files": 51,
    "flagged_wording": {
     "100%": 23,

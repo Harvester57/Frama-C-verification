@@ -1,6 +1,6 @@
 # Trusted Computing Base Audit: `wp_full_v8_patch` (Drop-In v8a -- Full WP, Qed, Region, and Alias Wiring)
 
-This audit documents the unverified OCaml glue and patch boundary connecting all **45 remaining unwired live defects** from three already-verified Rocq cores (`WpQed_core`, `WpVc_core`, and `WpRegionWhy3_core`) into Frama-C `35.0~~dev` (`438c6df4c2`) as an additive 10th layer on top of the 46-core stack (`kernel_patch` + `engine_patch` + [`../non_eva_patch/README.md`](../non_eva_patch/README.md) + [`../v4_patch/README.md`](../v4_patch/README.md) + [`../v5_patch/README.md`](../v5_patch/README.md) + [`../hptmap_kernel_patch/README.md`](../hptmap_kernel_patch/README.md) + [`../v6_patch/README.md`](../v6_patch/README.md) + [`../eva_ext_patch/README.md`](../eva_ext_patch/README.md) + [`../eva_core_v7_patch/README.md`](../eva_core_v7_patch/README.md)).
+This audit documents the unverified OCaml glue and patch boundary connecting **44 remaining unwired live defects** from three already-verified Rocq cores (`WpQed_core`, `WpVc_core`, and `WpRegionWhy3_core`), and carrying upstream's own fix of a 45th (`#229`), into Frama-C `35.0~~dev` (`438c6df4c2`) as an additive 10th layer on top of the 46-core stack (`kernel_patch` + `engine_patch` + [`../non_eva_patch/README.md`](../non_eva_patch/README.md) + [`../v4_patch/README.md`](../v4_patch/README.md) + [`../v5_patch/README.md`](../v5_patch/README.md) + [`../hptmap_kernel_patch/README.md`](../hptmap_kernel_patch/README.md) + [`../v6_patch/README.md`](../v6_patch/README.md) + [`../eva_ext_patch/README.md`](../eva_ext_patch/README.md) + [`../eva_core_v7_patch/README.md`](../eva_core_v7_patch/README.md)).
 
 ## 1. Reused Extracted Cores & Hygiene
 
@@ -17,7 +17,7 @@ This audit documents the unverified OCaml glue and patch boundary connecting all
 Every file modified by `wp_full_v8_patch` resides strictly under `src/lib/qed/`, `plugins/wp/`, `plugins/region/`, or `plugins/alias/` (`38` files total; zero edits to `src/kernel/`, `src/lib/dune`, `plugins/eva/`, or `share/libc/`). The four sub-patches are 100% pairwise file-disjoint:
 
 1. [`./patches/wp_qed_full.patch`](./patches/wp_qed_full.patch) (`12` files): `src/lib/qed/{dune,term.ml}`, `plugins/wp/src/{Cmath,Cint,Cfloat,CodeSemantics,MemLoader,MemTyped,MemAddr,MemVar,cfgWP}.ml`, `plugins/wp/share/why3/frama_c_wp/cfloat.mlw`.
-2. [`./patches/wp_vc_full.patch`](./patches/wp_vc_full.patch) (`10` files): `plugins/wp/src/{cfgCalculus.ml,cfgInfos.ml,cfgInfos.mli,Conditions.ml,Conditions.mli,Filtering.ml,LogicCompiler.ml,TacOverflow.ml,TacCongruence.ml,TacHavoc.ml}`.
+2. [`./patches/wp_vc_full.patch`](./patches/wp_vc_full.patch) (`10` files): `plugins/wp/src/{cfgCalculus.ml,cfgInfos.ml,cfgInfos.mli,Conditions.ml,Conditions.mli,Filtering.ml,LogicCompiler.ml,TacOverflow.ml,TacCongruence.ml,TacHavoc.ml}`. The section for `TacOverflow.ml` is upstream's own change to that file (upstream commit `bc11f96c56`), taken unchanged so that the fork merges with upstream without a conflict; the patched file is byte-identical to upstream's and calls no extracted code.
 3. [`./patches/wp_region_memval.patch`](./patches/wp_region_memval.patch) (`14` files): `plugins/region/src/{dune,memory.ml,code.ml,annot.ml,guards.ml,ranges.ml,fields.ml}`, `plugins/wp/src/{Factory.ml,MemRegion.mli,MemRegion.ml,RegionAnalysis.ml,MemVal.ml,MemZeroAlias.ml,MemBytes.ml}`.
 4. [`./patches/alias_full.patch`](./patches/alias_full.patch) (`2` files): `plugins/alias/src/{dune,abstract_state.ml}`.
 
@@ -60,7 +60,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#179` | `plugins/wp/src/MemAddr.ml` (`int_of_addr`, `addr_of_int`) | `Wp_qed_core_rocq.api_int_of_addr_trunc`, `api_addr_of_int_trunc`, `ptr_modulus` (enforces pointer-width modular arithmetic) |
 <!-- END GENERATED: hooks-1 -->
 
-### 3.2 `WpVc_core` (`7` Issues: `#219`, `#220`, `#227`--`#230`, `#234`) via `wp_vc_full.patch`
+### 3.2 `WpVc_core` (`6` Issues: `#219`, `#220`, `#227`, `#228`, `#230`, `#234`; `#229` by upstream's own fix) via `wp_vc_full.patch`
 
 <!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
@@ -69,7 +69,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#220` | `plugins/wp/src/cfgInfos.ml{,i}` (`dead_exit`) | `Wp_vc_core_rocq.api_dead_exit` (prevents indirect calls `WV.Indirect` from being classified as dead-exit) |
 | `#227` | `plugins/wp/src/Conditions.ml{,i}`, `Filtering.ml` (`filter`) | `Wp_vc_core_rocq.filter_step` (retains branch guard `WV.Branch` when any dependent branch hypothesis survives) |
 | `#228` | `plugins/wp/src/LogicCompiler.ml` (`compile_logic` recursive label params) | `Wp_vc_core_rocq.api_sig` (canonicalizes recursive logic signature label parameters before Why3 emission) |
-| `#229` | `plugins/wp/src/TacOverflow.ml` (`select`) | `Wp_vc_core_rocq.api_tac_overflow` (emits strict `< min` lower-bound overflow condition instead of `<= min`) |
+| `#229` | `plugins/wp/src/TacOverflow.ml` (`select`) | None (the file is replaced by upstream's own fix of the Lower case, upstream commit `bc11f96c56`; it calls no extracted code) |
 | `#230` | `plugins/wp/src/TacCongruence.ml` (`select` on `cdiv`/`qdiv`) | `Wp_vc_core_rocq.api_tac_congruence` (guards division congruence rules with non-zero divisor and exact divisibility) |
 | `#234` | `plugins/wp/src/TacHavoc.ml` (`separated`) | `Wp_vc_core_rocq.api_tac_separated` (adds `EmptyLeft`/`EmptyRight` cases `n <= 0`, `m <= 0` and guards `OverLap` with `0 < n /\ 0 < m`) |
 <!-- END GENERATED: hooks-2 -->

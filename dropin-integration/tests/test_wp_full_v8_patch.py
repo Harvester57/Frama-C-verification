@@ -1,6 +1,7 @@
 """Host QA tests for the wp_full_v8_patch additive Drop-In v8a layer
-(wiring all 45 remaining unwired live defects from WpQed_core, WpVc_core,
-and WpRegionWhy3_core on top of the 46-core Frama-C 35.0~~dev stack).
+(wiring 44 remaining unwired live defects from WpQed_core, WpVc_core,
+and WpRegionWhy3_core on top of the 46-core Frama-C 35.0~~dev stack, and
+carrying upstream's own fix of issue 229).
 """
 
 from __future__ import annotations
@@ -195,9 +196,14 @@ def test_wp_v8_report_completeness_and_readme_consistency() -> None:
     assert pat["all_passed"] is True
 
     per_core = rep["per_core"]
-    assert set(per_core) == {"WpQed_core", "WpVc_core", "WpRegionWhy3_core"}
+    # Issue 229 is fixed by upstream's own change to TacOverflow.ml, which calls no extracted code.
+    assert set(per_core) == {"WpQed_core", "WpVc_core", "WpRegionWhy3_core", "upstream_fix"}
     assert per_core["WpQed_core"] == {"total": 23, "fixed": 23, "controls_ok": 23}
-    assert per_core["WpVc_core"] == {"total": 7, "fixed": 7, "controls_ok": 7}
+    assert per_core["WpVc_core"] == {"total": 6, "fixed": 6, "controls_ok": 6}
+    assert per_core["upstream_fix"] == {"total": 1, "fixed": 1, "controls_ok": 1}
+    assert rep["issues_fixed_by_upstream_code"] == [229]
+    assert rep["v8a_defects_wired"] == sum(v["total"] for k, v in per_core.items() if k != "upstream_fix")
+    assert [c["core"] for c in rep["cases"] if c["issue"] == 229] == ["upstream_fix"]
     assert per_core["WpRegionWhy3_core"] == {"total": 15, "fixed": 15, "controls_ok": 15}
 
     issues_in_report = sorted({c["issue"] for c in rep["cases"]})
@@ -223,7 +229,8 @@ def test_wp_v8_report_completeness_and_readme_consistency() -> None:
     readme = (WP_V8 / "README.md").read_text(encoding="utf-8")
     assert "45/45" in readme
     assert "23/23" in readme
-    assert "7/7" in readme
+    assert "6/6" in readme
+    assert "1/1" in readme
     assert "15/15" in readme
     assert "9/9" in readme
     assert "33/33" in readme

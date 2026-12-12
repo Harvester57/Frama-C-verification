@@ -151,7 +151,7 @@ The audit document of a drop-in layer lists, row by row, which upstream function
 
 | Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | Declared by several, attributed to none | Not declared | Stages with an attributed function |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `29` | `307` | `243` | `369` | `341` | `0` | `28` | `30` |
+| `29` | `307` | `242` | `368` | `340` | `0` | `28` | `30` |
 
 Names that no extracted interface of this repository declares (a table that no longer matches the code, a name of hand-written code, or a module extracted elsewhere):
 
@@ -190,18 +190,18 @@ Names that no extracted interface of this repository declares (a table that no l
 <!-- BEGIN GENERATED: liveness (python tools/ledger/render_docs.py) -->
 ### Use of the extracted code inside the verified fork
 
-What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `ead7719091de`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways.
+What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `edf159d93200`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways.
 
-**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-12` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `51` extracted interfaces declare `16,423` top-level functions in `14` directories; `660` of them, in a directory that the fork does not build with dune (`verified/fc_certc`), are not counted. Values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
+**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-12` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `51` extracted interfaces declare `16,423` top-level functions in `14` directories; `660` of them, in a directory that the fork does not build with dune (`verified/fc_certc`), are not counted. The `1,737` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
 
 | Suite | Analyses asking for no verified domain | Analyses asking for a verified domain | Analyses driven by an upstream test module | Processes loading other OCaml code (probes) | Other processes |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | The fork's assessment | 834 | 215 | 0 | 41 | 195 |
 | The upstream test suites | 2,861 | 0 | 492 | 0 | 47 |
 
-Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `13` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,313` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `15,763` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `43` functions differed.
+Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `13` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,313` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `15,763` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `50` functions differed.
 
-**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-12` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,028`) were read for what `907` hand-written sources do with extracted functions: `1,386` applications of `1,068` functions, `200` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `624` of `979` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
+**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-12` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,028`) were read for what `907` hand-written sources do with extracted functions: `1,385` applications of `1,067` functions, `200` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `623` of `978` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
 
 The class of a stage operation is computed from both records by [`../tools/ledger/liveness.py`](../tools/ledger/liveness.py). A module that the fork holds in two libraries is measured in each, and the better class is counted.
 
@@ -209,12 +209,12 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 | :-: | ---: | :--- |
 | A1 | `161` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
 | A2 | `57` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `521` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `2,543` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| B | `520` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| C | `2,544` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
 | - | `194` | Not classified: constants, which a call counter cannot see. |
 
-Of the class C operations, `2,417` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `2,418` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
 Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `6` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Model_core`, `Engine_core`, `Taint_core`, `BuiltinsFloat_core`, `Numerors_core`, `WpQed_core`.
 
@@ -223,7 +223,7 @@ What the classes do not say:
 - They describe what the fork's assessment and the upstream test suites exercise, not every program.
 - Only calls that cross the interface of an extracted module are counted. An operation that runs only as a helper of another function of its module reads as not called, and so does one whose work another module's copy of the same definition does at run time.
 - A1 and A2 say that no branch of a calling function bypasses the extracted code. A hand-written function applied to an extracted result still derives from it: they do not say that no hand-written logic surrounds the call.
-- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `98` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
+- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `97` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
 - Models of upstream behaviour (extraction roots whose name contains `upstream` or `buggy`) are not classified; `0` of them are called by an analysis.
 
 `53` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `155` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
@@ -267,7 +267,7 @@ What the classes do not say:
 | 35 | `Rte_core` | 35 | 0 | 0 | 7 | 26 | 0 | 2 | 0 | 1 |
 | 36 | `EvaGlue_core` | 48 | 0 | 0 | 3 | 41 | 0 | 4 | 1 | 1 |
 | 37 | `KernelSpec_core` | 24 | 0 | 0 | 8 | 16 | 0 | 0 | 2 | 2 |
-| 38 | `WpVc_core` | 52 | 0 | 0 | 9 | 43 | 0 | 0 | 6 | 3 |
+| 38 | `WpVc_core` | 52 | 0 | 0 | 8 | 44 | 0 | 0 | 5 | 3 |
 | 39 | `WpRegionWhy3_core` | 37 | 1 | 0 | 10 | 26 | 0 | 0 | 3 | 2 |
 | 40 | `AcslTyping_core` | 39 | 1 | 0 | 3 | 35 | 0 | 0 | 0 | 7 |
 | 41 | `CilTransform_core` | 32 | 0 | 0 | 5 | 27 | 0 | 0 | 0 | 8 |
