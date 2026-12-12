@@ -1,0 +1,1548 @@
+# What each stage's Rocq model contains: the reviewed description behind the scope box of a stage
+# README. Sentences are written by hand and carry no figure. tools/ledger/scope.py counts the
+# constructors and fields of the types named here from the source, and checks that every declaration
+# a statement points at exists. `at` names the declaration a statement was read from.
+
+[[stage]]
+dir = "ival-verified"
+model = "An abstract integer value is an interval with optional lower and upper bounds plus a remainder and a modulus, concretized as a set of mathematical integers. Operations take and return such intervals, lifted with an explicit bottom where the result can be empty."
+  [[stage.type]]
+  name = "itv"
+  file = "rocq/IvalSpec.v"
+  [[stage.type]]
+  name = "or_bottom"
+  file = "rocq/IvalSpec.v"
+  [[stage.bound]]
+  text = "The abstract value is one interval with a congruence; it has no finite-set form and no floating-point form."
+  file = "rocq/IvalSpec.v"
+  at = "itv"
+  [[stage.bound]]
+  text = "Concretization ranges over mathematical integers; a machine integer width is an explicit argument of the cast operation and not part of the abstract value."
+  file = "rocq/IvalArith.v"
+  at = "cast"
+
+[[stage]]
+dir = "fval-verified"
+model = "An abstract float value is either NaN alone, or an interval between two floating-point bounds with a flag saying whether NaN is also included. Values are indexed by a precision selector, and concrete floats are Flocq binary floats with one NaN."
+  [[stage.type]]
+  name = "fval"
+  file = "rocq/FvalSpec.v"
+  [[stage.type]]
+  name = "fprec"
+  file = "rocq/FvalFloat.v"
+  [[stage.type]]
+  name = "flt"
+  file = "rocq/FvalFloat.v"
+  [[stage.bound]]
+  text = "The precision selector has a single-precision case and a double-precision case; extended and real precisions are outside the model."
+  file = "rocq/FvalApi.v"
+  [[stage.bound]]
+  text = "Concrete floats have one NaN; NaN sign and payload are not modelled."
+  file = "rocq/FvalFloat.v"
+  at = "flt"
+  [[stage.bound]]
+  text = "Forward addition, subtraction, multiplication, division and square root are stated against concrete operations rounding to nearest-even; no other rounding mode is considered for them."
+  file = "rocq/FvalArith.v"
+  at = "add_sound"
+  [[stage.bound]]
+  text = "The exported operation list has no exponential, logarithm, power or trigonometric function."
+  file = "rocq/Extract.v"
+
+[[stage]]
+dir = "offsetmap-verified"
+model = "An offsetmap is a list of contiguous slices over the bit positions of one memory block; a slice has a start bit, an end bit, a period with an alignment, and a stored value made of an integer scalar with an initialized flag and an escaping flag. The stage also models finite unions of bit intervals, base validity with offset trimming, and slice operations parameterized by the stored value type."
+  [[stage.type]]
+  name = "slice"
+  file = "rocq/OffsetmapSpec.v"
+  [[stage.type]]
+  name = "offsetmap"
+  file = "rocq/OffsetmapSpec.v"
+  [[stage.type]]
+  name = "v_or_uninit"
+  file = "rocq/VOrUninit.v"
+  [[stage.type]]
+  name = "v_scalar"
+  file = "rocq/VOrUninit.v"
+  [[stage.bound]]
+  text = "The stored scalar of the monomorphic map is bottom, zero, an integer interval with congruence, or top; pointer and floating-point contents have no constructor."
+  file = "rocq/VOrUninit.v"
+  at = "v_scalar"
+  [[stage.bound]]
+  text = "The monomorphic offsetmap is a list of slices, not a tree."
+  file = "rocq/OffsetmapSpec.v"
+  at = "offsetmap"
+  [[stage.bound]]
+  text = "Concrete memory is one block: a function from a bit position to a bit, an uninitialized marker or an escaping marker."
+  file = "rocq/BitVal.v"
+  at = "mem"
+  [[stage.bound]]
+  text = "In the parametric part the stored value is a type parameter accessed through a record of operations supplied by the caller."
+  file = "rocq/OffsetmapParam.v"
+  at = "v_ops"
+
+[[stage]]
+dir = "cvalue-verified"
+model = "An abstract value is either a top over a set of bases with an origin tag, or a sorted association list from a base identifier to an offset value. An offset value is a finite integer set, a single- or double-precision float interval, or an integer interval with congruence; forward and backward operations are indexed by a type descriptor."
+  [[stage.type]]
+  name = "ival"
+  file = "rocq/CvalTypes.v"
+  [[stage.type]]
+  name = "cval"
+  file = "rocq/CvalTypes.v"
+  [[stage.type]]
+  name = "base_set"
+  file = "rocq/CvalTypes.v"
+  [[stage.type]]
+  name = "ctype"
+  file = "rocq/CvalTypes.v"
+  [[stage.bound]]
+  text = "Bases are integer identifiers; variable names, base kinds and allocation sites are not part of the value type."
+  file = "rocq/CvalTypes.v"
+  at = "base_id"
+  [[stage.bound]]
+  text = "The origin of an imprecise value is one integer tag; the type does not distinguish kinds of origin."
+  file = "rocq/CvalTypes.v"
+  at = "origin"
+  [[stage.bound]]
+  text = "The type descriptor has integer, float and pointer cases; struct, union, array and function types have no constructor."
+  file = "rocq/CvalTypes.v"
+  at = "ctype"
+
+[[stage]]
+dir = "octagons-verified"
+model = "The state holds, for ordered pairs of variable identifiers, a diamond bounding the sum and the difference of the two variables, together with per-variable intervals and relation and dependency indexes kept in Patricia trees. A bound is an integer interval with congruence or a double-precision float interval, and transfer functions read a typed expression tree."
+  [[stage.type]]
+  name = "oct_val"
+  file = "rocq/OctTypes.v"
+  [[stage.type]]
+  name = "diamond"
+  file = "rocq/OctTypes.v"
+  [[stage.type]]
+  name = "oct_state"
+  file = "rocq/OctTypes.v"
+  [[stage.type]]
+  name = "oct_cexp"
+  file = "rocq/OctCexp.v"
+  [[stage.bound]]
+  text = "The expression tree has constants, variable reads, negation, addition, subtraction, pointer-offset forms, comparisons and casts; multiplication, division, shifts and bitwise operators have no constructor."
+  file = "rocq/OctCexp.v"
+  at = "oct_binop"
+  [[stage.bound]]
+  text = "A variable read is a variable identifier carrying its abstract values and a type tag; offsets inside a variable are not part of the expression tree."
+  file = "rocq/OctCexp.v"
+  at = "oct_cexp"
+  [[stage.bound]]
+  text = "Float bounds are double-precision intervals; there is no single-precision case."
+  file = "rocq/OctTypes.v"
+  at = "oct_val"
+  [[stage.bound]]
+  text = "Each expression node carries an optional abstract value supplied by the caller."
+  file = "rocq/OctCexp.v"
+  at = "oct_cexp"
+
+[[stage]]
+dir = "model-verified"
+model = "A memory state is bottom, top, or a sorted association list from a base identifier to an offsetmap. A zone maps bases to sets of bit intervals, a location pairs a set of bit addresses with a size, and a second map type, parameterized by a value lattice, maps bases to interval-indexed lists of values."
+  [[stage.type]]
+  name = "model"
+  file = "rocq/ModelTypes.v"
+  [[stage.type]]
+  name = "zone"
+  file = "rocq/ModelTypes.v"
+  [[stage.type]]
+  name = "location"
+  file = "rocq/ModelTypes.v"
+  [[stage.type]]
+  name = "lmap_bitwise"
+  file = "rocq/ModelTypes.v"
+  [[stage.bound]]
+  text = "The memory state binds a base to an offsetmap of the offsetmap stage, whose cells hold integer scalars with initialization and escaping flags; pointer and float contents have no constructor."
+  file = "rocq/ModelTypes.v"
+  at = "model"
+  [[stage.bound]]
+  text = "A base is an integer identifier described by a kind, a validity and a read-only flag taken from an environment function; C types and variable declarations are not part of the description."
+  file = "rocq/ModelTypes.v"
+  at = "base_info"
+  [[stage.bound]]
+  text = "In the parametric part the map type and the offsetmap type are type parameters, not defined by the model."
+  file = "rocq/LmapParam.v"
+  at = "lmap_state"
+  [[stage.bound]]
+  text = "Concrete memory is one bit-indexed block per base identifier plus a liveness flag per base."
+  file = "rocq/ModelTypes.v"
+  at = "cstate"
+
+[[stage]]
+dir = "engine-verified"
+model = "An abstract interpreter over a statement tree with typed expressions (constants, temporaries, variables, dereference, address-of, field, index, unary and binary operators, casts) and structured statements (assignment, sequence, conditional, loops, break, continue, return), translated to CompCert Clight. An abstract state is bottom or a triple of a temporaries map, a memory state and an alarm set."
+  [[stage.type]]
+  name = "mini_type"
+  file = "rocq/EngineApi.v"
+  [[stage.type]]
+  name = "mini_expr"
+  file = "rocq/EngineApi.v"
+  [[stage.type]]
+  name = "mini_stmt"
+  file = "rocq/EngineApi.v"
+  [[stage.type]]
+  name = "abs_state"
+  file = "rocq/EngineTypes.v"
+  [[stage.bound]]
+  text = "The exported statement syntax has no constructor for a function call, switch, goto or label."
+  file = "rocq/EngineApi.v"
+  at = "mini_stmt"
+  [[stage.bound]]
+  text = "On Clight statements, the transfer function gives the top outcome for calls, builtins, switch and goto."
+  file = "rocq/TransferStmt.v"
+  at = "transfer_stmt_g"
+  [[stage.bound]]
+  text = "The memory component is the memory state of the model stage, whose cells hold integer scalars; pointer and float contents of a memory cell have no constructor."
+  file = "rocq/EngineTypes.v"
+  at = "abs_state"
+  [[stage.bound]]
+  text = "The composite environment of the exported analysis context is empty, so struct field accesses are outside the fragment the engine evaluates precisely."
+  file = "rocq/EngineApi.v"
+
+[[stage]]
+dir = "gauges-verified"
+model = "The state maps a base identifier to a value made of one base and one integer interval with congruence, and keeps a list of enclosing loops, each with either an exact iteration count or bounds on the count plus bounds on the per-iteration increment of each base. Transfer functions read an expression tree whose nodes carry a scalar type and an optional value supplied by the caller."
+  [[stage.type]]
+  name = "gval"
+  file = "rocq/GaugesTypes.v"
+  [[stage.type]]
+  name = "iter_info"
+  file = "rocq/GaugesTypes.v"
+  [[stage.type]]
+  name = "gstate"
+  file = "rocq/GaugesTypes.v"
+  [[stage.type]]
+  name = "gexp"
+  file = "rocq/GaugesTransfer.v"
+  [[stage.bound]]
+  text = "A tracked value is one base with one integer interval; floats and values spanning several bases are not representable."
+  file = "rocq/GaugesTypes.v"
+  at = "gval"
+  [[stage.bound]]
+  text = "The abstract and the concrete state bind a whole base to one value; cells at offsets inside a base are not tracked separately."
+  file = "rocq/GaugesTypes.v"
+  at = "gcstate"
+  [[stage.bound]]
+  text = "The expression tree translates addition, subtraction, multiplication, pointer-plus-integer, pointer-minus-integer, negation and casts; every other expression form is a leaf carrying a caller-supplied value."
+  file = "rocq/GaugesTransfer.v"
+  at = "gexp"
+  [[stage.bound]]
+  text = "Scalar types are an integer with width and signedness, a pointer, or other; float and aggregate types fall in the other case."
+  file = "rocq/GaugesTransfer.v"
+  at = "gtyp"
+
+[[stage]]
+dir = "rich-engine-verified"
+model = "An abstract interpreter over programs given as composite definitions and functions, whose bodies are typed expressions and structured statements including direct calls and switch, translated to CompCert Clight. An abstract state is bottom or a triple of a temporaries map, a block-indexed memory of typed slices, and an octagon state."
+  [[stage.type]]
+  name = "rexpr"
+  file = "rocq/RichEngineApi.v"
+  [[stage.type]]
+  name = "rstmt"
+  file = "rocq/RichEngineApi.v"
+  [[stage.type]]
+  name = "rcases"
+  file = "rocq/RichEngineApi.v"
+  [[stage.type]]
+  name = "rstate"
+  file = "rocq/RichEval.v"
+  [[stage.bound]]
+  text = "The statement syntax has no goto or label constructor, and a call names its callee by identifier; there is no call through a function pointer."
+  file = "rocq/RichEngineApi.v"
+  at = "rstmt"
+  [[stage.bound]]
+  text = "The program syntax has no global variable: a program is a list of composite definitions, a list of functions and an entry identifier."
+  file = "rocq/RichEngineApi.v"
+  at = "rich_prog"
+  [[stage.bound]]
+  text = "The depth of analyzed calls is bounded by a parameter; deeper calls and recursion beyond the bound use a fallback result."
+  file = "rocq/RichTransfer.v"
+  at = "rt_fun_body"
+  [[stage.bound]]
+  text = "Arguments of the analyzed function are integer intervals."
+  file = "rocq/RichEngineApi.v"
+  at = "rich_next"
+
+[[stage]]
+dir = "equality-verified"
+model = "The state is a partition of symbolic expressions into equivalence classes, with a dependency map from expressions to memory zones, a modified zone and a reverse index from bases to expressions. A symbolic expression is a constant, a variable or memory read, an address-of, a unary or binary operation or a cast, over scalar types."
+  [[stage.type]]
+  name = "sym_expr"
+  file = "rocq/EqTypes.v"
+  [[stage.type]]
+  name = "eq_class"
+  file = "rocq/EqTypes.v"
+  [[stage.type]]
+  name = "eq_set"
+  file = "rocq/EqTypes.v"
+  [[stage.type]]
+  name = "eq_domain_state"
+  file = "rocq/EqTypes.v"
+  [[stage.bound]]
+  text = "Expression types are scalar: an integer with width and signedness, a float, or a pointer; aggregate types have no constructor."
+  file = "rocq/EqTypes.v"
+  at = "scalar_ty"
+  [[stage.bound]]
+  text = "Concrete memory maps a base identifier and an offset to an optional scalar value, not to bytes."
+  file = "rocq/EqTypes.v"
+  at = "cstate"
+  [[stage.bound]]
+  text = "The zone written by an assignment is an argument supplied by the caller; the domain state holds no value memory from which to compute it."
+  file = "rocq/EqApi.v"
+  at = "api_eqd_assign"
+
+[[stage]]
+dir = "multidim-verified"
+model = "An abstract memory tree for one base whose leaves are scalar values (an integer interval or a set of bases, with an initialization flag), whose arrays are lists of segments between symbolic bounds, and whose structures are field lists or disjunctions keyed by field valuations. Operations read, write, erase, join and widen such trees along abstract offsets made of index ranges and field accesses."
+  [[stage.type]]
+  name = "mem"
+  file = "rocq/MultidimTypes.v"
+  [[stage.type]]
+  name = "aoffset"
+  file = "rocq/MultidimTypes.v"
+  [[stage.type]]
+  name = "sval"
+  file = "rocq/MultidimTypes.v"
+  [[stage.type]]
+  name = "mbound"
+  file = "rocq/MultidimTypes.v"
+  [[stage.bound]]
+  text = "Scalar cell contents are uninitialized, an integer or an address; floats and reinterpretation of a cell at another scalar type are outside the model."
+  file = "rocq/MultidimTypes.v"
+  at = "bit_eqb"
+  [[stage.bound]]
+  text = "An abstract scalar is an integer interval or a set of bases; small integer sets and floats are not kept."
+  file = "rocq/MultidimTypes.v"
+  at = "gamma_bit_top"
+  [[stage.bound]]
+  text = "A segmentation bound is a constant or a variable plus a constant; other expressions are not bounds."
+  file = "rocq/MultidimTypes.v"
+  at = "gamma_mval_top"
+  [[stage.bound]]
+  text = "The abstract memory type is a tree for the content of one base; it has no map from bases to trees."
+  file = "rocq/MultidimTypes.v"
+  at = "mem"
+
+[[stage]]
+dir = "memexec-verified"
+model = "A call cache as a list of entries (function identifier, argument list, input bases, filtered input state, output bases and output states) over an abstract domain given as a record of relate, filter, reuse and equality functions. It also has read and write footprints of a statement language over base identifiers, a call-target dispatch function, and a renaming of bases for recursive calls."
+  [[stage.type]]
+  name = "memexec_domain"
+  file = "rocq/MemExecContract.v"
+  [[stage.type]]
+  name = "cache_entry"
+  file = "rocq/MemExecCache.v"
+  [[stage.type]]
+  name = "prod_state"
+  file = "rocq/MemExecApi.v"
+  [[stage.type]]
+  name = "imp_stmt"
+  file = "rocq/InoutRecursion.v"
+  [[stage.bound]]
+  text = "A concrete store maps a base identifier to one value; offsets inside a base are not modelled in stores."
+  file = "rocq/MemExecContract.v"
+  at = "store"
+  [[stage.bound]]
+  text = "Statements list the bases they read and write; expressions and values are not part of the statement syntax."
+  file = "rocq/InoutRecursion.v"
+  at = "imp_stmt"
+  [[stage.bound]]
+  text = "The exported cache operations are instantiated at one state type: a list from a base to an integer interval, paired with a relational state made of difference constraints between two bases and a list of modified bases."
+  file = "rocq/MemExecApi.v"
+  at = "prod_state"
+  [[stage.bound]]
+  text = "Function identifiers and call arguments in the exported cache are integers and optional integers."
+  file = "rocq/MemExecApi.v"
+  at = "api_cache_empty"
+
+[[stage]]
+dir = "multidim-glue-verified"
+model = "A map from base identifiers to a pair of a memory tree and a set of referring bases, with abstract locations as lists of a base and an optional offset, and index expressions over integer variables. Transfer operations for assignment, assumption, calls and scopes act on that map."
+  [[stage.type]]
+  name = "cm_state"
+  file = "rocq/CellMemory.v"
+  [[stage.type]]
+  name = "cloc"
+  file = "rocq/CellLocation.v"
+  [[stage.type]]
+  name = "bexp"
+  file = "rocq/BoundExp.v"
+  [[stage.type]]
+  name = "dom_assigned_val"
+  file = "rocq/MultidimDomain.v"
+  [[stage.bound]]
+  text = "Index expressions have constants, variables, negation, addition, subtraction, address forms and casts; any other expression is kept only as its list of variables."
+  file = "rocq/BoundExp.v"
+  at = "bexp"
+  [[stage.bound]]
+  text = "The assume transfer receives a location and a value-reduction function; conditions are not syntax in the model."
+  file = "rocq/MultidimDomain.v"
+  at = "dom_assume"
+  [[stage.bound]]
+  text = "The assignment transfer receives the destination location, an optional source index expression and the assigned value already computed."
+  file = "rocq/MultidimDomain.v"
+  at = "dom_assign"
+  [[stage.bound]]
+  text = "Hash-consing and fast equality are a record of functions supplied by the caller."
+  file = "rocq/CellMemory.v"
+  at = "cm_hc"
+
+[[stage]]
+dir = "bitwise-offsm-verified"
+model = "An abstract value that is either an offsetmap of bits or top, and an abstract state that is bottom, top or a map from base identifiers to offsetmaps. Operations evaluate unary, binary and cast operators on values and store, read, join and widen states at locations."
+  [[stage.type]]
+  name = "offsm_or_top"
+  file = "rocq/BitwiseTypes.v"
+  [[stage.type]]
+  name = "bw_state"
+  file = "rocq/OffsmDomain.v"
+  [[stage.type]]
+  name = "bw_expr"
+  file = "rocq/OffsmDomain.v"
+  [[stage.type]]
+  name = "bw_binop"
+  file = "rocq/BitwiseTypes.v"
+  [[stage.bound]]
+  text = "Binary operators are shifts, bitwise and, or, xor, addition, subtraction and comparisons; multiplication, division and modulo are not constructors."
+  file = "rocq/BitwiseTypes.v"
+  at = "bw_binop"
+  [[stage.bound]]
+  text = "An lvalue inside an expression is a location supplied by the caller; lvalue syntax is not modelled."
+  file = "rocq/OffsmDomain.v"
+  at = "bw_expr"
+  [[stage.bound]]
+  text = "Scalar types are an integer with a bit width and signedness, a pointer with a bit width, or a float flagged as double or not."
+  file = "rocq/BitwiseTypes.v"
+  at = "scalar_type"
+  [[stage.bound]]
+  text = "Store, assign and assume take a location and an abstract value as arguments; statements are not syntax in the model."
+  file = "rocq/BitwiseOffsmApi.v"
+  at = "api_bw_store"
+
+[[stage]]
+dir = "subdivided-eval-verified"
+model = "Splitting of an abstract value into two halves, enumeration of its elements, and a budgeted loop that re-evaluates an expression through a supplied evaluation function on split hypotheses, collecting a value, an alarm set and the hypotheses per disjunct. One instance runs the loop on the expression syntax of the sibling engine stage."
+  [[stage.type]]
+  name = "subdiv_disjunct"
+  file = "rocq/SubdivEval.v"
+  [[stage.type]]
+  name = "lval_occ"
+  file = "rocq/SubdivEval.v"
+  [[stage.type]]
+  name = "cval"
+  file = "../cvalue-verified/rocq/CvalTypes.v"
+  [[stage.type]]
+  name = "mini_expr"
+  file = "../engine-verified/rocq/EngineApi.v"
+  [[stage.bound]]
+  text = "The generic loop receives the expression evaluator as a function from a list of abstract values to a disjunct; it does not inspect expression syntax."
+  file = "rocq/SubdivApi.v"
+  at = "api_subdiv_evaluate"
+  [[stage.bound]]
+  text = "An lvalue occurrence is an identifier with a volatility flag and a singleton-location flag; the lvalue itself is not modelled."
+  file = "rocq/SubdivEval.v"
+  at = "lval_occ"
+  [[stage.bound]]
+  text = "In the expression instance only temporaries are collected as subdivision candidates; variable occurrences contribute none."
+  file = "rocq/SubdivApi.v"
+  at = "mini_temp_occs"
+
+[[stage]]
+dir = "taint-verified"
+model = "A taint state per namespace made of a zone of data-tainted bits, a zone of control-tainted bits, a set of active assume statements and a tainted-call flag, with zones as maps from base identifiers to bit intervals. Transfer operations for assignment, assumption, calls, scopes and annotations take the zones that expressions and lvalues depend on."
+  [[stage.type]]
+  name = "single_taint_state"
+  file = "rocq/TaintTypes.v"
+  [[stage.type]]
+  name = "multi_taint_state"
+  file = "rocq/TaintTypes.v"
+  [[stage.type]]
+  name = "tzone"
+  file = "rocq/TaintZone.v"
+  [[stage.type]]
+  name = "deps"
+  file = "rocq/TaintDomain.v"
+  [[stage.bound]]
+  text = "Expressions are given by two zones, the bits read for the value and the bits read for addresses; expression syntax is not an argument of the transfers."
+  file = "rocq/TaintDomain.v"
+  at = "deps"
+  [[stage.bound]]
+  text = "A condition is given by the zone it reads."
+  file = "rocq/TaintApi.v"
+  at = "api_mt_assume"
+  [[stage.bound]]
+  text = "The post-dominator relation between statements is a function supplied by the caller."
+  file = "rocq/TaintDomain.v"
+  at = "ts_assign"
+  [[stage.bound]]
+  text = "Hash-consing and fast equality are a record of functions supplied by the caller."
+  file = "rocq/TaintTypes.v"
+  at = "taint_hc_hooks"
+
+[[stage]]
+dir = "builtins-mem-verified"
+model = "Memory copy, fill, character search and allocation operations over the abstract memory state of the sibling memory-model stage, with arguments given as abstract addresses. Allocation operations act on a state pairing that memory with a heap environment that records the metadata of dynamically allocated bases."
+  [[stage.type]]
+  name = "alloc_state"
+  file = "rocq/BuiltinsMemTypes.v"
+  [[stage.type]]
+  name = "heap_env"
+  file = "rocq/BuiltinsMemTypes.v"
+  [[stage.type]]
+  name = "str_search_kind"
+  file = "rocq/BuiltinsMemTypes.v"
+  [[stage.type]]
+  name = "model"
+  file = "../model-verified/rocq/ModelTypes.v"
+  [[stage.bound]]
+  text = "Builtin arguments are abstract addresses already evaluated; call syntax and argument expressions are not modelled."
+  file = "rocq/BuiltinsMemApi.v"
+  at = "api_builtin_memcpy"
+  [[stage.bound]]
+  text = "The call stack of an allocation site is one integer supplied by the caller."
+  file = "rocq/BuiltinsMemApi.v"
+  at = "api_builtin_malloc"
+  [[stage.bound]]
+  text = "Alignment of a base is a function field of the heap environment."
+  file = "rocq/BuiltinsMemTypes.v"
+  at = "heap_env"
+  [[stage.bound]]
+  text = "String and allocation results report alarms as one boolean flag; alarm kinds are not distinguished."
+  file = "rocq/BuiltinsMemTypes.v"
+  at = "str_builtin_res"
+
+[[stage]]
+dir = "symbolic-locs-verified"
+model = "A state of maps keyed by symbolic expressions (constants, scalar variables, dereferences, address-of, operators and casts): a value per key, a dependency zone per key, and reverse indexes from bases to keys. Operations add, remove and invalidate keys and join states, and a concrete evaluator gives the expressions a value in a memory of cells."
+  [[stage.type]]
+  name = "sym_expr"
+  file = "rocq/SymLocTypes.v"
+  [[stage.type]]
+  name = "sl_state"
+  file = "rocq/SymLocTypes.v"
+  [[stage.type]]
+  name = "val_entry"
+  file = "rocq/SymLocDomain.v"
+  [[stage.type]]
+  name = "cmem"
+  file = "rocq/SymLocTypes.v"
+  [[stage.bound]]
+  text = "Key expressions have integer and float constants, scalar variables, dereferences, address-of, unary and binary operators and casts; struct fields and array indices are not constructors."
+  file = "rocq/SymLocTypes.v"
+  at = "sym_expr"
+  [[stage.bound]]
+  text = "Field and index offsets of the raw syntax are lowered to pointer additions; bitfields and fields not aligned on a byte are rejected."
+  file = "rocq/SymLocsCexp.v"
+  at = "lower_cexp_tagged"
+  [[stage.bound]]
+  text = "Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors."
+  file = "rocq/SymLocTypes.v"
+  at = "scalar_ty"
+  [[stage.bound]]
+  text = "The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller."
+  file = "rocq/SymLocApi.v"
+  at = "api_update"
+
+[[stage]]
+dir = "logic-eval-verified"
+model = "A syntax of logic terms and predicates (integer arithmetic, casts, pointer arithmetic, memory reads, relations, connectives, bounded quantifiers, validity, separation and initialization) with a concrete three-valued evaluator and an abstract evaluator. The abstract evaluator works on a list of cells bound to an integer interval, a list of bases with offset intervals, or uninitialized, and returns a value or a three-valued status."
+  [[stage.type]]
+  name = "term"
+  file = "rocq/LogicTypes.v"
+  [[stage.type]]
+  name = "pred"
+  file = "rocq/LogicTypes.v"
+  [[stage.type]]
+  name = "aval"
+  file = "rocq/MemPredicates.v"
+  [[stage.type]]
+  name = "astate"
+  file = "rocq/MemPredicates.v"
+  [[stage.bound]]
+  text = "Terms have integer constants, bound variables, addresses, memory reads, unary and arithmetic binary operators, pointer addition, casts, base address, offset, block length, conditionals and label shifts; floating-point terms and logic function application are not constructors."
+  file = "rocq/LogicTypes.v"
+  at = "term"
+  [[stage.bound]]
+  text = "Labels are the current state and the pre-state only."
+  file = "rocq/LogicTypes.v"
+  at = "label"
+  [[stage.bound]]
+  text = "Set results, subset, comprehensions, alignment, casts from floating-point values and aggregate initialization are separate decision functions outside the term and predicate syntax."
+  file = "rocq/UpstreamModels.v"
+  [[stage.bound]]
+  text = "An abstract state is a list binding a pair of base and offset to an abstract value or to uninitialized."
+  file = "rocq/MemPredicates.v"
+  at = "astate"
+
+[[stage]]
+dir = "init-scoping-verified"
+model = "An abstract memory state as a list of blocks, each with a size, a default cell and per-byte cells, plus call frames and a set of clobbered bases. Operations build the initial state from global declarations with typed initializer trees, and enter and leave blocks and calls."
+  [[stage.type]]
+  name = "init_state"
+  file = "rocq/InitScopingTypes.v"
+  [[stage.type]]
+  name = "block_mem"
+  file = "rocq/InitScopingTypes.v"
+  [[stage.type]]
+  name = "glob_decl"
+  file = "rocq/InitScopingTypes.v"
+  [[stage.type]]
+  name = "c_init"
+  file = "rocq/InitScopingTypes.v"
+  [[stage.bound]]
+  text = "An initializer is a tree of evaluated items: zero, padding, integer, bitfield, pointer to a base, string bytes, compound, union or opaque cell; initializer expressions are not modelled."
+  file = "rocq/InitScopingTypes.v"
+  at = "c_init"
+  [[stage.bound]]
+  text = "Block contents are a default cell and a list from byte offset to abstract cell."
+  file = "rocq/InitScopingTypes.v"
+  at = "block_mem"
+  [[stage.bound]]
+  text = "Entering a block or a call takes a list of sizes and, for a call, a function identifier; statements and function bodies are not modelled."
+  file = "rocq/InitScopingApi.v"
+  at = "api_enter_block"
+  [[stage.bound]]
+  text = "Write operations store an abstract cell at a byte offset or over a byte range, or copy a byte range between bases."
+  file = "rocq/InitScopingApi.v"
+  at = "api_write_byte_strong"
+
+[[stage]]
+dir = "partitioning-verified"
+model = "Partition keys made of a rationing stamp, a branch history, a stack of loop-unrolling markers, a list of splits and an optional return split; partitioned stores and flows are lists of key and abstract-state buckets of the sibling engine stage plus an alarm set. Transfers apply slevel, split, merge and unroll directives over a directive-annotated mini statement language, and an iterator walks a weak topological ordering of integer nodes."
+  [[stage.type]]
+  name = "part_key"
+  file = "rocq/PartitionTypes.v"
+  [[stage.type]]
+  name = "pflow"
+  file = "rocq/PartitionTypes.v"
+  [[stage.type]]
+  name = "pstore"
+  file = "rocq/PartitionTypes.v"
+  [[stage.type]]
+  name = "part_stmt"
+  file = "rocq/PartitionApi.v"
+  [[stage.bound]]
+  text = "The statement syntax is the mini statement type of the sibling engine stage wrapped with directive constructors; neither type has a constructor for function calls, goto or switch."
+  file = "rocq/PartitionApi.v"
+  at = "part_stmt"
+  [[stage.bound]]
+  text = "A split in a key is a pair of integers (split identifier and value); the split expression is not stored in the key."
+  file = "rocq/PartitionTypes.v"
+  at = "part_key"
+  [[stage.bound]]
+  text = "Ascending and descending iteration are bounded by fuel counters in the widening configuration."
+  file = "rocq/PartitionTypes.v"
+  at = "widen_config"
+  [[stage.bound]]
+  text = "The iterator works on an association list from integer node identifiers to partitioned stores; the transfer function of each node is an argument."
+  file = "rocq/PartitionApi.v"
+  at = "api_p_wto_eval"
+
+[[stage]]
+dir = "traces-verified"
+model = "An abstract state is bottom, top or a record holding a start node, a loop stack and bookkeeping lists; a loop stack carries trace graphs, a graph is a list of edges between integer nodes, and an edge is labelled by an event, an epsilon or a nested loop. Events are assignment, assumption, scope entry, scope exit, declared call and message."
+  [[stage.type]]
+  name = "trace_state"
+  file = "rocq/TracesTypes.v"
+  [[stage.type]]
+  name = "trace_event"
+  file = "rocq/TracesTypes.v"
+  [[stage.type]]
+  name = "transition"
+  file = "rocq/TracesTypes.v"
+  [[stage.type]]
+  name = "loops"
+  file = "rocq/TracesTypes.v"
+  [[stage.bound]]
+  text = "Event payloads (statements, lvalues, types, expressions, functions, variables) are integer identifiers; their syntax is not modelled."
+  file = "rocq/TracesTypes.v"
+  at = "trace_event"
+  [[stage.bound]]
+  text = "The result of the post-analysis export is the graph of the state, a skipped marker or a crash marker; no C code is generated from a graph."
+  file = "rocq/TracesDomain.v"
+  at = "post_analysis_result"
+
+[[stage]]
+dir = "mthread-verified"
+model = "A domain state holding a thread register, a mutex register, a return value and a result map; an abstract memory that is top or a map from base identifiers to abstract values, where an abstract value is top or a finite set of integers. An interference table lists per-thread interferences, each made of an abstract memory, a lock set and a read and write access footprint, together with a set of shared identifiers."
+  [[stage.type]]
+  name = "mt_domain_state"
+  file = "rocq/LocksetDomain.v"
+  [[stage.type]]
+  name = "abs_mem"
+  file = "rocq/MthreadTypes.v"
+  [[stage.type]]
+  name = "aval"
+  file = "rocq/MthreadTypes.v"
+  [[stage.type]]
+  name = "interf_table"
+  file = "rocq/Interferences.v"
+  [[stage.bound]]
+  text = "An abstract value is top or a finite set of integers; intervals, pointers and floating-point values are not cases of the value type."
+  file = "rocq/MthreadTypes.v"
+  at = "aval"
+  [[stage.bound]]
+  text = "Abstract and concrete memory are indexed by base identifier only; offsets inside a base are not part of the memory map."
+  file = "rocq/MthreadTypes.v"
+  at = "abs_mem"
+  [[stage.bound]]
+  text = "Thread code has no syntax tree: the step relation of a thread is a parameter over program positions, and an action is one of no-op, write, lock, unlock or spawn."
+  file = "rocq/MthreadFixpoint.v"
+  at = "step_spec"
+  [[stage.bound]]
+  text = "The result over all threads is a function from thread and position to abstract state constrained by a post-fixpoint predicate; no exported operation computes it, and the exported iteration injects interferences into one abstract memory under a fuel bound."
+  file = "rocq/MthreadFixpoint.v"
+  at = "is_mt_postfixpoint"
+
+[[stage]]
+dir = "domain-product-verified"
+model = "An abstract domain is a record of operations over a state type (lattice, extraction, assignment, havoc, assumption, scoping, call finalisation and memexec operations) parameterised by a value-domain record; the product combines two such records. The extracted instances are a map from bases to intervals, a list of equal base pairs and a taint set, with per-function read and write modes."
+  [[stage.type]]
+  name = "Dom"
+  file = "rocq/ProductTypes.v"
+  [[stage.type]]
+  name = "cv_state"
+  file = "rocq/DomainInstances.v"
+  [[stage.type]]
+  name = "taint_state"
+  file = "rocq/DomainInstances.v"
+  [[stage.type]]
+  name = "mode"
+  file = "rocq/DomainModeLift.v"
+  [[stage.bound]]
+  text = "Expressions and lvalues have no syntax type; extraction, assignment and assumption take a base identifier, and an assignment also takes the list of bases read by its right-hand side."
+  file = "rocq/ProductTypes.v"
+  at = "Dom"
+  [[stage.bound]]
+  text = "A concrete state maps each base to one integer and a taint bit; offsets inside a base are not modelled."
+  file = "rocq/ProductTypes.v"
+  at = "cst"
+  [[stage.bound]]
+  text = "The only alarm carried by an extraction answer is that the value of the base is non-zero."
+  file = "rocq/ProductTypes.v"
+  at = "read_prop"
+  [[stage.bound]]
+  text = "The product is instantiated on three leaf domains over interval values: a base-to-interval store, an equality domain and a taint domain."
+  file = "rocq/DomainInstances.v"
+
+[[stage]]
+dir = "builtins-float-verified"
+model = "Transformers from abstract float values of the sibling float-interval stage to abstract float values, for single and double precision, with the libm function passed in as an argument, plus a wrapper that projects a Cvalue argument to a float value, bottom or a not-based-on-null marker. The split builtin works on a record of a finite integer list with an uninitialized flag, the watchpoint builtin is parametric in the state type, and the contract-only interval builtins return an optional integer pair or, for floats, an alarm or an abstract float."
+  [[stage.type]]
+  name = "fv"
+  file = "rocq/BuiltinsFloatApi.v"
+  [[stage.type]]
+  name = "farg"
+  file = "rocq/FloatBuiltinWrapper.v"
+  [[stage.type]]
+  name = "split_val"
+  file = "rocq/SplitMiscBuiltins.v"
+  [[stage.type]]
+  name = "fcontract"
+  file = "rocq/SplitMiscBuiltins.v"
+  [[stage.bound]]
+  text = "The libm functions are arguments supplied by the caller; the model does not define them."
+  file = "rocq/BuiltinsFloatApi.v"
+  at = "api_exp"
+  [[stage.bound]]
+  text = "Precision is single or double; no other floating-point format is a case."
+  file = "rocq/BuiltinsFloatApi.v"
+  [[stage.bound]]
+  text = "The split builtin operates on a record holding a finite list of integers and an uninitialized flag, not on an lvalue inside a memory state."
+  file = "rocq/SplitMiscBuiltins.v"
+  at = "split_val"
+  [[stage.bound]]
+  text = "The interval, float-interval and make-unknown builtins are modelled as contracts."
+  file = "rocq/SplitMiscBuiltins.v"
+
+[[stage]]
+dir = "eval-transfer-verified"
+model = "A forward and backward evaluator over an integer expression type (constants, reads of a variable or memory cell, unary and binary operators, casts) that fills a cache of records holding an interval, a reductness, a volatile flag, alarms and candidate bases. Statement transfer covers assignment, block copy, assumption, sequence and conditional over an abstract memory that maps a base and a cell offset to an abstract cell."
+  [[stage.type]]
+  name = "expr"
+  file = "rocq/ValuationTypes.v"
+  [[stage.type]]
+  name = "vrecord"
+  file = "rocq/ValuationTypes.v"
+  [[stage.type]]
+  name = "amem"
+  file = "rocq/ValuationTypes.v"
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/EvalTransferApi.v"
+  [[stage.bound]]
+  text = "Expressions are integer-valued: there is no constructor for floating-point constants or operators, and a pointer is the integer identifier of a base."
+  file = "rocq/ValuationTypes.v"
+  at = "expr"
+  [[stage.bound]]
+  text = "A concrete cell is uninitialized or a mathematical integer."
+  file = "rocq/ValuationTypes.v"
+  at = "cval"
+  [[stage.bound]]
+  text = "The statement type has no loop and no call constructor; a call is a separate transfer taking a callee record whose body is an abstract summary function."
+  file = "rocq/EvalTransferApi.v"
+  at = "stmt"
+  [[stage.bound]]
+  text = "An abstract cell holds an optional interval and a may-be-uninitialized flag; memory is indexed by base and cell offset."
+  file = "rocq/ValuationTypes.v"
+  at = "acell"
+
+[[stage]]
+dir = "inout-sign-verified"
+model = "A sign value is a record of three booleans (may be positive, zero, negative) with forward transfer functions; the sign domain state is a Patricia tree from variable keys to values. The inout state is a record of four memory zones (over-approximated outputs and inputs, sure outputs, operational inputs), and hash-consed expressions are a mutually inductive expression and lvalue syntax."
+  [[stage.type]]
+  name = "sign"
+  file = "rocq/SignValue.v"
+  [[stage.type]]
+  name = "inout"
+  file = "rocq/InoutDomain.v"
+  [[stage.type]]
+  name = "exp"
+  file = "rocq/HcexprsSpec.v"
+  [[stage.type]]
+  name = "lval"
+  file = "rocq/HcexprsSpec.v"
+  [[stage.bound]]
+  text = "The inout transfer functions take the input and output zones of a statement as arguments; they do not read expressions or statements."
+  file = "rocq/InoutSignApi.v"
+  at = "api_io_assign"
+  [[stage.bound]]
+  text = "The sign-domain memory binds a base to one value and the concrete memory maps a base to at most one integer; an access is precise only at offset zero with the size of the variable."
+  file = "rocq/SimpleMemory.v"
+  at = "precise_access"
+  [[stage.bound]]
+  text = "In the hash-consed expression type, binary operators other than plus, minus and multiplication share one tagged constructor, and constant kinds and cast types are integer tags."
+  file = "rocq/HcexprsSpec.v"
+  at = "binop"
+  [[stage.bound]]
+  text = "In the sign transfer functions, non-integer scalar types are one catch-all constructor."
+  file = "rocq/SignValue.v"
+  at = "scalar_typ"
+
+[[stage]]
+dir = "apron-glue-verified"
+model = "A translation from an integer C expression type to Apron tree expressions and constraints (constants, intervals, variables, negation and binary arithmetic over mathematical integers), and domain operations written against a record of numerical-manager operations. One executable manager is defined: a box that is bottom or a list binding variables to integer intervals; location and context products are defined over record interfaces."
+  [[stage.type]]
+  name = "c_exp"
+  file = "rocq/ApronTypes.v"
+  [[stage.type]]
+  name = "apron_texpr"
+  file = "rocq/ApronTypes.v"
+  [[stage.type]]
+  name = "ApronManager"
+  file = "rocq/ApronDomain.v"
+  [[stage.type]]
+  name = "box_state"
+  file = "rocq/ApronBoxManager.v"
+  [[stage.bound]]
+  text = "The numerical manager is a record of operations taken as a parameter; the only instance defined is an interval box, and no octagon or polyhedra manager is defined."
+  file = "rocq/ApronDomain.v"
+  at = "ApronManager"
+  [[stage.bound]]
+  text = "Apron expressions and variable valuations range over mathematical integers; a floating-point C expression is a single constructor without payload."
+  file = "rocq/ApronTypes.v"
+  at = "c_exp"
+  [[stage.bound]]
+  text = "A memory lvalue carries only its type; no address expression is attached."
+  file = "rocq/ApronTypes.v"
+  at = "c_lval"
+  [[stage.bound]]
+  text = "The Apron unary operator is negation only, and the binary operators are addition, subtraction, multiplication, division and modulo."
+  file = "rocq/ApronTypes.v"
+  at = "apron_unop"
+
+[[stage]]
+dir = "logic-eval-ext-verified"
+model = "A collection of separate operations that return a three-valued status: classification of an abstract double, arithmetic and comparison on real intervals with optional rational bounds, lifetime predicates on a state giving each base a kind and an abstract lifetime, initialization predicates on lists of byte flags, and behavior and specification status combinators. Terms under labels are a syntax with integer constants, cell reads, addition and the at-label construct."
+  [[stage.type]]
+  name = "status"
+  file = "rocq/ExtCommon.v"
+  [[stage.type]]
+  name = "term"
+  file = "rocq/Labels.v"
+  [[stage.type]]
+  name = "ritv"
+  file = "rocq/FloatReal.v"
+  [[stage.type]]
+  name = "astate"
+  file = "rocq/Lifetime.v"
+  [[stage.bound]]
+  text = "No syntax type for ACSL predicates is defined; each predicate is its own operation from abstract arguments to a status."
+  file = "rocq/LogicEvalExtApi.v"
+  at = "api_is_finite"
+  [[stage.bound]]
+  text = "The term syntax under labels has integer constants, cell reads, addition and the at-label construct only."
+  file = "rocq/Labels.v"
+  at = "term"
+  [[stage.bound]]
+  text = "Reals are rationals, and the floating-point operations of the interface are on double precision only."
+  file = "rocq/LogicEvalExtApi.v"
+  [[stage.bound]]
+  text = "Behaviors, assigns and from clauses have no syntax type; the corresponding operations take statuses and integer lists."
+  file = "rocq/LogicEvalExtApi.v"
+  at = "api_active_behaviors"
+
+[[stage]]
+dir = "numerors-verified"
+model = "A value is top, the false marker or a record of an interval for the real value, an interval for the absolute error, an interval for the relative error and a format; intervals have optional rational bounds. The domain state is a list binding integer variable identifiers to values."
+  [[stage.type]]
+  name = "value"
+  file = "rocq/NumerorsValue.v"
+  [[stage.type]]
+  name = "repr"
+  file = "rocq/NumerorsValue.v"
+  [[stage.type]]
+  name = "itv"
+  file = "rocq/FieldInterval.v"
+  [[stage.type]]
+  name = "env"
+  file = "rocq/NumerorsDomain.v"
+  [[stage.bound]]
+  text = "Interval bounds are optional rationals; the real-number definitions of the error model are proof-only and are not extracted."
+  file = "rocq/NumerorsApi.v"
+  [[stage.bound]]
+  text = "Formats are single and double precision only."
+  file = "rocq/ErrorModel.v"
+  at = "fmt"
+  [[stage.bound]]
+  text = "The domain state binds a variable identifier to one value; offsets inside a variable are not modelled."
+  file = "rocq/NumerorsDomain.v"
+  at = "env"
+  [[stage.bound]]
+  text = "There is no expression type; value operations are addition, subtraction, multiplication, division, negation, square root, casts, a double-interval builtin, constants, backward comparisons and lattice operations."
+  file = "rocq/NumerorsApi.v"
+  at = "api_value_add"
+
+[[stage]]
+dir = "eva-infra-verified"
+model = "An expression tree with constants, lvalues (a variable or a field), unary and binary operators, casts and address-of, each node tagged with a C type, with helper functions on it. Further modules give a graph as a list of edges with integer-labelled transitions, integer ranges and widening thresholds, result requests and responses, and argument and result checks for builtin calls."
+  [[stage.type]]
+  name = "ctyp"
+  file = "rocq/EvaAstSpec.v"
+  [[stage.type]]
+  name = "eva_lval"
+  file = "rocq/EvaAstSpec.v"
+  [[stage.type]]
+  name = "eva_exp_node"
+  file = "rocq/EvaAstSpec.v"
+  [[stage.type]]
+  name = "eva_exp"
+  file = "rocq/EvaAstSpec.v"
+  [[stage.bound]]
+  text = "Lvalues are a variable or a field of an lvalue; pointer dereference and array indexing are not constructors."
+  file = "rocq/EvaAstSpec.v"
+  at = "eva_lval"
+  [[stage.bound]]
+  text = "Binary operators are addition, subtraction, multiplication, relations and logical and/or; division, remainder, shifts and bitwise operators are not constructors."
+  file = "rocq/EvaAstSpec.v"
+  at = "eva_binop"
+  [[stage.bound]]
+  text = "Graph transitions carry integer identifiers for conditions, assigned variables and callees, not expressions; the graph is a given list of edges and no function builds it from a function body."
+  file = "rocq/EvaAutomata.v"
+  at = "transition"
+  [[stage.bound]]
+  text = "The analysis state seen by builtin calls is a record of a reachability flag, an optional integer return value and a list of bases."
+  file = "rocq/BuiltinsDispatch.v"
+  at = "cval_state"
+
+[[stage]]
+dir = "wp-qed-verified"
+model = "A term language with integer terms, integer-indexed array terms and boolean terms, with constructor functions that rewrite terms, an evaluator over an environment, and substitution. Further modules define functions on concrete integers for fixed-width conversions and bitwise operations, on floating-point bit patterns, and on addresses given as a base and an offset with a memory that maps an address to an integer."
+  [[stage.type]]
+  name = "qint"
+  file = "rocq/QedCore.v"
+  [[stage.type]]
+  name = "qarr"
+  file = "rocq/QedCore.v"
+  [[stage.type]]
+  name = "qbool"
+  file = "rocq/QedCore.v"
+  [[stage.type]]
+  name = "wp_addr"
+  file = "rocq/WpMemory.v"
+  [[stage.bound]]
+  text = "Terms are integer terms, arrays from integers to integers and boolean terms; real-valued terms, records, function applications and quantifiers are not constructors."
+  file = "rocq/QedCore.v"
+  at = "qint"
+  [[stage.bound]]
+  text = "The integer-conversion, bitwise, floating-point and memory operations take concrete integers, booleans and addresses, not terms."
+  file = "rocq/WpQedApi.v"
+  at = "api_to_cint"
+  [[stage.bound]]
+  text = "Memory is a function from an address (a base and an offset) to an integer."
+  file = "rocq/WpMemory.v"
+  at = "typed_mem"
+  [[stage.bound]]
+  text = "Floating-point values use a representation with a single NaN; NaN payloads are not modelled."
+  file = "rocq/WpFloat.v"
+  at = "f32"
+
+[[stage]]
+dir = "eacsl-verified"
+model = "A translation from a term and predicate language over integers (arithmetic, shifts, bitwise operators, conditionals, let, dereference, bounded quantifiers and memory predicates) to an expression language with guards and quantifier loops, with evaluators for both. The program state has integer variables, pointer variables, a load function and an observation memory made of a list of blocks."
+  [[stage.type]]
+  name = "term"
+  file = "rocq/EacslTypes.v"
+  [[stage.type]]
+  name = "pred"
+  file = "rocq/EacslTypes.v"
+  [[stage.type]]
+  name = "cexp"
+  file = "rocq/EacslTranslate.v"
+  [[stage.type]]
+  name = "state"
+  file = "rocq/EacslTypes.v"
+  [[stage.bound]]
+  text = "Terms are integer-valued; real and floating-point terms, logic functions and labels are not constructors of the term type."
+  file = "rocq/EacslTypes.v"
+  at = "term"
+  [[stage.bound]]
+  text = "Dereference and the memory predicates take a pointer variable index and an element size, not an arbitrary pointer-valued term."
+  file = "rocq/EacslTypes.v"
+  at = "term"
+  [[stage.bound]]
+  text = "The translation target is an expression type; statements, declarations and functions of the instrumented program are not modelled."
+  file = "rocq/EacslTranslate.v"
+  at = "cexp"
+  [[stage.bound]]
+  text = "The observation memory is a list of blocks, each with a base, a size, liveness, read-only and heap flags and a per-byte initialisation function."
+  file = "rocq/EacslTypes.v"
+  at = "block"
+
+[[stage]]
+dir = "cil-verified"
+model = "Integer kinds with sizes read from a machine description record, integer conversions and promotions on arithmetic types, layout of a list of field descriptors, evaluation and folding of integer-kinded expressions, and elaboration of designated initializers into value trees. A small read-expression language models substitution of constant globals."
+  [[stage.type]]
+  name = "atype"
+  file = "rocq/CilTypes.v"
+  [[stage.type]]
+  name = "expr"
+  file = "rocq/CilConstFold.v"
+  [[stage.type]]
+  name = "fdesc"
+  file = "rocq/CilLayout.v"
+  [[stage.type]]
+  name = "init"
+  file = "rocq/CilInit.v"
+  [[stage.bound]]
+  text = "Folded expressions are integer-kinded (constants, variables, unary and binary operators, casts, conditionals); statements, functions, declarations and pointer values have no type in the model."
+  file = "rocq/CilConstFold.v"
+  at = "expr"
+  [[stage.bound]]
+  text = "Arithmetic types are an integer kind, a bit-field of an integer kind, or float or double; pointer, array, struct and function types are not constructors."
+  file = "rocq/CilTypes.v"
+  at = "atype"
+  [[stage.bound]]
+  text = "Layout takes field descriptors with a size, an alignment, an optional bit-field width and an alignment request; the type of a field is not represented."
+  file = "rocq/CilLayout.v"
+  at = "fdesc"
+  [[stage.bound]]
+  text = "Initialized objects are trees of scalars, arrays, structs and unions whose scalar values are integers."
+  file = "rocq/CilInit.v"
+  at = "otype"
+
+[[stage]]
+dir = "rte-verified"
+model = "A generator of alarms over expressions, lvalues, instructions and statements of a post-CIL C fragment, with an evaluator over a block memory whose result is a value, an undefined behaviour or stuck. Alarms are turned into guard predicates and inserted as assertions before the instructions and conditions they guard."
+  [[stage.type]]
+  name = "typ"
+  file = "rocq/RteTypes.v"
+  [[stage.type]]
+  name = "exp"
+  file = "rocq/RteTypes.v"
+  [[stage.type]]
+  name = "alarm"
+  file = "rocq/RteTypes.v"
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/RteStmt.v"
+  [[stage.bound]]
+  text = "Integer kind sizes and the pointer size are fixed constants for one machine description."
+  file = "rocq/RteTypes.v"
+  at = "ik_size"
+  [[stage.bound]]
+  text = "Statements are skip, instruction, sequence, conditional, loop and assertion; goto, switch, break, return and local declarations are not constructors."
+  file = "rocq/RteStmt.v"
+  at = "stmt"
+  [[stage.bound]]
+  text = "Callees are opaque: a call writes a default value to its return lvalue and changes nothing else in memory."
+  file = "rocq/RteStmt.v"
+  at = "exec_instr"
+  [[stage.bound]]
+  text = "Struct and union types carry a size and an alignment only; their field lists are not part of the type."
+  file = "rocq/RteTypes.v"
+  at = "typ"
+
+[[stage]]
+dir = "eva-glue-verified"
+model = "Alarm sets given as a default status plus an association list from alarms (a kind and an integer identifier) to a status, with find, set, union, intersection and combine. A collecting semantics over lists of concrete states for a small pointer statement language relates the alarm set returned for a variable read to dangling pointers; option tables and adapter value conversions are further functions."
+  [[stage.type]]
+  name = "alarm_kind"
+  file = "rocq/EvaGlueTypes.v"
+  [[stage.type]]
+  name = "t"
+  file = "rocq/EvaAlarmset.v"
+  [[stage.type]]
+  name = "cstate"
+  file = "rocq/EvaEqualityCoop.v"
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/EvaEqualityCoop.v"
+  [[stage.bound]]
+  text = "An alarm is a kind and an integer identifier; the expression or lvalue it concerns is not represented."
+  file = "rocq/EvaGlueTypes.v"
+  at = "alarm"
+  [[stage.bound]]
+  text = "Concrete states map variables to an integer or a block identifier and list the live blocks; offsets, block contents and types are not modelled."
+  file = "rocq/EvaEqualityCoop.v"
+  at = "cstate"
+  [[stage.bound]]
+  text = "Programs are lists of statements: address assignment (also nondeterministic), copy, conditional or nondeterministic free, and scope exit; expressions, arithmetic, branches and loops are not constructors."
+  file = "rocq/EvaEqualityCoop.v"
+  at = "stmt"
+  [[stage.bound]]
+  text = "Alarm emission functions take alarm sets as inputs; the model has no expression type and no evaluation of expressions to values."
+  file = "rocq/EvaGlueApi.v"
+  at = "api_emitted_expr"
+
+[[stage]]
+dir = "kernel-spec-verified"
+model = "A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term."
+  [[stage.type]]
+  name = "cstatus"
+  file = "rocq/KernelSpecTypes.v"
+  [[stage.type]]
+  name = "gstmt"
+  file = "rocq/KernelSpecTypes.v"
+  [[stage.type]]
+  name = "aloc"
+  file = "rocq/KernelSpecTypes.v"
+  [[stage.type]]
+  name = "ival"
+  file = "rocq/KernelSpecTypes.v"
+  [[stage.bound]]
+  text = "A property is an integer identifier with a kind and a list of emissions; its predicate and program location are not represented."
+  file = "rocq/KernelSpecTypes.v"
+  at = "pentry"
+  [[stage.bound]]
+  text = "Ghost-language expressions are constants, variables, a dereference of a variable and addition, over a memory that maps each location to an integer."
+  file = "rocq/KernelSpecTypes.v"
+  at = "gexpr"
+  [[stage.bound]]
+  text = "Prototype parameter types are int, char, void, pointer and struct, a struct being described only by whether it has a pointer field."
+  file = "rocq/KernelSpecTypes.v"
+  at = "cty"
+  [[stage.bound]]
+  text = "Abstract values are small integer sets, integer intervals with congruence and float intervals; pointer values are not constructors."
+  file = "rocq/KernelSpecTypes.v"
+  at = "ival"
+
+[[stage]]
+dir = "wp-vc-verified"
+model = "A weakest-precondition function over a structured statement language (assignment, store, conditional, annotated loop, break, continue, return, assertion, label, switch, contract call) producing predicates with labels and memory-state transformers, over a memory that maps a base variable and an offset to an integer. Sequents over integer formulas with simplifier functions and tactic functions that return lists of sequents."
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/WpVcTypes.v"
+  [[stage.type]]
+  name = "pred"
+  file = "rocq/WpVcTypes.v"
+  [[stage.type]]
+  name = "mem"
+  file = "rocq/WpVcTypes.v"
+  [[stage.type]]
+  name = "sequent"
+  file = "rocq/WpConditions.v"
+  [[stage.bound]]
+  text = "Memory maps a base variable and an integer offset to an unbounded integer; machine integer ranges, pointer values and floating-point values are not modelled."
+  file = "rocq/WpVcTypes.v"
+  at = "mem"
+  [[stage.bound]]
+  text = "Expressions are constants, variables, indexed reads of a named base, binary operators, negation and logical not; address-of, dereference, casts and field access are not constructors."
+  file = "rocq/WpVcTypes.v"
+  at = "expr"
+  [[stage.bound]]
+  text = "The calculus recurses on structured statements; there is no control-flow graph type and no goto statement."
+  file = "rocq/WpCfgCalculus.v"
+  at = "wp"
+  [[stage.bound]]
+  text = "Assigns locations have constant offsets: one cell, a closed range of cells, or every cell of a base."
+  file = "rocq/WpVcTypes.v"
+  at = "aloc"
+
+[[stage]]
+dir = "wp-region-why3-verified"
+model = "A unification-based points-to solver and checker over a statement language on numbered memory cells, where a solution maps each cell to a node and each node to one pointee node. Rocq definitions restate integer, address, memory-copy, byte-codec and set operations of the WP standard theory files, with addresses given as a base and an offset."
+  [[stage.type]]
+  name = "pexp"
+  file = "rocq/WrwPointsTo.v"
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/WrwPointsTo.v"
+  [[stage.type]]
+  name = "sol"
+  file = "rocq/WrwPointsTo.v"
+  [[stage.type]]
+  name = "addr"
+  file = "rocq/WrwWhy3Mem.v"
+  [[stage.bound]]
+  text = "Programs are lists of statements (assignment, store through a pointer, aggregate copy, byte-wise copy); branches, loops and calls are not statement constructors."
+  file = "rocq/WrwPointsTo.v"
+  at = "stmt"
+  [[stage.bound]]
+  text = "A cell holds a pointer to a cell or an integer; offsets inside a cell and pointer arithmetic are not modelled."
+  file = "rocq/WrwPointsTo.v"
+  at = "value"
+  [[stage.bound]]
+  text = "Region node construction and several alias operations are functions on an enumeration of input cases, not on program syntax."
+  file = "rocq/WrwRegion.v"
+  at = "rinput"
+  [[stage.bound]]
+  text = "The theory files appear as Rocq definitions over unbounded integers and base-offset addresses."
+  file = "rocq/WrwWhy3Mem.v"
+  at = "addr"
+
+[[stage]]
+dir = "acsl-typing-verified"
+model = "Logic types and C types with unification, arithmetic promotion, cast elaboration and conversion rules given as functions on types; integer terms and predicates with an evaluator and constructor functions for predicates. Further functions cover constant folding, literal coercion, behaviour merging, checks on inductive definitions, name lookup and label checks."
+  [[stage.type]]
+  name = "ctype"
+  file = "rocq/AcslTypes.v"
+  [[stage.type]]
+  name = "ltype"
+  file = "rocq/AcslTypes.v"
+  [[stage.type]]
+  name = "term"
+  file = "rocq/AcslLogicConst.v"
+  [[stage.type]]
+  name = "pred"
+  file = "rocq/AcslLogicConst.v"
+  [[stage.bound]]
+  text = "No function takes an annotation syntax tree and returns a typed term; typing rules are separate functions from types to types."
+  file = "rocq/AcslTypingApi.v"
+  at = "api_arith_binop_type"
+  [[stage.bound]]
+  text = "Terms are integer constants, variables, negation and binary arithmetic; memory access, pointers, labels, function application and real-valued terms are not constructors."
+  file = "rocq/AcslLogicConst.v"
+  at = "term"
+  [[stage.bound]]
+  text = "C types have no struct, union or named-type constructor."
+  file = "rocq/AcslTypes.v"
+  at = "ctype"
+  [[stage.bound]]
+  text = "Integer kind sizes are fixed constants for one machine description."
+  file = "rocq/AcslTypes.v"
+  at = "ik_bits"
+
+[[stage]]
+dir = "cil-transform-verified"
+model = "An imperative language with side-effect-free integer expressions over typed integer variables and arrays, statements for assignment, external call, conditional, loop, labelled block, break, continue, goto and return, and a fuel-bounded interpreter for it. Assignment right-hand sides with conditionals, calls and short-circuit operators are lowered to these statements, and separate models cover loop unrolling, switch dispatch, single-return rewriting, linking of global declaration lists, reachability pruning, annotation inlining and contract rewriting."
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/CtLang.v"
+  [[stage.type]]
+  name = "pexpr"
+  file = "rocq/CtLang.v"
+  [[stage.type]]
+  name = "rhs"
+  file = "rocq/CtLower.v"
+  [[stage.type]]
+  name = "ikind"
+  file = "rocq/CtTypes.v"
+  [[stage.bound]]
+  text = "The kind type lists integer kinds and bit-field kinds; it has no pointer, structure or floating-point case."
+  file = "rocq/CtTypes.v"
+  at = "ikind"
+  [[stage.bound]]
+  text = "Memory is a function from an identifier and an integer offset to an integer."
+  file = "rocq/CtLang.v"
+  at = "state"
+  [[stage.bound]]
+  text = "A call statement denotes an external function whose result is supplied by an oracle indexed by the trace length."
+  file = "rocq/CtLang.v"
+  at = "outcome"
+  [[stage.bound]]
+  text = "The linking model works on translation units given as lists of global declarations with a name, a static flag and a definition kind."
+  file = "rocq/CtMerge.v"
+  at = "gdecl"
+
+[[stage]]
+dir = "wp-backend-verified"
+model = "Sequents made of nested hypothesis steps and a goal formula over integer terms with uninterpreted unary functions, bitwise operators and functional arrays, with tactics as functions from a sequent to an optional list of sequents. Separate models cover symbol naming, theory imports, triggers and literal parsing for the external-prover export, a prover result cache, proof status per behaviour, and a control-flow graph given as a list of nodes with a kind and successor indices."
+  [[stage.type]]
+  name = "term"
+  file = "rocq/WbSequent.v"
+  [[stage.type]]
+  name = "form"
+  file = "rocq/WbSequent.v"
+  [[stage.type]]
+  name = "step"
+  file = "rocq/WbSequent.v"
+  [[stage.type]]
+  name = "seq"
+  file = "rocq/WbSequent.v"
+  [[stage.bound]]
+  text = "Terms are integer-valued; there is no real, floating-point or pointer term form."
+  file = "rocq/WbSequent.v"
+  at = "term"
+  [[stage.bound]]
+  text = "Quantifiers range over a finite carrier list passed as a parameter."
+  file = "rocq/WbSequent.v"
+  [[stage.bound]]
+  text = "Hypothesis steps keep their logical content only; the state and probe step kinds are omitted."
+  file = "rocq/WbSequent.v"
+  at = "form"
+  [[stage.bound]]
+  text = "For the external-prover export, a theory is a name with a list of property names and a logic symbol is a name with an identifier."
+  file = "rocq/WbWhy3Export.v"
+  at = "theory"
+
+[[stage]]
+dir = "from-pdg-slicing-verified"
+model = "A structured imperative language over integer locations with assignment, indirect store, array initialisation, sequence, conditional, while loop and inline assembly, with an interpreter over stores of integers. On it the model defines a dependency memory mapping locations to dependency zones, a dependence graph of nodes and typed edges with backward and forward closure, slicing marks with a statement slicer, and impact and scope helpers."
+  [[stage.type]]
+  name = "stmt"
+  file = "rocq/FpsBase.v"
+  [[stage.type]]
+  name = "expr"
+  file = "rocq/FpsBase.v"
+  [[stage.type]]
+  name = "from_mem"
+  file = "rocq/FpsFrom.v"
+  [[stage.type]]
+  name = "pdg_graph"
+  file = "rocq/FpsPdg.v"
+  [[stage.bound]]
+  text = "Locations are integers and a zone is a finite list of locations; bases, offsets and bit ranges are not distinguished."
+  file = "rocq/FpsBase.v"
+  at = "loc"
+  [[stage.bound]]
+  text = "The statement type has no call, goto or return form."
+  file = "rocq/FpsBase.v"
+  at = "stmt"
+  [[stage.bound]]
+  text = "Indirect reads and writes carry their possible target zone as a field of the syntax node."
+  file = "rocq/FpsBase.v"
+  at = "expr"
+  [[stage.bound]]
+  text = "Values are unbounded integers; the binary operators are addition, subtraction, multiplication, equality and less-than."
+  file = "rocq/FpsBase.v"
+  at = "binop"
+
+[[stage]]
+dir = "eacsl-ext-verified"
+model = "A set of models of runtime-checking subsystems: contract behaviours as records of evaluated booleans with behaviour counting, a table of labelled pre-state values, a trie of memory blocks with address, size, flags and initialisation bits plus a list of safe locations, a temporal state of timestamped blocks, and term types for logic normalisation and an intermediate expression language. Operations are lookups, validity and initialisation queries, and checks over these records."
+  [[stage.type]]
+  name = "bt_state"
+  file = "rocq/EacslExtBittree.v"
+  [[stage.type]]
+  name = "pt_tree"
+  file = "rocq/EacslExtBittree.v"
+  [[stage.type]]
+  name = "bt_block"
+  file = "rocq/EacslExtBittree.v"
+  [[stage.type]]
+  name = "behavior_eval"
+  file = "rocq/EacslExtContract.v"
+  [[stage.bound]]
+  text = "A contract behaviour is a record of already evaluated booleans for its assumes, requires and ensures clauses, not a predicate syntax tree."
+  file = "rocq/EacslExtContract.v"
+  at = "behavior_eval"
+  [[stage.bound]]
+  text = "Logic terms of the normaliser model have constant, numof, sum and call forms only."
+  file = "rocq/EacslExtLogic.v"
+  at = "lterm"
+  [[stage.bound]]
+  text = "The intermediate-language expression type has constant, variable, coercion and conditional forms over four arithmetic types."
+  file = "rocq/EacslExtLogic.v"
+  at = "il_exp"
+  [[stage.bound]]
+  text = "A memory block is an integer address, a size, two flags and a list of initialisation bits; block contents are not stored."
+  file = "rocq/EacslExtBittree.v"
+  at = "bt_block"
+
+[[stage]]
+dir = "parser-verified"
+model = "A parser from a list of expression tokens to a C expression tree with integer constants, variables, unary, binary and conditional operators, and a parser from annotation tokens to an annotation expression tree that adds relations, sizeof, quantifiers and let. Around them are byte-string functions for integer literals, comment and annotation boundaries, line directives and escape decoding, a scoped typedef and identifier environment, a parameter-declaration disambiguation rule, and models of annotation attachment and classification."
+  [[stage.type]]
+  name = "c_tok"
+  file = "rocq/ParserTypes.v"
+  [[stage.type]]
+  name = "c_expr"
+  file = "rocq/ParserTypes.v"
+  [[stage.type]]
+  name = "acsl_tok"
+  file = "rocq/ParserTypes.v"
+  [[stage.type]]
+  name = "acsl_expr"
+  file = "rocq/ParserTypes.v"
+  [[stage.bound]]
+  text = "The C token type has integer, identifier, named-type, parenthesis and operator tokens; it has no keyword, brace, semicolon or string-literal token."
+  file = "rocq/ParserTypes.v"
+  at = "c_tok"
+  [[stage.bound]]
+  text = "The C syntax tree has expressions only: constant, variable, unary, binary and conditional."
+  file = "rocq/ParserTypes.v"
+  at = "c_expr"
+  [[stage.bound]]
+  text = "No function maps a byte string to a list of C tokens; the C expression parser takes a token list as input."
+  file = "rocq/ParserApi.v"
+  at = "api_parse_c_expr"
+  [[stage.bound]]
+  text = "The statement type is a skeleton with assignment, label, ghost sequence, block and contract forms, in which an assignment carries only an integer identifier."
+  file = "rocq/CParserCore.v"
+  at = "c_stmt_item"
+
+[[stage]]
+dir = "specialized-plugins-verified"
+model = "A bundle of per-plug-in models over integer locations and finite zones: automaton guards and transitions with counter ranges, zone-level statements recording what is read and written, directed graphs with reachability, loop instructions with an abstract counter, a control-flow graph whose nodes carry a statement kind and boolean flags, a type-shape enumeration for library-call specialisation, and expression types for constant folding and volatile rewriting. Operations are simplifications, transfer functions and reachability queries over these types."
+  [[stage.type]]
+  name = "aorai_cond"
+  file = "rocq/SpAorai.v"
+  [[stage.type]]
+  name = "aorai_automaton"
+  file = "rocq/SpAorai.v"
+  [[stage.type]]
+  name = "inout_stmt"
+  file = "rocq/SpInoutCallgraph.v"
+  [[stage.type]]
+  name = "dgraph"
+  file = "rocq/SpBase.v"
+  [[stage.bound]]
+  text = "Locations are integers and a zone is a finite list of locations."
+  file = "rocq/SpBase.v"
+  at = "loc"
+  [[stage.bound]]
+  text = "Automaton guard terms have constant, variable, addition and subtraction forms."
+  file = "rocq/SpAorai.v"
+  at = "aorai_term"
+  [[stage.bound]]
+  text = "The input-output statement type records the zones read and written by each statement rather than expressions."
+  file = "rocq/SpInoutCallgraph.v"
+  at = "inout_stmt"
+  [[stage.bound]]
+  text = "In the non-termination model a graph node carries a statement kind and boolean flags, including value-analysis reachability results supplied as inputs."
+  file = "rocq/SpNontermMisc.v"
+  at = "nt_node"
+
+[[stage]]
+dir = "hptmap-verified"
+model = "A big-endian Patricia tree representing a finite map from integer keys to values of a parameter type, with empty, leaf and branch nodes, and a set type obtained by instantiating the value type with the unit type. Operations include lookup, insertion, removal, folds, merges, joins, intersections, differences and comparison predicates."
+  [[stage.type]]
+  name = "ptree"
+  file = "rocq/HptTree.v"
+  [[stage.type]]
+  name = "pset"
+  file = "rocq/HptSet.v"
+  [[stage.bound]]
+  text = "Keys are integers, encoded to non-negative integers before branching; keys of other types are not modelled."
+  file = "rocq/HptKeyBits.v"
+  at = "encode_key"
+  [[stage.bound]]
+  text = "Hash-consing appears as an interning function parameter specified to be the identity; the weak table is outside the model."
+  file = "rocq/HptTree.v"
+  [[stage.bound]]
+  text = "Physical-equality shortcuts enter as callback parameters with a stated hypothesis."
+  file = "rocq/HptCombine.v"
+  [[stage.bound]]
+  text = "A branch node stores a prefix, a branching bit and two subtrees; no node tag or cached per-subtree value is stored."
+  file = "rocq/HptTree.v"
+  at = "ptree"
+
+[[stage]]
+dir = "kernel-stdlib-aux-verified"
+model = "A bundle of models, one group per area: format specifications as records of width, precision, length modifier and conversion with argument typing rules; a statement type for the printer's brace insertion and type, expression and statement forms for a well-typedness check; and library function contracts as records of predicates over a state type chosen per function. Operations are parsers, printers, classifiers and checks over these types."
+  [[stage.type]]
+  name = "printf_spec"
+  file = "rocq/KsaVariadic.v"
+  [[stage.type]]
+  name = "c_stmt"
+  file = "rocq/KsaPrintingCore.v"
+  [[stage.type]]
+  name = "fc_stmt"
+  file = "rocq/KsaAnalysis.v"
+  [[stage.type]]
+  name = "contract_spec"
+  file = "rocq/KsaBase.v"
+  [[stage.bound]]
+  text = "A library contract is a record of predicates and a zone function over a state type chosen per function, not an annotation syntax tree."
+  file = "rocq/KsaBase.v"
+  at = "contract_spec"
+  [[stage.bound]]
+  text = "The printer's statement type has assignment, break, goto, block, conditional, ghost-else conditional and loop forms, with integers standing for conditions and assigned values."
+  file = "rocq/KsaPrintingCore.v"
+  at = "c_stmt"
+  [[stage.bound]]
+  text = "The well-typedness model has void, integer and pointer types, expressions with constant, variable, addition and dereference forms, and statements with assignment, sequence and return forms."
+  file = "rocq/KsaAnalysis.v"
+  at = "fc_typ"
+  [[stage.bound]]
+  text = "Variadic argument types are integer, floating-point, pointer and void."
+  file = "rocq/KsaVariadic.v"
+  at = "var_ctype"
+
+[[stage]]
+dir = "wp-gap-verified"
+model = "First-order sequents over unbounded integers with arrays, records and sequences, where hypotheses are nested steps and tactics map a sequent to an optional list of sequents; and predicates with explicit store, havoc and snapshot operations over a heap of indexed chunks, lowered to first-order formulas over chunk variables. Further models cover a control-flow graph of assign, assert, goto, branch and return instructions, memory-partition records and region layout types, and encoding and decoding of bounded integers."
+  [[stage.type]]
+  name = "iterm"
+  file = "rocq/WgSequent.v"
+  [[stage.type]]
+  name = "wform"
+  file = "rocq/WgSequent.v"
+  [[stage.type]]
+  name = "wstep"
+  file = "rocq/WgSequent.v"
+  [[stage.type]]
+  name = "vc_pred"
+  file = "rocq/WgSigmaLowering.v"
+  [[stage.bound]]
+  text = "Integer terms have addition, subtraction, bitwise and shift operators, array and record reads and function application; there is no multiplication, division, real or floating-point term form."
+  file = "rocq/WgSequent.v"
+  at = "iterm"
+  [[stage.bound]]
+  text = "The heap is a function from a chunk identifier to a function from an integer index to an integer."
+  file = "rocq/WgSigmaLowering.v"
+  at = "heap_state"
+  [[stage.bound]]
+  text = "Terms of the store-and-havoc predicates have constant, chunk read, labelled chunk read, addition, subtraction and multiplication forms."
+  file = "rocq/WgSigmaLowering.v"
+  at = "vc_term"
+  [[stage.bound]]
+  text = "Control-flow instructions are assign, assert, goto, branch and return over expressions with variable, constant, addition and subtraction forms."
+  file = "rocq/WgCfgFrontier.v"
+  at = "cinstr"
+
+[[stage]]
+dir = "eva-gap-verified"
+model = "A bundle of per-area models built on abstract values imported from another stage: memory cells holding an abstract value with initialisation and escaping flags, a memory state mapping a base identifier to offset intervals bound to cells, a bit-level value given as a width and a list of three-valued bits, and an input-output state of integer sets. Further models cover message queues and thread tables, partition and unrolling buckets over integers, an ordering tree over integer vertices, expression keys, and intervals of extended rationals."
+  [[stage.type]]
+  name = "pmem_cell"
+  file = "rocq/EvaGapPointerMem.v"
+  [[stage.type]]
+  name = "pmem_state"
+  file = "rocq/EvaGapPointerMem.v"
+  [[stage.type]]
+  name = "offsm_val"
+  file = "rocq/EvaGapOffsmValue.v"
+  [[stage.type]]
+  name = "inout_state"
+  file = "rocq/EvaGapEngineDomains.v"
+  [[stage.bound]]
+  text = "The abstract value stored in a cell and the integer-set type are imported from the cvalue stage and are not defined here."
+  file = "rocq/EvaGapPointerMem.v"
+  [[stage.bound]]
+  text = "A memory state binds each base identifier to a list of offset intervals, each with one cell."
+  file = "rocq/EvaGapPointerMem.v"
+  at = "pmem_binding"
+  [[stage.bound]]
+  text = "The input-output state is a record of integer sets; locations in its event type are integers."
+  file = "rocq/EvaGapEngineDomains.v"
+  at = "inout_state"
+  [[stage.bound]]
+  text = "The weak topological ordering is a tree over integer vertex identifiers."
+  file = "rocq/EvaGapPartitionWto.v"
+  at = "wto_elem"

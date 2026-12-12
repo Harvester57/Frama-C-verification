@@ -16,6 +16,10 @@ import extraction
 import ledgerlib
 import pytest
 import render_docs
+import replay_stage
+import replays
+import scope
+import snapshot_surfaces
 import testing
 
 DASHBOARD = "docs/verification_map.html"
@@ -241,7 +245,9 @@ def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> N
                 f"{key}: {entry['source']} is not a report a figure may be relayed from"
             )
         if entry["kind"] == "recorded":
-            assert entry["source"] == extraction.ALLOWLIST, f"{key}: only the reviewed realization list is recorded"
+            assert entry["source"] in (extraction.ALLOWLIST, render_docs.SCOPE_REGISTRY), (
+                f"{key}: only the reviewed realization list and the scope descriptions are recorded"
+            )
         if isinstance(entry["value"], int):
             assert f"`{entry['value']:,}`" in documents, f"{key} = {entry['value']} is not printed"
     for claim in inventory["withdrawn_baseline_claims"]:
@@ -373,7 +379,11 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
         ("docs/DEFECT_CATALOG.md", r"`(\d[\d,]*)` rows", "`9,999` rows"),
         ("docs/TCB_AND_BRIDGES.md", r"\*\*Sum\*\* \| \| `(\d[\d,]*)`", "**Sum** | | `9,999`"),
         ("docs/TCB_AND_BRIDGES.md", r"reads the `(\d[\d,]*)` directives", "reads the `9,999` directives"),
-        ("docs/TCB_AND_BRIDGES.md", r"\| `differs` \| (\d+) \| applied in (\d+)", "| `differs` | 3 | applied in 0"),
+        (
+            "docs/TCB_AND_BRIDGES.md",
+            r"\| `placeholder` \| (\d+) \| absent from (\d+)",
+            "| `placeholder` | 99 | absent from 0",
+        ),
         ("README.md", r"benchmarks certified `(\d+)` of", "benchmarks certified `99` of"),
         (DASHBOARD, r'"roots": (\d+)', '"roots": 9999'),
     ],
@@ -446,14 +456,25 @@ def test_inventory_has_a_rule_for_every_markdown_file() -> None:
     assert set(surfaces) == {pattern for pattern, _, _ in claims.SURFACES}
     for pattern, mode, _ in claims.SURFACES:
         entry = surfaces[pattern]
-        if mode == "none":
-            assert entry["figures"] == [] and entry["flagged_wording"] == []
+        if mode == "none" or pattern == "docs/DEFECT_CATALOG.md":
+            assert entry["figures"] == [] and entry["flagged_wording"] == [], f"{pattern} carries a hand-typed figure"
         elif mode == "counted":
             assert entry["files"] > 0 and isinstance(entry["figures"], int)
         else:
             assert all({"line", "text", "context"} <= set(item) for item in entry["figures"])
     committed = json.loads(ledgerlib.read_text(REPO_ROOT / render_docs.INVENTORY_PATH))
-    assert committed["surfaces_not_inventoried"], "drop this assertion when every surface is inventoried"
+    assert committed["surfaces_not_inventoried"] == []
+    external = committed["external_surfaces"]
+    snapshot = json.loads((REPO_ROOT / render_docs.EXTERNAL_SURFACES).read_text(encoding="utf-8"))
+    assert external["taken_on"] == snapshot["taken_on"]
+    for name in render_docs.EXTERNAL_NOTES:
+        # Only the fork README can leave "unsupported", and only on what the snapshot counted in it.
+        hand_typed = snapshot[name].get("figures") or snapshot[name].get("flagged_wording")
+        generated_only = name == "fork_readme" and not hand_typed and not snapshot[name]["uncommitted_changes"]
+        assert external[name]["status"] == ("generated blocks only" if generated_only else "unsupported")
+        copied = set(external[name]) & set(snapshot[name])
+        assert copied and all(external[name][key] == snapshot[name][key] for key in copied)
+    assert len(snapshot["github_issues"]["rows"]) == snapshot["github_issues"]["issues"]
 
 
 # ---------------------------------------------------------------------------- extraction realizations
@@ -772,20 +793,36 @@ def test_extraction_gate_passes_on_the_tree_and_fails_when_a_record_is_dropped()
     assert report["directives"] == sum(len(unit["directives"]) for unit in units)
     assert all(f["live"] for f in report["findings"])
 
-    fewer = copy.deepcopy(allow)
-    dropped = fewer["findings"].pop(0)
-    assert dropped["basis"] == "text"
-    lines = extraction.problem_lines(extraction.review(units, fewer, probe, read))
-    assert len(lines) == 1 and dropped["stage"] in lines[0] and dropped["rocq"] in lines[0]
+    # A record and the tree must agree in both directions. With a record in the allowlist, dropping
+    # it fails the gate; with none, a record of a use that is not in the tree fails it.
+    changed = copy.deepcopy(allow)
+    if allow.get("findings"):
+        record = changed["findings"].pop(0)
+    else:
+        record = {
+            "stage": units[0]["stage"],
+            "rocq": "Z.sqrtrem",
+            "ocaml": "(fun a -> (a, a))",
+            "basis": "text",
+            "sites": "none",
+            "note": "a use that is not in the tree",
+        }
+        changed["findings"] = [record]
+    lines = extraction.problem_lines(extraction.review(units, changed, probe, read))
+    assert len(lines) == 1 and record["stage"] in lines[0] and record["rocq"] in lines[0]
 
     fewer = copy.deepcopy(allow)
     fewer["constants"][0]["pairs"].pop(0)
     assert _problems(extraction.review(units, fewer, probe, read)).keys() == {"unreviewed"}
 
-    fewer = copy.deepcopy(allow)
-    unpinned = fewer["unsettled"][0]["stages"].pop(0)
-    lines = extraction.problem_lines(extraction.review(units, fewer, probe, read))
-    assert len(lines) == 1 and unpinned in lines[0] and "[[unsettled]]" in lines[0]
+    changed = copy.deepcopy(allow)
+    if allow.get("unsettled"):
+        pinned = changed["unsettled"][0]["stages"].pop(0)
+    else:
+        pinned = units[0]["stage"]
+        changed["unsettled"] = [{"rocq": "Z.sqrtrem", "ocaml": "(fun a -> (a, a))", "stages": [pinned]}]
+    lines = extraction.problem_lines(extraction.review(units, changed, probe, read))
+    assert len(lines) == 1 and pinned in lines[0] and "[[unsettled]]" in lines[0]
 
     fewer = copy.deepcopy(allow)
     fewer["libraries"] = [lib for lib in fewer["libraries"] if lib["name"] != "ExtrOcamlBasic"]
@@ -898,3 +935,245 @@ def test_no_test_pins_a_figure_of_a_root_document() -> None:
     assert readers, (
         "no test reads a root document any more: check that this detector still recognises how they are read"
     )
+
+
+# --------------------------------------------------------------------------- scope boxes
+
+_SCOPE_SOURCE = """
+(* A comment with | bars | and a fake Inductive ghost := A | B. *)
+Inductive tok : Type :=
+  | TInt (z : Z)
+  | TIdent (s : string)
+  | TOp.
+
+Inductive expr := EConst (z : Z) | EVar (s : string)
+with stmt := SSkip | SSeq (a b : stmt) | SIf (c : expr) (t e : stmt).
+
+Record cell : Type := mkCell { lo : Z; hi : Z; tag : option { n : nat | n < 3 } }.
+
+Variant flag := On | Off.
+
+Inductive wf : expr -> Prop :=
+  | wf_const : forall z, wf (EConst z)
+  | wf_match : forall e, (match e with EConst _ => True | EVar _ => False end) -> wf e.
+
+Definition state := list cell.
+"""
+
+
+@pytest.mark.unit
+def test_scope_counts_constructors_and_fields_from_the_source() -> None:
+    def count(name: str) -> tuple[str, int | None]:
+        found = scope.describe(_SCOPE_SOURCE, name)
+        assert found is not None, name
+        return found["kind"], found.get("count")
+
+    assert count("tok") == ("inductive", 3)
+    assert count("expr") == ("inductive", 2)  # the mutual partner is not counted with it
+    assert count("stmt") == ("inductive", 3)  # declared on a `with` line
+    assert count("cell") == ("record", 3)  # the bar inside a field type is not a field separator
+    assert count("flag") == ("inductive", 2)
+    assert count("wf") == ("inductive", 2)  # the bars of a `match` inside a constructor are not constructors
+    assert count("state") == ("definition", None)
+    assert scope.describe(_SCOPE_SOURCE, "ghost") is None, "a declaration inside a comment is not one"
+    first = scope.describe(_SCOPE_SOURCE, "tok")
+    assert first is not None and first["line"] == 3
+
+
+@pytest.mark.unit
+def test_scope_build_rejects_a_description_the_source_does_not_back(tmp_path: Path) -> None:
+    def registry(extra: str) -> Path:
+        return _git_repo(
+            tmp_path,
+            {
+                "demo-verified/rocq/Types.v": _SCOPE_SOURCE,
+                scope.REGISTRY: '[[stage]]\ndir = "demo-verified"\nmodel = "A token list."\n' + extra,
+            },
+        )
+
+    good = '[[stage.type]]\nname = "tok"\nfile = "rocq/Types.v"\n[[stage.bound]]\ntext = "No keyword token."\nfile = "rocq/Types.v"\nat = "tok"\n'
+    built = scope.build(registry(good), ["demo-verified"])["demo-verified"]
+    assert built["types"] == [{"name": "tok", "file": "rocq/Types.v", "kind": "inductive", "line": 3, "count": 3}]
+    assert built["bounds"][0]["at"] == "tok" and built["bounds"][0]["line"] == 3
+    for bad, message in (
+        ("", "names no central type"),
+        ('[[stage.type]]\nname = "absent"\nfile = "rocq/Types.v"\n', "no declaration `absent`"),
+        (good.replace('at = "tok"', 'at = "gone"'), "no declaration `gone`"),
+        (good.replace("No keyword token.", "It has 3 tokens."), "carries the figure '3'"),
+        (good.replace('"rocq/Types.v"\nat', '"rocq/Missing.v"\nat'), "no file rocq/Missing.v"),
+    ):
+        with pytest.raises(SystemExit, match=re.escape(message)):
+            scope.build(registry(bad), ["demo-verified"])
+    with pytest.raises(SystemExit, match="no entry for `other-verified`"):
+        scope.build(registry(good), ["demo-verified", "other-verified"])
+    with pytest.raises(SystemExit, match="is not a registered stage"):
+        scope.build(registry(good), [])
+
+
+@pytest.mark.unit
+def test_every_stage_readme_opens_with_its_scope_box() -> None:
+    blocks, inventory = render_docs.render_blocks()
+    for stage in ledgerlib.load_registry():
+        path = f"{stage['dir']}/README.md"
+        box = blocks[path]["scope"]
+        assert box.startswith("> **Scope of the Rocq model.** ") and "**Central types:**" in box, path
+        lines = ledgerlib.read_text(REPO_ROOT / path).split("\n")
+        assert lines[0].startswith("# ") and lines[2].startswith("<!-- BEGIN GENERATED: scope "), path
+        for target in re.findall(r"\]\(([^)]+)\)", box):
+            assert target.startswith(("./", "../")), f"{path}: link {target} is not explicitly relative"
+            file, _, heading = target.partition("#")
+            linked = (REPO_ROOT / stage["dir"] / file).resolve()
+            assert linked.is_file(), f"{path}: link {target} leads nowhere"
+            if heading:  # a link to a heading: the heading must exist, with the slug GitHub gives it
+                slugs = {
+                    re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+                    for title in re.findall(r"^#+ (.+)$", ledgerlib.read_text(linked), re.M)
+                }
+                assert heading in slugs, f"{path}: no heading `{heading}` in {file}"
+        assert inventory["generated_figures"][f"scope.{stage['dir']}.sentences"]["kind"] == "recorded"
+
+
+# --------------------------------------------------------------------------- replay and snapshots
+
+
+@pytest.mark.unit
+def test_replay_finds_the_sibling_directories_a_stage_build_reads(tmp_path: Path) -> None:
+    root = _git_repo(
+        tmp_path,
+        {
+            "a-verified/rocq/dune": "(coq.theory\n (name A)\n (theories Stdlib B))\n",
+            "a-verified/rocq/verify.sh": "cmp zarith_shim.ml ../../d-verified/rocq/zarith_shim.ml\n",
+            "b-verified/rocq/dune": "(coq.theory\n (name B)\n (theories C))\n",
+            "c-verified/rocq/dune": "(coq.theory\n (name C))\n",
+            "d-verified/rocq/zarith_shim.ml": "",
+            "e-verified/rocq/dune": "(coq.theory\n (name E))\n",
+        },
+    )
+    theories = replay_stage.theory_directories(root)
+    assert theories == {"A": "a-verified", "B": "b-verified", "C": "c-verified", "E": "e-verified"}
+    assert sorted(replay_stage.needed_directories(root, "a-verified", theories)) == [
+        "b-verified",
+        "c-verified",
+        "d-verified",
+    ]
+    assert replay_stage.needed_directories(root, "e-verified", theories) == []
+
+
+@pytest.mark.unit
+def test_surface_snapshot_counts_figures_and_wording_like_the_inventory() -> None:
+    counted = snapshot_surfaces._count(["It eliminates 438 confirmed issues.", "Stage 3 has `12` goals; 100% pass."])
+    assert counted == {"figures": 3, "flagged_wording": {"100%": 1, "confirmed": 1, "eliminates": 1}}
+
+
+_REPLAY_TREE = {
+    "a-verified/rocq/verify.sh": "echo proof\n",
+    "a-verified/rocq/A.v": "Theorem t : True. Proof. exact I. Qed.\n",
+    "a-verified/rocq/rocq_report.json": "{}",
+    "a-verified/rocq/extracted/a_core_rocq.ml": "let x = 1\n",
+    "a-verified/diff/run_diff.sh": "echo diff\n",
+    "a-verified/diff/diff_report.json": "{}",
+    "b-verified/rocq/B.v": "",
+    "b-verified/verify.sh": 'docker create --network=none "${B_IMAGE:-b-rocq:local}"\n',
+    "b-verified/diff/rocq_report.json": "{}",
+}
+
+
+@pytest.mark.unit
+def test_replay_record_locates_scripts_and_digests_inputs_without_reports(tmp_path: Path) -> None:
+    root = _git_repo(tmp_path, _REPLAY_TREE)
+    assert replays.script_of(root, "a-verified", "proof") == "a-verified/rocq/verify.sh"
+    assert replays.script_of(root, "a-verified", "differential") == "a-verified/diff/run_diff.sh"
+    # One script of the stage root stands for both kinds, and it runs on the host.
+    assert replays.script_of(root, "b-verified", "proof") == replays.script_of(root, "b-verified", "differential")
+    assert replays.drives_docker(root, "b-verified/verify.sh") and not replays.drives_docker(
+        root, "a-verified/rocq/verify.sh"
+    )
+    assert replays.images_named(root, "b-verified/verify.sh") == ["b-rocq:local"]
+    assert replays.input_files(root, "a-verified", "proof") == [
+        "a-verified/rocq/A.v",
+        "a-verified/rocq/extracted/a_core_rocq.ml",
+        "a-verified/rocq/verify.sh",
+    ]
+    assert replays.input_files(root, "a-verified", "differential") == [
+        "a-verified/diff/run_diff.sh",
+        "a-verified/rocq/extracted/a_core_rocq.ml",
+    ]
+    before = replays.inputs_digest(root, "a-verified", "proof")
+    (root / "a-verified/rocq/rocq_report.json").write_text('{"seconds": 2}', encoding="utf-8")
+    assert replays.inputs_digest(root, "a-verified", "proof") == before, "a report is not an input"
+    (root / "a-verified/rocq/A.v").write_text("Theorem t : True. Proof. trivial. Qed.\n", encoding="utf-8")
+    assert replays.inputs_digest(root, "a-verified", "proof") != before
+
+
+@pytest.mark.unit
+def test_replay_record_counts_an_entry_only_while_its_inputs_are_unchanged(tmp_path: Path) -> None:
+    root = _git_repo(tmp_path, _REPLAY_TREE)
+    stages = ["a-verified", "b-verified"]
+    empty = replays.build(root, stages)["kinds"]
+    assert empty["proof"]["not_replayed"] == stages and empty["proof"]["passed"] == 0
+    entry = {"status": "passed", "taken_on": "2026-12-12", "images": {"i:local": "sha256:aa"}}
+    replays.merge(root, "proof", {"a-verified": dict(entry, inputs=replays.inputs_digest(root, "a-verified", "proof"))})
+    failed = dict(entry, status="failed", last_line="probe exit code 1", frama_c="35.0~~dev (Bromine)")
+    replays.merge(
+        root,
+        "differential",
+        {"a-verified": dict(failed, inputs=replays.inputs_digest(root, "a-verified", "differential"))},
+    )
+    built = replays.build(root, stages)
+    proof, differential = built["kinds"]["proof"], built["kinds"]["differential"]
+    assert (proof["passed"], proof["not_replayed"], proof["images"]) == (1, ["b-verified"], {"i:local": ["sha256:aa"]})
+    assert differential["passed"] == 0 and differential["frama_c"] == ["35.0~~dev (Bromine)"]
+    assert differential["not_passed"] == [{"stage": "a-verified", "status": "failed", "last_line": "probe exit code 1"}]
+    assert built["by_stage"]["a-verified"]["proof"]["inputs_unchanged_since"] is True
+    # A later edit of an input takes the entry out of the count; it is listed as changed, not as passed.
+    (root / "a-verified/rocq/A.v").write_text("(* edited *)\n", encoding="utf-8")
+    after = replays.build(root, stages)["kinds"]["proof"]
+    assert (after["passed"], after["inputs_changed_since_the_replay"]) == (0, ["a-verified"])
+    assert after["days"] == [] and after["images"] == {}
+    # A second merge replaces the entries it names and keeps the others.
+    replays.merge(root, "proof", {"a-verified": dict(entry, inputs=replays.inputs_digest(root, "a-verified", "proof"))})
+    assert replays.build(root, stages)["kinds"]["proof"]["passed"] == 1
+    assert replays.load(root)["differential"]["a-verified"]["status"] == "failed"
+    with pytest.raises(SystemExit, match="not stages"):
+        replays.build(root, ["b-verified"])
+
+
+@pytest.mark.unit
+def test_replay_figures_of_the_documents_are_those_of_the_record() -> None:
+    """The record is hand-run, not recomputed: what the documents print must be what it says today."""
+    summary = json.loads(ledgerlib.read_text(ledgerlib.REPO_ROOT / "ledger/summary.json"))["replay"]
+    stages = [s["dir"] for s in ledgerlib.load_registry()]
+    assert summary["kinds"] == replays.build(ledgerlib.REPO_ROOT, stages)["kinds"]
+    record = replays.load(ledgerlib.REPO_ROOT)
+    for kind in replays.KINDS:
+        counted = summary["kinds"][kind]
+        listed = (
+            counted["passed"]
+            + len(counted["not_passed"])
+            + len(counted["inputs_changed_since_the_replay"])
+            + len(counted["not_replayed"])
+        )
+        assert listed == counted["stages_with_a_script"], kind
+        for stage, entry in record[kind].items():
+            assert entry["status"] in {"passed", "failed", "stale", "timeout", "error"}, (kind, stage)
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["taken_on"]), (kind, stage)
+            assert entry["images"] and all(i.startswith("sha256:") for i in entry["images"].values()), (kind, stage)
+
+
+@pytest.mark.unit
+def test_scope_box_states_the_replay_of_each_script_as_the_record_has_it() -> None:
+    fig = render_docs.Figures()
+    passed = {"status": "passed", "taken_on": "2026-12-12", "inputs_unchanged_since": True}
+    text = render_docs._scope_replay(
+        "a-verified",
+        {"proof": passed, "differential": dict(passed, status="failed", frama_c="35.0~~dev (Bromine)")},
+        fig,
+    )
+    assert text.startswith("The proof script passed on `2026-12-12`.")
+    assert "The differential script did not pass on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`" in text
+    assert "status `failed`" in text
+    assert all(entry["kind"] == "relayed" and entry["source"] == "ledger/replay.json" for entry in fig.entries.values())
+    # An entry whose inputs changed, or a missing one, is said to be so: neither reads as a pass.
+    stale = render_docs._scope_replay("a-verified", {"proof": dict(passed, inputs_unchanged_since=False)}, fig)
+    assert "changed after its replay" in stale and "passed" not in stale
+    assert "The differential script has no entry" in stale

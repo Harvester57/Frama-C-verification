@@ -646,7 +646,14 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     files: dict[str, dict[str, Any]] = {}
     dropin = dropin_sources(root)
     stages = [build_stage(root, s, dropin) for s in registry]
+    import replays  # imported here for the same reason
+    import scope  # imported here: `scope` reads this module
+
+    described = scope.build(root, [s["dir"] for s in registry])
+    replayed = replays.build(root, [s["dir"] for s in registry])
     for st in stages:
+        st["scope"] = described[st["dir"]]
+        st["replay"] = replayed["by_stage"].get(st["dir"], {})
         files[f"ledger/stages/{st['dir']}.json"] = st
 
     audits = [st["relayed_audit"] for st in stages]
@@ -768,6 +775,7 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
         "gate_problems": sum(len(v) for v in realizations["problems"].values()),
     }
     summary["companions"] = companion_reports(root)
+    summary["replay"] = {"path": replayed["path"], "kinds": replayed["kinds"]}
     files["ledger/summary.json"] = summary
     return files
 

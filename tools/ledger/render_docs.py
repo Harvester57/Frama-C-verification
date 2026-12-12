@@ -45,13 +45,147 @@ WITHDRAWN = (
     ),
 )
 
-# Surfaces whose claims are not inventoried yet (Phase 0 gate is not met while this list is non-empty).
-# Every tracked Markdown file of this repository and the stage map are inventoried: see `hand_written_surfaces`.
-PENDING_SURFACES = (
-    "Harvester57/Frama-C-verified-fork README.md",
-    "GitHub issue labels and bodies",
-    "upstream report packages (../frama-c/docs/upstream/frama-c/)",
+# Surfaces whose claims are not inventoried yet (the Phase 0 gate is not met while this list is non-empty).
+# Every tracked Markdown file of this repository and the stage map are inventoried: see
+# `hand_written_surfaces`. The three surfaces outside the repository (the fork README, the GitHub issues,
+# the upstream report packages) are inventoried from a dated snapshot: see `EXTERNAL_SURFACES`.
+PENDING_SURFACES: tuple[str, ...] = ()
+EXTERNAL_SURFACES = "ledger/snapshots/external_surfaces.json"
+SCOPE_REGISTRY = "ledger/scope.toml"
+FORK_README_GENERATED = (
+    "its figures sit in blocks generated from the fork's manifest and assessment lists by "
+    "`verified/scripts/render_readme.py`, which the fork CI checks; the text outside them carries no figure"
 )
+EXTERNAL_NOTES = {
+    "fork_readme": "hand-written; no figure in it is recomputed, and Phase 1 replaces its headline during the next fork sync",
+    "github_issues": "labels and bodies are written by hand when an issue is filed; no label is computed before Phase 3",
+    "upstream_packages": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until "
+    "the Phase 3 triage",
+}
+
+
+_TYPE_WORDS = {"inductive": ("inductive type", "constructor"), "record": ("record", "field")}
+
+
+def _source_link(path: str) -> str:
+    """A link from a stage README to a Rocq source of that stage or of a sibling stage."""
+    target = path if path.startswith("../") else f"./{path}"
+    return f"[`{path.rsplit('/', 1)[-1]}`]({target})"
+
+
+def render_scope(stage: dict[str, Any], st: dict[str, Any], fig: Figures) -> str:
+    """The scope box of one stage README: what the Rocq model contains and what it leaves out."""
+    directory, facts, ops = stage["dir"], st["scope"], st["operations"]
+    types = []
+    for t in facts["types"]:
+        link = _source_link(t["file"])
+        if t["kind"] == "definition":
+            types.append(f"`{t['name']}` (definition, {link})")
+            continue
+        word, part = _TYPE_WORDS[t["kind"]]
+        count = fig.add(
+            f"scope.{directory}.{t['file']}.{t['name']}",
+            t["count"],
+            f"{directory}/{t['file']}",
+            f"{part}s of the declaration `{t['name']}`",
+        )
+        types.append(f"`{t['name']}` ({word}, {count} {part}{'' if t['count'] == 1 else 's'}, {link})")
+    fig.record(
+        f"scope.{directory}.sentences",
+        {"statements": len(facts["bounds"]) + 1},
+        SCOPE_REGISTRY,
+        "the description and the statements of what the model leaves out, written by hand; the ledger checks that each "
+        "declaration they name exists",
+        kind="recorded",
+    )
+    own = fig.add(
+        f"scope.{directory}.operations",
+        ops["roots"] - ops["upstream_model_roots"],
+        f"{directory}/rocq/Extract.v",
+        "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+    )
+    operations = f"{own} identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v)"
+    if ops["upstream_model_roots"]:
+        models = fig.add(
+            f"scope.{directory}.upstream_models",
+            ops["upstream_model_roots"],
+            f"{directory}/rocq/Extract.v",
+            "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+        )
+        operations += f", and {models} more that model upstream logic (their names contain `upstream` or `buggy`)"
+    lines = [
+        f"> **Scope of the Rocq model.** {facts['model']}",
+        ">",
+        f"> **Central types:** {'; '.join(types)}.",
+    ]
+    if facts["bounds"]:
+        lines += [">", "> **Limits of the model:**", ">"]
+        for bound in facts["bounds"]:
+            where = (
+                f"`{bound['at']}` in {_source_link(bound['file'])}" if "at" in bound else _source_link(bound["file"])
+            )
+            lines.append(f"> - {bound['text']} ({where})")
+    lines += [
+        ">",
+        f"> **Operations:** {operations}. Whether Frama-C calls an operation on live data is not measured yet.",
+        ">",
+        f"> **Last offline replay:** {_scope_replay(directory, st.get('replay', {}), fig)} The text below this box was "
+        "written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may "
+        "describe an earlier run.",
+        ">",
+        "> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description "
+        "written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name "
+        "exists, not that they describe it fairly.",
+    ]
+    return "\n".join(lines)
+
+
+def _scope_replay(directory: str, replay: dict[str, Any], fig: Figures) -> str:
+    """One sentence per kind of script, from the stage's entries of the replay record."""
+    src = "ledger/replay.json"
+    parts = []
+    for kind, name in (("proof", "the proof script"), ("differential", "the differential script")):
+        entry = replay.get(kind)
+        if entry is None:
+            parts.append(f"{name} has no entry in [`replay.json`](../{src}).")
+            continue
+        key = f"scope.{directory}.replay.{kind}"
+        day = fig.add(f"{key}.day", entry["taken_on"], src, "field `taken_on` of the stage's entry", kind="relayed")
+        if not entry["inputs_unchanged_since"]:
+            parts.append(f"the inputs of {name} changed after its replay of {day}, which therefore says nothing here.")
+            continue
+        version = entry.get("frama_c")
+        against = (
+            " against stock Frama-C "
+            + fig.add(f"{key}.frama_c", version, src, "what `frama-c -version` printed in the image", kind="relayed")
+            if version
+            else ""
+        )
+        if entry["status"] == "passed":
+            parts.append(f"{name} passed on {day}{against}.")
+        else:
+            status = fig.add(
+                f"{key}.status", entry["status"], src, "field `status` of the stage's entry", kind="relayed"
+            )
+            parts.append(
+                f"{name} did not pass on {day}{against} (status {status}); its committed report is from an earlier run "
+                f"([details](../docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts))."
+            )
+    return " ".join(part[0].upper() + part[1:] for part in parts)
+
+
+def external_surfaces() -> dict[str, Any]:
+    """The snapshot of the surfaces outside this repository, without its per-issue rows."""
+    snapshot = _load(EXTERNAL_SURFACES)
+    out: dict[str, Any] = {"snapshot": EXTERNAL_SURFACES, "taken_on": snapshot["taken_on"], "recorded": "counted"}
+    for name, note in EXTERNAL_NOTES.items():
+        surface = {key: value for key, value in snapshot[name].items() if key != "rows"}
+        out[name] = dict(surface, status="unsupported", note=note)
+    readme = out["fork_readme"]
+    # `claims.scan` leaves generated blocks out, so these are the figures and wording typed by hand.
+    if not (readme["figures"] or readme["flagged_wording"] or readme["uncommitted_changes"]):
+        readme.update(status="generated blocks only", note=FORK_README_GENERATED)
+    return out
 
 
 class Figures:
@@ -81,6 +215,7 @@ RELAYED_SOURCES = (
     "*/rocq/rocq_report.json",
     "*-verified/diff/rocq_report.json",
     "ledger/extraction_probe.json",
+    "ledger/replay.json",
     *(path for reports in ledgerlib.COMPANION_REPORTS.values() for path in reports),
 )
 
@@ -418,6 +553,39 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
         "The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed "
         "realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image)."
     )
+    if ex["findings"]:
+        uses_part = [
+            f"Recorded uses. {n_findings} uses of {n_finding_defs} of these definitions, in {n_finding_stages} stages, reach committed extracted OCaml. "
+            "On the arguments where the realization and Rocq disagree, the proofs of those stages do not describe what the extracted code computes. "
+            "A recorded use stays until the realization is replaced by a text that computes the Rocq definition and the stage is re-extracted. "
+            "*Sites* and *Note* are the reviewer's reading of the code.",
+            "",
+            "| Core | Rocq definition | Sites | Established by | Note |",
+            "| :--- | :--- | :--- | :--- | :--- |",
+            *finding_rows,
+        ]
+    else:
+        uses_part = [
+            f"Recorded uses. {n_findings} uses of these definitions reach committed extracted OCaml ({n_finding_defs} definitions, {n_finding_stages} stages)."
+        ]
+    if shared_pairs:
+        unsettled_part = [
+            f"Not settled. In {n_shared} cases the extracted OCaml of a file uses the text of a not-accepted realization, and the text alone does not show "
+            "which Rocq definition it stands for: an accepted realization of that file has the same text (or the text is one any identity function extracts to, passed as a value); "
+            f"for {n_unsettled} of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. "
+            "For those cases the gate does not decide whether a not-accepted realization is used. They are pinned in the allowlist, so a new one fails the gate. "
+            "Re-extracting the stage with a distinct marker text per definition settles such a case."
+        ]
+    else:
+        unsettled_part = [
+            f"Not settled. {n_shared} cases: no extracted OCaml uses a text that a not-accepted realization shares with an accepted one "
+            f"({n_unsettled} pinned in the allowlist)."
+        ]
+    passes_because = (
+        "It passes today because the uses above are recorded and the unsettled cases are pinned, not because they are accepted."
+        if ex["findings"] or shared_pairs
+        else "It passes today with no recorded use and no pinned case."
+    )
     section = "\n".join(
         [
             "### Extraction realizations",
@@ -444,35 +612,134 @@ def render_extraction(ex: dict[str, Any], registry: list[dict[str, Any]], fig: F
             "| :--- | :--- | :--- | ---: | :--- | :--- |",
             *rows,
             "",
-            f"Recorded uses. {n_findings} uses of {n_finding_defs} of these definitions, in {n_finding_stages} stages, reach committed extracted OCaml. "
-            "On the arguments where the realization and Rocq disagree, the proofs of those stages do not describe what the extracted code computes. "
-            "None of these realizations has been changed: that needs a re-extraction of the stage. *Sites* and *Note* are the reviewer's reading of the code.",
+            *uses_part,
             "",
-            "| Core | Rocq definition | Sites | Established by | Note |",
-            "| :--- | :--- | :--- | :--- | :--- |",
-            *finding_rows,
-            "",
-            f"Not settled. In {n_shared} cases the extracted OCaml of a file uses the text of a not-accepted realization, and the text alone does not show "
-            "which Rocq definition it stands for: an accepted realization of that file has the same text (or the text is one any identity function extracts to, passed as a value); "
-            f"for {n_unsettled} of them no use is recorded, and whether the stage uses the not-accepted definition there has not been established. "
-            "For those cases the gate does not decide whether a not-accepted realization is used. They are pinned in the allowlist, so a new one fails the gate. "
-            "Re-extracting each stage with a distinct marker text per definition would settle them; that has not been done.",
+            *unsettled_part,
             "",
             "[`../tools/ledger/check_extraction.py`](../tools/ledger/check_extraction.py) runs in CI on every push. It fails when a directive has no verdict, "
             "when a probed directive has no probe record, when a directive names a shim function the shim does not define, when an extraction file requires "
             "an extraction library that is not on the reviewed list or uses `Extraction Implicit`, when the extracted OCaml applies "
             "a not-accepted realization that is not in the table of recorded uses, when a shared-text case appears that is neither recorded nor pinned, "
             "and when a recorded use, one of its quotations or a pinned case is no longer in the tree. "
-            "It passes today because the uses above are recorded and the unsettled cases are pinned, not because they are accepted.",
+            + passes_because,
         ]
     )
     summary_line = (
         f"- **Extraction realizations:** {directives} extraction directives replace Rocq definitions by unchecked OCaml text. Of {distinct} distinct "
-        f"realizations, {n_not_accepted} are known not to compute their Rocq definition on every argument, and {n_findings} uses of them reach committed "
-        f"extracted OCaml in {n_finding_stages} stages; {n_unsettled} further cases are not settled. See "
+        f"realizations, {n_not_accepted} do not compute their Rocq definition on every argument; {n_findings} uses of them reach committed "
+        f"extracted OCaml (stages concerned: {n_finding_stages}), and {n_unsettled} further cases are not settled. See "
         "[`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md#extraction-realizations)."
     )
     return section, summary_line
+
+
+def render_replay(replay: dict[str, Any], registry: list[dict[str, Any]], fig: Figures) -> tuple[str, str]:
+    """The headline row and the TCB section about the last offline replay of the stage scripts."""
+    src = replay["path"]
+    core_of = {s["dir"]: s["core"] for s in registry}
+    names = {"proof": "Proof script (`rocq/verify.sh`)", "differential": "Differential script (`diff/run_diff.sh`)"}
+    rows, failing, parts = [], [], []
+    for kind, label in names.items():
+        k = replay["kinds"][kind]
+
+        def n(key: str, value: int, what: str, kind: str = kind) -> str:
+            return fig.add(f"replay.{kind}.{key}", value, src, what, kind="relayed")
+
+        scripts = fig.add(
+            f"replay.{kind}.scripts",
+            k["stages_with_a_script"],
+            "stage directories",
+            "stages that have a script of this kind",
+        )
+        passed = n("passed", k["passed"], "entries with status `passed` whose inputs are unchanged since the replay")
+        not_passed = n("not_passed", len(k["not_passed"]), "entries with another status whose inputs are unchanged")
+        changed = fig.add(
+            f"replay.{kind}.changed",
+            len(k["inputs_changed_since_the_replay"]),
+            src,
+            "entries whose recorded input digest differs from the digest of the tree",
+        )
+        missing = fig.add(
+            f"replay.{kind}.not_replayed", len(k["not_replayed"]), src, "stages with a script and no entry"
+        )
+        days = ", ".join(
+            fig.add(f"replay.{kind}.day.{i}", d, src, "field `taken_on`", kind="relayed")
+            for i, d in enumerate(k["days"])
+        )
+        images = "; ".join(
+            f"`{name}` ({', '.join(fig.add(f'replay.{kind}.image.{name}.{i}', image_id.split(':')[-1][:12], src, 'image id (first characters)', kind='relayed') for i, image_id in enumerate(ids))})"
+            for name, ids in k["images"].items()
+        )
+        versions = ", ".join(
+            fig.add(
+                f"replay.{kind}.frama_c.{i}", v, src, "what `frama-c -version` printed in the image", kind="relayed"
+            )
+            for i, v in enumerate(k["frama_c"])
+        )
+        rows.append(
+            f"| {label} | {scripts} | {passed} | {not_passed} | {changed} | {missing} | {days or '-'} | {images or '-'} | {versions or '-'} |"
+        )
+        for item in k["not_passed"]:
+            line = item["last_line"].replace("|", "\\|")
+            fig.record(
+                f"replay.{kind}.failing.{item['stage']}",
+                {"status": item["status"], "last_line": item["last_line"]},
+                src,
+                "one entry whose script did not pass",
+                kind="relayed",
+            )
+            failing.append(
+                f"| `{core_of[item['stage']]}` | {kind} | {item['status']} | {_code(line) if line else '-'} |"
+            )
+        parts.append(
+            (kind, scripts, passed, [core_of[i["stage"]] for i in k["not_passed"]], changed, missing, versions)
+        )
+    section = "\n".join(
+        [
+            "### Replay of the stage scripts",
+            "",
+            "Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction, OCaml compilation) and a differential script "
+            "(the extracted code against stock Frama-C and C compilers). The reports committed in the stage directories were written when each "
+            "stage was built. [`../tools/ledger/replay_stage.py`](../tools/ledger/replay_stage.py) runs the scripts again in offline containers and "
+            f"records the status of each in [`../{src}`](../{src}), with the day, the image ids and a digest of the script's inputs. The ledger "
+            "runs nothing: it recomputes the digests and counts an entry only while the inputs it names are unchanged.",
+            "",
+            "| Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |",
+            *rows,
+            "",
+            "A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the "
+            "scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report "
+            "comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers "
+            "the stage's own files only, not the sibling theories it builds on or the image.",
+            "",
+            *(
+                [
+                    "Scripts that did not pass:",
+                    "",
+                    "| Core | Script | Status | Last line of the log |",
+                    "| :--- | :--- | :--- | :--- |",
+                    *failing,
+                ]
+                if failing
+                else ["No entry of the record has a status other than `passed`."]
+            ),
+        ]
+    )
+    sentences = []
+    for kind, scripts, passed, bad, changed, missing, versions in parts:
+        what = "proof scripts" if kind == "proof" else "differential scripts"
+        against = f" against stock Frama-C {versions}" if versions else ""
+        tail = f"; not passing: {', '.join(f'`{c}`' for c in bad)}" if bad else ""
+        sentences.append(
+            f"{passed} of {scripts} {what} passed{against}{tail} ({changed} changed since, {missing} not replayed)"
+        )
+    row = (
+        "| **Replay of the stage scripts** | Last offline replay: "
+        + "; ".join(sentences)
+        + f" | [`./{src}`](./{src}) ([details](./docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)) |"
+    )
+    return section, row
 
 
 def _load(path: str) -> dict[str, Any]:
@@ -773,6 +1040,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         gh_headline = "no GitHub issue snapshot committed"
         gh_sentence = "No GitHub issue snapshot is committed."
 
+    replay_section, replay_row = render_replay(summary["replay"], registry, fig)
     headline = "\n".join(
         [
             f"Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **{summary['stages']} staged theories**: "
@@ -793,6 +1061,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
             f"{hyps} `Hypothesis`, {variables} `Variable` and {contexts} `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |",
             f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
+            replay_row,
             "| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Drop-In Integration](./dropin-integration/README.md) |",
             "",
             f"Claims printed at tag `{BASELINE_TAG}` and withdrawn here until a committed file reproduces them: "
@@ -1161,14 +1430,18 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     companions = render_companions(summary, fig)
 
     dashboard = render_dashboard(registry, stages, summary, fig)
+    scope_boxes = {f"{s['dir']}/README.md": {"scope": render_scope(s, stages[s["dir"]], fig)} for s in registry}
 
     inventory = {
-        "status": "partial: the Markdown of this repository and the stage map are inventoried (stage, companion and drop-in "
-        "documents by totals only); the surfaces listed last, outside this repository, are not",
+        "status": "every surface is listed: the Markdown of this repository and the stage map from the tree (stage, "
+        "companion and drop-in documents by totals only), and the three surfaces outside the repository from the dated "
+        "snapshot under `external_surfaces`. Listed does not mean supported: a hand-written surface stays unsupported "
+        "until the ledger computes its figures",
         "generated_figures": dict(sorted(fig.entries.items())),
         "withdrawn_baseline_claims": [{"claim": c, "status": "unsupported", "reason": r} for c, r in WITHDRAWN],
         "markdown_not_treated_as_claims": [{"path": path, "reason": reason} for path, reason in claims.EXCLUDED],
         "surfaces_not_inventoried": list(PENDING_SURFACES),
+        "external_surfaces": external_surfaces(),
     }
     blocks = {
         "README.md": {
@@ -1183,9 +1456,11 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "docs/TCB_AND_BRIDGES.md": {
             "stage-audits": stage_audits,
             "self-reports": self_reports,
+            "replay": replay_section,
             "extraction-realizations": extraction_section,
         },
         "docs/verification_map.html": {"dashboard-data": dashboard},
+        **scope_boxes,
     }
     return blocks, inventory
 

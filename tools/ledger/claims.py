@@ -78,16 +78,13 @@ def scan(text: str) -> dict[str, list[dict[str, Any]]]:
 #   "counted" only totals are recorded: the entries are too many to list and belong to a later phase
 SURFACES: tuple[tuple[str, str, str], ...] = (
     ("README.md", "none", "figures appear only inside the generated blocks"),
-    (
-        "docs/TCB_AND_BRIDGES.md",
-        "listed",
-        "Section 1 is generated; the figures listed here are typed by hand and are not recomputed",
-    ),
+    ("docs/TCB_AND_BRIDGES.md", "none", "figures appear only inside the generated blocks"),
     ("docs/DOCKER_REPRODUCTION.md", "listed", "commands and their expected output; not replayed by the ledger"),
     (
         "docs/DEFECT_CATALOG.md",
         "prose",
-        "the header is generated; each table row is one defect report, and no defect has computed evidence before Phase 3",
+        "the header is generated and the prose carries no figure (a test enforces it); each table row is one defect "
+        "report, written by hand, and no defect has computed evidence before Phase 3",
     ),
     (
         "docs/PLAN_*.md",
@@ -97,8 +94,8 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
     (
         "*-verified/**/*.md",
         "counted",
-        "stage READMEs, audit documents and comparisons, written when each stage was built; their figures and statuses "
-        "are not recomputed, and no scope box is generated for them yet",
+        "stage READMEs, audit documents and comparisons, written when each stage was built; outside the generated "
+        "scope box at the top of each stage README, their figures and statuses are not recomputed",
     ),
     (
         "dropin-integration/**/*.md",
