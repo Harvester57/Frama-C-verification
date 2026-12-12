@@ -14,6 +14,24 @@
    "non_eva_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Cil_core_rocq.cond_const",
+   "Cil_core_rocq.conv_ik",
+   "Cil_core_rocq.elab",
+   "Cil_core_rocq.eval_binop",
+   "Cil_core_rocq.eval_unop",
+   "Cil_core_rocq.fold_bin",
+   "Cil_core_rocq.fold_strict",
+   "Cil_core_rocq.get_at",
+   "Cil_core_rocq.initialize",
+   "Cil_core_rocq.never_ub",
+   "Cil_core_rocq.place",
+   "Cil_core_rocq.sizeof_array",
+   "Cil_core_rocq.subst"
+  ],
+  "rows": 10
+ },
  "number": 34,
  "operations": {
   "interface": [

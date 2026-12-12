@@ -646,14 +646,18 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     files: dict[str, dict[str, Any]] = {}
     dropin = dropin_sources(root)
     stages = [build_stage(root, s, dropin) for s in registry]
+    import hooks  # imported here for the same reason
     import replays  # imported here for the same reason
     import scope  # imported here: `scope` reads this module
 
     described = scope.build(root, [s["dir"] for s in registry])
     replayed = replays.build(root, [s["dir"] for s in registry])
+    hooked = hooks.build(root)
     for st in stages:
         st["scope"] = described[st["dir"]]
         st["replay"] = replayed["by_stage"].get(st["dir"], {})
+        # What the hand-written hook tables say is called; not a measurement of what runs.
+        st["hook_tables"] = hooked["by_stage"].get(st["dir"], {"rows": 0, "functions_named": []})
         files[f"ledger/stages/{st['dir']}.json"] = st
 
     audits = [st["relayed_audit"] for st in stages]
@@ -776,6 +780,13 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     }
     summary["companions"] = companion_reports(root)
     summary["replay"] = {"path": replayed["path"], "kinds": replayed["kinds"]}
+    summary["hook_tables"] = {
+        "path": hooked["source"],
+        "totals": hooked["totals"],
+        "documents": sorted({table["document"] for table in hooked["tables"]}),
+        "stages_named": len(hooked["by_stage"]),
+        "not_declared": hooked["not_declared"],
+    }
     files["ledger/summary.json"] = summary
     return files
 

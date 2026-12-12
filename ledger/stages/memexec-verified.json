@@ -14,6 +14,16 @@
    "eva_core_v7_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Memexec_core_rocq.api_diff_base_full_zone",
+   "Memexec_core_rocq.api_rec_finalize_oct_fixed",
+   "Memexec_core_rocq.api_rec_finalize_taint_fixed",
+   "Memexec_core_rocq.api_rec_start_taint_fixed",
+   "Memexec_core_rocq.taint_memexec_output_bases_fixed"
+  ],
+  "rows": 3
+ },
  "number": 12,
  "operations": {
   "interface": [

@@ -2841,6 +2841,489 @@
    "source": "ledger/snapshots/github_issues.json",
    "value": "2026-12-11"
   },
+  "hooks.declared": {
+   "formula": "names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 341
+  },
+  "hooks.declared_by_several_modules": {
+   "formula": "unqualified names that several extracted interfaces declare; the row does not say which one it means",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 0
+  },
+  "hooks.documents": {
+   "formula": "layer documents that have a hook table",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 12
+  },
+  "hooks.dropin-integration/cil_acsl_full_v8_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 17
+   }
+  },
+  "hooks.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 14
+   }
+  },
+  "hooks.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 5
+   }
+  },
+  "hooks.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-3": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-4": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 4
+   }
+  },
+  "hooks.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-5": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 5
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 12
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 14
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-3": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 1
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-4": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 10
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-5": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 3
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-6": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 4
+   }
+  },
+  "hooks.dropin-integration/eva_ext_patch/TCB_AUDIT.md.hooks-7": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 24
+   }
+  },
+  "hooks.dropin-integration/eva_gap_v9_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 10
+   }
+  },
+  "hooks.dropin-integration/eva_gap_v9_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 24
+   }
+  },
+  "hooks.dropin-integration/eva_tail_v10_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 12
+   }
+  },
+  "hooks.dropin-integration/glue_v10_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 20
+   }
+  },
+  "hooks.dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 12
+   }
+  },
+  "hooks.dropin-integration/v4_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v5_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v6_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v6_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v6_patch/TCB_AUDIT.md.hooks-3": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v6_patch/TCB_AUDIT.md.hooks-4": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v6_patch/TCB_AUDIT.md.hooks-5": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 5,
+    "rows": 20
+   }
+  },
+  "hooks.dropin-integration/wp_full_v8_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 23
+   }
+  },
+  "hooks.dropin-integration/wp_full_v8_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 7
+   }
+  },
+  "hooks.dropin-integration/wp_full_v8_patch/TCB_AUDIT.md.hooks-3": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 15
+   }
+  },
+  "hooks.dropin-integration/wp_gap_v9_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 4,
+    "rows": 9
+   }
+  },
+  "hooks.functions_named": {
+   "formula": "such names, counted once per row",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 369
+  },
+  "hooks.not_declared": {
+   "formula": "names that no tracked extracted interface declares",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 28
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.10.Eva_infra_core_rocq.callee_compatible": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 10
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.10.Eva_infra_core_rocq.consolidate_state": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 10
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.10.Eva_infra_core_rocq.results_by_callstack": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 10
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.10.Eva_infra_core_rocq.results_is_bottom": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 10
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.10.Eva_infra_core_rocq.results_is_empty": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 10
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.11.Eva_infra_core_rocq.is_red": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 11
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.12.Eva_infra_core_rocq.apply_builtin_clobbered": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 12
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.2.Eva_infra_core_rocq.cast_int_to_float32": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 2
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.2.Eva_infra_core_rocq.eval_land": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 2
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.5.Eva_infra_core_rocq.range_lower_bound": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 5
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.5.Eva_infra_core_rocq.range_upper_bound": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 5
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.8.Eva_infra_core_rocq.eval_lval_aggregate": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 8
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1.9.Eva_infra_core_rocq.get_results_filter": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 9
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-2.1.Eva_glue_core_rocq.api_eq_coop_eval_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 1
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-2.2.Eva_glue_core_rocq.api_prec_step_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 2
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-2.3.Eva_glue_core_rocq.api_lhs_shift_msg_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 3
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-2.4.Eva_glue_core_rocq.api_help_opt_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 4
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-5.1.Apron_glue_core_rocq.api_cast_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 1
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-5.2.Apron_glue_core_rocq.api_start_call_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 2
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-5.3.Apron_glue_core_rocq.api_truncate_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 3
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-5.4.Apron_glue_core_rocq.api_reduce_itv_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 4
+  },
+  "hooks.not_declared.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-5.5.Apron_glue_core_rocq.api_env_union_fixed": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 5
+  },
+  "hooks.not_declared.dropin-integration/glue_v10_patch/TCB_AUDIT.md.hooks-1.15.pop_one_state": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 15
+  },
+  "hooks.not_declared.dropin-integration/glue_v10_patch/TCB_AUDIT.md.hooks-1.18.Fps_rocq.api_cfg_preds": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 18
+  },
+  "hooks.not_declared.dropin-integration/glue_v10_patch/TCB_AUDIT.md.hooks-1.19.Kernel_stdlib_aux_core_rocq.scanf": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 19
+  },
+  "hooks.not_declared.dropin-integration/glue_v10_patch/TCB_AUDIT.md.hooks-1.20.must_merge": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 20
+  },
+  "hooks.not_declared.dropin-integration/glue_v10_patch/TCB_AUDIT.md.hooks-1.20.true": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 20
+  },
+  "hooks.not_declared.dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md.hooks-1.6.Hptmap_core_rocq.pt_prefix": {
+   "formula": "row of the table, counted from one",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 6
+  },
+  "hooks.rows": {
+   "formula": "their rows",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 307
+  },
+  "hooks.rows_naming_a_function": {
+   "formula": "rows whose symbol column names a lower-case OCaml value in code markup",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 243
+  },
+  "hooks.stages_named": {
+   "formula": "stage directories to which at least one named function is attributed",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 30
+  },
+  "hooks.tables": {
+   "formula": "tables of `ledger/hooks.json`",
+   "kind": "computed",
+   "source": "ledger/hooks.json",
+   "value": 29
+  },
   "integration.patch_files": {
    "formula": "tracked .patch files",
    "kind": "computed",

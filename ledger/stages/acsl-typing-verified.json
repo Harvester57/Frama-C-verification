@@ -14,6 +14,19 @@
    "non_eva_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Acsl_typing_core_rocq.api_is_same_behavior",
+   "Acsl_typing_core_rocq.api_numeric_coerce",
+   "Acsl_typing_core_rocq.check_concl",
+   "Acsl_typing_core_rocq.check_hyp",
+   "Acsl_typing_core_rocq.dec_value",
+   "Acsl_typing_core_rocq.inject_Z",
+   "Acsl_typing_core_rocq.q_of_mant_exp",
+   "Acsl_typing_core_rocq.type_ptr_sub"
+  ],
+  "rows": 4
+ },
  "number": 40,
  "operations": {
   "interface": [

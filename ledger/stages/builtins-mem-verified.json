@@ -14,6 +14,18 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Builtins_mem_core_rocq.api_alloc_size_ok",
+   "Builtins_mem_core_rocq.api_builtin_is_base_aligned",
+   "Builtins_mem_core_rocq.api_read_exact_char",
+   "Builtins_mem_core_rocq.api_resolve_bases_to_free",
+   "Builtins_mem_core_rocq.api_return_pointer",
+   "Builtins_mem_core_rocq.api_return_top",
+   "Builtins_mem_core_rocq.api_zero_to_max_bytes"
+  ],
+  "rows": 6
+ },
  "number": 17,
  "operations": {
   "interface": [

@@ -32,6 +32,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 
 ### 3.1 `WpQed_core` (`23` Issues: `#154`--`#161`, `#163`, `#166`--`#179`, plus `#421`) via `wp_qed_full.patch`
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- |
 | `#154` | `src/lib/qed/term.ml` (`e_eq` / `is_eq` on `Acst`/`Aset`) | `Wp_qed_core_rocq.api_qed_eq_acst_aset` (real `QAAcst`/`QAAset`/`QAVar` array terms) |
@@ -57,9 +58,11 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#177` | `plugins/wp/src/MemTyped.ml` (`Layout.fits`), `cfgWP.ml` (`assign`, `init`) | `Wp_qed_core_rocq.api_layout_fits_typed` (enforces byte offsets, tail padding, and pointer-to-pointer pointee compatibility; `#421` `cfgWP.ml` havocs on rejected cast warnings) |
 | `#178` | `plugins/wp/src/MemTyped.ml` (`cast` under `Unsafe`), `cfgWP.ml` (`assign`, `init`) | `Wp_qed_core_rocq.api_typed_cast_sound` (rejects cross-chunk punning under `Typed+cast`; `#421` `cfgWP.ml` havocs on rejected cast warnings) |
 | `#179` | `plugins/wp/src/MemAddr.ml` (`int_of_addr`, `addr_of_int`) | `Wp_qed_core_rocq.api_int_of_addr_trunc`, `api_addr_of_int_trunc`, `ptr_modulus` (enforces pointer-width modular arithmetic) |
+<!-- END GENERATED: hooks-1 -->
 
 ### 3.2 `WpVc_core` (`7` Issues: `#219`, `#220`, `#227`--`#230`, `#234`) via `wp_vc_full.patch`
 
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- |
 | `#219` | `plugins/wp/src/cfgCalculus.ml` (`loop` assigns, `Asm` assigns) | `Wp_vc_core_rocq.api_frame` (computes sound unguarded havoc over all behavior-guarded `assigns` locations) |
@@ -69,9 +72,11 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#229` | `plugins/wp/src/TacOverflow.ml` (`select`) | `Wp_vc_core_rocq.api_tac_overflow` (emits strict `< min` lower-bound overflow condition instead of `<= min`) |
 | `#230` | `plugins/wp/src/TacCongruence.ml` (`select` on `cdiv`/`qdiv`) | `Wp_vc_core_rocq.api_tac_congruence` (guards division congruence rules with non-zero divisor and exact divisibility) |
 | `#234` | `plugins/wp/src/TacHavoc.ml` (`separated`) | `Wp_vc_core_rocq.api_tac_separated` (adds `EmptyLeft`/`EmptyRight` cases `n <= 0`, `m <= 0` and guards `OverLap` with `0 < n /\ 0 < m`) |
+<!-- END GENERATED: hooks-2 -->
 
 ### 3.3 `WpRegionWhy3_core` (`15` Issues: `#283`--`#297`, plus `#420`) via `wp_region_memval.patch` and `alias_full.patch`
 
+<!-- BEGIN GENERATED: hooks-3 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- |
 | `#283` | `plugins/region/src/memory.ml` (`included`), `plugins/wp/src/Factory.ml` (`RegionStatic`) | `Wp_region_why3_core_rocq.prune_fixed` (corrects upward parent-walk depth pruning so `&s.a` is included in `s`, and places structs with pointed-to sub-regions in `MemRegion`) |
@@ -89,6 +94,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#295` | `plugins/alias/src/abstract_state.ml` (`instantiate_summary`) | `Wp_region_why3_core_rocq.api_alias_inst_summary` (preserves global vertex identity across callee summary instantiation) |
 | `#296` | `plugins/alias/src/abstract_state.ml` (`is_included`) | `Wp_region_why3_core_rocq.api_alias_incl` (checks full-depth inclusion during loop fixpoint iteration) |
 | `#297` | `plugins/alias/src/abstract_state.ml` (`lval` cast/offset resolution) | `Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TStruct` (unifies struct base address with first-member offset-0 cast) |
+<!-- END GENERATED: hooks-3 -->
 
 ## 4. Newly Discovered Upstream Defects Tracked During Live Wiring
 

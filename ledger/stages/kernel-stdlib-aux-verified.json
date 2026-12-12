@@ -13,6 +13,42 @@
    "v6_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Kernel_stdlib_aux_core_rocq.api_ana_exn_dispatch",
+   "Kernel_stdlib_aux_core_rocq.api_ana_expand_destructors",
+   "Kernel_stdlib_aux_core_rocq.api_ana_find_offset",
+   "Kernel_stdlib_aux_core_rocq.api_ana_logic_deps_pred",
+   "Kernel_stdlib_aux_core_rocq.api_ana_loop_annot_target",
+   "Kernel_stdlib_aux_core_rocq.api_ana_may_overlap_lval",
+   "Kernel_stdlib_aux_core_rocq.api_ana_resolve_contract_label",
+   "Kernel_stdlib_aux_core_rocq.api_elide_if_goto",
+   "Kernel_stdlib_aux_core_rocq.api_encode_c_string",
+   "Kernel_stdlib_aux_core_rocq.api_fold_pand_chain",
+   "Kernel_stdlib_aux_core_rocq.api_needs_lexpr_inner_parens",
+   "Kernel_stdlib_aux_core_rocq.api_print_acsl_label",
+   "Kernel_stdlib_aux_core_rocq.api_print_attrparam",
+   "Kernel_stdlib_aux_core_rocq.api_print_c_stmt",
+   "Kernel_stdlib_aux_core_rocq.api_print_lterm",
+   "Kernel_stdlib_aux_core_rocq.api_unspec_seq_open",
+   "Kernel_stdlib_aux_core_rocq.api_var_buffer_get",
+   "Kernel_stdlib_aux_core_rocq.api_var_format_of_ikind",
+   "Kernel_stdlib_aux_core_rocq.api_var_funptr_compat",
+   "Kernel_stdlib_aux_core_rocq.api_var_infer_scanf_spec",
+   "Kernel_stdlib_aux_core_rocq.api_var_parse_precision_literal",
+   "Kernel_stdlib_aux_core_rocq.api_var_parse_scanset",
+   "Kernel_stdlib_aux_core_rocq.api_var_printf_s_precond_plan",
+   "Kernel_stdlib_aux_core_rocq.api_var_scanf_arg_dir",
+   "Kernel_stdlib_aux_core_rocq.api_var_scanf_init_plan",
+   "Kernel_stdlib_aux_core_rocq.api_var_static_string",
+   "Kernel_stdlib_aux_core_rocq.api_var_type_int_lm",
+   "Kernel_stdlib_aux_core_rocq.api_var_va_start_find_vpar",
+   "Kernel_stdlib_aux_core_rocq.lBL_RET",
+   "Kernel_stdlib_aux_core_rocq.service_graph_compute_verified",
+   "Kernel_stdlib_aux_core_rocq.vPAR_ID"
+  ],
+  "rows": 20
+ },
  "number": 48,
  "operations": {
   "interface": [

@@ -14,6 +14,13 @@
    "kernel_v11_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Cvalue_core_rocq.api_assume_pointer",
+   "Cvalue_core_rocq.api_backward_binop"
+  ],
+  "rows": 2
+ },
  "number": 4,
  "operations": {
   "interface": [

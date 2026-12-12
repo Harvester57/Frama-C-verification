@@ -14,6 +14,24 @@
    "wp_gap_v9_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Wp_gap_core_rocq.api_bitrange_land_leq_cond",
+   "Wp_gap_core_rocq.api_caveat_main_sep",
+   "Wp_gap_core_rocq.api_ptr_comparable",
+   "Wp_gap_core_rocq.api_ptr_subset",
+   "Wp_gap_core_rocq.count_nat",
+   "Wp_gap_core_rocq.driver_kind_fixed",
+   "Wp_gap_core_rocq.place_of_access",
+   "Wp_gap_core_rocq.ra_cup",
+   "Wp_gap_core_rocq.rec_ddata_entries_fixed",
+   "Wp_gap_core_rocq.refusage_fixed",
+   "Wp_gap_core_rocq.tu_global_addrof",
+   "Wp_gap_core_rocq.wg_refusage_param_fixed",
+   "Wp_gap_core_rocq.wprte_missing_fixed"
+  ],
+  "rows": 9
+ },
  "number": 49,
  "operations": {
   "interface": [

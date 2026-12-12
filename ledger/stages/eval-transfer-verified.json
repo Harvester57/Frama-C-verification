@@ -14,6 +14,15 @@
    "eva_core_v7_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Eval_transfer_core_rocq.bf_abs",
+   "Eval_transfer_core_rocq.inject_range",
+   "Eval_transfer_core_rocq.mem",
+   "Eval_transfer_core_rocq.reduce_one_arg"
+  ],
+  "rows": 3
+ },
  "number": 26,
  "operations": {
   "interface": [

@@ -139,6 +139,49 @@ Scripts that did not pass:
 | `Engine_core` | differential | failed | `[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)` |
 <!-- END GENERATED: replay -->
 
+<!-- BEGIN GENERATED: hook-tables (python tools/ledger/render_docs.py) -->
+### Hook tables of the drop-in layers
+
+The audit document of a drop-in layer lists, row by row, which upstream function is routed to which extracted function. Those tables are now data: [`../ledger/hooks.json`](../ledger/hooks.json) holds their cells, and `12` layer documents render them from it. The rows were written by hand when each layer was built. They say what the author of the patch intended, not what runs: whether a named function is called on live data is measured by the coverage run and the wiring audit of Phase 2, and no class is derived from these tables. Their wording and figures stay counted as hand-written in the claims inventory.
+
+| Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | Declared by several, attributed to none | Not declared | Stages with an attributed function |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `29` | `307` | `243` | `369` | `341` | `0` | `28` | `30` |
+
+Names that no extracted interface of this repository declares (a table that no longer matches the code, a name of hand-written code, or a module extracted elsewhere):
+
+| Layer document | Table | Row | Name | Status |
+| :--- | :--- | ---: | :--- | :--- |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `2` | `Eva_infra_core_rocq.eval_land` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `2` | `Eva_infra_core_rocq.cast_int_to_float32` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `5` | `Eva_infra_core_rocq.range_lower_bound` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `5` | `Eva_infra_core_rocq.range_upper_bound` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `8` | `Eva_infra_core_rocq.eval_lval_aggregate` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `9` | `Eva_infra_core_rocq.get_results_filter` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.consolidate_state` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.results_is_bottom` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.results_is_empty` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.results_by_callstack` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.callee_compatible` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `11` | `Eva_infra_core_rocq.is_red` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `12` | `Eva_infra_core_rocq.apply_builtin_clobbered` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-2` | `1` | `Eva_glue_core_rocq.api_eq_coop_eval_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-2` | `2` | `Eva_glue_core_rocq.api_prec_step_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-2` | `3` | `Eva_glue_core_rocq.api_lhs_shift_msg_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-2` | `4` | `Eva_glue_core_rocq.api_help_opt_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `1` | `Apron_glue_core_rocq.api_cast_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `2` | `Apron_glue_core_rocq.api_start_call_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `3` | `Apron_glue_core_rocq.api_truncate_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `4` | `Apron_glue_core_rocq.api_reduce_itv_fixed` | not declared |
+| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `5` | `Apron_glue_core_rocq.api_env_union_fixed` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `15` | `pop_one_state` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `18` | `Fps_rocq.api_cfg_preds` | module not extracted here |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `19` | `Kernel_stdlib_aux_core_rocq.scanf` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `20` | `must_merge` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `20` | `true` | not declared |
+| [`hptmap_kernel_patch`](../dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md) | `hooks-1` | `6` | `Hptmap_core_rocq.pt_prefix` | not declared |
+<!-- END GENERATED: hook-tables -->
+
 <!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->
 ### Extraction realizations
 

@@ -12,6 +12,15 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Mthread_core_rocq.api_can_thread_interfere",
+   "Mthread_core_rocq.api_cfg_locks_pre",
+   "Mthread_core_rocq.api_compute_shared_bases",
+   "Mthread_core_rocq.api_interf_is_included"
+  ],
+  "rows": 4
+ },
  "number": 23,
  "operations": {
   "interface": [

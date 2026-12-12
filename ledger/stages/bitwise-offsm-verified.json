@@ -15,6 +15,20 @@
    "eva_tail_v10_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Bitwise_offsm_rocq.api_bw_store",
+   "Bitwise_offsm_rocq.api_ov_inject",
+   "Bitwise_offsm_rocq.api_ov_read_bit",
+   "Bitwise_offsm_rocq.mk_norm_slice",
+   "Bitwise_offsm_rocq.om_size",
+   "Bitwise_offsm_rocq.ov_map2",
+   "Bitwise_offsm_rocq.ov_sign_bit",
+   "Bitwise_offsm_rocq.ov_signed_default",
+   "Bitwise_offsm_rocq.slice_restrict"
+  ],
+  "rows": 5
+ },
  "number": 14,
  "operations": {
   "interface": [

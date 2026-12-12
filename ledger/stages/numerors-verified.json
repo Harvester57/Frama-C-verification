@@ -14,6 +14,24 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Numerors_core_rocq.api_elementary_abs",
+   "Numerors_core_rocq.api_itv_abs_bounds",
+   "Numerors_core_rocq.api_itv_sqrt",
+   "Numerors_core_rocq.api_linear_exact",
+   "Numerors_core_rocq.api_pow2_of",
+   "Numerors_core_rocq.backward_eq_v",
+   "Numerors_core_rocq.backward_le_v",
+   "Numerors_core_rocq.cast_v",
+   "Numerors_core_rocq.constant_v",
+   "Numerors_core_rocq.double_interval_v",
+   "Numerors_core_rocq.int_cast_v",
+   "Numerors_core_rocq.normal_range",
+   "Numerors_core_rocq.sqrt_v"
+  ],
+  "rows": 10
+ },
  "number": 30,
  "operations": {
   "interface": [

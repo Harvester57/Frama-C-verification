@@ -12,6 +12,10 @@
    "v5_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [],
+  "rows": 0
+ },
  "number": 33,
  "operations": {
   "interface": [

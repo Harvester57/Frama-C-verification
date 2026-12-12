@@ -14,6 +14,26 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Init_scoping_core_rocq.api_bs_of_list",
+   "Init_scoping_core_rocq.api_cell_is_top_byte",
+   "Init_scoping_core_rocq.api_enter_block",
+   "Init_scoping_core_rocq.api_float64_allows_inf",
+   "Init_scoping_core_rocq.api_float64_allows_nan",
+   "Init_scoping_core_rocq.api_init_global",
+   "Init_scoping_core_rocq.api_is_clobbered",
+   "Init_scoping_core_rocq.api_lib_entry_float32",
+   "Init_scoping_core_rocq.api_lib_entry_float64",
+   "Init_scoping_core_rocq.api_lib_entry_global",
+   "Init_scoping_core_rocq.api_memset_bytes",
+   "Init_scoping_core_rocq.api_read_raw",
+   "Init_scoping_core_rocq.bs_mem_b",
+   "Init_scoping_core_rocq.c_type_has_volatile",
+   "Init_scoping_core_rocq.subst_base_set"
+  ],
+  "rows": 6
+ },
  "number": 20,
  "operations": {
   "interface": [

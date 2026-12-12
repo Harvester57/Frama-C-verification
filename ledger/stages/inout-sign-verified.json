@@ -13,6 +13,19 @@
    "eva_tail_v10_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Inout_sign_core_rocq.api_catenate",
+   "Inout_sign_core_rocq.api_io",
+   "Inout_sign_core_rocq.api_io_assume",
+   "Inout_sign_core_rocq.api_io_entry_state",
+   "Inout_sign_core_rocq.api_io_finalize_call",
+   "Inout_sign_core_rocq.api_io_view",
+   "Inout_sign_core_rocq.insert_itv",
+   "Inout_sign_core_rocq.itv_of_list"
+  ],
+  "rows": 3
+ },
  "number": 27,
  "operations": {
   "interface": [

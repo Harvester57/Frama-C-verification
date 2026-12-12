@@ -30,6 +30,7 @@ Every patched site routes live Frama-C AST, type, value, memory-zone, graph, thr
 
 ### 3A. Stage 50 Live Defects (`10/10`: `#430`--`#439`)
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Defect | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :---: | :--- | :--- |
 | `EG-1` | `#430` | `src/kernel/services/abstract_interp/base.ml` (`alignof`) | `Eva_gap_core_rocq.api_base_alignof_abs` (live `Absolute { start }` bit offset converted to byte alignment) |
@@ -42,11 +43,13 @@ Every patched site routes live Frama-C AST, type, value, memory-zone, graph, thr
 | `EG-8` | `#437` | `plugins/eva/src/domains/simple_memory.ml` (`Make_Memory.remove`) | `Eva_gap_core_rocq.api_sm_remove` (live `SMRTop` / `SMRBases` target and sorted memory map returning `SMROk sm_top` instead of raising `Abstract_interp.Error_Top`) |
 | `EG-9` | `#438` | `plugins/eva/src/domains/domain_mode.ml` (`Mode.pretty`) | `Eva_gap_core_rocq.api_domain_mode_pretty` (live `mode` permissions mapped to `DMDisabled`/`DMEnabled`/`DMRestricted`, eliminating `Datatype.undefined` assertion failure) |
 | `EG-10` | `#439` | `src/lib/arithmetic/rational.ml` (`of_string`), `plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml` (`constant`) | `Eva_gap_core_rocq.api_rational_of_string` (live parsed `RSLHex`/`RSLDec`/`RSLDecHugeExp`/`RSLDecTinyExp` literal handling `0x...p...` and `0e<huge>`), `Eva_gap_core_rocq.api_numerors_classify_str_bytes` and `api_numerors_rational_of_string_guard` (live ASCII bytes and finite `num_literal` guard in Numerors) |
+<!-- END GENERATED: hooks-1 -->
 
 ### 3B. Upgrade of All 24 Section 3B Structural OCaml Glue Fixes (`24 -> 0` Residual Structural Glue)
 
 All `24` structural OCaml glue fixes previously listed in [`../eva_ext_patch/TCB_AUDIT.md`](../eva_ext_patch/TCB_AUDIT.md) Section 3B are now upgraded additively so live Frama-C inputs flow directly through `Eva_gap_core_rocq.api_glue_fix_*`, reducing residual Section 3B structural glue in the composed stack from **`24` to `0`** while maintaining **`67/67`** `eva_ext_patch` defect and control checks passing:
 
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :---: | :--- | :--- |
 | `#49` | `plugins/eva/src/domains/cvalue/builtins_memory.ml` (`frama_c_memset_imprecise`) | `Eva_gap_core_rocq.api_glue_fix_49` (live reachability of base `state` and tail `state'`) |
@@ -73,6 +76,7 @@ All `24` structural OCaml glue fixes previously listed in [`../eva_ext_patch/TCB
 | `#101` | `plugins/eva/src/engine/transfer_stmt.ml` (`compute_call_ref`) | `Eva_gap_core_rocq.api_glue_fix_101` (live state index list and `Frama_C_mutex_unlock` sync-point flag) |
 | `#103` | `plugins/eva/src/mthread/mt_analysis_hooks.ml` (`hook_thread_creation`, `hook_thread_start_suspend`) | `Eva_gap_core_rocq.api_glue_fix_103` (live candidate `kf` / thread ID lists for imprecise targets) |
 | `#124` | `plugins/eva/src/engine/transfer_logic.ml` (`emit_postcond_status`) | `Eva_gap_core_rocq.api_glue_fix_124` (live `PostUseSpec` vs `PostBody` kind driving `ValidUnderHyps = 1` vs `Valid = 2`) |
+<!-- END GENERATED: hooks-2 -->
 
 ## 4. Residual Unverified Adapter Trust Assumptions
 
