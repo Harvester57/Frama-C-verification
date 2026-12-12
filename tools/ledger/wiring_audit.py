@@ -175,9 +175,30 @@ def run_fixtures(image: str) -> tuple[list[str], dict[str, Any]]:
     return problems, report
 
 
-def pack(fork: Path) -> tuple[bytes, int]:
-    """The fork's working tree as a tar archive: tracked files as on disk, modes of the git index."""
-    listed = run(["git", "-C", str(fork), "ls-files", "-s", "-z"]).stdout.split("\0")
+def fork_checkout(fork: Path) -> dict[str, Any]:
+    """Which commit of the fork a measurement reads, and whether its tracked files differ from it.
+
+    `origin_verified_main` is the remote-tracking branch as this checkout last fetched it (no fetch
+    is made here); the measurement is of the published branch only when it equals `commit` and
+    `tracked_changes` is 0.
+    """
+    head = run(["git", "-C", str(fork), "rev-parse", "HEAD"])
+    origin = run(["git", "-C", str(fork), "rev-parse", "--verify", "--quiet", "refs/remotes/origin/verified-main"])
+    status = run(["git", "-C", str(fork), "status", "--porcelain", "--untracked-files=no"])
+    if head.returncode != 0 or status.returncode != 0:
+        raise SystemExit(f"{fork} is not a git checkout: {head.stderr.strip()[:200]}")
+    return {
+        "commit": head.stdout.strip(),
+        "tracked_changes": sum(1 for line in status.stdout.splitlines() if line.strip()),
+        "origin_verified_main": origin.stdout.strip() if origin.returncode == 0 else "",
+    }
+
+
+def pack(fork: Path, *paths: str) -> tuple[bytes, int]:
+    """The fork's working tree as a tar archive: tracked files as on disk, modes of the git index.
+
+    With `paths`, only the tracked files under them (used for a directory of this repository)."""
+    listed = run(["git", "-C", str(fork), "ls-files", "-s", "-z", "--", *paths]).stdout.split("\0")
     packed = io.BytesIO()
     count = 0
     with tarfile.open(fileobj=packed, mode="w") as tar:
@@ -244,9 +265,11 @@ def main() -> int:
             print("\n".join(unread(report)))
             return 1
         result = wiring.summarize(report, args.fork, manifest_digest(args.fork), image)
+        result["fork_checkout"] = fork_checkout(args.fork)
         ledgerlib.write_text(args.out, ledgerlib.dump_json(result))
         print(f"wrote {args.out}")
         return 0
+    checkout = fork_checkout(args.fork)
     archive, count = pack(args.fork)
     print(f"packed {count} files of {args.fork}", flush=True)
     script = _FORK.replace("BUILD_AUDIT", _BUILD_AUDIT)
@@ -273,6 +296,10 @@ def main() -> int:
     import wiring  # the post-processing lives with the ledger code: it needs the manifest and the stages
 
     result = wiring.summarize(report, args.fork, manifest_digest(args.fork), image)
+    if fork_checkout(args.fork) != checkout:
+        print("the fork checkout changed while the audit ran; no record written")
+        return 1
+    result["fork_checkout"] = checkout
     ledgerlib.write_text(args.out, ledgerlib.dump_json(result))
     print(f"wrote {args.out}")
     return 0

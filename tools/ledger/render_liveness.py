@@ -32,7 +32,11 @@ RULE = {
     "drops the result, or the fork holds no module of the stage. The stage has a differential report.",
     "D": "The same, in a stage that has no differential report.",
 }
-SUITES = {"harness": "The fork's assessment", "ptests": "The upstream test suites"}
+SUITES = {
+    "harness": "The fork's assessment",
+    "ptests": "The upstream test suites",
+    "fc_certc": "fc-certc on the `cil-clight-bridge` showcase",
+}
 KIND_COLUMNS = (
     ("analysis_default", "Analyses asking for no verified domain"),
     ("analysis_verified_domain", "Analyses asking for a verified domain"),
@@ -80,6 +84,25 @@ def class_figures(live: dict[str, Any], fig: Any) -> dict[str, str]:
     }
 
 
+def checkout(live: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
+    """Whether the measured tree is the fork's published branch, as the two records state it.
+
+    `published`: both records read the same commit, no tracked file differed from it, and it was
+    `origin/verified-main` in the measuring checkout. `local`: they name a commit, and not that.
+    `unrecorded`: a record names no commit (taken before the field existed)."""
+    found = live.get("fork_checkout") or {}
+    coverage, wiring_ = found.get("coverage"), found.get("wiring")
+    if not coverage or not wiring_:
+        return "unrecorded", None
+    if (
+        coverage == wiring_
+        and coverage["tracked_changes"] == 0
+        and coverage["commit"] == coverage["origin_verified_main"]
+    ):
+        return "published", coverage
+    return "local", coverage
+
+
 def readme_row(live: dict[str, Any], own: str, fig: Any) -> str:
     """The row `Use inside Frama-C` of the README headline. `own` is the printed count of stage operations."""
     records = f"[`./{COVERAGE}`](./{COVERAGE}), [`./{AUDIT}`](./{AUDIT})"
@@ -87,9 +110,24 @@ def readme_row(live: dict[str, Any], own: str, fig: Any) -> str:
         return f"| **Use inside Frama-C** | No class is computed: {live['why_not']} | {records} |"
     figures = class_figures(live, fig)
     taken = fig.add("liveness.taken_on", live["taken_on"]["coverage"], COVERAGE, "`taken_on` field", kind="relayed")
+    state, read = checkout(live)
+    if state == "published" and read:
+        commit = fig.add(
+            "liveness.fork_commit", read["commit"][:10], COVERAGE, "`fork_checkout.commit`", kind="relayed"
+        )
+        where = (
+            f"on commit {commit} of the {FORK}, the head of its published branch `verified-main` in the checkout "
+            "that was measured"
+        )
+    elif state == "local":
+        where = f"in a local checkout of the {FORK} that is not its published branch (see the method)"
+    else:
+        where = (
+            f"in the working tree of a local checkout of the {FORK}, which the records identify by a content digest "
+            "and by no commit (so not necessarily the fork's published branch)"
+        )
     return (
-        f"| **Use inside Frama-C** | Measured on {taken} in the working tree of a local checkout of the {FORK}, which "
-        "the records identify by a content digest and by no commit (so not necessarily the fork's published branch), "
+        f"| **Use inside Frama-C** | Measured on {taken} {where}, "
         f"while its own assessment and the upstream test suites ran. Of the {own} stage operations: {figures['A1']} class A1 (called by analyses in the default "
         "configuration, with no hand-written result beside the extracted one in the calling function), "
         f"{figures['A2']} class A2 (the same inside a verified Eva domain that an analysis must ask for), "
@@ -195,22 +233,57 @@ def section(
 
     digest = cov("manifest_digest", live["manifest_digest"][:12], "first 12 digits of `manifest_digest`")
     image = cov("image", live["image"]["coverage"][:19], "first digits of `image`")
+    state, read = checkout(live)
+    compare = "`python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare."
+    if state == "published" and read:
+        which = (
+            f"That state is commit {cov('fork_commit', read['commit'][:10], '`fork_checkout.commit`')} of the fork "
+            "with no tracked file changed, which was the head of `origin/verified-main` in the checkout that was "
+            "measured; both records name it."
+        )
+    elif state == "local" and read:
+        which = (
+            f"The records name commit {cov('fork_commit', read['commit'][:10], '`fork_checkout.commit`')} of the "
+            f"fork with {cov('fork_tracked_changes', read['tracked_changes'], '`fork_checkout.tracked_changes`')} "
+            "tracked files changed from it, or two different commits: the measured state is not the fork's "
+            f"published branch `verified-main`. {compare}"
+        )
+    else:
+        which = (
+            "That state is the working tree of a local checkout of the fork, packed as it stood on disk. The records "
+            "identify it only by that digest, computed over the checksums its manifest lists and its patched files, "
+            "and name no commit: they do not show that it is the state of the fork's published branch `verified-main`. "
+            + compare
+        )
+    certc = compared.get("fc_certc")
+    if totals["functions_not_instrumented"]:
+        outside = (
+            f"{cov('functions_not_instrumented', totals['functions_not_instrumented'], 'functions of a directory no run instrumented')} "
+            "of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run "
+            "instrumented, are not counted. "
+        )
+    elif certc:
+        outside = (
+            "The fork builds one directory (`verified/fc_certc`) with a script of its own, and neither suite runs its "
+            "validator: its calls were counted on a workload of its own, the showcase of `cil-clight-bridge` in this "
+            "repository certified by the fork's copy of fc-certc "
+            "([`../tools/ledger/coverage_certc.py`](../tools/ledger/coverage_certc.py)), whose report was the same "
+            "with and without the wrappers. Its processes are not analyses. "
+        )
+    else:
+        outside = ""
     lines += [
         f"What the {FORK} does with each stage operation was measured on one state of it (manifest content digest "
         f"{digest}, image {image}, Frama-C {cov('frama_c', live['frama_c'], '`frama_c` field')}), in two ways. "
-        "That state is the working tree of a local checkout of the fork, packed as it stood on disk. The records "
-        "identify it only by that digest, computed over the checksums its manifest lists and its patched files, and name "
-        "no commit: they do not show that it is the state of the fork's published branch `verified-main`. "
-        "`python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.",
+        + which,
         "",
         f"**Calls** ([`../{COVERAGE}`](../{COVERAGE}), taken {cov('taken_on', live['taken_on']['coverage'], '`taken_on` field')} "
         "by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every "
         "extracted module counted the calls that cross its interface while the fork's assessment and the upstream test "
         f"suites ran. The {cov('modules', totals['modules'], 'extracted interfaces listed by the manifest of the fork')} "
         f"extracted interfaces declare {cov('functions', totals['functions'], 'top-level functions they declare')} "
-        f"top-level functions in {cov('directories', totals['directories'], 'directories holding them')} directories; "
-        f"{cov('functions_not_instrumented', totals['functions_not_instrumented'], 'functions of a directory with no dune library')} "
-        "of them, in a directory that the fork does not build with dune (`verified/fc_certc`), are not counted. "
+        f"top-level functions in {cov('directories', totals['directories'], 'directories holding them')} directories. "
+        + outside
         + (
             f"The {cov('values_in_nested_modules', totals['values_in_nested_modules'], 'val declarations inside nested modules of the interfaces')} "
             "values declared in nested modules have no entry. "

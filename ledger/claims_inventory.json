@@ -3415,7 +3415,7 @@
    "value": 16423
   },
   "liveness.coverage.functions_not_instrumented": {
-   "formula": "functions of a directory with no dune library",
+   "formula": "functions of a directory no run instrumented",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 660

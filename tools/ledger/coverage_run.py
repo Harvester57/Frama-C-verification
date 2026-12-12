@@ -20,11 +20,18 @@ The tracked files of the checkout, as they are on disk, are copied into a contai
 
 `comparison.json` holds the result of step 6; `live_coverage.py --import` refuses a run whose
 comparison is not clean.
+
+With `--certc DIR`, the counts that `coverage_certc.py` took on the same tree in its own image (the
+fork builds `verified/fc_certc` with its own script, not with dune) are collected as the suite
+`fc_certc`, and its comparison is copied next to `comparison.json`. `fork_checkout.json` names the
+commit of the checkout and how many tracked files differ from it; the run is refused when that
+changed while it ran.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import tempfile
@@ -159,8 +166,14 @@ opam exec -- python3 /tmp/src/compare.py > /tmp/out/compare.log 2>&1; compared=$
 step "$(tail -1 /tmp/out/compare.log | cut -c1-400)"
 
 base=$(python3 -c 'import json; print(json.load(open("verified/VERIFIED_MANIFEST.json"))["upstream_base_commit"])')
+CERTC=""
+if [ -f /tmp/src/certc_counts.tar ]; then
+  mkdir -p /tmp/cov/fc_certc && tar -xf /tmp/src/certc_counts.tar -C /tmp/cov/fc_certc || exit 98
+  CERTC="--suite fc_certc=/tmp/cov/fc_certc"
+  step "fc_certc counts: $(ls /tmp/cov/fc_certc | wc -l) files"
+fi
 opam exec -- python3 $INSTRUMENT collect --root /tmp/work --digest "$(cat /tmp/out/digest.txt)" \
-  --suite harness=/tmp/cov/harness --suite ptests=/tmp/cov/ptests --out /tmp/out/live_coverage.json \
+  --suite harness=/tmp/cov/harness --suite ptests=/tmp/cov/ptests $CERTC --out /tmp/out/live_coverage.json \
   --meta "image=IMAGE_ID" --meta "frama_c=$(frama-c -version)" --meta "taken_on=$(date -u +%Y-%m-%d)" \
   --meta "upstream_base_commit=$base" > /tmp/out/collect.log 2>&1
 step "collect exit $?"
@@ -177,12 +190,17 @@ def main() -> int:
     parser.add_argument("--image", required=True)
     parser.add_argument("--out-dir", type=Path, required=True, help="where reports, logs and raw counts are copied")
     parser.add_argument("--jobs", type=int, default=8)
+    parser.add_argument("--certc", type=Path, default=None, help="output directory of coverage_certc.py on this tree")
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
     image = wiring_audit.run(["docker", "image", "inspect", "--format", "{{.Id}}", args.image]).stdout.strip()
     if not image.startswith("sha256:"):
         print(f"no such image: {args.image}")
         return 2
+    if args.certc and not (args.certc / "counts.tar").is_file():
+        print(f"{args.certc} holds no counts.tar of coverage_certc.py")
+        return 2
+    checkout = wiring_audit.fork_checkout(args.fork)
     archive, count = wiring_audit.pack(args.fork)
     print(f"packed {count} files of {args.fork}", flush=True)
     script = _INNER.replace("JOBS", str(args.jobs)).replace("IMAGE_ID", image)
@@ -202,6 +220,8 @@ def main() -> int:
             (staged / "coverage_instrument.py").write_bytes((HERE / "coverage_instrument.py").read_bytes())
             (staged / "compare.py").write_text(_COMPARE, encoding="utf-8", newline="\n")
             (staged / "ptests.py").write_text(_PTESTS.replace("JOBS", str(args.jobs)), encoding="utf-8", newline="\n")
+            if args.certc:
+                (staged / "certc_counts.tar").write_bytes((args.certc / "counts.tar").read_bytes())
             copied = wiring_audit.run(["docker", "cp", str(staged), f"{container}:/tmp/src"])
             if copied.returncode != 0:
                 print("docker cp failed:", copied.stderr[-300:])
@@ -213,6 +233,14 @@ def main() -> int:
         wiring_audit.run(["docker", "cp", f"{container}:/tmp/out/.", str(args.out_dir)])
         if ran.returncode == 96:
             print("the instrumented build did not behave as the baseline: see comparison.json; nothing to import")
+        if args.certc:
+            (args.out_dir / "certc_comparison.json").write_bytes((args.certc / "certc_comparison.json").read_bytes())
+        if wiring_audit.fork_checkout(args.fork) != checkout:
+            print("the fork checkout changed while the run went on; nothing to import")
+            return 3
+        (args.out_dir / "fork_checkout.json").write_text(
+            json.dumps(checkout, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
         return ran.returncode
     finally:
         wiring_audit.run(["docker", "rm", "-f", container])

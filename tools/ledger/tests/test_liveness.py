@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -325,6 +326,132 @@ def test_coverage_import_refuses_a_run_that_changed_a_tally(change: dict[str, An
         live_coverage.reduce(_report(b"", b""), {**_CLEAN, **change})
     kept = live_coverage.reduce(_report(b"", b""), _CLEAN)["compared_with_the_uninstrumented_build"]
     assert kept["sections_identical"] == 2 and kept["sections_different"] == ["manifest_audit"]
+
+
+_CERTC = {
+    "manifest_digest": "d" * 64, "image": "sha256:certc", "workload": "the showcase", "baseline": "the same files",
+    "reports_identical": True, "differences_count": 0, "status": ["passed", "passed"], "cases": {"showcase_total": 5},
+}  # fmt: skip
+
+
+@pytest.mark.unit
+def test_fc_certc_counts_are_imported_only_with_a_clean_comparison_of_the_same_tree() -> None:
+    counted = {**_report(b"", b""), "suites": {"fc_certc": {"distinct_command_lines": {"other": 3}}}}
+    for report, certc in (
+        (counted, None),  # counts without the comparison
+        (_report(b"", b""), _CERTC),  # a comparison without the counts
+        (counted, {**_CERTC, "manifest_digest": "e" * 64}),  # another tree
+        (counted, {**_CERTC, "reports_identical": False, "differences_count": 2}),  # the wrapper changed a verdict
+    ):
+        with pytest.raises(SystemExit):
+            live_coverage.reduce(report, _CLEAN, certc=certc)
+    read = {"commit": "c" * 40, "tracked_changes": 0, "origin_verified_main": "c" * 40}
+    kept = live_coverage.reduce(counted, _CLEAN, certc=_CERTC, checkout=read)
+    assert kept["compared_with_the_uninstrumented_build"]["fc_certc"]["reports_identical"] is True
+    assert kept["fork_checkout"] == read
+    assert live_coverage.reduce(_report(b"", b""), _CLEAN)["compared_with_the_uninstrumented_build"]["fc_certc"] is None
+
+
+def _fork_with_a_tool(root: Path) -> None:
+    """A dune library and the directory `verified/fc_certc`, which has no dune file."""
+    files = []
+    for directory, module in (("src/cores", "core_rocq"), ("verified/fc_certc", "tool_rocq")):
+        (root / directory).mkdir(parents=True)
+        (root / directory / f"{module}.ml").write_text("let f x = x\nlet k = 1\n", encoding="utf-8")
+        (root / directory / f"{module}.mli").write_text("val f : int -> int\nval k : int\n", encoding="utf-8")
+        files += [
+            {"path": f"{directory}/{module}.{ext}", "kind": "extracted_core", "sha256": "0" * 64}
+            for ext in ("ml", "mli")
+        ]
+    (root / "src" / "cores" / "dune").write_text("(library (name cores))\n", encoding="utf-8")
+    (root / "verified" / "VERIFIED_MANIFEST.json").write_text(
+        json.dumps({"files": files, "patched_upstream_files": {}}), encoding="utf-8"
+    )
+
+
+@pytest.mark.unit
+def test_fc_certc_is_wrapped_only_on_request_and_counted_only_by_its_own_suite(tmp_path: Path) -> None:
+    root = tmp_path / "fork"
+    _fork_with_a_tool(root)
+    tool = root / "verified" / "fc_certc"
+    assert coverage_instrument.apply(root) == 0
+    assert (root / "src" / "cores" / "core_rocq_uninstrumented.ml").is_file()
+    assert not (tool / "tool_rocq_uninstrumented.ml").exists()
+    assert coverage_instrument.apply(root, "verified/fc_certc") == 0
+    assert (tool / "tool_rocq_uninstrumented.ml").is_file() and (tool / "verified_cov_rt_fc_certc.ml").is_file()
+    assert "Verified_cov_rt_fc_certc.count" in (tool / "tool_rocq.ml").read_text(encoding="utf-8")
+    with pytest.raises(SystemExit):
+        coverage_instrument.apply(root, "src/cores")
+
+    def collected(*suites: str) -> dict[str, Any]:
+        out = tmp_path / "out.json"
+        dirs = []
+        for name in suites:
+            (tmp_path / name).mkdir(exist_ok=True)
+            dirs.append((name, tmp_path / name))
+        coverage_instrument.collect(root, dirs, out, "d" * 64, {}, root.as_posix())
+        report = json.loads(out.read_text(encoding="utf-8"))
+        return {r["directory"]: r["instrumented"] for r in report["functions"] if r["kind"] == "function"}
+
+    assert collected("harness") == {"src/cores": True, "verified/fc_certc": False}
+    assert collected("harness", "fc_certc") == {"src/cores": True, "verified/fc_certc": True}
+
+
+@pytest.mark.unit
+def test_the_fc_certc_comparison_skips_timings_and_unstable_fields_only(tmp_path: Path) -> None:
+    import coverage_certc
+
+    script = tmp_path / "compare.py"
+    script.write_text(coverage_certc._COMPARE, encoding="utf-8")
+    (tmp_path / "digest.txt").write_text("d" * 64 + "\n", encoding="utf-8")
+
+    def report(validated: int, ms: float, sha: str, verdict: str) -> dict[str, Any]:
+        return {
+            "status": "passed",
+            "showcase_total": 1,
+            "total_functions_validated": validated,
+            "pipeline_seconds": ms,
+            "showcase_modules": [
+                {"name": "m", "ccomp_median_ms": ms, "ccomp_vs_gcc_o2_ratio": ms / 10, "binary_sha256": sha,
+                 "verdict": verdict, "log": f"/tmp/run{ms}/x.c ok"}
+            ],
+        }  # fmt: skip
+
+    def compare(wrapped: dict[str, Any]) -> dict[str, Any]:
+        for name, data in (
+            ("certc_baseline.json", report(7, 1.0, "a", "accepted")),
+            ("certc_baseline2.json", report(7, 2.0, "b", "accepted")),
+            ("certc_wrapped.json", wrapped),
+        ):
+            (tmp_path / name).write_text(json.dumps(data), encoding="utf-8")
+        subprocess.run([sys.executable, "-I", str(script), "sha256:i", str(tmp_path)], capture_output=True)
+        return dict(json.loads((tmp_path / "certc_comparison.json").read_text(encoding="utf-8")))
+
+    same = compare(report(7, 3.0, "c", "accepted"))
+    assert same["reports_identical"] and same["unstable_between_baselines"] == [".showcase_modules[].binary_sha256"]
+    assert same["cases"] == {"showcase_total": 1} and same["manifest_digest"] == "d" * 64
+    assert same["left_out_as_timings"] == ["ccomp_median_ms", "ccomp_vs_gcc_o2_ratio", "pipeline_seconds"]
+    assert [d["path"] for d in compare(report(6, 3.0, "c", "accepted"))["differences"]] == [
+        ".total_functions_validated"
+    ]
+    assert [d["path"] for d in compare(report(7, 3.0, "c", "rejected"))["differences"]] == [
+        ".showcase_modules[0].verdict"
+    ]
+
+
+@pytest.mark.unit
+def test_fork_checkout_names_the_commit_and_the_tracked_changes(tmp_path: Path) -> None:
+    fork = tmp_path / "fork"
+    fork.mkdir()
+    (fork / "a.ml").write_text("let a = 1\n", encoding="utf-8")
+    _git(fork, "init", "-q")
+    _git(fork, "add", "-A")
+    _git(fork, "commit", "-qm", "base")
+    head = subprocess.run(["git", "-C", str(fork), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    assert wiring_audit.fork_checkout(fork) == {"commit": head, "tracked_changes": 0, "origin_verified_main": ""}
+    (fork / "a.ml").write_text("let a = 2\n", encoding="utf-8")
+    (fork / "untracked.ml").write_text("let b = 1\n", encoding="utf-8")
+    assert wiring_audit.fork_checkout(fork)["tracked_changes"] == 1
 
 
 # ---------------------------------------------------------------------------- classes
@@ -699,23 +826,133 @@ def test_wording_of_a_stage_never_claims_more_than_its_record() -> None:
 
 
 @pytest.mark.unit
-def test_wording_never_says_the_measured_fork_state_is_the_published_one() -> None:
-    """The records name a content digest and no commit, so the text says the published branch may differ."""
+def test_wording_says_the_published_branch_only_when_both_records_read_it() -> None:
+    """The text names the published branch only for a clean checkout of `origin/verified-main` in both records."""
     summary = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "summary.json"))
     live = summary["liveness"]
     if not live["measured"]:
         pytest.skip("no class is computed on this tree")
-    row = render_liveness.readme_row(live, "`1`", _Figures())
-    assert "working tree of a local checkout" in row and "by no commit" in row
-    assert "not necessarily the fork's published branch" in row
+    c = "c" * 40
+    clean = {"commit": c, "tracked_changes": 0, "origin_verified_main": c}
+    cases = {
+        "unrecorded": {"coverage": None, "wiring": None},
+        "published": {"coverage": clean, "wiring": clean},
+        "local": {"coverage": {**clean, "tracked_changes": 3}, "wiring": {**clean, "tracked_changes": 3}},
+        "behind": {"coverage": {**clean, "origin_verified_main": "e" * 40}, "wiring": clean},
+    }
+    rows = {
+        name: render_liveness.readme_row({**live, "fork_checkout": found}, "`1`", _Figures())
+        for name, found in cases.items()
+    }
+    assert "by no commit" in rows["unrecorded"] and "not necessarily the fork's published branch" in rows["unrecorded"]
+    assert "`cccccccccc`" in rows["published"] and "head of its published branch" in rows["published"]
+    for name in ("local", "behind"):
+        assert "is not its published branch" in rows[name] and "head of its published branch" not in rows[name]
+
+    # The section, with the directory fc_certc counted on its own workload, and without it.
+    registry = ledgerlib.load_registry()
+    stages = {
+        s["dir"]: json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "stages" / f"{s['dir']}.json"))
+        for s in registry
+    }
+    coverage = live["coverage"]
+    certc = {"workload": "w", "baseline": "b", "image": "i", "reports_identical": True, "status": [], "cases": {}}
+    counted = {
+        **live,
+        "fork_checkout": cases["published"],
+        "coverage": {
+            **coverage,
+            "totals": {**coverage["totals"], "functions_not_instrumented": 0},
+            "suites": {**coverage["suites"], "fc_certc": {"distinct_command_lines": {"other": 4}}},
+            "compared_with_the_uninstrumented_build": {
+                **coverage["compared_with_the_uninstrumented_build"],
+                "fc_certc": certc,
+            },
+        },
+    }
+    text = render_liveness.section(counted, registry, stages, summary["replay"], _Figures())
+    assert "| fc-certc on the `cil-clight-bridge` showcase |" in text and "Its processes are not analyses." in text
+    assert "`cccccccccc` of the fork with no tracked file changed" in text and "are not counted" not in text
+    left_out = {
+        **live,
+        "coverage": {**coverage, "totals": {**coverage["totals"], "functions_not_instrumented": 5}},
+    }
+    text = render_liveness.section(left_out, registry, stages, summary["replay"], _Figures())
+    assert "no run instrumented, are not counted" in text and "Its processes are not analyses." not in text
+
+    # The committed document says what the committed records allow.
     tcb = ledgerlib.read_text(REPO_ROOT / "docs" / "TCB_AND_BRIDGES.md")
     block = tcb[tcb.index("<!-- BEGIN GENERATED: liveness") : tcb.index("<!-- END GENERATED: liveness")]
     assert f"`{live['manifest_digest'][:12]}`" in block
-    assert "name no commit: they do not show that it is the state of the fork's published branch" in block
-    assert "coverage_instrument.py digest --root TREE" in block
+    state, read = render_liveness.checkout(live)
+    if state == "published" and read:
+        assert f"`{read['commit'][:10]}` of the fork with no tracked file changed" in block
+    else:
+        assert "published branch `verified-main`" in block and "coverage_instrument.py digest --root TREE" in block
+        assert "which was the head of `origin/verified-main`" not in block
 
 
 # ---------------------------------------------------------------------------- the committed records
+
+
+def _without_comments(text: str) -> str:
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        if text.startswith("(*", i):
+            depth, i = depth + 1, i + 2
+        elif text.startswith("*)", i) and depth:
+            depth, i = depth - 1, i + 2
+        else:
+            if not depth:
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _has_arrow(type_text: str) -> bool:
+    depth = 0
+    for i, char in enumerate(type_text):
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif depth == 0 and type_text.startswith("->", i):
+            return True
+    return False
+
+
+@pytest.mark.unit
+def test_every_operation_left_unclassified_as_a_constant_has_no_function_type() -> None:
+    """Read independently of the collector: each such operation is a top-level `val` of its stage's interface whose
+    type has no arrow, and whose type name, when the interface defines it, does not abbreviate a function type."""
+    checked = 0
+    for path in sorted((REPO_ROOT / "ledger" / "stages").glob("*.json")):
+        stage = json.loads(ledgerlib.read_text(path))
+        operations = (stage["operations"].get("liveness") or {}).get("operations") or {}
+        constants = sorted(name for name, op in operations.items() if op.get("reason") == "constant")
+        if not constants:
+            continue
+        vals: dict[str, str] = {}
+        abbreviations: dict[str, str] = {}
+        for mli in stage["operations"]["interface"]:
+            text = _without_comments(ledgerlib.read_text(REPO_ROOT / mli))
+            stop = r"(?=^val |^type |^and |^module |^end\b|\Z)"
+            for m in re.finditer(rf"^val (\w+) :(.*?){stop}", text, re.S | re.M):
+                vals[m.group(1)] = " ".join(m.group(2).split())
+            for m in re.finditer(rf"^(?:type|and) (?:'\w+ |\([^)]*\) )?(\w+)\s*=(.*?){stop}", text, re.S | re.M):
+                abbreviations[m.group(1)] = " ".join(m.group(2).split())
+        for name in constants:
+            assert operations[name]["class"] == "unmeasured", (stage["dir"], name)
+            assert name in vals, f"{stage['dir']}: {name} is not a top-level val of its interface"
+            assert not _has_arrow(vals[name]), f"{stage['dir']}: {name} : {vals[name]}"
+            head = re.findall(r"\w+", vals[name])[-1]
+            definition = abbreviations.get(head, "")
+            assert definition.lstrip().startswith(("|", "{")) or not _has_arrow(definition), (
+                f"{stage['dir']}: {name} : {head}, which abbreviates a function type"
+            )
+            checked += 1
+    summary = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "summary.json"))["liveness"]
+    assert checked == summary["reasons"].get("unmeasured", {}).get("constant", 0)
 
 
 @pytest.mark.unit

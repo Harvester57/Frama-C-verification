@@ -35,8 +35,10 @@ What is counted, and what is not:
     A process stops hashing a function's arguments once it has seen `CAP` distinct values for it;
     a functional argument hashes by its closure. A count of 1 means every hashed call had the
     same argument hash.
-  * A directory with no dune file (`verified/fc_certc`, built by its own script in another image)
-    is not instrumented; its functions are listed with `"instrumented": false`.
+  * A directory with no dune file is built by its own script, so `apply` leaves it alone. The ones in
+    `TOOLS` are wrapped by `apply --only DIRECTORY` in a run of their own (`coverage_certc.py` for
+    `verified/fc_certc`), and their functions count as instrumented only when `collect` is given a
+    suite named after them. Any other such directory is listed with `"instrumented": false`.
 
 Each process writes its counts when it exits, one file per core library, into the directory named by
 the environment variable `FC_VERIFIED_COVERAGE_DIR`; without that variable nothing is written. A
@@ -78,6 +80,9 @@ CAP = 64
 ENV = "FC_VERIFIED_COVERAGE_DIR"
 KINDS = ("analysis_default", "analysis_verified_domain", "analysis_test_module", "loaded_code", "other")
 ANALYSES = KINDS[:3]
+# Directories of extracted code that the fork does not build with dune: the name their counts are
+# written under, which is also the name of the suite that measures them.
+TOOLS = {"verified/fc_certc": "fc_certc"}
 LOADERS = ("-load-module", "-load-script", "-load-library")
 CODE_SUFFIXES = (".cmxs", ".cmxa", ".cma", ".cmo", ".ml")
 SEPARATOR = "\x1f"
@@ -252,7 +257,7 @@ def extracted_modules(root: Path) -> list[dict[str, str]]:
         out.append(
             {
                 "directory": path.parent.as_posix(),
-                "library": library_name(root / path.parent),
+                "library": library_name(root / path.parent) or TOOLS.get(path.parent.as_posix(), ""),
                 "module": path.stem,
                 "stage": entry.get("stage", ""),
                 "core": entry.get("core", ""),
@@ -330,20 +335,27 @@ def wrapper(module: str, values: list[tuple[str, int]], runtime: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def apply(root: Path) -> int:
+def apply(root: Path, only: str = "") -> int:
+    """Wrap the modules of every dune library, or with `only` the modules of one directory of `TOOLS`."""
+    if only and only not in TOOLS:
+        raise SystemExit(f"coverage: --only takes a directory of TOOLS, not {only}")
     modules = extracted_modules(root)
     by_directory: dict[str, list[dict[str, str]]] = defaultdict(list)
     for module in modules:
-        by_directory[module["directory"]].append(module)
+        if not only or module["directory"] == only:
+            by_directory[module["directory"]].append(module)
+    if only and not by_directory:
+        raise SystemExit(f"coverage: the manifest lists no extracted module in {only}")
     wrapped = skipped = 0
     for directory, members in sorted(by_directory.items()):
         library = members[0]["library"]
         dune = root / directory / "dune"
-        if not library:
+        if not library or (directory in TOOLS and not only):
             skipped += len(members)
-            print(f"coverage: {directory} has no dune library; not instrumented")
+            why = "is built by its own script (apply --only)" if directory in TOOLS else "has no dune library"
+            print(f"coverage: {directory} {why}; not instrumented")
             continue
-        if "(modules" in dune.read_text(encoding="utf-8"):
+        if directory not in TOOLS and "(modules" in dune.read_text(encoding="utf-8"):
             raise SystemExit(f"coverage: {directory}/dune lists its modules; add the generated ones by hand")
         runtime = f"verified_cov_rt_{library}"
         (root / directory / f"{runtime}.ml").write_text(
@@ -360,9 +372,12 @@ def apply(root: Path) -> int:
             (root / directory / f"{member['module']}{SUFFIX}.mli").write_text(interface, encoding="utf-8", newline="\n")
             ml.write_text(wrapper(member["module"], values, _module_name(runtime)), encoding="utf-8", newline="\n")
             wrapped += sum(1 for _, count in values if count)
-    built = sum(1 for members in by_directory.values() if members[0]["library"])
+    built = len(by_directory) - sum(
+        1 for d, members in by_directory.items() if not members[0]["library"] or (d in TOOLS and not only)
+    )
+    listed = sum(len(members) for members in by_directory.values())
     print(
-        f"coverage: wrapped {wrapped} functions of {len(modules) - skipped} modules in {built} directories; "
+        f"coverage: wrapped {wrapped} functions of {listed - skipped} modules in {built} directories; "
         f"{skipped} modules of {len(by_directory) - built} directories not instrumented"
     )
     return 0
@@ -506,7 +521,10 @@ def collect(
                 "function": name,
                 "kind": "function" if count else "value",
                 "arity": count,
-                "instrumented": bool(module["library"]) and bool(count),
+                # A directory of TOOLS is measured only by the suite named after it.
+                "instrumented": bool(module["library"])
+                and bool(count)
+                and (module["directory"] not in TOOLS or module["library"] in per_suite),
             }
             if row["instrumented"]:
                 calls: dict[str, dict[str, int]] = {}
@@ -599,9 +617,10 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=Path("live_coverage.json"))
     parser.add_argument("--meta", action="append", default=[], help="KEY=VALUE copied into the report (collect)")
     parser.add_argument("--recorded-root", default="", help="path of the tree when the suites ran (default: --root)")
+    parser.add_argument("--only", default="", help="apply: wrap only this directory of TOOLS")
     args = parser.parse_args()
     if args.command == "apply":
-        return apply(args.root)
+        return apply(args.root, args.only)
     if args.command == "digest":
         print(manifest_digest(args.root))
         return 0

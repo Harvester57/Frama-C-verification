@@ -85,15 +85,32 @@ def agreement(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def reduce(report: dict[str, Any], comparison: dict[str, Any], second: dict[str, Any] | None = None) -> dict[str, Any]:
+def reduce(
+    report: dict[str, Any],
+    comparison: dict[str, Any],
+    second: dict[str, Any] | None = None,
+    certc: dict[str, Any] | None = None,
+    checkout: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """The run's report with one entry per module: what was called, what never was, what cannot be.
 
     `comparison` is what `coverage_run.py` found when it compared the instrumented build with the
     uninstrumented one; a run that changed a tally is not a measurement and is refused. `second`
-    is the report of another run on the same tree, if one was made: see `agreement`.
+    is the report of another run on the same tree, if one was made: see `agreement`. `certc` is the
+    comparison of `coverage_certc.py`, required exactly when the report has the suite `fc_certc`.
+    `checkout` is `fork_checkout.json` of `coverage_run.py`: the commit the run read.
     """
     if report.get("schema") != 3:
         raise SystemExit(f"coverage: unknown report schema {report.get('schema')!r}")
+    if ("fc_certc" in report["suites"]) != (certc is not None):
+        raise SystemExit("coverage: the suite fc_certc and the comparison of coverage_certc.py go together")
+    if certc is not None:
+        if certc["manifest_digest"] != report["manifest_digest"]:
+            raise SystemExit("coverage: coverage_certc.py measured another tree (manifest digests differ)")
+        if not certc["reports_identical"]:
+            raise SystemExit(
+                f"coverage: the wrapped validator changed {certc['differences_count']} entries of the showcase report"
+            )
     if comparison["unexpected_differences"] or not comparison["upstream_suites_identical"]:
         raise SystemExit(
             "coverage: the instrumented build did not behave as the uninstrumented one "
@@ -158,7 +175,23 @@ def reduce(report: dict[str, Any], comparison: dict[str, Any], second: dict[str,
             "expected_differences": comparison["expected_differences"],
             "upstream_suites_identical": comparison["upstream_suites_identical"],
             "upstream_suites": comparison["upstream_suites"]["instrumented"],
+            # The validator of verified/fc_certc, on its own workload: the same report with and without wrappers.
+            "fc_certc": (
+                {
+                    **{
+                        key: certc[key]
+                        for key in ("workload", "baseline", "image", "reports_identical", "status", "cases")
+                    },
+                    # Fields that already differed between two runs without the wrapper, and timings: not compared.
+                    "unstable_between_baselines": certc.get("unstable_between_baselines", []),
+                    "left_out_as_timings": certc.get("left_out_as_timings", []),
+                }
+                if certc
+                else None
+            ),
         },
+        # The commit of the fork the run read, and how many tracked files differed from it.
+        "fork_checkout": checkout,
         # Another run on the same tree, when one was compared: it agreed on every fact a class is computed from.
         "second_run": (
             {key: agreed[key] for key in ("functions_compared", "call_counts_differing", "taken_on")}
@@ -309,6 +342,7 @@ def build(root: Path, stage_operations: dict[str, list[str]]) -> dict[str, Any]:
         "path": RECORD,
         "recorded": True,
         **{key: record[key] for key in (*COPIED, "compared_with_the_uninstrumented_build", "second_run")},
+        "fork_checkout": record.get("fork_checkout"),
         "stages_in_the_fork": sum(1 for stage in out.values() if stage["in_the_fork"]),
         "modules": len(record["modules"]),
         "by_stage": out,
@@ -321,7 +355,12 @@ def main(argv: list[str]) -> int:
         report = json.loads((run / "live_coverage.json").read_text(encoding="utf-8"))
         comparison = json.loads((run / "comparison.json").read_text(encoding="utf-8"))
         second = json.loads(Path(argv[3]).read_text(encoding="utf-8")) if len(argv) == 4 else None
-        ledgerlib.write_text(ledgerlib.REPO_ROOT / RECORD, ledgerlib.dump_json(reduce(report, comparison, second)))
+        certc, checkout = (
+            json.loads((run / name).read_text(encoding="utf-8")) if (run / name).is_file() else None
+            for name in ("certc_comparison.json", "fork_checkout.json")
+        )
+        reduced = reduce(report, comparison, second, certc, checkout)
+        ledgerlib.write_text(ledgerlib.REPO_ROOT / RECORD, ledgerlib.dump_json(reduced))
         print(f"wrote {RECORD}")
         return 0
     print(__doc__)

@@ -227,6 +227,8 @@ def build(root: Path, stages: list[dict[str, Any]]) -> dict[str, Any]:
         state["image"] = {"coverage": covered["image"], "wiring": audit["image"]}
         state["taken_on"] = {"coverage": covered["taken_on"], "wiring": audit["taken_on"]}
         state["frama_c"] = covered["frama_c"]
+        # Which commit of the fork each record read (absent from records taken before it was recorded).
+        state["fork_checkout"] = {"coverage": covered.get("fork_checkout"), "wiring": audit.get("fork_checkout")}
     index = static_index(audit) if state["measured"] else {}
     by_stage: dict[str, Any] = {}
     for stage in stages:

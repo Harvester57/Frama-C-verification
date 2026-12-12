@@ -621,6 +621,10 @@
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
+  "fork_checkout": {
+   "coverage": null,
+   "wiring": null
+  },
   "frama_c": "35.0~~dev (Bromine)",
   "image": {
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
