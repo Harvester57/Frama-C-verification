@@ -11,9 +11,9 @@ Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`)
 | **Proved statements** | `16,008` in the stage directories: `8,848` Theorems + `7,112` Lemmas + `48` Corollaries, Examples and Remarks. `1,735` (`10.8%`) have no quantifier or binder in their statement | Stage `.v` sources ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Proof hygiene** | `0` `Admitted` and `0` `Axiom`/`Parameter`/`Conjecture` commands in `392,136` lines of `.v`. `21` `Hypothesis`, `67` `Variable` and `7` `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |
 | **Defect reports** | `461` catalog rows citing `411` distinct issues; `444` GitHub issues (`444` open), `357` labelled `soundness` (snapshot `2026-12-11`). Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
-| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Coverage Map](./docs/verification_map.html) |
+| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Drop-In Integration](./dropin-integration/README.md) |
 
-Claims printed at tag `baseline-2026-12` and withdrawn here until a committed file reproduces them: "3,955 exported operations (3,409 verified + 546 upstream models)"; "15,982 machine-checked statements"; "463 confirmed live defects"; "48 extracted cores wired live, eliminating 438 GitHub issues"; "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)". The plan that restores or retires each one is [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md).
+Claims printed at tag `baseline-2026-12` and withdrawn here until a committed file reproduces them: "3,955 exported operations (3,409 verified + 546 upstream models)"; "15,982 machine-checked statements"; "463 confirmed live defects"; "48 extracted cores wired live, eliminating 438 GitHub issues"; "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)"; "100.0% of 264.2k soundness-critical upstream lines verified and live (coverage dashboard)". The plan that restores or retires each one is [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md).
 <!-- END GENERATED: headline -->
 
 ---
@@ -164,7 +164,7 @@ These are reports, not graded evidence. The failure class is the label this proj
 | Rejects valid code | `4` |
 | Other label | `3` |
 
-See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete catalog and [`./docs/verification_map.html`](./docs/verification_map.html) for an interactive coverage dashboard.
+See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete catalog and [`./docs/verification_map.html`](./docs/verification_map.html) for an interactive map of the stages.
 <!-- END GENERATED: defects -->
 
 ---

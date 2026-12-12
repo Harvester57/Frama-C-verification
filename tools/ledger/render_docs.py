@@ -38,6 +38,10 @@ WITHDRAWN = (
         "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)",
         "no committed aggregate; categories come from hand-written allowlists; Phase 3",
     ),
+    (
+        "100.0% of 264.2k soundness-critical upstream lines verified and live (coverage dashboard)",
+        "whole upstream directories were attributed to stages by hand; no phase of the plan measures verified upstream lines, so this claim is retired",
+    ),
 )
 
 # Surfaces whose claims are not inventoried yet (Phase 0 gate is not met while this list is non-empty).
@@ -45,7 +49,6 @@ PENDING_SURFACES = (
     "README.md outside the generated blocks",
     "*-verified/README.md and *-verified/TCB_AUDIT.md",
     "docs/TCB_AND_BRIDGES.md",
-    "docs/verification_map.html",
     "docs/DEFECT_CATALOG.md table rows",
     "dropin-integration/**/README.md and TCB_AUDIT.md",
     "Harvester57/Frama-C-verified-fork README.md",
@@ -70,6 +73,126 @@ class Figures:
 def _load(path: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads(read_text(REPO_ROOT / path))
     return data
+
+
+# What the stage map cannot tell a reader yet: (title, text, phase of docs/ALIGNMENT_PLAN.md).
+OPEN_ITEMS = (
+    (
+        "Use inside Frama-C",
+        "No measurement exists per operation. The patches and adapters name extracted modules, which shows where calls "
+        "were added. It does not show that a call runs, or on what data.",
+        "Phase 2",
+    ),
+    (
+        "Defect evidence",
+        "Catalog rows and issue labels are this project's own classification. Whether each defect reproduces from a C file "
+        "on stock Frama-C, and under which options it is reachable, is not recorded.",
+        "Phase 3",
+    ),
+    (
+        "Upstream regression suites",
+        "No committed aggregate of the per-layer comparison reports exists, and the classification of changed test oracles "
+        "comes from hand-written lists.",
+        "Phase 3",
+    ),
+    (
+        "Model fidelity",
+        "How closely each Rocq model follows the upstream OCaml it stands for is not measured. Stages range from "
+        "transcriptions of an upstream function to small models of a much larger component.",
+        "Phases 4 and 5",
+    ),
+    (
+        "Specification strength",
+        "Whether every exported operation has a soundness theorem, and whether those theorems would reject a wrong "
+        "implementation, is not checked.",
+        "Phase 5",
+    ),
+    (
+        "Assumption audits",
+        "The Print Assumptions figures are relayed from stage reports. The ledger does not run Rocq, and some reports "
+        "do not match the committed sources.",
+        "Phase 6",
+    ),
+)
+
+
+def render_dashboard(
+    registry: list[dict[str, Any]], stages: dict[str, dict[str, Any]], summary: dict[str, Any], fig: Figures
+) -> str:
+    """The data element of docs/verification_map.html: strict JSON, built only from registered figures."""
+
+    def value(key: str) -> Any:
+        return fig.entries[key]["value"]
+
+    by_pillar: dict[str, list[dict[str, Any]]] = {}
+    for s in registry:
+        st = stages[s["dir"]]
+        kinds = st["statements"]["by_kind"]
+        entry = {
+            "number": s["number"],
+            "core": s["core"],
+            "scope": s["scope"],
+            "roots": st["operations"]["roots"],
+            "upstream_models": st["operations"]["upstream_model_roots"],
+            "theorems": kinds.get("Theorem", 0),
+            "lemmas": kinds.get("Lemma", 0),
+            "other_kinds": st["statements"]["total"] - kinds.get("Theorem", 0) - kinds.get("Lemma", 0),
+            "catalog_rows": summary["catalog"]["rows_by_core"].get(s["core"], 0),
+            "named_by_dropin": bool(st["dropin"]["files_naming_a_module"]),
+            "dropin_layers": len(st["dropin"]["layers"]),
+            "report_matches_sources": not st["relayed_audit"]["files_differing_from_sources"],
+            "readme": f"../{s['dir']}/README.md",
+            "audit": f"../{st['audit_document']}",
+        }
+        fig.entries[f"dashboard.stage.{s['dir']}"] = {
+            "value": {k: v for k, v in entry.items() if isinstance(v, int) and not isinstance(v, bool)},
+            "source": f"ledger/stages/{s['dir']}.json and ledger/summary.json",
+            "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+            "kind": "computed",
+        }
+        by_pillar.setdefault(s["pillar"], []).append(entry)
+    pillars = [
+        {"name": name, "stages": entries}
+        for name, entries in sorted(by_pillar.items(), key=lambda kv: min(e["number"] for e in kv[1]))
+    ]
+
+    github = None
+    if summary["github_issues"]["present"]:
+        github = {
+            "issues": value("github.issues"),
+            "soundness_label": value("github.label.soundness"),
+            "snapshot_date": value("github.snapshot_date"),
+        }
+    data = {
+        "context": "Frama-C `35.0~~dev`, Rocq `9.2`",
+        "summary": {
+            "stages": value("stages"),
+            "roots": value("operations.roots"),
+            "stage_operations": value("operations.stage_operation_roots"),
+            "upstream_models": value("operations.upstream_model_roots"),
+            "statements": value("statements.total"),
+            "theorems": value("statements.theorems"),
+            "lemmas": value("statements.lemmas"),
+            "other_kinds": value("statements.other_kinds"),
+            "no_quantifier_or_binder": value("statements.no_quantifier_or_binder"),
+            "admitted": value("statements.admitted"),
+            "axiom_like": value("statements.axiom_like"),
+            "hypothesis_commands": value("statements.hypothesis_commands"),
+            "variable_commands": value("statements.variable_commands"),
+            "context_commands": value("statements.context_commands"),
+            "catalog_rows": value("catalog.rows"),
+            "catalog_rows_citing_no_issue": value("catalog.rows_citing_no_issue"),
+            "github": github,
+            "patch_layers": value("integration.patch_layers"),
+            "patch_files": value("integration.patch_files"),
+            "stages_named_by_dropin_sources": value("integration.stages_named_by_dropin_sources"),
+        },
+        "pillars": pillars,
+        "open": [{"title": title, "text": text, "plan": plan} for title, text, plan in OPEN_ITEMS],
+        "withdrawn": [{"claim": claim, "reason": reason} for claim, reason in WITHDRAWN],
+    }
+    payload = json.dumps(data, indent=1, ensure_ascii=True).replace("<", "\\u003c")
+    return f'<script type="application/json" id="ledger-data">\n{payload}\n</script>'
 
 
 def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
@@ -241,7 +364,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
             f"{hyps} `Hypothesis`, {variables} `Variable` and {contexts} `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |",
             f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
-            "| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Coverage Map](./docs/verification_map.html) |",
+            "| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Drop-In Integration](./dropin-integration/README.md) |",
             "",
             f"Claims printed at tag `{BASELINE_TAG}` and withdrawn here until a committed file reproduces them: "
             + "; ".join(f'"{claim}"' for claim, _ in WITHDRAWN)
@@ -331,7 +454,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "| :--- | ---: |",
             *label_rows,
             "",
-            "See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete catalog and [`./docs/verification_map.html`](./docs/verification_map.html) for an interactive coverage dashboard.",
+            "See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete catalog and [`./docs/verification_map.html`](./docs/verification_map.html) for an interactive map of the stages.",
         ]
     )
 
@@ -547,6 +670,8 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         ]
     )
 
+    dashboard = render_dashboard(registry, stages, summary, fig)
+
     inventory = {
         "status": "partial: generated blocks only",
         "generated_figures": dict(sorted(fig.entries.items())),
@@ -563,6 +688,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         },
         "docs/DEFECT_CATALOG.md": {"catalog-header": catalog_header},
         "docs/TCB_AND_BRIDGES.md": {"stage-audits": stage_audits},
+        "docs/verification_map.html": {"dashboard-data": dashboard},
     }
     return blocks, inventory
 

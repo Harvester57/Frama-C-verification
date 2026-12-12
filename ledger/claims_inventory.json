@@ -1268,6 +1268,756 @@
    "source": "docs/DEFECT_CATALOG.md",
    "value": 50
   },
+  "dashboard.stage.acsl-typing-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/acsl-typing-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 8,
+    "dropin_layers": 3,
+    "lemmas": 53,
+    "number": 40,
+    "other_kinds": 0,
+    "roots": 47,
+    "theorems": 109,
+    "upstream_models": 8
+   }
+  },
+  "dashboard.stage.apron-glue-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/apron-glue-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 5,
+    "dropin_layers": 1,
+    "lemmas": 58,
+    "number": 28,
+    "other_kinds": 0,
+    "roots": 43,
+    "theorems": 78,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.bitwise-offsm-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/bitwise-offsm-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 7,
+    "dropin_layers": 2,
+    "lemmas": 79,
+    "number": 14,
+    "other_kinds": 0,
+    "roots": 105,
+    "theorems": 167,
+    "upstream_models": 8
+   }
+  },
+  "dashboard.stage.builtins-float-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/builtins-float-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 5,
+    "dropin_layers": 3,
+    "lemmas": 187,
+    "number": 25,
+    "other_kinds": 0,
+    "roots": 36,
+    "theorems": 84,
+    "upstream_models": 3
+   }
+  },
+  "dashboard.stage.builtins-mem-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/builtins-mem-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 8,
+    "dropin_layers": 1,
+    "lemmas": 273,
+    "number": 17,
+    "other_kinds": 12,
+    "roots": 49,
+    "theorems": 148,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.cil-transform-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/cil-transform-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 11,
+    "dropin_layers": 3,
+    "lemmas": 145,
+    "number": 41,
+    "other_kinds": 0,
+    "roots": 42,
+    "theorems": 72,
+    "upstream_models": 10
+   }
+  },
+  "dashboard.stage.cil-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/cil-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 13,
+    "dropin_layers": 3,
+    "lemmas": 109,
+    "number": 34,
+    "other_kinds": 0,
+    "roots": 47,
+    "theorems": 121,
+    "upstream_models": 11
+   }
+  },
+  "dashboard.stage.cvalue-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/cvalue-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 10,
+    "dropin_layers": 3,
+    "lemmas": 305,
+    "number": 4,
+    "other_kinds": 0,
+    "roots": 165,
+    "theorems": 587,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.domain-product-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/domain-product-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 2,
+    "dropin_layers": 1,
+    "lemmas": 37,
+    "number": 24,
+    "other_kinds": 0,
+    "roots": 48,
+    "theorems": 96,
+    "upstream_models": 4
+   }
+  },
+  "dashboard.stage.eacsl-ext-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/eacsl-ext-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 28,
+    "dropin_layers": 1,
+    "lemmas": 15,
+    "number": 44,
+    "other_kinds": 0,
+    "roots": 72,
+    "theorems": 131,
+    "upstream_models": 29
+   }
+  },
+  "dashboard.stage.eacsl-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/eacsl-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 10,
+    "dropin_layers": 1,
+    "lemmas": 88,
+    "number": 33,
+    "other_kinds": 0,
+    "roots": 68,
+    "theorems": 168,
+    "upstream_models": 14
+   }
+  },
+  "dashboard.stage.engine-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/engine-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 2,
+    "dropin_layers": 1,
+    "lemmas": 457,
+    "number": 7,
+    "other_kinds": 0,
+    "roots": 68,
+    "theorems": 175,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.equality-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/equality-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 1,
+    "lemmas": 236,
+    "number": 10,
+    "other_kinds": 0,
+    "roots": 131,
+    "theorems": 306,
+    "upstream_models": 6
+   }
+  },
+  "dashboard.stage.eva-gap-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/eva-gap-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 10,
+    "dropin_layers": 2,
+    "lemmas": 118,
+    "number": 50,
+    "other_kinds": 0,
+    "roots": 148,
+    "theorems": 295,
+    "upstream_models": 13
+   }
+  },
+  "dashboard.stage.eva-glue-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/eva-glue-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 1,
+    "lemmas": 60,
+    "number": 36,
+    "other_kinds": 2,
+    "roots": 54,
+    "theorems": 93,
+    "upstream_models": 6
+   }
+  },
+  "dashboard.stage.eva-infra-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/eva-infra-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 14,
+    "dropin_layers": 1,
+    "lemmas": 14,
+    "number": 31,
+    "other_kinds": 0,
+    "roots": 63,
+    "theorems": 107,
+    "upstream_models": 23
+   }
+  },
+  "dashboard.stage.eval-transfer-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/eval-transfer-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 3,
+    "dropin_layers": 1,
+    "lemmas": 148,
+    "number": 26,
+    "other_kinds": 0,
+    "roots": 29,
+    "theorems": 40,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.from-pdg-slicing-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/from-pdg-slicing-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 20,
+    "dropin_layers": 2,
+    "lemmas": 108,
+    "number": 43,
+    "other_kinds": 0,
+    "roots": 75,
+    "theorems": 87,
+    "upstream_models": 28
+   }
+  },
+  "dashboard.stage.fval-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/fval-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 2,
+    "lemmas": 249,
+    "number": 2,
+    "other_kinds": 0,
+    "roots": 54,
+    "theorems": 242,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.gauges-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/gauges-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 2,
+    "dropin_layers": 1,
+    "lemmas": 310,
+    "number": 8,
+    "other_kinds": 3,
+    "roots": 125,
+    "theorems": 379,
+    "upstream_models": 6
+   }
+  },
+  "dashboard.stage.hptmap-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/hptmap-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 1,
+    "lemmas": 61,
+    "number": 47,
+    "other_kinds": 0,
+    "roots": 94,
+    "theorems": 130,
+    "upstream_models": 4
+   }
+  },
+  "dashboard.stage.init-scoping-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/init-scoping-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 6,
+    "dropin_layers": 1,
+    "lemmas": 128,
+    "number": 20,
+    "other_kinds": 0,
+    "roots": 44,
+    "theorems": 109,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.inout-sign-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/inout-sign-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 2,
+    "lemmas": 112,
+    "number": 27,
+    "other_kinds": 0,
+    "roots": 113,
+    "theorems": 228,
+    "upstream_models": 7
+   }
+  },
+  "dashboard.stage.ival-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/ival-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 2,
+    "lemmas": 193,
+    "number": 1,
+    "other_kinds": 1,
+    "roots": 45,
+    "theorems": 174,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.kernel-spec-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/kernel-spec-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 9,
+    "dropin_layers": 2,
+    "lemmas": 62,
+    "number": 37,
+    "other_kinds": 0,
+    "roots": 34,
+    "theorems": 73,
+    "upstream_models": 10
+   }
+  },
+  "dashboard.stage.kernel-stdlib-aux-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/kernel-stdlib-aux-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 38,
+    "dropin_layers": 2,
+    "lemmas": 104,
+    "number": 48,
+    "other_kinds": 0,
+    "roots": 203,
+    "theorems": 412,
+    "upstream_models": 87
+   }
+  },
+  "dashboard.stage.logic-eval-ext-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/logic-eval-ext-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 7,
+    "dropin_layers": 1,
+    "lemmas": 50,
+    "number": 29,
+    "other_kinds": 0,
+    "roots": 59,
+    "theorems": 84,
+    "upstream_models": 7
+   }
+  },
+  "dashboard.stage.logic-eval-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/logic-eval-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 13,
+    "dropin_layers": 1,
+    "lemmas": 69,
+    "number": 19,
+    "other_kinds": 0,
+    "roots": 64,
+    "theorems": 151,
+    "upstream_models": 14
+   }
+  },
+  "dashboard.stage.memexec-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/memexec-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 3,
+    "dropin_layers": 1,
+    "lemmas": 45,
+    "number": 12,
+    "other_kinds": 0,
+    "roots": 35,
+    "theorems": 76,
+    "upstream_models": 3
+   }
+  },
+  "dashboard.stage.model-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/model-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 11,
+    "dropin_layers": 2,
+    "lemmas": 403,
+    "number": 6,
+    "other_kinds": 0,
+    "roots": 167,
+    "theorems": 405,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.mthread-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/mthread-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 9,
+    "dropin_layers": 1,
+    "lemmas": 47,
+    "number": 23,
+    "other_kinds": 0,
+    "roots": 111,
+    "theorems": 164,
+    "upstream_models": 13
+   }
+  },
+  "dashboard.stage.multidim-glue-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/multidim-glue-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 0,
+    "dropin_layers": 1,
+    "lemmas": 108,
+    "number": 13,
+    "other_kinds": 0,
+    "roots": 108,
+    "theorems": 175,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.multidim-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/multidim-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 10,
+    "dropin_layers": 0,
+    "lemmas": 267,
+    "number": 11,
+    "other_kinds": 9,
+    "roots": 63,
+    "theorems": 124,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.numerors-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/numerors-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 10,
+    "dropin_layers": 1,
+    "lemmas": 114,
+    "number": 30,
+    "other_kinds": 0,
+    "roots": 51,
+    "theorems": 89,
+    "upstream_models": 6
+   }
+  },
+  "dashboard.stage.octagons-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/octagons-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 3,
+    "dropin_layers": 1,
+    "lemmas": 211,
+    "number": 5,
+    "other_kinds": 0,
+    "roots": 137,
+    "theorems": 299,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.offsetmap-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/offsetmap-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 2,
+    "lemmas": 323,
+    "number": 3,
+    "other_kinds": 0,
+    "roots": 117,
+    "theorems": 269,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.parser-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/parser-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 11,
+    "dropin_layers": 2,
+    "lemmas": 53,
+    "number": 45,
+    "other_kinds": 0,
+    "roots": 93,
+    "theorems": 213,
+    "upstream_models": 37
+   }
+  },
+  "dashboard.stage.partitioning-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/partitioning-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 4,
+    "dropin_layers": 1,
+    "lemmas": 111,
+    "number": 21,
+    "other_kinds": 0,
+    "roots": 64,
+    "theorems": 162,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.rich-engine-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/rich-engine-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 0,
+    "dropin_layers": 0,
+    "lemmas": 234,
+    "number": 9,
+    "other_kinds": 0,
+    "roots": 18,
+    "theorems": 104,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.rte-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/rte-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 6,
+    "dropin_layers": 2,
+    "lemmas": 192,
+    "number": 35,
+    "other_kinds": 1,
+    "roots": 45,
+    "theorems": 80,
+    "upstream_models": 10
+   }
+  },
+  "dashboard.stage.specialized-plugins-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/specialized-plugins-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 36,
+    "dropin_layers": 1,
+    "lemmas": 204,
+    "number": 46,
+    "other_kinds": 19,
+    "roots": 116,
+    "theorems": 193,
+    "upstream_models": 52
+   }
+  },
+  "dashboard.stage.subdivided-eval-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/subdivided-eval-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 1,
+    "dropin_layers": 1,
+    "lemmas": 67,
+    "number": 15,
+    "other_kinds": 0,
+    "roots": 35,
+    "theorems": 78,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.symbolic-locs-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/symbolic-locs-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 5,
+    "dropin_layers": 1,
+    "lemmas": 202,
+    "number": 18,
+    "other_kinds": 0,
+    "roots": 121,
+    "theorems": 222,
+    "upstream_models": 6
+   }
+  },
+  "dashboard.stage.taint-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/taint-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 6,
+    "dropin_layers": 3,
+    "lemmas": 129,
+    "number": 16,
+    "other_kinds": 0,
+    "roots": 141,
+    "theorems": 287,
+    "upstream_models": 6
+   }
+  },
+  "dashboard.stage.traces-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/traces-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 10,
+    "dropin_layers": 1,
+    "lemmas": 25,
+    "number": 22,
+    "other_kinds": 0,
+    "roots": 111,
+    "theorems": 172,
+    "upstream_models": 16
+   }
+  },
+  "dashboard.stage.wp-backend-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/wp-backend-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 12,
+    "dropin_layers": 1,
+    "lemmas": 143,
+    "number": 42,
+    "other_kinds": 0,
+    "roots": 47,
+    "theorems": 138,
+    "upstream_models": 15
+   }
+  },
+  "dashboard.stage.wp-gap-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/wp-gap-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 8,
+    "dropin_layers": 1,
+    "lemmas": 158,
+    "number": 49,
+    "other_kinds": 1,
+    "roots": 48,
+    "theorems": 171,
+    "upstream_models": 15
+   }
+  },
+  "dashboard.stage.wp-qed-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/wp-qed-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 26,
+    "dropin_layers": 2,
+    "lemmas": 95,
+    "number": 32,
+    "other_kinds": 0,
+    "roots": 148,
+    "theorems": 353,
+    "upstream_models": 37
+   }
+  },
+  "dashboard.stage.wp-region-why3-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/wp-region-why3-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 16,
+    "dropin_layers": 1,
+    "lemmas": 43,
+    "number": 39,
+    "other_kinds": 0,
+    "roots": 55,
+    "theorems": 147,
+    "upstream_models": 18
+   }
+  },
+  "dashboard.stage.wp-vc-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/wp-vc-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 12,
+    "dropin_layers": 3,
+    "lemmas": 110,
+    "number": 38,
+    "other_kinds": 0,
+    "roots": 65,
+    "theorems": 81,
+    "upstream_models": 13
+   }
+  },
   "github.issues": {
    "formula": "issues in the snapshot",
    "kind": "computed",
@@ -1964,7 +2714,6 @@
   "README.md outside the generated blocks",
   "*-verified/README.md and *-verified/TCB_AUDIT.md",
   "docs/TCB_AND_BRIDGES.md",
-  "docs/verification_map.html",
   "docs/DEFECT_CATALOG.md table rows",
   "dropin-integration/**/README.md and TCB_AUDIT.md",
   "Harvester57/Frama-C-verified-fork README.md",
@@ -1995,6 +2744,11 @@
   {
    "claim": "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)",
    "reason": "no committed aggregate; categories come from hand-written allowlists; Phase 3",
+   "status": "unsupported"
+  },
+  {
+   "claim": "100.0% of 264.2k soundness-critical upstream lines verified and live (coverage dashboard)",
+   "reason": "whole upstream directories were attributed to stages by hand; no phase of the plan measures verified upstream lines, so this claim is retired",
    "status": "unsupported"
   }
  ]

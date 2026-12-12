@@ -13,6 +13,7 @@ import pytest
 import render_docs
 import testing
 
+DASHBOARD = "docs/verification_map.html"
 REPO_ROOT = ledgerlib.REPO_ROOT
 
 
@@ -246,6 +247,80 @@ def test_integration_bullet_states_the_naming_fact() -> None:
     assert re.search(r"class `[\d,]+` of `[\d,]+` audited statements", blocks["README.md"]["tcb-summary"])
 
 
+def _integers(node: Any) -> list[int]:
+    if isinstance(node, bool):
+        return []
+    if isinstance(node, int):
+        return [node]
+    if isinstance(node, dict):
+        return [n for value in node.values() for n in _integers(value)]
+    if isinstance(node, list):
+        return [n for value in node for n in _integers(value)]
+    return []
+
+
+def _dashboard_data() -> dict[str, Any]:
+    block = render_docs.render_blocks()[0][DASHBOARD]["dashboard-data"]
+    found = re.fullmatch(r'<script type="application/json" id="ledger-data">\n(.*)\n</script>', block, re.S)
+    assert found, "the dashboard block must be one JSON data element"
+    assert "<" not in found.group(1), "a '<' inside the data could close the element early"
+    data: dict[str, Any] = json.loads(found.group(1))
+    return data
+
+
+@pytest.mark.unit
+def test_dashboard_data_agrees_with_the_ledger() -> None:
+    """Each number of the page's data is a registered figure or a value read back from the ledger files."""
+    data = _dashboard_data()
+    inventory = render_docs.render_blocks()[1]
+    registered = set(_integers([entry["value"] for entry in inventory["generated_figures"].values()]))
+    assert set(_integers(data["summary"])) <= registered
+
+    summary = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger/summary.json"))
+    registry = {s["core"]: s for s in ledgerlib.load_registry()}
+    seen = []
+    for pillar in data["pillars"]:
+        for shown in pillar["stages"]:
+            stage = registry[shown["core"]]
+            ledger = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger/stages" / f"{stage['dir']}.json"))
+            assert pillar["name"] == stage["pillar"] and shown["scope"] == stage["scope"]
+            assert shown["number"] == stage["number"]
+            assert shown["roots"] == ledger["operations"]["roots"]
+            assert shown["upstream_models"] == ledger["operations"]["upstream_model_roots"]
+            assert shown["theorems"] + shown["lemmas"] + shown["other_kinds"] == ledger["statements"]["total"]
+            assert shown["catalog_rows"] == summary["catalog"]["rows_by_core"].get(stage["core"], 0)
+            assert shown["named_by_dropin"] == bool(ledger["dropin"]["files_naming_a_module"])
+            assert shown["dropin_layers"] == len(ledger["dropin"]["layers"])
+            for link in (shown["readme"], shown["audit"]):
+                assert (REPO_ROOT / "docs" / link).resolve().is_file(), link
+            seen.append(shown["number"])
+    assert sorted(seen) == sorted(s["number"] for s in registry.values()), "each stage is shown exactly once"
+
+    # Free text carries no figure: only the phase of the plan that measures the item.
+    for item in data["open"]:
+        assert not re.search(r"\d", item["title"] + item["text"]), item["title"]
+        assert re.fullmatch(r"Phases? \d(?: and \d)?", item["plan"]), item["plan"]
+    assert [w["claim"] for w in data["withdrawn"]] == [c["claim"] for c in inventory["withdrawn_baseline_claims"]]
+
+
+@pytest.mark.unit
+def test_dashboard_page_code_carries_no_figure() -> None:
+    """Outside its generated data, the page is markup and rendering code: no number, no retired wording."""
+    html = ledgerlib.read_text(REPO_ROOT / DASHBOARD)
+    begin, end = (
+        html.index("<!-- BEGIN GENERATED: dashboard-data"),
+        html.index("<!-- END GENERATED: dashboard-data -->"),
+    )
+    title = re.search(r"<title>(.*?)</title>", html)
+    assert title and not re.search(r"\d", title.group(1))
+    markup, script = (html[html.index("<body>") : begin] + html[end:]).split("<script>", 1)
+    assert not re.search(r"\d", re.sub(r"<[^>]+>", " ", markup)), "a figure is typed into the page markup"
+    assert not re.search(r"\d{2,}", script), "a figure is typed into the rendering code"
+    for retired in ("LoC", "wired live", "Live Drop-In", "Coverage", "100%", "Confirmed"):
+        assert retired not in html[html.index("<body>") : begin] + html[end:], retired
+    assert html.count("\r") == 0
+
+
 @pytest.mark.unit
 def test_numbers_inside_generated_blocks_are_all_registered() -> None:
     """A number typed by hand into a template would not be in the inventory: reject it."""
@@ -262,6 +337,8 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
     stage_numbers = {str(s["number"]) for s in ledgerlib.load_registry()}
     for doc_blocks in blocks.values():
         for block_id, text in doc_blocks.items():
+            if block_id == "dashboard-data":
+                continue  # JSON, not prose: checked value by value in the dashboard tests below
             if block_id == "stage-index":
                 # Rows carry the registry's scope text; their figures are checked through `stage.<dir>` entries.
                 text = "\n".join(ln for ln in text.split("\n") if not ln.startswith("| "))
@@ -283,6 +360,7 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
         ("README.md", r"`(\d[\d,]*)` extraction roots", "`9,999` extraction roots"),
         ("docs/DEFECT_CATALOG.md", r"`(\d[\d,]*)` rows", "`9,999` rows"),
         ("docs/TCB_AND_BRIDGES.md", r"\*\*Sum\*\* \| \| `(\d[\d,]*)`", "**Sum** | | `9,999`"),
+        (DASHBOARD, r'"roots": (\d+)', '"roots": 9999'),
     ],
 )
 def test_gate_detects_a_hand_edited_figure(

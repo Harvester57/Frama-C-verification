@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Frama-C Verification Coverage Dashboard (48 Stages)</title>
+  <title>Frama-C Verification: Stage Map and Evidence Status</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -444,689 +444,1270 @@
       font-size: 12px;
       color: var(--muted);
     }
+
+    /* Stage map (data generated from the ledger) */
+    .split-wide { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .mod-main { min-width: 0; flex: 1; }
+    .kpi-plain { font-size: 18px; font-weight: 700; }
+    .t-strong { font-weight: 650; font-size: 14px; }
+    .t-title { font-size: 16px; font-weight: 700; }
+    .t-small { font-size: 12px; color: var(--muted); }
+    .gap-top { margin-top: 12px; }
+    .card-below { margin-top: 14px; }
+    .bar-neutral { background: var(--muted); }
+    .stage-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    .stage-table th, .stage-table td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+    .stage-table th { color: var(--muted); font-weight: 600; }
+    .stage-table .num { text-align: right; white-space: nowrap; }
+    .stage-table a, footer a { color: var(--primary); text-decoration: none; }
+    .stage-table a:hover, footer a:hover { text-decoration: underline; }
+    .stage-scope { color: var(--muted); margin-top: 2px; }
+    .map-pillar { margin-top: 14px; }
+    .map-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 6px; }
+    .tile-named { border-left: 4px solid var(--model); }
+    .tile-unnamed { border-left: 4px solid var(--infra); }
+    .tile-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 12px; white-space: nowrap; }
+    .open-list { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+    .open-list li { margin-bottom: 4px; }
+    @media (max-width: 960px) { .split-wide { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body>
-  <div style="margin:0;padding:10px 16px;background:#fff4ce;color:#3b2f00;border-bottom:1px solid #d9b100;font:14px/1.4 system-ui,sans-serif">
-    The figures and the &quot;live&quot; / &quot;100%&quot; statuses on this page are maintained by hand and predate the evidence ledger.
-    They are not recomputed from sources. The recomputed figures are in the repository README; this page is regenerated in Phase 1 of
-    docs/ALIGNMENT_PLAN.md.
-  </div>
   <div class="wrap">
     <header class="header">
       <div>
-        <div class="eyebrow mono" id="hdr-eyebrow"></div>
-        <h1>Frama-C Verification Coverage &amp; Remaining Surface</h1>
-        <p class="subtitle" id="hdr-subtitle"></p>
+        <div class="eyebrow mono" id="hdr-context"></div>
+        <h1>Frama-C Verification: Stage Map and Evidence Status</h1>
+        <p class="subtitle">Every figure on this page is recomputed from files committed in the repository by <code>tools/ledger/render_docs.py</code>. What has not been measured is shown as not measured.</p>
       </div>
       <div class="controls">
-        <div class="seg-group" role="group" aria-label="Scope toggle">
-          <button id="scope-core" class="pill active">Soundness-Critical (256.1k LoC)</button>
-          <button id="scope-full" class="pill">Full Codebase (371.2k LoC)</button>
-        </div>
         <button id="theme-toggle" class="theme-btn" type="button">Toggle Theme</button>
       </div>
     </header>
 
     <section class="kpi-grid">
       <div class="card">
-        <div class="kpi-label">Surface Verified</div>
-        <div class="kpi-val-row">
-          <span id="kpi-pct" class="kpi-val mono"></span>
-          <span id="kpi-loc" class="kpi-meta mono"></span>
-        </div>
-        <div class="progress-thin">
-          <div id="kpi-bar-live" class="bar-seg" style="background: var(--live)"></div>
-          <div id="kpi-bar-model" class="bar-seg" style="background: var(--model)"></div>
-        </div>
-        <div id="kpi-sub" class="kpi-note"></div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Merged Stages</div>
+        <div class="kpi-label">Stages</div>
         <div class="kpi-val-row">
           <span id="kpi-stages" class="kpi-val mono"></span>
-          <span id="kpi-stmts" class="kpi-meta mono"></span>
+          <span id="kpi-roots" class="kpi-meta mono"></span>
         </div>
-        <div id="kpi-stage-split" class="kpi-note"></div>
-        <div id="kpi-axioms" class="kpi-note mono" style="color: var(--live)"></div>
+        <div id="kpi-roots-split" class="kpi-note"></div>
+        <div class="kpi-note">An exported operation is an identifier named in a stage's <code>Extraction</code> command.</div>
       </div>
 
       <div class="card">
-        <div class="kpi-label">Confirmed Live Defects</div>
+        <div class="kpi-label">Proved Statements</div>
         <div class="kpi-val-row">
-          <span id="kpi-defects" class="kpi-val mono"></span>
-          <span id="kpi-soundness" class="kpi-meta mono" style="color: var(--error)"></span>
+          <span id="kpi-statements" class="kpi-val mono"></span>
+          <span id="kpi-kinds" class="kpi-meta mono"></span>
         </div>
-        <div id="kpi-defect-split" class="kpi-note"></div>
-        <div id="kpi-defect-rate" class="kpi-note"></div>
+        <div id="kpi-hygiene" class="kpi-note"></div>
+        <div id="kpi-assumptions" class="kpi-note"></div>
       </div>
 
       <div class="card">
-        <div class="kpi-label">Live Drop-In Integration</div>
+        <div class="kpi-label">Defect Reports</div>
         <div class="kpi-val-row">
-          <span id="kpi-live-cores" class="kpi-val mono"></span>
-          <span class="kpi-meta mono">cores wired live</span>
+          <span id="kpi-catalog" class="kpi-val mono"></span>
+          <span class="kpi-meta mono">catalog rows</span>
         </div>
-        <div id="kpi-live-fixes" class="kpi-note"></div>
-        <div id="kpi-live-note" class="kpi-note" style="color: var(--remaining)"></div>
+        <div id="kpi-issues" class="kpi-note"></div>
+        <div class="kpi-note">Classes are this project's own labels. Evidence per defect is not computed yet.</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Use Inside Frama-C</div>
+        <div class="kpi-val-row">
+          <span class="kpi-plain">Not measured</span>
+        </div>
+        <div id="kpi-dropin" class="kpi-note"></div>
+        <div class="kpi-note">Naming a module is a fact about the text of the patches. Which operations run on live data is not measured.</div>
       </div>
     </section>
 
     <nav class="nav-row">
       <div class="tab-strip">
-        <button data-tab="modules" class="tab-btn pill active">By Frama-C Module</button>
-        <button data-tab="map" class="tab-btn pill">Proportional Architecture Map</button>
-        <button data-tab="roadmap" class="tab-btn pill">What's Left (Remaining Queue)</button>
+        <button data-tab="stages" class="tab-btn pill active">Stages by Pillar</button>
+        <button data-tab="map" class="tab-btn pill">All Stages</button>
+        <button data-tab="open" class="tab-btn pill">Not Measured Yet</button>
       </div>
       <div class="legend">
-        <span class="legend-item"><span class="swatch" style="background: var(--live)"></span>Verified + Live Drop-In</span>
-        <span class="legend-item"><span class="swatch" style="background: var(--model)"></span>Verified Model (Standalone)</span>
-        <span class="legend-item"><span class="swatch" style="background: var(--remaining)"></span>Unverified Soundness-Critical</span>
-        <span id="legend-infra" class="legend-item hidden"><span class="swatch" style="background: var(--infra)"></span>Non-Soundness / UI / Infra</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--model)"></span>Extracted module named by drop-in sources</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--infra)"></span>Not named by drop-in sources</span>
       </div>
     </nav>
 
-    <section id="view-modules" class="section split">
-      <div class="mod-list" id="module-list"></div>
+    <section id="view-stages" class="section split split-wide">
+      <div class="mod-list" id="pillar-list"></div>
       <aside class="card detail-panel" id="detail-panel"></aside>
     </section>
 
     <section id="view-map" class="section hidden">
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <div style="font-weight:650; font-size:14px;">Proportional LoC Footprint Across Frama-C</div>
-            <div style="font-size:12px; color:var(--muted);">Click any subsystem to inspect its verified stages, drop-in status, and remaining gaps.</div>
-          </div>
-          <div id="map-total-label" class="mono" style="font-size:12px; color:var(--muted);"></div>
-        </div>
-        <div id="proportional-grid" class="map-grid"></div>
-      </div>
-
-      <div class="card" style="margin-top:14px;">
-        <div style="font-weight:650; font-size:14px;">Global Coverage Breakdown</div>
-        <div id="global-stacked" class="global-bar"></div>
-        <div id="global-legend" class="global-legend"></div>
+        <div class="t-strong">All Stages</div>
+        <div class="t-small">The bar in each tile shows the stage's proved statements relative to the largest stage. Select a tile to open its pillar.</div>
+        <div id="stage-map"></div>
       </div>
     </section>
 
-    <section id="view-roadmap" class="section hidden">
+    <section id="view-open" class="section hidden">
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-          <div>
-            <div id="roadmap-title" style="font-weight:650; font-size:14px;"></div>
-            <div id="roadmap-sub" style="font-size:12px; color:var(--muted);"></div>
-          </div>
-          <span id="roadmap-badge" class="badge mono"></span>
-        </div>
-        <div id="roadmap-cards"></div>
+        <div class="t-strong">What This Page Cannot Tell You Yet</div>
+        <div class="t-small">Each item names the phase of the alignment plan that measures it.</div>
+        <div id="open-cards" class="gap-top"></div>
+      </div>
+      <div class="card card-below">
+        <div class="t-strong">Claims Withdrawn Since the Baseline Tag</div>
+        <div class="t-small">Printed before the evidence ledger existed. No committed file reproduces them.</div>
+        <ul id="withdrawn-list" class="open-list"></ul>
       </div>
     </section>
 
     <footer>
-      <span>Upstream LoC measured from Frama-C 35.0~~dev (<code>438c6df4c2</code>, <code>.ml/.mll/.mly/.mlw/.c/.h</code>, excluding <code>tests/</code> &amp; <code>doc/</code>).</span>
-      <span>Keep synchronized with <code>README.md</code> on every merge (see <code>.agents/skills/merge-verified-domain/SKILL.md</code>).</span>
+      <span>Data: <code>ledger/summary.json</code> and <code>ledger/stages/</code>, rendered by <code>tools/ledger/render_docs.py</code>. This page is checked by the same gate as the README.</span>
+      <span><a href="../README.md">README</a> &middot; <a href="./TCB_AND_BRIDGES.md">TCB and bridges</a> &middot; <a href="./DEFECT_CATALOG.md">Defect catalog</a> &middot; <a href="./ALIGNMENT_PLAN.md">Alignment plan</a></span>
     </footer>
   </div>
 
+<!-- BEGIN GENERATED: dashboard-data (python tools/ledger/render_docs.py) -->
+<script type="application/json" id="ledger-data">
+{
+ "context": "Frama-C `35.0~~dev`, Rocq `9.2`",
+ "summary": {
+  "stages": 50,
+  "roots": 4021,
+  "stage_operations": 3476,
+  "upstream_models": 545,
+  "statements": 16008,
+  "theorems": 8848,
+  "lemmas": 7112,
+  "other_kinds": 48,
+  "no_quantifier_or_binder": 1735,
+  "admitted": 0,
+  "axiom_like": 0,
+  "hypothesis_commands": 21,
+  "variable_commands": 67,
+  "context_commands": 7,
+  "catalog_rows": 461,
+  "catalog_rows_citing_no_issue": 50,
+  "github": {
+   "issues": 444,
+   "soundness_label": 357,
+   "snapshot_date": "2026-12-11"
+  },
+  "patch_layers": 16,
+  "patch_files": 71,
+  "stages_named_by_dropin_sources": 48
+ },
+ "pillars": [
+  {
+   "name": "Eva Value, Memory, Initialization, and Builtins",
+   "stages": [
+    {
+     "number": 1,
+     "core": "Ival_core",
+     "scope": "Integer congruence intervals (`Int_interval`, Track A & B)",
+     "roots": 45,
+     "upstream_models": 0,
+     "theorems": 174,
+     "lemmas": 193,
+     "other_kinds": 1,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../ival-verified/README.md",
+     "audit": "../ival-verified/COMPARISON.md"
+    },
+    {
+     "number": 2,
+     "core": "Fval_core",
+     "scope": "IEEE-754 `binary32`/`binary64` intervals (`Float_interval`)",
+     "roots": 54,
+     "upstream_models": 0,
+     "theorems": 242,
+     "lemmas": 249,
+     "other_kinds": 0,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../fval-verified/README.md",
+     "audit": "../fval-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 3,
+     "core": "Offsetmap_core",
+     "scope": "Bit-level periodic memory slices (`V_Offsetmap`, LE & BE)",
+     "roots": 117,
+     "upstream_models": 0,
+     "theorems": 269,
+     "lemmas": 323,
+     "other_kinds": 0,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../offsetmap-verified/README.md",
+     "audit": "../offsetmap-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 4,
+     "core": "Cvalue_core",
+     "scope": "Unified `Ival`, `Cvalue.V`, forward/backward transfer",
+     "roots": 165,
+     "upstream_models": 0,
+     "theorems": 587,
+     "lemmas": 305,
+     "other_kinds": 0,
+     "catalog_rows": 10,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../cvalue-verified/README.md",
+     "audit": "../cvalue-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 6,
+     "core": "Model_core",
+     "scope": "Whole-program `Memory_zone`, `Locations`, `Lmap`, `Cvalue.Model`",
+     "roots": 167,
+     "upstream_models": 0,
+     "theorems": 405,
+     "lemmas": 403,
+     "other_kinds": 0,
+     "catalog_rows": 11,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../model-verified/README.md",
+     "audit": "../model-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 14,
+     "core": "BitwiseOffsm_core",
+     "scope": "`Hptmap_core` bit-level offsetmap domain (`bitwise`)",
+     "roots": 105,
+     "upstream_models": 8,
+     "theorems": 167,
+     "lemmas": 79,
+     "other_kinds": 0,
+     "catalog_rows": 7,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../bitwise-offsm-verified/README.md",
+     "audit": "../bitwise-offsm-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 17,
+     "core": "BuiltinsMem_core",
+     "scope": "`memcpy`/`memmove`/`memset`, string search, `malloc`/`free`",
+     "roots": 49,
+     "upstream_models": 0,
+     "theorems": 148,
+     "lemmas": 273,
+     "other_kinds": 12,
+     "catalog_rows": 8,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../builtins-mem-verified/README.md",
+     "audit": "../builtins-mem-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 20,
+     "core": "InitScoping_core",
+     "scope": "Global/`-lib-entry` initialization and escaping-local scoping",
+     "roots": 44,
+     "upstream_models": 0,
+     "theorems": 109,
+     "lemmas": 128,
+     "other_kinds": 0,
+     "catalog_rows": 6,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../init-scoping-verified/README.md",
+     "audit": "../init-scoping-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 25,
+     "core": "BuiltinsFloat_core",
+     "scope": "Float/transcendental/split/watch builtins, `IEEE754.ml`",
+     "roots": 36,
+     "upstream_models": 3,
+     "theorems": 84,
+     "lemmas": 187,
+     "other_kinds": 0,
+     "catalog_rows": 5,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../builtins-float-verified/README.md",
+     "audit": "../builtins-float-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 27,
+     "core": "InoutSign_core",
+     "scope": "`Sign` (`Hptmap_core`), `Simple_memory`, `Inout`, `Hcexprs`",
+     "roots": 113,
+     "upstream_models": 7,
+     "theorems": 228,
+     "lemmas": 112,
+     "other_kinds": 0,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../inout-sign-verified/README.md",
+     "audit": "../inout-sign-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 30,
+     "core": "Numerors_core",
+     "scope": "Floating-point rounding-error domain (`numerors`)",
+     "roots": 51,
+     "upstream_models": 6,
+     "theorems": 89,
+     "lemmas": 114,
+     "other_kinds": 0,
+     "catalog_rows": 10,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../numerors-verified/README.md",
+     "audit": "../numerors-verified/TCB_AUDIT.md"
+    }
+   ]
+  },
+  {
+   "name": "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains",
+   "stages": [
+    {
+     "number": 5,
+     "core": "Octagons_core",
+     "scope": "Relational octagons (`Hptmap_core`) over `Ival` and `binary64`",
+     "roots": 137,
+     "upstream_models": 0,
+     "theorems": 299,
+     "lemmas": 211,
+     "other_kinds": 0,
+     "catalog_rows": 3,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../octagons-verified/README.md",
+     "audit": "../octagons-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 8,
+     "core": "Gauges_core",
+     "scope": "Affine loop-counter gauges domain (`Hptmap_core`)",
+     "roots": 125,
+     "upstream_models": 6,
+     "theorems": 379,
+     "lemmas": 310,
+     "other_kinds": 3,
+     "catalog_rows": 2,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../gauges-verified/README.md",
+     "audit": "../gauges-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 10,
+     "core": "Equality_core",
+     "scope": "Symbolic expression equality (`Hptmap_core` reverse index + recursion)",
+     "roots": 131,
+     "upstream_models": 6,
+     "theorems": 306,
+     "lemmas": 236,
+     "other_kinds": 0,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../equality-verified/README.md",
+     "audit": "../equality-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 11,
+     "core": "Multidim_core",
+     "scope": "Multidimensional array & structure segmentations",
+     "roots": 63,
+     "upstream_models": 0,
+     "theorems": 124,
+     "lemmas": 267,
+     "other_kinds": 9,
+     "catalog_rows": 10,
+     "named_by_dropin": false,
+     "dropin_layers": 0,
+     "report_matches_sources": true,
+     "readme": "../multidim-verified/README.md",
+     "audit": "../multidim-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 13,
+     "core": "MultidimGlue_core",
+     "scope": "`Hptmap_core` multi-base `multidim` glue & bounds invariants",
+     "roots": 108,
+     "upstream_models": 0,
+     "theorems": 175,
+     "lemmas": 108,
+     "other_kinds": 0,
+     "catalog_rows": 0,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../multidim-glue-verified/README.md",
+     "audit": "../multidim-glue-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 16,
+     "core": "Taint_core",
+     "scope": "`Hptmap_core` data/control taint domain & engine hooks",
+     "roots": 141,
+     "upstream_models": 6,
+     "theorems": 287,
+     "lemmas": 129,
+     "other_kinds": 0,
+     "catalog_rows": 6,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../taint-verified/README.md",
+     "audit": "../taint-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 18,
+     "core": "SymbolicLocs_core",
+     "scope": "`Hptmap_core` symbolic locations domain (`symbolic-locations`)",
+     "roots": 121,
+     "upstream_models": 6,
+     "theorems": 222,
+     "lemmas": 202,
+     "other_kinds": 0,
+     "catalog_rows": 5,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../symbolic-locs-verified/README.md",
+     "audit": "../symbolic-locs-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 22,
+     "core": "Traces_core",
+     "scope": "Trace graph & loop-stack domain (`traces`)",
+     "roots": 111,
+     "upstream_models": 16,
+     "theorems": 172,
+     "lemmas": 25,
+     "other_kinds": 0,
+     "catalog_rows": 10,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../traces-verified/README.md",
+     "audit": "../traces-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 23,
+     "core": "Mthread_core",
+     "scope": "Concurrent `-mthread` interference engine and domain",
+     "roots": 111,
+     "upstream_models": 13,
+     "theorems": 164,
+     "lemmas": 47,
+     "other_kinds": 0,
+     "catalog_rows": 9,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../mthread-verified/README.md",
+     "audit": "../mthread-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 28,
+     "core": "ApronGlue_core",
+     "scope": "Apron numerical glue, `Locations_product`, `Context_product`",
+     "roots": 43,
+     "upstream_models": 0,
+     "theorems": 78,
+     "lemmas": 58,
+     "other_kinds": 0,
+     "catalog_rows": 5,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../apron-glue-verified/README.md",
+     "audit": "../apron-glue-verified/TCB_AUDIT.md"
+    }
+   ]
+  },
+  {
+   "name": "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure",
+   "stages": [
+    {
+     "number": 7,
+     "core": "Engine_core",
+     "scope": "`Alarmset`, evaluation, transfer, and loop fixpoint solver",
+     "roots": 68,
+     "upstream_models": 0,
+     "theorems": 175,
+     "lemmas": 457,
+     "other_kinds": 0,
+     "catalog_rows": 2,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../engine-verified/README.md",
+     "audit": "../engine-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 9,
+     "core": "RichEngine_core",
+     "scope": "Proof-only interpreter/bridge model (pointers, floats, calls)",
+     "roots": 18,
+     "upstream_models": 0,
+     "theorems": 104,
+     "lemmas": 234,
+     "other_kinds": 0,
+     "catalog_rows": 0,
+     "named_by_dropin": false,
+     "dropin_layers": 0,
+     "report_matches_sources": true,
+     "readme": "../rich-engine-verified/README.md",
+     "audit": "../rich-engine-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 12,
+     "core": "MemExec_core",
+     "scope": "Interprocedural call cache (`mem_exec.ml`) and recursion",
+     "roots": 35,
+     "upstream_models": 3,
+     "theorems": 76,
+     "lemmas": 45,
+     "other_kinds": 0,
+     "catalog_rows": 3,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../memexec-verified/README.md",
+     "audit": "../memexec-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 15,
+     "core": "SubdividedEval_core",
+     "scope": "Non-linear expression subdivision and enumeration guards",
+     "roots": 35,
+     "upstream_models": 0,
+     "theorems": 78,
+     "lemmas": 67,
+     "other_kinds": 0,
+     "catalog_rows": 1,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../subdivided-eval-verified/README.md",
+     "audit": "../subdivided-eval-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 19,
+     "core": "LogicEval_core",
+     "scope": "ACSL term/predicate evaluation and specification transfer",
+     "roots": 64,
+     "upstream_models": 14,
+     "theorems": 151,
+     "lemmas": 69,
+     "other_kinds": 0,
+     "catalog_rows": 13,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../logic-eval-verified/README.md",
+     "audit": "../logic-eval-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 21,
+     "core": "Partitioning_core",
+     "scope": "State partitioning (`slevel`), loop unrolling, `split-return`, WTO",
+     "roots": 64,
+     "upstream_models": 0,
+     "theorems": 162,
+     "lemmas": 111,
+     "other_kinds": 0,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../partitioning-verified/README.md",
+     "audit": "../partitioning-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 24,
+     "core": "DomainProduct_core",
+     "scope": "Reduced domain/value product, `Restrict`, `Domain_mode`",
+     "roots": 48,
+     "upstream_models": 4,
+     "theorems": 96,
+     "lemmas": 37,
+     "other_kinds": 0,
+     "catalog_rows": 2,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../domain-product-verified/README.md",
+     "audit": "../domain-product-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 26,
+     "core": "EvalTransfer_core",
+     "scope": "`Valuation`-cached forward/backward evaluator & stmt transfer",
+     "roots": 29,
+     "upstream_models": 0,
+     "theorems": 40,
+     "lemmas": 148,
+     "other_kinds": 0,
+     "catalog_rows": 3,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../eval-transfer-verified/README.md",
+     "audit": "../eval-transfer-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 29,
+     "core": "LogicEvalExt_core",
+     "scope": "Extended ACSL floats, lifetimes, labels, per-behavior specs",
+     "roots": 59,
+     "upstream_models": 7,
+     "theorems": 84,
+     "lemmas": 50,
+     "other_kinds": 0,
+     "catalog_rows": 7,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../logic-eval-ext-verified/README.md",
+     "audit": "../logic-eval-ext-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 31,
+     "core": "EvaInfra_core",
+     "scope": "AST/CFG automata, `Eval_typ`, `Widen`, queries, dispatch",
+     "roots": 63,
+     "upstream_models": 23,
+     "theorems": 107,
+     "lemmas": 14,
+     "other_kinds": 0,
+     "catalog_rows": 14,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../eva-infra-verified/README.md",
+     "audit": "../eva-infra-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 36,
+     "core": "EvaGlue_core",
+     "scope": "Eva top-level glue, `Eval` monads, `-eva-precision`, adapter invariants",
+     "roots": 54,
+     "upstream_models": 6,
+     "theorems": 93,
+     "lemmas": 60,
+     "other_kinds": 2,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": false,
+     "readme": "../eva-glue-verified/README.md",
+     "audit": "../eva-glue-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 50,
+     "core": "EvaGap_core",
+     "scope": "Remaining Eva/kernel/`Mthread`/WTO gaps & 24 pure glue replacements",
+     "roots": 148,
+     "upstream_models": 13,
+     "theorems": 295,
+     "lemmas": 118,
+     "other_kinds": 0,
+     "catalog_rows": 10,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../eva-gap-verified/README.md",
+     "audit": "../eva-gap-verified/TCB_AUDIT.md"
+    }
+   ]
+  },
+  {
+   "name": "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services",
+   "stages": [
+    {
+     "number": 32,
+     "core": "WpQed_core",
+     "scope": "Qed core, WP arith/bitwise/float (`cfloat.mlw`), `Typed` memory",
+     "roots": 148,
+     "upstream_models": 37,
+     "theorems": 353,
+     "lemmas": 95,
+     "other_kinds": 0,
+     "catalog_rows": 26,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../wp-qed-verified/README.md",
+     "audit": "../wp-qed-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 33,
+     "core": "Eacsl_core",
+     "scope": "E-ACSL typing, RAC translation, segment memory, float literals",
+     "roots": 68,
+     "upstream_models": 14,
+     "theorems": 168,
+     "lemmas": 88,
+     "other_kinds": 0,
+     "catalog_rows": 10,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../eacsl-verified/README.md",
+     "audit": "../eacsl-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 34,
+     "core": "Cil_core",
+     "scope": "CIL front end: C99 typing, layout/bit-fields, const folding",
+     "roots": 47,
+     "upstream_models": 11,
+     "theorems": 121,
+     "lemmas": 109,
+     "other_kinds": 0,
+     "catalog_rows": 13,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../cil-verified/README.md",
+     "audit": "../cil-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 35,
+     "core": "Rte_core",
+     "scope": "RTE alarm generation, `Alarms` predicates, trivial-alarm elision",
+     "roots": 45,
+     "upstream_models": 10,
+     "theorems": 80,
+     "lemmas": 192,
+     "other_kinds": 1,
+     "catalog_rows": 6,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../rte-verified/README.md",
+     "audit": "../rte-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 37,
+     "core": "KernelSpec_core",
+     "scope": "Property status/`-report`, ghost non-interference, `Reduc`",
+     "roots": 34,
+     "upstream_models": 10,
+     "theorems": 73,
+     "lemmas": 62,
+     "other_kinds": 0,
+     "catalog_rows": 9,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../kernel-spec-verified/README.md",
+     "audit": "../kernel-spec-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 38,
+     "core": "WpVc_core",
+     "scope": "WP CFG calculus, `\\at` labels, `assigns` frames, tacticals",
+     "roots": 65,
+     "upstream_models": 13,
+     "theorems": 81,
+     "lemmas": 110,
+     "other_kinds": 0,
+     "catalog_rows": 12,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../wp-vc-verified/README.md",
+     "audit": "../wp-vc-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 39,
+     "core": "WpRegionWhy3_core",
+     "scope": "WP Why3 theories (149 axioms), `-region`, `-alias` analyses",
+     "roots": 55,
+     "upstream_models": 18,
+     "theorems": 147,
+     "lemmas": 43,
+     "other_kinds": 0,
+     "catalog_rows": 16,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../wp-region-why3-verified/README.md",
+     "audit": "../wp-region-why3-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 40,
+     "core": "AcslTyping_core",
+     "scope": "Kernel ACSL typechecker & logic elaboration",
+     "roots": 47,
+     "upstream_models": 8,
+     "theorems": 109,
+     "lemmas": 53,
+     "other_kinds": 0,
+     "catalog_rows": 8,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../acsl-typing-verified/README.md",
+     "audit": "../acsl-typing-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 41,
+     "core": "CilTransform_core",
+     "scope": "`cabs2cil`, `-ulevel`, `-simplify-cfg`, `oneret`, `-inline-calls`",
+     "roots": 42,
+     "upstream_models": 10,
+     "theorems": 72,
+     "lemmas": 145,
+     "other_kinds": 0,
+     "catalog_rows": 11,
+     "named_by_dropin": true,
+     "dropin_layers": 3,
+     "report_matches_sources": true,
+     "readme": "../cil-transform-verified/README.md",
+     "audit": "../cil-transform-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 42,
+     "core": "WpBackend_core",
+     "scope": "WP nested-sequent tacticals, Why3 export, sessions, CFG facts",
+     "roots": 47,
+     "upstream_models": 15,
+     "theorems": 138,
+     "lemmas": 143,
+     "other_kinds": 0,
+     "catalog_rows": 12,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../wp-backend-verified/README.md",
+     "audit": "../wp-backend-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 43,
+     "core": "FromPdgSlicing_core",
+     "scope": "`From`, `Pdg`, `Slicing`, `Sparecode`, `Impact`, and `Scope`",
+     "roots": 75,
+     "upstream_models": 28,
+     "theorems": 87,
+     "lemmas": 108,
+     "other_kinds": 0,
+     "catalog_rows": 20,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../from-pdg-slicing-verified/README.md",
+     "audit": "../from-pdg-slicing-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 44,
+     "core": "EacslExt_core",
+     "scope": "Extended E-ACSL contracts, labels, temporal validity, C runtimes",
+     "roots": 72,
+     "upstream_models": 29,
+     "theorems": 131,
+     "lemmas": 15,
+     "other_kinds": 0,
+     "catalog_rows": 28,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../eacsl-ext-verified/README.md",
+     "audit": "../eacsl-ext-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 45,
+     "core": "Parser_core",
+     "scope": "C & ACSL lexers, parsers, `-pp-annot`, `lexerhack`",
+     "roots": 93,
+     "upstream_models": 37,
+     "theorems": 213,
+     "lemmas": 53,
+     "other_kinds": 0,
+     "catalog_rows": 11,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../parser-verified/README.md",
+     "audit": "../parser-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 46,
+     "core": "SpecializedPlugins_core",
+     "scope": "`Aorai`, `ACSL-Importer`, `Instantiate`, `Inout`, `Volatile`, `Loop`, `SecSlicing`, `Callgraph`, `ConstProp`, `Nonterm`",
+     "roots": 116,
+     "upstream_models": 52,
+     "theorems": 193,
+     "lemmas": 204,
+     "other_kinds": 19,
+     "catalog_rows": 36,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": false,
+     "readme": "../specialized-plugins-verified/README.md",
+     "audit": "../specialized-plugins-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 47,
+     "core": "Hptmap_core",
+     "scope": "Canonical Patricia tree maps/sets (`Hptmap`/`Hptset`) with `O(1)` sharing",
+     "roots": 94,
+     "upstream_models": 4,
+     "theorems": 130,
+     "lemmas": 61,
+     "other_kinds": 0,
+     "catalog_rows": 4,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../hptmap-verified/README.md",
+     "audit": "../hptmap-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 48,
+     "core": "KernelStdlibAux_core",
+     "scope": "Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/`",
+     "roots": 203,
+     "upstream_models": 87,
+     "theorems": 412,
+     "lemmas": 104,
+     "other_kinds": 0,
+     "catalog_rows": 38,
+     "named_by_dropin": true,
+     "dropin_layers": 2,
+     "report_matches_sources": true,
+     "readme": "../kernel-stdlib-aux-verified/README.md",
+     "audit": "../kernel-stdlib-aux-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 49,
+     "core": "WpGap_core",
+     "scope": "Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers",
+     "roots": 48,
+     "upstream_models": 15,
+     "theorems": 171,
+     "lemmas": 158,
+     "other_kinds": 1,
+     "catalog_rows": 8,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": false,
+     "readme": "../wp-gap-verified/README.md",
+     "audit": "../wp-gap-verified/TCB_AUDIT.md"
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "title": "Use inside Frama-C",
+   "text": "No measurement exists per operation. The patches and adapters name extracted modules, which shows where calls were added. It does not show that a call runs, or on what data.",
+   "plan": "Phase 2"
+  },
+  {
+   "title": "Defect evidence",
+   "text": "Catalog rows and issue labels are this project's own classification. Whether each defect reproduces from a C file on stock Frama-C, and under which options it is reachable, is not recorded.",
+   "plan": "Phase 3"
+  },
+  {
+   "title": "Upstream regression suites",
+   "text": "No committed aggregate of the per-layer comparison reports exists, and the classification of changed test oracles comes from hand-written lists.",
+   "plan": "Phase 3"
+  },
+  {
+   "title": "Model fidelity",
+   "text": "How closely each Rocq model follows the upstream OCaml it stands for is not measured. Stages range from transcriptions of an upstream function to small models of a much larger component.",
+   "plan": "Phases 4 and 5"
+  },
+  {
+   "title": "Specification strength",
+   "text": "Whether every exported operation has a soundness theorem, and whether those theorems would reject a wrong implementation, is not checked.",
+   "plan": "Phase 5"
+  },
+  {
+   "title": "Assumption audits",
+   "text": "The Print Assumptions figures are relayed from stage reports. The ledger does not run Rocq, and some reports do not match the committed sources.",
+   "plan": "Phase 6"
+  }
+ ],
+ "withdrawn": [
+  {
+   "claim": "3,955 exported operations (3,409 verified + 546 upstream models)",
+   "reason": "hand-summed per-stage figures; replaced by extraction roots"
+  },
+  {
+   "claim": "15,982 machine-checked statements",
+   "reason": "replaced by a keyword census of the stage sources"
+  },
+  {
+   "claim": "463 confirmed live defects",
+   "reason": "no per-defect evidence record; Phase 3"
+  },
+  {
+   "claim": "48 extracted cores wired live, eliminating 438 GitHub issues",
+   "reason": "no per-operation liveness measurement and no issue-to-fix list; Phases 2 and 3"
+  },
+  {
+   "claim": "3,041 / 3,313 upstream ptests byte-identical (+218 soundness fixes, +54 precision)",
+   "reason": "no committed aggregate; categories come from hand-written allowlists; Phase 3"
+  },
+  {
+   "claim": "100.0% of 264.2k soundness-critical upstream lines verified and live (coverage dashboard)",
+   "reason": "whole upstream directories were attributed to stages by hand; no phase of the plan measures verified upstream lines, so this claim is retired"
+  }
+ ]
+}
+</script>
+<!-- END GENERATED: dashboard-data -->
+
   <script>
-    /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
-    const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 50 Stages Merged · Unified Drop-In v11 (16-Layer Stack)",
-      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages, wiring Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch (48 active cores live across 16 layers, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 438 live GitHub issues incl. #441 + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions), fc-certc v4 Multi-TU + unified relational/list-pool CertifiedEvaRelChecker (84/84, 100%) + ARM64/RISC-V certification, and wp-why3-proofcheck (12/12 frama_c_wp .mlw Rocq realizations across 1,280 audited theorems, #441 refuted & wired live, 108/108 proof-checked WP VCs). Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 50,
-      stageSplit: "33 Eva · 5 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
-      statements: 15982,
-      ops: 3955,
-      defects: 463,
-      soundnessDefects: 357,
-      defectSplit: "69 crash/UB · 7 hangs · 26 precision · 4 valid C99 rejected",
-      liveCores: 48,
-      liveFixesSummary: "438 live GitHub issues (+ stale_status + 2 Cvalue fwd/bwd) fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7 + 48 WP/Alias v8a incl. #441 + 17 CIL/ACSL v8b + 8 WP Gap v9a + 10 Eva Gap v9b + 10 Eva Tail v10 + #180 in Glue v10b + 4 Track 2 Kernel v11 #440/#442/#443/#444; 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq; 0 regressions)",
-      liveNote: "Unified Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch merged on main (48/50 live cores across 16 layers — 100% of active standalone Frama-C cores live, Track 2 abstract_interp/ wired 72 -> 297 ops at 0.833x median with 30/30 live probes and 3,258/3,258 ptests with 0 unexpected regressions)",
-      roadmapBadge: "6 of 6 core pillars 100% live (48/50 cores, 16 layers)"
-    };
+    // Hand-written rendering code. It carries no figure: every number shown comes from the
+    // generated JSON element above (tools/ledger/tests check both properties).
+    const DATA = JSON.parse(document.getElementById("ledger-data").textContent);
+    const S = DATA.summary;
+    const TICK = "`";
+    let activeTab = "stages";
+    let selected = 0;
 
-    const MODULES = [
-      {
-        id: "eva",
-        name: "Eva + Abstract Interp",
-        subtitle: "plugins/eva + kernel/abstract_interp + lib/{arith,fp,zarith}",
-        totalLoc: 79737,
-        coreLoc: 73883,
-        liveLoc: 73883,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 5854,
-        stagesCount: 33,
-        statements: 11540,
-        ops: 2656,
-        defects: 191,
-        dropinSummary: "Unified Drop-In v9b + v10 + Layer 16 kernel_v11_patch merged on main: 31 active Eva/kernel cores wired live, including Layer 16 Track 2 abstract_interp/ closure (72 -> 297 verified ops across all 10 files, 30/30 live probes, fixing #440/#442/#443/#444 + residual #7 at 0.833x median, 3,258/3,258 ptests with 0 unexpected regressions).",
-        submodules: [
-          { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat + Stage 50 EvaGap_core + Layer 16 kernel_v11_patch (72 -> 297 verified abstract_interp/ ops, #440/#442/#443/#444 + residual #7 fixed at 0.833x median)" },
-          { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise (native Offsm_domain #40 live in v10), Taint, SymbolicLocs, InoutSign (native Inout_domain #114-#116 live in v10), Numerors (live), Traces (live), ApronGlue (live #118-#122) + Stage 50 EvaGap_core wired live (#436-#439)" },
-          { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "live", note: "100% of active cores wired live across eva_ext_patch + eva_core_v7_patch + eva_gap_v9_patch (Recursion.check_spec #435 + all 24/24 Section 3B structural glue fixes upgraded to live Eva_gap_core_rocq.api_glue_fix_* calls); RichEngine is a proof-only model" },
-          { name: "Concurrency (eva/mthread)", loc: 7038, status: "live", note: "Mthread_core + Stage 50 EvaGap_core wired live across eva_ext_patch + eva_gap_v9_patch (#95-#103 + #434 pthread_mutex_trylock/pthread_join fixed, 0 regressions)" },
-          { name: "Top-Level Eva Driver, Glue & Adapter Invariants (Stage 36 EvaGlue_core + Stage 50 EvaGap_core)", loc: 3348, status: "live", note: "Wired live in eva_core_v7_patch + eva_gap_v9_patch: Alarmset, Eval monads, domain product, Equality_domain.coop_eval (#198), -eva-precision (#216), shift diagnostic (#217), help text (#218), and all 24/24 Section 3B structural glue fixes routed directly into Eva_gap_core_rocq (24 -> 0 residual glue)" },
-          { name: "Server API & Legacy UI/Compat", loc: 5854, status: "infra", note: "eva/src/server_api (2,087) + eva/src/legacy (3,767)" }
-        ],
-        nextActions: [
-          "100% of active Eva cores (including Stage 50 EvaGap_core #430-#439 and 24/24 Section 3B upgrades) wired live",
-          "Package confirmed Eva defects for upstream Frama-C filing"
-        ]
-      },
-      {
-        id: "wp",
-        name: "WP + Qed + Region",
-        subtitle: "plugins/wp + src/lib/qed + plugins/region",
-        totalLoc: 75327,
-        coreLoc: 64327,
-        liveLoc: 64327,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 11000,
-        stagesCount: 5,
-        statements: 1440,
-        ops: 363,
-        defects: 77,
-        dropinSummary: "100% of soundness-critical WP/Qed/Region/Why3 surface verified AND 5/5 stages wired live across non_eva_patch + v4_patch + wp_full_v8_patch (v8a) + wp_gap_v9_patch (v9a), eliminating all 77 live defects (#154-#179, #219-#221, #227-#235, #282-#291, #299-#310, #420-#429 + #288 Typed + #441 cfloat.mlw), plus wp-why3-proofcheck mechanically realizing all 12/12 frama_c_wp/*.mlw theories in Rocq 9.2 (1,280 audited theorems) and certifying 108/108 WP VCs (88/108 direct Rocq replay + 20/108 CVC5/Z3 proof-DAG checked; 0 unexpected regressions).",
-        submodules: [
-          { name: "Qed + WP Arith, Bitwise, Float & Memory Models (Stage 32 WpQed_core)", loc: 18365, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: lib/qed (8,431) + 13 wp/src modules (9,314) + cfloat.mlw — all 26 live defects (#154-#179) + #421 + #441 fixed" },
-          { name: "WP VC Generator & Logic Compiler (Stage 38 WpVc_core)", loc: 19380, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: cfgWP, cfgCalculus, cfgInfos, LogicCompiler, Conditions, Filtering — all VC defects (#219-#221, #227-#228) fixed" },
-          { name: "WP Interactive Tacticals (Stage 38 WpVc_core + Stage 49 WpGap_core)", loc: 5001, status: "live", note: "Stage 38 + Stage 49 wired live (TacOverflow..TacLemma #229-#235 + TacBitrange #425 via api_bitrange_land_leq_cond, plus 11 remaining tacticals, ProofScript replay, and infinite-carrier Z quantifiers)" },
-          { name: "WP Region Analysis & Secondary Memory Models (Stage 39 WpRegionWhy3_core + Stage 49 WpGap_core)", loc: 7997, status: "live", note: "Stage 39 + Stage 49 wired live (#283-#291, #420, Caveat nullable separation #422, Cvalues #423, LogicSemantics #424, wpRTE #426, RefUsage #427 + #288 Typed, Why3Import #428, driver #429)" },
-          { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core + Stage 49 WpGap_core + wp-why3-proofcheck)", loc: 7131, status: "live", note: "12/12 frama_c_wp/*.mlw theories mechanically realized in Rocq 9.2 (1,102/1,102 obligations across 1,280 audited theorems, 0 Admitted, 0 custom axioms), fail-closed SHA-256 + AST drift gate, #282 & #441 wired live in canonical .mlw, and 108/108 WP VCs proof-checked (88/108 zero-SMT-trust Rocq replay + 20/108 CVC5/Z3 cert checked)" },
-          { name: "WP Backend Export, Proof Pipeline, Nested Tacticals & CFG (Stage 42 WpBackend_core + Stage 49 WpGap_core)", loc: 6453, status: "live", note: "Stage 42 + Stage 49 wired live (#299-#310 + unstructured goto/variant cycle termination and constructor CFG control flow)" },
-          { name: "Prover Drivers, Strategy, Stats, Server & UI", loc: 11000, status: "infra", note: "ProverWhy3 driver glue, Strategy, Stats, GUI/server API" }
-        ],
-        nextActions: [
-          "100% of WP/Qed/Region/Why3/Backend/Gap defects (incl. #441 cfloat.mlw) wired live in frama-c-verified",
-          "Package 77 WP/Region/Why3/Backend/Gap defects cleanly into cohesive upstream reports"
-        ]
-      },
-      {
-        id: "eacsl",
-        name: "E-ACSL (RAC & Runtime)",
-        subtitle: "plugins/e-acsl/src + plugins/e-acsl/share",
-        totalLoc: 42336,
-        coreLoc: 35144,
-        liveLoc: 35144,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 7192,
-        stagesCount: 2,
-        statements: 402,
-        ops: 140,
-        defects: 38,
-        dropinSummary: "100% verified AND wired live in Unified v5 (Eacsl_core + EacslExt_core + segment/bittree C runtimes): all 38/38 live defects (#182-#191, #254-#281) eliminated under gcc/UBSan/clang with 0 crashes, 0 control regressions, and 0 unexpected upstream E-ACSL ptests regressions.",
-        submodules: [
-          { name: "Number Typing, Core RAC Translation, Segment Memory & Floats (Stage 33 Eacsl_core)", loc: 22844, status: "live", note: "Wired live in v5_patch: interval/typing, translate_terms/predicates, quantif, loops, segment model, %.12g literals — all 10/10 live defects (#182-#191) fixed" },
-          { name: "Contracts, \\at Labels, Inductives, Interlang, Tracking, Temporal, Bittree & Libc (Stage 44 EacslExt_core)", loc: 12300, status: "live", note: "Wired live in v5_patch: contract, translate_ats, logic_functions/array, inductive (#262), memory_tracking, temporal (#272), Patricia-trie/bittree (#274-#275), libc (#279, #281) — all 28/28 live defects (#254-#281) fixed" },
-          { name: "Driver, Build Scripts & Misc OCaml Plumbing", loc: 7192, status: "infra", note: "CLI options, project/error plumbing, e-acsl-gcc glue" }
-        ],
-        nextActions: [
-          "Wired live in frama-c-verified (v5_patch)! Package the 38 confirmed E-ACSL compiler/runtime defects upstream"
-        ]
-      },
-      {
-        id: "cil",
-        name: "Kernel Front-End (CIL & ACSL)",
-        subtitle: "src/kernel/internals/{parsing,typing,runtime} + services/{ast_queries,ast_transformations}",
-        totalLoc: 59470,
-        coreLoc: 44300,
-        liveLoc: 44300,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 15170,
-        stagesCount: 4,
-        statements: 875,
-        ops: 229,
-        defects: 43,
-        dropinSummary: "100% of soundness-critical front-end verified AND 100% wired live across non_eva_patch + v4_patch + cil_acsl_full_v8_patch + glue_v10_patch (direct live Rocq delegation for #199/#200/#210/#236/#239/#243, Parser_core pop_lex_state #339 fix, and #180 formal attribute crash fix), eliminating all 43+1 live defects (0 unexpected regressions).",
-        submodules: [
-          { name: "C99 Typing, Machdep, Layout/Bitfields, constFold, Inits, const-subst (Stage 34 Cil_core)", loc: 13000, status: "live", note: "Wired live in non_eva_patch + cil_acsl_full_v8_patch: ast_types, machdep, cil.ml, cabs2cil, substitute_const_globals — all 13/13 live defects (#199-#211) fixed" },
-          { name: "ACSL Typechecker & Logic Elaboration (Stage 40 AcslTyping_core)", loc: 8950, status: "live", note: "Wired live in non_eva_patch + cil_acsl_full_v8_patch: logic_typing, logic_utils, logic_const, logic_env, logic_builtin — all 8/8 live defects (#236-#242 + #298) fixed" },
-          { name: "CIL Lowering, mergecil, Loop Unfolding & AST Transforms (Stage 41 CilTransform_core)", loc: 15468, status: "live", note: "Wired live in non_eva_patch + cil_acsl_full_v8_patch: cabs2cil lowering (#243), -simplify-cfg (#245), -ulevel (#246, #250-#252), -inline-calls (#247, #253), contract_special_float (#248-#249) — all 11/11 defects fixed" },
-          { name: "C & ACSL Lexer / Parser (Stage 45 Parser_core)", loc: 6882, status: "live", note: "Wired live in v4_patch: clexer.mll, cparser.mly, logic_preprocess.mll (-pp-annot), logic_lexer.mll, logic_parser.mly, errorloc.ml, lexerhack.ml, parse_env.ml — all 11/11 live defects (#331-#341) fixed" },
-          { name: "AST Datatypes, Diff & Builders", loc: 15170, status: "infra", note: "cil_datatype (2,839), file/filecheck (3,673), ast_diff (1,579), ast_building (1,613), etc." }
-        ],
-        nextActions: [
-          "100% of CIL/ACSL/Parser front-end defects wired live (non_eva_patch + v4_patch + cil_acsl_full_v8_patch)!",
-          "Package confirmed front-end defects cleanly into cohesive upstream Frama-C reports"
-        ]
-      },
-      {
-        id: "trust",
-        name: "Kernel Trust Glue, Core Maps & RTE",
-        subtitle: "plugins/rte + kernel/ast_data (Alarms, Property_status) + ghost/spec typing + lib/utils/{hptmap,hptset} + plugins/{report,reduc}",
-        totalLoc: 17243,
-        coreLoc: 13020,
-        liveLoc: 13020,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 4223,
-        stagesCount: 4,
-        statements: 1114,
-        ops: 376,
-        defects: 57,
-        dropinSummary: "100% verified AND 100% wired live across non_eva_patch (Rte_core #192-#197), v4_patch (KernelSpec_core #212-#215, #222-#226), hptmap_kernel_patch (Hptmap_core #416-#419 at 1.010x Eva wall median, 1,888/1,888 ptests identical), v6_patch (KernelStdlibAux_core #378-#415), and glue_v10_patch (live Rocq RTE #192-#195, #212 cap raised to 1024, bug_stale_status_after_tuning_revert fix, and #412 symbolic ACSL plans; 0 regressions).",
-        submodules: [
-          { name: "RTE Alarm Generator & Kernel Alarms Predicates (Stage 35 Rte_core)", loc: 2422, status: "live", note: "plugins/rte (1,582) + alarms.ml (840) — all 6 live defects (#192-#197) fixed live in Unified v3+" },
-          { name: "Property Consolidation, Report & Reduc (Stage 37 KernelSpec_core)", loc: 6733, status: "live", note: "Wired live in v4_patch: property_status (#212 cycle cache), statuses_by_call, annotations/property, report, reduc (#224 NaN->false, #225 %.12g, #226 % congruence)" },
-          { name: "Ghost Non-Interference & Generated Contracts (Stage 37 KernelSpec_core)", loc: 2200, status: "live", note: "Wired live in v4_patch: ghost_accesses (#222 builtins/asm), ghost_cfg (#223 nonterm ghost call), populate_spec, infer_assigns, allocates, asm_contracts" },
-          { name: "Hash-Consed Patricia Maps & Sets (Stage 47 Hptmap_core)", loc: 1665, status: "live", note: "Wired live in hptmap_kernel_patch: src/lib/utils/{hptmap,hptset}.ml backed by Hptmap_core_rocq (53 symbols, O(1) compositional_bool, 1.010x Eva wall median, 4/4 defects #416-#419 fixed, 1,888/1,888 ptests identical)" },
-          { name: "Variadic, Kernel Analyses, AST Printing & share/libc (Stage 48 KernelStdlibAux_core)", loc: 43469, status: "live", note: "Wired live in v6_patch: variadic/ (2.5k) + analysis/ & filecheck & ast_printing (14.5k) + share/libc (26.4k) — 38/38 live defects (#378-#415) fixed, 6/6 C99 round-trips, Eva/WP/E-ACSL sanity passed" },
-          { name: "AST Container Data Structures", loc: 4223, status: "infra", note: "cil_types (1,965), globals (1,026), kernel_function (677), machine (349), ast (206)" }
-        ],
-        nextActions: [
-          "All 4 kernel trust stages wired live in frama-c-verified!",
-          "Package confirmed defects (#192-#197, #212-#215, #222-#226, #378-#419) upstream"
-        ]
-      },
-      {
-        id: "other_plugins",
-        name: "Other Analysis & Transform Plugins",
-        subtitle: "from, pdg, slicing, impact, sparecode, scope, alias, aorai, instantiate, nonterm, ...",
-        totalLoc: 33499,
-        coreLoc: 33499,
-        liveLoc: 33499,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 0,
-        stagesCount: 2,
-        statements: 611,
-        ops: 191,
-        defects: 56,
-        dropinSummary: "100% verified AND 100% wired live across v4_patch (From/PDG/Slicing/Sparecode/Impact/Scope: 20/20 live defects #311-#330 fixed), v5_patch (SpecializedPlugins_core across 10 plugins: 36/36 live defects #342-#377 fixed), and wp_full_v8_patch (Alias #292-#297 fixed; 0 crashes, 0 unexpected regressions).",
-        submodules: [
-          { name: "May-Alias Analysis (plugins/alias — verified in Stage 39 WpRegionWhy3_core)", loc: 1658, status: "live", note: "Wired live in wp_full_v8_patch (alias_full.patch): Steensgaard/points-to analysis — all 6/6 live defects (#292-#297: crashes, struct copies, unions, global summaries, depth-2 loop fixpoint, first-member casts) fixed" },
-          { name: "From, PDG, Slicing, Sparecode, Impact & Scope (Stage 43 FromPdgSlicing_core)", loc: 14985, status: "live", note: "Wired live in v4_patch: slicing (5,887), pdg (4,333), impact (1,368), from (1,346), scope (1,213), sparecode (838) — all 20/20 live defects (#311-#330) fixed" },
-          { name: "Temporal Verification (aorai — verified in Stage 46 SpecializedPlugins_core)", loc: 9066, status: "live", note: "Wired live in v5_patch: Buchi/YA-to-ACSL instrumentation, Bool3, logic_simplification, init eval, range lattice, dataflow — all 9/9 live defects (#342-#350) fixed" },
-          { name: "Remaining Analysis Plugins (Stage 46 SpecializedPlugins_core)", loc: 7790, status: "live", note: "Wired live in v5_patch: acsl-importer (2,797), instantiate (1,869), inout (1,605), volatile (1,182), loop_analysis (1,095), security_slicing (906), callgraph (876), const_prop (483), nonterm (347) — all 27/27 live defects (#351-#377) fixed" }
-        ],
-        nextActions: [
-          "Wired live in frama-c-verified (v4_patch + v5_patch)! Package the 56 confirmed plugin defects (#311-#330 and #342-#377) upstream"
-        ]
-      },
-      {
-        id: "infra",
-        name: "Non-Soundness Kernel Infra & UI Plugins",
-        subtitle: "ast_printing, cmdline, visitors, lib/utils, server, dive, metrics, markdown-report, ...",
-        totalLoc: 63569,
-        coreLoc: 0,
-        liveLoc: 0,
-        modelLoc: 0,
-        remCoreLoc: 0,
-        infraLoc: 63569,
-        stagesCount: 0,
-        statements: 0,
-        ops: 0,
-        defects: 1,
-        dropinSummary: "Excluded from soundness-critical verification target (1 kernel crash #180 surfaced during drop-in testing).",
-        submodules: [
-          { name: "Kernel Services (printing, cmdline, visitors, entry points, parsetree, analysis)", loc: 29657, status: "infra", note: "ast_printing (6,299), analysis (6,621), cmdline (4,580), plugin_entry_points (4,106), visitors (2,662), parsetree (989)" },
-          { name: "Core OCaml Libraries (datatype, project, utils excl. hptmap/hptset, stdlib, monads)", loc: 16162, status: "infra", note: "utils excl. hptmap/hptset (8,672), datatype (3,714), project (2,470), stdlib (1,056), monads (250)" },
-          { name: "UI, Server & Reporting Plugins", loc: 17750, status: "infra", note: "server (7,392), metrics (3,408), markdown-report (2,837), dive (2,218), obfuscator (606), api-gen (567), studia (433), occurrence (289)" }
-        ],
-        nextActions: [
-          "Not a formal verification target unless a specific parser/printer soundness bug surfaces"
-        ]
-      }
-    ];
-
-    const ROADMAP = [
-      {
-        rank: "Priority 1",
-        stage: "Live Drop-In Adoption (Unified Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch merged — 48/50 cores live across 16 layers)",
-        module: "Fork Synchronization & Upstream Defect Packaging",
-        loc: 0,
-        impact: "Production Impact (All 6 Soundness-Critical Pillars 100% Live + Track 2 Closure + 0 Residual Structural Glue)",
-        files: "dropin-integration/ (48 of 50 cores live across 16 layers; 438 live GitHub issues incl. #441 + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 0 unexpected upstream ptests regressions; fc-certc v4 Multi-TU + 84/84 CertifiedEvaRelChecker + ARM64/RISC-V; wp-why3-proofcheck 12/12 .mlw Rocq realizations + 108/108 proof-checked WP VCs)",
-        why: "All 48 active verified cores (including Layer 16 kernel_v11_patch closing all 10 Track 2 abstract_interp/ files with 297 verified ops and fixing #440/#442/#443/#444 + residual #7) are live with 0 crashes and 0 unexpected ptests regressions."
-      },
-      {
-        rank: "Parallel Track",
-        stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 50 Verified Stages + wp-why3-proofcheck (463 Confirmed Live Defects)",
-        loc: 0,
-        impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (357 soundness, 69 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
-        why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
-      }
-    ];
-    /* === END SYNCED DATA === */
-
-    let scopeMode = "core";
-    let activeTab = "modules";
-    let selectedId = "other_plugins";
-
-    function fmtK(n) {
-      if (n >= 1000) return (n / 1000).toFixed(1) + "k";
-      return String(n);
+    function esc(text) {
+      return String(text).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
     }
 
-    function fmtPct(num, den) {
-      if (!den) return "0.0%";
-      return ((num / den) * 100).toFixed(1) + "%";
+    // Registry text uses Markdown backticks for code.
+    function md(text) {
+      return String(text).split(TICK).map((part, i) => (i % 2 ? "<code>" + esc(part) + "</code>" : esc(part))).join("");
     }
 
-    function getVisibleModules() {
-      return scopeMode === "core" ? MODULES.filter(m => m.coreLoc > 0) : MODULES;
+    function num(value) {
+      return Number(value).toLocaleString("en-US");
     }
 
-    function renderStaticKPIs() {
-      document.getElementById("hdr-eyebrow").textContent = SUMMARY.upstreamRef;
-      document.getElementById("hdr-subtitle").textContent = SUMMARY.subtitle;
-      document.getElementById("kpi-stages").textContent = String(SUMMARY.stages);
-      document.getElementById("kpi-stmts").textContent = `${SUMMARY.statements.toLocaleString()} statements`;
-      document.getElementById("kpi-stage-split").textContent = SUMMARY.stageSplit;
-      document.getElementById("kpi-axioms").textContent = `0 Admitted · 0 custom axioms · ${SUMMARY.ops.toLocaleString()} ops`;
-      document.getElementById("kpi-defects").textContent = String(SUMMARY.defects);
-      document.getElementById("kpi-soundness").textContent = `${SUMMARY.soundnessDefects} soundness`;
-      document.getElementById("kpi-defect-split").textContent = SUMMARY.defectSplit;
-      const verCore = MODULES.reduce((s, m) => s + m.liveLoc + m.modelLoc, 0);
-      document.getElementById("kpi-defect-rate").textContent = `~${(SUMMARY.defects / (verCore / 1000)).toFixed(2)} defects per 1k verified LoC`;
-      document.getElementById("kpi-live-cores").textContent = `${SUMMARY.liveCores} / ${SUMMARY.stages}`;
-      document.getElementById("kpi-live-fixes").textContent = SUMMARY.liveFixesSummary;
-      document.getElementById("kpi-live-note").textContent = SUMMARY.liveNote;
-      document.getElementById("roadmap-badge").textContent = SUMMARY.roadmapBadge;
+    function statementsOf(stage) {
+      return stage.theorems + stage.lemmas + stage.other_kinds;
     }
 
-    function updateKPIs() {
-      const mods = getVisibleModules();
-      const total = mods.reduce((s, m) => s + (scopeMode === "core" ? m.coreLoc : m.totalLoc), 0);
-      const live = mods.reduce((s, m) => s + m.liveLoc, 0);
-      const model = mods.reduce((s, m) => s + m.modelLoc, 0);
-      const verified = live + model;
-      const remCore = mods.reduce((s, m) => s + m.remCoreLoc, 0);
-
-      document.getElementById("kpi-pct").textContent = fmtPct(verified, total);
-      document.getElementById("kpi-loc").textContent = `${fmtK(verified)} / ${fmtK(total)} LoC`;
-      document.getElementById("kpi-bar-live").style.width = `${(live / total) * 100}%`;
-      document.getElementById("kpi-bar-model").style.width = `${(model / total) * 100}%`;
-      document.getElementById("kpi-sub").textContent = scopeMode === "core"
-        ? `${fmtK(remCore)} LoC soundness-critical remaining (${fmtPct(remCore, total)})`
-        : `${fmtK(remCore)} soundness-critical + ${fmtK(total - verified - remCore)} infra/UI`;
-
-      const legInfra = document.getElementById("legend-infra");
-      if (scopeMode === "full") legInfra.classList.remove("hidden");
-      else legInfra.classList.add("hidden");
-
-      const coreTotal = MODULES.reduce((s, m) => s + m.coreLoc, 0);
-      const coreRem = MODULES.reduce((s, m) => s + m.remCoreLoc, 0);
-      document.getElementById("roadmap-title").textContent =
-        `Remaining Soundness-Critical Surface (${fmtK(coreRem)} LoC / ${fmtPct(coreRem, coreTotal)})`;
-      document.getElementById("roadmap-sub").textContent =
-        `Eva (100%), WP (100%), E-ACSL (100%), and Kernel Trust Glue & RTE (100%) are complete. Completing SpecializedPlugins_core and Parser_core closes the remaining ${fmtK(coreRem)} LoC.`;
+    function sum(stages, pick) {
+      return stages.reduce((total, stage) => total + pick(stage), 0);
     }
 
-    function renderModuleList() {
-      const container = document.getElementById("module-list");
-      const mods = getVisibleModules();
-      const maxLoc = Math.max(...mods.map(m => scopeMode === "core" ? m.coreLoc : m.totalLoc));
+    function renderHeadline() {
+      document.getElementById("hdr-context").innerHTML = md(DATA.context);
+      document.getElementById("kpi-stages").textContent = num(S.stages);
+      document.getElementById("kpi-roots").textContent = `${num(S.roots)} extraction roots`;
+      document.getElementById("kpi-roots-split").textContent =
+        `${num(S.stage_operations)} stage operations + ${num(S.upstream_models)} models of upstream behaviour`;
+      document.getElementById("kpi-statements").textContent = num(S.statements);
+      document.getElementById("kpi-kinds").textContent =
+        `${num(S.theorems)} Theorems + ${num(S.lemmas)} Lemmas + ${num(S.other_kinds)} other`;
+      document.getElementById("kpi-hygiene").textContent =
+        `${num(S.admitted)} Admitted, ${num(S.axiom_like)} Axiom / Parameter / Conjecture commands. ` +
+        `${num(S.no_quantifier_or_binder)} statements have no quantifier or binder.`;
+      document.getElementById("kpi-assumptions").textContent =
+        `Not reviewed: ${num(S.hypothesis_commands)} Hypothesis, ${num(S.variable_commands)} Variable and ` +
+        `${num(S.context_commands)} Context commands, which become premises of the theorems that use them.`;
+      document.getElementById("kpi-catalog").textContent = num(S.catalog_rows);
+      const github = S.github
+        ? ` ${num(S.github.issues)} GitHub issues, ${num(S.github.soundness_label)} labelled soundness (snapshot ${S.github.snapshot_date}).`
+        : " No GitHub issue snapshot is committed.";
+      document.getElementById("kpi-issues").textContent =
+        `${num(S.catalog_rows_citing_no_issue)} rows cite no issue.` + github;
+      document.getElementById("kpi-dropin").textContent =
+        `${num(S.patch_layers)} patch layers (${num(S.patch_files)} patch files). The patches and adapters name an ` +
+        `extracted module of ${num(S.stages_named_by_dropin_sources)} of ${num(S.stages)} stages.`;
+    }
 
-      container.innerHTML = mods.map(m => {
-        const denom = scopeMode === "core" ? m.coreLoc : m.totalLoc;
-        const ver = m.liveLoc + m.modelLoc;
-        const pct = denom ? ((ver / denom) * 100).toFixed(1) : "0.0";
-        const wLive = denom ? (m.liveLoc / denom) * 100 : 0;
-        const wModel = denom ? (m.modelLoc / denom) * 100 : 0;
-        const wRem = denom ? (m.remCoreLoc / denom) * 100 : 0;
-        const wInfra = scopeMode === "full" && denom ? (m.infraLoc / denom) * 100 : 0;
-        const relScale = Math.max(22, (denom / maxLoc) * 100);
-        const isActive = m.id === selectedId;
-        const isComplete = m.coreLoc > 0 && m.remCoreLoc === 0;
-
+    function renderPillarList() {
+      const container = document.getElementById("pillar-list");
+      const largest = Math.max(...DATA.pillars.map(p => sum(p.stages, statementsOf)));
+      container.innerHTML = DATA.pillars.map((p, index) => {
+        const statements = sum(p.stages, statementsOf);
+        const named = p.stages.filter(stage => stage.named_by_dropin).length;
         return `
-          <button type="button" data-id="${m.id}" class="mod-row ${isActive ? "active" : ""}">
+          <button type="button" data-index="${index}" class="mod-row ${index === selected ? "active" : ""}">
             <div class="mod-top">
-              <div style="min-width:0; flex:1;">
+              <div class="mod-main">
                 <div class="mod-title-row">
-                  <span class="mod-name">${m.name}</span>
-                  <span class="badge mono ${m.stagesCount === 0 ? "badge-muted" : ""}">${m.stagesCount} ${m.stagesCount === 1 ? "stage" : "stages"}</span>
-                  ${isComplete ? `<span class="badge badge-live mono">Core Complete</span>` : ""}
-                  ${m.defects > 0 ? `<span class="badge badge-err mono">${m.defects} bugs</span>` : ""}
+                  <span class="mod-name">${esc(p.name)}</span>
+                  <span class="badge mono">${num(p.stages.length)} stages</span>
                 </div>
-                <div class="mod-sub">${m.subtitle}</div>
+                <div class="mod-sub">${num(sum(p.stages, stage => stage.roots))} extraction roots, ${num(sum(p.stages, stage => stage.catalog_rows))} catalog rows</div>
               </div>
               <div class="mod-right">
-                <div class="mod-pct mono" style="color: ${isComplete ? "var(--live)" : "var(--fg)"}">${m.coreLoc > 0 ? pct + "%" : "N/A"}</div>
-                <div class="mod-loc mono">${fmtK(denom)} LoC</div>
+                <div class="mod-pct mono">${num(statements)}</div>
+                <div class="mod-loc mono">statements</div>
               </div>
             </div>
-
-            <div class="bar-track" style="width:${relScale}%">
-              ${wLive > 0 ? `<div class="bar-seg" style="width:${wLive}%; background:var(--live)" title="Verified + Live Drop-In: ${m.liveLoc.toLocaleString()} LoC"></div>` : ""}
-              ${wModel > 0 ? `<div class="bar-seg" style="width:${wModel}%; background:var(--model)" title="Verified Model: ${m.modelLoc.toLocaleString()} LoC"></div>` : ""}
-              ${wRem > 0 ? `<div class="bar-seg" style="width:${wRem}%; background:var(--remaining)" title="Remaining Soundness-Critical: ${m.remCoreLoc.toLocaleString()} LoC"></div>` : ""}
-              ${wInfra > 0 ? `<div class="bar-seg" style="width:${wInfra}%; background:var(--infra)" title="Non-Soundness Infra/UI: ${m.infraLoc.toLocaleString()} LoC"></div>` : ""}
+            <div class="bar-track">
+              <div class="bar-seg bar-neutral" style="flex-grow:${statements}"></div>
+              <div style="flex-grow:${largest - statements}"></div>
             </div>
             <div class="mod-foot mono">
-              <span>Verified: ${fmtK(ver)}${m.liveLoc > 0 ? ` (${fmtK(m.liveLoc)} live)` : ""}</span>
-              <span>${m.remCoreLoc > 0 ? `Left: ${fmtK(m.remCoreLoc)}` : (m.coreLoc === 0 ? "Non-soundness infra" : "0 LoC left")}</span>
+              <span>Named by drop-in sources: ${num(named)} of ${num(p.stages.length)}</span>
+              <span>Use in Frama-C: not measured</span>
             </div>
           </button>
         `;
       }).join("");
-
-      container.querySelectorAll(".mod-row").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectedId = btn.dataset.id;
-          renderModuleList();
+      container.querySelectorAll(".mod-row").forEach(button => {
+        button.addEventListener("click", () => {
+          selected = Number(button.dataset.index);
+          renderPillarList();
           renderDetailPanel();
         });
       });
     }
 
-    function statusBadge(status) {
-      if (status === "live") return `<span class="badge badge-live mono">Verified + Live</span>`;
-      if (status === "model") return `<span class="badge badge-model mono">Verified Model</span>`;
-      if (status === "remaining") return `<span class="badge badge-rem mono">Remaining</span>`;
-      return `<span class="badge badge-muted mono">Infra / UI</span>`;
-    }
-
     function renderDetailPanel() {
-      const m = MODULES.find(x => x.id === selectedId) || MODULES[0];
-      const ver = m.liveLoc + m.modelLoc;
-      const pctCore = m.coreLoc ? fmtPct(ver, m.coreLoc) : "N/A";
-      const panel = document.getElementById("detail-panel");
-
-      panel.innerHTML = `
+      const p = DATA.pillars[selected];
+      const rows = p.stages.map(stage => `
+        <tr>
+          <td class="num mono">${num(stage.number)}</td>
+          <td>
+            <a class="mono" href="${esc(stage.readme)}">${esc(stage.core)}</a>
+            <div class="stage-scope">${md(stage.scope)}</div>
+          </td>
+          <td class="num mono">${num(stage.roots)}${stage.upstream_models ? ` (${num(stage.upstream_models)})` : ""}</td>
+          <td class="num mono">${num(statementsOf(stage))}</td>
+          <td class="num mono">${num(stage.catalog_rows)}</td>
+          <td>${stage.named_by_dropin
+            ? `<span class="badge badge-model mono">named in ${num(stage.dropin_layers)} ${stage.dropin_layers === 1 ? "layer" : "layers"}</span>`
+            : `<span class="badge badge-muted mono">not named</span>`}</td>
+          <td><a href="${esc(stage.audit)}">${stage.report_matches_sources ? "matches sources" : "differs from sources"}</a></td>
+        </tr>
+      `).join("");
+      document.getElementById("detail-panel").innerHTML = `
         <div class="detail-head">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-            <div style="font-size:16px; font-weight:700;">${m.name}</div>
-            <span class="mono" style="font-size:14px; font-weight:700; color:${m.coreLoc && ver/m.coreLoc >= 0.99 ? "var(--live)" : "var(--primary)"}">${pctCore}</span>
-          </div>
-          <div class="mono" style="font-size:12px; color:var(--muted); margin-top:2px; word-break:break-word;">${m.subtitle}</div>
+          <div class="t-title">${esc(p.name)}</div>
           <div class="detail-metrics">
             <div class="mini-box">
-              <div style="color:var(--muted);">Statements</div>
-              <div class="val mono">${m.statements.toLocaleString()}</div>
+              <div class="t-small">Extraction roots</div>
+              <div class="val mono">${num(sum(p.stages, stage => stage.roots))}</div>
             </div>
             <div class="mini-box">
-              <div style="color:var(--muted);">Exported Ops</div>
-              <div class="val mono">${m.ops.toLocaleString()}</div>
+              <div class="t-small">Proved statements</div>
+              <div class="val mono">${num(sum(p.stages, statementsOf))}</div>
             </div>
             <div class="mini-box">
-              <div style="color:var(--muted);">Live Defects</div>
-              <div class="val mono" style="color:${m.defects > 0 ? "var(--error)" : "var(--muted)"}">${m.defects}</div>
+              <div class="t-small">Catalog rows</div>
+              <div class="val mono">${num(sum(p.stages, stage => stage.catalog_rows))}</div>
             </div>
           </div>
         </div>
-
         <div class="callout">
-          <strong>Status:</strong> <span style="color:var(--muted);">${m.dropinSummary}</span>
+          Ops are extraction roots, with models of upstream behaviour in parentheses. Catalog rows are the rows of the defect catalog that name the core.
+          Proof report is the stage's own report compared with its committed sources. Whether an operation runs inside Frama-C is not measured for any stage.
         </div>
-
-        <div class="sub-heading">Sub-Components (${m.totalLoc.toLocaleString()} LoC total)</div>
-        ${m.submodules.map(s => `
-          <div class="sub-card">
-            <div class="sub-card-top">
-              <span style="font-weight:600;">${s.name}</span>
-              ${statusBadge(s.status)}
-            </div>
-            <div class="sub-card-note">${s.note}</div>
-            <div class="sub-card-loc mono">${s.loc.toLocaleString()} LoC</div>
-          </div>
-        `).join("")}
-
-        <div class="sub-heading">Next Steps Here</div>
-        <ul class="next-list">
-          ${m.nextActions.map(a => `<li>${a}</li>`).join("")}
-        </ul>
+        <table class="stage-table">
+          <thead>
+            <tr>
+              <th class="num">#</th><th>Core and scope</th><th class="num">Ops</th><th class="num">Statements</th>
+              <th class="num">Catalog rows</th><th>Drop-in sources</th><th>Proof report</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
       `;
     }
 
-    function renderProportionalMap() {
-      const mods = getVisibleModules();
-      const total = mods.reduce((s, m) => s + (scopeMode === "core" ? m.coreLoc : m.totalLoc), 0);
-      document.getElementById("map-total-label").textContent = `Total shown: ${total.toLocaleString()} LoC`;
-
-      const grid = document.getElementById("proportional-grid");
-      grid.innerHTML = mods.map(m => {
-        const denom = scopeMode === "core" ? m.coreLoc : m.totalLoc;
-        const ver = m.liveLoc + m.modelLoc;
-        const share = ((denom / total) * 100).toFixed(1);
-        const pctVer = denom ? ((ver / denom) * 100).toFixed(1) : "0.0";
-        const wLive = denom ? (m.liveLoc / denom) * 100 : 0;
-        const wModel = denom ? (m.modelLoc / denom) * 100 : 0;
-        const wRem = denom ? (m.remCoreLoc / denom) * 100 : 0;
-        const wInfra = scopeMode === "full" && denom ? (m.infraLoc / denom) * 100 : 0;
-        const minH = Math.max(122, Math.round(92 + (denom / total) * 300));
-        const isDone = m.coreLoc > 0 && m.remCoreLoc === 0;
-
-        return `
-          <button type="button" data-id="${m.id}" class="tile" style="min-height:${minH}px;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <span style="font-weight:650; font-size:14px;">${m.name}</span>
-                <span class="mono" style="font-size:12px; color:var(--muted); flex-shrink:0;">${share}%</span>
-              </div>
-              <div class="mono" style="font-size:12px; color:var(--muted); margin-top:3px;">
-                ${denom.toLocaleString()} LoC · ${m.stagesCount} ${m.stagesCount === 1 ? "stage" : "stages"} · ${m.defects} bugs
-              </div>
-            </div>
-            <div style="margin-top:12px;">
-              <div class="bar-track" style="height:14px; margin-top:0;">
-                ${wLive > 0 ? `<div class="bar-seg" style="width:${wLive}%; background:var(--live)"></div>` : ""}
-                ${wModel > 0 ? `<div class="bar-seg" style="width:${wModel}%; background:var(--model)"></div>` : ""}
-                ${wRem > 0 ? `<div class="bar-seg" style="width:${wRem}%; background:var(--remaining)"></div>` : ""}
-                ${wInfra > 0 ? `<div class="bar-seg" style="width:${wInfra}%; background:var(--infra)"></div>` : ""}
-              </div>
-              <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:12px;" class="mono">
-                <span style="color:${isDone ? "var(--live)" : (ver > 0 ? "var(--fg)" : "var(--muted)")}">${m.coreLoc > 0 ? pctVer + "% verified" : "Infra / UI"}</span>
-                <span style="color:var(--muted);">${m.remCoreLoc > 0 ? fmtK(m.remCoreLoc) + " left" : (m.coreLoc > 0 ? "Done" : "-")}</span>
-              </div>
-            </div>
-          </button>
-        `;
-      }).join("");
-
+    function renderMap() {
+      const largest = Math.max(...DATA.pillars.map(p => Math.max(...p.stages.map(statementsOf))));
+      const grid = document.getElementById("stage-map");
+      grid.innerHTML = DATA.pillars.map((p, index) => `
+        <div class="map-pillar">
+          <div class="t-small">${esc(p.name)}</div>
+          <div class="map-tiles">
+            ${p.stages.map(stage => `
+              <button type="button" data-index="${index}" class="tile ${stage.named_by_dropin ? "tile-named" : "tile-unnamed"}">
+                <div class="t-strong mono">${esc(stage.core)}</div>
+                <div class="bar-track">
+                  <div class="bar-seg bar-neutral" style="flex-grow:${statementsOf(stage)}"></div>
+                  <div style="flex-grow:${largest - statementsOf(stage)}"></div>
+                </div>
+                <div class="tile-foot mono">
+                  <span>${num(statementsOf(stage))} statements</span>
+                  <span class="t-small">${num(stage.roots)} ops</span>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
       grid.querySelectorAll(".tile").forEach(tile => {
         tile.addEventListener("click", () => {
-          selectedId = tile.dataset.id;
-          switchTab("modules");
+          selected = Number(tile.dataset.index);
+          switchTab("stages");
         });
       });
-
-      const live = mods.reduce((s, m) => s + m.liveLoc, 0);
-      const model = mods.reduce((s, m) => s + m.modelLoc, 0);
-      const rem = mods.reduce((s, m) => s + m.remCoreLoc, 0);
-      const infra = scopeMode === "full" ? mods.reduce((s, m) => s + m.infraLoc, 0) : 0;
-
-      const segments = [
-        { label: "Verified + Live Drop-In", val: live, color: "var(--live)", fg: "#ffffff" },
-        { label: "Verified Model Only", val: model, color: "var(--model)", fg: "#ffffff" },
-        { label: "Unverified Soundness-Critical", val: rem, color: "var(--remaining)", fg: "#ffffff" },
-        ...(scopeMode === "full" ? [{ label: "Non-Soundness Infra / UI", val: infra, color: "var(--infra)", fg: "var(--infra-fg)" }] : [])
-      ];
-
-      document.getElementById("global-stacked").innerHTML = segments.map(s => `
-        <div class="global-seg mono"
-          style="width:${(s.val / total) * 100}%; background:${s.color}; color:${s.fg};"
-          title="${s.label}: ${s.val.toLocaleString()} LoC (${fmtPct(s.val, total)})">
-          ${(s.val / total) > 0.08 ? fmtPct(s.val, total) : ""}
-        </div>
-      `).join("");
-
-      document.getElementById("global-legend").innerHTML = segments.map(s => `
-        <div class="legend-card">
-          <div class="legend-item">
-            <span class="swatch" style="background:${s.color}"></span>
-            <span style="color:var(--muted);">${s.label}</span>
-          </div>
-          <div class="mono" style="font-weight:700; margin-top:4px;">${fmtK(s.val)} LoC (${fmtPct(s.val, total)})</div>
-        </div>
-      `).join("");
     }
 
-    function renderRoadmap() {
-      document.getElementById("roadmap-cards").innerHTML = ROADMAP.map((r, i) => `
+    function renderOpen() {
+      document.getElementById("open-cards").innerHTML = DATA.open.map(item => `
         <div class="road-card">
           <div class="road-top">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-              <span class="badge mono ${i === 0 ? "badge-err" : i < 3 ? "badge-rem" : "badge-model"}">${r.rank}</span>
-              <span style="font-weight:650; font-size:14px;">${r.stage}</span>
-              <span style="font-size:12px; color:var(--muted);">(${r.module})</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;" class="mono">
-              <span class="badge">${r.impact}</span>
-              ${r.loc > 0 ? `<span style="font-size:12px; color:var(--muted);">${fmtK(r.loc)} LoC</span>` : ""}
-            </div>
+            <span class="t-strong">${esc(item.title)}</span>
+            <span class="badge mono">${esc(item.plan)}</span>
           </div>
-          <p class="road-why">${r.why}</p>
-          <div class="road-files mono">Target: ${r.files}</div>
+          <p class="road-why">${esc(item.text)}</p>
         </div>
       `).join("");
+      document.getElementById("withdrawn-list").innerHTML = DATA.withdrawn.map(item =>
+        `<li><span class="mono">${esc(item.claim)}</span>: ${esc(item.reason)}</li>`
+      ).join("");
     }
 
     function switchTab(tab) {
       activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
+      document.querySelectorAll(".tab-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tab);
       });
-      document.getElementById("view-modules").classList.toggle("hidden", tab !== "modules");
-      document.getElementById("view-map").classList.toggle("hidden", tab !== "map");
-      document.getElementById("view-roadmap").classList.toggle("hidden", tab !== "roadmap");
+      ["stages", "map", "open"].forEach(name => {
+        document.getElementById("view-" + name).classList.toggle("hidden", name !== activeTab);
+      });
       renderAll();
     }
 
     function renderAll() {
-      renderStaticKPIs();
-      updateKPIs();
-      renderModuleList();
+      renderHeadline();
+      renderPillarList();
       renderDetailPanel();
-      renderProportionalMap();
-      renderRoadmap();
+      renderMap();
+      renderOpen();
     }
-
-    document.getElementById("scope-core").addEventListener("click", () => {
-      scopeMode = "core";
-      document.getElementById("scope-core").classList.add("active");
-      document.getElementById("scope-full").classList.remove("active");
-      if (selectedId === "infra") selectedId = "other_plugins";
-      renderAll();
-    });
-
-    document.getElementById("scope-full").addEventListener("click", () => {
-      scopeMode = "full";
-      document.getElementById("scope-full").classList.add("active");
-      document.getElementById("scope-core").classList.remove("active");
-      renderAll();
-    });
 
     document.getElementById("theme-toggle").addEventListener("click", () => {
       const root = document.documentElement;
-      const cur = root.getAttribute("data-theme");
+      const current = root.getAttribute("data-theme");
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (cur === "dark" || (!cur && prefersDark)) root.setAttribute("data-theme", "light");
+      if (current === "dark" || (!current && prefersDark)) root.setAttribute("data-theme", "light");
       else root.setAttribute("data-theme", "dark");
     });
 
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    document.querySelectorAll(".tab-btn").forEach(button => {
+      button.addEventListener("click", () => switchTab(button.dataset.tab));
     });
 
     renderAll();
