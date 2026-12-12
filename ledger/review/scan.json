@@ -3,7 +3,7 @@
  "rules": {
   "assumed_never_concluded": "a name defined in the stage by Definition, Fixpoint, Function or Inductive, which a clause of an audited statement applies as a premise or as a conjunct of one (`name args`, with no relation or connective outside brackets), and which is not established",
   "audited": "the statement is named by a `Print Assumptions` command in a tracked file of the stage",
-  "clauses": "the statement is read through its `forall` binders, its arrows outside brackets and its `exists`; a conjunction outside brackets gives one clause per conjunct, each with the premises met before it. A clause is a list of premises and a conclusion; a negation ends the reading. A hypothesis written as a binder `(H : P x)` is compared with conclusions but is not read as a premise",
+  "clauses": "the statement is read through its `forall` binders, its arrows outside brackets, its `exists` and a leading `let ... in`; a conjunction outside brackets gives one clause per conjunct, each with the premises met before it. A clause is a list of premises and a conclusion; a negation ends the reading. A hypothesis written as a binder `(H : P x)` is compared with conclusions but is not read as a premise",
   "closed_statement": "no `forall` in the statement and nothing bound before its colon",
   "default_true_branch": "a branch `| pattern => True` of a `match` in a Definition, Fixpoint, Function or Let. Pattern classes: base (`[]`, `nil`, `O`, `0`, tuples of them), top (a constructor whose name is or ends in Top, Any, All or Unknown), wildcard (`_`, tuples of `_`), absent (`None`), constructor (any other). The definition is concluded when the conclusion of a clause names it, directly or through other definitions of the stage. A decision is needed for a wildcard, absent or constructor branch of a concluded definition; every other branch is listed with the class that cleared it",
   "established": "a name is established when it is the name a clause's conclusion applies, or one side of the relation the conclusion states, or is reached from such a name through the definitions of the stage read the same way (a definition whose body is a `match`, `fun`, `fix`, `let` or `if` passes on every name of its body)",
@@ -27,7 +27,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/AcslInductive.v",
      "kind": "default_true_branch",
      "line": 61,
@@ -37,7 +41,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/AcslLogicConst.v",
      "kind": "default_true_branch",
      "line": 106,
@@ -316,7 +324,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "For a range that is not 32 or 64 bits wide the Clight value is not tied to the integer: only `in_range` remains. `clight_temp_rel` is defined by this predicate, so `bridge_clight_sset_sound` says nothing of the value of a temporary of such a range.",
+      "resolution": "limitation"
+     },
      "file": "rocq/ApronGlueCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 217,
@@ -681,7 +693,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "No weakest base is recorded, so there is none to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BuiltinsMemTypes.v",
      "kind": "default_true_branch",
      "line": 1029,
@@ -691,7 +707,11 @@
     },
     {
      "branches": 2,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "With no limit on the number of characters there is no bound `k < lim`. The branch of the found outcome was read; the review found the second branch at the not-found outcome with the same meaning.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BuiltinsMemTypes.v",
      "kind": "default_true_branch",
      "line": 1154,
@@ -797,7 +817,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A pure right-hand side holds no call to constrain.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/CtLower.v",
      "kind": "default_true_branch",
      "line": 230,
@@ -814,6 +838,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`clone_sound` assumes the renaming is injective. Its only user, `inline_copyin_sound` (`CtInline.v`), keeps that as a premise, and the stage proves it for no renaming: the renaming is a parameter, not the one Frama-C computes.",
       "resolution": "limitation"
      },
@@ -832,6 +857,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`clone_sound` assumes the renaming keeps the integer kind of every variable. `inline_copyin_sound` keeps that as a premise, and the stage proves it for no renaming.",
       "resolution": "limitation"
      },
@@ -1698,7 +1724,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A field that is not a bit-field has no width to bound.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/CilLayout.v",
      "kind": "default_true_branch",
      "line": 62,
@@ -1805,7 +1835,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "`None` is a domain that is not active: it stands for every concrete state. The review found `rd_incl _ None = true`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/DomainModeLift.v",
      "kind": "default_true_branch",
      "line": 167,
@@ -1815,7 +1849,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "`None` is the top of the lattice of base sets; the review found a comment and `bsl_join_top` saying so.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ProductTypes.v",
      "kind": "default_true_branch",
      "line": 283,
@@ -1854,7 +1892,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The empty trie has no node to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/EacslExtBittree.v",
      "kind": "default_true_branch",
      "line": 53,
@@ -1933,7 +1975,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The GMP mode has no machine width for the term to fit in.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/EacslTranslate.v",
      "kind": "default_true_branch",
      "line": 506,
@@ -1943,7 +1989,11 @@
     },
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "Typing of the input state: each value lies in the interval of its type. `interval_of_term_sound` concludes the same membership (`in_itv`) for the value of a term.",
+      "resolution": "no_issue"
+     },
      "defined_by": "Definition",
      "file": "rocq/EacslTyping.v",
      "first": [
@@ -1958,7 +2008,11 @@
     },
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "Typing of the input environment: each value lies in the interval of its type. `interval_of_term_sound` concludes the same membership (`in_itv`) for the value of a term.",
+      "resolution": "no_issue"
+     },
      "defined_by": "Definition",
      "file": "rocq/EacslTyping.v",
      "first": [
@@ -2061,7 +2115,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "From the bottom state nothing is required of the statement, unsupported statements included. `alarm_free` is a premise of the zero-alarm theorems; the review found their other premise `gamma_state` false for bottom, so the case has no concrete execution.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ClightBridge.v",
      "kind": "default_true_branch",
      "line": 530,
@@ -2071,7 +2129,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ClightBridge.v",
      "kind": "default_true_branch",
      "line": 530,
@@ -2081,7 +2143,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ClightBridge.v",
      "kind": "default_true_branch",
      "line": 530,
@@ -2091,7 +2157,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ClightBridge.v",
      "kind": "default_true_branch",
      "line": 530,
@@ -2101,7 +2171,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ClightBridge.v",
      "kind": "default_true_branch",
      "line": 530,
@@ -2111,7 +2185,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no component to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/EngineTypes.v",
      "kind": "default_true_branch",
      "line": 282,
@@ -2121,7 +2199,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "When the offset of the field is not found, the invariant makes no claim that the access is a full one (not a bit-field). The review found this conjunct in the unaudited `ev_i_sound` only; the audited `engine_ev_lvalue_sound` does not state it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/EvalExprs.v",
      "kind": "default_true_branch",
      "line": 3775,
@@ -2296,7 +2378,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "Nothing is claimed when a statement ends by `return`. The statement-level soundness of this Clight bridge is defined by this predicate, so its composition theorems (sequence, conditional, loop) hold on that outcome without content. No comment says so. (`bridge_stmt_ssequence` was read; that `clight_stmt_sound` is defined by this predicate is taken from the review.)",
+      "resolution": "limitation"
+     },
      "file": "rocq/EqCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 1334,
@@ -2412,7 +2498,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An order fact: minus infinity is below every value that is not NaN (the NaN rows come first and give `False`).",
+      "resolution": "no_issue"
+     },
      "file": "rocq/EvaGapFloatField.v",
      "kind": "default_true_branch",
      "line": 454,
@@ -2422,7 +2512,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An order fact: every value that is not NaN is below plus infinity.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/EvaGapFloatField.v",
      "kind": "default_true_branch",
      "line": 454,
@@ -2521,7 +2615,11 @@
    "hits": [
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "The premise gives the meaning of the input: a `Some` zone is exactly `mem`, `None` says nothing. `over_sound` concludes membership in the zone `over` returns; the shared name `zone_mem` is the membership function.",
+      "resolution": "no_issue"
+     },
      "defined_by": "Definition",
      "file": "rocq/DropinAdapters.v",
      "first": [
@@ -2547,6 +2645,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "The fast path is proved for a function `phys` assumed to imply equality. That OCaml's `==` behaves so is an assumption about the runtime, and the three theorems of the section are instantiated on no core.",
       "resolution": "limitation"
      },
@@ -2567,6 +2666,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`fast_incl_sound` assumes the soundness of the inclusion it wraps and concludes the same property for the wrapper. The section is generic in the domain and is instantiated on no core in the stage.",
       "resolution": "limitation"
      },
@@ -2589,6 +2689,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`fast_join_sound` assumes the soundness of the join it wraps. The section is generic in the domain and is instantiated on no core in the stage.",
       "resolution": "limitation"
      },
@@ -3159,7 +3260,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A cell with no value has no interval to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ValuationTypes.v",
      "kind": "default_true_branch",
      "line": 418,
@@ -3317,7 +3422,11 @@
    "hits": [
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`eval_expr_noninterference` holds when the points-to annotation of each load contains the address it evaluates to in the first execution. The annotation stands for the result of another analysis. The scan finds no statement of the stage that establishes it.",
+      "resolution": "limitation"
+     },
      "defined_by": "Fixpoint",
      "file": "rocq/FpsBase.v",
      "first": [
@@ -3349,7 +3458,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`True` is here a constructor of the stage's three-valued type `truth` (`inv_truth : truth -> truth`), not the proposition. The rule matches the text.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/FvalBackward.v",
      "kind": "default_true_branch",
      "line": 157,
@@ -3359,7 +3472,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`forward_comp` returns a `truth`: `True` is its constructor (with a NaN operand `Ne` is definitely true), not the proposition.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/FvalBackward.v",
      "kind": "default_true_branch",
      "line": 291,
@@ -3466,7 +3583,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A type that is not an integer type has no overflow range.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 1025,
@@ -3476,7 +3597,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "Expressions other than casts and arithmetic have no overflow to exclude. The review found the predicate concluded by `bridge_no_alarm_wrap` only, and a premise elsewhere.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 1036,
@@ -3486,7 +3611,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "Nothing is claimed when a statement ends by `return`. The statement-level soundness of this Clight bridge is defined by this predicate, so its composition theorems (sequence, conditional, loop) hold on that outcome without content. The comment above the definition says nothing is claimed for `Out_return`.",
+      "resolution": "limitation"
+     },
      "file": "rocq/GaugesCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 1385,
@@ -3496,7 +3625,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The descriptor has no width to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 61,
@@ -3506,7 +3639,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The descriptor has no width to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 61,
@@ -3516,7 +3653,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "No oracle value is attached, so there is none to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 124,
@@ -3526,7 +3667,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A leaf has no sub-expression; its oracle and its type are checked by the two conjuncts before the match.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 136,
@@ -3536,7 +3681,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A variable has no sub-expression; its oracle and its type are checked by the two conjuncts before the match.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 136,
@@ -3546,7 +3695,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "At a type that is neither an integer nor a pointer the result of arithmetic is left free. The review found the translation building no arithmetic node at such a type and deriving no gauge there.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 175,
@@ -3556,7 +3709,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "A cast to a type that is neither an integer nor a pointer is left free. The review found the translation building casts between integer types only.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 192,
@@ -3566,7 +3723,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "No oracle value is attached, so it constrains nothing.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 220,
@@ -3576,7 +3737,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "A leaf may take any value its oracle allows. The review found `gexp_sem` on the premise side of the translation soundness, where a wider semantics asks more of the theorem.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 232,
@@ -3586,7 +3751,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "A `PreciseIteration` entry has no coefficient map to look in. The predicate is the premise of `g_coeffs_truncated_dense`, stated just below it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 1753,
@@ -3596,7 +3765,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The condition constrains `PreciseIteration` entries only. The review found it mirroring an upstream assertion that does not concern `MultipleIterations`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/GaugesTransfer.v",
      "kind": "default_true_branch",
      "line": 1839,
@@ -3606,7 +3779,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A leaf holds no cast; the `GECast` branch is `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 431,
@@ -3616,7 +3793,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A variable holds no cast; the `GECast` branch is `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 431,
@@ -3626,7 +3807,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the positive case of a classifier: every other constructor gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 490,
@@ -3653,7 +3838,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "In the universal mode a key absent from both maps has no value to test.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/HptPredicates.v",
      "kind": "default_true_branch",
      "line": 556,
@@ -4208,7 +4397,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "`Some None` is the answer 'no reduction': the operand is kept and nothing new is stated of it; `None` (bottom) gives `False`. The review found the operand constrained by a premise of `backward_comp_right_sound`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SignValue.v",
      "kind": "default_true_branch",
      "line": 633,
@@ -4312,6 +4505,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`consolidation_sound` assumes that a `True` emission entails the property from its hypotheses. This is an assumption about the plug-ins that emit statuses; its three users (`KernelSpecCompCertBridge.v`, `NegativeWitnesses.v`, `ReducValue2Acsl.v`) keep it as a premise.",
       "resolution": "limitation"
      },
@@ -4332,6 +4526,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`consolidation_sound` assumes that a `False` emission entails the negation of the property from its hypotheses. An assumption about the emitters, kept as a premise by the users of the theorem.",
       "resolution": "limitation"
      },
@@ -4352,6 +4547,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`consolidation_sound` assumes that every admitted property holds. Consolidation is sound relative to the admitted properties, as in Frama-C; the theorem does not say so in its name.",
       "resolution": "limitation"
      },
@@ -4372,6 +4568,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`consolidation_sound` assumes that an unverifiable property with no emission holds. An assumption on the property database, kept as a premise by the users of the theorem.",
       "resolution": "limitation"
      },
@@ -4851,7 +5048,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The empty block is well-formed (the branch is in the mutual `wf_c_block`).",
+      "resolution": "no_issue"
+     },
      "file": "rocq/KsaPrintingCore.v",
      "kind": "default_true_branch",
      "line": 30,
@@ -4861,7 +5062,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The branch is `CSAssign _ | CSBreak | CSGoto _ => True`: these statements hold no block.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/KsaPrintingCore.v",
      "kind": "default_true_branch",
      "line": 30,
@@ -4871,7 +5076,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A constant holds no variable to match.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/KsaPrintingCore.v",
      "kind": "default_true_branch",
      "line": 773,
@@ -5168,7 +5377,11 @@
    "hits": [
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`sure_write_implies_frame_separated` concludes the second conjunct of the definition of its premise `sure_write`: it unfolds the definition, and holds for any `sem`.",
+      "resolution": "limitation"
+     },
      "defined_by": "Definition",
      "file": "rocq/MemExecContract.v",
      "first": [
@@ -5276,7 +5489,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no offsetmap to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/LmapModel.v",
      "kind": "default_true_branch",
      "line": 304,
@@ -5286,7 +5503,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An absent bound has no congruence to satisfy.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/LocationsSpec.v",
      "kind": "default_true_branch",
      "line": 113,
@@ -5296,7 +5517,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "With a bound absent there is nothing to order.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/LocationsSpec.v",
      "kind": "default_true_branch",
      "line": 119,
@@ -5306,7 +5531,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no modulus to constrain.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/LocationsSpec.v",
      "kind": "default_true_branch",
      "line": 219,
@@ -5316,7 +5545,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "A key absent from both maps has no value to compare.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ModelTypes.v",
      "kind": "default_true_branch",
      "line": 169,
@@ -5326,7 +5559,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The match is on the validity the environment gives the base, an input. An invalid base holds no memory to describe. The review found the read theorems assuming a validity other than `VInvalid`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/ModelTypes.v",
      "kind": "default_true_branch",
      "line": 776,
@@ -5451,7 +5688,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The match has two cases: `MUnique` (at most one instance) and `MReplicated`, which is the top.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/MthreadTypes.v",
      "kind": "default_true_branch",
      "line": 305,
@@ -5461,7 +5702,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The match has two cases: `MLocked` (the mutex is held) and `MUnlocked`, which says nothing of it and is the top.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/MthreadTypes.v",
      "kind": "default_true_branch",
      "line": 432,
@@ -5471,7 +5716,11 @@
     },
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "Well-formedness of the input table; `applicable_captures_concurrent_write` concludes well-formedness of the interference it returns. The shared name `wf_interf` is the well-formedness predicate, not a function the statement is about.",
+      "resolution": "no_issue"
+     },
      "defined_by": "Definition",
      "file": "rocq/Interferences.v",
      "first": [
@@ -5516,7 +5765,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An array of unknown length has no upper bound to compare with; `0 <= i` and the element type are still required.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/CellLocation.v",
      "kind": "default_true_branch",
      "line": 24,
@@ -5526,7 +5779,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "Nothing is required at a field step, or for an index on a type that is not an array, and the recursion stops there; `ao_in_bounds` has the same catch-all. `add_index_checked_sound` concludes `path_in_bounds`, so it says nothing of an index below a field.",
+      "resolution": "limitation"
+     },
      "file": "rocq/CellLocation.v",
      "kind": "default_true_branch",
      "line": 24,
@@ -5536,7 +5793,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "A base mapped to `None` stands for every path of that base: the top of the offset of a base. The review found no statement concluding `gamma_cloc` for the one function that builds such an entry.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/CellLocation.v",
      "kind": "default_true_branch",
      "line": 161,
@@ -5664,7 +5925,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An array of unknown length has no upper bound to compare with; `0 <= i` and the element type are still required.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 191,
@@ -5674,7 +5939,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "Nothing is required at a field step, or for an index on a type that is not an array, and the recursion stops there. The review found `add_index_spec` stated with this predicate, so `fixed_add_index_out_of_range_satisfies_spec` says nothing of an index below a field.",
+      "resolution": "limitation"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 191,
@@ -5684,7 +5953,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`CUncomparable` is the verdict that carries no information.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/Segmentation.v",
      "kind": "default_true_branch",
      "line": 32,
@@ -5694,7 +5967,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "With no known increment the new value of `x` is left free. The review found `env_incr` used as a premise, where this covers any assignment to `x`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/Segmentation.v",
      "kind": "default_true_branch",
      "line": 405,
@@ -5704,7 +5981,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The leaf of an offset has no index range.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/TypedMemory.v",
      "kind": "default_true_branch",
      "line": 854,
@@ -5768,7 +6049,11 @@
    "hits": [
     {
      "audited_statements": 8,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "The side condition of a rounding statement: the rounded exact result is below `2^emax`. It is an explicit premise of `compcert_add_rounded` and of the seven other statements, which say nothing of an operation that overflows.",
+      "resolution": "no_issue"
+     },
      "defined_by": "Definition",
      "file": "rocq/NumerorsCompCertBridge.v",
      "first": [
@@ -5806,13 +6091,13 @@
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 4,
+     "audited_statements_assuming": 5,
      "defined_by": "Definition",
      "file": "rocq/OctCexp.v",
      "first": [
       "OctCexp.oct_may_overflow_sound",
-      "OctCompCertBridge.compcert_int32_signed_may_overflow_no_wrap",
-      "OctCompCertBridge.compcert_int32_unsigned_may_overflow_no_wrap"
+      "OctCompCertBridge.compcert_int32_add_cexp_rewrite_sound",
+      "OctCompCertBridge.compcert_int32_signed_may_overflow_no_wrap"
      ],
      "line": 1757,
      "name": "oct_ctyp_no_wrap"
@@ -6084,7 +6369,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An absent lower bound is minus infinity: every integer is above it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BitVal.v",
      "kind": "default_true_branch",
      "line": 50,
@@ -6094,7 +6383,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An absent upper bound is plus infinity: every integer is below it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BitVal.v",
      "kind": "default_true_branch",
      "line": 56,
@@ -6104,7 +6397,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no component to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BitVal.v",
      "kind": "default_true_branch",
      "line": 62,
@@ -6114,7 +6411,11 @@
     },
     {
      "branches": 2,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "An absent bound has no congruence to satisfy; the two branches are the lower and the upper bound.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BitVal.v",
      "kind": "default_true_branch",
      "line": 62,
@@ -6124,7 +6425,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`lo <= hi` is required when both bounds are present; with one absent there is nothing to order.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/BitVal.v",
      "kind": "default_true_branch",
      "line": 62,
@@ -6134,7 +6439,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no list to check; the `IItvTop` branch next to it is the same.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/IntIntervals.v",
      "kind": "default_true_branch",
      "line": 25,
@@ -6144,7 +6453,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no component to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/IntIntervalsExt.v",
      "kind": "default_true_branch",
      "line": 22,
@@ -6154,7 +6467,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Any explicit list is well-formed: no ordering, no absence of duplicates, and the empty list is accepted next to `IExtBot`. A `_wf` statement therefore says nothing of a result that is an `IExtSet`.",
+      "resolution": "limitation"
+     },
      "file": "rocq/IntIntervalsExt.v",
      "kind": "default_true_branch",
      "line": 22,
@@ -6164,7 +6481,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The match adds one exclusion to `wf_v_scalar` (the interval from 0 to 0 written as a `VInt`); `wf_v_scalar` is required of every shape by the conjunct before it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/OffsetmapParamInst.v",
      "kind": "default_true_branch",
      "line": 97,
@@ -6174,7 +6495,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`VEmpty` has no bound to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/TrOffset.v",
      "kind": "default_true_branch",
      "line": 21,
@@ -6184,7 +6509,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`VInvalid` has no bound to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/TrOffset.v",
      "kind": "default_true_branch",
      "line": 21,
@@ -6194,7 +6523,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "`TrInvalid` (no valid offset) has no field to check. The review found `tr_offset_covers TrInvalid = False` and `trim_by_validity_sound` requiring every valid offset to be covered, so the result is `TrInvalid` only when there is none.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/TrOffset.v",
      "kind": "default_true_branch",
      "line": 61,
@@ -6204,7 +6537,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "At bit level an integer-range value allows either value of each bit, as `VTop` does. A bit-level statement such as `vou_is_included_sound_bit` therefore says nothing when the larger value is a `VInt`. The review found the content carried by the word-level `gamma_v` and `vou_is_included_sound`.",
+      "resolution": "limitation"
+     },
      "file": "rocq/VOrUninit.v",
      "kind": "default_true_branch",
      "line": 93,
@@ -6214,7 +6551,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This predicate is the flags layer only (initialised, escaping). A data bit is outside it, as the comment above the definition says.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/VOrUninitFlags.v",
      "kind": "default_true_branch",
      "line": 21,
@@ -6275,7 +6616,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/PartitionCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 943,
@@ -6285,7 +6630,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/PartitionCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 943,
@@ -6295,7 +6644,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/PartitionCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 943,
@@ -6305,7 +6658,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The statement evaluates no expression, so there is no alarm to exclude. The review found the transfer function returning no alarm for it.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/PartitionCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 943,
@@ -6386,7 +6743,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Bottom has no component to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/RichEval.v",
      "kind": "default_true_branch",
      "line": 56,
@@ -6396,7 +6757,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Only `RMMap` holds a map to check; the wildcard covers the constructors without one.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/RichMemTypes.v",
      "kind": "default_true_branch",
      "line": 409,
@@ -6635,7 +7000,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The wildcard covers the comparisons and pointer arithmetic. The review found the predicate concluded by the helper lemma `binop_int_inv` only, under a premise that excludes comparisons, and pointer arithmetic never returning an integer.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/RteSoundBase.v",
      "kind": "default_true_branch",
      "line": 201,
@@ -6653,7 +7022,8 @@
      ],
      "command": "Hypothesis",
      "decision": {
-      "reason": "`flags_le fa fb` is the premise of the monotonicity statements (`rte_exp_mono`, `rte_instr_mono`): more flags give more assertions. It is their explicit premise once the section closes.",
+      "read": "definition_and_use",
+      "reason": "`flags_le fa fb` is a defined comparison of two flag records (`RteTypes.v`), both quantified. It is the antecedent of the monotonicity statements `rte_exp_mono` and `rte_instr_mono`, which hold for any two comparable flag sets and state it as their premise once the section closes. Unlike `Annot.Inv_ok`, it does not constrain an abstract parameter that nothing in the stage instantiates.",
       "resolution": "no_issue"
      },
      "file": "rocq/RteMono.v",
@@ -6671,6 +7041,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`annotate_sound` holds for a predicate `Inv` on memories that implies `mem_ok`. The stage states no such predicate: the theorem is used nowhere but in `Extract.v`, so it is not instantiated on a concrete invariant.",
       "resolution": "limitation"
      },
@@ -6687,6 +7058,7 @@
      ],
      "command": "Hypothesis",
      "decision": {
+      "read": "definition_and_use",
       "reason": "`annotate_sound` assumes every instruction preserves `Inv` (used by `exec_annot_inv` through `eauto`). No theorem of the stage proves it for a concrete `Inv`.",
       "resolution": "limitation"
      },
@@ -7009,19 +7381,6 @@
     },
     {
      "about_the_conclusion": true,
-     "audited_statements_assuming": 7,
-     "defined_by": "Definition",
-     "file": "rocq/SpInoutCallgraph.v",
-     "first": [
-      "NegativeWitnesses.fixed_cg_pruning_and_nb_calls_satisfies_spec",
-      "NegativeWitnesses.fixed_cg_subgraph_and_roots_satisfies_spec",
-      "SpInoutCallgraph.cg_prune_uncalled_sound"
-     ],
-     "line": 1063,
-     "name": "dgraph_wf"
-    },
-    {
-     "about_the_conclusion": true,
      "audited_statements_assuming": 1,
      "defined_by": "Fixpoint",
      "file": "rocq/SpBase.v",
@@ -7174,7 +7533,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`B3Undef` is the top of the three-valued booleans: it stands for both.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SpBase.v",
      "kind": "default_true_branch",
      "line": 470,
@@ -7184,7 +7547,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "The branch is `VRKeep _ | VRReject _ => True`: the second conjunct of `volatile_hook_sound` requires nothing of an instruction that is kept or rejected, so it does not say when a hook has to be installed.",
+      "resolution": "limitation"
+     },
      "file": "rocq/SpNontermMisc.v",
      "kind": "default_true_branch",
      "line": 804,
@@ -7194,7 +7561,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The branch is `PdgTop | PdgBottom => True`: only an exact dependence graph has an edge list to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SpNontermMisc.v",
      "kind": "default_true_branch",
      "line": 967,
@@ -7204,7 +7575,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "Nothing is assumed of the node semantics for a bottom graph. The predicate is a premise; the review found the non-interference theorem excluding the bottom status by another premise, so no statement covers that case.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SpNontermMisc.v",
      "kind": "default_true_branch",
      "line": 976,
@@ -7214,7 +7589,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The branch is `ACTrue | ACFalse | ACCall _ _ | ACRet _ => True`: these conditions hold no term to check.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SpecializedPluginsCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 343,
@@ -7224,7 +7603,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Only a relation literal holds terms to check; the wildcard covers the literals without one.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SpecializedPluginsCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 414,
@@ -7234,7 +7617,11 @@
     },
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`eval_expr_noninterference` holds when the points-to annotation of each load contains the address it evaluates to in the first execution. The annotation stands for the result of another analysis. The scan finds no statement of the stage that establishes it.",
+      "resolution": "limitation"
+     },
      "defined_by": "Fixpoint",
      "file": "rocq/SpBase.v",
      "first": [
@@ -7248,25 +7635,12 @@
      ]
     },
     {
-     "audited_statements": 7,
-     "decision": null,
-     "defined_by": "Definition",
-     "file": "rocq/SpInoutCallgraph.v",
-     "first": [
-      "NegativeWitnesses.fixed_cg_pruning_and_nb_calls_satisfies_spec",
-      "NegativeWitnesses.fixed_cg_subgraph_and_roots_satisfies_spec",
-      "SpInoutCallgraph.cg_prune_uncalled_sound"
-     ],
-     "kind": "premise_about_the_conclusion",
-     "line": 1063,
-     "name": "dgraph_wf",
-     "shares": [
-      "z_mem"
-     ]
-    },
-    {
      "audited_statements": 3,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`verified_region_terminates` is stated for a region given with a rank function that makes it a DAG once back edges are removed. The scan finds no statement of the stage showing that a region has such a rank.",
+      "resolution": "limitation"
+     },
      "defined_by": "Definition",
      "file": "rocq/SpLoopAnalysis.v",
      "first": [
@@ -7283,7 +7657,11 @@
     },
     {
      "audited_statements": 3,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "The first conjunct of `constant_propagation_sound` assumes that, with no alarm, the candidate value given by Eva is the value the expression evaluates to (`cp_eva_sound`). What it adds is that folding then keeps the result of the evaluation, trace included.",
+      "resolution": "limitation"
+     },
      "defined_by": "Definition",
      "file": "rocq/SpNontermMisc.v",
      "first": [
@@ -7424,7 +7802,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "Nothing is claimed when a statement ends by `return`. The statement-level soundness of this Clight bridge is defined by this predicate, so its composition theorems (sequence, conditional, loop) hold on that outcome without content. No comment says so.",
+      "resolution": "limitation"
+     },
      "file": "rocq/SymLocCompCertBridge.v",
      "kind": "default_true_branch",
      "line": 808,
@@ -7434,7 +7816,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "Only a pointer can dangle: a value that is not a pointer satisfies the predicate. The wildcard also covers a garbled value; the review found it excluded by `wf_state` in the statements that conclude `nd`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/SymLocTypes.v",
      "kind": "default_true_branch",
      "line": 600,
@@ -7444,7 +7830,11 @@
     },
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`expr_zone_frame` holds for a location oracle `loc` assumed to cover the cell of every lvalue (`loc_sound`). The scan finds no statement of the stage that establishes it.",
+      "resolution": "limitation"
+     },
      "defined_by": "Definition",
      "file": "rocq/SymLocTypes.v",
      "first": [
@@ -7961,7 +8351,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "An array zone stands for every offset of its base. The review found the predicate used only under a negation (separation of zones), where this asks more, and inside the assumed `caveat_hyps_hold`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WgMemFrontier.v",
      "kind": "default_true_branch",
      "line": 113,
@@ -7971,7 +8365,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WgSequent.v",
      "kind": "default_true_branch",
      "line": 167,
@@ -7981,7 +8379,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WgSigmaLowering.v",
      "kind": "default_true_branch",
      "line": 618,
@@ -7991,7 +8393,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WgSigmaLowering.v",
      "kind": "default_true_branch",
      "line": 669,
@@ -8186,7 +8592,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "This is the model of upstream's constraint generator. It skips every aggregate copy, while the comment above it says upstream skips them when the right-hand side is not pointer-typed. The review found the refutation `refute_buggy_alias_struct_copy` resting on this branch: it refutes the model as written, and nothing in Rocq ties the model to the OCaml.",
+      "resolution": "limitation"
+     },
      "file": "rocq/WrwAlias.v",
      "kind": "default_true_branch",
      "line": 36,
@@ -8196,7 +8606,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "The copy constraint is stated cell by cell; when either list is exhausted nothing is left to state. The review found the concrete `copy` stopping at the same point.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WrwPointsTo.v",
      "kind": "default_true_branch",
      "line": 104,
@@ -8206,7 +8620,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "This is the model of upstream's generator: a byte-wise copy that emits no constraint is the behaviour reported as the defect, and the review found the refutation resting on it. How faithful the model is to the OCaml is a question for the defect ledger (Phase 3), not for this branch.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WrwRegion.v",
      "kind": "default_true_branch",
      "line": 148,
@@ -8409,7 +8827,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "A direct call may end the process. The review found the predicate used under a negation in `dead_exit_spec`, where `True` asks more of the checker.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 125,
@@ -8419,7 +8841,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_use_from_review",
+      "reason": "An indirect call with unknown targets may end the process. The review found the predicate used under a negation in `dead_exit_spec`, where `True` asks more of the checker.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/NegativeWitnesses.v",
      "kind": "default_true_branch",
      "line": 125,
@@ -8429,7 +8855,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WpConditions.v",
      "kind": "default_true_branch",
      "line": 73,
@@ -8439,7 +8869,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "The empty sequence of hypotheses holds (the branch is in the mutual `seqn_sem`); the empty alternative `ANil` gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WpConditions.v",
      "kind": "default_true_branch",
      "line": 176,
@@ -8449,7 +8883,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "This is the meaning of the constant true of the formula language; the constant false next to it gives `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/WpVcTypes.v",
      "kind": "default_true_branch",
      "line": 327,
@@ -8459,7 +8897,11 @@
     },
     {
      "audited_statements": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "The premise of `wp_sound_function` is that the precondition holds in the entry state; its conclusion is the postcondition in the exit state. The shared name `psat` is the satisfaction relation both are stated with.",
+      "resolution": "no_issue"
+     },
      "defined_by": "Definition",
      "file": "rocq/WpSem.v",
      "first": [
@@ -8485,7 +8927,8 @@
      ],
      "command": "Hypothesis",
      "decision": {
-      "reason": "`fenv_ok fe` says that the verification conditions of every function of the environment hold. It is the premise a soundness statement of a weakest-precondition calculus has, and it is explicit in `wp_sound`, `wp_sound_mut` and `wp_sound_function` once the section closes.",
+      "read": "definition_and_use",
+      "reason": "`fenv_ok fe` (`WpCfgCalculus.v`) says every function of the environment is well-formed and its verification condition holds in every memory. It is the premise WP soundness is about: `wp_sound_function` reads 'if the conditions hold, a function that meets its precondition meets its contract'. It is a defined predicate on quantified data, not an assumption about an abstract parameter.",
       "resolution": "no_issue"
      },
      "file": "rocq/WpCfgCalculus.v",
@@ -8577,13 +9020,23 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 205,
+  "assumed_never_concluded": 204,
   "closed_statements": 1735,
   "decided": {
-   "default_true_branch": 0,
-   "premise_about_the_conclusion": 0,
+   "default_true_branch": 103,
+   "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
    "tautology": 0
+  },
+  "decisions_by_resolution": {
+   "example": 0,
+   "limitation": 27,
+   "no_issue": 101
+  },
+  "decisions_by_what_was_read": {
+   "definition": 62,
+   "definition_and_use": 31,
+   "definition_use_from_review": 35
   },
   "default_true_branches": {
    "concluded:absent": 22,
@@ -8599,7 +9052,7 @@
   },
   "hits": {
    "default_true_branch": 103,
-   "premise_about_the_conclusion": 13,
+   "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
    "tautology": 1
   },
@@ -8614,8 +9067,8 @@
   "statements": 16008,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
-   "default_true_branch": 103,
-   "premise_about_the_conclusion": 13,
+   "default_true_branch": 0,
+   "premise_about_the_conclusion": 0,
    "section_hypothesis": 0,
    "tautology": 1
   }

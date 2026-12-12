@@ -122,6 +122,11 @@ def test_a_conjunction_gives_one_clause_per_conjunct() -> None:
         clause(["W a", "C m"], "D a m"),
         clause(["W a", "C m"], "E m"),
     ]
+    # A `let ... in` before the conclusion is read through: the clause is about what follows it.
+    assert scan.clauses_of(": forall g, wf g -> let p := prune g in wf p /\\ size p <= size g")["clauses"] == [
+        clause(["wf g"], "wf p"),
+        clause(["wf g"], "size p <= size g"),
+    ]
     # A premise that is a plain conjunction counts as its conjuncts; one under a quantifier or an arrow does not.
     assert scan.premise_atoms(clause(["P x /\\ Q x", "forall y, R y /\\ S y", "(T -> U) /\\ V"], "Z")) == [
         "P x",
@@ -270,10 +275,16 @@ def test_a_stage_is_scanned_as_the_rules_say(stage: Path) -> None:
 def test_a_decision_is_attached_and_a_decision_with_no_finding_is_refused(stage: Path) -> None:
     decisions = stage / scan.DECISIONS
     decisions.parent.mkdir(parents=True)
-    entry = '[[decision]]\nstage = "s-verified"\nkind = "{kind}"\nfile = "rocq/A.v"\nname = "{name}"\n{extra}resolution = "{res}"\nreason = "read"\n\n'
+    entry = '[[decision]]\nstage = "s-verified"\nkind = "{kind}"\nfile = "rocq/A.v"\nname = "{name}"\n{extra}resolution = "{res}"\nread = "{read}"\nreason = "read"\n\n'
     decisions.write_text(
-        entry.format(kind="tautology", name="same", extra="", res="example")
-        + entry.format(kind="default_true_branch", name="gamma", extra='pattern = "_"\n', res="limitation"),
+        entry.format(kind="tautology", name="same", extra="", res="example", read="definition")
+        + entry.format(
+            kind="default_true_branch",
+            name="gamma",
+            extra='pattern = "_"\n',
+            res="limitation",
+            read="definition_use_from_review",
+        ),
         encoding="utf-8",
     )
     data = scan.build(stage)
@@ -290,13 +301,23 @@ def test_a_decision_is_attached_and_a_decision_with_no_finding_is_refused(stage:
     assert data["totals"]["decided"] == counts(1, 1, 0, 0)
     assert data["totals"]["undecided"] == counts(0, 1, 2, 1)
     assert data["totals"]["closed_statements"] == 1 and data["totals"]["assumed_never_concluded"] == 3
+    assert data["totals"]["decisions_by_resolution"] == {"example": 1, "limitation": 1, "no_issue": 0}
+    assert data["totals"]["decisions_by_what_was_read"] == {
+        "definition": 1,
+        "definition_and_use": 0,
+        "definition_use_from_review": 1,
+    }
 
-    decisions.write_text(entry.format(kind="tautology", name="gone", extra="", res="example"), encoding="utf-8")
+    gone = entry.format(kind="tautology", name="gone", extra="", res="example", read="definition")
+    decisions.write_text(gone, encoding="utf-8")
     with pytest.raises(SystemExit, match="match no finding"):
         scan.build(stage)
-    decisions.write_text(entry.format(kind="tautology", name="same", extra="", res="waived"), encoding="utf-8")
-    with pytest.raises(SystemExit, match="bad kind/resolution"):
-        scan.build(stage)
+    # A resolution outside the three, or a decision that does not say what was read, is refused.
+    for res, read in (("waived", "definition"), ("example", "nothing")):
+        bad = entry.format(kind="tautology", name="same", extra="", res=res, read=read)
+        decisions.write_text(bad, encoding="utf-8")
+        with pytest.raises(SystemExit, match="bad kind/resolution/read"):
+            scan.build(stage)
 
 
 def test_the_committed_scan_is_current_and_counts_what_the_ledger_counts() -> None:
