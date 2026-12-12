@@ -2913,15 +2913,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-12"
   },
-  "replay.differential.failing.builtins-float-verified": {
-   "formula": "one entry whose script did not pass",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": {
-    "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
-    "status": "failed"
-   }
-  },
   "replay.differential.failing.engine-verified": {
    "formula": "one entry whose script did not pass",
    "kind": "relayed",
@@ -2940,30 +2931,12 @@
     "status": "failed"
    }
   },
-  "replay.differential.failing.numerors-verified": {
-   "formula": "one entry whose script did not pass",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": {
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
-    "status": "failed"
-   }
-  },
   "replay.differential.failing.taint-verified": {
    "formula": "one entry whose script did not pass",
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": {
     "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
-    "status": "failed"
-   }
-  },
-  "replay.differential.failing.wp-qed-verified": {
-   "formula": "one entry whose script did not pass",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": {
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
     "status": "failed"
    }
   },
@@ -2995,7 +2968,7 @@
    "formula": "entries with another status whose inputs are unchanged",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 6
+   "value": 3
   },
   "replay.differential.not_replayed": {
    "formula": "stages with a script and no entry",
@@ -3007,7 +2980,7 @@
    "formula": "entries with status `passed` whose inputs are unchanged since the replay",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 44
+   "value": 47
   },
   "replay.differential.scripts": {
    "formula": "stages that have a script of this kind",
@@ -3266,12 +3239,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "35.0~~dev (Bromine)"
-  },
-  "scope.builtins-float-verified.replay.differential.status": {
-   "formula": "field `status` of the stage's entry",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "failed"
   },
   "scope.builtins-float-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -4995,12 +4962,6 @@
    "source": "ledger/replay.json",
    "value": "35.0~~dev (Bromine)"
   },
-  "scope.numerors-verified.replay.differential.status": {
-   "formula": "field `status` of the stage's entry",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "failed"
-  },
   "scope.numerors-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -5832,12 +5793,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "35.0~~dev (Bromine)"
-  },
-  "scope.wp-qed-verified.replay.differential.status": {
-   "formula": "field `status` of the stage's entry",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "failed"
   },
   "scope.wp-qed-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",

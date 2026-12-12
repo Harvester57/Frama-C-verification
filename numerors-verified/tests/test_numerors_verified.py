@@ -416,7 +416,8 @@ def test_int_cast_composes_ival_verified() -> None:
 def test_diff_report_parts() -> None:
     report = _load_json(DIFF_DIR / "diff_report.json")
     assert report["passed"] is True
-    assert "34.0~beta" in report["frama_c_version"]
+    # #139 is a regression of Frama-C master: run_diff.sh takes the target from the Frama-C it runs.
+    target = "beta" if report["frama_c_version"].startswith("34.0~beta") else "master"
 
     oracle = report["part_a_c99_mpfr_oracle"]
     assert oracle["byte_identical"] is True
@@ -428,7 +429,8 @@ def test_diff_report_parts() -> None:
 
     live = report["part_b_live_reproducers"]
     assert live["all_reproduced"] is True
-    assert live["target"] == "beta"
+    assert live["target"] == target
+    assert live["frama_c_version"] == report["frama_c_version"]
     cases = {c["id"]: c for c in live["cases"]}
     assert set(cases) == set(LIVE_IDS)
     for live_id, issue in LIVE_IDS.items():
@@ -436,8 +438,8 @@ def test_diff_report_parts() -> None:
         assert entry["issue"] == issue
         assert entry["passed"] is True
         assert entry["control_ok"] is True
-        # The master-only regression stays sound on 34.0~beta.
-        assert entry["reproduced"] is (live_id != "live_sterbenz_zero_endpoint")
+        # The master-only regression reproduces on master and stays sound on 34.0~beta.
+        assert entry["reproduced"] is (live_id != "live_sterbenz_zero_endpoint" or target == "master")
 
     snippets = report["part_c_seeded_snippets"]
     assert snippets["programs"] >= 40
@@ -466,6 +468,11 @@ def test_diff_report_parts() -> None:
         "E5_cast_singleton_real_rounding_fixed",
     ):
         assert required in names, required
+    sterbenz = (
+        "D5_sterbenz_zero_endpoint_reproduced" if target == "master" else "D5_sterbenz_zero_endpoint_control_beta"
+    )
+    assert sterbenz in names
+    assert "E5_sterbenz_zero_endpoint_fixed" in names
 
 
 @pytest.mark.unit

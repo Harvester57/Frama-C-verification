@@ -328,25 +328,10 @@
       "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
       "stage": "taint-verified",
       "status": "failed"
-     },
-     {
-      "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
-      "stage": "builtins-float-verified",
-      "status": "failed"
-     },
-     {
-      "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
-      "stage": "numerors-verified",
-      "status": "failed"
-     },
-     {
-      "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-      "stage": "wp-qed-verified",
-      "status": "failed"
      }
     ],
     "not_replayed": [],
-    "passed": 44,
+    "passed": 47,
     "stages_with_a_script": 50,
     "stages_without_a_script": []
    },

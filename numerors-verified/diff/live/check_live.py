@@ -8,7 +8,8 @@ arithmetic on binary64 values (Python fractions and floats, correctly
 rounded).
 
 usage: python3 check_live.py LIVE_DIR WORK_DIR OUT_JSON
-LIVE_TARGET=beta (default, 34.0~beta) or master (438c6df4): the master-only
+LIVE_TARGET=beta (34.0~beta, the default of this file alone) or master (438c6df4; run_diff.sh sets
+the target from `frama-c -version` when it is not given): the master-only
 regression #139 must reproduce on master and stay sound on 34.0~beta.
 """
 

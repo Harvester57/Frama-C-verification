@@ -96,8 +96,7 @@
   "differential": {
    "frama_c": "35.0~~dev (Bromine)",
    "inputs_unchanged_since": true,
-   "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
-   "status": "failed",
+   "status": "passed",
    "taken_on": "2026-12-12"
   },
   "proof": {

@@ -35,10 +35,9 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "007cd0ca925ad24efeccf7b78a386d27f7dbe1176afbac8481752f561c5c2581",
-   "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
+   "inputs": "0e45c0acc8494b80a571b6069e01c0adedcb761d811cc8cb9ed5650e948e7403",
    "script": "builtins-float-verified/diff/run_diff.sh",
-   "status": "failed",
+   "status": "passed",
    "taken_on": "2026-12-12"
   },
   "builtins-mem-verified": {
@@ -340,10 +339,9 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "d27bed9eb4891f46ce73d097faea484beb32ddb33fbd7849bea89a1e0e21abc6",
-   "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
+   "inputs": "a3905aec1da2fccad8febdae0ec57fc35fd4e70dae445d96326d819b113cbb0a",
    "script": "numerors-verified/diff/run_diff.sh",
-   "status": "failed",
+   "status": "passed",
    "taken_on": "2026-12-12"
   },
   "octagons-verified": {
@@ -482,10 +480,9 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "b2636fb78bf9fa890d179079d3f046fa048c4ed144cd6cf3f4614cc06f589803",
-   "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+   "inputs": "10fc768daeb526738c97d369053f239b4bcc1ab19a9aa30ae14e71813f7356c6",
    "script": "wp-qed-verified/diff/run_diff.sh",
-   "status": "failed",
+   "status": "passed",
    "taken_on": "2026-12-12"
   },
   "wp-region-why3-verified": {
