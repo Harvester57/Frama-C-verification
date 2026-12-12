@@ -1057,28 +1057,27 @@ let checks_of_op op =
     op_check_kinds
 
 (* Operations whose result reaches an assertion of run_taint_core_lattice_and_ni
-   (its two loops) and of run_part_e_bug_contrasts.  A host test checks each
-   name against the text of the function. *)
+   (its two loops) and of run_part_e_bug_contrasts.  An operation is named in a
+   list only when a wrong result of it makes that suite fail: op_check_mutants.py
+   replaces each named operation by one that returns a wrong value, and a
+   host test checks each name against the text of the function. *)
 let lattice_law_ops =
   [ "api_ts_is_included"; "api_ts_join"; "api_ts_widen"; "api_ts_top"; "api_ts_empty";
-    "api_ts_write"; "api_ts_to_lmb"; "api_tlmb_is_included"; "api_mt_join";
-    "api_mt_is_included"; "api_mt_top"; "api_mt_empty"; "api_z_bottom"; "api_z_join";
-    "api_z_inject"; "api_ss_empty"; "api_ss_add" ]
+    "api_ts_write"; "api_tlmb_is_included"; "api_mt_join"; "api_mt_is_included";
+    "api_mt_top"; "api_mt_empty" ]
 
 let non_interference_ops =
-  [ "api_ts_bit_taint"; "api_ts_acsl_taint"; "api_ts_empty"; "api_ts_assign";
-    "api_ts_assign_loc"; "api_ts_assume"; "api_ts_logic_assign"; "api_z_bottom";
-    "api_z_join"; "api_z_inject" ]
+  [ "api_ts_bit_taint"; "api_ts_acsl_taint"; "api_ts_assign"; "api_ts_assign_loc";
+    "api_ts_assume"; "api_ts_logic_assign"; "api_z_join"; "api_z_inject" ]
 
 let defect_contrast_ops =
   [ "api_mt_acsl_taint"; "api_mt_empty"; "api_mt_leave_scope_upstream"; "api_mt_leave_scope";
-    "api_mt_is_tainted"; "api_z_bottom"; "api_z_inject"; "api_ss_add"; "api_ss_empty";
+    "api_mt_is_tainted"; "api_z_bottom"; "api_z_inject"; "api_ss_add";
     "api_ts_filter_upstream"; "api_ts_filter_memexec"; "api_ts_is_in_tainted_scope";
     "api_ts_is_included_upstream"; "api_ts_is_included"; "api_ts_empty"; "api_ts_acsl_taint";
     "api_ts_start_call_upstream"; "api_ts_start_call"; "api_ts_logic_assign_upstream";
     "api_ts_logic_assign"; "api_ts_bit_taint"; "api_ts_auto_taint_buf_upstream";
     "api_ts_auto_taint_buf" ]
-
 (* Returns the number of cases where hooks outside the theorems (a fast
    equality that answers true for different maps) change a result: the twin
    comparison is able to fail. *)
@@ -1391,6 +1390,10 @@ let run_part_e_operation_checks ~seed ~cases =
       prop op (holds (plain ()))
     in
     prop "api_zone_memb" (all_zone_bits (fun bb p -> memb za bb p = in_a bb p));
+    prop "api_z_bottom" (all_zone_bits (fun bb p -> not (memb T.api_z_bottom bb p)));
+    prop "api_z_inject"
+      (let injected = T.api_z_inject b iv in
+       all_zone_bits (fun bb p -> memb injected bb p = (Z.equal (zi bb) b && lo <= p && p <= lo + 7)));
     zone_prop "api_tz_join_hc" "api_z_join" (fun h -> T.api_tz_join_hc h za zc) (fun () -> T.api_z_join za zc)
       (fun r -> all_zone_bits (fun bb p -> memb r bb p = (in_a bb p || in_c bb p)));
     zone_prop "api_tz_narrow_hc" "api_z_narrow" (fun h -> T.api_tz_narrow_hc h za zc) (fun () -> T.api_z_narrow za zc)
@@ -1413,6 +1416,8 @@ let run_part_e_operation_checks ~seed ~cases =
     let ids = rand_ids () in
     let closes l = List.exists (fun i -> pd stmt (zi i)) l in
     prop "api_ss_elements" (List.sort compare (List.map Z.to_int (T.api_ss_elements (ss_of ids))) = ids);
+    prop "api_ss_add" (List.sort compare (List.map Z.to_int (T.api_ss_elements (ss_of ids))) = ids);
+    prop "api_ss_empty" (T.api_ss_elements T.api_ss_empty = []);
     prop "api_ss_scope_closes_at" (T.api_ss_scope_closes_at pd stmt (ss_of ids) = closes ids);
     let (st_a, ids_a) = rand_ts_with rand_zone in
     prop "api_ts_scope_closes_at" (T.api_ts_scope_closes_at pd stmt st_a = closes ids_a);

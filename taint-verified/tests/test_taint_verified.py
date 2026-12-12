@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -395,6 +396,31 @@ def test_diff_probe_suite_lists_follow_the_code() -> None:
     assert tuple(kinds) == OPERATION_CHECK_KINDS
 
 
+OP_CHECK_MUTANTS = DIFF_DIR / "op_check_mutants.py"
+
+
+@pytest.mark.unit
+def test_op_check_mutants_apply_to_the_committed_core(tmp_path: Path) -> None:
+    """Every mutant can be written: its text is in the committed extraction, and each operation of a suite
+    list has a wrong result defined for its result type.  Running them needs OCaml (the test below)."""
+    res = subprocess.run(
+        [sys.executable, str(OP_CHECK_MUTANTS), "generate", str(tmp_path / "out")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    names = (tmp_path / "out" / "mutants.txt").read_text(encoding="utf-8").split()
+    assert len(names) == len(set(names))
+    src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    listed = {
+        op
+        for suite in ("lattice_law_ops", "non_interference_ops", "defect_contrast_ops")
+        for op in re.findall(r'"(api_[A-Za-z0-9_]+)"', _probe_definition(src, suite))
+    }
+    assert {name.split("__")[1] for name in names if name.startswith("result__")} == listed
+
+
 @pytest.mark.unit
 def test_c99_oracle_structure() -> None:
     src = (DIFF_DIR / "c99_taint_oracle.c").read_text(encoding="utf-8")
@@ -568,3 +594,48 @@ def test_offline_docker_diff_suite(tmp_path: Path) -> None:
         assert rep["passed"] is True
     finally:
         subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+MUTANT_RUN_TIMEOUT = 1800
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run the offline mutant run")
+def test_offline_docker_op_check_mutants(tmp_path: Path) -> None:
+    """What the probe says each operation's result reaches is tested on changed copies of the extraction: an
+    assertion of the operation fails for each body mutant, and each suite fails for a wrong result of each
+    operation its list names."""
+    out = tmp_path / "in"
+    subprocess.run([sys.executable, str(OP_CHECK_MUTANTS), "generate", str(out)], check=True)
+    cid = subprocess.check_output(
+        [
+            "docker",
+            "create",
+            "--network=none",
+            FRAMAC_IMAGE,
+            "bash",
+            "-lc",
+            "cp -r /tmp/in /tmp/work && bash /tmp/work/run.sh",
+        ],
+        text=True,
+    ).strip()
+    try:
+        subprocess.run(["docker", "cp", str(out), f"{cid}:/tmp/in"], check=True)
+        res = subprocess.run(
+            ["docker", "start", "-a", cid],
+            timeout=MUTANT_RUN_TIMEOUT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        assert res.returncode == 0, res.stderr[-2000:]
+    finally:
+        subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log = tmp_path / "mutants.log"
+    log.write_text(res.stdout, encoding="utf-8")
+    verdict = subprocess.run(
+        [sys.executable, str(OP_CHECK_MUTANTS), "check", str(log)], capture_output=True, text=True, check=False
+    )
+    assert verdict.returncode == 0, verdict.stdout

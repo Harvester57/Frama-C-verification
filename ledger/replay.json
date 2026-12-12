@@ -439,7 +439,7 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "64727262d98b41ccfaeb77c051b8a3c7b753bf5796f7409f26f299526e2d6777",
+   "inputs": "57ccca4cd4aaccf47acc708defea97b876b4a537d8eb9d3b5159207af546c3b3",
    "script": "taint-verified/diff/run_diff.sh",
    "status": "passed",
    "taken_on": "2026-12-12"
