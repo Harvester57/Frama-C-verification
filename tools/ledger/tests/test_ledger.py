@@ -13,6 +13,7 @@ from typing import Any
 
 import claims
 import extraction
+import hooks
 import ledgerlib
 import pytest
 import render_docs
@@ -245,8 +246,8 @@ def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> N
                 f"{key}: {entry['source']} is not a report a figure may be relayed from"
             )
         if entry["kind"] == "recorded":
-            assert entry["source"] in (extraction.ALLOWLIST, render_docs.SCOPE_REGISTRY), (
-                f"{key}: only the reviewed realization list and the scope descriptions are recorded"
+            assert entry["source"] in (extraction.ALLOWLIST, render_docs.SCOPE_REGISTRY, hooks.HOOKS), (
+                f"{key}: only the reviewed realization list, the scope descriptions and the hook tables are recorded"
             )
         if isinstance(entry["value"], int):
             assert f"`{entry['value']:,}`" in documents, f"{key} = {entry['value']} is not printed"
@@ -357,6 +358,8 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
         for block_id, text in doc_blocks.items():
             if block_id == "dashboard-data":
                 continue  # JSON, not prose: checked value by value in the dashboard tests below
+            if re.fullmatch(r"hooks-\d+", block_id):
+                continue  # a hand-written table copied cell for cell: `claims` counts its figures as typed by hand
             if block_id == "stage-index":
                 # Rows carry the registry's scope text; their figures are checked through `stage.<dir>` entries.
                 text = "\n".join(ln for ln in text.split("\n") if not ln.startswith("| "))
@@ -1177,3 +1180,106 @@ def test_scope_box_states_the_replay_of_each_script_as_the_record_has_it() -> No
     stale = render_docs._scope_replay("a-verified", {"proof": dict(passed, inputs_unchanged_since=False)}, fig)
     assert "changed after its replay" in stale and "passed" not in stale
     assert "The differential script has no entry" in stale
+
+
+# ---------------------------------------------------------------------------- hook tables
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("line", "cells"),
+    [
+        ("| a | b |", ["a", "b"]),
+        ("| `x | y` | b |", ["`x | y`", "b"]),  # a pipe inside a code span does not split
+        (r"| a \| b | c |", [r"a \| b", "c"]),  # nor does an escaped one
+        ("| `` `Both `` polarity | b |", ["`` `Both `` polarity", "b"]),  # a span closed by a run of the same length
+        ("| a ` b | c |", ["a ` b", "c"]),  # an unclosed backtick is literal text
+        ("| `[|`, `|]` | `f` |", ["`[|`, `|]`", "`f`"]),
+    ],
+)
+def test_hook_table_rows_split_as_their_author_meant(line: str, cells: list[str]) -> None:
+    assert hooks.split_row(line) == cells
+
+
+@pytest.mark.unit
+def test_hook_tables_render_to_rows_that_github_splits_the_same_way() -> None:
+    data = hooks.load(REPO_ROOT)
+    assert data["tables"], "no hook table recorded"
+    for table in data["tables"]:
+        rendered = hooks.render_table(table).split("\n")
+        assert len(rendered) == len(table["rows"]) + 2
+        for line, cells in zip([rendered[0], *rendered[2:]], [table["columns"], *table["rows"]], strict=True):
+            assert hooks.split_row(line) == [re.sub(r"(?<!\\)\|", r"\\|", cell) for cell in cells]
+            # GitHub splits a row on every unescaped pipe, code span or not.
+            assert len(re.split(r"(?<!\\)\|", line.strip()[1:-1])) == len(table["columns"]), (
+                f"{table['document']} {table['id']}: {line[:60]}"
+            )
+
+
+@pytest.mark.unit
+def test_hook_rows_yield_issues_files_and_functions() -> None:
+    columns = ["Issue", "Upstream File & Function", "Extracted Rocq Symbol(s) (Live Inputs)"]
+    cells = [
+        "`#12`, `#20`-`#22`",
+        "`plugins/eva/src/values/offsm_value.ml` (`read_bit`)",
+        "`Demo_core_rocq.api_f`, `api_g` (live `V_Offsetmap` encoded by `encode_slice`), `Stdlib.compare`",
+    ]
+    facts = hooks.derive(columns, cells)
+    assert facts["issues"] == [12, 20, 21, 22]
+    assert facts["upstream_files"] == ["plugins/eva/src/values/offsm_value.ml"]
+    # Names inside parentheses describe the inputs; a qualified name of another module is not an extracted function.
+    assert facts["symbols"] == [
+        {"name": "api_f", "module": "Demo_core_rocq"},
+        {"name": "api_g", "module": "Demo_core_rocq"},
+    ]
+    declared = {"Demo_core_rocq": {"api_f"}, "Other_rocq": {"api_h", "api_f"}}
+    assert hooks.resolve({"name": "api_f", "module": "Demo_core_rocq"}, declared)["status"] == "declared"
+    assert hooks.resolve({"name": "api_g", "module": "Demo_core_rocq"}, declared)["status"] == "not declared"
+    assert hooks.resolve({"name": "api_f"}, declared)["status"] == "declared by several modules"
+    assert hooks.resolve({"name": "api_f", "module": "Gone_rocq"}, declared)["status"] == "module not extracted here"
+
+
+@pytest.mark.unit
+def test_hook_matrix_of_the_ledger_is_that_of_the_recorded_tables() -> None:
+    matrix = hooks.build(REPO_ROOT)
+    summary = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "summary.json"))["hook_tables"]
+    assert summary["totals"] == matrix["totals"] and summary["not_declared"] == matrix["not_declared"]
+    totals = matrix["totals"]
+    assert totals["functions_named"] == (
+        totals["declared"] + totals["declared_by_several_modules"] + len(matrix["not_declared"])
+    )
+    # A name is attributed to one stage or to none: summed over the stages, no name of a row counts twice.
+    attributed = [name for entry in matrix["by_stage"].values() for name in entry["functions_named"]]
+    assert len(attributed) == len(set(attributed)) <= totals["declared"]
+    stages = {s["dir"] for s in ledgerlib.load_registry()}
+    for directory, entry in matrix["by_stage"].items():
+        if directory in stages:
+            data = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "stages" / f"{directory}.json"))
+            assert data["hook_tables"] == entry
+    # Every table sits in its document between the markers of its block, once.
+    for table in hooks.load(REPO_ROOT)["tables"]:
+        text = ledgerlib.read_text(REPO_ROOT / table["document"])
+        assert text.count(f"<!-- BEGIN GENERATED: {table['id']} ") == 1, f"{table['document']}: {table['id']}"
+        assert table["layer"] == table["document"].split("/")[1]
+
+
+@pytest.mark.unit
+def test_unqualified_hook_names_take_the_module_of_their_header_or_no_stage() -> None:
+    declared = {"Hptmap_core_rocq": {"pt_find"}, "Taint_core_rocq": {"pt_find"}}
+    facts = hooks.derive(["Frama-C API", "Routed `Hptmap_core_rocq` Symbol(s)"], ["`find`", "`pt_find`"])
+    assert facts["symbols"] == [{"name": "pt_find", "module": "Hptmap_core_rocq"}]
+    assert hooks.resolve(facts["symbols"][0], declared) == {"status": "declared", "modules": ["Hptmap_core_rocq"]}
+    bare = hooks.derive(["Frama-C API", "Extracted Symbol(s)"], ["`find`", "`pt_find`"])["symbols"][0]
+    assert hooks.resolve(bare, declared)["status"] == "declared by several modules"
+
+
+@pytest.mark.unit
+def test_hook_tables_stay_hand_written_for_the_claims_scan() -> None:
+    table = "| Issue | Symbol |\n| :--- | :--- |\n| `#7` | `f` eliminates 3 of 4 cases, 100% live |"
+    wrapped = f"<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->\n{table}\n<!-- END GENERATED: hooks-2 -->"
+    computed = wrapped.replace("hooks-2", "headline")
+    assert [f["text"] for f in claims.scan(wrapped)["figures"]] == [f["text"] for f in claims.scan(table)["figures"]]
+    assert [w["text"].lower() for w in claims.scan(wrapped)["flagged_wording"]] == ["eliminates", "100%"]
+    assert claims.scan(computed) == {"figures": [], "flagged_wording": []}
+    # Line numbers stay those of the file.
+    assert {f["line"] for f in claims.scan(wrapped)["figures"]} == {4}

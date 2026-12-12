@@ -14,6 +14,21 @@
    "wp_full_v8_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Wp_vc_core_rocq.api_dead_exit",
+   "Wp_vc_core_rocq.api_frame",
+   "Wp_vc_core_rocq.api_sig",
+   "Wp_vc_core_rocq.api_tac_compute_ite",
+   "Wp_vc_core_rocq.api_tac_congruence",
+   "Wp_vc_core_rocq.api_tac_nf_xor",
+   "Wp_vc_core_rocq.api_tac_overflow",
+   "Wp_vc_core_rocq.api_tac_separated",
+   "Wp_vc_core_rocq.api_tac_split",
+   "Wp_vc_core_rocq.filter_step"
+  ],
+  "rows": 10
+ },
  "number": 38,
  "operations": {
   "interface": [

@@ -12,6 +12,10 @@
   "files_naming_a_module": 0,
   "layers": []
  },
+ "hook_tables": {
+  "functions_named": [],
+  "rows": 0
+ },
  "number": 9,
  "operations": {
   "interface": [

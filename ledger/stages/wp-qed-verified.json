@@ -13,6 +13,41 @@
    "wp_full_v8_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Wp_qed_core_rocq.api_addr_of_int_trunc",
+   "Wp_qed_core_rocq.api_chunk_rank",
+   "Wp_qed_core_rocq.api_cmath_pow_simp",
+   "Wp_qed_core_rocq.api_f32_round_of_real",
+   "Wp_qed_core_rocq.api_f32_to_bool",
+   "Wp_qed_core_rocq.api_int_of_addr_trunc",
+   "Wp_qed_core_rocq.api_layout_fits_typed",
+   "Wp_qed_core_rocq.api_memaddr_range",
+   "Wp_qed_core_rocq.api_memloader_2d_get",
+   "Wp_qed_core_rocq.api_memvar_cref_init",
+   "Wp_qed_core_rocq.api_memvar_loc_lt",
+   "Wp_qed_core_rocq.api_memvar_range_check_2d",
+   "Wp_qed_core_rocq.api_memvar_valid_base",
+   "Wp_qed_core_rocq.api_qed_consequence",
+   "Wp_qed_core_rocq.api_qed_eq_acst_aset",
+   "Wp_qed_core_rocq.api_qed_subst_arr",
+   "Wp_qed_core_rocq.api_smp_bitk_lsl",
+   "Wp_qed_core_rocq.api_smp_bitk_lsr",
+   "Wp_qed_core_rocq.api_smp_bitk_power2",
+   "Wp_qed_core_rocq.api_smp_cmp_with_lsl",
+   "Wp_qed_core_rocq.api_smp_eq_with_lsl_cst",
+   "Wp_qed_core_rocq.api_smp_shift_lsl",
+   "Wp_qed_core_rocq.api_smp_shift_lsr",
+   "Wp_qed_core_rocq.api_typed_cast_sound",
+   "Wp_qed_core_rocq.api_valid_obj",
+   "Wp_qed_core_rocq.cfloat_of_Z_mode",
+   "Wp_qed_core_rocq.ptr_modulus",
+   "Wp_qed_core_rocq.shift_cap",
+   "Wp_qed_core_rocq.sign_gt_zero",
+   "Wp_qed_core_rocq.sign_lt_zero"
+  ],
+  "rows": 23
+ },
  "number": 32,
  "operations": {
   "interface": [

@@ -12,6 +12,14 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Traces_core_rocq.api_graph_epsilon_path",
+   "Traces_core_rocq.api_post_analysis",
+   "Traces_core_rocq.api_widen_bounded"
+  ],
+  "rows": 3
+ },
  "number": 22,
  "operations": {
   "interface": [

@@ -12,6 +12,10 @@
    "eva_plugins"
   ]
  },
+ "hook_tables": {
+  "functions_named": [],
+  "rows": 0
+ },
  "number": 8,
  "operations": {
   "interface": [

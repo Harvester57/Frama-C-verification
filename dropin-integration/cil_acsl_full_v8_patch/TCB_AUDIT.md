@@ -39,6 +39,7 @@ layers only on the three explicitly additive `non_eva_patch` files (`cabs2cil.ml
 Every defect fix routes live Frama-C AST/CIL/ACSL data directly through a verified
 Rocq function and consumes the returned value to drive control flow or AST output:
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Verified Rocq Function | Live Inputs & Decision Consumed |
 | --- | --- | --- | --- |
 | `#203` | `substitute_const_globals.ml`: `can_substitute_global_read` / `vexpr` | `Cil_core_rocq.subst` | Live `is_const`, `is_volatile`, array dimension bound, and folded index (`RConst iv` or `RVar 0`); substitutes only on `RConst _` result |
@@ -58,6 +59,7 @@ Rocq function and consumes the returned value to drive control flow or AST outpu
 | `#251` | `unfold_loops.ml`: `copy_var` / `collect_unfold_scope` | `Cil_transform_core_rocq.copy_name_fixed` | Live existing formal, local, and global names in scope; picks fresh `_unfold_<suffix>` avoiding all collisions |
 | `#252` | `unfold_loops.ml`: `copy_block` / `vstmt_aux` (`Loop`) | `Cil_transform_core_rocq.retarget_fixed` | Live `lab_state` of `sloop.sid`, `snew.sid`, original gotos, and copied gotos; retargets every goto pointing at `sloop` to `snew` |
 | `#253` | `inline.ml`: `inline_call` (`vfunc`) | `Cil_transform_core_rocq.inline_req_annot_fixed` | Live callee `requires` across behaviors (guarded by `b_assumes`); emits checked `AAssert` statements on `req_stmt` for every `IA_Assert` result |
+<!-- END GENERATED: hooks-1 -->
 
 ## 4. Residual TCB Notes
 

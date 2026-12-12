@@ -12,6 +12,20 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Logic_eval_core_rocq.api_cast_f2i",
+   "Logic_eval_core_rocq.api_eval_term",
+   "Logic_eval_core_rocq.api_reduce_aligned",
+   "Logic_eval_core_rocq.api_reduce_not_initialized",
+   "Logic_eval_core_rocq.api_set_make",
+   "Logic_eval_core_rocq.api_subset",
+   "Logic_eval_core_rocq.behavior_clause_status",
+   "Logic_eval_core_rocq.valid_at",
+   "Logic_eval_core_rocq.valid_const"
+  ],
+  "rows": 8
+ },
  "number": 19,
  "operations": {
   "interface": [

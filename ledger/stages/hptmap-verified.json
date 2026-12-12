@@ -14,6 +14,47 @@
    "hptmap_kernel_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Hptmap_core_rocq.decide_fast_inclusion",
+   "Hptmap_core_rocq.decide_fast_intersection",
+   "Hptmap_core_rocq.encode_key",
+   "Hptmap_core_rocq.match_prefix",
+   "Hptmap_core_rocq.pt_add_hc",
+   "Hptmap_core_rocq.pt_binary_predicate",
+   "Hptmap_core_rocq.pt_cardinal",
+   "Hptmap_core_rocq.pt_comp_prefixes",
+   "Hptmap_core_rocq.pt_compare",
+   "Hptmap_core_rocq.pt_diff_with_shape_hc",
+   "Hptmap_core_rocq.pt_empty",
+   "Hptmap_core_rocq.pt_filter_hc",
+   "Hptmap_core_rocq.pt_filter_map_hc",
+   "Hptmap_core_rocq.pt_find",
+   "Hptmap_core_rocq.pt_fold",
+   "Hptmap_core_rocq.pt_fold_rev",
+   "Hptmap_core_rocq.pt_generic_join_hc",
+   "Hptmap_core_rocq.pt_inter_hc",
+   "Hptmap_core_rocq.pt_inter_with_shape_hc",
+   "Hptmap_core_rocq.pt_is_empty",
+   "Hptmap_core_rocq.pt_is_singleton",
+   "Hptmap_core_rocq.pt_join_hc",
+   "Hptmap_core_rocq.pt_map",
+   "Hptmap_core_rocq.pt_map_hc",
+   "Hptmap_core_rocq.pt_mapi",
+   "Hptmap_core_rocq.pt_max_binding",
+   "Hptmap_core_rocq.pt_mem",
+   "Hptmap_core_rocq.pt_merge_hc",
+   "Hptmap_core_rocq.pt_min_binding",
+   "Hptmap_core_rocq.pt_of_list_hc",
+   "Hptmap_core_rocq.pt_partition_with_shape_hc",
+   "Hptmap_core_rocq.pt_prefix_match",
+   "Hptmap_core_rocq.pt_remove_hc",
+   "Hptmap_core_rocq.pt_replace_hc",
+   "Hptmap_core_rocq.pt_replace_key_hc",
+   "Hptmap_core_rocq.pt_singleton_hc"
+  ],
+  "rows": 12
+ },
  "number": 47,
  "operations": {
   "interface": [

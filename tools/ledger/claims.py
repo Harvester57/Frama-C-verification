@@ -18,7 +18,11 @@ from typing import Any
 
 from ledgerlib import read_text, tracked_files
 
-_GENERATED = re.compile(r"<!-- BEGIN GENERATED: .*?<!-- END GENERATED: [^>]*-->", re.S)
+_GENERATED = re.compile(r"<!-- BEGIN GENERATED: (\S+) .*?<!-- END GENERATED: [^>]*-->", re.S)
+# Blocks that copy a hand-written record cell for cell (the hook tables of `ledger/hooks.json`). Nothing in
+# them is computed, so their figures and wording stay in the count of what is typed by hand.
+RECORDED_BLOCK = re.compile(r"hooks-\d+")
+_MARKER = re.compile(r"<!-- (?:BEGIN|END) GENERATED: [^>]*-->")
 _FENCE = re.compile(r"(?ms)^[ \t]*```.*?^[ \t]*```[ \t]*$")
 _LINK_TARGET = re.compile(r"\]\([^)]*\)")
 _NUMBERING = re.compile(r"(?m)^[ \t]*(?:#+[ \t]+)?\d+\.(?=[ \t])")
@@ -40,9 +44,16 @@ def _blank(match: re.Match[str]) -> str:
     return re.sub(r"[^\n]", " ", match.group(0))
 
 
+def _blank_generated(match: re.Match[str]) -> str:
+    if RECORDED_BLOCK.fullmatch(match.group(1)):
+        return _MARKER.sub(_blank, match.group(0))  # keep the table, erase its two marker lines
+    return _blank(match)
+
+
 def hand_written(text: str) -> str:
-    """The text with generated blocks, fenced code and link targets erased."""
-    for pattern in (_GENERATED, _FENCE, _LINK_TARGET):
+    """The text with computed blocks, fenced code and link targets erased."""
+    text = _GENERATED.sub(_blank_generated, text)
+    for pattern in (_FENCE, _LINK_TARGET):
         text = pattern.sub(_blank, text)
     return text
 

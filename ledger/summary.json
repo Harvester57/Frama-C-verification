@@ -231,6 +231,283 @@
   "present": true,
   "snapshot_date": "2026-12-11"
  },
+ "hook_tables": {
+  "documents": [
+   "dropin-integration/cil_acsl_full_v8_patch/TCB_AUDIT.md",
+   "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+   "dropin-integration/eva_ext_patch/TCB_AUDIT.md",
+   "dropin-integration/eva_gap_v9_patch/TCB_AUDIT.md",
+   "dropin-integration/eva_tail_v10_patch/TCB_AUDIT.md",
+   "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
+   "dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md",
+   "dropin-integration/v4_patch/TCB_AUDIT.md",
+   "dropin-integration/v5_patch/TCB_AUDIT.md",
+   "dropin-integration/v6_patch/TCB_AUDIT.md",
+   "dropin-integration/wp_full_v8_patch/TCB_AUDIT.md",
+   "dropin-integration/wp_gap_v9_patch/TCB_AUDIT.md"
+  ],
+  "not_declared": [
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "eval_land",
+    "row": 2,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "cast_int_to_float32",
+    "row": 2,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "range_lower_bound",
+    "row": 5,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "range_upper_bound",
+    "row": 5,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "eval_lval_aggregate",
+    "row": 8,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "get_results_filter",
+    "row": 9,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "consolidate_state",
+    "row": 10,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "results_is_bottom",
+    "row": 10,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "results_is_empty",
+    "row": 10,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "results_by_callstack",
+    "row": 10,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "callee_compatible",
+    "row": 10,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "is_red",
+    "row": 11,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_infra_core_rocq",
+    "modules": [],
+    "name": "apply_builtin_clobbered",
+    "row": 12,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_glue_core_rocq",
+    "modules": [],
+    "name": "api_eq_coop_eval_fixed",
+    "row": 1,
+    "status": "not declared",
+    "table": "hooks-2"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_glue_core_rocq",
+    "modules": [],
+    "name": "api_prec_step_fixed",
+    "row": 2,
+    "status": "not declared",
+    "table": "hooks-2"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_glue_core_rocq",
+    "modules": [],
+    "name": "api_lhs_shift_msg_fixed",
+    "row": 3,
+    "status": "not declared",
+    "table": "hooks-2"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Eva_glue_core_rocq",
+    "modules": [],
+    "name": "api_help_opt_fixed",
+    "row": 4,
+    "status": "not declared",
+    "table": "hooks-2"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Apron_glue_core_rocq",
+    "modules": [],
+    "name": "api_cast_fixed",
+    "row": 1,
+    "status": "not declared",
+    "table": "hooks-5"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Apron_glue_core_rocq",
+    "modules": [],
+    "name": "api_start_call_fixed",
+    "row": 2,
+    "status": "not declared",
+    "table": "hooks-5"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Apron_glue_core_rocq",
+    "modules": [],
+    "name": "api_truncate_fixed",
+    "row": 3,
+    "status": "not declared",
+    "table": "hooks-5"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Apron_glue_core_rocq",
+    "modules": [],
+    "name": "api_reduce_itv_fixed",
+    "row": 4,
+    "status": "not declared",
+    "table": "hooks-5"
+   },
+   {
+    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
+    "module": "Apron_glue_core_rocq",
+    "modules": [],
+    "name": "api_env_union_fixed",
+    "row": 5,
+    "status": "not declared",
+    "table": "hooks-5"
+   },
+   {
+    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
+    "modules": [],
+    "name": "pop_one_state",
+    "row": 15,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
+    "module": "Fps_rocq",
+    "modules": [],
+    "name": "api_cfg_preds",
+    "row": 18,
+    "status": "module not extracted here",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
+    "module": "Kernel_stdlib_aux_core_rocq",
+    "modules": [],
+    "name": "scanf",
+    "row": 19,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
+    "modules": [],
+    "name": "must_merge",
+    "row": 20,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
+    "modules": [],
+    "name": "true",
+    "row": 20,
+    "status": "not declared",
+    "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md",
+    "module": "Hptmap_core_rocq",
+    "modules": [],
+    "name": "pt_prefix",
+    "row": 6,
+    "status": "not declared",
+    "table": "hooks-1"
+   }
+  ],
+  "path": "ledger/hooks.json",
+  "stages_named": 30,
+  "totals": {
+   "declared": 341,
+   "declared_by_several_modules": 0,
+   "functions_named": 369,
+   "rows": 307,
+   "rows_naming_a_function": 243,
+   "tables": 29
+  }
+ },
  "integration": {
   "dropin_source_files": 109,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",

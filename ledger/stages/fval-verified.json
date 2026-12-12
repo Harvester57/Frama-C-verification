@@ -15,6 +15,10 @@
    "kernel_v11_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [],
+  "rows": 0
+ },
  "number": 2,
  "operations": {
   "interface": [

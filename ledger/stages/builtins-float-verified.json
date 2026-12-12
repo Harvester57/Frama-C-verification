@@ -16,6 +16,14 @@
    "kernel_v11_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Builtins_float_core_rocq.api_add_watch",
+   "Builtins_float_core_rocq.api_aux_split",
+   "Builtins_float_core_rocq.ocaml_max_int"
+  ],
+  "rows": 2
+ },
  "number": 25,
  "operations": {
   "interface": [

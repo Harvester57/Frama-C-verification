@@ -13,6 +13,18 @@
    "non_eva_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Rte_core_rocq.api_cast_node",
+   "Rte_core_rocq.api_create_pred",
+   "Rte_core_rocq.api_f2i",
+   "Rte_core_rocq.api_f32_of_bits",
+   "Rte_core_rocq.api_f64_of_bits",
+   "Rte_core_rocq.api_lval_assertion",
+   "Rte_core_rocq.ik_bits"
+  ],
+  "rows": 4
+ },
  "number": 35,
  "operations": {
   "interface": [

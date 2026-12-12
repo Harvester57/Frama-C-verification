@@ -12,6 +12,17 @@
    "eva_ext_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Logic_eval_ext_core_rocq.api_behavior_clause",
+   "Logic_eval_ext_core_rocq.api_check_from",
+   "Logic_eval_ext_core_rocq.api_extremum",
+   "Logic_eval_ext_core_rocq.api_for_behavior",
+   "Logic_eval_ext_core_rocq.api_freeable",
+   "Logic_eval_ext_core_rocq.api_under"
+  ],
+  "rows": 7
+ },
  "number": 29,
  "operations": {
   "interface": [

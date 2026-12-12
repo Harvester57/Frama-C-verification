@@ -16,6 +16,7 @@ The extracted module is audited for zero `Admitted`, zero custom axioms (`Print 
 
 `dropin-integration/v6_patch/` is composed of five strictly pairwise file-disjoint sub-patches with **0 internal overlap**, **0 overlap** with `kernel_patch`, `engine_patch`, `non_eva_patch`, `v4_patch`, or `v5_patch` outside the single sequentially layered `src/lib/dune`, and **0 touches** of `src/lib/utils/hptmap*`, `src/lib/utils/hptset*`, or `plugins/eva/src/`:
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Sub-patch | Upstream surface | Files | Delta | Routed Rocq entrypoints / theorem pairs |
 | :--- | :--- | ---: | :--- | :--- |
 | [`./patches/lib_reexport.patch`](./patches/lib_reexport.patch) | `src/lib/dune` | 1 | `+1/-1` | Re-exports `frama-c.verified_v6_cores` from `frama-c.fclib` |
@@ -24,6 +25,7 @@ The extracted module is audited for zero `Admitted`, zero custom axioms (`Print 
 | [`./patches/printing.patch`](./patches/printing.patch) | `src/kernel/services/ast_printing/cil_printer.ml` | 1 | `+195/-43` | 9 `Kernel_stdlib_aux_core_rocq.api_*` entrypoints (`#400`, `#402`, `#404`, `#406`, `#408`, `#409`) |
 | [`./patches/libc.patch`](./patches/libc.patch) | `share/libc/*` | 35 | `+589/-251` | 20 `share/libc/` defect groups (`#378`--`#389`, `#396`--`#399`, `#401`, `#403`, `#405`, `#407`), mapped 1-to-1 to 20 Rocq theorem pairs |
 | **Total** | **5 pairwise disjoint sub-patches** | **48** | **`+1,655/-522`** | **27 distinct Rocq OCaml entrypoints + 20 `share/libc/` theorem pairs** |
+<!-- END GENERATED: hooks-1 -->
 
 ## 3. Patched OCaml Hook -> Extracted `Kernel_stdlib_aux_core_rocq` Symbol Mapping
 
@@ -31,6 +33,7 @@ Every OCaml defect fix in `variadic.patch`, `analysis.patch`, and `printing.patc
 
 ### 3.1 Variadic Translation (`./patches/variadic.patch`, `#410`--`#415`)
 
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue | Defect ID | Upstream file & hook | Extracted `Kernel_stdlib_aux_core_rocq` symbol(s) | Rocq theorem pair ([`NegativeWitnesses.v`](../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v)) |
 | :--- | :--- | :--- | :--- | :--- |
 | `#410` | `KSA_VAR_01` | `format_typer.ml` (`scanf_arg_dir`) & `standard.ml` (`scanf_spec_of_format`) | `api_var_scanf_arg_dir`, `api_var_infer_scanf_spec` | `refute_buggy_ksa_var_01_scanf_assigns` / `fixed_ksa_var_01_scanf_assigns_satisfies_spec` |
@@ -39,9 +42,11 @@ Every OCaml defect fix in `variadic.patch`, `analysis.patch`, and `printing.patc
 | `#413` | `KSA_VAR_04` | `format_parser.ml` (`Buffer.get`, `parse_scanset`) & `standard.ml` (`format_of_ikind`) | `api_var_buffer_get`, `api_var_parse_scanset`, `api_var_format_of_ikind` | `refute_buggy_ksa_var_04_buffer_scanset_int128` / `fixed_ksa_var_04_buffer_scanset_int128_satisfies_spec` |
 | `#414` | `KSA_VAR_05` | `generic.ml` (`va_start` non-ghost parameter resolution, collision-free `vPAR_ID` / negative indices and direct index unpacking from returned `va_formal`) | `api_var_va_start_find_vpar`, `vPAR_ID` | `refute_buggy_ksa_var_05_va_start_ghost` / `fixed_ksa_var_05_va_start_ghost_satisfies_spec` |
 | `#415` | `KSA_VAR_06` | `format_typer.ml` (`type_int_specifier` signedness driven directly from returned `c_int_kind`) & `translate.ml` (`vexpr` variadic function pointer check) | `api_var_type_int_lm`, `api_var_funptr_compat` | `refute_buggy_ksa_var_06_lm_sign_funptr` / `fixed_ksa_var_06_lm_sign_funptr_satisfies_spec` |
+<!-- END GENERATED: hooks-2 -->
 
 ### 3.2 Kernel Analysis Services (`./patches/analysis.patch`, `#390`--`#395`)
 
+<!-- BEGIN GENERATED: hooks-3 (python tools/ledger/render_docs.py) -->
 | Issue | Defect ID | Upstream file & hook | Extracted `Kernel_stdlib_aux_core_rocq` symbol(s) | Rocq theorem pair ([`NegativeWitnesses.v`](../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v)) |
 | :--- | :--- | :--- | :--- | :--- |
 | `#390` | `KSA_ANA_01` | `destructors.ml` (`update_switch` case target remapping) | `api_ana_expand_destructors` | `refute_buggy_ksa_ana_01_destructor_switch` / `fixed_ksa_ana_01_destructor_switch_satisfies_spec` |
@@ -50,9 +55,11 @@ Every OCaml defect fix in `variadic.patch`, `analysis.patch`, and `printing.patc
 | `#393` | `KSA_ANA_04` | `service_graph.ml` (`compute` root propagation fixpoint) | `service_graph_compute_verified` | `refute_buggy_ksa_ana_04_service_graph_fixpoint` / `fixed_ksa_ana_04_service_graph_fixpoint_satisfies_spec` |
 | `#394` | `KSA_ANA_05` | `exn_flow.ml` (`jumps_to_handler`, `jumps_to_rethrow`, `TryCatch`) | `api_ana_exn_dispatch`, `lBL_RET` | `refute_buggy_ksa_ana_05_exn_flow_dispatch` / `fixed_ksa_ana_05_exn_flow_dispatch_satisfies_spec` |
 | `#395` | `KSA_ANA_06` | `logic_deps.ml` (`resolve_contract_label`, `Tapp` deps, loop annot target) | `api_ana_resolve_contract_label`, `api_ana_logic_deps_pred`, `api_ana_loop_annot_target` | `refute_buggy_ksa_ana_06_logic_deps_tapp_valid` / `fixed_ksa_ana_06_logic_deps_tapp_valid_satisfies_spec` |
+<!-- END GENERATED: hooks-3 -->
 
 ### 3.3 AST Pretty-Printer (`./patches/printing.patch`, `#400`, `#402`, `#404`, `#406`, `#408`, `#409`)
 
+<!-- BEGIN GENERATED: hooks-4 (python tools/ledger/render_docs.py) -->
 | Issue | Defect ID | Upstream file & hook | Extracted `Kernel_stdlib_aux_core_rocq` symbol(s) | Rocq theorem pair ([`NegativeWitnesses.v`](../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v)) |
 | :--- | :--- | :--- | :--- | :--- |
 | `#400` | `KSA_PRINT_01` | `cil_printer.ml` (`block_has_dangling_else` for nested `If`/`Loop`/ghost-else) | `api_print_c_stmt` | `refute_buggy_ksa_print_01_dangling_else_loop` / `fixed_ksa_print_01_dangling_else_loop_satisfies_spec` |
@@ -61,11 +68,13 @@ Every OCaml defect fix in `variadic.patch`, `analysis.patch`, and `printing.patc
 | `#406` | `KSA_PRINT_04` | `cil_printer.ml` (`__asm__` template/operand/clobber C string escaping) | `api_encode_c_string` | `refute_buggy_ksa_print_04_asm_c_escape` / `fixed_ksa_print_04_asm_c_escape_satisfies_spec` |
 | `#408` | `KSA_PRINT_05` | `cil_printer.ml` (`UnspecifiedSequence` ghost-safe delimiter emission) | `api_unspec_seq_open` | `refute_buggy_ksa_print_05_ghost_unspec_comment` / `fixed_ksa_print_05_ghost_unspec_comment_satisfies_spec` |
 | `#409` | `KSA_PRINT_06` | `cil_printer.ml` (`name`, `term_lexpr_inner`, `pand_list`, `attrparam` `ACons`) | `api_print_acsl_label`, `api_needs_lexpr_inner_parens`, `api_fold_pand_chain`, `api_print_attrparam` | `refute_buggy_ksa_print_06_acsl_parens_labels_attrs` / `fixed_ksa_print_06_acsl_parens_labels_attrs_satisfies_spec` |
+<!-- END GENERATED: hooks-4 -->
 
 ## 4. `share/libc/` Specification & C Stub Edits -> Rocq Theorem Mapping (`./patches/libc.patch`)
 
 ACSL header contracts and C stubs in `share/libc/` are not extracted from OCaml; each of the 20 libc defect groups across the 35 patched `share/libc/` files is audited 1-to-1 against its formally proved refutation and soundness theorem pair in [`../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v`](../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v) and validated live under Eva, WP, and E-ACSL:
 
+<!-- BEGIN GENERATED: hooks-5 (python tools/ledger/render_docs.py) -->
 | Issue | Defect ID | Patched `share/libc/` file(s) | Summary of verified contract / stub fix | Rocq theorem pair ([`NegativeWitnesses.v`](../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v)) |
 | :--- | :--- | :--- | :--- | :--- |
 | `#378` | `KSA_MATH_01` | `math.h`, `math.c` | `frexp`/`frexpf`/`frexpl`: sign-preserving `\abs(\result)` range `[0.5, 1.0)` with explicit `same_sign_pos`/`same_sign_neg` clauses | `refute_buggy_ksa_math_01_frexp_abs` / `fixed_ksa_math_01_frexp_abs_satisfies_spec` |
@@ -88,6 +97,7 @@ ACSL header contracts and C stubs in `share/libc/` are not extracted from OCaml;
 | `#403` | `KSA_LIBC_CORE_06` | `wchar.h`, `argz.h` | `wchar.h` and `argz.h` missing destination/state `assigns` and validity guards | `refute_buggy_ksa_libc_core_06_wchar_argz_assigns` / `fixed_ksa_libc_core_06_wchar_argz_assigns_satisfies_spec` |
 | `#405` | `KSA_LIBC_CORE_07` | `ctype.c`, `stdio.c`, `string.c`, `wchar.c` | `isblank` (`'\n'` false), `strcasecmp` unsigned byte ordering, `__fc_v_scanf`/`__fc_v_wscanf` C stubs | `refute_buggy_ksa_libc_core_07_libc_c_stubs` / `fixed_ksa_libc_core_07_libc_c_stubs_satisfies_spec` |
 | `#407` | `KSA_LIBC_CORE_08` | `inttypes.h`, `stdio.h` | `imaxdiv` `INTMAX_MIN / -1` overflow guard; `renameat`/`renameat2` `newdirfd` check; `perror` `*__fc_stderr` + `NULL` tolerance | `refute_buggy_ksa_libc_core_08_imaxdiv_renameat_perror` / `fixed_ksa_libc_core_08_imaxdiv_renameat_perror_satisfies_spec` |
+<!-- END GENERATED: hooks-5 -->
 
 ## 5. Candid TCB Boundaries
 

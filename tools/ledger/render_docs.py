@@ -742,6 +742,70 @@ def render_replay(replay: dict[str, Any], registry: list[dict[str, Any]], fig: F
     return section, row
 
 
+def render_hooks(summary: dict[str, Any], fig: Figures) -> tuple[str, dict[str, dict[str, str]]]:
+    """The section on the hook tables, and the tables themselves as blocks of the layer documents."""
+    import hooks
+
+    data = hooks.load(REPO_ROOT)
+    blocks: dict[str, dict[str, str]] = {}
+    for table in data["tables"]:
+        blocks.setdefault(table["document"], {})[table["id"]] = hooks.render_table(table)
+        fig.record(
+            f"hooks.{table['document']}.{table['id']}",
+            {"rows": len(table["rows"]), "columns": len(table["columns"])},
+            hooks.HOOKS,
+            "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+            kind="recorded",
+        )
+    facts, src = summary["hook_tables"], summary["hook_tables"]["path"]
+    totals = facts["totals"]
+
+    def add(key: str, how: str) -> str:
+        return fig.add(f"hooks.{key}", totals[key], src, how)
+
+    missing = facts["not_declared"]
+    lines = [
+        "### Hook tables of the drop-in layers",
+        "",
+        "The audit document of a drop-in layer lists, row by row, which upstream function is routed to which extracted "
+        f"function. Those tables are now data: [`../{src}`](../{src}) holds their cells, and "
+        f"{fig.add('hooks.documents', len(facts['documents']), src, 'layer documents that have a hook table')} layer "
+        "documents render them from it. The rows were written by hand when each layer was built. They say what the "
+        "author of the patch intended, not what runs: whether a named function is called on live data is measured "
+        "by the coverage run and the wiring audit of Phase 2, and no class is derived from these tables. Their wording "
+        "and figures stay counted as hand-written in the claims inventory.",
+        "",
+        "| Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | "
+        "Declared by several, attributed to none | Not declared | Stages with an attributed function |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| {add('tables', 'tables of `ledger/hooks.json`')} | {add('rows', 'their rows')} "
+        f"| {add('rows_naming_a_function', 'rows whose symbol column names a lower-case OCaml value in code markup')} "
+        f"| {add('functions_named', 'such names, counted once per row')} "
+        f"| {add('declared', 'names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them')} "
+        f"| {add('declared_by_several_modules', 'unqualified names that several extracted interfaces declare; the row does not say which one it means')} "
+        f"| {fig.add('hooks.not_declared', len(missing), src, 'names that no tracked extracted interface declares')} "
+        f"| {fig.add('hooks.stages_named', facts['stages_named'], src, 'stage directories to which at least one named function is attributed')} |",
+    ]
+    if missing:
+        lines += [
+            "",
+            "Names that no extracted interface of this repository declares (a table that no longer matches the code, a "
+            "name of hand-written code, or a module extracted elsewhere):",
+            "",
+            "| Layer document | Table | Row | Name | Status |",
+            "| :--- | :--- | ---: | :--- | :--- |",
+        ]
+        for entry in missing:
+            name = f"{entry['module']}.{entry['name']}" if "module" in entry else entry["name"]
+            key = f"hooks.not_declared.{entry['document']}.{entry['table']}.{entry['row']}.{name}"
+            row = fig.add(key, entry["row"], src, "row of the table, counted from one")
+            lines.append(
+                f"| [`{entry['document'].split('/')[1]}`](../{entry['document']}) | `{entry['table']}` | {row} "
+                f"| `{name}` | {entry['status']} |"
+            )
+    return "\n".join(lines), blocks
+
+
 def _load(path: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads(read_text(REPO_ROOT / path))
     return data
@@ -1041,6 +1105,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         gh_sentence = "No GitHub issue snapshot is committed."
 
     replay_section, replay_row = render_replay(summary["replay"], registry, fig)
+    hooks_section, hook_blocks = render_hooks(summary, fig)
     headline = "\n".join(
         [
             f"Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **{summary['stages']} staged theories**: "
@@ -1457,10 +1522,12 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "stage-audits": stage_audits,
             "self-reports": self_reports,
             "replay": replay_section,
+            "hook-tables": hooks_section,
             "extraction-realizations": extraction_section,
         },
         "docs/verification_map.html": {"dashboard-data": dashboard},
         **scope_boxes,
+        **hook_blocks,
     }
     return blocks, inventory
 

@@ -12,6 +12,22 @@
    "eva_core_v7_patch"
   ]
  },
+ "hook_tables": {
+  "functions_named": [
+   "Eva_infra_core_rocq.build_field",
+   "Eva_infra_core_rocq.build_lval",
+   "Eva_infra_core_rocq.compatible_functions",
+   "Eva_infra_core_rocq.dispatch_args",
+   "Eva_infra_core_rocq.dynamic_bases_of_lval",
+   "Eva_infra_core_rocq.export_split",
+   "Eva_infra_core_rocq.frama_c_assert",
+   "Eva_infra_core_rocq.import_split",
+   "Eva_infra_core_rocq.inconsistent_builtin_typ",
+   "Eva_infra_core_rocq.need_cast",
+   "Eva_infra_core_rocq.normalize_condition"
+  ],
+  "rows": 8
+ },
  "number": 31,
  "operations": {
   "interface": [

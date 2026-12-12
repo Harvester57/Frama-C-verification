@@ -41,6 +41,7 @@ To maintain strict TCB transparency, this audit separates:
 
 #### 3A.1 `BuiltinsMem_core` (`6/8`) and `InitScoping_core` (`6/6`) via `Eva_ext_builtins_init`
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#50` | `domains/cvalue/builtins_memory.ml` (`frama_C_is_base_aligned`) | `is_base_aligned` | `Builtins_mem_core_rocq.api_builtin_is_base_aligned` (real `ptr`, `align`) |
@@ -55,9 +56,11 @@ To maintain strict TCB transparency, this audit separates:
 | `#65` | `domains/cvalue/cvalue_init.ml` (`initialize_var_using_type`) | `lib_entry_float` | `Init_scoping_core_rocq.api_lib_entry_float64`, `api_lib_entry_float32`, `api_float64_allows_nan`, `api_float64_allows_inf` (real `fkind`, special-float mode) |
 | `#66` | `domains/cvalue/cvalue_domain.ml` (`finalize_call`) | `revert_clob_bases` | `Init_scoping_core_rocq.api_bs_of_list`, `subst_base_set`, `bs_mem_b` (real formal-to-local map and clobbered base set) |
 | `#67` | `domains/cvalue/builtins_memory.ml` (`frama_c_memset`) | `memset_clobbered` | `Init_scoping_core_rocq.api_init_global`, `api_enter_block`, `api_memset_bytes`, `api_is_clobbered` (real destination bases and written `Cvalue.V.t`) |
+<!-- END GENERATED: hooks-1 -->
 
 #### 3A.2 `LogicEval_core` (`8/13`) and `LogicEvalExt_core` (`6/7`) via `Eva_ext_logic_eval`
 
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#82` | `legacy/eval_terms.ml` (`TUnOp BNot`, `TCast (true, Linteger, _)`) | `eval_bnot_integer` | `Logic_eval_core_rocq.api_eval_term` (real integer `Ival` bounds) |
@@ -74,15 +77,19 @@ To maintain strict TCB transparency, this audit separates:
 | `#127` | `legacy/eval_terms.ml` (`Pfreeable`) | `eval_freeable` | `Logic_eval_ext_core_rocq.api_freeable` (real base kind, dynamic/weak/alive metadata, offsets) |
 | `#128` | `legacy/eval_terms.ml` (`eval_extremum`) | `extremum_range_nonempty` | `Logic_eval_ext_core_rocq.api_extremum` (real `[min, max]` integer range) |
 | `#129` | `legacy/eval_op.ml` (`find_offsm_under`) | `offsm_under_binding_ok` | `Logic_eval_ext_core_rocq.api_under` (real binding start/stop/vsize/voffset and access interval/modu/size) |
+<!-- END GENERATED: hooks-2 -->
 
 #### 3A.3 `Partitioning_core` (Live Widening Schedule) via `Eva_ext_partitioning`
 
+<!-- BEGIN GENERATED: hooks-3 (python tools/ledger/render_docs.py) -->
 | Scope | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | Live widening schedule | `partitioning/trace_partitioning.ml` (`widen`) | `should_widen` | `Partitioning_core_rocq.api_p_should_widen` (real `max 1 widening_delay`, `widening_period`, `widening_iter`) |
+<!-- END GENERATED: hooks-3 -->
 
 #### 3A.4 `Numerors_core` (`10/10`) via `Eva_ext_numerors`
 
+<!-- BEGIN GENERATED: hooks-4 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#130` | `values/non_integer_arithmetic/IEEE754.ml` (`elementary`) | `elementary_abs_bound` | `Numerors_core_rocq.api_elementary_abs` (real format, `lower`, `upper` `Q.t`) |
@@ -95,28 +102,34 @@ To maintain strict TCB transparency, this audit separates:
 | `#137` | `values/non_integer_arithmetic/IEEE754.ml` (`represents`) | `constant_error_bounds` | `Numerors_core_rocq.constant_v` (real format and `Q.t` constant) |
 | `#138` | `values/non_integer_arithmetic/IEEE754.ml` (`perform_imprecise_cast`) | `cast_double_to_single_bounds` | `Numerors_core_rocq.cast_v` (real exact and absolute `Q.t` bounds) |
 | `#139` | `values/non_integer_arithmetic/IEEE754.ml` (`is_linear_exact`, `is_addition_exact`, `is_subtraction_exact`) | `is_linear_exact` | `Numerors_core_rocq.api_linear_exact` (real operand exact `Q.t` bounds) |
+<!-- END GENERATED: hooks-4 -->
 
 #### 3A.5 `Traces_core` (`3/10`) via `Eva_ext_traces`
 
+<!-- BEGIN GENERATED: hooks-5 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#76` | `domains/traces_domain.ml` (`Traces.widen`, `D.enter_loop`, `D.incr_loop_counter`) | `unify_loop_exceeds_bound` | `Traces_core_rocq.api_widen_bounded` (real nested loop depth) |
 | `#80` | `domains/traces_domain.ml` (`D.post_analysis`) | `post_analysis_should_emit` | `Traces_core_rocq.api_post_analysis` (real `want`, `is_bottom`, `is_top`, `has_open_loop` flags) |
 | `#81` | `domains/traces_domain.ml` (`Graph.epsilon_path`) | `epsilon_path` | `Traces_core_rocq.api_graph_epsilon_path` (real current node ID, stop node ID, and epsilon edge list) |
+<!-- END GENERATED: hooks-5 -->
 
 #### 3A.6 `Mthread_core` (`4/9`) via `Eva_ext_mthread`
 
+<!-- BEGIN GENERATED: hooks-6 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#97` | `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_mutexes,mt_analysis_hooks}.ml` | `can_thread_interfere`, `mark_thread_replicated` | `Mthread_core_rocq.api_can_thread_interfere` (real `src_tid`, `dst_tid`, and replicated thread multiplicity) |
 | `#98` | `engine/concurrency/interferences.ml` (`Interference.is_included`) | `interference_accesses_included` | `Mthread_core_rocq.api_interf_is_included` (real read/write `Memory_zone.t` base sets) |
 | `#99` | `mthread/mt_shared_vars.ml` (`concurrent_accesses_all_threads`) | `is_shared_write_write` | `Mthread_core_rocq.api_compute_shared_bases` (real `Memory_zone.t` base IDs and concurrent writer thread IDs) |
 | `#102` | `mthread/mt_cfg.ml` (`update_cfg_contexts`) | `cfg_context_pre_locks` | `Mthread_core_rocq.api_cfg_locks_pre` (real pre/post `Mutex.id` lists from `ctx_before`/`ctx_after`) |
+<!-- END GENERATED: hooks-6 -->
 
 ### 3B. Audited Structural OCaml Glue Fixes (`24` Defects, Theorem-Guided)
 
 The following `24` defects reside in Frama-C-specific stateful data structures, AST pattern matching, functor wiring, or exception boundaries. Each fix implements the exact invariant proved in the corresponding Rocq `NegativeWitnesses.v` theorem directly in minimal OCaml without wrapping it in a constant probe:
 
+<!-- BEGIN GENERATED: hooks-7 (python tools/ledger/render_docs.py) -->
 | Issue | Stage & Guiding Rocq Theorem(s) | Upstream File & Function | Audited Structural Fix Summary |
 | :--- | :--- | :--- | :--- |
 | `#49` | `builtins-mem-verified`: `refute_buggy_memset_imprecise_extra_oob_bottom`, `fixed_memset_imprecise_extra_oob_bottom_satisfies_spec` | `domains/cvalue/builtins_memory.ml` (`frama_c_memset_imprecise`) | Guard post-write tail return with `Cvalue.Model.is_reachable state'` instead of discarding reachable `state'` when out-of-bounds sub-ranges collapse to bottom. |
@@ -139,10 +152,11 @@ The following `24` defects reside in Frama-C-specific stateful data structures, 
 | `#94` | `logic-eval-verified`: `fixed_comprehension_under_separated_satisfies_spec` | `legacy/eval_terms.ml` (`Tcomprehension`) | Return `eunder = Cvalue.V.bottom` and `empty = true` for `Tcomprehension` sets whose predicate may filter out all elements. |
 | `#95` | `mthread-verified`: `fixed_weak_update_strong_lock_suspend_satisfies_spec` | `domains/mthread/mt_register.ml` (`Make.update`) | Perform a weak join with the existing abstract register entry when updating lock/suspension registers on weak or multi-target bases. |
 | `#96` | `mthread-verified`: `fixed_unlock_error_keeps_locked_satisfies_spec` | `domains/mthread/mt_domain.ml` (`finalize_call`), `mthread/mt_analysis_hooks.ml` (`aux_mutex`) | Reset/weaken mutex state to `MaybeLocked` (top) upon unlock error or imprecise mutex target instead of keeping the mutex strongly locked. |
-| `#100` | `mthread-verified`: `fixed_local_stack_ptr_shared_ignored_satisfies_spec` | `utils/eva_ext_mthread.ml` (`keep_shared_base`), `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_interferences,mt_memory}.ml` | Keep address-taken local stack bases (`not (Base.is_null b || Base.is_function b || Base.is_read_only b)`) in shared-memory interference tracking instead of filtering out all non-global bases. |
+| `#100` | `mthread-verified`: `fixed_local_stack_ptr_shared_ignored_satisfies_spec` | `utils/eva_ext_mthread.ml` (`keep_shared_base`), `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_interferences,mt_memory}.ml` | Keep address-taken local stack bases (`not (Base.is_null b \|\| Base.is_function b \|\| Base.is_read_only b)`) in shared-memory interference tracking instead of filtering out all non-global bases. |
 | `#101` | `mthread-verified`: `fixed_unlock_missing_domain_interference_injection_satisfies_spec` | `engine/engine_sig.ml`, `engine/concurrency/interferences.ml`, `engine/transfer_stmt.ml` | Inject concurrent interferences across all active Eva domains (not only Cvalue) upon mutex unlock and thread synchronization points. |
 | `#103` | `mthread-verified`: `fixed_imprecise_thread_create_start_ignored_satisfies_spec` | `mthread/mt_analysis_hooks.ml` (`hook_thread_creation`, `hook_thread_start_suspend`) | Propagate thread creation/start/suspend effects across every possible target thread when the thread-ID expression evaluates to an imprecise set. |
 | `#124` | `logic-eval-ext-verified`: `refute_buggy_use_spec_post_valid_without_hyps`, `fixed_use_spec_post_valid_without_hyps_satisfies_spec` | `engine/transfer_logic.ml` (`emit_postcond_status`) | Do not emit `Valid` without hypotheses for `use-spec` postconditions when callee behavior assumptions are unverified. |
+<!-- END GENERATED: hooks-7 -->
 
 ## 4. Residual Unverified Adapter Trust Assumptions & Probe Notes
 
