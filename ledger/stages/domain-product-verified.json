@@ -102,6 +102,75 @@
   "theorems_reported": 96,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "Dom",
+    "file": "rocq/ProductTypes.v",
+    "line": 190,
+    "text": "Expressions and lvalues have no syntax type; extraction, assignment and assumption take a base identifier, and an assignment also takes the list of bases read by its right-hand side."
+   },
+   {
+    "at": "cst",
+    "file": "rocq/ProductTypes.v",
+    "line": 30,
+    "text": "A concrete state maps each base to one integer and a taint bit; offsets inside a base are not modelled."
+   },
+   {
+    "at": "read_prop",
+    "file": "rocq/ProductTypes.v",
+    "line": 232,
+    "text": "The only alarm carried by an extraction answer is that the value of the base is non-zero."
+   },
+   {
+    "file": "rocq/DomainInstances.v",
+    "text": "The product is instantiated on three leaf domains over interval values: a base-to-interval store, an equality domain and a taint domain."
+   }
+  ],
+  "model": "An abstract domain is a record of operations over a state type (lattice, extraction, assignment, havoc, assumption, scoping, call finalisation and memexec operations) parameterised by a value-domain record; the product combines two such records. The extracted instances are a map from bases to intervals, a list of equal base pairs and a taint set, with per-function read and write modes.",
+  "types": [
+   {
+    "count": 18,
+    "file": "rocq/ProductTypes.v",
+    "kind": "record",
+    "line": 190,
+    "name": "Dom"
+   },
+   {
+    "file": "rocq/DomainInstances.v",
+    "kind": "definition",
+    "line": 87,
+    "name": "cv_state"
+   },
+   {
+    "count": 2,
+    "file": "rocq/DomainInstances.v",
+    "kind": "record",
+    "line": 404,
+    "name": "taint_state"
+   },
+   {
+    "count": 2,
+    "file": "rocq/DomainModeLift.v",
+    "kind": "record",
+    "line": 36,
+    "name": "mode"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 89,
@@ -134,7 +203,7 @@
    "Qed": 133
   },
   "files": 9,
-  "lines": 3289,
+  "lines": 3265,
   "no_quantifier_or_binder": 21,
   "section_assumptions": {
    "Context": 0,

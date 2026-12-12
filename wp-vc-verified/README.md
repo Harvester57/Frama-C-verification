@@ -1,5 +1,24 @@
 # wp-vc-verified: `WpVc_core` (Stage 38)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A weakest-precondition function over a structured statement language (assignment, store, conditional, annotated loop, break, continue, return, assertion, label, switch, contract call) producing predicates with labels and memory-state transformers, over a memory that maps a base variable and an offset to an integer. Sequents over integer formulas with simplifier functions and tactic functions that return lists of sequents.
+>
+> **Central types:** `stmt` (inductive type, `13` constructors, [`WpVcTypes.v`](./rocq/WpVcTypes.v)); `pred` (inductive type, `16` constructors, [`WpVcTypes.v`](./rocq/WpVcTypes.v)); `mem` (definition, [`WpVcTypes.v`](./rocq/WpVcTypes.v)); `sequent` (record, `2` fields, [`WpConditions.v`](./rocq/WpConditions.v)).
+>
+> **Limits of the model:**
+>
+> - Memory maps a base variable and an integer offset to an unbounded integer; machine integer ranges, pointer values and floating-point values are not modelled. (`mem` in [`WpVcTypes.v`](./rocq/WpVcTypes.v))
+> - Expressions are constants, variables, indexed reads of a named base, binary operators, negation and logical not; address-of, dereference, casts and field access are not constructors. (`expr` in [`WpVcTypes.v`](./rocq/WpVcTypes.v))
+> - The calculus recurses on structured statements; there is no control-flow graph type and no goto statement. (`wp` in [`WpCfgCalculus.v`](./rocq/WpCfgCalculus.v))
+> - Assigns locations have constant offsets: one cell, a closed range of cells, or every cell of a base. (`aloc` in [`WpVcTypes.v`](./rocq/WpVcTypes.v))
+>
+> **Operations:** `52` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal model, soundness proofs and differential validation of four layers of
 the Frama-C WP plug-in, against Frama-C 35.0~~dev (Bromine), git 438c6df4c2,
 in the offline image `framac-dropin-src:local` (`framac-analysis:latest` is not
@@ -33,11 +52,11 @@ whose `RUN` layers are identical to the other Track B domains. The Zarith shim
 
 | Item | Value |
 | --- | --- |
-| Rocq files | 10 (4,643 LoC; none over 1,500 lines; 0 build warnings) |
+| Rocq files | 10 (4,640 LoC; none over 1,500 lines; 0 build warnings) |
 | Theorems / Lemmas | 81 / 110 (191 proved statements) |
 | `Print Assumptions` | 81 / 81 theorems audited: 76 closed, 4 Stdlib.Reals-only and 1 with CompCert `Events` parameters (all 5 in the CompCert bridge) |
 | `Admitted` / custom axioms | 0 / 0 |
-| Extracted API | 65 `api_*` values (52 verified + 13 `_upstream`) in `wp_vc_core_rocq.ml` (2,459 lines) |
+| Extracted API | 65 `api_*` values (52 verified + 13 `_upstream`) in `wp_vc_core_rocq.ml` (2,524 lines) |
 | Live defects | 12, all reproduced live, each with a GitHub issue and a refute/fixed theorem pair |
 | Differential suite | 5 / 5 parts passed; 36,360 seeded runs; 82,592 non-vacuous extracted sweep checks + 6 / 6 API checks; 7 / 7 mutants caught |
 

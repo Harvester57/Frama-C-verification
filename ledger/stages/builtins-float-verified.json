@@ -92,6 +92,74 @@
   "theorems_reported": 84,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
+   "status": "failed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "api_exp",
+    "file": "rocq/BuiltinsFloatApi.v",
+    "line": 42,
+    "text": "The libm functions are arguments supplied by the caller; the model does not define them."
+   },
+   {
+    "file": "rocq/BuiltinsFloatApi.v",
+    "text": "Precision is single or double; no other floating-point format is a case."
+   },
+   {
+    "at": "split_val",
+    "file": "rocq/SplitMiscBuiltins.v",
+    "line": 30,
+    "text": "The split builtin operates on a record holding a finite list of integers and an uninitialized flag, not on an lvalue inside a memory state."
+   },
+   {
+    "file": "rocq/SplitMiscBuiltins.v",
+    "text": "The interval, float-interval and make-unknown builtins are modelled as contracts."
+   }
+  ],
+  "model": "Transformers from abstract float values of the sibling float-interval stage to abstract float values, for single and double precision, with the libm function passed in as an argument, plus a wrapper that projects a Cvalue argument to a float value, bottom or a not-based-on-null marker. The split builtin works on a record of a finite integer list with an uninitialized flag, the watchpoint builtin is parametric in the state type, and the contract-only interval builtins return an optional integer pair or, for floats, an alarm or an abstract float.",
+  "types": [
+   {
+    "file": "rocq/BuiltinsFloatApi.v",
+    "kind": "definition",
+    "line": 18,
+    "name": "fv"
+   },
+   {
+    "count": 3,
+    "file": "rocq/FloatBuiltinWrapper.v",
+    "kind": "inductive",
+    "line": 21,
+    "name": "farg"
+   },
+   {
+    "count": 2,
+    "file": "rocq/SplitMiscBuiltins.v",
+    "kind": "record",
+    "line": 30,
+    "name": "split_val"
+   },
+   {
+    "count": 2,
+    "file": "rocq/SplitMiscBuiltins.v",
+    "kind": "inductive",
+    "line": 223,
+    "name": "fcontract"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 52,
@@ -133,7 +201,7 @@
    "Qed": 271
   },
   "files": 12,
-  "lines": 5673,
+  "lines": 5649,
   "no_quantifier_or_binder": 18,
   "section_assumptions": {
    "Context": 0,

@@ -1,5 +1,24 @@
 # `Gauges_core`: Formally Verified Model of the Eva Gauges Domain
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** The state maps a base identifier to a value made of one base and one integer interval with congruence, and keeps a list of enclosing loops, each with either an exact iteration count or bounds on the count plus bounds on the per-iteration increment of each base. Transfer functions read an expression tree whose nodes carry a scalar type and an optional value supplied by the caller.
+>
+> **Central types:** `gval` (record, `2` fields, [`GaugesTypes.v`](./rocq/GaugesTypes.v)); `iter_info` (inductive type, `2` constructors, [`GaugesTypes.v`](./rocq/GaugesTypes.v)); `gstate` (record, `2` fields, [`GaugesTypes.v`](./rocq/GaugesTypes.v)); `gexp` (inductive type, `5` constructors, [`GaugesTransfer.v`](./rocq/GaugesTransfer.v)).
+>
+> **Limits of the model:**
+>
+> - A tracked value is one base with one integer interval; floats and values spanning several bases are not representable. (`gval` in [`GaugesTypes.v`](./rocq/GaugesTypes.v))
+> - The abstract and the concrete state bind a whole base to one value; cells at offsets inside a base are not tracked separately. (`gcstate` in [`GaugesTypes.v`](./rocq/GaugesTypes.v))
+> - The expression tree translates addition, subtraction, multiplication, pointer-plus-integer, pointer-minus-integer, negation and casts; every other expression form is a leaf carrying a caller-supplied value. (`gexp` in [`GaugesTransfer.v`](./rocq/GaugesTransfer.v))
+> - Scalar types are an integer with width and signedness, a pointer, or other; float and aggregate types fall in the other case. (`gtyp` in [`GaugesTransfer.v`](./rocq/GaugesTransfer.v))
+>
+> **Operations:** `119` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `Gauges_core` is a Rocq `9.2.0` model of the "gauges" abstract domain of Frama-C `34.0~beta` Eva (`src/plugins/eva/domains/gauges/gauges_domain.ml`, `1,282` lines), which tracks variables as affine functions of the iteration counters of the enclosing loops. The model is proved sound, extracted to OCaml `5.5.2`, bridged to upstream CompCert `3.18` `Clight` / `ClightBigstep` on a fragment, and compared with live Frama-C and with a four-way `gcc` / `clang` C99 oracle. It is the eighth verified domain of this repository and follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
 
 The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and from [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_gauges_verified.py`](./tests/test_gauges_verified.py) checks the headline figures against both reports (not every cell of the precision table).
@@ -19,7 +38,7 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | Bridge to `compcert.lib.Integers`, `compcert.common.Values`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 10 catalogued upstream behaviours with refutation, fixed and companion theorems |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem, extraction directives |
-| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`3,251` and `1,045` lines) |
+| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`3,452` and `1,068` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_gauges_oracle.c`](./diff/c99_gauges_oracle.c) | C99 oracle: `143` programs |
@@ -95,10 +114,10 @@ Six of the 125 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
 | Proved statements | `689`: `379` Theorems + `310` Lemmas, `0` `Admitted`, `0` axioms of our own |
 | `Print Assumptions` | `379` theorems audited: `352` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `12,819` lines in 9 `.v` files |
+| Rocq size | `12,795` lines in 9 `.v` files |
 | CompCert bridge | `73` theorems + `42` lemmas (`46` closed, `10` Reals-only, `17` with the two `Events` parameters) |
 | Negative witnesses | 10 entries, `42` theorems, all closed: 2 `bug`, 5 `design`, 3 `precond`, 0 `cand` |
-| Extraction | 125 `api_*` values; `3,251`-line `.ml`, `1,045`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
+| Extraction | 125 `api_*` values; `3,452`-line `.ml`, `1,068`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
 | C99 oracle | `143` programs, `20,433` records, byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` |
 | Live gauges domain, oracle programs | `634` program points; 4 option sets of `6,477` checks each, `25,908` checks, `0` failures |
 | Live gauges domain, snippets | `150` snippets in 16 families, `53,255` concrete records, `2,039` program points; 14 option sets, `149,512` checks with the gauges domain and `149,512` in the control runs without it, `0` failures |

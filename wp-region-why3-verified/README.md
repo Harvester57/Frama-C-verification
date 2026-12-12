@@ -1,5 +1,24 @@
 # wp-region-why3-verified: `WpRegionWhy3_core` (Stage 39)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A unification-based points-to solver and checker over a statement language on numbered memory cells, where a solution maps each cell to a node and each node to one pointee node. Rocq definitions restate integer, address, memory-copy, byte-codec and set operations of the WP standard theory files, with addresses given as a base and an offset.
+>
+> **Central types:** `pexp` (inductive type, `5` constructors, [`WrwPointsTo.v`](./rocq/WrwPointsTo.v)); `stmt` (inductive type, `4` constructors, [`WrwPointsTo.v`](./rocq/WrwPointsTo.v)); `sol` (record, `2` fields, [`WrwPointsTo.v`](./rocq/WrwPointsTo.v)); `addr` (record, `2` fields, [`WrwWhy3Mem.v`](./rocq/WrwWhy3Mem.v)).
+>
+> **Limits of the model:**
+>
+> - Programs are lists of statements (assignment, store through a pointer, aggregate copy, byte-wise copy); branches, loops and calls are not statement constructors. (`stmt` in [`WrwPointsTo.v`](./rocq/WrwPointsTo.v))
+> - A cell holds a pointer to a cell or an integer; offsets inside a cell and pointer arithmetic are not modelled. (`value` in [`WrwPointsTo.v`](./rocq/WrwPointsTo.v))
+> - Region node construction and several alias operations are functions on an enumeration of input cases, not on program syntax. (`rinput` in [`WrwRegion.v`](./rocq/WrwRegion.v))
+> - The theory files appear as Rocq definitions over unbounded integers and base-offset addresses. (`addr` in [`WrwWhy3Mem.v`](./rocq/WrwWhy3Mem.v))
+>
+> **Operations:** `37` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `18` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Rocq 9.2 + CompCert 3.18 (Track B) verification of three parts of Frama-C
 35.0~~dev (Bromine, commit `438c6df4c2`):
 

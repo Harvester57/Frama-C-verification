@@ -1,5 +1,24 @@
 # acsl-typing-verified: `AcslTyping_core` (Stage 40)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Logic types and C types with unification, arithmetic promotion, cast elaboration and conversion rules given as functions on types; integer terms and predicates with an evaluator and constructor functions for predicates. Further functions cover constant folding, literal coercion, behaviour merging, checks on inductive definitions, name lookup and label checks.
+>
+> **Central types:** `ctype` (inductive type, `8` constructors, [`AcslTypes.v`](./rocq/AcslTypes.v)); `ltype` (inductive type, `8` constructors, [`AcslTypes.v`](./rocq/AcslTypes.v)); `term` (inductive type, `4` constructors, [`AcslLogicConst.v`](./rocq/AcslLogicConst.v)); `pred` (inductive type, `13` constructors, [`AcslLogicConst.v`](./rocq/AcslLogicConst.v)).
+>
+> **Limits of the model:**
+>
+> - No function takes an annotation syntax tree and returns a typed term; typing rules are separate functions from types to types. (`api_arith_binop_type` in [`AcslTypingApi.v`](./rocq/AcslTypingApi.v))
+> - Terms are integer constants, variables, negation and binary arithmetic; memory access, pointers, labels, function application and real-valued terms are not constructors. (`term` in [`AcslLogicConst.v`](./rocq/AcslLogicConst.v))
+> - C types have no struct, union or named-type constructor. (`ctype` in [`AcslTypes.v`](./rocq/AcslTypes.v))
+> - Integer kind sizes are fixed constants for one machine description. (`ik_bits` in [`AcslTypes.v`](./rocq/AcslTypes.v))
+>
+> **Operations:** `39` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `8` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 This stage formally models, and proves in Rocq 9.2 against CompCert 3.18 and
 Flocq 4.2.2, the Frama-C kernel ACSL typechecker and its logic elaboration
 core. That is the code that turns ACSL annotations into the `term` and

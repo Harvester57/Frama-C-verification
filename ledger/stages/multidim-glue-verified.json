@@ -156,6 +156,77 @@
   "theorems_reported": 175,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "bexp",
+    "file": "rocq/BoundExp.v",
+    "line": 58,
+    "text": "Index expressions have constants, variables, negation, addition, subtraction, address forms and casts; any other expression is kept only as its list of variables."
+   },
+   {
+    "at": "dom_assume",
+    "file": "rocq/MultidimDomain.v",
+    "line": 92,
+    "text": "The assume transfer receives a location and a value-reduction function; conditions are not syntax in the model."
+   },
+   {
+    "at": "dom_assign",
+    "file": "rocq/MultidimDomain.v",
+    "line": 44,
+    "text": "The assignment transfer receives the destination location, an optional source index expression and the assigned value already computed."
+   },
+   {
+    "at": "cm_hc",
+    "file": "rocq/CellMemory.v",
+    "line": 751,
+    "text": "Hash-consing and fast equality are a record of functions supplied by the caller."
+   }
+  ],
+  "model": "A map from base identifiers to a pair of a memory tree and a set of referring bases, with abstract locations as lists of a base and an optional offset, and index expressions over integer variables. Transfer operations for assignment, assumption, calls and scopes act on that map.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/CellMemory.v",
+    "kind": "record",
+    "line": 784,
+    "name": "cm_state"
+   },
+   {
+    "file": "rocq/CellLocation.v",
+    "kind": "definition",
+    "line": 115,
+    "name": "cloc"
+   },
+   {
+    "count": 10,
+    "file": "rocq/BoundExp.v",
+    "kind": "inductive",
+    "line": 58,
+    "name": "bexp"
+   },
+   {
+    "count": 3,
+    "file": "rocq/MultidimDomain.v",
+    "kind": "inductive",
+    "line": 25,
+    "name": "dom_assigned_val"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "path": "multidim-glue-verified/rocq/rocq_report.json"
@@ -182,7 +253,7 @@
    "Qed": 283
   },
   "files": 9,
-  "lines": 6656,
+  "lines": 6643,
   "no_quantifier_or_binder": 25,
   "section_assumptions": {
    "Context": 0,

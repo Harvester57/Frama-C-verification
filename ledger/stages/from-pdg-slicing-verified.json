@@ -129,6 +129,78 @@
   "theorems_reported": 87,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "loc",
+    "file": "rocq/FpsBase.v",
+    "line": 13,
+    "text": "Locations are integers and a zone is a finite list of locations; bases, offsets and bit ranges are not distinguished."
+   },
+   {
+    "at": "stmt",
+    "file": "rocq/FpsBase.v",
+    "line": 376,
+    "text": "The statement type has no call, goto or return form."
+   },
+   {
+    "at": "expr",
+    "file": "rocq/FpsBase.v",
+    "line": 269,
+    "text": "Indirect reads and writes carry their possible target zone as a field of the syntax node."
+   },
+   {
+    "at": "binop",
+    "file": "rocq/FpsBase.v",
+    "line": 262,
+    "text": "Values are unbounded integers; the binary operators are addition, subtraction, multiplication, equality and less-than."
+   }
+  ],
+  "model": "A structured imperative language over integer locations with assignment, indirect store, array initialisation, sequence, conditional, while loop and inline assembly, with an interpreter over stores of integers. On it the model defines a dependency memory mapping locations to dependency zones, a dependence graph of nodes and typed edges with backward and forward closure, slicing marks with a statement slicer, and impact and scope helpers.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/FpsBase.v",
+    "kind": "inductive",
+    "line": 376,
+    "name": "stmt"
+   },
+   {
+    "count": 4,
+    "file": "rocq/FpsBase.v",
+    "kind": "inductive",
+    "line": 269,
+    "name": "expr"
+   },
+   {
+    "count": 3,
+    "file": "rocq/FpsFrom.v",
+    "kind": "inductive",
+    "line": 100,
+    "name": "from_mem"
+   },
+   {
+    "count": 2,
+    "file": "rocq/FpsPdg.v",
+    "kind": "record",
+    "line": 341,
+    "name": "pdg_graph"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 83,
@@ -163,7 +235,7 @@
    "Qed": 195
   },
   "files": 10,
-  "lines": 6606,
+  "lines": 6603,
   "no_quantifier_or_binder": 0,
   "section_assumptions": {
    "Context": 0,

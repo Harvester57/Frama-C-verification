@@ -1,5 +1,24 @@
 # `LogicEval_core`: Formally Verified Model of the Eva ACSL Logic Evaluation
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A syntax of logic terms and predicates (integer arithmetic, casts, pointer arithmetic, memory reads, relations, connectives, bounded quantifiers, validity, separation and initialization) with a concrete three-valued evaluator and an abstract evaluator. The abstract evaluator works on a list of cells bound to an integer interval, a list of bases with offset intervals, or uninitialized, and returns a value or a three-valued status.
+>
+> **Central types:** `term` (inductive type, `14` constructors, [`LogicTypes.v`](./rocq/LogicTypes.v)); `pred` (inductive type, `14` constructors, [`LogicTypes.v`](./rocq/LogicTypes.v)); `aval` (inductive type, `2` constructors, [`MemPredicates.v`](./rocq/MemPredicates.v)); `astate` (definition, [`MemPredicates.v`](./rocq/MemPredicates.v)).
+>
+> **Limits of the model:**
+>
+> - Terms have integer constants, bound variables, addresses, memory reads, unary and arithmetic binary operators, pointer addition, casts, base address, offset, block length, conditionals and label shifts; floating-point terms and logic function application are not constructors. (`term` in [`LogicTypes.v`](./rocq/LogicTypes.v))
+> - Labels are the current state and the pre-state only. (`label` in [`LogicTypes.v`](./rocq/LogicTypes.v))
+> - Set results, subset, comprehensions, alignment, casts from floating-point values and aggregate initialization are separate decision functions outside the term and predicate syntax. ([`UpstreamModels.v`](./rocq/UpstreamModels.v))
+> - An abstract state is a list binding a pair of base and offset to an abstract value or to uninitialized. (`astate` in [`MemPredicates.v`](./rocq/MemPredicates.v))
+>
+> **Operations:** `50` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `14` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `LogicEval_core` is a Rocq `9.2` model and verified implementation of the part of Frama-C `34.0~beta` Eva that evaluates ACSL terms and predicates and transfers specifications: `legacy/eval_terms.ml` (2,924 lines), `legacy/eval_annots.ml` (244), `legacy/logic_inout.ml` (336), `engine/transfer_logic.ml` (619) and `engine/transfer_specification.ml` (628) under `frama-c-eva/core/`. The model is composed read-only over `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified` and `ModelVerified`, and bridged to upstream CompCert `3.18` with no mirror of any CompCert definition.
 
 The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_logic_eval_verified.py`](./tests/test_logic_eval_verified.py) checks the headline figures against both reports.
@@ -21,7 +40,7 @@ The live bug hunt confirmed 13 live defects of Frama-C `34.0~beta`: 11 soundness
 | [`./rocq/LogicCompCertBridge.v`](./rocq/LogicCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 13 catalogued negative witnesses (44 theorems), all confirmed live |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (151 of 151), OCaml extraction directives |
-| [`./rocq/extracted/logic_eval_core_rocq.ml`](./rocq/extracted/logic_eval_core_rocq.ml), [`./rocq/extracted/logic_eval_core_rocq.mli`](./rocq/extracted/logic_eval_core_rocq.mli) | Committed extraction (3,059 and 778 lines) |
+| [`./rocq/extracted/logic_eval_core_rocq.ml`](./rocq/extracted/logic_eval_core_rocq.ml), [`./rocq/extracted/logic_eval_core_rocq.mli`](./rocq/extracted/logic_eval_core_rocq.mli) | Committed extraction (3,225 and 778 lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml). No floating-point operation is extracted, so the float shims are not copied |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_logic_eval_oracle.c`](./diff/c99_logic_eval_oracle.c) | C99 oracle: 6728 oracle lines, including 400 validity and 400 separation facts executed in real C |
@@ -30,7 +49,7 @@ The live bug hunt confirmed 13 live defects of Frama-C `34.0~beta`: 11 soundness
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
 | [`../docs/PLAN_LOGIC_EVAL_VERIFIED.md`](../docs/PLAN_LOGIC_EVAL_VERIFIED.md) | Architecture and verification plan (completed) |
 
-There are 9 `.v` files: 8 proof files and `Extract.v`, 4803 lines in total, each under 800 lines.
+There are 9 `.v` files: 8 proof files and `Extract.v`, 4789 lines in total, each under 800 lines.
 
 ---
 
@@ -87,7 +106,7 @@ The 14 `_upstream` values transcribe the upstream code paths, exported so Part E
 
 | Item | Value |
 | :--- | :--- |
-| Rocq sources | 9 files, 4803 lines |
+| Rocq sources | 9 files, 4789 lines |
 | Proved statements | 151 theorems and 69 lemmas, 0 `Admitted` |
 | Axiom audit | `Print Assumptions` on 151 of 151 theorems: 143 closed under the global context, 4 `Stdlib.Reals` only, 4 `Stdlib.Reals` and CompCert `Events` parameters (all 8 in the bridge), 0 custom axioms |
 | Extraction | 64 operations, byte-identical to the committed files, 0 `Obj.magic`, 0 `assert false`, 0 `==`, 0 mutable references |

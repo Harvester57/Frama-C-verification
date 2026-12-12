@@ -105,6 +105,76 @@
   "theorems_reported": 89,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
+   "status": "failed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "file": "rocq/NumerorsApi.v",
+    "text": "Interval bounds are optional rationals; the real-number definitions of the error model are proof-only and are not extracted."
+   },
+   {
+    "at": "fmt",
+    "file": "rocq/ErrorModel.v",
+    "line": 29,
+    "text": "Formats are single and double precision only."
+   },
+   {
+    "at": "env",
+    "file": "rocq/NumerorsDomain.v",
+    "line": 20,
+    "text": "The domain state binds a variable identifier to one value; offsets inside a variable are not modelled."
+   },
+   {
+    "at": "api_value_add",
+    "file": "rocq/NumerorsApi.v",
+    "line": 39,
+    "text": "There is no expression type; value operations are addition, subtraction, multiplication, division, negation, square root, casts, a double-interval builtin, constants, backward comparisons and lattice operations."
+   }
+  ],
+  "model": "A value is top, the false marker or a record of an interval for the real value, an interval for the absolute error, an interval for the relative error and a format; intervals have optional rational bounds. The domain state is a list binding integer variable identifiers to values.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/NumerorsValue.v",
+    "kind": "inductive",
+    "line": 37,
+    "name": "value"
+   },
+   {
+    "count": 4,
+    "file": "rocq/NumerorsValue.v",
+    "kind": "record",
+    "line": 35,
+    "name": "repr"
+   },
+   {
+    "count": 2,
+    "file": "rocq/FieldInterval.v",
+    "kind": "record",
+    "line": 24,
+    "name": "itv"
+   },
+   {
+    "file": "rocq/NumerorsDomain.v",
+    "kind": "definition",
+    "line": 20,
+    "name": "env"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 2,
@@ -146,7 +216,7 @@
    "Qed": 203
   },
   "files": 11,
-  "lines": 3318,
+  "lines": 3294,
   "no_quantifier_or_binder": 51,
   "section_assumptions": {
    "Context": 0,

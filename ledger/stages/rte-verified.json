@@ -98,6 +98,78 @@
   "theorems_reported": 80,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "ik_size",
+    "file": "rocq/RteTypes.v",
+    "line": 57,
+    "text": "Integer kind sizes and the pointer size are fixed constants for one machine description."
+   },
+   {
+    "at": "stmt",
+    "file": "rocq/RteStmt.v",
+    "line": 84,
+    "text": "Statements are skip, instruction, sequence, conditional, loop and assertion; goto, switch, break, return and local declarations are not constructors."
+   },
+   {
+    "at": "exec_instr",
+    "file": "rocq/RteStmt.v",
+    "line": 53,
+    "text": "Callees are opaque: a call writes a default value to its return lvalue and changes nothing else in memory."
+   },
+   {
+    "at": "typ",
+    "file": "rocq/RteTypes.v",
+    "line": 114,
+    "text": "Struct and union types carry a size and an alignment only; their field lists are not part of the type."
+   }
+  ],
+  "model": "A generator of alarms over expressions, lvalues, instructions and statements of a post-CIL C fragment, with an evaluator over a block memory whose result is a value, an undefined behaviour or stuck. Alarms are turned into guard predicates and inserted as assertions before the instructions and conditions they guard.",
+  "types": [
+   {
+    "count": 10,
+    "file": "rocq/RteTypes.v",
+    "kind": "inductive",
+    "line": 114,
+    "name": "typ"
+   },
+   {
+    "count": 12,
+    "file": "rocq/RteTypes.v",
+    "kind": "inductive",
+    "line": 227,
+    "name": "exp"
+   },
+   {
+    "count": 13,
+    "file": "rocq/RteTypes.v",
+    "kind": "inductive",
+    "line": 301,
+    "name": "alarm"
+   },
+   {
+    "count": 6,
+    "file": "rocq/RteStmt.v",
+    "kind": "inductive",
+    "line": 84,
+    "name": "stmt"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 19,
@@ -143,7 +215,7 @@
    "Qed": 273
   },
   "files": 14,
-  "lines": 6286,
+  "lines": 6283,
   "no_quantifier_or_binder": 18,
   "section_assumptions": {
    "Context": 0,

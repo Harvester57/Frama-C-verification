@@ -183,6 +183,70 @@
   "theorems_reported": 306,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "scalar_ty",
+    "file": "rocq/EqTypes.v",
+    "line": 34,
+    "text": "Expression types are scalar: an integer with width and signedness, a float, or a pointer; aggregate types have no constructor."
+   },
+   {
+    "at": "cstate",
+    "file": "rocq/EqTypes.v",
+    "line": 606,
+    "text": "Concrete memory maps a base identifier and an offset to an optional scalar value, not to bytes."
+   },
+   {
+    "at": "api_eqd_assign",
+    "file": "rocq/EqApi.v",
+    "line": 211,
+    "text": "The zone written by an assignment is an argument supplied by the caller; the domain state holds no value memory from which to compute it."
+   }
+  ],
+  "model": "The state is a partition of symbolic expressions into equivalence classes, with a dependency map from expressions to memory zones, a modified zone and a reverse index from bases to expressions. A symbolic expression is a constant, a variable or memory read, an address-of, a unary or binary operation or a cast, over scalar types.",
+  "types": [
+   {
+    "count": 8,
+    "file": "rocq/EqTypes.v",
+    "kind": "inductive",
+    "line": 49,
+    "name": "sym_expr"
+   },
+   {
+    "file": "rocq/EqTypes.v",
+    "kind": "definition",
+    "line": 1634,
+    "name": "eq_class"
+   },
+   {
+    "file": "rocq/EqTypes.v",
+    "kind": "definition",
+    "line": 1643,
+    "name": "eq_set"
+   },
+   {
+    "count": 4,
+    "file": "rocq/EqTypes.v",
+    "kind": "record",
+    "line": 1735,
+    "name": "eq_domain_state"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 274,
@@ -215,7 +279,7 @@
    "Qed": 542
   },
   "files": 8,
-  "lines": 13863,
+  "lines": 13839,
   "no_quantifier_or_binder": 28,
   "section_assumptions": {
    "Context": 0,

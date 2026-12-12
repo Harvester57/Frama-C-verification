@@ -1,5 +1,24 @@
 # `CilTransform_core`: Formally Verified Model of Frama-C CIL Lowering, Linking, Loop Unfolding and Kernel AST Transformations
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An imperative language with side-effect-free integer expressions over typed integer variables and arrays, statements for assignment, external call, conditional, loop, labelled block, break, continue, goto and return, and a fuel-bounded interpreter for it. Assignment right-hand sides with conditionals, calls and short-circuit operators are lowered to these statements, and separate models cover loop unrolling, switch dispatch, single-return rewriting, linking of global declaration lists, reachability pruning, annotation inlining and contract rewriting.
+>
+> **Central types:** `stmt` (inductive type, `10` constructors, [`CtLang.v`](./rocq/CtLang.v)); `pexpr` (inductive type, `5` constructors, [`CtLang.v`](./rocq/CtLang.v)); `rhs` (inductive type, `5` constructors, [`CtLower.v`](./rocq/CtLower.v)); `ikind` (inductive type, `10` constructors, [`CtTypes.v`](./rocq/CtTypes.v)).
+>
+> **Limits of the model:**
+>
+> - The kind type lists integer kinds and bit-field kinds; it has no pointer, structure or floating-point case. (`ikind` in [`CtTypes.v`](./rocq/CtTypes.v))
+> - Memory is a function from an identifier and an integer offset to an integer. (`state` in [`CtLang.v`](./rocq/CtLang.v))
+> - A call statement denotes an external function whose result is supplied by an oracle indexed by the trace length. (`outcome` in [`CtLang.v`](./rocq/CtLang.v))
+> - The linking model works on translation units given as lists of global declarations with a name, a static flag and a definition kind. (`gdecl` in [`CtMerge.v`](./rocq/CtMerge.v))
+>
+> **Operations:** `32` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 41 of the verification campaign. `CilTransform_core` formalizes, in Rocq 9.2 against upstream CompCert 3.18, the kernel passes that rewrite a C program before any analyzer sees it:
 
 - the `cabs2cil.ml` lowering of assignments (conditionals, calls, short-circuit operators, compound assignments, postfix increments);
@@ -30,8 +49,8 @@ Modeled upstream code:
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json); 11/11 bug witnesses `confirmed_live` against [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Proved statements | 217 (72 Theorems + 145 Lemmas), 0 `Admitted` |
 | Assumption audit (every Theorem) | 62 closed; in the CompCert bridge only, 6 depend on Stdlib.Reals and 4 on Stdlib.Reals plus the CompCert `Events` parameters; 0 unexpected axioms |
-| Rocq sources | 16 files, 5,256 lines (largest: [`./rocq/CtLower.v`](./rocq/CtLower.v), 857) |
-| Extracted OCaml | [`./rocq/extracted/cil_transform_core_rocq.ml`](./rocq/extracted/cil_transform_core_rocq.ml) (2,067 lines) and `.mli` (630 lines); 42 `api_*` operations (32 verified + 10 `_upstream`) |
+| Rocq sources | 16 files, 5,253 lines (largest: [`./rocq/CtLower.v`](./rocq/CtLower.v), 857) |
+| Extracted OCaml | [`./rocq/extracted/cil_transform_core_rocq.ml`](./rocq/extracted/cil_transform_core_rocq.ml) (2,131 lines) and `.mli` (630 lines); 42 `api_*` operations (32 verified + 10 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json); 0 unexplained mismatches |
 | Live defects | 11 confirmed, issues #243 to #253 |
 

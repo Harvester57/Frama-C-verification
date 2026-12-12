@@ -218,6 +218,72 @@
   "theorems_reported": 587,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "base_id",
+    "file": "rocq/CvalTypes.v",
+    "line": 233,
+    "text": "Bases are integer identifiers; variable names, base kinds and allocation sites are not part of the value type."
+   },
+   {
+    "at": "origin",
+    "file": "rocq/CvalTypes.v",
+    "line": 256,
+    "text": "The origin of an imprecise value is one integer tag; the type does not distinguish kinds of origin."
+   },
+   {
+    "at": "ctype",
+    "file": "rocq/CvalTypes.v",
+    "line": 389,
+    "text": "The type descriptor has integer, float and pointer cases; struct, union, array and function types have no constructor."
+   }
+  ],
+  "model": "An abstract value is either a top over a set of bases with an origin tag, or a sorted association list from a base identifier to an offset value. An offset value is a finite integer set, a single- or double-precision float interval, or an integer interval with congruence; forward and backward operations are indexed by a type descriptor.",
+  "types": [
+   {
+    "count": 4,
+    "file": "rocq/CvalTypes.v",
+    "kind": "inductive",
+    "line": 176,
+    "name": "ival"
+   },
+   {
+    "count": 2,
+    "file": "rocq/CvalTypes.v",
+    "kind": "inductive",
+    "line": 258,
+    "name": "cval"
+   },
+   {
+    "count": 2,
+    "file": "rocq/CvalTypes.v",
+    "kind": "inductive",
+    "line": 237,
+    "name": "base_set"
+   },
+   {
+    "count": 3,
+    "file": "rocq/CvalTypes.v",
+    "kind": "inductive",
+    "line": 389,
+    "name": "ctype"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 497,
@@ -259,7 +325,7 @@
    "Qed": 892
   },
   "files": 17,
-  "lines": 24764,
+  "lines": 24750,
   "no_quantifier_or_binder": 38,
   "section_assumptions": {
    "Context": 0,

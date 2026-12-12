@@ -94,6 +94,52 @@
   "theorems_reported": 174,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "itv",
+    "file": "rocq/IvalSpec.v",
+    "line": 6,
+    "text": "The abstract value is one interval with a congruence; it has no finite-set form and no floating-point form."
+   },
+   {
+    "at": "cast",
+    "file": "rocq/IvalArith.v",
+    "line": 1220,
+    "text": "Concretization ranges over mathematical integers; a machine integer width is an explicit argument of the cast operation and not part of the abstract value."
+   }
+  ],
+  "model": "An abstract integer value is an interval with optional lower and upper bounds plus a remainder and a modulus, concretized as a set of mathematical integers. Operations take and return such intervals, lifted with an explicit bottom where the result can be empty.",
+  "types": [
+   {
+    "count": 4,
+    "file": "rocq/IvalSpec.v",
+    "kind": "record",
+    "line": 6,
+    "name": "itv"
+   },
+   {
+    "count": 2,
+    "file": "rocq/IvalSpec.v",
+    "kind": "inductive",
+    "line": 13,
+    "name": "or_bottom"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "lemma_count": 193,
@@ -123,7 +169,7 @@
    "Qed": 368
   },
   "files": 10,
-  "lines": 9425,
+  "lines": 9414,
   "no_quantifier_or_binder": 26,
   "section_assumptions": {
    "Context": 0,

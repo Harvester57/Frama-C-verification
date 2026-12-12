@@ -1,5 +1,24 @@
 # Formally Verified `Fval_core` Prototype (Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 + C99 IEEE-754 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract float value is either NaN alone, or an interval between two floating-point bounds with a flag saying whether NaN is also included. Values are indexed by a precision selector, and concrete floats are Flocq binary floats with one NaN.
+>
+> **Central types:** `fval` (inductive type, `2` constructors, [`FvalSpec.v`](./rocq/FvalSpec.v)); `fprec` (inductive type, `2` constructors, [`FvalFloat.v`](./rocq/FvalFloat.v)); `flt` (definition, [`FvalFloat.v`](./rocq/FvalFloat.v)).
+>
+> **Limits of the model:**
+>
+> - The precision selector has a single-precision case and a double-precision case; extended and real precisions are outside the model. ([`FvalApi.v`](./rocq/FvalApi.v))
+> - Concrete floats have one NaN; NaN sign and payload are not modelled. (`flt` in [`FvalFloat.v`](./rocq/FvalFloat.v))
+> - Forward addition, subtraction, multiplication, division and square root are stated against concrete operations rounding to nearest-even; no other rounding mode is considered for them. (`add_sound` in [`FvalArith.v`](./rocq/FvalArith.v))
+> - The exported operation list has no exponential, logarithm, power or trigonometric function. ([`Extract.v`](./rocq/Extract.v))
+>
+> **Operations:** `54` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype implementing and proving Frama-C's IEEE-754 floating-point interval abstract domain (`Float_interval` / `Fval` — **54 exported operations** across `Single` / IEEE-754 binary32 and `Double` / IEEE-754 binary64) in **Rocq 9.2.0 + Flocq 4.2.2 + upstream CompCert 3.18**, extracting directly to native **OCaml 5.5.2** with audited Zarith and C99 directed-rounding shims, and validating against live **Frama-C 34.0~beta** plus a real C99 `gcc`/`clang` ground-truth oracle — with zero modifications to Frama-C itself.
 
 ---
@@ -7,7 +26,7 @@ Isolated formal verification prototype implementing and proving Frama-C's IEEE-7
 ## File Index
 
 - **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`fval-rocq:local`: Rocq `9.2.0`, `coq-core 9.2.0`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, `coq-compcert 3.18`, OCaml `5.5.2`, Zarith `1.14`, `dune`, `ocamlfind`)
-- **Rocq Formalization & Proofs (12,493 LoC, 12 `.v` files):**
+- **Rocq Formalization & Proofs (12,469 LoC, 12 `.v` files):**
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project) — isolated dune Rocq theory configuration
   - [`./rocq/FvalFloat.v`](./rocq/FvalFloat.v) — Flocq `BinarySingleNaN` wrapper, total order, signed-zero/infinity/NaN predicates, `next`/`prev`, directed-rounding arithmetic, integral rounding, float-to-float and integer-to-float conversions (`2,823` LoC, `39` Theorems, `96` Lemmas)
   - [`./rocq/FvalSpec.v`](./rocq/FvalSpec.v) — `fval` representation (`FNaN | FItv lo hi has_nan`), well-formedness `wf`, concretization `gamma`, constructors, and predicates (`638` LoC, `32` Theorems, `1` Lemma)
@@ -20,10 +39,10 @@ Isolated formal verification prototype implementing and proving Frama-C's IEEE-7
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) — formal refutations of all 4 Frama-C `34.0~beta` float bugs including `Fc_float.of_integer` binary64->binary32 double rounding (`662` LoC, `12` Theorems, `11` Lemmas)
   - [`./rocq/FvalApi.v`](./rocq/FvalApi.v) — unified 54-operation `FVAL_CORE` extraction API over `fprec = Single | Double` (`336` LoC, `4` Theorems)
   - [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) — end-to-end upstream `coq-compcert 3.18` (`compcert.lib.Floats` & `compcert.lib.IEEE754_extra`) C99 floating-point soundness bridge + `B2BSN` homomorphisms for both `Float` (binary64) and `Float32` (binary32): arithmetic (including `sqrt`), comparisons, backward add/sub, precision casts, C99 §6.3.1.4 integer conversions, `Float.to_bits`/`Float32.to_bits` bit-range decomposition, and `subdivide` (`1,155` LoC, `54` Theorems, `51` Lemmas)
-  - [`./rocq/Extract.v`](./rocq/Extract.v) — `Print Assumptions` audit on all `203` top-level theorems + OCaml/Zarith/`Float_shim` extraction directives (`559` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v) — `Print Assumptions` audit on all `203` top-level theorems + OCaml/Zarith/`Float_shim` extraction directives (`535` LoC)
 - **Audited Shims, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC)
-  - [`./rocq/extracted/fval_core_rocq.ml`](./rocq/extracted/fval_core_rocq.ml) (`2,120` LoC), [`./rocq/extracted/fval_core_rocq.mli`](./rocq/extracted/fval_core_rocq.mli) (`392` LoC)
+  - [`./rocq/extracted/fval_core_rocq.ml`](./rocq/extracted/fval_core_rocq.ml) (`2,366` LoC), [`./rocq/extracted/fval_core_rocq.mli`](./rocq/extracted/fval_core_rocq.mli) (`392` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 IEEE-754 Oracle:**
   - [`./diff/c99_float_oracle.c`](./diff/c99_float_oracle.c) (`586` LoC), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`2,494` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`117` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -53,10 +72,10 @@ All metrics below are taken verbatim from [`./rocq/rocq_report.json`](./rocq/roc
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 + Flocq 4.2.2 Proof Suite** | PASS | `491` proved statements (`242` Theorems + `249` Lemmas) across `12,493` Rocq LoC (`12` `.v` files); clean isolated dune build + extraction in `62.125s`; **`0` `Admitted`**, **`0` custom axioms** (`zero_custom_axioms: true`) |
+| **Rocq 9.2.0 + Flocq 4.2.2 Proof Suite** | PASS | `491` proved statements (`242` Theorems + `249` Lemmas) across `12,469` Rocq LoC (`12` `.v` files); clean isolated dune build + extraction in `62.125s`; **`0` `Admitted`**, **`0` custom axioms** (`zero_custom_axioms: true`) |
 | **Upstream CompCert `3.18` `Floats` C99 Bridge** | PASS | `54` bridge theorems + `51` `B2BSN` homomorphism lemmas in [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) directly against upstream `compcert.lib.Floats` & `compcert.lib.IEEE754_extra` (`Float` binary64 and `Float32` binary32 over Flocq `IEEE754.Binary`: `18` `Closed under the global context`, `36` `Stdlib.Reals`-only, `0` custom axioms) |
 | **`Print Assumptions` Axiom Audit** | PASS | `203` top-level theorems audited: **`113` `Closed under the global context`** (`95` core discrete + `18` discrete CompCert bridge theorems) + **`90` Flocq `Stdlib.Reals`-only** (`54` core + `36` Flocq-backed CompCert bridge theorems; 4 standard axioms only), `unexpected_axioms: []` |
-| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/fval_core_rocq.ml` (`2,120` LoC) + `.mli` (`392` LoC); **`0` `Obj.magic`** (`zero_obj_magic: true`), **`0` `assert false`**; compiles cleanly with C99 `float_shim_stubs.c` (`-Wall -Wextra -Werror -frounding-math`) and passes full 54-op `FVAL_CORE` signature & smoke check (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
+| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/fval_core_rocq.ml` (`2,366` LoC) + `.mli` (`392` LoC); **`0` `Obj.magic`** (`zero_obj_magic: true`), **`0` `assert false`**; compiles cleanly with C99 `float_shim_stubs.c` (`-Wall -Wextra -Werror -frounding-math`) and passes full 54-op `FVAL_CORE` signature & smoke check (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
 | **Differential Probe vs. Live Frama-C 34.0~beta** | PASS | `45` ops, `20,537` cases (`0.206s`, `seed=42`, `random_cases=150`): **`Fval_core` has `0` wf, `0` soundness, `0` crashes**; Frama-C `34.0~beta` has `9` soundness failures (`backward_cast`) and `30` fatal crashes (`backward_add`: `16`, `backward_sub`: `14`); `41/45` ops 100% equal (`19,722` equal, `750` `Fval_core` tighter, `26` Frama-C tighter, `0` incomparable, `39` skipped unsound) |
 | **Real C99 `gcc`/`clang` Ground-Truth Oracle** | PASS | `33,877` concrete C99 IEEE-754 records agree bit-for-bit (`cmp`) across `gcc -O2/-O0 -frounding-math` and `clang -O2/-O0` (`-std=c99 -Wall -Wextra -Werror -lm`); **`119,644` checks** against `Fval_core` in `0.043s` with **`0` failures** |
 

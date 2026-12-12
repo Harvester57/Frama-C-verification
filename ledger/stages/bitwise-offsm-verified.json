@@ -160,6 +160,78 @@
   "theorems_reported": 167,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "bw_binop",
+    "file": "rocq/BitwiseTypes.v",
+    "line": 33,
+    "text": "Binary operators are shifts, bitwise and, or, xor, addition, subtraction and comparisons; multiplication, division and modulo are not constructors."
+   },
+   {
+    "at": "bw_expr",
+    "file": "rocq/OffsmDomain.v",
+    "line": 2625,
+    "text": "An lvalue inside an expression is a location supplied by the caller; lvalue syntax is not modelled."
+   },
+   {
+    "at": "scalar_type",
+    "file": "rocq/BitwiseTypes.v",
+    "line": 48,
+    "text": "Scalar types are an integer with a bit width and signedness, a pointer with a bit width, or a float flagged as double or not."
+   },
+   {
+    "at": "api_bw_store",
+    "file": "rocq/BitwiseOffsmApi.v",
+    "line": 116,
+    "text": "Store, assign and assume take a location and an abstract value as arguments; statements are not syntax in the model."
+   }
+  ],
+  "model": "An abstract value that is either an offsetmap of bits or top, and an abstract state that is bottom, top or a map from base identifiers to offsetmaps. Operations evaluate unary, binary and cast operators on values and store, read, join and widen states at locations.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/BitwiseTypes.v",
+    "kind": "inductive",
+    "line": 20,
+    "name": "offsm_or_top"
+   },
+   {
+    "count": 3,
+    "file": "rocq/OffsmDomain.v",
+    "kind": "inductive",
+    "line": 43,
+    "name": "bw_state"
+   },
+   {
+    "count": 5,
+    "file": "rocq/OffsmDomain.v",
+    "kind": "inductive",
+    "line": 2625,
+    "name": "bw_expr"
+   },
+   {
+    "count": 13,
+    "file": "rocq/BitwiseTypes.v",
+    "kind": "inductive",
+    "line": 33,
+    "name": "bw_binop"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 153,
@@ -192,7 +264,7 @@
    "Qed": 246
   },
   "files": 8,
-  "lines": 7920,
+  "lines": 7913,
   "no_quantifier_or_binder": 12,
   "section_assumptions": {
    "Context": 0,

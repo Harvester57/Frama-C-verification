@@ -1,5 +1,24 @@
 # bitwise-offsm-verified
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract value that is either an offsetmap of bits or top, and an abstract state that is bottom, top or a map from base identifiers to offsetmaps. Operations evaluate unary, binary and cast operators on values and store, read, join and widen states at locations.
+>
+> **Central types:** `offsm_or_top` (inductive type, `2` constructors, [`BitwiseTypes.v`](./rocq/BitwiseTypes.v)); `bw_state` (inductive type, `3` constructors, [`OffsmDomain.v`](./rocq/OffsmDomain.v)); `bw_expr` (inductive type, `5` constructors, [`OffsmDomain.v`](./rocq/OffsmDomain.v)); `bw_binop` (inductive type, `13` constructors, [`BitwiseTypes.v`](./rocq/BitwiseTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Binary operators are shifts, bitwise and, or, xor, addition, subtraction and comparisons; multiplication, division and modulo are not constructors. (`bw_binop` in [`BitwiseTypes.v`](./rocq/BitwiseTypes.v))
+> - An lvalue inside an expression is a location supplied by the caller; lvalue syntax is not modelled. (`bw_expr` in [`OffsmDomain.v`](./rocq/OffsmDomain.v))
+> - Scalar types are an integer with a bit width and signedness, a pointer with a bit width, or a float flagged as double or not. (`scalar_type` in [`BitwiseTypes.v`](./rocq/BitwiseTypes.v))
+> - Store, assign and assume take a location and an abstract value as arguments; statements are not syntax in the model. (`api_bw_store` in [`BitwiseOffsmApi.v`](./rocq/BitwiseOffsmApi.v))
+>
+> **Operations:** `97` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `8` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formally verified Rocq 9.2 specification, extracted OCaml core (`BitwiseOffsm_core`), direct upstream CompCert `3.18` bridge, and 5-part differential test suite for Frama-C `34.0~beta` Eva `-eva-domains bitwise` (`offsm_value.ml` + `offsm_domain.ml`).
 
 For the full stage plan see [PLAN_BITWISE_OFFSM_VERIFIED.md](../docs/PLAN_BITWISE_OFFSM_VERIFIED.md), and for the trusted computing base audit see [TCB_AUDIT.md](./TCB_AUDIT.md).
@@ -8,7 +27,7 @@ For the full stage plan see [PLAN_BITWISE_OFFSM_VERIFIED.md](../docs/PLAN_BITWIS
 
 - **Stack**: Track B (`The Rocq Prover, version 9.2`, `OCaml 5.5.2`, `Flocq 4.2.2`, `coq-compcert 3.18`, `Zarith 1.14`), Dockerfile pre-`LABEL` layers identical to sibling [Dockerfile.rocq](../model-verified/docker/Dockerfile.rocq).
 - **Sibling composition (read-only)**: `HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`.
-- **Proved statements**: `246` (`167` `Theorem`s, `79` `Lemma`s, including `19` theorems in [BitwiseCexp.v](./rocq/BitwiseCexp.v) backing the shrunk `verified_bitwise.ml` adapter: `1,050 -> 462` LoC) across `7,920` Rocq LoC, `0` `Admitted`.
+- **Proved statements**: `246` (`167` `Theorem`s, `79` `Lemma`s, including `19` theorems in [BitwiseCexp.v](./rocq/BitwiseCexp.v) backing the shrunk `verified_bitwise.ml` adapter: `1,050 -> 462` LoC) across `7,913` Rocq LoC, `0` `Admitted`.
 - **Assumptions audit (`167/167` checked)**: `153` strictly `Closed under the global context`, `13` `Stdlib.Reals`-only (float bit-punning and `FvalVerified`/`CvalueVerified`/`Cop.sem_cast`/`BitwiseCexp` interop), `1` `Stdlib.Reals` + CompCert `Events` parameters (`BitwiseCompCertBridge.bridge_clight_bitwise_and_assign_sound`), `0` unexpected axioms.
 - **Exported OCaml API**: `63` `api_*` operations plus `BitwiseCexp.bw_cexp_*` / `bw_cmp_*` / `bw_hash_*` and parametric `HptmapVerified` hash-consing combinators (`bw_*_hc`, `pt_*`, `ps_*`) extracted to [bitwise_offsm_rocq.ml](./rocq/extracted/bitwise_offsm_rocq.ml) and [bitwise_offsm_rocq.mli](./rocq/extracted/bitwise_offsm_rocq.mli) with `0` `Obj.magic`, `0` `assert false`, `0` `==`, and `0` mutable refs.
 

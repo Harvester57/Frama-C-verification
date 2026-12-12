@@ -256,6 +256,78 @@
   "theorems_reported": 412,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "contract_spec",
+    "file": "rocq/KsaBase.v",
+    "line": 305,
+    "text": "A library contract is a record of predicates and a zone function over a state type chosen per function, not an annotation syntax tree."
+   },
+   {
+    "at": "c_stmt",
+    "file": "rocq/KsaPrintingCore.v",
+    "line": 18,
+    "text": "The printer's statement type has assignment, break, goto, block, conditional, ghost-else conditional and loop forms, with integers standing for conditions and assigned values."
+   },
+   {
+    "at": "fc_typ",
+    "file": "rocq/KsaAnalysis.v",
+    "line": 884,
+    "text": "The well-typedness model has void, integer and pointer types, expressions with constant, variable, addition and dereference forms, and statements with assignment, sequence and return forms."
+   },
+   {
+    "at": "var_ctype",
+    "file": "rocq/KsaVariadic.v",
+    "line": 67,
+    "text": "Variadic argument types are integer, floating-point, pointer and void."
+   }
+  ],
+  "model": "A bundle of models, one group per area: format specifications as records of width, precision, length modifier and conversion with argument typing rules; a statement type for the printer's brace insertion and type, expression and statement forms for a well-typedness check; and library function contracts as records of predicates over a state type chosen per function. Operations are parsers, printers, classifiers and checks over these types.",
+  "types": [
+   {
+    "count": 4,
+    "file": "rocq/KsaVariadic.v",
+    "kind": "record",
+    "line": 55,
+    "name": "printf_spec"
+   },
+   {
+    "count": 7,
+    "file": "rocq/KsaPrintingCore.v",
+    "kind": "inductive",
+    "line": 18,
+    "name": "c_stmt"
+   },
+   {
+    "count": 3,
+    "file": "rocq/KsaAnalysis.v",
+    "kind": "inductive",
+    "line": 944,
+    "name": "fc_stmt"
+   },
+   {
+    "count": 4,
+    "file": "rocq/KsaBase.v",
+    "kind": "record",
+    "line": 305,
+    "name": "contract_spec"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 386,
@@ -290,7 +362,7 @@
    "Qed": 516
   },
   "files": 13,
-  "lines": 14656,
+  "lines": 14651,
   "no_quantifier_or_binder": 175,
   "section_assumptions": {
    "Context": 0,

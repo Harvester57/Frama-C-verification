@@ -163,6 +163,78 @@
   "theorems_reported": 164,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "aval",
+    "file": "rocq/MthreadTypes.v",
+    "line": 469,
+    "text": "An abstract value is top or a finite set of integers; intervals, pointers and floating-point values are not cases of the value type."
+   },
+   {
+    "at": "abs_mem",
+    "file": "rocq/MthreadTypes.v",
+    "line": 593,
+    "text": "Abstract and concrete memory are indexed by base identifier only; offsets inside a base are not part of the memory map."
+   },
+   {
+    "at": "step_spec",
+    "file": "rocq/MthreadFixpoint.v",
+    "line": 121,
+    "text": "Thread code has no syntax tree: the step relation of a thread is a parameter over program positions, and an action is one of no-op, write, lock, unlock or spawn."
+   },
+   {
+    "at": "is_mt_postfixpoint",
+    "file": "rocq/MthreadFixpoint.v",
+    "line": 207,
+    "text": "The result over all threads is a function from thread and position to abstract state constrained by a post-fixpoint predicate; no exported operation computes it, and the exported iteration injects interferences into one abstract memory under a fuel bound."
+   }
+  ],
+  "model": "A domain state holding a thread register, a mutex register, a return value and a result map; an abstract memory that is top or a map from base identifiers to abstract values, where an abstract value is top or a finite set of integers. An interference table lists per-thread interferences, each made of an abstract memory, a lock set and a read and write access footprint, together with a set of shared identifiers.",
+  "types": [
+   {
+    "count": 4,
+    "file": "rocq/LocksetDomain.v",
+    "kind": "record",
+    "line": 777,
+    "name": "mt_domain_state"
+   },
+   {
+    "count": 2,
+    "file": "rocq/MthreadTypes.v",
+    "kind": "inductive",
+    "line": 593,
+    "name": "abs_mem"
+   },
+   {
+    "count": 2,
+    "file": "rocq/MthreadTypes.v",
+    "kind": "inductive",
+    "line": 469,
+    "name": "aval"
+   },
+   {
+    "count": 2,
+    "file": "rocq/Interferences.v",
+    "kind": "record",
+    "line": 299,
+    "name": "interf_table"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 147,
@@ -195,7 +267,7 @@
    "Qed": 211
   },
   "files": 8,
-  "lines": 5511,
+  "lines": 5504,
   "no_quantifier_or_binder": 5,
   "section_assumptions": {
    "Context": 0,

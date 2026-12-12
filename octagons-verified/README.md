@@ -1,5 +1,24 @@
 # Formally Verified `Octagons_core` Prototype (Rocq 9.2 + Flocq 4.2.2 + `HptmapVerified` + Upstream CompCert 3.18 Bridge + C99 Relational Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** The state holds, for ordered pairs of variable identifiers, a diamond bounding the sum and the difference of the two variables, together with per-variable intervals and relation and dependency indexes kept in Patricia trees. A bound is an integer interval with congruence or a double-precision float interval, and transfer functions read a typed expression tree.
+>
+> **Central types:** `oct_val` (inductive type, `2` constructors, [`OctTypes.v`](./rocq/OctTypes.v)); `diamond` (record, `2` fields, [`OctTypes.v`](./rocq/OctTypes.v)); `oct_state` (record, `4` fields, [`OctTypes.v`](./rocq/OctTypes.v)); `oct_cexp` (inductive type, `5` constructors, [`OctCexp.v`](./rocq/OctCexp.v)).
+>
+> **Limits of the model:**
+>
+> - The expression tree has constants, variable reads, negation, addition, subtraction, pointer-offset forms, comparisons and casts; multiplication, division, shifts and bitwise operators have no constructor. (`oct_binop` in [`OctCexp.v`](./rocq/OctCexp.v))
+> - A variable read is a variable identifier carrying its abstract values and a type tag; offsets inside a variable are not part of the expression tree. (`oct_cexp` in [`OctCexp.v`](./rocq/OctCexp.v))
+> - Float bounds are double-precision intervals; there is no single-precision case. (`oct_val` in [`OctTypes.v`](./rocq/OctTypes.v))
+> - Each expression node carries an optional abstract value supplied by the caller. (`oct_cexp` in [`OctCexp.v`](./rocq/OctCexp.v))
+>
+> **Operations:** `137` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype implementing and proving Frama-C's relational octagon abstract domain (`Octagons` / `src/plugins/eva/domains/octagons.ml` -- **137 exported operations**: `57` core differential operations + `80` extended C-expression / `HptmapVerified` parametric `*_hc` adapter operations, built over [`../hptmap-verified/README.md`](../hptmap-verified/README.md), integer congruence intervals `IvalVerified`, and IEEE-754 binary64 floating-point intervals `FvalVerified`) in **Rocq 9.2.0** with **zero custom axioms** (`299/299` audited top-level theorems: `98` `Closed under the global context` + `201` `Stdlib.Reals`-only via Flocq `4.2.2`'s real-valued floating-point branches, `0` unexpected axioms), linking directly to upstream **CompCert `3.18`** (`compcert.lib.Integers`, `compcert.lib.Floats`, `compcert.common.Values`) with zero manual CompCert mirrors, extracting directly to native **OCaml 5.5.2** with audited Zarith/Float shims, and validating against live **Frama-C 34.0~beta** (`frama-c -eva -eva-domains octagon` + `Frama_c_kernel`) plus a 4-way `gcc`/`clang` C99 relational ground-truth oracle -- with zero modifications to Frama-C itself.
 
 ---
@@ -7,7 +26,7 @@ Isolated formal verification prototype implementing and proving Frama-C's relati
 ## File Index
 
 - **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`octagons-rocq:local`: identical Track B layers before `LABEL` as [`../offsetmap-verified/docker/Dockerfile.rocq`](../offsetmap-verified/docker/Dockerfile.rocq) -- `rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, `zarith.1.14`, OCaml `5.5.2`, `dune`, `ocamlfind`)
-- **Rocq Formalization & Proofs (14,626 LoC, 9 `.v` files):**
+- **Rocq Formalization & Proofs (14,602 LoC, 9 `.v` files):**
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project) -- isolated dune Rocq theory configuration (`OctagonsVerified`, depending on `Stdlib`, `Flocq`, `compcert`, `HptmapVerified`, `IvalVerified`, `FvalVerified`)
   - [`./rocq/OctTypes.v`](./rocq/OctTypes.v) -- canonical variable pairs (`var_pair`, `make_pair`), `oct_val` (`OVInt` / `OVFloat`), `diamond`, Patricia-backed sparse octagon state (`oct_state` over `HptmapVerified.ptree` / `pset`), bit-level memory zones (`oct_mzone`), variable dependency maps (`vdep_map`), incremental reverse dependency index (`rev_map`), parametric hash-consing hooks (`oct_hc_hooks` / `wf_oct_hc_hooks`), well-formedness invariants (`wf_oct`), and integer/real concretization (`gamma_oct_int`, `gamma_oct`) (`801` LoC, `36` Lemmas)
   - [`./rocq/OctDiamond.v`](./rocq/OctDiamond.v) -- scalar `oct_val` and relational `diamond` constructors, lattice operations (`is_included`, `join`, `narrow`, `widen`), real-sound directed-rounding float addition/subtraction, `diamond_from_intervals`, and `diamond_transitive` (`1,755` LoC, `71` Theorems, `40` Lemmas)
@@ -17,10 +36,10 @@ Isolated formal verification prototype implementing and proving Frama-C's relati
   - [`./rocq/OctApi.v`](./rocq/OctApi.v) -- unified 137-operation extraction API (`57` core differential + `80` extended/adapter/`*_hc` ops) over clean non-dependent types plus top-level discrete soundness wrappers (`685` LoC, `19` Theorems)
   - [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) -- direct end-to-end upstream CompCert `3.18` (`compcert.lib.Integers`, `compcert.lib.Floats`, `compcert.common.Values`) C99 semantics bridge across 32-bit `Int`, 64-bit `Int64`, IEEE-754 `Float32`/`Float`, and `Values.val` environments (`Vint`/`Vlong`/`Vsingle`/`Vfloat`) with zero manual CompCert mirrors (`1,220` LoC, `54` Theorems, `10` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) -- formal refutations and fixed-spec proofs for all 3 confirmed live Frama-C `34.0~beta` `octagons.ml` defects (`419` LoC, `8` Theorems, `4` Lemmas)
-  - [`./rocq/Extract.v`](./rocq/Extract.v) -- `Print Assumptions` audit on all `299` top-level theorems + native OCaml/Zarith/Float extraction directives including `HptmapVerified` bitwise Zarith inlining (`691` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v) -- `Print Assumptions` audit on all `299` top-level theorems + native OCaml/Zarith/Float extraction directives including `HptmapVerified` bitwise Zarith inlining (`667` LoC)
 - **Audited Shims, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC) -- byte-identical to [`../fval-verified/rocq/`](../fval-verified/README.md)
-  - [`./rocq/extracted/octagons_core_rocq.ml`](./rocq/extracted/octagons_core_rocq.ml) (`5,336` LoC), [`./rocq/extracted/octagons_core_rocq.mli`](./rocq/extracted/octagons_core_rocq.mli) (`1,497` LoC)
+  - [`./rocq/extracted/octagons_core_rocq.ml`](./rocq/extracted/octagons_core_rocq.ml) (`5,536` LoC), [`./rocq/extracted/octagons_core_rocq.mli`](./rocq/extracted/octagons_core_rocq.mli) (`1,519` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 Relational Oracle:**
   - [`./diff/c99_octagons_oracle.c`](./diff/c99_octagons_oracle.c) (`1,322` LoC), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`1,945` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`117` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -52,10 +71,10 @@ All metrics below are taken verbatim from [`./rocq/rocq_report.json`](./rocq/roc
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 Proof Suite** | PASS | `510` proved statements (`299` Theorems + `211` Lemmas) across `14,626` Rocq LoC (`9` `.v` files); clean isolated multi-theory dune build (`HptmapVerified` + `IvalVerified` + `FvalVerified` + `OctagonsVerified`) + extraction in `105.04s`; **`0` `Admitted`**, **`0` custom axioms** (`zero_custom_axioms: true`, `zero_axioms_core: true`) |
+| **Rocq 9.2.0 Proof Suite** | PASS | `510` proved statements (`299` Theorems + `211` Lemmas) across `14,602` Rocq LoC (`9` `.v` files); clean isolated multi-theory dune build (`HptmapVerified` + `IvalVerified` + `FvalVerified` + `OctagonsVerified`) + extraction in `105.04s`; **`0` `Admitted`**, **`0` custom axioms** (`zero_custom_axioms: true`, `zero_axioms_core: true`) |
 | **Upstream CompCert `3.18` C99 Bridge** | PASS | `54` bridge theorems + `10` bridge lemmas in [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) importing upstream `compcert.lib.{Integers,Floats}` & `compcert.common.Values` directly across `Int`, `Int64`, `Float32`, `Float`, and `Values.val` (`Vint`/`Vlong`/`Vsingle`/`Vfloat`), `0` manual mirrors, `0` custom axioms |
 | **`Print Assumptions` Axiom Audit** | PASS | `299` top-level theorems audited: **`98` `Closed under the global context`** + **`201` `Stdlib.Reals`-only** (4 standard axioms via Flocq `4.2.2` `OVFloat` branches), `unexpected_axioms: []` |
-| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/octagons_core_rocq.ml` (`5,336` LoC) + `.mli` (`1,497` LoC); **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; compiles cleanly against byte-identical audited `zarith_shim.ml` (`121` LoC, `31` referenced symbols), `float_shim.ml` (`361` LoC, `11` symbols), and `float_shim_stubs.c` (`125` LoC), passing the 137-op `OCTAGONS_CORE` signature & `*_hc` `(==)` smoke check (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
+| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/octagons_core_rocq.ml` (`5,536` LoC) + `.mli` (`1,519` LoC); **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; compiles cleanly against byte-identical audited `zarith_shim.ml` (`121` LoC, `31` referenced symbols), `float_shim.ml` (`361` LoC, `11` symbols), and `float_shim_stubs.c` (`125` LoC), passing the 137-op `OCTAGONS_CORE` signature & `*_hc` `(==)` smoke check (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
 | **Differential Probe vs. Live Frama-C 34.0~beta** | PASS | `57` ops, `7,443` cases (`0.691s`, `seed=42`, `random_cases=150`): **`Octagons_core` has `0` wf, `0` soundness, `0` crashes**; live Frama-C `34.0~beta` exhibits **`2` soundness failures** (`oct_assign_self_shift`: `1`, `oct_assume_rel`: `1`) and `1` precision defect (`oct_eval_cmp`); `43/57` ops 100% equal (`6,948` equal, `9` `Octagons_core` tighter, `484` Frama-C tighter, `3` incomparable, `2` skipped unsound) |
 | **Real C99 `gcc`/`clang` Relational Oracle** | PASS | `25,254` concrete C99 relational records across 11 tags agree bit-for-bit (`cmp`) across `gcc -O2/-O0` and `clang -O2/-O0` (`-std=c99 -Wall -Wextra -Werror`); **`34,126` checks** against `Octagons_core` in `0.047s` with **`0` failures** |
 

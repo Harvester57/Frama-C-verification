@@ -107,6 +107,78 @@
   "theorems_reported": 147,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "stmt",
+    "file": "rocq/WrwPointsTo.v",
+    "line": 45,
+    "text": "Programs are lists of statements (assignment, store through a pointer, aggregate copy, byte-wise copy); branches, loops and calls are not statement constructors."
+   },
+   {
+    "at": "value",
+    "file": "rocq/WrwPointsTo.v",
+    "line": 36,
+    "text": "A cell holds a pointer to a cell or an integer; offsets inside a cell and pointer arithmetic are not modelled."
+   },
+   {
+    "at": "rinput",
+    "file": "rocq/WrwRegion.v",
+    "line": 330,
+    "text": "Region node construction and several alias operations are functions on an enumeration of input cases, not on program syntax."
+   },
+   {
+    "at": "addr",
+    "file": "rocq/WrwWhy3Mem.v",
+    "line": 35,
+    "text": "The theory files appear as Rocq definitions over unbounded integers and base-offset addresses."
+   }
+  ],
+  "model": "A unification-based points-to solver and checker over a statement language on numbered memory cells, where a solution maps each cell to a node and each node to one pointee node. Rocq definitions restate integer, address, memory-copy, byte-codec and set operations of the WP standard theory files, with addresses given as a base and an offset.",
+  "types": [
+   {
+    "count": 5,
+    "file": "rocq/WrwPointsTo.v",
+    "kind": "inductive",
+    "line": 38,
+    "name": "pexp"
+   },
+   {
+    "count": 4,
+    "file": "rocq/WrwPointsTo.v",
+    "kind": "inductive",
+    "line": 45,
+    "name": "stmt"
+   },
+   {
+    "count": 2,
+    "file": "rocq/WrwPointsTo.v",
+    "kind": "record",
+    "line": 88,
+    "name": "sol"
+   },
+   {
+    "count": 2,
+    "file": "rocq/WrwWhy3Mem.v",
+    "kind": "record",
+    "line": 35,
+    "name": "addr"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 142,
@@ -141,7 +213,7 @@
    "Qed": 190
   },
   "files": 10,
-  "lines": 3625,
+  "lines": 3622,
   "no_quantifier_or_binder": 62,
   "section_assumptions": {
    "Context": 0,

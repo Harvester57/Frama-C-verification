@@ -1,5 +1,24 @@
 # Formally Verified `Model_core` Prototype (Rocq 9.2 + Upstream CompCert 3.18 Multi-Block `Mem.mem` Bridge + C99 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A memory state is bottom, top, or a sorted association list from a base identifier to an offsetmap. A zone maps bases to sets of bit intervals, a location pairs a set of bit addresses with a size, and a second map type, parameterized by a value lattice, maps bases to interval-indexed lists of values.
+>
+> **Central types:** `model` (inductive type, `3` constructors, [`ModelTypes.v`](./rocq/ModelTypes.v)); `zone` (inductive type, `2` constructors, [`ModelTypes.v`](./rocq/ModelTypes.v)); `location` (record, `2` fields, [`ModelTypes.v`](./rocq/ModelTypes.v)); `lmap_bitwise` (inductive type, `3` constructors, [`ModelTypes.v`](./rocq/ModelTypes.v)).
+>
+> **Limits of the model:**
+>
+> - The memory state binds a base to an offsetmap of the offsetmap stage, whose cells hold integer scalars with initialization and escaping flags; pointer and float contents have no constructor. (`model` in [`ModelTypes.v`](./rocq/ModelTypes.v))
+> - A base is an integer identifier described by a kind, a validity and a read-only flag taken from an environment function; C types and variable declarations are not part of the description. (`base_info` in [`ModelTypes.v`](./rocq/ModelTypes.v))
+> - In the parametric part the map type and the offsetmap type are type parameters, not defined by the model. (`lmap_state` in [`LmapParam.v`](./rocq/LmapParam.v))
+> - Concrete memory is one bit-indexed block per base identifier plus a liveness flag per base. (`cstate` in [`ModelTypes.v`](./rocq/ModelTypes.v))
+>
+> **Operations:** `167` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script did not pass on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)` (status `failed`); its committed report is from an earlier run ([details](../docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)). The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype of Frama-C `34.0~beta`'s whole-program abstract memory layer: `Memory_zone` (`Locations.Zone`), `Addresses.Bits` + `Locations` (including `IExtSet` small sets and dynamic `plevel`), `Lmap_bitwise` (including O(log N) per-base combinators and `Offsetmap.Make_bitwise`), parametric `Lmap.Make_LOffset` and its `Cvalue.Model` instance (**166 exported operations**). It is proved in **Rocq 9.2.0** with **zero `Admitted`** and **zero custom axioms**, composed directly on the sibling theories [`Ival_core`](../ival-verified/README.md), [`Fval_core`](../fval-verified/README.md), [`Offsetmap_core`](../offsetmap-verified/README.md) and [`Cvalue_core`](../cvalue-verified/README.md) (no proof duplication, no edits to sibling `.v` files), bridged to upstream **CompCert `3.18`** multi-block `Mem.mem` (`compcert.common.Memory`, `compcert.common.Memdata`, `compcert.common.Values`, `compcert.lib.Integers`) with zero manual CompCert mirrors, extracted to native **OCaml 5.5.2** with a single audited Zarith shim (byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml)), and validated against live **Frama-C 34.0~beta** plus a 4-way C99 `gcc`/`clang` multi-object ground-truth oracle, with zero modifications to Frama-C itself.
 
 ---
@@ -7,7 +26,7 @@ Isolated formal verification prototype of Frama-C `34.0~beta`'s whole-program ab
 ## File Index
 
 - **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`model-rocq:local`; byte-identical `ARG`/`FROM`/`RUN`/`ENV` layers before `LABEL` to [`../cvalue-verified/docker/Dockerfile.rocq`](../cvalue-verified/docker/Dockerfile.rocq), so every layer is a Docker cache hit)
-- **Rocq Formalization & Proofs (`14,881` LoC, `12` `.v` files, `808` proved statements = `405` Theorems + `403` Lemmas):**
+- **Rocq Formalization & Proofs (`14,874` LoC, `12` `.v` files, `808` proved statements = `405` Theorems + `403` Lemmas):**
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `ModelVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified`
   - [`./rocq/ModelTypes.v`](./rocq/ModelTypes.v): frozen Phase 0 foundation: base environment (`model_env`, `base_info`, default offsetmaps), concrete state `cstate`, `model`, `zone`, `addr_bits`, `location`, `gamma_model` / `gamma_zone` / `gamma_addr` / `gamma_loc`, sorted association-map combinators (`am_find`, `am_add`, `am_remove`, `am_filter_map`, `am_merge`, `am_forall2`) and the `Lmap_bitwise` lattice records `lat_ops` / `lat_laws` (`930` LoC, `0` Theorems, `43` Lemmas)
   - [`./rocq/MemoryZone.v`](./rocq/MemoryZone.v): `Memory_zone` / `Locations.Zone` and base sets (`1,344` LoC, `46` Theorems, `55` Lemmas)
@@ -20,10 +39,10 @@ Isolated formal verification prototype of Frama-C `34.0~beta`'s whole-program ab
   - [`./rocq/ModelApi.v`](./rocq/ModelApi.v): the 166-operation non-dependent extraction API, `api_exported_ops := 166`, and `api_*_sound` re-exports (`717` LoC, `44` Theorems, `0` Lemmas)
   - [`./rocq/ModelCompCertBridge.v`](./rocq/ModelCompCertBridge.v): direct upstream CompCert `3.18` multi-block memory bridge (`1,326` LoC, `35` Theorems, `26` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): formal refutations of confirmed Frama-C `34.0~beta` defects (including parametric `Lmap.paste_offsetmap` `lmap.ml:491`) and fixed-spec theorems (`1,164` LoC, `34` Theorems, `28` Lemmas; all `34` theorems `Closed under the global context`)
-  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level theorem (`405/405`) and OCaml/Zarith extraction directives (`736` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level theorem (`405/405`) and OCaml/Zarith extraction directives (`729` LoC)
 - **Audited Shim, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml); no float shim, no C stubs)
-  - [`./rocq/extracted/model_core_rocq.ml`](./rocq/extracted/model_core_rocq.ml) (`6,775` LoC), [`./rocq/extracted/model_core_rocq.mli`](./rocq/extracted/model_core_rocq.mli) (`1,774` LoC)
+  - [`./rocq/extracted/model_core_rocq.ml`](./rocq/extracted/model_core_rocq.ml) (`6,910` LoC), [`./rocq/extracted/model_core_rocq.mli`](./rocq/extracted/model_core_rocq.mli) (`1,787` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh) (6 gates), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & C99 Multi-Object Oracle:**
   - [`./diff/c99_model_oracle.c`](./diff/c99_model_oracle.c) (`1,262` LoC), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`3,246` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`81` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -68,10 +87,10 @@ All metrics below are copied from [`./rocq/rocq_report.json`](./rocq/rocq_report
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 Proof Suite** | PASS | `808` proved statements (`405` Theorems + `403` Lemmas) across `14,881` Rocq LoC (`12` `.v` files); isolated multi-theory dune build (`IvalVerified` + `FvalVerified` + `OffsetmapVerified` + `CvalueVerified` + `ModelVerified`) in `61.409s`; **`0` `Admitted`**, **`0` custom axioms** (`405/405` audited: `398` `Closed under the global context` + `7` `Stdlib.Reals`-only `Mem.load` corollaries, `unexpected_axioms: []`) |
+| **Rocq 9.2.0 Proof Suite** | PASS | `808` proved statements (`405` Theorems + `403` Lemmas) across `14,874` Rocq LoC (`12` `.v` files); isolated multi-theory dune build (`IvalVerified` + `FvalVerified` + `OffsetmapVerified` + `CvalueVerified` + `ModelVerified`) in `61.409s`; **`0` `Admitted`**, **`0` custom axioms** (`405/405` audited: `398` `Closed under the global context` + `7` `Stdlib.Reals`-only `Mem.load` corollaries, `unexpected_axioms: []`) |
 | **Upstream CompCert `3.18` Multi-Block Memory Bridge** | PASS | `35` bridge theorems + `26` bridge lemmas in [`./rocq/ModelCompCertBridge.v`](./rocq/ModelCompCertBridge.v) covering `Mem.alloc`, `Mem.free`, `Mem.load`, `Mem.loadbytes`, `Mem.perm`, `Mem.range_perm`, `Mem.store`, `Mem.storebytes`, `Mem.valid_access`, big- and little-endian, `0` manual mirrors, `0` custom axioms |
 | **Negative Witnesses** | PASS | `12/12` negative witnesses `refuted` in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) (`34` Theorems + `28` Lemmas; all `34` theorems `Closed under the global context`) |
-| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/model_core_rocq.ml` (`6,775` LoC) + `.mli` (`1,774` LoC); **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; compiles against the byte-identical `zarith_shim.ml` (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
+| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/model_core_rocq.ml` (`6,910` LoC) + `.mli` (`1,787` LoC); **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; compiles against the byte-identical `zarith_shim.ml` (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
 | **Differential Probe vs. Live Frama-C 34.0~beta** | PASS | `116` ops, `20,632` `Model_core` cases (`9.217s`, `seed=42`, `random_cases=150`): **`Model_core` has `0` wf, `0` soundness, `0` crashes, `0` design-assumption divergences**; on its `20,148` comparable cases Frama-C `34.0~beta` has **`60` soundness failures**, **`4` crashes** and `43` design-assumption divergences, every one attributed to a catalogued entry (`framac_unexplained_samples: []`) |
 | **C99 `gcc`/`clang` Multi-Object Oracle** | PASS | `55,230` concrete records agree bit-for-bit across `gcc -O2/-O0` and `clang -O2/-O0`; **`220,920` checks** in `0.822s` with **`0` `Model_core` failures** (Frama-C: `489` failures, all `alias_check` overlap answers on the same base and offset) |
 

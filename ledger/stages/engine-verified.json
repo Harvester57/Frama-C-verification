@@ -121,6 +121,77 @@
   "theorems_reported": 175,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
+   "status": "failed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "mini_stmt",
+    "file": "rocq/EngineApi.v",
+    "line": 196,
+    "text": "The exported statement syntax has no constructor for a function call, switch, goto or label."
+   },
+   {
+    "at": "transfer_stmt_g",
+    "file": "rocq/TransferStmt.v",
+    "line": 1901,
+    "text": "On Clight statements, the transfer function gives the top outcome for calls, builtins, switch and goto."
+   },
+   {
+    "at": "abs_state",
+    "file": "rocq/EngineTypes.v",
+    "line": 145,
+    "text": "The memory component is the memory state of the model stage, whose cells hold integer scalars; pointer and float contents of a memory cell have no constructor."
+   },
+   {
+    "file": "rocq/EngineApi.v",
+    "text": "The composite environment of the exported analysis context is empty, so struct field accesses are outside the fragment the engine evaluates precisely."
+   }
+  ],
+  "model": "An abstract interpreter over a statement tree with typed expressions (constants, temporaries, variables, dereference, address-of, field, index, unary and binary operators, casts) and structured statements (assignment, sequence, conditional, loops, break, continue, return), translated to CompCert Clight. An abstract state is bottom or a triple of a temporaries map, a memory state and an alarm set.",
+  "types": [
+   {
+    "count": 13,
+    "file": "rocq/EngineApi.v",
+    "kind": "inductive",
+    "line": 54,
+    "name": "mini_type"
+   },
+   {
+    "count": 11,
+    "file": "rocq/EngineApi.v",
+    "kind": "inductive",
+    "line": 144,
+    "name": "mini_expr"
+   },
+   {
+    "count": 12,
+    "file": "rocq/EngineApi.v",
+    "kind": "inductive",
+    "line": 196,
+    "name": "mini_stmt"
+   },
+   {
+    "count": 2,
+    "file": "rocq/EngineTypes.v",
+    "kind": "inductive",
+    "line": 145,
+    "name": "abs_state"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 111,
@@ -163,7 +234,7 @@
    "Qed": 632
   },
   "files": 8,
-  "lines": 12645,
+  "lines": 12632,
   "no_quantifier_or_binder": 41,
   "section_assumptions": {
    "Context": 0,

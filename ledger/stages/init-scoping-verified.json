@@ -97,6 +97,78 @@
   "theorems_reported": 109,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "c_init",
+    "file": "rocq/InitScopingTypes.v",
+    "line": 789,
+    "text": "An initializer is a tree of evaluated items: zero, padding, integer, bitfield, pointer to a base, string bytes, compound, union or opaque cell; initializer expressions are not modelled."
+   },
+   {
+    "at": "block_mem",
+    "file": "rocq/InitScopingTypes.v",
+    "line": 866,
+    "text": "Block contents are a default cell and a list from byte offset to abstract cell."
+   },
+   {
+    "at": "api_enter_block",
+    "file": "rocq/InitScopingApi.v",
+    "line": 77,
+    "text": "Entering a block or a call takes a list of sizes and, for a call, a function identifier; statements and function bodies are not modelled."
+   },
+   {
+    "at": "api_write_byte_strong",
+    "file": "rocq/InitScopingApi.v",
+    "line": 94,
+    "text": "Write operations store an abstract cell at a byte offset or over a byte range, or copy a byte range between bases."
+   }
+  ],
+  "model": "An abstract memory state as a list of blocks, each with a size, a default cell and per-byte cells, plus call frames and a set of clobbered bases. Operations build the initial state from global declarations with typed initializer trees, and enter and leave blocks and calls.",
+  "types": [
+   {
+    "count": 5,
+    "file": "rocq/InitScopingTypes.v",
+    "kind": "record",
+    "line": 882,
+    "name": "init_state"
+   },
+   {
+    "count": 7,
+    "file": "rocq/InitScopingTypes.v",
+    "kind": "record",
+    "line": 866,
+    "name": "block_mem"
+   },
+   {
+    "count": 9,
+    "file": "rocq/InitScopingTypes.v",
+    "kind": "record",
+    "line": 808,
+    "name": "glob_decl"
+   },
+   {
+    "count": 9,
+    "file": "rocq/InitScopingTypes.v",
+    "kind": "inductive",
+    "line": 789,
+    "name": "c_init"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 103,
@@ -139,7 +211,7 @@
    "Qed": 237
   },
   "files": 8,
-  "lines": 6577,
+  "lines": 6564,
   "no_quantifier_or_binder": 24,
   "section_assumptions": {
    "Context": 0,

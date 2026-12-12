@@ -1,5 +1,24 @@
 # `Rte_core`: Formally Verified Model of the Frama-C RTE Plug-in and `Alarms`
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A generator of alarms over expressions, lvalues, instructions and statements of a post-CIL C fragment, with an evaluator over a block memory whose result is a value, an undefined behaviour or stuck. Alarms are turned into guard predicates and inserted as assertions before the instructions and conditions they guard.
+>
+> **Central types:** `typ` (inductive type, `10` constructors, [`RteTypes.v`](./rocq/RteTypes.v)); `exp` (inductive type, `12` constructors, [`RteTypes.v`](./rocq/RteTypes.v)); `alarm` (inductive type, `13` constructors, [`RteTypes.v`](./rocq/RteTypes.v)); `stmt` (inductive type, `6` constructors, [`RteStmt.v`](./rocq/RteStmt.v)).
+>
+> **Limits of the model:**
+>
+> - Integer kind sizes and the pointer size are fixed constants for one machine description. (`ik_size` in [`RteTypes.v`](./rocq/RteTypes.v))
+> - Statements are skip, instruction, sequence, conditional, loop and assertion; goto, switch, break, return and local declarations are not constructors. (`stmt` in [`RteStmt.v`](./rocq/RteStmt.v))
+> - Callees are opaque: a call writes a default value to its return lvalue and changes nothing else in memory. (`exec_instr` in [`RteStmt.v`](./rocq/RteStmt.v))
+> - Struct and union types carry a size and an alignment only; their field lists are not part of the type. (`typ` in [`RteTypes.v`](./rocq/RteTypes.v))
+>
+> **Operations:** `35` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 35 of the verification campaign. `Rte_core` formalizes the Frama-C RTE plug-in (generation of runtime-error alarms) and the kernel's `Alarms` predicates in Rocq 9.2 against upstream CompCert 3.18 and Flocq 4.2.2, proves that the generated alarms rule out the C99 undefined behaviors they guard, extracts the generator to OCaml 5.5.2, and checks it differentially against the live plug-in.
 
 Upstream under test: Frama-C `35.0~~dev (Bromine)`, source tree `VERSION 35~dev`, git `438c6df2c` (2026-12-04), from the local image `framac-dropin-src:local`. The image `framac-analysis:latest` named in the stage brief is not present on this host; every defect below was observed on `35.0~~dev (Bromine)` only (see [`../docs/PLAN_RTE_VERIFIED.md`](../docs/PLAN_RTE_VERIFIED.md)).
@@ -18,8 +37,8 @@ Modeled upstream code:
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | Proved statements | 272 (80 Theorems + 192 Lemmas), 0 `Admitted` |
 | Assumption audit (every Theorem) | 19 closed, 57 Stdlib.Reals only, 4 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
-| Rocq sources | 14 files, 6,286 lines (largest: [`./rocq/RteSound.v`](./rocq/RteSound.v), 1,219) |
-| Extracted OCaml | [`./rocq/extracted/rte_core_rocq.ml`](./rocq/extracted/rte_core_rocq.ml) (6,231 lines) and `.mli` (1,438 lines); 45 `api_*` operations (35 verified + 10 `_upstream`) |
+| Rocq sources | 14 files, 6,283 lines (largest: [`./rocq/RteSound.v`](./rocq/RteSound.v), 1,219) |
+| Extracted OCaml | [`./rocq/extracted/rte_core_rocq.ml`](./rocq/extracted/rte_core_rocq.ml) (6,328 lines) and `.mli` (1,445 lines); 45 `api_*` operations (35 verified + 10 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 6 confirmed, issues #192 to #197 |
 

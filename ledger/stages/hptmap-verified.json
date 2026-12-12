@@ -143,6 +143,58 @@
   "theorems_reported": 130,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "encode_key",
+    "file": "rocq/HptKeyBits.v",
+    "line": 16,
+    "text": "Keys are integers, encoded to non-negative integers before branching; keys of other types are not modelled."
+   },
+   {
+    "file": "rocq/HptTree.v",
+    "text": "Hash-consing appears as an interning function parameter specified to be the identity; the weak table is outside the model."
+   },
+   {
+    "file": "rocq/HptCombine.v",
+    "text": "Physical-equality shortcuts enter as callback parameters with a stated hypothesis."
+   },
+   {
+    "at": "ptree",
+    "file": "rocq/HptTree.v",
+    "line": 21,
+    "text": "A branch node stores a prefix, a branching bit and two subtrees; no node tag or cached per-subtree value is stored."
+   }
+  ],
+  "model": "A big-endian Patricia tree representing a finite map from integer keys to values of a parameter type, with empty, leaf and branch nodes, and a set type obtained by instantiating the value type with the unit type. Operations include lookup, insertion, removal, folds, merges, joins, intersections, differences and comparison predicates.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/HptTree.v",
+    "kind": "inductive",
+    "line": 21,
+    "name": "ptree"
+   },
+   {
+    "file": "rocq/HptSet.v",
+    "kind": "definition",
+    "line": 11,
+    "name": "pset"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 130,
@@ -172,7 +224,7 @@
    "Qed": 191
   },
   "files": 10,
-  "lines": 6192,
+  "lines": 6189,
   "no_quantifier_or_binder": 12,
   "section_assumptions": {
    "Context": 2,

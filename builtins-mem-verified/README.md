@@ -1,5 +1,24 @@
 # builtins-mem-verified (`BuiltinsMem_core`)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Memory copy, fill, character search and allocation operations over the abstract memory state of the sibling memory-model stage, with arguments given as abstract addresses. Allocation operations act on a state pairing that memory with a heap environment that records the metadata of dynamically allocated bases.
+>
+> **Central types:** `alloc_state` (record, `2` fields, [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v)); `heap_env` (record, `10` fields, [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v)); `str_search_kind` (record, `5` fields, [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v)); `model` (inductive type, `3` constructors, [`ModelTypes.v`](../model-verified/rocq/ModelTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Builtin arguments are abstract addresses already evaluated; call syntax and argument expressions are not modelled. (`api_builtin_memcpy` in [`BuiltinsMemApi.v`](./rocq/BuiltinsMemApi.v))
+> - The call stack of an allocation site is one integer supplied by the caller. (`api_builtin_malloc` in [`BuiltinsMemApi.v`](./rocq/BuiltinsMemApi.v))
+> - Alignment of a base is a function field of the heap environment. (`heap_env` in [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v))
+> - String and allocation results report alarms as one boolean flag; alarm kinds are not distinguished. (`str_builtin_res` in [`BuiltinsMemTypes.v`](./rocq/BuiltinsMemTypes.v))
+>
+> **Operations:** `49` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal verification in Rocq 9.2 (Track B) of Frama-C `34.0~beta` Eva's Cvalue memory, string, and dynamic-allocation builtins:
 
 - `builtins_memory.ml` (659 LoC): `memcpy`, `memmove`, `memset`, `Frama_C_is_base_aligned`, `Frama_C_offset`, `Frama_C_interval_split`, `Frama_C_ungarble`.
@@ -13,9 +32,9 @@ Composes read-only on top of five verified sibling theories: `IvalVerified`, `Fv
 Metrics from [rocq_report.json](./rocq/rocq_report.json) (clean offline Track B build in `builtins-mem-rocq:local`):
 
 - **Rocq / OCaml stack:** Rocq 9.2.0, `rocq-stdlib 9.2.0`, `coq-flocq 4.2.2`, `coq-compcert 3.18`, OCaml `5.5.2`, `zarith 1.14`.
-- **Proof corpus:** `14,294` LoC across 8 `.v` files; `148` top-level `Theorem`s + `273` `Lemma`s = `421` proved statements (+ `12` CompCert bridge `Corollary` statements = `433` total).
+- **Proof corpus:** `14,287` LoC across 8 `.v` files; `148` top-level `Theorem`s + `273` `Lemma`s = `421` proved statements (+ `12` CompCert bridge `Corollary` statements = `433` total).
 - **Zero proof holes / zero custom axioms:** `0` `Admitted`, `148/148` theorems `Closed under the global context` (`0` `Stdlib.Reals` axioms in the audited theorem set, `0` unexpected axioms).
-- **Extracted OCaml (`BUILTINS_MEM_CORE`):** `48` exported `api_*` operations in [builtins_mem_core_rocq.ml](./rocq/extracted/builtins_mem_core_rocq.ml) (`5,157` LoC) and [builtins_mem_core_rocq.mli](./rocq/extracted/builtins_mem_core_rocq.mli) (`1,253` LoC), plus byte-identical [zarith_shim.ml](./rocq/zarith_shim.ml) (`121` LoC); `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references.
+- **Extracted OCaml (`BUILTINS_MEM_CORE`):** `48` exported `api_*` operations in [builtins_mem_core_rocq.ml](./rocq/extracted/builtins_mem_core_rocq.ml) (`5,292` LoC) and [builtins_mem_core_rocq.mli](./rocq/extracted/builtins_mem_core_rocq.mli) (`1,266` LoC), plus byte-identical [zarith_shim.ml](./rocq/zarith_shim.ml) (`121` LoC); `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references.
 - **CompCert 3.18 semantics bridge:** [BuiltinsCompCertBridge.v](./rocq/BuiltinsCompCertBridge.v) imports upstream `coq-compcert.3.18` directly (zero manual mirrors) and proves `43` theorems + `33` lemmas (+ `12` corollaries) over `Mem.alloc`, `Mem.free`, `Mem.loadbytes`, `Mem.perm`, `Mem.storebytes`, and `Mem.valid_access` for both `big_endian` and `little_endian`.
 - **Differential testing & Part E extraction check:** [diff_report.json](./diff/diff_report.json) passes end-to-end (`passed: true`): 6-way bit-identical C99 oracle (`13,968` trace lines, `gcc`/`clang` at `-O0`/`-O2` + 2x ASan/UBSan clean), `3,120` Frama-C OCaml plugin checks (`7` soundness failures, `0` unexplained), `24` random C CLI programs (`4` soundness failures, all `#49`), `8/8` live reproducers, and Part E on extracted `builtins_mem_core_rocq.{ml,mli}` exercising `48/48` `api_*` operations with `10,618` checks (`10,141` C99 oracle replay checks across `9,559` records), `8/8` regression witnesses fixed, `0` soundness failures, and `0` crashes.
 

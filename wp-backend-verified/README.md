@@ -1,5 +1,24 @@
 # wp-backend-verified: `WpBackend_core` (Stage 42)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Sequents made of nested hypothesis steps and a goal formula over integer terms with uninterpreted unary functions, bitwise operators and functional arrays, with tactics as functions from a sequent to an optional list of sequents. Separate models cover symbol naming, theory imports, triggers and literal parsing for the external-prover export, a prover result cache, proof status per behaviour, and a control-flow graph given as a list of nodes with a kind and successor indices.
+>
+> **Central types:** `term` (inductive type, `12` constructors, [`WbSequent.v`](./rocq/WbSequent.v)); `form` (inductive type, `14` constructors, [`WbSequent.v`](./rocq/WbSequent.v)); `step` (inductive type, `3` constructors, [`WbSequent.v`](./rocq/WbSequent.v)); `seq` (inductive type, `2` constructors, [`WbSequent.v`](./rocq/WbSequent.v)).
+>
+> **Limits of the model:**
+>
+> - Terms are integer-valued; there is no real, floating-point or pointer term form. (`term` in [`WbSequent.v`](./rocq/WbSequent.v))
+> - Quantifiers range over a finite carrier list passed as a parameter. ([`WbSequent.v`](./rocq/WbSequent.v))
+> - Hypothesis steps keep their logical content only; the state and probe step kinds are omitted. (`form` in [`WbSequent.v`](./rocq/WbSequent.v))
+> - For the external-prover export, a theory is a name with a list of property names and a logic symbol is a name with an identifier. (`theory` in [`WbWhy3Export.v`](./rocq/WbWhy3Export.v))
+>
+> **Operations:** `32` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `15` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Rocq 9.2 + CompCert 3.18 (Track B) verification of the back end of the WP
 plugin of Frama-C 35.0~~dev (Bromine, commit `438c6df4c2`,
 `plugins/wp/src/`):

@@ -1,5 +1,24 @@
 # `Multidim_core`: Formally Verified Model of the Eva Multidim Domain
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract memory tree for one base whose leaves are scalar values (an integer interval or a set of bases, with an initialization flag), whose arrays are lists of segments between symbolic bounds, and whose structures are field lists or disjunctions keyed by field valuations. Operations read, write, erase, join and widen such trees along abstract offsets made of index ranges and field accesses.
+>
+> **Central types:** `mem` (inductive type, `6` constructors, [`MultidimTypes.v`](./rocq/MultidimTypes.v)); `aoffset` (inductive type, `3` constructors, [`MultidimTypes.v`](./rocq/MultidimTypes.v)); `sval` (inductive type, `3` constructors, [`MultidimTypes.v`](./rocq/MultidimTypes.v)); `mbound` (inductive type, `2` constructors, [`MultidimTypes.v`](./rocq/MultidimTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Scalar cell contents are uninitialized, an integer or an address; floats and reinterpretation of a cell at another scalar type are outside the model. (`bit_eqb` in [`MultidimTypes.v`](./rocq/MultidimTypes.v))
+> - An abstract scalar is an integer interval or a set of bases; small integer sets and floats are not kept. (`gamma_bit_top` in [`MultidimTypes.v`](./rocq/MultidimTypes.v))
+> - A segmentation bound is a constant or a variable plus a constant; other expressions are not bounds. (`gamma_mval_top` in [`MultidimTypes.v`](./rocq/MultidimTypes.v))
+> - The abstract memory type is a tree for the content of one base; it has no map from bases to trees. (`mem` in [`MultidimTypes.v`](./rocq/MultidimTypes.v))
+>
+> **Operations:** `63` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `Multidim_core` is a Rocq `9.2.0` model of the core of the "multidim" abstract domain of Frama-C `34.0~beta` Eva (`plugins/eva/src/domains/multidim/`, option `-eva-domains multidim`): a typed memory tree whose arrays are segmentations with symbolic bounds and whose structures may be disjunctions keyed by some of their fields. The model covers `abstract_offset.ml`, `segmentation.ml`, `abstract_structure.ml` and `typed_memory.ml`, with the bits of `abstract_memory.ml`. It is proved sound, extracted to OCaml `5.5.2`, bridged to upstream CompCert `3.18` memory and `Clight` / `ClightBigstep` on a fragment, and compared with live Frama-C and with a four-way `gcc` / `clang` C99 oracle. It follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
 
 The glue of the domain (`cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml`, `multidim.ml`) is not modelled. Every one of the ten live defects found has a closed refutation theorem: five are stated on the types and operations of `Multidim_core`, five on reduced models of the unmodelled glue (three in `cell_memory.ml`, one in `cell_oracle.ml`, one about a bound expression that the model cannot express), whose faithfulness is an assumption; see "Findings" and "Limitations".
@@ -21,7 +40,7 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/MultidimCompCertBridge.v`](./rocq/MultidimCompCertBridge.v) | Bridge to `compcert.common.{Memory,Values,Globalenvs,Events}`, `compcert.lib.Integers`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 11 catalogued upstream behaviours with refutation, fixed and companion theorems, one `WITNESS` line each: the ten live defects (five on `Multidim_core`, five on reduced models of the glue defined in the file) and one design-level finding |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem, extraction directives |
-| [`./rocq/extracted/multidim_core_rocq.ml`](./rocq/extracted/multidim_core_rocq.ml), [`./rocq/extracted/multidim_core_rocq.mli`](./rocq/extracted/multidim_core_rocq.mli) | Committed extraction (`3,319` and `939` lines) |
+| [`./rocq/extracted/multidim_core_rocq.ml`](./rocq/extracted/multidim_core_rocq.ml), [`./rocq/extracted/multidim_core_rocq.mli`](./rocq/extracted/multidim_core_rocq.mli) | Committed extraction (`3,510` and `959` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_multidim_oracle.c`](./diff/c99_multidim_oracle.c) | C99 oracle: `153` programs |
@@ -100,10 +119,10 @@ The configuration `cfg` of the model holds the option `-eva-multidim-disjunctive
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
 | Proved statements | `391`: `124` Theorems + `267` Lemmas, `0` `Admitted`, `0` axioms of our own |
 | `Print Assumptions` | `124` theorems audited: `95` closed under the global context, `24` with the 4 standard `Stdlib` axioms only, `5` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `9,698` lines in 9 `.v` files |
+| Rocq size | `9,674` lines in 9 `.v` files |
 | CompCert bridge | `29` theorems + `63` lemmas (`0` closed, `24` with the 4 axioms only, `5` with the two `Events` parameters) |
 | Negative witnesses | 11 entries, `28` theorems, all closed: 10 `bug` (5 on the types and operations of `Multidim_core`, 5 on reduced models of the glue), 1 `design`, 0 `precond`, 0 `cand` |
-| Extraction | 63 `api_*` values; `3,319`-line `.ml`, `939`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
+| Extraction | 63 `api_*` values; `3,510`-line `.ml`, `959`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
 | C99 oracle | `153` programs, `22,559` records, byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0`; one `clang` ASan + UBSan run, clean, same output |
 | Live multidim domain, oracle programs | `648` program points; 10 option sets of `11,028` checks each, `110,280` checks; 4 control runs without the domain, `44,112` checks, `0` failures; `779` failures of the upstream domain that the control runs do not show, in 3 programs, all attributed to two catalogued defects, `0` unexplained |
 | Live defects | 10 catalogued (8 `soundness`, 2 `crash`), 10 reproduced live by `run_diff.sh` |

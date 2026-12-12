@@ -104,6 +104,78 @@
   "theorems_reported": 172,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "iterm",
+    "file": "rocq/WgSequent.v",
+    "line": 19,
+    "text": "Integer terms have addition, subtraction, bitwise and shift operators, array and record reads and function application; there is no multiplication, division, real or floating-point term form."
+   },
+   {
+    "at": "heap_state",
+    "file": "rocq/WgSigmaLowering.v",
+    "line": 32,
+    "text": "The heap is a function from a chunk identifier to a function from an integer index to an integer."
+   },
+   {
+    "at": "vc_term",
+    "file": "rocq/WgSigmaLowering.v",
+    "line": 581,
+    "text": "Terms of the store-and-havoc predicates have constant, chunk read, labelled chunk read, addition, subtraction and multiplication forms."
+   },
+   {
+    "at": "cinstr",
+    "file": "rocq/WgCfgFrontier.v",
+    "line": 68,
+    "text": "Control-flow instructions are assign, assert, goto, branch and return over expressions with variable, constant, addition and subtraction forms."
+   }
+  ],
+  "model": "First-order sequents over unbounded integers with arrays, records and sequences, where hypotheses are nested steps and tactics map a sequent to an optional list of sequents; and predicates with explicit store, havoc and snapshot operations over a heap of indexed chunks, lowered to first-order formulas over chunk variables. Further models cover a control-flow graph of assign, assert, goto, branch and return instructions, memory-partition records and region layout types, and encoding and decoding of bounded integers.",
+  "types": [
+   {
+    "count": 13,
+    "file": "rocq/WgSequent.v",
+    "kind": "inductive",
+    "line": 19,
+    "name": "iterm"
+   },
+   {
+    "count": 20,
+    "file": "rocq/WgSequent.v",
+    "kind": "inductive",
+    "line": 48,
+    "name": "wform"
+   },
+   {
+    "count": 3,
+    "file": "rocq/WgSequent.v",
+    "kind": "inductive",
+    "line": 71,
+    "name": "wstep"
+   },
+   {
+    "count": 10,
+    "file": "rocq/WgSigmaLowering.v",
+    "kind": "inductive",
+    "line": 591,
+    "name": "vc_pred"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 159,
@@ -139,7 +211,7 @@
    "Qed": 330
   },
   "files": 14,
-  "lines": 9463,
+  "lines": 9460,
   "no_quantifier_or_binder": 44,
   "section_assumptions": {
    "Context": 0,

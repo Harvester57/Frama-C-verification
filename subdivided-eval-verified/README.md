@@ -1,5 +1,23 @@
 # Formally Verified `SubdividedEval_core` Prototype (Rocq 9.2 + Upstream CompCert 3.18 `Clight` + C99 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Splitting of an abstract value into two halves, enumeration of its elements, and a budgeted loop that re-evaluates an expression through a supplied evaluation function on split hypotheses, collecting a value, an alarm set and the hypotheses per disjunct. One instance runs the loop on the expression syntax of the sibling engine stage.
+>
+> **Central types:** `subdiv_disjunct` (record, `3` fields, [`SubdivEval.v`](./rocq/SubdivEval.v)); `lval_occ` (record, `3` fields, [`SubdivEval.v`](./rocq/SubdivEval.v)); `cval` (inductive type, `2` constructors, [`CvalTypes.v`](../cvalue-verified/rocq/CvalTypes.v)); `mini_expr` (inductive type, `11` constructors, [`EngineApi.v`](../engine-verified/rocq/EngineApi.v)).
+>
+> **Limits of the model:**
+>
+> - The generic loop receives the expression evaluator as a function from a list of abstract values to a disjunct; it does not inspect expression syntax. (`api_subdiv_evaluate` in [`SubdivApi.v`](./rocq/SubdivApi.v))
+> - An lvalue occurrence is an identifier with a volatility flag and a singleton-location flag; the lvalue itself is not modelled. (`lval_occ` in [`SubdivEval.v`](./rocq/SubdivEval.v))
+> - In the expression instance only temporaries are collected as subdivision candidates; variable occurrences contribute none. (`mini_temp_occs` in [`SubdivApi.v`](./rocq/SubdivApi.v))
+>
+> **Operations:** `35` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype of Frama-C `34.0~beta`'s Eva `Subdivided_evaluation` subsystem (`src/plugins/eva/engine/subdivided_evaluation.{ml,mli}`): abstract value splitting for integer intervals, IEEE-754 float intervals (`-0.0`, `+0.0`, `+/-inf`, `NaN`), and multi-base pointers; budgeted two-pass subdivided expression evaluation (`evaluate ~subdivnb`) with alarm union across all disjuncts (including bottom disjuncts); and finite-enumeration guard reduction (`reduce_by_enumeration`) (**34 exported operations**).
 
 The theory `SubdividedEvalVerified` is proved in **Rocq 9.2.0** with **zero `Admitted`** and **zero custom axioms**, composed directly and read-only on the six sibling theories [`Ival_core`](../ival-verified/README.md), [`Fval_core`](../fval-verified/README.md), [`Offsetmap_core`](../offsetmap-verified/README.md), [`Cvalue_core`](../cvalue-verified/README.md), [`Model_core`](../model-verified/README.md), and [`Engine_core`](../engine-verified/README.md) (no proof duplication, no edits to sibling `.v` files), and proved sound against upstream **CompCert `3.18`** `compcert.cfrontend.{Ctypes,Cop,Clight}` with zero manual CompCert mirrors. It is extracted to native **OCaml 5.5.2** with the three audited shims of [`../fval-verified/rocq/`](../fval-verified/README.md) (byte-identical copies), and validated offline against live **Frama-C 34.0~beta** Eva and a 4-way C99 `gcc`/`clang` ground-truth oracle, with zero modifications to Frama-C itself.
@@ -9,17 +27,17 @@ The theory `SubdividedEvalVerified` is proved in **Rocq 9.2.0** with **zero `Adm
 ## File Index
 
 - **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`subdivided-eval-rocq:local`; byte-identical `ARG`/`FROM`/`RUN`/`ENV` layers before `LABEL` to [`../engine-verified/docker/Dockerfile.rocq`](../engine-verified/docker/Dockerfile.rocq) for Docker layer-cache sharing)
-- **Rocq Formalization & Proofs (`4,467` LoC, `145` proved statements = `78` Theorems + `67` Lemmas, recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) by [`./rocq/verify.sh`](./rocq/verify.sh)):**
+- **Rocq Formalization & Proofs (`4,454` LoC, `145` proved statements = `78` Theorems + `67` Lemmas, recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) by [`./rocq/verify.sh`](./rocq/verify.sh)):**
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `SubdividedEvalVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified EngineVerified`
   - [`./rocq/SubdivSplit.v`](./rocq/SubdivSplit.v): `split_int_set`, congruence-preserving `split_itv`, `split_fval` (`NaN`, `-inf`, `+inf`, `-0.0`/`+0.0` separation, finite midpoints), `split_ival`, `split_cval` (multi-base pointers), `split_env_list`, `enumerate_ival`, `enumerate_cval`, with well-formedness, cover preservation, and strict decrease / boundedness proofs (`1,133` LoC, `20` Theorems, `21` Lemmas)
   - [`./rocq/SubdivEval.v`](./rocq/SubdivEval.v): `select_nonlinear_vars` and `select_influential_vars` (rejecting volatile lvalues and non-singleton locations), budgeted two-pass `subdiv_evaluate`, `flatten_disjuncts` (unions `Alarmset` across all disjuncts including bottom disjuncts, joins non-bottom hypotheses), `cv_contains_zero` / `cv_contains_non_zero`, and `reduce_by_enumeration` with soundness proofs (`1,138` LoC, `20` Theorems, `24` Lemmas)
   - [`./rocq/SubdivApi.v`](./rocq/SubdivApi.v): 34-operation non-dependent `SUBDIVIDED_EVAL_CORE` extraction API (`api_exported_ops := 34`), including `api_subdiv_eval_mini` and `api_reduce_enum_mini` instantiated on `EvalExprs.engine_eval_ops` (`367` LoC, `4` Theorems, `1` Lemma)
   - [`./rocq/SubdivCompCertBridge.v`](./rocq/SubdivCompCertBridge.v): end-to-end soundness of subdivided evaluation and `reduce_by_enumeration` against upstream CompCert `3.18` `Clight.eval_expr` and `Cop` across integer arithmetic/wraparound/div/shift, IEEE-754 binary64/binary32 floats (`-0.0`/`+0.0`/`+/-inf`/`NaN`, `x - x`, `x * (1.0 - x)`), multi-base pointer differences, memory load progress, and UB-implies-alarm contrapositives (`1,240` LoC, `24` Theorems, `21` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): closed negative witnesses (`10` Theorems, all `Closed under the global context`, `234` LoC), including `WITNESS bug_subdiv_volatile_lvalue_unsound diff=bug_subdiv_volatile_lvalue_unsound` (`SUBDIV-01`, GitHub Issue #42) plus structural hazards (dropping alarms from bottom disjuncts, imprecise pointer `*p - *p`, float split dropping `-0.0`/`NaN`, and `bounds_int` unbounded non-zero-residue congruence)
-  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level `Theorem` (`78`/`78`) and OCaml extraction directives (`355` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level `Theorem` (`78`/`78`) and OCaml extraction directives (`342` LoC)
 - **Audited Shims, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC): byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml), [`../fval-verified/rocq/float_shim.ml`](../fval-verified/rocq/float_shim.ml), and [`../fval-verified/rocq/float_shim_stubs.c`](../fval-verified/rocq/float_shim_stubs.c)
-  - [`./rocq/extracted/subdivided_eval_rocq.ml`](./rocq/extracted/subdivided_eval_rocq.ml) (`10,397` LoC), [`./rocq/extracted/subdivided_eval_rocq.mli`](./rocq/extracted/subdivided_eval_rocq.mli) (`2,459` LoC)
+  - [`./rocq/extracted/subdivided_eval_rocq.ml`](./rocq/extracted/subdivided_eval_rocq.ml) (`10,646` LoC), [`./rocq/extracted/subdivided_eval_rocq.mli`](./rocq/extracted/subdivided_eval_rocq.mli) (`2,490` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh) (6 gates), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & C99 Oracle:**
   - [`./diff/c99_subdiv_oracle.c`](./diff/c99_subdiv_oracle.c) (`1,098` LoC, `40` programs), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`1,249` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`160` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -47,10 +65,10 @@ Proof metrics come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (wr
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 Proof Suite** | PASS | `145` proved statements (`78` Theorems + `67` Lemmas) across `4,467` Rocq LoC in `6` `.v` files; isolated 7-theory offline dune build (`61.128s`); **`0` `Admitted`**, **`0` custom axioms** |
+| **Rocq 9.2.0 Proof Suite** | PASS | `145` proved statements (`78` Theorems + `67` Lemmas) across `4,454` Rocq LoC in `6` `.v` files; isolated 7-theory offline dune build (`61.128s`); **`0` `Admitted`**, **`0` custom axioms** |
 | **`Print Assumptions` Audit** | PASS | `78`/`78` theorems audited: `33` `Closed under the global context` (including all `10` in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v)), `45` `Stdlib.Reals`-only, `0` CompCert `Events` parameters, `0` unexpected axioms |
 | **Upstream CompCert `3.18` Clight Bridge** | PASS | `24` Theorems + `21` Lemmas in [`./rocq/SubdivCompCertBridge.v`](./rocq/SubdivCompCertBridge.v) directly importing `compcert.cfrontend.{Ctypes,Cop,Clight}`; `0` manual mirrors |
-| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/subdivided_eval_rocq.ml` (`10,397` LoC) + `.mli` (`2,459` LoC); `34` exported ops; **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; byte-identical to fresh extraction |
+| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/subdivided_eval_rocq.ml` (`10,646` LoC) + `.mli` (`2,490` LoC); `34` exported ops; **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; byte-identical to fresh extraction |
 | **Part A: Extracted `SubdividedEval_core` API** | PASS | `11,751` API cases (int/f32/f64 split cover, enumeration, volatile/imprecise rejection, `reduce_by_enumeration`, `api_subdiv_evaluate`): **`0` soundness failures**, `0` crashes |
 | **Part B: C99 `gcc`/`clang` Oracle Programs** | PASS | `40` programs, `4,066` concrete records bit-for-bit identical across `gcc`/`clang` (`-O2`/`-O0`) + ASan/UBSan; `37,002` Frama-C checks across `-eva-subdivide-non-linear {0, 2, 4, 16, 64, 256}`: **`0` soundness failures**, `0` crashes; monotonic tightening (`33 -> 35 -> 36 -> 38` tighter variables, alarms `6 -> 4`) |
 | **Part C: Seeded Generated Snippets** | PASS | `120` snippets, `1,767` concrete runs (`ubsan+asan+msan` clean); `10,602` Frama-C checks: **`0` soundness failures**, `0` crashes |

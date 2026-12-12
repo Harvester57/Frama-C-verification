@@ -1,5 +1,24 @@
 # MultidimGlue_core (`multidim-glue-verified/`)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A map from base identifiers to a pair of a memory tree and a set of referring bases, with abstract locations as lists of a base and an optional offset, and index expressions over integer variables. Transfer operations for assignment, assumption, calls and scopes act on that map.
+>
+> **Central types:** `cm_state` (record, `2` fields, [`CellMemory.v`](./rocq/CellMemory.v)); `cloc` (definition, [`CellLocation.v`](./rocq/CellLocation.v)); `bexp` (inductive type, `10` constructors, [`BoundExp.v`](./rocq/BoundExp.v)); `dom_assigned_val` (inductive type, `3` constructors, [`MultidimDomain.v`](./rocq/MultidimDomain.v)).
+>
+> **Limits of the model:**
+>
+> - Index expressions have constants, variables, negation, addition, subtraction, address forms and casts; any other expression is kept only as its list of variables. (`bexp` in [`BoundExp.v`](./rocq/BoundExp.v))
+> - The assume transfer receives a location and a value-reduction function; conditions are not syntax in the model. (`dom_assume` in [`MultidimDomain.v`](./rocq/MultidimDomain.v))
+> - The assignment transfer receives the destination location, an optional source index expression and the assigned value already computed. (`dom_assign` in [`MultidimDomain.v`](./rocq/MultidimDomain.v))
+> - Hash-consing and fast equality are a record of functions supplied by the caller. (`cm_hc` in [`CellMemory.v`](./rocq/CellMemory.v))
+>
+> **Operations:** `108` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal verification in Rocq 9.2.0 (Track B) of the Eva `multidim` glue layer in Frama-C `34.0~beta` / `35.0~~dev`, composing read-only on top of the seven sibling verified theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`, and `MultidimVerified`).
 
 Whereas [multidim-verified](../multidim-verified/README.md) verifies the single-base segmentation algebra (`Multidim_core`), `multidim-glue-verified/` formally verifies the multi-base Eva glue layer that surrounds it (`cell_oracle.ml`, `cell_location.ml`, `cell_memory.ml`, `multidim.ml`, and `Bound.of_exp`/`Bound.linearity` in `segmentation.ml`) and extracts the complete `MultidimGlueApi` to OCaml so that wraparound guards, checked inner-array indexing, referer-set updates, and call/scope/memexec lifecycle transfers execute from verified extracted code rather than unverified plugin glue.
@@ -14,8 +33,8 @@ See [PLAN_MULTIDIM_GLUE_VERIFIED.md](../docs/PLAN_MULTIDIM_GLUE_VERIFIED.md) for
 | Verification gates | `6 / 6` passed (`49.911 s` offline build) | [rocq_report.json](./rocq/rocq_report.json) |
 | Audited theorems (`Print Assumptions`) | `175` (`171` closed under global context, `3` Stdlib-4 bridge, `1` Stdlib-4 + CompCert `Events` bridge, `0` unexpected axioms) | [Extract.v](./rocq/Extract.v) |
 | Helper lemmas | `108` (`283` proved statements total, `0` `Admitted`) | [rocq_report.json](./rocq/rocq_report.json) |
-| Total Rocq source | `6,656` lines across 9 `.v` files | [rocq/](./rocq) |
-| Extracted OCaml | `5,447` lines (`.ml`) / `1,618` lines (`.mli`), `0` `Obj.magic`/`assert false`/`==`/`ref`/`:=`/`Float.` | [multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) |
+| Total Rocq source | `6,643` lines across 9 `.v` files | [rocq/](./rocq) |
+| Extracted OCaml | `5,579` lines (`.ml`) / `1,630` lines (`.mli`), `0` `Obj.magic`/`assert false`/`==`/`ref`/`:=`/`Float.` | [multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) |
 | Negative witnesses | `9` (`8` `class=bug` live defects + `1` `class=design` latent invariant defect) | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) |
 | C99 differential oracle | `158` programs, `22,814` concrete records, 4-way `gcc`/`clang` (`-O2`/`-O0`) + ASan/UBSan clean | [diff_report.json](./diff/diff_report.json) |
 | Live Eva `multidim-glue` domain (Part E) | `44,320` checks across 4 configurations, `0` soundness failures | [diff_probe.ml](./diff/diff_probe.ml) |

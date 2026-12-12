@@ -1,5 +1,24 @@
 # `Cil_core`: Formally Verified Model of the Frama-C CIL Front End
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** Integer kinds with sizes read from a machine description record, integer conversions and promotions on arithmetic types, layout of a list of field descriptors, evaluation and folding of integer-kinded expressions, and elaboration of designated initializers into value trees. A small read-expression language models substitution of constant globals.
+>
+> **Central types:** `atype` (inductive type, `3` constructors, [`CilTypes.v`](./rocq/CilTypes.v)); `expr` (inductive type, `6` constructors, [`CilConstFold.v`](./rocq/CilConstFold.v)); `fdesc` (record, `4` fields, [`CilLayout.v`](./rocq/CilLayout.v)); `init` (inductive type, `2` constructors, [`CilInit.v`](./rocq/CilInit.v)).
+>
+> **Limits of the model:**
+>
+> - Folded expressions are integer-kinded (constants, variables, unary and binary operators, casts, conditionals); statements, functions, declarations and pointer values have no type in the model. (`expr` in [`CilConstFold.v`](./rocq/CilConstFold.v))
+> - Arithmetic types are an integer kind, a bit-field of an integer kind, or float or double; pointer, array, struct and function types are not constructors. (`atype` in [`CilTypes.v`](./rocq/CilTypes.v))
+> - Layout takes field descriptors with a size, an alignment, an optional bit-field width and an alignment request; the type of a field is not represented. (`fdesc` in [`CilLayout.v`](./rocq/CilLayout.v))
+> - Initialized objects are trees of scalars, arrays, structs and unions whose scalar values are integers. (`otype` in [`CilInit.v`](./rocq/CilInit.v))
+>
+> **Operations:** `36` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `11` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Stage 34 of the verification campaign. `Cil_core` formalizes the core of the Frama-C CIL front end (C99 typing, layout and bit-fields, constant folding, initializer elaboration, `const` global substitution) in Rocq 9.2 against upstream CompCert 3.18 and Flocq 4.2.2, extracts it to OCaml 5.5.2, and checks it differentially against live Frama-C, gcc and clang.
 
 Upstream under test: Frama-C `35.0~~dev (Bromine)`, source tree `VERSION 35~dev`, git `438c6df4c2`, from the local image `framac-dropin-src:local` (see [`../docs/PLAN_CIL_VERIFIED.md`](../docs/PLAN_CIL_VERIFIED.md)).
@@ -18,8 +37,8 @@ Modeled subsystems (upstream paths under `src/kernel/`):
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
 | Proved statements | 230 (121 Theorems + 109 Lemmas), 0 `Admitted` |
 | Assumption audit (every Theorem) | 86 closed, 32 Stdlib.Reals only, 3 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
-| Rocq sources | 9 files, 4,647 lines (largest: [`./rocq/CilCompCertBridge.v`](./rocq/CilCompCertBridge.v), 1,164) |
-| Extracted OCaml | [`./rocq/extracted/cil_core_rocq.ml`](./rocq/extracted/cil_core_rocq.ml) (4,080 lines) and `.mli` (1,218 lines); 47 `api_*` operations (36 verified + 11 `_upstream`) |
+| Rocq sources | 9 files, 4,644 lines (largest: [`./rocq/CilCompCertBridge.v`](./rocq/CilCompCertBridge.v), 1,164) |
+| Extracted OCaml | [`./rocq/extracted/cil_core_rocq.ml`](./rocq/extracted/cil_core_rocq.ml) (4,177 lines) and `.mli` (1,225 lines); 47 `api_*` operations (36 verified + 11 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 12 confirmed, issues #199 to #210; 1 API-level defect, issue #211 |
 

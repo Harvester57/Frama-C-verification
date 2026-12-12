@@ -169,6 +169,77 @@
   "theorems_reported": 269,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "v_scalar",
+    "file": "rocq/VOrUninit.v",
+    "line": 14,
+    "text": "The stored scalar of the monomorphic map is bottom, zero, an integer interval with congruence, or top; pointer and floating-point contents have no constructor."
+   },
+   {
+    "at": "offsetmap",
+    "file": "rocq/OffsetmapSpec.v",
+    "line": 17,
+    "text": "The monomorphic offsetmap is a list of slices, not a tree."
+   },
+   {
+    "at": "mem",
+    "file": "rocq/BitVal.v",
+    "line": 41,
+    "text": "Concrete memory is one block: a function from a bit position to a bit, an uninitialized marker or an escaping marker."
+   },
+   {
+    "at": "v_ops",
+    "file": "rocq/OffsetmapParam.v",
+    "line": 17,
+    "text": "In the parametric part the stored value is a type parameter accessed through a record of operations supplied by the caller."
+   }
+  ],
+  "model": "An offsetmap is a list of contiguous slices over the bit positions of one memory block; a slice has a start bit, an end bit, a period with an alignment, and a stored value made of an integer scalar with an initialized flag and an escaping flag. The stage also models finite unions of bit intervals, base validity with offset trimming, and slice operations parameterized by the stored value type.",
+  "types": [
+   {
+    "count": 5,
+    "file": "rocq/OffsetmapSpec.v",
+    "kind": "record",
+    "line": 9,
+    "name": "slice"
+   },
+   {
+    "file": "rocq/OffsetmapSpec.v",
+    "kind": "definition",
+    "line": 17,
+    "name": "offsetmap"
+   },
+   {
+    "count": 2,
+    "file": "rocq/VOrUninit.v",
+    "kind": "record",
+    "line": 20,
+    "name": "v_or_uninit"
+   },
+   {
+    "count": 4,
+    "file": "rocq/VOrUninit.v",
+    "kind": "inductive",
+    "line": 14,
+    "name": "v_scalar"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 262,
@@ -200,7 +271,7 @@
    "Qed": 592
   },
   "files": 18,
-  "lines": 17208,
+  "lines": 17201,
   "no_quantifier_or_binder": 19,
   "section_assumptions": {
    "Context": 0,

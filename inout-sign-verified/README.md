@@ -1,5 +1,24 @@
 # `InoutSign_core`: Formally Verified Model of the Eva Inout and Sign Domains
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A sign value is a record of three booleans (may be positive, zero, negative) with forward transfer functions; the sign domain state is a Patricia tree from variable keys to values. The inout state is a record of four memory zones (over-approximated outputs and inputs, sure outputs, operational inputs), and hash-consed expressions are a mutually inductive expression and lvalue syntax.
+>
+> **Central types:** `sign` (record, `3` fields, [`SignValue.v`](./rocq/SignValue.v)); `inout` (record, `4` fields, [`InoutDomain.v`](./rocq/InoutDomain.v)); `exp` (inductive type, `7` constructors, [`HcexprsSpec.v`](./rocq/HcexprsSpec.v)); `lval` (inductive type, `3` constructors, [`HcexprsSpec.v`](./rocq/HcexprsSpec.v)).
+>
+> **Limits of the model:**
+>
+> - The inout transfer functions take the input and output zones of a statement as arguments; they do not read expressions or statements. (`api_io_assign` in [`InoutSignApi.v`](./rocq/InoutSignApi.v))
+> - The sign-domain memory binds a base to one value and the concrete memory maps a base to at most one integer; an access is precise only at offset zero with the size of the variable. (`precise_access` in [`SimpleMemory.v`](./rocq/SimpleMemory.v))
+> - In the hash-consed expression type, binary operators other than plus, minus and multiplication share one tagged constructor, and constant kinds and cast types are integer tags. (`binop` in [`HcexprsSpec.v`](./rocq/HcexprsSpec.v))
+> - In the sign transfer functions, non-integer scalar types are one catch-all constructor. (`scalar_typ` in [`SignValue.v`](./rocq/SignValue.v))
+>
+> **Operations:** `106` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `7` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `InoutSign_core` is a Rocq `9.2.0` model and verified implementation of the last sequential built-in Eva domains of Frama-C `34.0~beta` and of the simple-domain infrastructure they share:
 
 - the sign lattice and its transfer functions (`kernel_base/services/abstract_interp/sign_val.ml`, `plugins/eva/src/values/sign_value.ml`, `-eva-domains sign` through `plugins/eva/src/domains/sign_domain.ml`);
@@ -26,7 +45,7 @@ The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 | [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v) | Bridge to CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued witnesses (`4` live bugs, `1` precondition, `1` latent design defect, `1` rejected candidate) |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`228`/`228`), OCaml extraction directives |
-| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`3,375` and `1,090` lines) |
+| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`3,473` and `1,099` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_inout_sign_oracle.c`](./diff/c99_inout_sign_oracle.c) | C99 oracle (`2,777` lines) |
@@ -64,7 +83,7 @@ There are `9` `.v` files: `8` proof files and `Extract.v`.
 | :--- | :--- |
 | Theorems / lemmas | `228` / `112` |
 | `Print Assumptions` audited | `228` / `228` (`197` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
-| Rocq lines | `5,436` |
+| Rocq lines | `5,422` |
 | Exported API values | `113` |
 | `Admitted` / custom axioms | `0` / `0` |
 | Extracted OCaml | `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |

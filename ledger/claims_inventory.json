@@ -1,4 +1,71 @@
 {
+ "external_surfaces": {
+  "fork_readme": {
+   "branch": "verified-main",
+   "commit": "580d1ca72a3da13f718bb1d68e9cac7fe4cb4fdb",
+   "figures": 41,
+   "file": "README.md",
+   "flagged_wording": {
+    "confirmed": 1,
+    "eliminates": 1
+   },
+   "lines": 203,
+   "note": "hand-written; no figure in it is recomputed, and Phase 1 replaces its headline during the next fork sync",
+   "repository": "Harvester57/Frama-C-verified-fork",
+   "sha256": "b9258f99e2eeb96262046e195c937c099fcf5874bf75d04f8473b94d3bb3dde5",
+   "status": "unsupported",
+   "uncommitted_changes": false
+  },
+  "github_issues": {
+   "by_label": {
+    "bug": 444,
+    "soundness": 357,
+    "upstream-drafted": 357,
+    "upstream-filed": 87
+   },
+   "by_state": {
+    "open": 444
+   },
+   "issues": 444,
+   "note": "labels and bodies are written by hand when an issue is filed; no label is computed before Phase 3",
+   "repository": "Harvester57/Frama-C-verification",
+   "status": "unsupported",
+   "titles_and_bodies": {
+    "figures": 3575,
+    "flagged_wording": {
+     "100%": 26,
+     "confirmed": 116,
+     "eliminate": 1,
+     "eliminated": 1,
+     "eliminates": 1,
+     "eliminating": 3,
+     "elimination": 2
+    }
+   }
+  },
+  "recorded": "counted",
+  "snapshot": "ledger/snapshots/external_surfaces.json",
+  "taken_on": "2026-12-12",
+  "upstream_packages": {
+   "commit": "e9ce1e4d2fe1d0486260e42ab89643d441dc889f",
+   "documents": 200,
+   "figures": 9562,
+   "flagged_wording": {
+    "100%": 10,
+    "confirmed": 17,
+    "eliminate": 2,
+    "eliminates": 5,
+    "eliminating": 4,
+    "elimination": 2
+   },
+   "folder": "docs/upstream/frama-c",
+   "note": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until the Phase 3 triage",
+   "repository": "the sibling `frama-c` checkout",
+   "sha256_of_all": "01b55274f746c743a5b4ffd67035fc681aaad2d49707d0fca1bc352dd2ef387c",
+   "status": "unsupported",
+   "uncommitted_changes": true
+  }
+ },
  "generated_figures": {
   "audit.acsl-typing-verified": {
    "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
@@ -2562,13 +2629,13 @@
    "formula": "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
    "kind": "computed",
    "source": "**/*.v",
-   "value": 6184
+   "value": 5635
   },
   "extraction.distinct": {
    "formula": "distinct pairs of a Rocq definition and an OCaml text; an inductive type gives one pair per constructor and one for its match function",
    "kind": "computed",
    "source": "ledger/extraction_realizations.json",
-   "value": 222
+   "value": 199
   },
   "extraction.files": {
    "formula": "tracked Rocq files holding an extraction directive",
@@ -2576,111 +2643,23 @@
    "source": "**/*.v",
    "value": 51
   },
-  "extraction.finding.0": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 2 (computed)",
-    "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Whether a zero divisor reaches these sites is not established.",
-    "rocq": "Z.modulo",
-    "sites": "extracted `zerem` (`a mod |b|`) and a wrap-around helper"
-   }
-  },
-  "extraction.finding.1": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 10 (computed)",
-    "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. Several sites divide by a constant; `modu` divides by its argument. Whether a zero divisor reaches it is not established.",
-    "rocq": "Z.modulo",
-    "sites": "extracted CompCert `modu`, `rol`, `ror`; `find_offset_upstream`, `find_offset_verified`, `align_up`; byte encoders"
-   }
-  },
-  "extraction.finding.2": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 5 (computed)",
-    "note": "Rocq computes `Z.modulo a 0 = a`; this realization returns 0 for a zero divisor. The sites read divide by a non-zero constant.",
-    "rocq": "Z.modulo",
-    "sites": "`eval_hex_digits_u64_res`, `pp_encode_byte`, `dec_digits_of_byte`"
-   }
-  },
-  "extraction.finding.3": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 1 (computed)",
-    "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. Whether a zero divisor reaches this site is not established.",
-    "rocq": "Z.div_eucl",
-    "sites": "extracted Flocq division code"
-   }
-  },
-  "extraction.finding.4": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "occurrences of the realization text applied to an argument in the extracted OCaml, where it realizes nothing else: 1 (computed)",
-    "note": "Rocq computes `Z.div_eucl a 0 = (0, a)`; this realization returns (0, 0) for a zero divisor. The extracted function tests the divisor before this call.",
-    "rocq": "Z.div_eucl",
-    "sites": "extracted CompCert `divmodu2`"
-   }
-  },
-  "extraction.finding.5": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "quotations checked against the tree: [`../eva-gap-verified/rocq/EvaGapFloatField.v`](../eva-gap-verified/rocq/EvaGapFloatField.v) contains `Z.to_pos (Z.pow base e)`",
-    "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `Z.pow base e` is 0 for a negative exponent or a zero base. Whether such arguments reach this site is not established.",
-    "rocq": "Z.to_pos",
-    "sites": "`z_pos_pow`"
-   }
-  },
-  "extraction.finding.6": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "quotations checked against the tree: [`../logic-eval-ext-verified/rocq/LogicEvalExtApi.v`](../logic-eval-ext-verified/rocq/LogicEvalExtApi.v) contains `Qmake num (Z.to_pos den)`",
-    "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. `api_q` is an exported operation and `den` is its argument.",
-    "rocq": "Z.to_pos",
-    "sites": "`api_q`"
-   }
-  },
-  "extraction.finding.7": {
-   "formula": "checked against the tree in ledger/extraction_realizations.json: one recorded use of a realization that does not compute its Rocq definition; `sites` and `note` are the reviewer's reading",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "basis": "quotations checked against the tree: [`../numerors-verified/rocq/NumScalar.v`](../numerors-verified/rocq/NumScalar.v) contains `Z.to_pos (Z.div d g)`; [`../numerors-verified/rocq/NumScalar.v`](../numerors-verified/rocq/NumScalar.v) contains `Z.to_pos (Z.pow 2 (- e))`; [`../numerors-verified/rocq/FieldInterval.v`](../numerors-verified/rocq/FieldInterval.v) contains `Z.to_pos (Zpos (Qden q) * sqrt_scale)`",
-    "note": "Rocq computes `Z.to_pos x = 1` for `x <= 0`; this realization returns `x` unchanged. In `pow2q` and `qsqrt_pair` the argument is positive whenever the denominator of the rational is. `qnorm` was not analysed.",
-    "rocq": "Z.to_pos",
-    "sites": "`qnorm`, `pow2q`, `qsqrt_pair`"
-   }
-  },
   "extraction.finding_definitions": {
    "formula": "distinct Rocq definitions among the recorded uses",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
-   "value": 3
+   "value": 0
   },
   "extraction.finding_stages": {
    "formula": "distinct stages among the recorded uses",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
-   "value": 6
+   "value": 0
   },
   "extraction.findings": {
    "formula": "recorded uses",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
-   "value": 8
+   "value": 0
   },
   "extraction.libraries": {
    "formula": "distinct extraction libraries the extraction files require",
@@ -2710,13 +2689,13 @@
    "formula": "distinct realizations whose verdict is `differs` or `placeholder`",
    "kind": "computed",
    "source": "ledger/extraction_realizations.json",
-   "value": 27
+   "value": 4
   },
   "extraction.probe.cases": {
    "formula": "recorded cases: one per (Rocq function, OCaml text, integer shim variant)",
    "kind": "relayed",
    "source": "ledger/extraction_probe.json",
-   "value": 317
+   "value": 279
   },
   "extraction.probe.ocaml": {
    "formula": "field `ocaml`",
@@ -2732,198 +2711,6 @@
   },
   "extraction.realization.0": {
    "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 3,
-    "evidence": "20 of 441 grid points differ; at (-9, 0) Rocq gives -9 and the realization gives 0",
-    "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)",
-    "rocq": "Z.modulo",
-    "use": "applied in 3"
-   }
-  },
-  "extraction.realization.1": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 3,
-    "evidence": "20 of 441 grid points differ; at (-9, 0) Rocq gives 0 -9 and the realization gives 0 0",
-    "ocaml": "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
-    "rocq": "Z.div_eucl",
-    "use": "applied in 2; absent from 1"
-   }
-  },
-  "extraction.realization.10": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 42,
-    "evidence": "1 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
-    "ocaml": "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)",
-    "rocq": "Pos.div2",
-    "use": "text shared in 3; absent from 39"
-   }
-  },
-  "extraction.realization.11": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 32,
-    "evidence": "26 of 507 grid points differ; at (-1, 1, 1) Rocq gives -1 and the realization gives 0",
-    "ocaml": "(fun _ a b -> Zarith_shim.z_compare a b)",
-    "rocq": "Pos.compare_cont",
-    "use": "absent from 32"
-   }
-  },
-  "extraction.realization.12": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 32,
-    "evidence": "118 of 1352 grid points differ; at (0, 2, 2) Rocq gives 1 and the realization gives 2",
-    "ocaml": "(fun _ a b -> Zarith_shim.z_gcd a b)",
-    "rocq": "Pos.gcdn",
-    "use": "absent from 32"
-   }
-  },
-  "extraction.realization.13": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 27,
-    "evidence": "189 of 189 grid points differ; at (-9, 1) Rocq gives -8 and the realization gives -9",
-    "ocaml": "(fun _ x _ -> x)",
-    "rocq": "Pos.iter",
-    "use": "absent from 27"
-   }
-  },
-  "extraction.realization.14": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 22,
-    "evidence": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
-    "ocaml": "(fun _ -> Zarith_shim.z_zero)",
-    "rocq": "Pos.size",
-    "use": "absent from 22"
-   }
-  },
-  "extraction.realization.15": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 32,
-    "evidence": "13 of 13 grid points differ; at (1) Rocq gives 1 and the realization gives 0",
-    "ocaml": "(fun _ -> 0)",
-    "rocq": "Pos.size_nat",
-    "use": "absent from 32"
-   }
-  },
-  "extraction.realization.16": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 23,
-    "evidence": "hand review",
-    "ocaml": "(fun a -> (a, a))",
-    "rocq": "Pos.sqrtrem",
-    "use": "absent from 23"
-   }
-  },
-  "extraction.realization.17": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 23,
-    "evidence": "hand review",
-    "ocaml": "(fun _ _ p -> p)",
-    "rocq": "Pos.sqrtrem_step",
-    "use": "absent from 23"
-   }
-  },
-  "extraction.realization.18": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 12,
-    "evidence": "hand review",
-    "ocaml": "(fun _ _ -> assert false)",
-    "rocq": "Pos.sub_mask",
-    "use": "absent from 12"
-   }
-  },
-  "extraction.realization.19": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 12,
-    "evidence": "hand review",
-    "ocaml": "(fun _ _ -> assert false)",
-    "rocq": "Pos.sub_mask_carry",
-    "use": "absent from 12"
-   }
-  },
-  "extraction.realization.2": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 27,
-    "evidence": "91 of 196 grid points differ; at (0, 1) Rocq gives 0 and the realization gives -1",
-    "ocaml": "Zarith_shim.z_sub",
-    "rocq": "N.sub",
-    "use": "text shared in 25; absent from 2"
-   }
-  },
-  "extraction.realization.20": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 8,
-    "evidence": "11 of 21 grid points differ; at (-8) Rocq gives 1 and the realization gives 0",
-    "ocaml": "(fun _ -> false)",
-    "rocq": "Z.even",
-    "use": "absent from 8"
-   }
-  },
-  "extraction.realization.21": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 3,
-    "evidence": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives 0 0",
-    "ocaml": "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)",
-    "rocq": "Z.pos_div_eucl",
-    "use": "absent from 3"
-   }
-  },
-  "extraction.realization.22": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 23,
-    "evidence": "20 of 21 grid points differ; at (-9) Rocq gives 0 0 and the realization gives -9 -9",
-    "ocaml": "(fun a -> (a, a))",
-    "rocq": "Z.sqrtrem",
-    "use": "absent from 23"
-   }
-  },
-  "extraction.realization.23": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
    "value": {
@@ -2934,7 +2721,7 @@
     "use": "absent from 5"
    }
   },
-  "extraction.realization.24": {
+  "extraction.realization.1": {
    "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
@@ -2946,7 +2733,7 @@
     "use": "absent from 4"
    }
   },
-  "extraction.realization.25": {
+  "extraction.realization.2": {
    "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
@@ -2958,7 +2745,7 @@
     "use": "absent from 7"
    }
   },
-  "extraction.realization.26": {
+  "extraction.realization.3": {
    "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
@@ -2970,101 +2757,17 @@
     "use": "absent from 4"
    }
   },
-  "extraction.realization.3": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 26,
-    "evidence": "91 of 169 grid points differ; at (1, 1) Rocq gives 1 and the realization gives 0",
-    "ocaml": "Zarith_shim.z_sub",
-    "rocq": "Pos.sub",
-    "use": "text shared in 24; absent from 2"
-   }
-  },
-  "extraction.realization.4": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 50,
-    "evidence": "12 of 182 grid points differ; at (2, 0) Rocq gives 1 2 and the realization gives 0 2",
-    "ocaml": "Zarith_shim.z_fdiv_rem",
-    "rocq": "N.pos_div_eucl",
-    "use": "text shared in 8; absent from 42"
-   }
-  },
-  "extraction.realization.5": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 48,
-    "evidence": "143 of 273 grid points differ; at (1, -9) Rocq gives 1 0 and the realization gives -1 -8",
-    "ocaml": "Zarith_shim.z_fdiv_rem",
-    "rocq": "Z.pos_div_eucl",
-    "use": "text shared in 8; absent from 40"
-   }
-  },
-  "extraction.realization.6": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 11,
-    "evidence": "hand review",
-    "ocaml": "(fun x -> x)",
-    "rocq": "Pos.double_mask",
-    "use": "text shared in 5; absent from 6"
-   }
-  },
-  "extraction.realization.7": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 11,
-    "evidence": "hand review",
-    "ocaml": "(fun x -> x)",
-    "rocq": "Pos.double_pred_mask",
-    "use": "text shared in 5; absent from 6"
-   }
-  },
-  "extraction.realization.8": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "recorded",
-   "source": "ledger/extraction_allowlist.toml",
-   "value": {
-    "declared_in": 11,
-    "evidence": "hand review",
-    "ocaml": "(fun x -> x)",
-    "rocq": "Pos.succ_double_mask",
-    "use": "text shared in 5; absent from 6"
-   }
-  },
-  "extraction.realization.9": {
-   "formula": "one realization whose verdict is `differs` or `placeholder`; the files declaring it and the use of its text are computed in ledger/extraction_realizations.json",
-   "kind": "relayed",
-   "source": "ledger/extraction_probe.json",
-   "value": {
-    "declared_in": 15,
-    "evidence": "11 of 21 grid points differ; at (-9) Rocq gives 1 and the realization gives -9",
-    "ocaml": "(fun x -> x)",
-    "rocq": "Z.to_pos",
-    "use": "text shared in 5; absent from 10"
-   }
-  },
   "extraction.shared_text_pairs": {
    "formula": "pairs of a not-accepted realization and an extraction file whose OCaml uses its text, where an accepted realization has the same text",
    "kind": "computed",
    "source": "ledger/extraction_realizations.json",
-   "value": 88
+   "value": 0
   },
   "extraction.shared_text_pairs_unsettled": {
    "formula": "shared-text pairs (ledger/extraction_realizations.json) with no recorded use; each is pinned under [[unsettled]]",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
-   "value": 85
+   "value": 0
   },
   "extraction.verdict.checked": {
    "formula": "distinct realizations with this verdict",
@@ -3076,7 +2779,7 @@
    "formula": "distinct realizations with this verdict",
    "kind": "relayed",
    "source": "ledger/extraction_probe.json",
-   "value": 16
+   "value": 0
   },
   "extraction.verdict.mapping": {
    "formula": "distinct realizations with this verdict",
@@ -3088,7 +2791,7 @@
    "formula": "distinct realizations with this verdict",
    "kind": "recorded",
    "source": "ledger/extraction_allowlist.toml",
-   "value": 11
+   "value": 4
   },
   "extraction.verdict.trusted": {
    "formula": "distinct realizations with this verdict",
@@ -3197,6 +2900,3094 @@
    "kind": "computed",
    "source": "ledger/stages.toml",
    "value": 17
+  },
+  "replay.differential.changed": {
+   "formula": "entries whose recorded input digest differs from the digest of the tree",
+   "kind": "computed",
+   "source": "ledger/replay.json",
+   "value": 0
+  },
+  "replay.differential.day.0": {
+   "formula": "field `taken_on`",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "replay.differential.failing.builtins-float-verified": {
+   "formula": "one entry whose script did not pass",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": {
+    "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
+    "status": "failed"
+   }
+  },
+  "replay.differential.failing.engine-verified": {
+   "formula": "one entry whose script did not pass",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": {
+    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed"
+   }
+  },
+  "replay.differential.failing.model-verified": {
+   "formula": "one entry whose script did not pass",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": {
+    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed"
+   }
+  },
+  "replay.differential.failing.numerors-verified": {
+   "formula": "one entry whose script did not pass",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": {
+    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
+    "status": "failed"
+   }
+  },
+  "replay.differential.failing.taint-verified": {
+   "formula": "one entry whose script did not pass",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": {
+    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+    "status": "failed"
+   }
+  },
+  "replay.differential.failing.wp-qed-verified": {
+   "formula": "one entry whose script did not pass",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": {
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "status": "failed"
+   }
+  },
+  "replay.differential.frama_c.0": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "replay.differential.image.cil-transform-rocq:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "97d8d7044db0"
+  },
+  "replay.differential.image.framac-dropin-src:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "4df42b12398b"
+  },
+  "replay.differential.image.hptmap-rocq:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "f70b3d2f110b"
+  },
+  "replay.differential.not_passed": {
+   "formula": "entries with another status whose inputs are unchanged",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": 6
+  },
+  "replay.differential.not_replayed": {
+   "formula": "stages with a script and no entry",
+   "kind": "computed",
+   "source": "ledger/replay.json",
+   "value": 0
+  },
+  "replay.differential.passed": {
+   "formula": "entries with status `passed` whose inputs are unchanged since the replay",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": 44
+  },
+  "replay.differential.scripts": {
+   "formula": "stages that have a script of this kind",
+   "kind": "computed",
+   "source": "stage directories",
+   "value": 50
+  },
+  "replay.proof.changed": {
+   "formula": "entries whose recorded input digest differs from the digest of the tree",
+   "kind": "computed",
+   "source": "ledger/replay.json",
+   "value": 0
+  },
+  "replay.proof.day.0": {
+   "formula": "field `taken_on`",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "replay.proof.image.framac-dropin-src:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "4df42b12398b"
+  },
+  "replay.proof.image.hptmap-rocq:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "f70b3d2f110b"
+  },
+  "replay.proof.image.rte-rocq:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2a259cfeb063"
+  },
+  "replay.proof.not_passed": {
+   "formula": "entries with another status whose inputs are unchanged",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": 0
+  },
+  "replay.proof.not_replayed": {
+   "formula": "stages with a script and no entry",
+   "kind": "computed",
+   "source": "ledger/replay.json",
+   "value": 0
+  },
+  "replay.proof.passed": {
+   "formula": "entries with status `passed` whose inputs are unchanged since the replay",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": 50
+  },
+  "replay.proof.scripts": {
+   "formula": "stages that have a script of this kind",
+   "kind": "computed",
+   "source": "stage directories",
+   "value": 50
+  },
+  "scope.acsl-typing-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "acsl-typing-verified/rocq/Extract.v",
+   "value": 39
+  },
+  "scope.acsl-typing-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.acsl-typing-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.acsl-typing-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.acsl-typing-verified.rocq/AcslLogicConst.v.pred": {
+   "formula": "constructors of the declaration `pred`",
+   "kind": "computed",
+   "source": "acsl-typing-verified/rocq/AcslLogicConst.v",
+   "value": 13
+  },
+  "scope.acsl-typing-verified.rocq/AcslLogicConst.v.term": {
+   "formula": "constructors of the declaration `term`",
+   "kind": "computed",
+   "source": "acsl-typing-verified/rocq/AcslLogicConst.v",
+   "value": 4
+  },
+  "scope.acsl-typing-verified.rocq/AcslTypes.v.ctype": {
+   "formula": "constructors of the declaration `ctype`",
+   "kind": "computed",
+   "source": "acsl-typing-verified/rocq/AcslTypes.v",
+   "value": 8
+  },
+  "scope.acsl-typing-verified.rocq/AcslTypes.v.ltype": {
+   "formula": "constructors of the declaration `ltype`",
+   "kind": "computed",
+   "source": "acsl-typing-verified/rocq/AcslTypes.v",
+   "value": 8
+  },
+  "scope.acsl-typing-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.acsl-typing-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "acsl-typing-verified/rocq/Extract.v",
+   "value": 8
+  },
+  "scope.apron-glue-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "apron-glue-verified/rocq/Extract.v",
+   "value": 43
+  },
+  "scope.apron-glue-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.apron-glue-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.apron-glue-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.apron-glue-verified.rocq/ApronBoxManager.v.box_state": {
+   "formula": "constructors of the declaration `box_state`",
+   "kind": "computed",
+   "source": "apron-glue-verified/rocq/ApronBoxManager.v",
+   "value": 2
+  },
+  "scope.apron-glue-verified.rocq/ApronDomain.v.ApronManager": {
+   "formula": "fields of the declaration `ApronManager`",
+   "kind": "computed",
+   "source": "apron-glue-verified/rocq/ApronDomain.v",
+   "value": 14
+  },
+  "scope.apron-glue-verified.rocq/ApronTypes.v.apron_texpr": {
+   "formula": "constructors of the declaration `apron_texpr`",
+   "kind": "computed",
+   "source": "apron-glue-verified/rocq/ApronTypes.v",
+   "value": 5
+  },
+  "scope.apron-glue-verified.rocq/ApronTypes.v.c_exp": {
+   "formula": "constructors of the declaration `c_exp`",
+   "kind": "computed",
+   "source": "apron-glue-verified/rocq/ApronTypes.v",
+   "value": 8
+  },
+  "scope.apron-glue-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.bitwise-offsm-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/Extract.v",
+   "value": 97
+  },
+  "scope.bitwise-offsm-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.bitwise-offsm-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.bitwise-offsm-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.bitwise-offsm-verified.rocq/BitwiseTypes.v.bw_binop": {
+   "formula": "constructors of the declaration `bw_binop`",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/BitwiseTypes.v",
+   "value": 13
+  },
+  "scope.bitwise-offsm-verified.rocq/BitwiseTypes.v.offsm_or_top": {
+   "formula": "constructors of the declaration `offsm_or_top`",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/BitwiseTypes.v",
+   "value": 2
+  },
+  "scope.bitwise-offsm-verified.rocq/OffsmDomain.v.bw_expr": {
+   "formula": "constructors of the declaration `bw_expr`",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/OffsmDomain.v",
+   "value": 5
+  },
+  "scope.bitwise-offsm-verified.rocq/OffsmDomain.v.bw_state": {
+   "formula": "constructors of the declaration `bw_state`",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/OffsmDomain.v",
+   "value": 3
+  },
+  "scope.bitwise-offsm-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.bitwise-offsm-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "bitwise-offsm-verified/rocq/Extract.v",
+   "value": 8
+  },
+  "scope.builtins-float-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "builtins-float-verified/rocq/Extract.v",
+   "value": 33
+  },
+  "scope.builtins-float-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.builtins-float-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.builtins-float-verified.replay.differential.status": {
+   "formula": "field `status` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "failed"
+  },
+  "scope.builtins-float-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.builtins-float-verified.rocq/FloatBuiltinWrapper.v.farg": {
+   "formula": "constructors of the declaration `farg`",
+   "kind": "computed",
+   "source": "builtins-float-verified/rocq/FloatBuiltinWrapper.v",
+   "value": 3
+  },
+  "scope.builtins-float-verified.rocq/SplitMiscBuiltins.v.fcontract": {
+   "formula": "constructors of the declaration `fcontract`",
+   "kind": "computed",
+   "source": "builtins-float-verified/rocq/SplitMiscBuiltins.v",
+   "value": 2
+  },
+  "scope.builtins-float-verified.rocq/SplitMiscBuiltins.v.split_val": {
+   "formula": "fields of the declaration `split_val`",
+   "kind": "computed",
+   "source": "builtins-float-verified/rocq/SplitMiscBuiltins.v",
+   "value": 2
+  },
+  "scope.builtins-float-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.builtins-float-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "builtins-float-verified/rocq/Extract.v",
+   "value": 3
+  },
+  "scope.builtins-mem-verified.../model-verified/rocq/ModelTypes.v.model": {
+   "formula": "constructors of the declaration `model`",
+   "kind": "computed",
+   "source": "builtins-mem-verified/../model-verified/rocq/ModelTypes.v",
+   "value": 3
+  },
+  "scope.builtins-mem-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "builtins-mem-verified/rocq/Extract.v",
+   "value": 49
+  },
+  "scope.builtins-mem-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.builtins-mem-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.builtins-mem-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.builtins-mem-verified.rocq/BuiltinsMemTypes.v.alloc_state": {
+   "formula": "fields of the declaration `alloc_state`",
+   "kind": "computed",
+   "source": "builtins-mem-verified/rocq/BuiltinsMemTypes.v",
+   "value": 2
+  },
+  "scope.builtins-mem-verified.rocq/BuiltinsMemTypes.v.heap_env": {
+   "formula": "fields of the declaration `heap_env`",
+   "kind": "computed",
+   "source": "builtins-mem-verified/rocq/BuiltinsMemTypes.v",
+   "value": 10
+  },
+  "scope.builtins-mem-verified.rocq/BuiltinsMemTypes.v.str_search_kind": {
+   "formula": "fields of the declaration `str_search_kind`",
+   "kind": "computed",
+   "source": "builtins-mem-verified/rocq/BuiltinsMemTypes.v",
+   "value": 5
+  },
+  "scope.builtins-mem-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.cil-transform-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "cil-transform-verified/rocq/Extract.v",
+   "value": 32
+  },
+  "scope.cil-transform-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.cil-transform-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.cil-transform-verified.rocq/CtLang.v.pexpr": {
+   "formula": "constructors of the declaration `pexpr`",
+   "kind": "computed",
+   "source": "cil-transform-verified/rocq/CtLang.v",
+   "value": 5
+  },
+  "scope.cil-transform-verified.rocq/CtLang.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "cil-transform-verified/rocq/CtLang.v",
+   "value": 10
+  },
+  "scope.cil-transform-verified.rocq/CtLower.v.rhs": {
+   "formula": "constructors of the declaration `rhs`",
+   "kind": "computed",
+   "source": "cil-transform-verified/rocq/CtLower.v",
+   "value": 5
+  },
+  "scope.cil-transform-verified.rocq/CtTypes.v.ikind": {
+   "formula": "constructors of the declaration `ikind`",
+   "kind": "computed",
+   "source": "cil-transform-verified/rocq/CtTypes.v",
+   "value": 10
+  },
+  "scope.cil-transform-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.cil-transform-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "cil-transform-verified/rocq/Extract.v",
+   "value": 10
+  },
+  "scope.cil-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "cil-verified/rocq/Extract.v",
+   "value": 36
+  },
+  "scope.cil-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.cil-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.cil-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.cil-verified.rocq/CilConstFold.v.expr": {
+   "formula": "constructors of the declaration `expr`",
+   "kind": "computed",
+   "source": "cil-verified/rocq/CilConstFold.v",
+   "value": 6
+  },
+  "scope.cil-verified.rocq/CilInit.v.init": {
+   "formula": "constructors of the declaration `init`",
+   "kind": "computed",
+   "source": "cil-verified/rocq/CilInit.v",
+   "value": 2
+  },
+  "scope.cil-verified.rocq/CilLayout.v.fdesc": {
+   "formula": "fields of the declaration `fdesc`",
+   "kind": "computed",
+   "source": "cil-verified/rocq/CilLayout.v",
+   "value": 4
+  },
+  "scope.cil-verified.rocq/CilTypes.v.atype": {
+   "formula": "constructors of the declaration `atype`",
+   "kind": "computed",
+   "source": "cil-verified/rocq/CilTypes.v",
+   "value": 3
+  },
+  "scope.cil-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.cil-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "cil-verified/rocq/Extract.v",
+   "value": 11
+  },
+  "scope.cvalue-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "cvalue-verified/rocq/Extract.v",
+   "value": 165
+  },
+  "scope.cvalue-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.cvalue-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.cvalue-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.cvalue-verified.rocq/CvalTypes.v.base_set": {
+   "formula": "constructors of the declaration `base_set`",
+   "kind": "computed",
+   "source": "cvalue-verified/rocq/CvalTypes.v",
+   "value": 2
+  },
+  "scope.cvalue-verified.rocq/CvalTypes.v.ctype": {
+   "formula": "constructors of the declaration `ctype`",
+   "kind": "computed",
+   "source": "cvalue-verified/rocq/CvalTypes.v",
+   "value": 3
+  },
+  "scope.cvalue-verified.rocq/CvalTypes.v.cval": {
+   "formula": "constructors of the declaration `cval`",
+   "kind": "computed",
+   "source": "cvalue-verified/rocq/CvalTypes.v",
+   "value": 2
+  },
+  "scope.cvalue-verified.rocq/CvalTypes.v.ival": {
+   "formula": "constructors of the declaration `ival`",
+   "kind": "computed",
+   "source": "cvalue-verified/rocq/CvalTypes.v",
+   "value": 4
+  },
+  "scope.cvalue-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 4
+   }
+  },
+  "scope.domain-product-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "domain-product-verified/rocq/Extract.v",
+   "value": 44
+  },
+  "scope.domain-product-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.domain-product-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.domain-product-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.domain-product-verified.rocq/DomainInstances.v.taint_state": {
+   "formula": "fields of the declaration `taint_state`",
+   "kind": "computed",
+   "source": "domain-product-verified/rocq/DomainInstances.v",
+   "value": 2
+  },
+  "scope.domain-product-verified.rocq/DomainModeLift.v.mode": {
+   "formula": "fields of the declaration `mode`",
+   "kind": "computed",
+   "source": "domain-product-verified/rocq/DomainModeLift.v",
+   "value": 2
+  },
+  "scope.domain-product-verified.rocq/ProductTypes.v.Dom": {
+   "formula": "fields of the declaration `Dom`",
+   "kind": "computed",
+   "source": "domain-product-verified/rocq/ProductTypes.v",
+   "value": 18
+  },
+  "scope.domain-product-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.domain-product-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "domain-product-verified/rocq/Extract.v",
+   "value": 4
+  },
+  "scope.eacsl-ext-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/rocq/Extract.v",
+   "value": 43
+  },
+  "scope.eacsl-ext-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eacsl-ext-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.eacsl-ext-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eacsl-ext-verified.rocq/EacslExtBittree.v.bt_block": {
+   "formula": "fields of the declaration `bt_block`",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/rocq/EacslExtBittree.v",
+   "value": 5
+  },
+  "scope.eacsl-ext-verified.rocq/EacslExtBittree.v.bt_state": {
+   "formula": "fields of the declaration `bt_state`",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/rocq/EacslExtBittree.v",
+   "value": 2
+  },
+  "scope.eacsl-ext-verified.rocq/EacslExtBittree.v.pt_tree": {
+   "formula": "constructors of the declaration `pt_tree`",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/rocq/EacslExtBittree.v",
+   "value": 3
+  },
+  "scope.eacsl-ext-verified.rocq/EacslExtContract.v.behavior_eval": {
+   "formula": "fields of the declaration `behavior_eval`",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/rocq/EacslExtContract.v",
+   "value": 3
+  },
+  "scope.eacsl-ext-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.eacsl-ext-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eacsl-ext-verified/rocq/Extract.v",
+   "value": 29
+  },
+  "scope.eacsl-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eacsl-verified/rocq/Extract.v",
+   "value": 54
+  },
+  "scope.eacsl-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eacsl-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.eacsl-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eacsl-verified.rocq/EacslTranslate.v.cexp": {
+   "formula": "constructors of the declaration `cexp`",
+   "kind": "computed",
+   "source": "eacsl-verified/rocq/EacslTranslate.v",
+   "value": 20
+  },
+  "scope.eacsl-verified.rocq/EacslTypes.v.pred": {
+   "formula": "constructors of the declaration `pred`",
+   "kind": "computed",
+   "source": "eacsl-verified/rocq/EacslTypes.v",
+   "value": 13
+  },
+  "scope.eacsl-verified.rocq/EacslTypes.v.state": {
+   "formula": "fields of the declaration `state`",
+   "kind": "computed",
+   "source": "eacsl-verified/rocq/EacslTypes.v",
+   "value": 4
+  },
+  "scope.eacsl-verified.rocq/EacslTypes.v.term": {
+   "formula": "constructors of the declaration `term`",
+   "kind": "computed",
+   "source": "eacsl-verified/rocq/EacslTypes.v",
+   "value": 8
+  },
+  "scope.eacsl-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.eacsl-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eacsl-verified/rocq/Extract.v",
+   "value": 14
+  },
+  "scope.engine-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "engine-verified/rocq/Extract.v",
+   "value": 68
+  },
+  "scope.engine-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.engine-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.engine-verified.replay.differential.status": {
+   "formula": "field `status` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "failed"
+  },
+  "scope.engine-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.engine-verified.rocq/EngineApi.v.mini_expr": {
+   "formula": "constructors of the declaration `mini_expr`",
+   "kind": "computed",
+   "source": "engine-verified/rocq/EngineApi.v",
+   "value": 11
+  },
+  "scope.engine-verified.rocq/EngineApi.v.mini_stmt": {
+   "formula": "constructors of the declaration `mini_stmt`",
+   "kind": "computed",
+   "source": "engine-verified/rocq/EngineApi.v",
+   "value": 12
+  },
+  "scope.engine-verified.rocq/EngineApi.v.mini_type": {
+   "formula": "constructors of the declaration `mini_type`",
+   "kind": "computed",
+   "source": "engine-verified/rocq/EngineApi.v",
+   "value": 13
+  },
+  "scope.engine-verified.rocq/EngineTypes.v.abs_state": {
+   "formula": "constructors of the declaration `abs_state`",
+   "kind": "computed",
+   "source": "engine-verified/rocq/EngineTypes.v",
+   "value": 2
+  },
+  "scope.engine-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.equality-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "equality-verified/rocq/Extract.v",
+   "value": 125
+  },
+  "scope.equality-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.equality-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.equality-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.equality-verified.rocq/EqTypes.v.eq_domain_state": {
+   "formula": "fields of the declaration `eq_domain_state`",
+   "kind": "computed",
+   "source": "equality-verified/rocq/EqTypes.v",
+   "value": 4
+  },
+  "scope.equality-verified.rocq/EqTypes.v.sym_expr": {
+   "formula": "constructors of the declaration `sym_expr`",
+   "kind": "computed",
+   "source": "equality-verified/rocq/EqTypes.v",
+   "value": 8
+  },
+  "scope.equality-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 4
+   }
+  },
+  "scope.equality-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "equality-verified/rocq/Extract.v",
+   "value": 6
+  },
+  "scope.eva-gap-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eva-gap-verified/rocq/Extract.v",
+   "value": 135
+  },
+  "scope.eva-gap-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eva-gap-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.eva-gap-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eva-gap-verified.rocq/EvaGapEngineDomains.v.inout_state": {
+   "formula": "fields of the declaration `inout_state`",
+   "kind": "computed",
+   "source": "eva-gap-verified/rocq/EvaGapEngineDomains.v",
+   "value": 4
+  },
+  "scope.eva-gap-verified.rocq/EvaGapOffsmValue.v.offsm_val": {
+   "formula": "constructors of the declaration `offsm_val`",
+   "kind": "computed",
+   "source": "eva-gap-verified/rocq/EvaGapOffsmValue.v",
+   "value": 2
+  },
+  "scope.eva-gap-verified.rocq/EvaGapPointerMem.v.pmem_cell": {
+   "formula": "fields of the declaration `pmem_cell`",
+   "kind": "computed",
+   "source": "eva-gap-verified/rocq/EvaGapPointerMem.v",
+   "value": 3
+  },
+  "scope.eva-gap-verified.rocq/EvaGapPointerMem.v.pmem_state": {
+   "formula": "constructors of the declaration `pmem_state`",
+   "kind": "computed",
+   "source": "eva-gap-verified/rocq/EvaGapPointerMem.v",
+   "value": 3
+  },
+  "scope.eva-gap-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.eva-gap-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eva-gap-verified/rocq/Extract.v",
+   "value": 13
+  },
+  "scope.eva-glue-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/Extract.v",
+   "value": 48
+  },
+  "scope.eva-glue-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eva-glue-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.eva-glue-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eva-glue-verified.rocq/EvaAlarmset.v.t": {
+   "formula": "constructors of the declaration `t`",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/EvaAlarmset.v",
+   "value": 2
+  },
+  "scope.eva-glue-verified.rocq/EvaEqualityCoop.v.cstate": {
+   "formula": "fields of the declaration `cstate`",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/EvaEqualityCoop.v",
+   "value": 2
+  },
+  "scope.eva-glue-verified.rocq/EvaEqualityCoop.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/EvaEqualityCoop.v",
+   "value": 6
+  },
+  "scope.eva-glue-verified.rocq/EvaGlueTypes.v.alarm_kind": {
+   "formula": "constructors of the declaration `alarm_kind`",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/EvaGlueTypes.v",
+   "value": 15
+  },
+  "scope.eva-glue-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.eva-glue-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eva-glue-verified/rocq/Extract.v",
+   "value": 6
+  },
+  "scope.eva-infra-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eva-infra-verified/rocq/Extract.v",
+   "value": 40
+  },
+  "scope.eva-infra-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eva-infra-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.eva-infra-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eva-infra-verified.rocq/EvaAstSpec.v.ctyp": {
+   "formula": "constructors of the declaration `ctyp`",
+   "kind": "computed",
+   "source": "eva-infra-verified/rocq/EvaAstSpec.v",
+   "value": 7
+  },
+  "scope.eva-infra-verified.rocq/EvaAstSpec.v.eva_exp": {
+   "formula": "constructors of the declaration `eva_exp`",
+   "kind": "computed",
+   "source": "eva-infra-verified/rocq/EvaAstSpec.v",
+   "value": 1
+  },
+  "scope.eva-infra-verified.rocq/EvaAstSpec.v.eva_exp_node": {
+   "formula": "constructors of the declaration `eva_exp_node`",
+   "kind": "computed",
+   "source": "eva-infra-verified/rocq/EvaAstSpec.v",
+   "value": 6
+  },
+  "scope.eva-infra-verified.rocq/EvaAstSpec.v.eva_lval": {
+   "formula": "constructors of the declaration `eva_lval`",
+   "kind": "computed",
+   "source": "eva-infra-verified/rocq/EvaAstSpec.v",
+   "value": 2
+  },
+  "scope.eva-infra-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.eva-infra-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eva-infra-verified/rocq/Extract.v",
+   "value": 23
+  },
+  "scope.eval-transfer-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "eval-transfer-verified/rocq/Extract.v",
+   "value": 29
+  },
+  "scope.eval-transfer-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eval-transfer-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.eval-transfer-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.eval-transfer-verified.rocq/EvalTransferApi.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "eval-transfer-verified/rocq/EvalTransferApi.v",
+   "value": 6
+  },
+  "scope.eval-transfer-verified.rocq/ValuationTypes.v.expr": {
+   "formula": "constructors of the declaration `expr`",
+   "kind": "computed",
+   "source": "eval-transfer-verified/rocq/ValuationTypes.v",
+   "value": 6
+  },
+  "scope.eval-transfer-verified.rocq/ValuationTypes.v.vrecord": {
+   "formula": "fields of the declaration `vrecord`",
+   "kind": "computed",
+   "source": "eval-transfer-verified/rocq/ValuationTypes.v",
+   "value": 6
+  },
+  "scope.eval-transfer-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.from-pdg-slicing-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/rocq/Extract.v",
+   "value": 47
+  },
+  "scope.from-pdg-slicing-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.from-pdg-slicing-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.from-pdg-slicing-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.from-pdg-slicing-verified.rocq/FpsBase.v.expr": {
+   "formula": "constructors of the declaration `expr`",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/rocq/FpsBase.v",
+   "value": 4
+  },
+  "scope.from-pdg-slicing-verified.rocq/FpsBase.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/rocq/FpsBase.v",
+   "value": 8
+  },
+  "scope.from-pdg-slicing-verified.rocq/FpsFrom.v.from_mem": {
+   "formula": "constructors of the declaration `from_mem`",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/rocq/FpsFrom.v",
+   "value": 3
+  },
+  "scope.from-pdg-slicing-verified.rocq/FpsPdg.v.pdg_graph": {
+   "formula": "fields of the declaration `pdg_graph`",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/rocq/FpsPdg.v",
+   "value": 2
+  },
+  "scope.from-pdg-slicing-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.from-pdg-slicing-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "from-pdg-slicing-verified/rocq/Extract.v",
+   "value": 28
+  },
+  "scope.fval-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "fval-verified/rocq/Extract.v",
+   "value": 54
+  },
+  "scope.fval-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.fval-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.fval-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.fval-verified.rocq/FvalFloat.v.fprec": {
+   "formula": "constructors of the declaration `fprec`",
+   "kind": "computed",
+   "source": "fval-verified/rocq/FvalFloat.v",
+   "value": 2
+  },
+  "scope.fval-verified.rocq/FvalSpec.v.fval": {
+   "formula": "constructors of the declaration `fval`",
+   "kind": "computed",
+   "source": "fval-verified/rocq/FvalSpec.v",
+   "value": 2
+  },
+  "scope.fval-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.gauges-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "gauges-verified/rocq/Extract.v",
+   "value": 119
+  },
+  "scope.gauges-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.gauges-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.gauges-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.gauges-verified.rocq/GaugesTransfer.v.gexp": {
+   "formula": "constructors of the declaration `gexp`",
+   "kind": "computed",
+   "source": "gauges-verified/rocq/GaugesTransfer.v",
+   "value": 5
+  },
+  "scope.gauges-verified.rocq/GaugesTypes.v.gstate": {
+   "formula": "fields of the declaration `gstate`",
+   "kind": "computed",
+   "source": "gauges-verified/rocq/GaugesTypes.v",
+   "value": 2
+  },
+  "scope.gauges-verified.rocq/GaugesTypes.v.gval": {
+   "formula": "fields of the declaration `gval`",
+   "kind": "computed",
+   "source": "gauges-verified/rocq/GaugesTypes.v",
+   "value": 2
+  },
+  "scope.gauges-verified.rocq/GaugesTypes.v.iter_info": {
+   "formula": "constructors of the declaration `iter_info`",
+   "kind": "computed",
+   "source": "gauges-verified/rocq/GaugesTypes.v",
+   "value": 2
+  },
+  "scope.gauges-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.gauges-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "gauges-verified/rocq/Extract.v",
+   "value": 6
+  },
+  "scope.hptmap-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "hptmap-verified/rocq/Extract.v",
+   "value": 90
+  },
+  "scope.hptmap-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.hptmap-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.hptmap-verified.rocq/HptTree.v.ptree": {
+   "formula": "constructors of the declaration `ptree`",
+   "kind": "computed",
+   "source": "hptmap-verified/rocq/HptTree.v",
+   "value": 3
+  },
+  "scope.hptmap-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.hptmap-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "hptmap-verified/rocq/Extract.v",
+   "value": 4
+  },
+  "scope.init-scoping-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "init-scoping-verified/rocq/Extract.v",
+   "value": 44
+  },
+  "scope.init-scoping-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.init-scoping-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.init-scoping-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.init-scoping-verified.rocq/InitScopingTypes.v.block_mem": {
+   "formula": "fields of the declaration `block_mem`",
+   "kind": "computed",
+   "source": "init-scoping-verified/rocq/InitScopingTypes.v",
+   "value": 7
+  },
+  "scope.init-scoping-verified.rocq/InitScopingTypes.v.c_init": {
+   "formula": "constructors of the declaration `c_init`",
+   "kind": "computed",
+   "source": "init-scoping-verified/rocq/InitScopingTypes.v",
+   "value": 9
+  },
+  "scope.init-scoping-verified.rocq/InitScopingTypes.v.glob_decl": {
+   "formula": "fields of the declaration `glob_decl`",
+   "kind": "computed",
+   "source": "init-scoping-verified/rocq/InitScopingTypes.v",
+   "value": 9
+  },
+  "scope.init-scoping-verified.rocq/InitScopingTypes.v.init_state": {
+   "formula": "fields of the declaration `init_state`",
+   "kind": "computed",
+   "source": "init-scoping-verified/rocq/InitScopingTypes.v",
+   "value": 5
+  },
+  "scope.init-scoping-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.inout-sign-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "inout-sign-verified/rocq/Extract.v",
+   "value": 106
+  },
+  "scope.inout-sign-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.inout-sign-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.inout-sign-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.inout-sign-verified.rocq/HcexprsSpec.v.exp": {
+   "formula": "constructors of the declaration `exp`",
+   "kind": "computed",
+   "source": "inout-sign-verified/rocq/HcexprsSpec.v",
+   "value": 7
+  },
+  "scope.inout-sign-verified.rocq/HcexprsSpec.v.lval": {
+   "formula": "constructors of the declaration `lval`",
+   "kind": "computed",
+   "source": "inout-sign-verified/rocq/HcexprsSpec.v",
+   "value": 3
+  },
+  "scope.inout-sign-verified.rocq/InoutDomain.v.inout": {
+   "formula": "fields of the declaration `inout`",
+   "kind": "computed",
+   "source": "inout-sign-verified/rocq/InoutDomain.v",
+   "value": 4
+  },
+  "scope.inout-sign-verified.rocq/SignValue.v.sign": {
+   "formula": "fields of the declaration `sign`",
+   "kind": "computed",
+   "source": "inout-sign-verified/rocq/SignValue.v",
+   "value": 3
+  },
+  "scope.inout-sign-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.inout-sign-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "inout-sign-verified/rocq/Extract.v",
+   "value": 7
+  },
+  "scope.ival-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "ival-verified/rocq/Extract.v",
+   "value": 45
+  },
+  "scope.ival-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.ival-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.ival-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.ival-verified.rocq/IvalSpec.v.itv": {
+   "formula": "fields of the declaration `itv`",
+   "kind": "computed",
+   "source": "ival-verified/rocq/IvalSpec.v",
+   "value": 4
+  },
+  "scope.ival-verified.rocq/IvalSpec.v.or_bottom": {
+   "formula": "constructors of the declaration `or_bottom`",
+   "kind": "computed",
+   "source": "ival-verified/rocq/IvalSpec.v",
+   "value": 2
+  },
+  "scope.ival-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 3
+   }
+  },
+  "scope.kernel-spec-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "kernel-spec-verified/rocq/Extract.v",
+   "value": 24
+  },
+  "scope.kernel-spec-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.kernel-spec-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.kernel-spec-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.kernel-spec-verified.rocq/KernelSpecTypes.v.aloc": {
+   "formula": "constructors of the declaration `aloc`",
+   "kind": "computed",
+   "source": "kernel-spec-verified/rocq/KernelSpecTypes.v",
+   "value": 7
+  },
+  "scope.kernel-spec-verified.rocq/KernelSpecTypes.v.cstatus": {
+   "formula": "constructors of the declaration `cstatus`",
+   "kind": "computed",
+   "source": "kernel-spec-verified/rocq/KernelSpecTypes.v",
+   "value": 11
+  },
+  "scope.kernel-spec-verified.rocq/KernelSpecTypes.v.gstmt": {
+   "formula": "constructors of the declaration `gstmt`",
+   "kind": "computed",
+   "source": "kernel-spec-verified/rocq/KernelSpecTypes.v",
+   "value": 6
+  },
+  "scope.kernel-spec-verified.rocq/KernelSpecTypes.v.ival": {
+   "formula": "constructors of the declaration `ival`",
+   "kind": "computed",
+   "source": "kernel-spec-verified/rocq/KernelSpecTypes.v",
+   "value": 3
+  },
+  "scope.kernel-spec-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.kernel-spec-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "kernel-spec-verified/rocq/Extract.v",
+   "value": 10
+  },
+  "scope.kernel-stdlib-aux-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/rocq/Extract.v",
+   "value": 116
+  },
+  "scope.kernel-stdlib-aux-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.kernel-stdlib-aux-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.kernel-stdlib-aux-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.kernel-stdlib-aux-verified.rocq/KsaAnalysis.v.fc_stmt": {
+   "formula": "constructors of the declaration `fc_stmt`",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/rocq/KsaAnalysis.v",
+   "value": 3
+  },
+  "scope.kernel-stdlib-aux-verified.rocq/KsaBase.v.contract_spec": {
+   "formula": "fields of the declaration `contract_spec`",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/rocq/KsaBase.v",
+   "value": 4
+  },
+  "scope.kernel-stdlib-aux-verified.rocq/KsaPrintingCore.v.c_stmt": {
+   "formula": "constructors of the declaration `c_stmt`",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/rocq/KsaPrintingCore.v",
+   "value": 7
+  },
+  "scope.kernel-stdlib-aux-verified.rocq/KsaVariadic.v.printf_spec": {
+   "formula": "fields of the declaration `printf_spec`",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/rocq/KsaVariadic.v",
+   "value": 4
+  },
+  "scope.kernel-stdlib-aux-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.kernel-stdlib-aux-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "kernel-stdlib-aux-verified/rocq/Extract.v",
+   "value": 87
+  },
+  "scope.logic-eval-ext-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/rocq/Extract.v",
+   "value": 52
+  },
+  "scope.logic-eval-ext-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.logic-eval-ext-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.logic-eval-ext-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.logic-eval-ext-verified.rocq/ExtCommon.v.status": {
+   "formula": "constructors of the declaration `status`",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/rocq/ExtCommon.v",
+   "value": 3
+  },
+  "scope.logic-eval-ext-verified.rocq/FloatReal.v.ritv": {
+   "formula": "constructors of the declaration `ritv`",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/rocq/FloatReal.v",
+   "value": 2
+  },
+  "scope.logic-eval-ext-verified.rocq/Labels.v.term": {
+   "formula": "constructors of the declaration `term`",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/rocq/Labels.v",
+   "value": 4
+  },
+  "scope.logic-eval-ext-verified.rocq/Lifetime.v.astate": {
+   "formula": "fields of the declaration `astate`",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/rocq/Lifetime.v",
+   "value": 3
+  },
+  "scope.logic-eval-ext-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.logic-eval-ext-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "logic-eval-ext-verified/rocq/Extract.v",
+   "value": 7
+  },
+  "scope.logic-eval-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "logic-eval-verified/rocq/Extract.v",
+   "value": 50
+  },
+  "scope.logic-eval-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.logic-eval-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.logic-eval-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.logic-eval-verified.rocq/LogicTypes.v.pred": {
+   "formula": "constructors of the declaration `pred`",
+   "kind": "computed",
+   "source": "logic-eval-verified/rocq/LogicTypes.v",
+   "value": 14
+  },
+  "scope.logic-eval-verified.rocq/LogicTypes.v.term": {
+   "formula": "constructors of the declaration `term`",
+   "kind": "computed",
+   "source": "logic-eval-verified/rocq/LogicTypes.v",
+   "value": 14
+  },
+  "scope.logic-eval-verified.rocq/MemPredicates.v.aval": {
+   "formula": "constructors of the declaration `aval`",
+   "kind": "computed",
+   "source": "logic-eval-verified/rocq/MemPredicates.v",
+   "value": 2
+  },
+  "scope.logic-eval-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.logic-eval-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "logic-eval-verified/rocq/Extract.v",
+   "value": 14
+  },
+  "scope.memexec-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "memexec-verified/rocq/Extract.v",
+   "value": 32
+  },
+  "scope.memexec-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.memexec-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.memexec-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.memexec-verified.rocq/InoutRecursion.v.imp_stmt": {
+   "formula": "constructors of the declaration `imp_stmt`",
+   "kind": "computed",
+   "source": "memexec-verified/rocq/InoutRecursion.v",
+   "value": 7
+  },
+  "scope.memexec-verified.rocq/MemExecCache.v.cache_entry": {
+   "formula": "fields of the declaration `cache_entry`",
+   "kind": "computed",
+   "source": "memexec-verified/rocq/MemExecCache.v",
+   "value": 7
+  },
+  "scope.memexec-verified.rocq/MemExecContract.v.memexec_domain": {
+   "formula": "fields of the declaration `memexec_domain`",
+   "kind": "computed",
+   "source": "memexec-verified/rocq/MemExecContract.v",
+   "value": 6
+  },
+  "scope.memexec-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.memexec-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "memexec-verified/rocq/Extract.v",
+   "value": 3
+  },
+  "scope.model-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "model-verified/rocq/Extract.v",
+   "value": 167
+  },
+  "scope.model-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.model-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.model-verified.replay.differential.status": {
+   "formula": "field `status` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "failed"
+  },
+  "scope.model-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.model-verified.rocq/ModelTypes.v.lmap_bitwise": {
+   "formula": "constructors of the declaration `lmap_bitwise`",
+   "kind": "computed",
+   "source": "model-verified/rocq/ModelTypes.v",
+   "value": 3
+  },
+  "scope.model-verified.rocq/ModelTypes.v.location": {
+   "formula": "fields of the declaration `location`",
+   "kind": "computed",
+   "source": "model-verified/rocq/ModelTypes.v",
+   "value": 2
+  },
+  "scope.model-verified.rocq/ModelTypes.v.model": {
+   "formula": "constructors of the declaration `model`",
+   "kind": "computed",
+   "source": "model-verified/rocq/ModelTypes.v",
+   "value": 3
+  },
+  "scope.model-verified.rocq/ModelTypes.v.zone": {
+   "formula": "constructors of the declaration `zone`",
+   "kind": "computed",
+   "source": "model-verified/rocq/ModelTypes.v",
+   "value": 2
+  },
+  "scope.model-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.mthread-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "mthread-verified/rocq/Extract.v",
+   "value": 98
+  },
+  "scope.mthread-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.mthread-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.mthread-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.mthread-verified.rocq/Interferences.v.interf_table": {
+   "formula": "fields of the declaration `interf_table`",
+   "kind": "computed",
+   "source": "mthread-verified/rocq/Interferences.v",
+   "value": 2
+  },
+  "scope.mthread-verified.rocq/LocksetDomain.v.mt_domain_state": {
+   "formula": "fields of the declaration `mt_domain_state`",
+   "kind": "computed",
+   "source": "mthread-verified/rocq/LocksetDomain.v",
+   "value": 4
+  },
+  "scope.mthread-verified.rocq/MthreadTypes.v.abs_mem": {
+   "formula": "constructors of the declaration `abs_mem`",
+   "kind": "computed",
+   "source": "mthread-verified/rocq/MthreadTypes.v",
+   "value": 2
+  },
+  "scope.mthread-verified.rocq/MthreadTypes.v.aval": {
+   "formula": "constructors of the declaration `aval`",
+   "kind": "computed",
+   "source": "mthread-verified/rocq/MthreadTypes.v",
+   "value": 2
+  },
+  "scope.mthread-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.mthread-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "mthread-verified/rocq/Extract.v",
+   "value": 13
+  },
+  "scope.multidim-glue-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "multidim-glue-verified/rocq/Extract.v",
+   "value": 108
+  },
+  "scope.multidim-glue-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.multidim-glue-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.multidim-glue-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.multidim-glue-verified.rocq/BoundExp.v.bexp": {
+   "formula": "constructors of the declaration `bexp`",
+   "kind": "computed",
+   "source": "multidim-glue-verified/rocq/BoundExp.v",
+   "value": 10
+  },
+  "scope.multidim-glue-verified.rocq/CellMemory.v.cm_state": {
+   "formula": "fields of the declaration `cm_state`",
+   "kind": "computed",
+   "source": "multidim-glue-verified/rocq/CellMemory.v",
+   "value": 2
+  },
+  "scope.multidim-glue-verified.rocq/MultidimDomain.v.dom_assigned_val": {
+   "formula": "constructors of the declaration `dom_assigned_val`",
+   "kind": "computed",
+   "source": "multidim-glue-verified/rocq/MultidimDomain.v",
+   "value": 3
+  },
+  "scope.multidim-glue-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.multidim-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "multidim-verified/rocq/Extract.v",
+   "value": 63
+  },
+  "scope.multidim-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.multidim-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.multidim-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.multidim-verified.rocq/MultidimTypes.v.aoffset": {
+   "formula": "constructors of the declaration `aoffset`",
+   "kind": "computed",
+   "source": "multidim-verified/rocq/MultidimTypes.v",
+   "value": 3
+  },
+  "scope.multidim-verified.rocq/MultidimTypes.v.mbound": {
+   "formula": "constructors of the declaration `mbound`",
+   "kind": "computed",
+   "source": "multidim-verified/rocq/MultidimTypes.v",
+   "value": 2
+  },
+  "scope.multidim-verified.rocq/MultidimTypes.v.mem": {
+   "formula": "constructors of the declaration `mem`",
+   "kind": "computed",
+   "source": "multidim-verified/rocq/MultidimTypes.v",
+   "value": 6
+  },
+  "scope.multidim-verified.rocq/MultidimTypes.v.sval": {
+   "formula": "constructors of the declaration `sval`",
+   "kind": "computed",
+   "source": "multidim-verified/rocq/MultidimTypes.v",
+   "value": 3
+  },
+  "scope.multidim-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.numerors-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "numerors-verified/rocq/Extract.v",
+   "value": 45
+  },
+  "scope.numerors-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.numerors-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.numerors-verified.replay.differential.status": {
+   "formula": "field `status` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "failed"
+  },
+  "scope.numerors-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.numerors-verified.rocq/FieldInterval.v.itv": {
+   "formula": "fields of the declaration `itv`",
+   "kind": "computed",
+   "source": "numerors-verified/rocq/FieldInterval.v",
+   "value": 2
+  },
+  "scope.numerors-verified.rocq/NumerorsValue.v.repr": {
+   "formula": "fields of the declaration `repr`",
+   "kind": "computed",
+   "source": "numerors-verified/rocq/NumerorsValue.v",
+   "value": 4
+  },
+  "scope.numerors-verified.rocq/NumerorsValue.v.value": {
+   "formula": "constructors of the declaration `value`",
+   "kind": "computed",
+   "source": "numerors-verified/rocq/NumerorsValue.v",
+   "value": 3
+  },
+  "scope.numerors-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.numerors-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "numerors-verified/rocq/Extract.v",
+   "value": 6
+  },
+  "scope.octagons-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "octagons-verified/rocq/Extract.v",
+   "value": 137
+  },
+  "scope.octagons-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.octagons-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.octagons-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.octagons-verified.rocq/OctCexp.v.oct_cexp": {
+   "formula": "constructors of the declaration `oct_cexp`",
+   "kind": "computed",
+   "source": "octagons-verified/rocq/OctCexp.v",
+   "value": 5
+  },
+  "scope.octagons-verified.rocq/OctTypes.v.diamond": {
+   "formula": "fields of the declaration `diamond`",
+   "kind": "computed",
+   "source": "octagons-verified/rocq/OctTypes.v",
+   "value": 2
+  },
+  "scope.octagons-verified.rocq/OctTypes.v.oct_state": {
+   "formula": "fields of the declaration `oct_state`",
+   "kind": "computed",
+   "source": "octagons-verified/rocq/OctTypes.v",
+   "value": 4
+  },
+  "scope.octagons-verified.rocq/OctTypes.v.oct_val": {
+   "formula": "constructors of the declaration `oct_val`",
+   "kind": "computed",
+   "source": "octagons-verified/rocq/OctTypes.v",
+   "value": 2
+  },
+  "scope.octagons-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.offsetmap-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "offsetmap-verified/rocq/Extract.v",
+   "value": 117
+  },
+  "scope.offsetmap-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.offsetmap-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.offsetmap-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.offsetmap-verified.rocq/OffsetmapSpec.v.slice": {
+   "formula": "fields of the declaration `slice`",
+   "kind": "computed",
+   "source": "offsetmap-verified/rocq/OffsetmapSpec.v",
+   "value": 5
+  },
+  "scope.offsetmap-verified.rocq/VOrUninit.v.v_or_uninit": {
+   "formula": "fields of the declaration `v_or_uninit`",
+   "kind": "computed",
+   "source": "offsetmap-verified/rocq/VOrUninit.v",
+   "value": 2
+  },
+  "scope.offsetmap-verified.rocq/VOrUninit.v.v_scalar": {
+   "formula": "constructors of the declaration `v_scalar`",
+   "kind": "computed",
+   "source": "offsetmap-verified/rocq/VOrUninit.v",
+   "value": 4
+  },
+  "scope.offsetmap-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.parser-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "parser-verified/rocq/Extract.v",
+   "value": 56
+  },
+  "scope.parser-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.parser-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.parser-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.parser-verified.rocq/ParserTypes.v.acsl_expr": {
+   "formula": "constructors of the declaration `acsl_expr`",
+   "kind": "computed",
+   "source": "parser-verified/rocq/ParserTypes.v",
+   "value": 10
+  },
+  "scope.parser-verified.rocq/ParserTypes.v.acsl_tok": {
+   "formula": "constructors of the declaration `acsl_tok`",
+   "kind": "computed",
+   "source": "parser-verified/rocq/ParserTypes.v",
+   "value": 39
+  },
+  "scope.parser-verified.rocq/ParserTypes.v.c_expr": {
+   "formula": "constructors of the declaration `c_expr`",
+   "kind": "computed",
+   "source": "parser-verified/rocq/ParserTypes.v",
+   "value": 5
+  },
+  "scope.parser-verified.rocq/ParserTypes.v.c_tok": {
+   "formula": "constructors of the declaration `c_tok`",
+   "kind": "computed",
+   "source": "parser-verified/rocq/ParserTypes.v",
+   "value": 27
+  },
+  "scope.parser-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.parser-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "parser-verified/rocq/Extract.v",
+   "value": 37
+  },
+  "scope.partitioning-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/Extract.v",
+   "value": 64
+  },
+  "scope.partitioning-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.partitioning-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.partitioning-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.partitioning-verified.rocq/PartitionApi.v.part_stmt": {
+   "formula": "constructors of the declaration `part_stmt`",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/PartitionApi.v",
+   "value": 9
+  },
+  "scope.partitioning-verified.rocq/PartitionTypes.v.part_key": {
+   "formula": "fields of the declaration `part_key`",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/PartitionTypes.v",
+   "value": 5
+  },
+  "scope.partitioning-verified.rocq/PartitionTypes.v.pflow": {
+   "formula": "fields of the declaration `pflow`",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/PartitionTypes.v",
+   "value": 2
+  },
+  "scope.partitioning-verified.rocq/PartitionTypes.v.pstore": {
+   "formula": "fields of the declaration `pstore`",
+   "kind": "computed",
+   "source": "partitioning-verified/rocq/PartitionTypes.v",
+   "value": 2
+  },
+  "scope.partitioning-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.rich-engine-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/Extract.v",
+   "value": 18
+  },
+  "scope.rich-engine-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.rich-engine-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.rich-engine-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.rich-engine-verified.rocq/RichEngineApi.v.rcases": {
+   "formula": "constructors of the declaration `rcases`",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/RichEngineApi.v",
+   "value": 2
+  },
+  "scope.rich-engine-verified.rocq/RichEngineApi.v.rexpr": {
+   "formula": "constructors of the declaration `rexpr`",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/RichEngineApi.v",
+   "value": 11
+  },
+  "scope.rich-engine-verified.rocq/RichEngineApi.v.rstmt": {
+   "formula": "constructors of the declaration `rstmt`",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/RichEngineApi.v",
+   "value": 14
+  },
+  "scope.rich-engine-verified.rocq/RichEval.v.rstate": {
+   "formula": "constructors of the declaration `rstate`",
+   "kind": "computed",
+   "source": "rich-engine-verified/rocq/RichEval.v",
+   "value": 2
+  },
+  "scope.rich-engine-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.rte-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "rte-verified/rocq/Extract.v",
+   "value": 35
+  },
+  "scope.rte-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.rte-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.rte-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.rte-verified.rocq/RteStmt.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "rte-verified/rocq/RteStmt.v",
+   "value": 6
+  },
+  "scope.rte-verified.rocq/RteTypes.v.alarm": {
+   "formula": "constructors of the declaration `alarm`",
+   "kind": "computed",
+   "source": "rte-verified/rocq/RteTypes.v",
+   "value": 13
+  },
+  "scope.rte-verified.rocq/RteTypes.v.exp": {
+   "formula": "constructors of the declaration `exp`",
+   "kind": "computed",
+   "source": "rte-verified/rocq/RteTypes.v",
+   "value": 12
+  },
+  "scope.rte-verified.rocq/RteTypes.v.typ": {
+   "formula": "constructors of the declaration `typ`",
+   "kind": "computed",
+   "source": "rte-verified/rocq/RteTypes.v",
+   "value": 10
+  },
+  "scope.rte-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.rte-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "rte-verified/rocq/Extract.v",
+   "value": 10
+  },
+  "scope.specialized-plugins-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/Extract.v",
+   "value": 64
+  },
+  "scope.specialized-plugins-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.specialized-plugins-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.specialized-plugins-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.specialized-plugins-verified.rocq/SpAorai.v.aorai_automaton": {
+   "formula": "fields of the declaration `aorai_automaton`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/SpAorai.v",
+   "value": 6
+  },
+  "scope.specialized-plugins-verified.rocq/SpAorai.v.aorai_cond": {
+   "formula": "constructors of the declaration `aorai_cond`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/SpAorai.v",
+   "value": 8
+  },
+  "scope.specialized-plugins-verified.rocq/SpBase.v.dgraph": {
+   "formula": "fields of the declaration `dgraph`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/SpBase.v",
+   "value": 2
+  },
+  "scope.specialized-plugins-verified.rocq/SpInoutCallgraph.v.inout_stmt": {
+   "formula": "constructors of the declaration `inout_stmt`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/SpInoutCallgraph.v",
+   "value": 7
+  },
+  "scope.specialized-plugins-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.specialized-plugins-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "specialized-plugins-verified/rocq/Extract.v",
+   "value": 52
+  },
+  "scope.subdivided-eval-verified.../cvalue-verified/rocq/CvalTypes.v.cval": {
+   "formula": "constructors of the declaration `cval`",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/../cvalue-verified/rocq/CvalTypes.v",
+   "value": 2
+  },
+  "scope.subdivided-eval-verified.../engine-verified/rocq/EngineApi.v.mini_expr": {
+   "formula": "constructors of the declaration `mini_expr`",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/../engine-verified/rocq/EngineApi.v",
+   "value": 11
+  },
+  "scope.subdivided-eval-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/rocq/Extract.v",
+   "value": 35
+  },
+  "scope.subdivided-eval-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.subdivided-eval-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.subdivided-eval-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.subdivided-eval-verified.rocq/SubdivEval.v.lval_occ": {
+   "formula": "fields of the declaration `lval_occ`",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/rocq/SubdivEval.v",
+   "value": 3
+  },
+  "scope.subdivided-eval-verified.rocq/SubdivEval.v.subdiv_disjunct": {
+   "formula": "fields of the declaration `subdiv_disjunct`",
+   "kind": "computed",
+   "source": "subdivided-eval-verified/rocq/SubdivEval.v",
+   "value": 3
+  },
+  "scope.subdivided-eval-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 4
+   }
+  },
+  "scope.symbolic-locs-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/rocq/Extract.v",
+   "value": 115
+  },
+  "scope.symbolic-locs-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.symbolic-locs-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.symbolic-locs-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.symbolic-locs-verified.rocq/SymLocDomain.v.val_entry": {
+   "formula": "fields of the declaration `val_entry`",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/rocq/SymLocDomain.v",
+   "value": 3
+  },
+  "scope.symbolic-locs-verified.rocq/SymLocTypes.v.cmem": {
+   "formula": "fields of the declaration `cmem`",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/rocq/SymLocTypes.v",
+   "value": 2
+  },
+  "scope.symbolic-locs-verified.rocq/SymLocTypes.v.sl_state": {
+   "formula": "fields of the declaration `sl_state`",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/rocq/SymLocTypes.v",
+   "value": 4
+  },
+  "scope.symbolic-locs-verified.rocq/SymLocTypes.v.sym_expr": {
+   "formula": "constructors of the declaration `sym_expr`",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/rocq/SymLocTypes.v",
+   "value": 8
+  },
+  "scope.symbolic-locs-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.symbolic-locs-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "symbolic-locs-verified/rocq/Extract.v",
+   "value": 6
+  },
+  "scope.taint-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "taint-verified/rocq/Extract.v",
+   "value": 135
+  },
+  "scope.taint-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.taint-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.taint-verified.replay.differential.status": {
+   "formula": "field `status` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "failed"
+  },
+  "scope.taint-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.taint-verified.rocq/TaintDomain.v.deps": {
+   "formula": "fields of the declaration `deps`",
+   "kind": "computed",
+   "source": "taint-verified/rocq/TaintDomain.v",
+   "value": 2
+  },
+  "scope.taint-verified.rocq/TaintTypes.v.multi_taint_state": {
+   "formula": "constructors of the declaration `multi_taint_state`",
+   "kind": "computed",
+   "source": "taint-verified/rocq/TaintTypes.v",
+   "value": 2
+  },
+  "scope.taint-verified.rocq/TaintTypes.v.single_taint_state": {
+   "formula": "fields of the declaration `single_taint_state`",
+   "kind": "computed",
+   "source": "taint-verified/rocq/TaintTypes.v",
+   "value": 4
+  },
+  "scope.taint-verified.rocq/TaintZone.v.tzone": {
+   "formula": "constructors of the declaration `tzone`",
+   "kind": "computed",
+   "source": "taint-verified/rocq/TaintZone.v",
+   "value": 2
+  },
+  "scope.taint-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.taint-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "taint-verified/rocq/Extract.v",
+   "value": 6
+  },
+  "scope.traces-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "traces-verified/rocq/Extract.v",
+   "value": 95
+  },
+  "scope.traces-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.traces-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.traces-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.traces-verified.rocq/TracesTypes.v.loops": {
+   "formula": "constructors of the declaration `loops`",
+   "kind": "computed",
+   "source": "traces-verified/rocq/TracesTypes.v",
+   "value": 3
+  },
+  "scope.traces-verified.rocq/TracesTypes.v.trace_event": {
+   "formula": "constructors of the declaration `trace_event`",
+   "kind": "computed",
+   "source": "traces-verified/rocq/TracesTypes.v",
+   "value": 6
+  },
+  "scope.traces-verified.rocq/TracesTypes.v.trace_state": {
+   "formula": "constructors of the declaration `trace_state`",
+   "kind": "computed",
+   "source": "traces-verified/rocq/TracesTypes.v",
+   "value": 3
+  },
+  "scope.traces-verified.rocq/TracesTypes.v.transition": {
+   "formula": "constructors of the declaration `transition`",
+   "kind": "computed",
+   "source": "traces-verified/rocq/TracesTypes.v",
+   "value": 3
+  },
+  "scope.traces-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 3
+   }
+  },
+  "scope.traces-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "traces-verified/rocq/Extract.v",
+   "value": 16
+  },
+  "scope.wp-backend-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-backend-verified/rocq/Extract.v",
+   "value": 32
+  },
+  "scope.wp-backend-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-backend-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.wp-backend-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-backend-verified.rocq/WbSequent.v.form": {
+   "formula": "constructors of the declaration `form`",
+   "kind": "computed",
+   "source": "wp-backend-verified/rocq/WbSequent.v",
+   "value": 14
+  },
+  "scope.wp-backend-verified.rocq/WbSequent.v.seq": {
+   "formula": "constructors of the declaration `seq`",
+   "kind": "computed",
+   "source": "wp-backend-verified/rocq/WbSequent.v",
+   "value": 2
+  },
+  "scope.wp-backend-verified.rocq/WbSequent.v.step": {
+   "formula": "constructors of the declaration `step`",
+   "kind": "computed",
+   "source": "wp-backend-verified/rocq/WbSequent.v",
+   "value": 3
+  },
+  "scope.wp-backend-verified.rocq/WbSequent.v.term": {
+   "formula": "constructors of the declaration `term`",
+   "kind": "computed",
+   "source": "wp-backend-verified/rocq/WbSequent.v",
+   "value": 12
+  },
+  "scope.wp-backend-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.wp-backend-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-backend-verified/rocq/Extract.v",
+   "value": 15
+  },
+  "scope.wp-gap-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/Extract.v",
+   "value": 33
+  },
+  "scope.wp-gap-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-gap-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.wp-gap-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-gap-verified.rocq/WgSequent.v.iterm": {
+   "formula": "constructors of the declaration `iterm`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/WgSequent.v",
+   "value": 13
+  },
+  "scope.wp-gap-verified.rocq/WgSequent.v.wform": {
+   "formula": "constructors of the declaration `wform`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/WgSequent.v",
+   "value": 20
+  },
+  "scope.wp-gap-verified.rocq/WgSequent.v.wstep": {
+   "formula": "constructors of the declaration `wstep`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/WgSequent.v",
+   "value": 3
+  },
+  "scope.wp-gap-verified.rocq/WgSigmaLowering.v.vc_pred": {
+   "formula": "constructors of the declaration `vc_pred`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/WgSigmaLowering.v",
+   "value": 10
+  },
+  "scope.wp-gap-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.wp-gap-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-gap-verified/rocq/Extract.v",
+   "value": 15
+  },
+  "scope.wp-qed-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-qed-verified/rocq/Extract.v",
+   "value": 111
+  },
+  "scope.wp-qed-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-qed-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.wp-qed-verified.replay.differential.status": {
+   "formula": "field `status` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "failed"
+  },
+  "scope.wp-qed-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-qed-verified.rocq/QedCore.v.qarr": {
+   "formula": "constructors of the declaration `qarr`",
+   "kind": "computed",
+   "source": "wp-qed-verified/rocq/QedCore.v",
+   "value": 3
+  },
+  "scope.wp-qed-verified.rocq/QedCore.v.qbool": {
+   "formula": "constructors of the declaration `qbool`",
+   "kind": "computed",
+   "source": "wp-qed-verified/rocq/QedCore.v",
+   "value": 13
+  },
+  "scope.wp-qed-verified.rocq/QedCore.v.qint": {
+   "formula": "constructors of the declaration `qint`",
+   "kind": "computed",
+   "source": "wp-qed-verified/rocq/QedCore.v",
+   "value": 10
+  },
+  "scope.wp-qed-verified.rocq/WpMemory.v.wp_addr": {
+   "formula": "fields of the declaration `wp_addr`",
+   "kind": "computed",
+   "source": "wp-qed-verified/rocq/WpMemory.v",
+   "value": 2
+  },
+  "scope.wp-qed-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.wp-qed-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-qed-verified/rocq/Extract.v",
+   "value": 37
+  },
+  "scope.wp-region-why3-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/rocq/Extract.v",
+   "value": 37
+  },
+  "scope.wp-region-why3-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-region-why3-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.wp-region-why3-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-region-why3-verified.rocq/WrwPointsTo.v.pexp": {
+   "formula": "constructors of the declaration `pexp`",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/rocq/WrwPointsTo.v",
+   "value": 5
+  },
+  "scope.wp-region-why3-verified.rocq/WrwPointsTo.v.sol": {
+   "formula": "fields of the declaration `sol`",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/rocq/WrwPointsTo.v",
+   "value": 2
+  },
+  "scope.wp-region-why3-verified.rocq/WrwPointsTo.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/rocq/WrwPointsTo.v",
+   "value": 4
+  },
+  "scope.wp-region-why3-verified.rocq/WrwWhy3Mem.v.addr": {
+   "formula": "fields of the declaration `addr`",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/rocq/WrwWhy3Mem.v",
+   "value": 2
+  },
+  "scope.wp-region-why3-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.wp-region-why3-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-region-why3-verified/rocq/Extract.v",
+   "value": 18
+  },
+  "scope.wp-vc-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-vc-verified/rocq/Extract.v",
+   "value": 52
+  },
+  "scope.wp-vc-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-vc-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.wp-vc-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-12"
+  },
+  "scope.wp-vc-verified.rocq/WpConditions.v.sequent": {
+   "formula": "fields of the declaration `sequent`",
+   "kind": "computed",
+   "source": "wp-vc-verified/rocq/WpConditions.v",
+   "value": 2
+  },
+  "scope.wp-vc-verified.rocq/WpVcTypes.v.pred": {
+   "formula": "constructors of the declaration `pred`",
+   "kind": "computed",
+   "source": "wp-vc-verified/rocq/WpVcTypes.v",
+   "value": 16
+  },
+  "scope.wp-vc-verified.rocq/WpVcTypes.v.stmt": {
+   "formula": "constructors of the declaration `stmt`",
+   "kind": "computed",
+   "source": "wp-vc-verified/rocq/WpVcTypes.v",
+   "value": 13
+  },
+  "scope.wp-vc-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.wp-vc-verified.upstream_models": {
+   "formula": "identifiers named in the `Extraction` command whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "wp-vc-verified/rocq/Extract.v",
+   "value": 13
   },
   "self_report.computed.apron-glue-verified": {
    "formula": "extraction roots and statements introduced by `Theorem`",
@@ -4144,7 +6935,7 @@
    "formula": "lines of the tracked .v files under the stage directories",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 392136
+   "value": 391586
   },
   "statements.no_quantifier_or_binder": {
    "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
@@ -4208,7 +6999,7 @@
     "eliminator": 2,
     "eliminators": 4
    },
-   "note": "stage READMEs, audit documents and comparisons, written when each stage was built; their figures and statuses are not recomputed, and no scope box is generated for them yet",
+   "note": "stage READMEs, audit documents and comparisons, written when each stage was built; outside the generated scope box at the top of each stage README, their figures and statuses are not recomputed",
    "recorded": "counted"
   },
   "README.md": {
@@ -4228,171 +7019,9 @@
    "recorded": "counted"
   },
   "docs/DEFECT_CATALOG.md": {
-   "figures": [
-    {
-     "context": "ifferential comparison on `Ival_core` (`264` `forward_comp` cases where b",
-     "line": 48,
-     "text": "264"
-    },
-    {
-     "context": "re`'s differential catalog also records 3 documented design assumptions",
-     "line": 50,
-     "text": "3"
-    },
-    {
-     "context": "ker `Bits.to_bytes_under` contract) and 4 documented precondition asser",
-     "line": 50,
-     "text": "4"
-    },
-    {
-     "context": "ine_core`'s differential probe catalogs 2 further live Frama-C `34.0~be",
-     "line": 52,
-     "text": "2"
-    },
-    {
-     "context": "Its catalog also records 4 design assumptions, 2 documen",
-     "line": 59,
-     "text": "4"
-    },
-    {
-     "context": "alog also records 4 design assumptions, 2 documented preconditions and",
-     "line": 59,
-     "text": "2"
-    },
-    {
-     "context": "mptions, 2 documented preconditions and 3 rejected candidates; see [`..",
-     "line": 59,
-     "text": "3"
-    },
-    {
-     "context": "ges_core`'s differential probe catalogs 2 further live Frama-C `34.0~be",
-     "line": 61,
-     "text": "2"
-    },
-    {
-     "context": "Its Rocq catalog also records 5 design-level findings and 3 d",
-     "line": 68,
-     "text": "5"
-    },
-    {
-     "context": "lso records 5 design-level findings and 3 documented preconditions on t",
-     "line": 68,
-     "text": "3"
-    },
-    {
-     "context": "er live defects), and the probe records 8 rejected candidates; see [`..",
-     "line": 68,
-     "text": "8"
-    },
-    {
-     "context": "`Equality_core` catalogs **4 Frama-C `34.0~beta` defects**",
-     "line": 70,
-     "text": "4"
-    },
-    {
-     "context": "logs **4 Frama-C `34.0~beta` defects** (3 soundness, 1 crash; all repro",
-     "line": 70,
-     "text": "3"
-    },
-    {
-     "context": "a-C `34.0~beta` defects** (3 soundness, 1 crash; all reproduced live in",
-     "line": 70,
-     "text": "1"
-    },
-    {
-     "context": "`Multidim_core` catalogs **10 Frama-C `34.0~beta` defects**",
-     "line": 79,
-     "text": "10"
-    },
-    {
-     "context": "ogs **10 Frama-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10",
-     "line": 79,
-     "text": "8"
-    },
-    {
-     "context": "a-C `34.0~beta` defects** (8 soundness, 2 crashes; all 10 replayed live",
-     "line": 79,
-     "text": "2"
-    },
-    {
-     "context": "defects** (8 soundness, 2 crashes; all 10 replayed live from [`../multi",
-     "line": 79,
-     "text": "10"
-    },
-    {
-     "context": ": 5 on the modelled core and 5 on",
-     "line": 79,
-     "text": "5"
-    },
-    {
-     "context": ": 5 on the modelled core and 5 on reduced models of the unmo",
-     "line": 79,
-     "text": "5"
-    },
-    {
-     "context": "`MultidimGlue_core` upgrades all 8 live glue/guard defects in th",
-     "line": 94,
-     "text": "8"
-    },
-    {
-     "context": "ed `MultidimGlue_core` operations (plus 1 latent design witness `narrow",
-     "line": 94,
-     "text": "1"
-    },
-    {
-     "context": ") and replays all 10 live reproducers soundly unde",
-     "line": 94,
-     "text": "10"
-    },
-    {
-     "context": "`MemExec_core` catalogs **3 Frama-C `34.0~beta` defects**",
-     "line": 96,
-     "text": "3"
-    },
-    {
-     "context": "**3 Frama-C `34.0~beta` defects** (all 3 soundness, GitHub Issues `#32",
-     "line": 96,
-     "text": "3"
-    },
-    {
-     "context": "m_core` through `WpQed_core`) uncover **145 additional unique live Frama-",
-     "line": 104,
-     "text": "145"
-    },
-    {
-     "context": "defects** (GitHub Issues `#35`-`#179`: 113 soundness bugs including 1 Fr",
-     "line": 104,
-     "text": "113"
-    },
-    {
-     "context": "5`-`#179`: 113 soundness bugs including 1 Frama-C `master` regression `",
-     "line": 104,
-     "text": "1"
-    },
-    {
-     "context": "`#79`, `#105`, `#149`, `#153`, `#170`; 26 fatal crashes / Why3 type-mis",
-     "line": 104,
-     "text": "26"
-    },
-    {
-     "context": "crashes / Why3 type-mismatch failures; 4 non-termination hangs `#69`,",
-     "line": 104,
-     "text": "4"
-    },
-    {
-     "context": "hangs `#69`, `#70`, `#76`, `#134`; and 2 precision/functional defects",
-     "line": 104,
-     "text": "2"
-    }
-   ],
-   "flagged_wording": [
-    {
-     "context": "../AGENTS.md`                Section 1, confirmed defects are tracked as GitHub",
-     "line": 515,
-     "text": "confirmed"
-    }
-   ],
-   "note": "the header is generated; each table row is one defect report, and no defect has computed evidence before Phase 3",
+   "figures": [],
+   "flagged_wording": [],
+   "note": "the header is generated and the prose carries no figure (a test enforces it); each table row is one defect report, written by hand, and no defect has computed evidence before Phase 3",
    "recorded": "prose",
    "table_rows": {
     "figures": 511,
@@ -4423,111 +7052,10 @@
    "recorded": "counted"
   },
   "docs/TCB_AND_BRIDGES.md": {
-   "figures": [
-    {
-     "context": ", `*`, unary minus and integer casts at 32 and 64 bits, `Sset`, sequence",
-     "line": 217,
-     "text": "32"
-    },
-    {
-     "context": "unary minus and integer casts at 32 and 64 bits, `Sset`, sequences, cond",
-     "line": 217,
-     "text": "64"
-    },
-    {
-     "context": "e 39 (`WpRegionWhy3_core`) bridges WP's 11 Why3 standard theories (`cint",
-     "line": 217,
-     "text": "11"
-    },
-    {
-     "context": "exact rational float literals (`(double)0.1`) directly against upstream C",
-     "line": 217,
-     "text": "0.1"
-    },
-    {
-     "context": "mall-set arithmetic and bitwise cases (`514` Frama-C-tighter differential",
-     "line": 227,
-     "text": "514"
-    },
-    {
-     "context": "in`, and `api_iv_bitwise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0",
-     "line": 227,
-     "text": "0"
-    },
-    {
-     "context": "twise_*`). Integer `{0}` and IEEE-754 `+0.0` / `-0.0` are kept as canonic",
-     "line": 227,
-     "text": "0.0"
-    },
-    {
-     "context": "ations, which accounts for most of the `29` incomparable cases. The `Off",
-     "line": 227,
-     "text": "29"
-    },
-    {
-     "context": "nd `NaN` flags separately (most of the `484` Frama-C-tighter differential",
-     "line": 228,
-     "text": "484"
-    },
-    {
-     "context": "_widen` and `api_m_narrow` account for `403` of the `666` Frama-C-tighter",
-     "line": 229,
-     "text": "403"
-    },
-    {
-     "context": "api_m_narrow` account for `403` of the `666` Frama-C-tighter differential",
-     "line": 229,
-     "text": "666"
-    },
-    {
-     "context": "'s default configuration is tighter on `87` of the `268` observed variab",
-     "line": 230,
-     "text": "87"
-    },
-    {
-     "context": "onfiguration is tighter on `87` of the `268` observed variables of the or",
-     "line": 230,
-     "text": "268"
-    },
-    {
-     "context": "ariables of the oracle programs and on `1,566` of the `3,598` of the genera",
-     "line": 230,
-     "text": "1,566"
-    },
-    {
-     "context": "oracle programs and on `1,566` of the `3,598` of the generated snippets. K",
-     "line": 230,
-     "text": "3,598"
-    },
-    {
-     "context": "ecise than upstream's gauges domain on `99` of the `2,072` compared show",
-     "line": 231,
-     "text": "99"
-    },
-    {
-     "context": "pstream's gauges domain on `99` of the `2,072` compared show points of the",
-     "line": 231,
-     "text": "2,072"
-    },
-    {
-     "context": "oints of the generated snippets and on `3` of the `634` of the oracle p",
-     "line": 231,
-     "text": "3"
-    },
-    {
-     "context": "e generated snippets and on `3` of the `634` of the oracle programs.",
-     "line": 231,
-     "text": "634"
-    },
-    {
-     "context": "only interleaving over `Mint32` offset `0` without thread `join`; `Doma",
-     "line": 237,
-     "text": "0"
-    }
-   ],
+   "figures": [],
    "flagged_wording": [],
-   "note": "Section 1 is generated; the figures listed here are typed by hand and are not recomputed",
-   "recorded": "listed"
+   "note": "figures appear only inside the generated blocks",
+   "recorded": "none"
   },
   "dropin-integration/**/*.md": {
    "figures": 3650,
@@ -4584,12 +7112,8 @@
    "reason": "the plan of this alignment work; its figures are dated findings of the assessment"
   }
  ],
- "status": "partial: the Markdown of this repository and the stage map are inventoried (stage, companion and drop-in documents by totals only); the surfaces listed last, outside this repository, are not",
- "surfaces_not_inventoried": [
-  "Harvester57/Frama-C-verified-fork README.md",
-  "GitHub issue labels and bodies",
-  "upstream report packages (../frama-c/docs/upstream/frama-c/)"
- ],
+ "status": "every surface is listed: the Markdown of this repository and the stage map from the tree (stage, companion and drop-in documents by totals only), and the three surfaces outside the repository from the dated snapshot under `external_surfaces`. Listed does not mean supported: a hand-written surface stays unsupported until the ledger computes its figures",
+ "surfaces_not_inventoried": [],
  "withdrawn_baseline_claims": [
   {
    "claim": "3,955 exported operations (3,409 verified + 546 upstream models)",

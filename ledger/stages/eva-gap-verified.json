@@ -201,6 +201,76 @@
   "theorems_reported": 295,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "file": "rocq/EvaGapPointerMem.v",
+    "text": "The abstract value stored in a cell and the integer-set type are imported from the cvalue stage and are not defined here."
+   },
+   {
+    "at": "pmem_binding",
+    "file": "rocq/EvaGapPointerMem.v",
+    "line": 169,
+    "text": "A memory state binds each base identifier to a list of offset intervals, each with one cell."
+   },
+   {
+    "at": "inout_state",
+    "file": "rocq/EvaGapEngineDomains.v",
+    "line": 239,
+    "text": "The input-output state is a record of integer sets; locations in its event type are integers."
+   },
+   {
+    "at": "wto_elem",
+    "file": "rocq/EvaGapPartitionWto.v",
+    "line": 794,
+    "text": "The weak topological ordering is a tree over integer vertex identifiers."
+   }
+  ],
+  "model": "A bundle of per-area models built on abstract values imported from another stage: memory cells holding an abstract value with initialisation and escaping flags, a memory state mapping a base identifier to offset intervals bound to cells, a bit-level value given as a width and a list of three-valued bits, and an input-output state of integer sets. Further models cover message queues and thread tables, partition and unrolling buckets over integers, an ordering tree over integer vertices, expression keys, and intervals of extended rationals.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/EvaGapPointerMem.v",
+    "kind": "record",
+    "line": 32,
+    "name": "pmem_cell"
+   },
+   {
+    "count": 3,
+    "file": "rocq/EvaGapPointerMem.v",
+    "kind": "inductive",
+    "line": 177,
+    "name": "pmem_state"
+   },
+   {
+    "count": 2,
+    "file": "rocq/EvaGapOffsmValue.v",
+    "kind": "inductive",
+    "line": 87,
+    "name": "offsm_val"
+   },
+   {
+    "count": 4,
+    "file": "rocq/EvaGapEngineDomains.v",
+    "kind": "record",
+    "line": 239,
+    "name": "inout_state"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 291,
@@ -235,7 +305,7 @@
    "Qed": 413
   },
   "files": 12,
-  "lines": 10227,
+  "lines": 10219,
   "no_quantifier_or_binder": 37,
   "section_assumptions": {
    "Context": 0,

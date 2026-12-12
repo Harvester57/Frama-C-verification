@@ -1,5 +1,24 @@
 # `EvaInfra_core`: Formally Verified Model of Eva AST, CFG, Widening, Results, Red Statuses, and Builtin Dispatch
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An expression tree with constants, lvalues (a variable or a field), unary and binary operators, casts and address-of, each node tagged with a C type, with helper functions on it. Further modules give a graph as a list of edges with integer-labelled transitions, integer ranges and widening thresholds, result requests and responses, and argument and result checks for builtin calls.
+>
+> **Central types:** `ctyp` (inductive type, `7` constructors, [`EvaAstSpec.v`](./rocq/EvaAstSpec.v)); `eva_lval` (inductive type, `2` constructors, [`EvaAstSpec.v`](./rocq/EvaAstSpec.v)); `eva_exp_node` (inductive type, `6` constructors, [`EvaAstSpec.v`](./rocq/EvaAstSpec.v)); `eva_exp` (inductive type, `1` constructor, [`EvaAstSpec.v`](./rocq/EvaAstSpec.v)).
+>
+> **Limits of the model:**
+>
+> - Lvalues are a variable or a field of an lvalue; pointer dereference and array indexing are not constructors. (`eva_lval` in [`EvaAstSpec.v`](./rocq/EvaAstSpec.v))
+> - Binary operators are addition, subtraction, multiplication, relations and logical and/or; division, remainder, shifts and bitwise operators are not constructors. (`eva_binop` in [`EvaAstSpec.v`](./rocq/EvaAstSpec.v))
+> - Graph transitions carry integer identifiers for conditions, assigned variables and callees, not expressions; the graph is a given list of edges and no function builds it from a function body. (`transition` in [`EvaAutomata.v`](./rocq/EvaAutomata.v))
+> - The analysis state seen by builtin calls is a record of a reachability flag, an optional integer return value and a list of bases. (`cval_state` in [`BuiltinsDispatch.v`](./rocq/BuiltinsDispatch.v))
+>
+> **Operations:** `40` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `23` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `EvaInfra_core` is a Rocq `9.2.0` model, formal verification suite, and extracted OCaml core covering the remaining sequential infrastructure of Frama-C `34.0~beta` / master (`438c6df4`) Eva across 15 upstream modules (`4,259` LoC):
 
 - **Eva AST & CFG Automata** (`plugins/eva/src/ast/`): `eva_ast_types.ml`, `eva_ast_typing.ml`, `eva_ast_builder.ml`, `eva_ast_utils.ml`, `eva_ast_deps.ml`, `eva_automata.ml`;

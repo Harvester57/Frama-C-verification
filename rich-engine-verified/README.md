@@ -1,5 +1,24 @@
 # Formally Verified `RichEngine_core` Prototype (Rocq 9.2 + Upstream CompCert 3.18 `Clight` / `ClightBigstep` + C99 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract interpreter over programs given as composite definitions and functions, whose bodies are typed expressions and structured statements including direct calls and switch, translated to CompCert Clight. An abstract state is bottom or a triple of a temporaries map, a block-indexed memory of typed slices, and an octagon state.
+>
+> **Central types:** `rexpr` (inductive type, `11` constructors, [`RichEngineApi.v`](./rocq/RichEngineApi.v)); `rstmt` (inductive type, `14` constructors, [`RichEngineApi.v`](./rocq/RichEngineApi.v)); `rcases` (inductive type, `2` constructors, [`RichEngineApi.v`](./rocq/RichEngineApi.v)); `rstate` (inductive type, `2` constructors, [`RichEval.v`](./rocq/RichEval.v)).
+>
+> **Limits of the model:**
+>
+> - The statement syntax has no goto or label constructor, and a call names its callee by identifier; there is no call through a function pointer. (`rstmt` in [`RichEngineApi.v`](./rocq/RichEngineApi.v))
+> - The program syntax has no global variable: a program is a list of composite definitions, a list of functions and an entry identifier. (`rich_prog` in [`RichEngineApi.v`](./rocq/RichEngineApi.v))
+> - The depth of analyzed calls is bounded by a parameter; deeper calls and recursion beyond the bound use a fallback result. (`rt_fun_body` in [`RichTransfer.v`](./rocq/RichTransfer.v))
+> - Arguments of the analyzed function are integer intervals. (`rich_next` in [`RichEngineApi.v`](./rocq/RichEngineApi.v))
+>
+> **Operations:** `18` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated formal verification prototype that deepens the verified Eva stack beyond [`Engine_core`](../engine-verified/README.md): a memory that carries pointers and IEEE-754 floats, interprocedural analysis of direct calls with a bounded call depth, precise `switch`, `struct` / `union` field accesses, pointer subtraction and pointer comparisons, and a reduced product of the value state with [`Octagons_core`](../octagons-verified/README.md). The theory `RichEngineVerified` is proved in **Rocq 9.2.0** with **zero `Admitted`** and **zero axioms of its own**, composed on the seven sibling theories ([`Ival_core`](../ival-verified/README.md), [`Fval_core`](../fval-verified/README.md), [`Offsetmap_core`](../offsetmap-verified/README.md), [`Cvalue_core`](../cvalue-verified/README.md), [`Octagons_core`](../octagons-verified/README.md), [`Model_core`](../model-verified/README.md), [`Engine_core`](../engine-verified/README.md)) without editing them, and proved sound against upstream **CompCert `3.18`** `compcert.cfrontend.Clight` and `compcert.cfrontend.ClightBigstep` up to whole-program executions (`bigstep_program_terminates`), with zero manual Clight mirrors. It is extracted to native **OCaml 5.5.2** with the three audited shims of [`../fval-verified/rocq/`](../fval-verified/README.md) (byte-identical copies), and validated against live **Frama-C 34.0~beta** Eva, with and without the octagon domain, and a 4-way C99 `gcc`/`clang` oracle, with zero modifications to Frama-C itself.
 
 ---
@@ -7,21 +26,21 @@ Isolated formal verification prototype that deepens the verified Eva stack beyon
 ## File Index
 
 - **Verification image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`rich-engine-rocq:local`; layers before `LABEL` byte-identical to [`../engine-verified/docker/Dockerfile.rocq`](../engine-verified/docker/Dockerfile.rocq), so every layer is a Docker cache hit)
-- **Rocq formalization and proofs** (`7,550` LoC in ten files, `338` proved statements = `104` Theorems + `234` Lemmas; the figures are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json), written by [`./rocq/verify.sh`](./rocq/verify.sh) and compared with the sources by the host tests):
+- **Rocq formalization and proofs** (`7,541` LoC in ten files, `338` proved statements = `104` Theorems + `234` Lemmas; the figures are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json), written by [`./rocq/verify.sh`](./rocq/verify.sh) and compared with the sources by the host tests):
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `RichEngineVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified OctagonsVerified ModelVerified EngineVerified`
   - [`./rocq/RichMemTypes.v`](./rocq/RichMemTypes.v): typed cells, abstract values with a definedness flag, concretizations against `Mem.mem`, byte-level facts for pointer and float cells (`506` LoC, `6` Theorems, `37` Lemmas)
   - [`./rocq/RichOffsetmap.v`](./rocq/RichOffsetmap.v): per-block map of typed slices: find, strong and weak update, slice copy (`rom_copy_slice`), join, widening, narrowing, inclusion, marking of escaping pointers (`936` LoC, `19` Theorems, `28` Lemmas)
   - [`./rocq/RichModel.v`](./rocq/RichModel.v): the memory: load, store, kill, composite slice copy (`rm_copy_slice`), access check, frame allocation and release, lattice including narrowing (`973` LoC, `24` Theorems, `23` Lemmas)
-  - [`./rocq/OctProduct.v`](./rocq/OctProduct.v): reduced product of the temporaries with an octagon: push, pull, assignment (including `x = x + 0` identity), guard, `x + y` / `x - y` relational evaluation (`op_eval_add`, `op_eval_sub`), join, widening, narrowing, inclusion (`827` LoC, `16` Theorems, `32` Lemmas)
+  - [`./rocq/OctProduct.v`](./rocq/OctProduct.v): reduced product of the temporaries with an octagon: push, pull, assignment (including `x = x + 0` identity), guard, `x + y` / `x - y` relational evaluation (`op_eval_add`, `op_eval_sub`), join, widening, narrowing, inclusion (`830` LoC, `16` Theorems, `32` Lemmas)
   - [`./rocq/RichEval.v`](./rocq/RichEval.v): abstract evaluation of `Clight.expr` and lvalues, including `Efield`, pointer subtraction and pointer comparisons, and octagon-refined `x + y` / `x - y` (`803` LoC, `4` Theorems, `21` Lemmas)
   - [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v): statements, slice-preserving composite copy, loop fixpoints with widening and descending narrowing (`rstate_narrow`), `Sswitch`, `Scall` with call-depth fuel, function bodies (`2,046` LoC, `7` Theorems, `87` Lemmas)
   - [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v): the non-dependent `RICH_ENGINE_CORE` API over an own AST translated to Clight, `rich_exported_ops := 12` (`499` LoC, `6` Theorems, `3` Lemmas)
   - [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v): end-to-end soundness and no-alarm progress theorems against `Clight.eval_expr`, `Clight.eval_lvalue`, `ClightBigstep.exec_stmt`, `ClightBigstep.eval_funcall` and `bigstep_program_terminates` (`460` LoC, `15` Theorems, `3` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): seven `trap_*` theorems on CompCert semantics that justify design choices; no Frama-C defect witness, because the campaign found none (`90` LoC, `7` Theorems)
-  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every theorem and the extraction directives (`410` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every theorem and the extraction directives (`398` LoC)
 - **Shims, extracted OCaml and verification driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c): byte-identical to the files of [`../fval-verified/rocq/`](../fval-verified/README.md)
-  - [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) (`14,164` LoC), [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) (`3,346` LoC)
+  - [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) (`15,037` LoC), [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) (`3,613` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh) (6 gates), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential harness and C99 oracle:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/c99_rich_engine_oracle.c`](./diff/c99_rich_engine_oracle.c) (`67` programs, generated by the probe and committed), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json)
 - **Trusted computing base audit:** [`./TCB_AUDIT.md`](./TCB_AUDIT.md)
@@ -68,7 +87,7 @@ The parameters `rich_params` are the widening hints, the number of loop iteratio
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 proof suite** | PASS | `104` Theorems and `234` Lemmas, `338` proved statements, `7,550` LoC; isolated dune build of the seven sibling theories and `RichEngineVerified`; **`0` `Admitted`**, **`0` own axioms** |
+| **Rocq 9.2.0 proof suite** | PASS | `104` Theorems and `234` Lemmas, `338` proved statements, `7,541` LoC; isolated dune build of the seven sibling theories and `RichEngineVerified`; **`0` `Admitted`**, **`0` own axioms** |
 | **`Print Assumptions` audit** | PASS | Every `Theorem` is audited: `34` `Closed under the global context`, `58` depending only on the 4 standard `Stdlib.Reals` axioms, `12` depending on those plus `Events.external_functions_sem` and `Events.inline_assembly_sem`, which CompCert `3.18` itself declares |
 | **Extraction and OCaml 5.5.2 build** | PASS | **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; the fresh extraction is byte-identical to the committed files; interface and smoke checks |
 | **Soundness against real executions** | PASS | `187` programs (`67` oracle programs and `120` seeded snippets), `1,445` concrete results from binaries that agree across `gcc -O2/-O0` and `clang -O2/-O0`: **`0` outside the result of `RichEngine_core`**, `0` outside the result of Frama-C |

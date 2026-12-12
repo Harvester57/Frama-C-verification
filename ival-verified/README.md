@@ -1,5 +1,22 @@
 # Formally Verified `Ival_core` Prototype (Cameleer vs. Rocq + CompCert Bridge + C99 Oracle)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** An abstract integer value is an interval with optional lower and upper bounds plus a remainder and a modulus, concretized as a set of mathematical integers. Operations take and return such intervals, lifted with an explicit bottom where the result can be empty.
+>
+> **Central types:** `itv` (record, `4` fields, [`IvalSpec.v`](./rocq/IvalSpec.v)); `or_bottom` (inductive type, `2` constructors, [`IvalSpec.v`](./rocq/IvalSpec.v)).
+>
+> **Limits of the model:**
+>
+> - The abstract value is one interval with a congruence; it has no finite-set form and no floating-point form. (`itv` in [`IvalSpec.v`](./rocq/IvalSpec.v))
+> - Concretization ranges over mathematical integers; a machine integer width is an explicit argument of the cast operation and not part of the abstract value. (`cast` in [`IvalArith.v`](./rocq/IvalArith.v))
+>
+> **Operations:** `45` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Isolated dual-track formal verification prototype implementing and proving the full Frama-C integer congruence-interval abstract domain (`Int_interval` + core `Ival` backward, bitwise, shift, and bit-extraction transfer functions — **32 exported operations** across Milestone 1 and Milestone 2) with zero modifications to Frama-C itself.
 
 - **Track A (Cameleer + GOSPEL + Why3):** [`./docker/Dockerfile.cameleer`](./docker/Dockerfile.cameleer), [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli), [`./cameleer/ival_core.ml`](./cameleer/ival_core.ml), [`./cameleer/verify.sh`](./cameleer/verify.sh), [`./cameleer/cameleer_report.json`](./cameleer/cameleer_report.json)

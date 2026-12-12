@@ -163,6 +163,66 @@
   "theorems_reported": 172,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "trace_event",
+    "file": "rocq/TracesTypes.v",
+    "line": 33,
+    "text": "Event payloads (statements, lvalues, types, expressions, functions, variables) are integer identifiers; their syntax is not modelled."
+   },
+   {
+    "at": "post_analysis_result",
+    "file": "rocq/TracesDomain.v",
+    "line": 1235,
+    "text": "The result of the post-analysis export is the graph of the state, a skipped marker or a crash marker; no C code is generated from a graph."
+   }
+  ],
+  "model": "An abstract state is bottom, top or a record holding a start node, a loop stack and bookkeeping lists; a loop stack carries trace graphs, a graph is a list of edges between integer nodes, and an edge is labelled by an event, an epsilon or a nested loop. Events are assignment, assumption, scope entry, scope exit, declared call and message.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/TracesTypes.v",
+    "kind": "inductive",
+    "line": 285,
+    "name": "trace_state"
+   },
+   {
+    "count": 6,
+    "file": "rocq/TracesTypes.v",
+    "kind": "inductive",
+    "line": 33,
+    "name": "trace_event"
+   },
+   {
+    "count": 3,
+    "file": "rocq/TracesTypes.v",
+    "kind": "inductive",
+    "line": 133,
+    "name": "transition"
+   },
+   {
+    "count": 3,
+    "file": "rocq/TracesTypes.v",
+    "kind": "inductive",
+    "line": 264,
+    "name": "loops"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 142,
@@ -195,7 +255,7 @@
    "Qed": 197
   },
   "files": 7,
-  "lines": 5605,
+  "lines": 5598,
   "no_quantifier_or_binder": 1,
   "section_assumptions": {
    "Context": 0,

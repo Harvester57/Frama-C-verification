@@ -89,6 +89,77 @@
   "theorems_reported": 76,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "store",
+    "file": "rocq/MemExecContract.v",
+    "line": 24,
+    "text": "A concrete store maps a base identifier to one value; offsets inside a base are not modelled in stores."
+   },
+   {
+    "at": "imp_stmt",
+    "file": "rocq/InoutRecursion.v",
+    "line": 154,
+    "text": "Statements list the bases they read and write; expressions and values are not part of the statement syntax."
+   },
+   {
+    "at": "prod_state",
+    "file": "rocq/MemExecApi.v",
+    "line": 388,
+    "text": "The exported cache operations are instantiated at one state type: a list from a base to an integer interval, paired with a relational state made of difference constraints between two bases and a list of modified bases."
+   },
+   {
+    "at": "api_cache_empty",
+    "file": "rocq/MemExecApi.v",
+    "line": 503,
+    "text": "Function identifiers and call arguments in the exported cache are integers and optional integers."
+   }
+  ],
+  "model": "A call cache as a list of entries (function identifier, argument list, input bases, filtered input state, output bases and output states) over an abstract domain given as a record of relate, filter, reuse and equality functions. It also has read and write footprints of a statement language over base identifiers, a call-target dispatch function, and a renaming of bases for recursive calls.",
+  "types": [
+   {
+    "count": 6,
+    "file": "rocq/MemExecContract.v",
+    "kind": "record",
+    "line": 225,
+    "name": "memexec_domain"
+   },
+   {
+    "count": 7,
+    "file": "rocq/MemExecCache.v",
+    "kind": "record",
+    "line": 338,
+    "name": "cache_entry"
+   },
+   {
+    "file": "rocq/MemExecApi.v",
+    "kind": "definition",
+    "line": 388,
+    "name": "prod_state"
+   },
+   {
+    "count": 7,
+    "file": "rocq/InoutRecursion.v",
+    "kind": "inductive",
+    "line": 154,
+    "name": "imp_stmt"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 62,
@@ -121,7 +192,7 @@
    "Qed": 121
   },
   "files": 7,
-  "lines": 3899,
+  "lines": 3875,
   "no_quantifier_or_binder": 16,
   "section_assumptions": {
    "Context": 0,

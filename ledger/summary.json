@@ -193,10 +193,10 @@
   }
  },
  "extraction_realizations": {
-  "directives": 6184,
-  "distinct": 222,
+  "directives": 5635,
+  "distinct": 199,
   "extraction_files": 51,
-  "findings": 8,
+  "findings": 0,
   "gate_problems": 0,
   "libraries": {
    "ExtrOcamlBasic": 51,
@@ -204,25 +204,15 @@
    "ExtrOcamlString": 1
   },
   "not_accepted_by_use": {
-   "absent": 423,
-   "applied": 5,
-   "shared": 88
+   "absent": 20
   },
   "path": "ledger/extraction_realizations.json",
-  "stages_with_findings": [
-   "acsl-typing-verified",
-   "eva-gap-verified",
-   "kernel-stdlib-aux-verified",
-   "logic-eval-ext-verified",
-   "numerors-verified",
-   "parser-verified"
-  ],
-  "unsettled": 85,
+  "stages_with_findings": [],
+  "unsettled": 0,
   "verdicts": {
    "checked": 102,
-   "differs": 16,
    "mapping": 49,
-   "placeholder": 11,
+   "placeholder": 4,
    "trusted": 44
   }
  },
@@ -302,6 +292,90 @@
   "theorems_reported": 8870,
   "unexpected": 0
  },
+ "replay": {
+  "kinds": {
+   "differential": {
+    "days": [
+     "2026-12-12"
+    ],
+    "frama_c": [
+     "35.0~~dev (Bromine)"
+    ],
+    "images": {
+     "cil-transform-rocq:local": [
+      "sha256:97d8d7044db0b29b98b5705a56f66fd7dfe8dd6cc14b9cf849c559fc9c4329f5"
+     ],
+     "framac-dropin-src:local": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "hptmap-rocq:local": [
+      "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+     ]
+    },
+    "inputs_changed_since_the_replay": [],
+    "not_passed": [
+     {
+      "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+      "stage": "model-verified",
+      "status": "failed"
+     },
+     {
+      "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
+      "stage": "engine-verified",
+      "status": "failed"
+     },
+     {
+      "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+      "stage": "taint-verified",
+      "status": "failed"
+     },
+     {
+      "last_line": "[diff] Report written to /tmp/work/builtins-float-verified/diff/diff_report.json: passed=False",
+      "stage": "builtins-float-verified",
+      "status": "failed"
+     },
+     {
+      "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
+      "stage": "numerors-verified",
+      "status": "failed"
+     },
+     {
+      "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+      "stage": "wp-qed-verified",
+      "status": "failed"
+     }
+    ],
+    "not_replayed": [],
+    "passed": 44,
+    "stages_with_a_script": 50,
+    "stages_without_a_script": []
+   },
+   "proof": {
+    "days": [
+     "2026-12-12"
+    ],
+    "frama_c": [],
+    "images": {
+     "framac-dropin-src:local": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "hptmap-rocq:local": [
+      "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+     ],
+     "rte-rocq:local": [
+      "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+     ]
+    },
+    "inputs_changed_since_the_replay": [],
+    "not_passed": [],
+    "not_replayed": [],
+    "passed": 50,
+    "stages_with_a_script": 50,
+    "stages_without_a_script": []
+   }
+  },
+  "path": "ledger/replay.json"
+ },
  "shims": [
   {
    "lines": 121,
@@ -373,7 +447,7 @@
    "Theorem": 8848
   },
   "files": 506,
-  "lines": 392136,
+  "lines": 391586,
   "no_quantifier_or_binder": 1735,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {

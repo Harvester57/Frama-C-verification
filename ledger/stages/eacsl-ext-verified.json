@@ -124,6 +124,78 @@
   "theorems_reported": 131,
   "unexpected": 0
  },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  },
+  "proof": {
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-12"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "behavior_eval",
+    "file": "rocq/EacslExtContract.v",
+    "line": 162,
+    "text": "A contract behaviour is a record of already evaluated booleans for its assumes, requires and ensures clauses, not a predicate syntax tree."
+   },
+   {
+    "at": "lterm",
+    "file": "rocq/EacslExtLogic.v",
+    "line": 262,
+    "text": "Logic terms of the normaliser model have constant, numof, sum and call forms only."
+   },
+   {
+    "at": "il_exp",
+    "file": "rocq/EacslExtLogic.v",
+    "line": 359,
+    "text": "The intermediate-language expression type has constant, variable, coercion and conditional forms over four arithmetic types."
+   },
+   {
+    "at": "bt_block",
+    "file": "rocq/EacslExtBittree.v",
+    "line": 31,
+    "text": "A memory block is an integer address, a size, two flags and a list of initialisation bits; block contents are not stored."
+   }
+  ],
+  "model": "A set of models of runtime-checking subsystems: contract behaviours as records of evaluated booleans with behaviour counting, a table of labelled pre-state values, a trie of memory blocks with address, size, flags and initialisation bits plus a list of safe locations, a temporal state of timestamped blocks, and term types for logic normalisation and an intermediate expression language. Operations are lookups, validity and initialisation queries, and checks over these records.",
+  "types": [
+   {
+    "count": 2,
+    "file": "rocq/EacslExtBittree.v",
+    "kind": "record",
+    "line": 213,
+    "name": "bt_state"
+   },
+   {
+    "count": 3,
+    "file": "rocq/EacslExtBittree.v",
+    "kind": "inductive",
+    "line": 48,
+    "name": "pt_tree"
+   },
+   {
+    "count": 5,
+    "file": "rocq/EacslExtBittree.v",
+    "kind": "record",
+    "line": 31,
+    "name": "bt_block"
+   },
+   {
+    "count": 3,
+    "file": "rocq/EacslExtContract.v",
+    "kind": "record",
+    "line": 162,
+    "name": "behavior_eval"
+   }
+  ]
+ },
  "self_report": {
   "admitted_count": 0,
   "closed_under_global_context_count": 124,
@@ -168,7 +240,7 @@
    "Qed": 146
   },
   "files": 8,
-  "lines": 3350,
+  "lines": 3347,
   "no_quantifier_or_binder": 64,
   "section_assumptions": {
    "Context": 0,

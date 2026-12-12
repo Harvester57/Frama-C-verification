@@ -1,5 +1,23 @@
 # `Equality_core`: Formally Verified Model of the Eva Equality Domain
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** The state is a partition of symbolic expressions into equivalence classes, with a dependency map from expressions to memory zones, a modified zone and a reverse index from bases to expressions. A symbolic expression is a constant, a variable or memory read, an address-of, a unary or binary operation or a cast, over scalar types.
+>
+> **Central types:** `sym_expr` (inductive type, `8` constructors, [`EqTypes.v`](./rocq/EqTypes.v)); `eq_class` (definition, [`EqTypes.v`](./rocq/EqTypes.v)); `eq_set` (definition, [`EqTypes.v`](./rocq/EqTypes.v)); `eq_domain_state` (record, `4` fields, [`EqTypes.v`](./rocq/EqTypes.v)).
+>
+> **Limits of the model:**
+>
+> - Expression types are scalar: an integer with width and signedness, a float, or a pointer; aggregate types have no constructor. (`scalar_ty` in [`EqTypes.v`](./rocq/EqTypes.v))
+> - Concrete memory maps a base identifier and an offset to an optional scalar value, not to bytes. (`cstate` in [`EqTypes.v`](./rocq/EqTypes.v))
+> - The zone written by an assignment is an argument supplied by the caller; the domain state holds no value memory from which to compute it. (`api_eqd_assign` in [`EqApi.v`](./rocq/EqApi.v))
+>
+> **Operations:** `125` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 `Equality_core` is a Rocq `9.2.0` model and verified implementation of Frama-C `34.0~beta`'s symbolic expression equality abstract domain (`src/plugins/eva/domains/equality/equality.{mli,ml}` + `equality_domain.{mli,ml}`, `974` lines, `-eva-domains equality`). The model is composed over six sibling verified theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`), proved sound with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` `Clight` / `ClightBigstep`, extracted to OCaml `5.5.2`, and differentially tested against live Frama-C `34.0~beta` and a four-way `gcc` / `clang` C99 oracle. It follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
 
 The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_equality_verified.py`](./tests/test_equality_verified.py) checks the headline figures against both reports.
@@ -18,7 +36,7 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued negative witnesses (`17` closed theorems: `5` confirmed live bugs, `2` soundness preconditions) |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`306`/`306`), OCaml extraction directives |
-| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`4,039` and `1,163` lines) |
+| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`4,071` and `1,166` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_equality_oracle.c`](./diff/c99_equality_oracle.c) | C99 oracle: `84` UB-free programs (`5,355` lines, `8,009` value checks) |
@@ -80,10 +98,10 @@ The `6` `_upstream` values are faithful transcriptions of the five confirmed Fra
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
 | Proved statements | `542`: `306` Theorems + `236` Lemmas, `0` `Admitted`, `0` custom axioms |
 | `Print Assumptions` | `306` theorems audited: `274` closed under the global context, `20` with the 4 standard `Stdlib.Reals` axioms only, `12` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `13,863` lines in `8` `.v` files |
+| Rocq size | `13,839` lines in `8` `.v` files |
 | CompCert bridge | `42` theorems + `38` lemmas (`10` closed, `20` Reals-only, `12` with the two `Events` parameters) |
 | Negative witnesses | `7` entries, `17` theorems, all closed: `5` `bug` (confirmed live), `2` `precond` |
-| Extraction | `131` `api_*` values; `4,039`-line `.ml`, `1,163`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
+| Extraction | `131` `api_*` values; `4,071`-line `.ml`, `1,166`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
 | C99 oracle (Part A) | `84` programs, `5,355` lines (`8,009` value checks), 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
 | Live Frama-C oracle (Part B) | `oracle_cvalue` control: `8,009`/`8,009` sound (`0` misses); `oracle_eq_formals` and `oracle_eq_none`: `7` buggy programs (Bugs 1 and 2); `oracle_eq_all`: `5` buggy programs (Bug 1) |
 | Seeded C99 snippets (Part C) | `100` snippets, `10,000` records, `0` dropped by ASan/UBSan, `0` misses across cvalue and equality `{formals,all,none}` |

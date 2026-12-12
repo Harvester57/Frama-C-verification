@@ -1,5 +1,24 @@
 # wp-gap-verified: `WpGap_core` (Stage 49)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** First-order sequents over unbounded integers with arrays, records and sequences, where hypotheses are nested steps and tactics map a sequent to an optional list of sequents; and predicates with explicit store, havoc and snapshot operations over a heap of indexed chunks, lowered to first-order formulas over chunk variables. Further models cover a control-flow graph of assign, assert, goto, branch and return instructions, memory-partition records and region layout types, and encoding and decoding of bounded integers.
+>
+> **Central types:** `iterm` (inductive type, `13` constructors, [`WgSequent.v`](./rocq/WgSequent.v)); `wform` (inductive type, `20` constructors, [`WgSequent.v`](./rocq/WgSequent.v)); `wstep` (inductive type, `3` constructors, [`WgSequent.v`](./rocq/WgSequent.v)); `vc_pred` (inductive type, `10` constructors, [`WgSigmaLowering.v`](./rocq/WgSigmaLowering.v)).
+>
+> **Limits of the model:**
+>
+> - Integer terms have addition, subtraction, bitwise and shift operators, array and record reads and function application; there is no multiplication, division, real or floating-point term form. (`iterm` in [`WgSequent.v`](./rocq/WgSequent.v))
+> - The heap is a function from a chunk identifier to a function from an integer index to an integer. (`heap_state` in [`WgSigmaLowering.v`](./rocq/WgSigmaLowering.v))
+> - Terms of the store-and-havoc predicates have constant, chunk read, labelled chunk read, addition, subtraction and multiplication forms. (`vc_term` in [`WgSigmaLowering.v`](./rocq/WgSigmaLowering.v))
+> - Control-flow instructions are assign, assert, goto, branch and return over expressions with variable, constant, addition and subtraction forms. (`cinstr` in [`WgCfgFrontier.v`](./rocq/WgCfgFrontier.v))
+>
+> **Operations:** `33` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `15` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Rocq 9.2 + CompCert 3.18 (Track B) verification closing the remaining
 formal verification gaps across Frama-C 35.0~~dev (Bromine, commit
 `438c6df4c2`) WP (`plugins/wp/src/`, `plugins/wp/share/why3/frama_c_wp/`),
@@ -29,7 +48,7 @@ the trusted computing base audit is [TCB_AUDIT.md](./TCB_AUDIT.md).
 
 ## Results
 
-- **Rocq development:** 14 `.v` files, 9,463 LoC, 172 audited theorems
+- **Rocq development:** 14 `.v` files, 9,460 LoC, 172 audited theorems
   (158 lemmas, 330 total proved statements; 159 `Closed under the global
   context`, 13 `Stdlib.Reals`-only across `WgWhy3Math.v` and
   `WpGapCompCertBridge.v`, 0 CompCert `Events` parameters, 0 custom

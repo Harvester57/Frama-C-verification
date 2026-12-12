@@ -1,5 +1,24 @@
 # ApronGlue_core (`apron-glue-verified/`)
 
+<!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
+> **Scope of the Rocq model.** A translation from an integer C expression type to Apron tree expressions and constraints (constants, intervals, variables, negation and binary arithmetic over mathematical integers), and domain operations written against a record of numerical-manager operations. One executable manager is defined: a box that is bottom or a list binding variables to integer intervals; location and context products are defined over record interfaces.
+>
+> **Central types:** `c_exp` (inductive type, `8` constructors, [`ApronTypes.v`](./rocq/ApronTypes.v)); `apron_texpr` (inductive type, `5` constructors, [`ApronTypes.v`](./rocq/ApronTypes.v)); `ApronManager` (record, `14` fields, [`ApronDomain.v`](./rocq/ApronDomain.v)); `box_state` (inductive type, `2` constructors, [`ApronBoxManager.v`](./rocq/ApronBoxManager.v)).
+>
+> **Limits of the model:**
+>
+> - The numerical manager is a record of operations taken as a parameter; the only instance defined is an interval box, and no octagon or polyhedra manager is defined. (`ApronManager` in [`ApronDomain.v`](./rocq/ApronDomain.v))
+> - Apron expressions and variable valuations range over mathematical integers; a floating-point C expression is a single constructor without payload. (`c_exp` in [`ApronTypes.v`](./rocq/ApronTypes.v))
+> - A memory lvalue carries only its type; no address expression is attached. (`c_lval` in [`ApronTypes.v`](./rocq/ApronTypes.v))
+> - The Apron unary operator is negation only, and the binary operators are addition, subtraction, multiplication, division and modulo. (`apron_unop` in [`ApronTypes.v`](./rocq/ApronTypes.v))
+>
+> **Operations:** `43` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+>
+> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
+<!-- END GENERATED: scope -->
+
 Formal verification in Rocq 9.2.0 (Track B) of the Frama-C `34.0~beta` / `master` Eva Apron numerical domain translation/glue layer (`plugins/eva/src/domains/apron/apron_domain.ml`, `fc_internal_apron.ml`), `Locations_product` (`plugins/eva/src/locations/locations_product.ml`), and `Context_product` (`plugins/eva/src/contexts/context_product.ml`, `abstract_context.ml`), composing read-only on top of the five sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, and `ModelVerified`).
 
 The Apron domain proofs are parameterized over an abstract sound numerical manager interface (`ApronManager`), keeping the C Apron libraries (`boxMPQ`, `octMPQ`, `polkaMPQ`) cleanly at the TCB boundary while also providing a fully verified executable `BoxManager` instance that is extracted to OCaml and exercised live inside Frama-C Eva.
@@ -14,8 +33,8 @@ See [PLAN_APRON_GLUE_VERIFIED.md](../docs/PLAN_APRON_GLUE_VERIFIED.md) for the d
 | Verification gates | `6 / 6` passed (`21.104 s` offline build) | [rocq_report.json](./rocq/rocq_report.json) |
 | Audited theorems (`Print Assumptions`) | `78` (`72` closed under global context, `3` Stdlib-4 bridge, `3` Stdlib-4 + CompCert `Events` bridge, `0` unexpected axioms) | [Extract.v](./rocq/Extract.v) |
 | Helper lemmas | `58` (`136` proved statements total, `0` `Admitted`) | [rocq_report.json](./rocq/rocq_report.json) |
-| Total Rocq source | `5,008` lines across `9` `.v` files (max `911` lines per file) | [rocq/](./rocq) |
-| Extracted OCaml | `1,996` lines (`.ml`) / `595` lines (`.mli`), `0` `Obj.magic`/`assert false`/`==`/`ref`/`:=`/`Float.` | [apron_glue_core_rocq.ml](./rocq/extracted/apron_glue_core_rocq.ml) |
+| Total Rocq source | `4,984` lines across `9` `.v` files (max `911` lines per file) | [rocq/](./rocq) |
+| Extracted OCaml | `2,204` lines (`.ml`) / `595` lines (`.mli`), `0` `Obj.magic`/`assert false`/`==`/`ref`/`:=`/`Float.` | [apron_glue_core_rocq.ml](./rocq/extracted/apron_glue_core_rocq.ml) |
 | Negative witnesses | `12` (`9` `class=bug` covering `DEF-APRON-01`..`DEF-APRON-05` + `3` `class=trap`) | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) |
 | C99 differential oracle (Part A) | `36` programs, `71` concrete records, 4-way `gcc`/`clang` (`-O2`/`-O0`) + ASan/UBSan clean | [diff_report.json](./diff/diff_report.json) |
 | Live Eva + reproducers (Part B) | `5 / 5` live reproducers reproduced (`apron-upstream-replay` / compiled Eva) and sound under `apron-glue` | [live/](./diff/live) |
@@ -33,7 +52,7 @@ See [PLAN_APRON_GLUE_VERIFIED.md](../docs/PLAN_APRON_GLUE_VERIFIED.md) for the d
 - [rocq/ApronGlueApi.v](./rocq/ApronGlueApi.v) (`157` lines): Unified OCaml extraction facade exporting verified translation, domain transfers, `BoxManager`, and location/context product operations.
 - [rocq/ApronGlueCompCertBridge.v](./rocq/ApronGlueCompCertBridge.v) (`353` lines): Direct upstream CompCert `3.18` (`compcert.lib.*`, `compcert.common.*`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`) semantics bridge linking C99 wraparound, division/modulo, expression/condition lowering, assignment, conditional branch, and scope/call frame updates to `ClightBigstep.exec_stmt`.
 - [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (`548` lines): `12` machine-checked `refute_buggy_*` / `fixed_*` theorem pairs (`24` theorems) covering all `5` confirmed upstream defect families and `3` design traps.
-- [rocq/Extract.v](./rocq/Extract.v) (`312` lines): `78` `Print Assumptions` audits and OCaml extraction to [rocq/extracted/apron_glue_core_rocq.ml](./rocq/extracted/apron_glue_core_rocq.ml) and [rocq/extracted/apron_glue_core_rocq.mli](./rocq/extracted/apron_glue_core_rocq.mli).
+- [rocq/Extract.v](./rocq/Extract.v) (`288` lines): `78` `Print Assumptions` audits and OCaml extraction to [rocq/extracted/apron_glue_core_rocq.ml](./rocq/extracted/apron_glue_core_rocq.ml) and [rocq/extracted/apron_glue_core_rocq.mli](./rocq/extracted/apron_glue_core_rocq.mli).
 - [rocq/zarith_shim.ml](./rocq/zarith_shim.ml): Byte-identical copy of [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
 - [rocq/verify.sh](./rocq/verify.sh): 6-gate offline verification script producing [rocq/rocq_report.json](./rocq/rocq_report.json).
 - [diff/c99_apron_glue_oracle.c](./diff/c99_apron_glue_oracle.c), [diff/gen_snippets.py](./diff/gen_snippets.py), [diff/live/](./diff/live), [diff/diff_probe.ml](./diff/diff_probe.ml), and [diff/run_diff.sh](./diff/run_diff.sh): 5-part offline differential suite producing [diff/diff_report.json](./diff/diff_report.json).
