@@ -128,7 +128,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
 | Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `47` | `3` | `0` | `0` | `2026-12-12` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Differential script (`diff/run_diff.sh`) | `50` | `48` | `2` | `0` | `0` | `2026-12-12` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -138,7 +138,6 @@ Scripts that did not pass:
 | :--- | :--- | :--- | :--- |
 | `Model_core` | differential | failed | `[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)` |
 | `Engine_core` | differential | failed | `[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)` |
-| `Taint_core` | differential | failed | `[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)` |
 <!-- END GENERATED: replay -->
 
 <!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->

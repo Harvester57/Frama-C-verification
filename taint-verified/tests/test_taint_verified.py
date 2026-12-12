@@ -350,6 +350,51 @@ def test_extraction_hygiene_and_api_ops() -> None:
     assert exported == expected, f"Mismatch: missing={expected - exported}, extra={exported - expected}"
 
 
+OPERATION_CHECK_KINDS = (
+    "property",
+    "reference",
+    "twin",
+    "lattice_law",
+    "non_interference",
+    "defect_contrast",
+)
+
+
+def _probe_definition(src: str, name: str) -> str:
+    """The text of a top-level definition of the probe, up to the next one."""
+    start = src.index(f"\nlet {name} ")
+    end = src.find("\nlet ", start + 1)
+    return src[start : end if end != -1 else len(src)]
+
+
+def _probe_called_ops() -> set[str]:
+    src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    return set(re.findall(r'mark "(api_[A-Za-z0-9_]+)"', _probe_definition(src, "exercise_all_86_ops")))
+
+
+@pytest.mark.unit
+def test_diff_probe_suite_lists_follow_the_code() -> None:
+    """An operation a suite list names is used in the function of that suite."""
+    src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    assert len(_probe_called_ops()) == 86
+    suites = {
+        "lattice_law_ops": "run_taint_core_lattice_and_ni",
+        "non_interference_ops": "run_taint_core_lattice_and_ni",
+        "defect_contrast_ops": "run_part_e_bug_contrasts",
+    }
+    for list_name, function in suites.items():
+        listed = re.findall(r'"(api_[A-Za-z0-9_]+)"', _probe_definition(src, list_name))
+        assert listed, list_name
+        body = _probe_definition(src, function)
+        for op in listed:
+            # z_var and z_byte build their zone with api_z_inject
+            used = f"T.{op}" in body or (op == "api_z_inject" and "z_var" in body)
+            assert used, f"{op} is in {list_name} but {function} does not use it"
+        assert set(listed) <= set(REQUIRED_TAINT_OPS)
+    kinds = re.findall(r'"([a-z_]+)"', _probe_definition(src, "op_check_kinds"))
+    assert tuple(kinds) == OPERATION_CHECK_KINDS
+
+
 @pytest.mark.unit
 def test_c99_oracle_structure() -> None:
     src = (DIFF_DIR / "c99_taint_oracle.c").read_text(encoding="utf-8")
@@ -369,10 +414,27 @@ def test_diff_report_parts_a_through_e() -> None:
     assert rep["schema_version"] == 1
     assert rep["status"] == "passed"
     assert rep["passed"] is True
-    assert rep["api_exported_ops"] == 86
-    assert rep["ops_tested"] == 86
+    assert rep["api_exported_ops"] == len(REQUIRED_TAINT_OPS)
+    assert rep["ops_tested"] == len(REQUIRED_TAINT_OPS)
     assert rep["api_ops_missing"] == []
     assert rep["api_ops_unexpected"] == []
+
+    # Per operation: an operation is asserted, or it is one of those the probe only calls.
+    checks = rep["part_e_operation_checks"]
+    assert checks["failures"] == 0
+    assert checks["failure_samples"] == []
+    assert checks["twin_control_cases_differing"] > 0
+    assert checks["compared_with_stock_frama_c"] == []
+    rows = {row["op"]: row["checks"] for row in checks["operations"]}
+    assert set(rows) == set(REQUIRED_TAINT_OPS)
+    called_only = set(checks["called_only"])
+    assert called_only == {op for op, kinds in rows.items() if not kinds}
+    assert called_only <= _probe_called_ops()
+    assert checks["asserted"] == len(rows) - len(called_only) == rep["ops_asserted"]
+    for op, kinds in rows.items():
+        for kind, counts in kinds.items():
+            assert kind in OPERATION_CHECK_KINDS, (op, kind)
+            assert counts["evaluated"] > 0 and counts["failed"] == 0, (op, kind)
 
     # Part A
     part_a = rep["part_a_oracle"]

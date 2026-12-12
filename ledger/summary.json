@@ -323,15 +323,10 @@
       "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
       "stage": "engine-verified",
       "status": "failed"
-     },
-     {
-      "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
-      "stage": "taint-verified",
-      "status": "failed"
      }
     ],
     "not_replayed": [],
-    "passed": 47,
+    "passed": 48,
     "stages_with_a_script": 50,
     "stages_without_a_script": []
    },

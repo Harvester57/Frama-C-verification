@@ -439,10 +439,9 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "97473ec113b5977d629bc9f34e1e739040b1cc9c509896c3887810fef74f4e0c",
-   "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
+   "inputs": "64727262d98b41ccfaeb77c051b8a3c7b753bf5796f7409f26f299526e2d6777",
    "script": "taint-verified/diff/run_diff.sh",
-   "status": "failed",
+   "status": "passed",
    "taken_on": "2026-12-12"
   },
   "traces-verified": {
