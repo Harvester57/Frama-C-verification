@@ -67,7 +67,7 @@
   },
   "evidence_tier": {"enum": [null, "cli", "probe", "proof"]},
   "evidence_state": {
-   "enum": ["met", "check-not-met", "no-control-run", "no-committed-expected-output", "not-run", "not-runnable-as-written", "no-reproducer-entry"]
+   "enum": ["met", "met-only-by-absence", "check-not-met", "no-control-run", "no-committed-expected-output", "not-run", "not-runnable-as-written", "no-reproducer-entry"]
   },
   "evidence_note": {"type": "string"},
   "confirmed": {"enum": [true, null]},

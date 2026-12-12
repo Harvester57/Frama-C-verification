@@ -2018,10 +2018,10 @@
      "reproduced_live": true
     }
    },
-   "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
-   "evidence_state": "met",
-   "evidence_tier": "cli",
+   "confirmed": null,
+   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -n",
+   "evidence_state": "met-only-by-absence",
+   "evidence_tier": null,
    "executed_run": {
     "commands": [
      {

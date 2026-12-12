@@ -66,6 +66,7 @@ CONTROL_FIELDS = ("controls", "control_commands", "control_command", "control")
 NOT_INPUTS = ("manifest.json", "diff_report.json")
 STATES = (
     "met",
+    "met-only-by-absence",
     "check-not-met",
     "no-control-run",
     "no-committed-expected-output",
@@ -88,6 +89,8 @@ _ALIAS_END = "May-aliases at the end of function main:"
 # Exit codes of a command that did not run to an answer of its own: timeout, not found, killed.
 NOT_AN_ANSWER = (124, 126, 127, 137)
 EXIT_ONLY = ("exit", "exit_eq", "exit_code", "exit_zero", "exit_nonzero", "timeout")
+# Checks on what the output must not contain: an output that says nothing meets them too.
+ABSENCE = ("absent", "stdout_not_contains", "status_not")
 SANITIZER_MARKS = ("ERROR: AddressSanitizer", "runtime error:", "UndefinedBehaviorSanitizer", "SUMMARY:")
 
 
@@ -449,14 +452,31 @@ def is_runnable(command: dict[str, Any]) -> bool:
     return command["kind"] == "cli" and "not_runnable" not in command
 
 
-def _met(run: dict[str, Any]) -> bool:
+def _answered(run: dict[str, Any], command: dict[str, Any]) -> bool:
+    """The command ran to an answer of its own: it started, was not killed, and was not cut by a limit of
+    time other than the one its stage commits for it."""
+    code = run["exit_code"]
+    if code in (126, 127, 137):
+        return False
+    return code != 124 or command.get("limit_seconds") is not None
+
+
+def _met(run: dict[str, Any], command: dict[str, Any]) -> bool:
     """Every committed check of the command was read by the ledger and met, and the command gave an answer."""
-    checks = run.get("checks", [])
-    return run["exit_code"] not in (126, 127, 137) and all(check.get("met") is True for check in checks)
+    return _answered(run, command) and all(check.get("met") is True for check in run.get("checks", []))
+
+
+def _output_kinds(command: dict[str, Any]) -> list[str]:
+    """The kinds of the checks a command commits on its output, exit codes aside."""
+    return [str(check.get("kind")) for check in command["checks"] if check.get("kind") not in EXIT_ONLY]
 
 
 def evidence_of(commands: list[dict[str, Any]], runs: list[dict[str, Any]]) -> tuple[str | None, str, str]:
-    """(tier, state, note) of a row from its commands and the current runs of them."""
+    """(tier, state, note) of a row from its commands and the current runs of them.
+
+    Tier `cli` needs a reproducer whose run met an output its stage commits, one of them being something
+    the output must show, and a control whose run met an output its stage commits and ended as committed.
+    """
     reproducers = [c for c in commands if c["role"] == "reproducer"]
     if not reproducers:
         return None, "no-reproducer-entry", "the row names no reproducer"
@@ -465,28 +485,42 @@ def evidence_of(commands: list[dict[str, Any]], runs: list[dict[str, Any]]) -> t
         reasons = sorted({c.get("not_runnable", "") for c in reproducers})
         return None, "not-runnable-as-written", "no reproducer of the row can be run as written: " + "; ".join(reasons)
     by_key = {(r["role"], r["text"]): r for r in runs}
-    ran = [by_key[("reproducer", c["text"])] for c in runnable if ("reproducer", c["text"]) in by_key]
+    ran = [(c, by_key[("reproducer", c["text"])]) for c in runnable if ("reproducer", c["text"]) in by_key]
     if not ran:
         return None, "not-run", "no current run of its command lines is on record"
-    for command in runnable:
-        run = by_key.get(("reproducer", command["text"]))
-        if run is None:
-            continue
-        if not any(check.get("kind") not in EXIT_ONLY for check in command["checks"]):
+    for command, run in ran:
+        if not _output_kinds(command):
             note = "the row commits no expected output for: " + command["text"][:90]
             return None, "no-committed-expected-output", note
-        if not _met(run):
+        if not _answered(run, command):
+            note = f"the command did not run to an answer of its own (exit {run['exit_code']}): {command['text'][:90]}"
+            return None, "check-not-met", note
+        if not _met(run, command):
             missed = next((c for c in run.get("checks", []) if c.get("met") is not True), {"kind": "exit code"})
             what = "is of a kind the ledger does not read" if missed.get("met") is None else "was not met"
             return None, "check-not-met", f"a check ({missed.get('kind')}) {what} for: {command['text'][:90]}"
+    if not any(kind not in ABSENCE for command, _ in ran for kind in _output_kinds(command)):
+        note = (
+            "the checks its reproducer commits are all on what the output must not contain, and an output that "
+            "says nothing meets them too: " + ran[0][0]["text"][:90]
+        )
+        return None, "met-only-by-absence", note
     controls = [
-        by_key[("control", c["text"])] for c in commands if c["role"] == "control" and ("control", c["text"]) in by_key
+        (c, by_key[("control", c["text"])])
+        for c in commands
+        if c["role"] == "control" and ("control", c["text"]) in by_key
     ]
     if not controls:
         return None, "no-control-run", "its reproducer met the committed checks; no control command line was run"
-    for run in controls:
-        if not _met(run):
+    for command, run in controls:
+        if not _met(run, command):
             return None, "check-not-met", "a check was not met for the control: " + run["text"][:90]
+        if run["exit_code"] != 0 and not any(check.get("kind") in EXIT_ONLY for check in command["checks"]):
+            note = f"the control ended with exit {run['exit_code']} and its stage commits no exit code for it: "
+            return None, "check-not-met", note + run["text"][:90]
+    if not any(_output_kinds(command) for command, _ in controls):
+        note = "its reproducer met the committed checks; no control that was run commits an expected output"
+        return None, "no-control-run", note
     note = (
         f"{len(ran)} reproducer and {len(controls)} control command lines ran on the image and met the committed checks"
     )
@@ -560,6 +594,9 @@ def record_of(
             "verified": None,
         }
     tier, state, note = evidence_of(commands, current)
+    if tier and not (stage_run and stage_run.get("status") == "passed" and stage_run.get("inputs_unchanged_since")):
+        # The ledger read the commands its own way; the stage's script is the other reading of the same row.
+        note += "; the stage's own differential script has no passed replay of its current inputs"
     ub_clean = None
     if executions and len(current_exec) == len(executions):
         ub_clean = all(
@@ -764,7 +801,9 @@ def totals_of(records: list[dict[str, Any]]) -> dict[str, Any]:
             sorted(Counter(_committed_checks(run) for run in ran).items())
         ),
         "command_lines_run_that_met_a_committed_expected_output": sum(
-            1 for run in ran if _committed_checks(run) == "expected_output" and _met(run)
+            1
+            for run in ran
+            if _committed_checks(run) == "expected_output" and all(c.get("met") is True for c in run["checks"])
         ),
         "rows_by_tier_and_reproducer_kinds": dict(
             sorted(

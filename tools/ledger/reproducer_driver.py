@@ -67,7 +67,8 @@ def main():
     results["frama_c"] = (out + err).decode("utf-8", "replace").strip().splitlines()[:1]
     results["frama_c_exit_code"] = code
 
-    # The commit of the source tree the image keeps, when it keeps one: what its Frama-C was built from.
+    # The commit of the source tree the image keeps, when it keeps one. That the installed Frama-C was
+    # built from it is not something a run can show.
     results["source_tree"] = None
     tree = jobs.get("source_tree")
     if tree and Path(tree, ".git").exists():

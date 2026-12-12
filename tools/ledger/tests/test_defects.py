@@ -211,6 +211,73 @@ def test_the_tier_needs_every_check_met_and_a_control() -> None:
     assert record(ROW, None, committed)["evidence_state"] == "not-run"
 
 
+def test_a_check_that_an_empty_output_meets_gives_no_tier() -> None:
+    """`absent` is met by a command that printed nothing: the row needs something its output must show."""
+    control = [{"kind": "contains", "text": "loop invariant"}]
+    met_control = [{**control[0], "met": True}]
+    absent: list[dict[str, Any]] = [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "loop invariant"}]
+    only_absent = record(ROW, runs_for([{**c, "met": True} for c in absent], met_control), manifest(absent, control))
+    assert (only_absent["evidence_tier"], only_absent["evidence_state"]) == (None, "met-only-by-absence")
+    assert only_absent["confirmed"] is None
+    for kind in ("stdout_not_contains", "status_not"):
+        other = [{"kind": kind, "text": "x", "prop": "x"}]
+        seen = record(ROW, runs_for([{**other[0], "met": True}], met_control), manifest(other, control))
+        assert seen["evidence_state"] == "met-only-by-absence"
+    shown: list[dict[str, Any]] = [*absent, {"kind": "contains", "text": "int main"}]
+    with_one_shown = record(ROW, runs_for([{**c, "met": True} for c in shown], met_control), manifest(shown, control))
+    assert (with_one_shown["evidence_tier"], with_one_shown["evidence_state"]) == ("cli", "met")
+
+
+def test_a_control_counts_only_with_an_output_its_stage_commits() -> None:
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    met = [{**reads[0], "met": True}]
+    exit_only = [{"kind": "exit", "expect": 0}]
+    weak = record(ROW, runs_for(met, [{**exit_only[0], "met": True}]), manifest(reads, exit_only))
+    assert (weak["evidence_tier"], weak["evidence_state"]) == (None, "no-control-run")
+    bare = record(ROW, runs_for(met, []), manifest(reads, []))
+    assert (bare["evidence_tier"], bare["evidence_state"]) == (None, "no-control-run")
+    # A control that failed for a reason of its own meets `absent` too: its exit code must be one its stage commits.
+    absent = [{"kind": "absent", "text": "0 alarms"}]
+    runs = runs_for(met, [{**absent[0], "met": True}])
+    runs["stages"]["s-verified"]["defects"]["bug_x"]["commands"][1]["exit_code"] = 1
+    failed = record(ROW, runs, manifest(reads, absent))
+    assert (failed["evidence_tier"], failed["evidence_state"]) == (None, "check-not-met")
+    assert "commits no exit code" in failed["evidence_note"]
+    committed_exit = [*absent, {"kind": "exit_nonzero"}]
+    runs = runs_for(met, [{**c, "met": True} for c in committed_exit])
+    runs["stages"]["s-verified"]["defects"]["bug_x"]["commands"][1]["exit_code"] = 1
+    assert record(ROW, runs, manifest(reads, committed_exit))["evidence_tier"] == "cli"
+
+
+def test_a_run_cut_by_a_limit_its_stage_did_not_commit_is_not_an_answer() -> None:
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    met = [{**reads[0], "met": True}]
+    cut = record(ROW, runs_for(met, met, code=124), manifest(reads, reads))
+    assert (cut["evidence_tier"], cut["evidence_state"]) == (None, "check-not-met")
+    assert "did not run to an answer" in cut["evidence_note"]
+    committed = manifest(reads, reads)
+    committed["commands"][0]["limit_seconds"] = 3
+    assert record(ROW, runs_for(met, met, code=124), committed)["evidence_tier"] == "cli"
+
+
+def test_a_tier_says_when_the_stage_script_has_no_passed_replay() -> None:
+    reads = [{"kind": "contains", "text": "0 alarms"}]
+    met = [{**reads[0], "met": True}]
+    folders = cast(defects.Folders, FakeFolders())
+
+    def with_replay(stage_run: dict[str, Any] | None) -> dict[str, Any]:
+        committed = manifest(reads, reads)
+        return defects.record_of(
+            "s-verified", "live_defects", ROW, {}, folders, committed, [], set(), {}, stage_run, runs_for(met, met)
+        )
+
+    passed = with_replay({"status": "passed", "inputs_unchanged_since": True})
+    assert passed["evidence_tier"] == "cli" and "no passed replay" not in passed["evidence_note"]
+    for other in (None, {"status": "failed", "inputs_unchanged_since": True}, {"status": "passed"}):
+        seen = with_replay(other)
+        assert seen["evidence_tier"] == "cli" and "no passed replay" in seen["evidence_note"]
+
+
 def test_a_run_of_changed_inputs_is_dropped() -> None:
     reads = [{"kind": "contains", "text": "0 alarms"}]
     committed = manifest(reads, reads)
