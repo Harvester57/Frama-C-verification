@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import ledgerlib
 import live_coverage
+import liveness
 import wiring
 import wiring_audit
 
@@ -122,17 +123,32 @@ def test_wiring_summary_keeps_what_the_fork_wrote(tmp_path: Path) -> None:
     }
     (fork / "verified" / "VERIFIED_MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
 
-    def site(file: str, line: int, rule: str, inside: str, callee: str = "") -> dict[str, Any]:
-        return {"file": file, "line": line, "rule": rule, "inside": inside, "callee": callee, "text": "..."}
+    def site(file: str, line: int, rule: str, inside: str, callee: str = "", within: str = "") -> dict[str, Any]:
+        named = [{"callee": callee or within, "line": line, "column": 2}] if callee or within else []
+        return {
+            "file": file,
+            "line": line,
+            "rule": rule,
+            "inside": inside,
+            "callee": callee,
+            "text": "...",
+            "applications": named,
+        }
 
     report = {
         "implementations_read": 4,
         "unreadable": [],
-        "sources": ["src/upstream.ml", "src/patched.ml", "src/demo_rocq.ml", "src/adapter.ml"],
+        # The build names a preprocessed file `x.pp.ml`, and writes files of its own (a lexer, a module alias).
+        "sources": [
+            "src/upstream.pp.ml", "src/patched.ml", "src/demo_rocq.ml", "src/adapter.ml", "src/lexer.ml",
+            "src/lib__.ml-gen",
+        ],
         "sites": [
             site("src/upstream.ml", 2, "identical_branches", "b"),  # upstream's own code: dropped
             site("src/patched.ml", 2, "constant_probe", "probe"),  # on a line the fork added: kept
             site("src/patched.ml", 3, "constant_arguments", "f", "Demo_rocq.api_f"),
+            # The same application under a second rule: still one application that is not live.
+            site("src/patched.ml", 3, "result_discarded", "f", within="Demo_rocq.api_f"),
             site("src/demo_rocq.ml", 2, "constant_probe", "probe"),  # inside an extracted module: dropped
         ],
         "values_calling_a_core": [
@@ -150,12 +166,15 @@ def test_wiring_summary_keeps_what_the_fork_wrote(tmp_path: Path) -> None:
     assert [(s["file"], s["rule"]) for s in result["sites"]] == [
         ("src/patched.ml", "constant_probe"),
         ("src/patched.ml", "constant_arguments"),
+        ("src/patched.ml", "result_discarded"),
     ]
     assert result["inputs"]["sources_by_origin"] == {"added": 1, "patched": 1, "upstream": 1}
     (function,) = result["functions"]
     assert function["callee"] == "Demo_rocq.api_f" and function["module"] == "Demo_rocq"
-    assert function["call_sites"] == 2 and function["flagged"] == {"constant_arguments": 1}
-    assert function["every_site_flagged_not_live"] is False  # one of the two call sites passes the caller's data
+    assert function["call_sites"] == 2
+    assert function["flagged"] == {"constant_arguments": 1, "result_discarded": 1}
+    # Two rules name one application; the other application passes the caller's data.
+    assert function["not_live_applications"] == 1 and function["every_site_flagged_not_live"] is False
     assert [c["value"] for c in function["callers"]] == ["g", "f"]
     assert result["totals"]["flagged_sites_by_rule"]["constant_probe"] == 1
     assert result["manifest_digest"] == "d" * 64
@@ -171,6 +190,17 @@ def _row(module: str, function: str, **kw: Any) -> dict[str, Any]:
         "calls": {}, "distinct_inputs": {}, "distinct_inputs_lower_bound": {},
     }  # fmt: skip
     return {**base, **kw}
+
+
+_CLEAN = {
+    "baseline": "the same tree",
+    "sections_identical": ["a", "b"],
+    "sections_different": {"manifest_audit": {"passed": [True, False]}},
+    "expected_differences": ["manifest_audit"],
+    "unexpected_differences": [],
+    "upstream_suites_identical": True,
+    "upstream_suites": {"baseline": {"total_cases": 3}, "instrumented": {"total_cases": 3}},
+}
 
 
 def _report(ml: bytes, mli: bytes) -> dict[str, Any]:
@@ -213,7 +243,7 @@ def test_coverage_record_speaks_only_for_the_files_that_were_measured(tmp_path: 
     (extracted / "demo_rocq.ml").write_bytes(ml)
     (extracted / "demo_rocq.mli").write_bytes(mli)
     (tmp_path / "ledger").mkdir()
-    reduced = live_coverage.reduce(_report(ml, mli))
+    reduced = live_coverage.reduce(_report(ml, mli), _CLEAN)
     (module,) = reduced["modules"]
     assert sorted(module["called"]) == ["api_live", "api_probe_only"]
     assert module["never_called"] == ["api_never"] and module["values"] == ["top"]
@@ -246,4 +276,137 @@ def test_coverage_import_refuses_counts_of_undeclared_functions() -> None:
     report = _report(b"", b"")
     report["recorded_but_not_declared"] = [["lib", "demo_rocq", "ghost"]]
     with pytest.raises(SystemExit):
-        live_coverage.reduce(report)
+        live_coverage.reduce(report, _CLEAN)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("change", [{"unexpected_differences": ["eva_domains"]}, {"upstream_suites_identical": False}])
+def test_coverage_import_refuses_a_run_that_changed_a_tally(change: dict[str, Any]) -> None:
+    """A wrapper that changes what Frama-C computes is a defect of the measurement, not a finding."""
+    with pytest.raises(SystemExit):
+        live_coverage.reduce(_report(b"", b""), {**_CLEAN, **change})
+    kept = live_coverage.reduce(_report(b"", b""), _CLEAN)["compared_with_the_uninstrumented_build"]
+    assert kept["sections_identical"] == 2 and kept["sections_different"] == ["manifest_audit"]
+
+
+# ---------------------------------------------------------------------------- classes
+
+
+def _measured(**calls: int) -> dict[str, Any]:
+    return {"measured": True, "calls": calls, "distinct_inputs": {kind: 9 for kind in calls}, "lower_bound": []}
+
+
+def _static(sites: int = 1, native: int = 0, **flagged: int) -> dict[str, Any]:
+    callers = [
+        {"file": "a.ml", "value": "f", "sites": sites, "references": sites, "results_core": 1, "results_native": native}
+    ]
+    not_live = sum(n for rule, n in flagged.items() if rule in wiring.NOT_LIVE_RULES)
+    return {
+        "call_sites": sites,
+        "references": sites,
+        "flagged": flagged,
+        "callers": callers,
+        "not_live_applications": not_live,
+    }
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("measured", "static", "differential", "expected"),
+    [
+        # Not in the fork, or never called by an analysis: a tested model at best.
+        (None, None, True, "C"),
+        (None, None, False, "D"),
+        (_measured(), _static(), True, "C"),
+        (_measured(loaded_code=40), _static(), True, "C"),  # a probe calls it: that is not an analysis
+        (_measured(other=3), None, False, "D"),
+        # Called by analyses, but every call site passes constants or drops the result.
+        (_measured(analysis_default=5), _static(sites=2, constant_arguments=1, result_discarded=1), True, "C"),
+        # Called by analyses, with something hand-written left around the call.
+        (_measured(analysis_default=5), _static(sites=2, constant_arguments=1), True, "B"),
+        (_measured(analysis_default=5), _static(native=1), True, "B"),
+        (_measured(analysis_default=5), _static(shadowed_binding=1), True, "B"),
+        (_measured(analysis_default=5), None, True, "B"),  # only extracted code calls it
+        # Called by analyses through values that return extracted results only.
+        (_measured(analysis_default=5, analysis_verified_domain=2), _static(), True, "A1"),
+        (_measured(analysis_verified_domain=2), _static(), True, "A2"),
+        (_measured(analysis_verified_domain=2, loaded_code=9), _static(partly_constant_record=1), True, "A2"),
+        # What a call counter cannot see.
+        ({"measured": False, "value": True}, _static(), True, "unmeasured"),
+        ({"measured": False}, _static(), True, "unmeasured"),
+    ],
+)
+def test_class_of_an_operation(
+    measured: dict[str, Any] | None, static: dict[str, Any] | None, differential: bool, expected: str
+) -> None:
+    result = liveness.classify(measured, static, differential)
+    assert result["class"] == expected and result["why"]
+    assert result["class"] in liveness.CLASSES
+
+
+@pytest.mark.unit
+def test_a_function_only_passed_on_is_not_class_a() -> None:
+    static = _static()
+    static["callers"] = [{"file": "a.ml", "value": "f", "sites": 0, "references": 1}]
+    static["call_sites"] = 0
+    result = liveness.classify(_measured(analysis_default=5), static, True)
+    assert result["class"] == "B" and "passed on" in result["why"]
+
+
+@pytest.mark.unit
+def test_a_function_called_only_from_the_opt_in_domains_is_a2_whatever_process_calls_it() -> None:
+    """A domain builds its hooks when the plug-in is loaded: every process calls them, opted in or not."""
+    static = _static()
+    static["callers"][0]["file"] = "plugins/verified_eva_domains/src/verified_octagon.ml"
+    result = liveness.classify(_measured(analysis_default=843, analysis_verified_domain=215), static, True)
+    assert result["class"] == "A2" and "opt-in" in result["why"]
+    static["callers"].append({**static["callers"][0], "file": "plugins/eva/src/engine/hooks.ml"})
+    assert liveness.classify(_measured(analysis_default=843), static, True)["class"] == "A1"
+
+
+@pytest.mark.unit
+def test_single_input_is_marked() -> None:
+    measured = _measured(analysis_default=50)
+    measured["distinct_inputs"] = {"analysis_default": 1}
+    assert liveness.classify(measured, _static(), True).get("single_input") is True
+    assert "single_input" not in liveness.classify(_measured(analysis_default=50), _static(), True)
+
+
+@pytest.mark.unit
+def test_classes_need_both_records_of_the_same_fork_state(tmp_path: Path) -> None:
+    ml, mli = b"let api_live x = x\n", b"val api_live : int -> int\n"
+    extracted = tmp_path / "demo-verified" / "rocq" / "extracted"
+    extracted.mkdir(parents=True)
+    (extracted / "demo_rocq.ml").write_bytes(ml)
+    (extracted / "demo_rocq.mli").write_bytes(mli)
+    (tmp_path / "ledger").mkdir()
+    stages = [{"dir": "demo-verified", "operations": {"stage_operations": ["api_live", "api_never"]}}]
+
+    missing = liveness.build(tmp_path, stages)
+    assert missing["measured"] is False and missing["classes"]["unmeasured"] == 2
+
+    (tmp_path / live_coverage.RECORD).write_text(
+        json.dumps(live_coverage.reduce(_report(ml, mli), _CLEAN)), encoding="utf-8"
+    )
+    audit = {
+        "manifest_digest": "e" * 64, "image": "sha256:image", "taken_on": "2026-12-12",
+        "inputs": {}, "totals": {}, "rules": {}, "method": "",
+        "functions": [
+            {"callee": "Demo_rocq.api_live", "module": "Demo_rocq", "function": "api_live", "call_sites": 1,
+             "references": 1, "flagged": {}, "not_live_applications": 0,
+             "callers": [{"file": "a.ml", "value": "f", "sites": 1, "references": 1, "results_core": 1, "results_native": 0}]},
+        ],
+    }  # fmt: skip
+    (tmp_path / wiring.REPORT).write_text(json.dumps(audit), encoding="utf-8")
+    different = liveness.build(tmp_path, stages)
+    assert different["measured"] is False and "different states" in different["why_not"]
+
+    audit["manifest_digest"] = "d" * 64
+    (tmp_path / wiring.REPORT).write_text(json.dumps(audit), encoding="utf-8")
+    built = liveness.build(tmp_path, stages)
+    assert built["measured"] is True
+    stage = built["by_stage"]["demo-verified"]
+    assert stage["operations"]["api_live"]["class"] == "A1"
+    assert stage["operations"]["api_never"]["class"] == "D"  # no differential report in this tree
+    assert stage["classes"] == {"A1": 1, "A2": 0, "B": 0, "C": 0, "D": 1, "unmeasured": 0}
+    assert built["classes"]["A1"] == 1

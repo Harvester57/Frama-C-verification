@@ -63,3 +63,12 @@ let through_an_alias x =
   R.api_f2i x
 
 let converted x = match Rte_core_rocq.api_f2i x with Some y -> string_of_int y | None -> "none"
+
+(* An alias declared inside a module of the file, as `CV_v.CV` in the fork's cvalue.ml. *)
+module Outer = struct
+  module Inner = struct
+    module R = Rte_core_rocq
+  end
+end
+
+let through_a_nested_alias x = Outer.Inner.R.api_f2i x

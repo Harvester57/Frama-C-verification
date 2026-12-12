@@ -1,5 +1,5 @@
 {
-  "note": "Rules wiring_audit must report inside each top-level value of cases.ml, how it must describe the values that call a core (results: core/native), and what it must count for some of them (references).",
+  "note": "Rules wiring_audit must report inside each top-level value of cases.ml, how it must describe the values that call a core (results: core/native), what it must count for some of them (references), and which applications of extracted functions a site must name (applications).",
   "sites": {
     "probe_ok": [
       "constant_probe",
@@ -61,7 +61,8 @@
     "one_live_field": [
       "partly_constant_record"
     ],
-    "passed_on": []
+    "passed_on": [],
+    "through_a_nested_alias": []
   },
   "results": {
     "thin": {
@@ -87,6 +88,10 @@
     "nb_calls": {
       "core": 0,
       "native": 2
+    },
+    "through_a_nested_alias": {
+      "core": 1,
+      "native": 0
     }
   },
   "references": {
@@ -107,6 +112,63 @@
         "sites": 1,
         "references": 1
       }
+    },
+    "through_a_nested_alias": {
+      "Rte_core_rocq.api_f2i": {
+        "sites": 1,
+        "references": 1
+      }
+    }
+  },
+  "applications": {
+    "ignored": {
+      "result_ignored": [
+        "Rte_core_rocq.api_f2i"
+      ]
+    },
+    "piped": {
+      "result_ignored": [
+        "Rte_core_rocq.api_f2i"
+      ]
+    },
+    "discarded": {
+      "result_discarded": [
+        "Cil_core_rocq.api_eval_binop"
+      ]
+    },
+    "service_roots": {
+      "constant_arguments": [
+        "Specialized_plugins_core_rocq.api_cg_service_roots"
+      ],
+      "result_discarded": [
+        "Specialized_plugins_core_rocq.api_cg_service_roots"
+      ]
+    },
+    "typed_discard": {
+      "result_discarded": [
+        "Rte_core_rocq.api_f2i"
+      ]
+    },
+    "same_arms": {
+      "identical_arms": [
+        "Rte_core_rocq.api_f2i"
+      ]
+    },
+    "unused": {
+      "result_unused": [
+        "Rte_core_rocq.api_f2i"
+      ]
+    },
+    "forward": {
+      "shadowed_binding": [
+        "Cil_core_rocq.api_eval_binop"
+      ]
+    },
+    "dummy_state": {
+      "dummy_identifier": []
+    },
+    "same_branches": {
+      "identical_branches": []
     }
   }
 }
