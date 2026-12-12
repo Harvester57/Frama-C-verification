@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Which extracted functions the verified fork calls while it analyses programs, as the ledger reads it.
 
-    python tools/ledger/live_coverage.py --import <live_coverage.json written in the fork>
+    python tools/ledger/coverage_run.py --fork ../frama-c-verified --image IMAGE --out-dir DIR
+    python tools/ledger/live_coverage.py --import DIR
 
-The fork measures this itself (`verified/scripts/coverage_instrument.py`): a generated wrapper around
-every extracted module counts the calls that cross its interface while the fork's assessment and the
-upstream test suites run. `--import` reduces that report to `ledger/live_coverage.json`, which is
-committed here because this repository cannot build the fork: the ledger build only reads it.
+`coverage_run.py` measures it in a container without network: a generated wrapper around every
+extracted module counts the calls that cross its interface while the fork's assessment and the
+upstream test suites run (`coverage_instrument.py`). `--import` reduces that run to
+`ledger/live_coverage.json`, which is committed here because the ledger build cannot run the fork:
+it only reads the record. A run whose instrumented build did not give the tallies of the
+uninstrumented one is refused.
 
 A measurement speaks for a stage only while the stage's extracted files are the ones that were
 measured. The record carries the SHA-256 of both files of every module, and `build` compares them
@@ -44,10 +47,20 @@ COPIED = (
 )
 
 
-def reduce(report: dict[str, Any]) -> dict[str, Any]:
-    """The fork's report with one entry per module: what was called, what never was, what cannot be."""
+def reduce(report: dict[str, Any], comparison: dict[str, Any]) -> dict[str, Any]:
+    """The run's report with one entry per module: what was called, what never was, what cannot be.
+
+    `comparison` is what `coverage_run.py` found when it compared the instrumented build with the
+    uninstrumented one; a run that changed a tally is not a measurement and is refused.
+    """
     if report.get("schema") != 2:
         raise SystemExit(f"coverage: unknown report schema {report.get('schema')!r}")
+    if comparison["unexpected_differences"] or not comparison["upstream_suites_identical"]:
+        raise SystemExit(
+            "coverage: the instrumented build did not behave as the uninstrumented one "
+            f"(sections {comparison['unexpected_differences']}, "
+            f"upstream suites identical: {comparison['upstream_suites_identical']})"
+        )
     if report["recorded_but_not_declared"]:
         raise SystemExit(
             f"coverage: the report holds counts of undeclared functions: {report['recorded_but_not_declared'][:3]}"
@@ -82,8 +95,18 @@ def reduce(report: dict[str, Any]) -> dict[str, Any]:
                 module["never_called"].append(row["function"])
     return {
         "schema": 1,
-        "source": "verified/scripts/coverage_instrument.py collect, in the fork; reduced by tools/ledger/live_coverage.py",
+        "source": "tools/ledger/coverage_run.py on a checkout of the fork; reduced by tools/ledger/live_coverage.py",
         **{key: report[key] for key in COPIED},
+        # The wrappers must not change what Frama-C computes: every tally of the instrumented build
+        # against the same tree built without them.
+        "compared_with_the_uninstrumented_build": {
+            "baseline": comparison["baseline"],
+            "sections_identical": len(comparison["sections_identical"]),
+            "sections_different": sorted(comparison["sections_different"]),
+            "expected_differences": comparison["expected_differences"],
+            "upstream_suites_identical": comparison["upstream_suites_identical"],
+            "upstream_suites": comparison["upstream_suites"]["instrumented"],
+        },
         "modules": [modules[key] for key in sorted(modules)],
     }
 
@@ -187,8 +210,10 @@ def build(root: Path, stage_operations: dict[str, list[str]]) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "--import":
-        report = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
-        ledgerlib.write_text(ledgerlib.REPO_ROOT / RECORD, ledgerlib.dump_json(reduce(report)))
+        run = Path(argv[1])
+        report = json.loads((run / "live_coverage.json").read_text(encoding="utf-8"))
+        comparison = json.loads((run / "comparison.json").read_text(encoding="utf-8"))
+        ledgerlib.write_text(ledgerlib.REPO_ROOT / RECORD, ledgerlib.dump_json(reduce(report, comparison)))
         print(f"wrote {RECORD}")
         return 0
     print(__doc__)

@@ -49,10 +49,18 @@ let core_values : (string, string) Hashtbl.t = Hashtbl.create 64
 let constants : (string, unit) Hashtbl.t = Hashtbl.create 64
 let key id = Ident.unique_name id
 
+(* Modules declared inside a module of the file: (enclosing module, name) -> what the name stands for.
+   The type checker leaves `Outer.Alias.f` as written; this resolves `Outer.Alias` to its target. *)
+let members : (string * string, Path.t) Hashtbl.t = Hashtbl.create 64
+
 let rec normalize (p : Path.t) : Path.t =
   match p with
   | Path.Pident id -> ( match Hashtbl.find_opt aliases (key id) with Some q -> q | None -> p)
-  | Path.Pdot (q, s) -> Path.Pdot (normalize q, s)
+  | Path.Pdot (q, s) -> (
+      let q = normalize q in
+      match q with
+      | Path.Pident id -> ( match Hashtbl.find_opt members (key id, s) with Some target -> target | None -> Path.Pdot (q, s))
+      | _ -> Path.Pdot (q, s))
   | Path.Papply (a, b) -> Path.Papply (normalize a, normalize b)
   | Path.Pextra_ty (q, e) -> Path.Pextra_ty (normalize q, e)
 
@@ -201,7 +209,18 @@ let returns_bool e =
 
 (* ------------------------------------------------------------------------ report *)
 
-type site = { rule : string; file : string; line : int; inside : string; callee : string; snippet : string }
+(* `applications`: the applications of extracted functions a site is about, as (callee, line, column).
+   A site about one call names that call; a site about an enclosing expression (a discarded
+   `let _ = ...`, a rebound value) names every application inside it. *)
+type site = {
+  rule : string;
+  file : string;
+  line : int;
+  inside : string;
+  callee : string;
+  snippet : string;
+  applications : (string * int * int) list;
+}
 
 type adapter = {
   a_file : string;
@@ -221,10 +240,38 @@ let references : (string * string * string, int) Hashtbl.t = Hashtbl.create 1024
 let current = ref "<module>"
 let source = ref ""
 
-let report rule (loc : Location.t) ?(callee = "") ?inside snippet =
+let position (loc : Location.t) = (loc.loc_start.pos_lnum, loc.loc_start.pos_cnum - loc.loc_start.pos_bol)
+
+let core_applications e =
+  let found = ref [] in
+  let expr sub x =
+    (match x.exp_desc with
+    | Texp_apply (f, _) -> (
+        match callee_name f with
+        | Some c ->
+            let line, column = position x.exp_loc in
+            found := (c, line, column) :: !found
+        | None -> ())
+    | _ -> ());
+    Tast_iterator.default_iterator.expr sub x
+  in
+  let it = { Tast_iterator.default_iterator with expr } in
+  it.expr it e;
+  List.sort_uniq compare !found
+
+let report rule (loc : Location.t) ?(callee = "") ?inside ?within snippet =
   let file = if loc.loc_start.pos_fname = "" then !source else loc.loc_start.pos_fname in
   let inside = Option.value ~default:!current inside in
-  sites := { rule; file; line = loc.loc_start.pos_lnum; inside; callee; snippet = clip snippet } :: !sites
+  let applications =
+    match within with
+    | Some e -> core_applications e
+    | None ->
+        if callee = "" then []
+        else
+          let line, column = position loc in
+          [ (callee, line, column) ]
+  in
+  sites := { rule; file; line = loc.loc_start.pos_lnum; inside; callee; snippet = clip snippet; applications } :: !sites
 
 (* --------------------------------------------------- where a value's results come from *)
 
@@ -298,6 +345,21 @@ let strip_module me =
 let add_alias id me =
   match (strip_module me).mod_desc with Tmod_ident (p, _) -> Hashtbl.replace aliases (key id) (normalize p) | _ -> ()
 
+let add_members outer me =
+  match (strip_module me).mod_desc with
+  | Tmod_structure str ->
+      List.iter
+        (fun item ->
+          match item.str_desc with
+          | Tstr_module { mb_id = Some inner; mb_expr; _ } ->
+              let target =
+                match (strip_module mb_expr).mod_desc with Tmod_ident (p, _) -> normalize p | _ -> Path.Pident inner
+              in
+              Hashtbl.replace members (key outer, Ident.name inner) target
+          | _ -> ())
+        str.str_items
+  | _ -> ()
+
 let pattern_name (p : pattern) = match p.pat_desc with Tpat_var (id, name, _) -> Some (id, name.txt) | _ -> None
 let lowercase_contains s sub =
   let s = String.lowercase_ascii s and n = String.length sub in
@@ -322,7 +384,11 @@ let learn =
     | None -> ()
   in
   let module_binding sub mb =
-    (match mb.mb_id with Some id -> add_alias id mb.mb_expr | None -> ());
+    (match mb.mb_id with
+    | Some id ->
+        add_alias id mb.mb_expr;
+        add_members id mb.mb_expr
+    | None -> ());
     Tast_iterator.default_iterator.module_binding sub mb
   in
   { Tast_iterator.default_iterator with value_binding; module_binding }
@@ -342,9 +408,10 @@ let expr sub e =
         (fun vb ->
           note_binding vb;
           match vb.vb_pat.pat_desc with
-          | Tpat_any when contains_core vb.vb_expr -> report "result_discarded" vb.vb_loc (text vb.vb_expr)
+          | Tpat_any when contains_core vb.vb_expr ->
+              report "result_discarded" vb.vb_loc ~within:vb.vb_expr (text vb.vb_expr)
           | Tpat_var (id, _, _) when is_core_call vb.vb_expr && not (occurs id body) ->
-              report "result_unused" vb.vb_loc (text vb.vb_expr)
+              report "result_unused" vb.vb_loc ~within:vb.vb_expr (text vb.vb_expr)
           | _ -> ())
         bindings
   | Texp_apply (f, args) -> (
@@ -363,17 +430,18 @@ let expr sub e =
             if List.exists is_partly_constant_record given then report "partly_constant_record" e.exp_loc ~callee (text e))
       | None -> (
           match (Option.map last_two (head_path f), given) with
-          | Some "Stdlib.ignore", [ a ] when contains_core a -> report "result_ignored" e.exp_loc (text e)
+          | Some "Stdlib.ignore", [ a ] when contains_core a -> report "result_ignored" e.exp_loc ~within:a (text e)
           | Some "Stdlib.|>", [ a; g ] when (match head_path g with Some p -> last_two p = "Stdlib.ignore" | None -> false)
                                             && contains_core a ->
-              report "result_ignored" e.exp_loc (text e)
+              report "result_ignored" e.exp_loc ~within:a (text e)
           | _ -> ()))
-  | Texp_sequence (first, _) when is_core_call first -> report "result_discarded" first.exp_loc (text first)
+  | Texp_sequence (first, _) when is_core_call first ->
+      report "result_discarded" first.exp_loc ~within:first (text first)
   | Texp_ifthenelse (_, a, Some b) when text a = text b -> report "identical_branches" e.exp_loc (text e)
   | Texp_match (scrutinee, (first :: _ :: _ as cases), _, _)
     when contains_core scrutinee
          && List.for_all (fun c -> c.c_guard = None && text c.c_rhs = text first.c_rhs) cases ->
-      report "identical_arms" e.exp_loc (text e)
+      report "identical_arms" e.exp_loc ~within:scrutinee (text e)
   | _ -> ());
   Tast_iterator.default_iterator.expr sub e
 
@@ -383,7 +451,7 @@ let value_binding sub vb =
     (match pattern_name vb.vb_pat with Some (_, name) -> current := name | None -> current := "_");
     note_binding vb;
     (match vb.vb_pat.pat_desc with
-    | Tpat_any when contains_core vb.vb_expr -> report "result_discarded" vb.vb_loc (text vb.vb_expr)
+    | Tpat_any when contains_core vb.vb_expr -> report "result_discarded" vb.vb_loc ~within:vb.vb_expr (text vb.vb_expr)
     | _ -> ());
     (match vb.vb_expr.exp_desc with
     | Texp_function ([ { fp_kind = Tparam_pat { pat_desc = Tpat_construct (_, c, [], _); _ }; _ } ], Tfunction_body body)
@@ -423,7 +491,7 @@ let structure sub (str : structure) =
               | Some (_, name) ->
                   (match Hashtbl.find_opt seen name with
                   | Some earlier when contains_core vb.vb_expr ->
-                      report "shadowed_binding" vb.vb_loc ~inside:name
+                      report "shadowed_binding" vb.vb_loc ~inside:name ~within:vb.vb_expr
                         (Printf.sprintf "%s is also bound at line %d" name earlier.loc_start.pos_lnum)
                   | _ -> ());
                   Hashtbl.replace seen name vb.vb_loc
@@ -477,11 +545,16 @@ let () =
   List.iter
     (fun path ->
       match Cmt_format.read_cmt path with
-      | exception _ -> unreadable := path :: !unreadable
+      | exception e -> unreadable := (path ^ ": " ^ Printexc.to_string e) :: !unreadable
       | info -> (
           match info.cmt_annots with
           | Implementation str ->
               incr read;
+              (* Identifier stamps restart in every compilation unit: what one file taught says nothing of the next. *)
+              Hashtbl.reset aliases;
+              Hashtbl.reset members;
+              Hashtbl.reset core_values;
+              Hashtbl.reset constants;
               source := Option.value ~default:path info.cmt_sourcefile;
               audited := !source :: !audited;
               current := "<module>";
@@ -504,6 +577,14 @@ let () =
                field "rule" (json_string s.rule);
                field "inside" (json_string s.inside);
                field "callee" (json_string s.callee);
+               field "applications"
+                 ("["
+                 ^ String.concat ", "
+                     (List.map
+                        (fun (c, line, column) ->
+                          obj [ field "callee" (json_string c); field "line" (string_of_int line); field "column" (string_of_int column) ])
+                        s.applications)
+                 ^ "]");
                field "text" (json_string s.snippet);
              ])
   in

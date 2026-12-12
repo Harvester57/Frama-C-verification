@@ -5,11 +5,16 @@ what concerns hand-written code that the fork added or changed, and joins it wit
 manifest:
 
   * a source file is `extracted` (a manifest entry of kind `extracted_core`: never audited),
-    `added` (absent from the upstream base commit), `patched` (present there and changed) or
-    `upstream` (unchanged);
+    `added` (absent from the upstream base commit), `patched` (present there and changed),
+    `upstream` (unchanged) or `generated` (written by the build: a module alias, a lexer, a parser);
+    a preprocessed file (`x.pp.ml`) counts as the file it was made from;
   * a rule that needs no core call (`identical_branches`, `constant_probe`, `dummy_identifier`)
     is kept only on a line the fork added, since upstream code has such lines of its own;
-  * every other rule is about a call to an extracted function and is kept wherever it is.
+  * every other rule is about calls to extracted functions and is kept wherever it is. A site names
+    the applications it is about (`applications`): the call itself, or every call inside a discarded
+    expression or a rebound value. A function counts as "every call flagged" when each of its
+    applications, identified by position, is named by a site of a rule under which the input or the
+    result is not the program's.
 
 The result is `ledger/wiring_audit.json`. It is produced on a machine that has the fork and the
 image, and committed: the ledger build reads it and never runs the audit.
@@ -99,6 +104,11 @@ def fork_changes(fork: Path, base: str) -> tuple[set[str], dict[str, set[int]]]:
     return upstream, lines
 
 
+def written(path: str) -> str:
+    """The file a person wrote, for a source name of the build (`x.pp.ml` is `x.ml` after preprocessing)."""
+    return path[: -len(".pp.ml")] + ".ml" if path.endswith(".pp.ml") else path
+
+
 def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> dict[str, Any]:
     manifest = json.loads((fork / MANIFEST).read_text(encoding="utf-8"))
     base = manifest["upstream_base_commit"]
@@ -107,10 +117,12 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
     upstream, changed = fork_changes(fork, base)
 
     def origin(path: str) -> str:
+        path = written(path)
         if path in extracted:
             return "extracted"
         if path not in upstream:
-            return "added"  # the upstream base has no such file: all of it is the fork's
+            # The upstream base has no such file: all of it is the fork's, unless the build wrote it.
+            return "added" if (fork / path).is_file() else "generated"
         return "patched" if path in changed else "upstream"
 
     sites = []
@@ -129,9 +141,13 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
     ]
     described = {(value["file"], value["value"]): value for value in values}
     flagged: dict[str, Counter[str]] = {}
+    not_live: dict[str, set[tuple[str, int, int]]] = {}
     for site in sites:
-        if site["callee"]:
-            flagged.setdefault(site["callee"], Counter())[site["rule"]] += 1
+        for application in site["applications"]:
+            flagged.setdefault(application["callee"], Counter())[site["rule"]] += 1
+            if site["rule"] in NOT_LIVE_RULES:
+                position = (site["file"], application["line"], application["column"])
+                not_live.setdefault(application["callee"], set()).add(position)
     functions: dict[str, dict[str, Any]] = {}
     for call in report["core_calls"]:
         if origin(call["file"]) == "extracted":
@@ -153,7 +169,7 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
     by_function = []
     for callee, entry in sorted(functions.items()):
         rules = dict(sorted(flagged.get(callee, {}).items()))
-        not_live = sum(count for rule, count in rules.items() if rule in NOT_LIVE_RULES)
+        dead = len(not_live.get(callee, ()))
         callers = sorted(entry["callers"], key=lambda c: (c["file"], c["value"]))
         by_function.append(
             {
@@ -163,13 +179,15 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
                 "call_sites": entry["call_sites"],
                 "references": entry["references"],
                 "callers": callers,
+                # Applications named by a site of each rule.
                 "flagged": rules,
-                # Every application is flagged by a rule under which the input or the result is not the program's.
-                "every_site_flagged_not_live": 0 < entry["call_sites"] <= not_live,
+                # Applications named by a site of a rule under which the input or the result is not the program's.
+                "not_live_applications": dead,
+                "every_site_flagged_not_live": 0 < entry["call_sites"] <= dead,
                 "callers_with_a_native_result": sum(1 for c in callers if c.get("results_native", 0) > 0),
             }
         )
-    audited = [path for path in report["sources"] if origin(path) != "extracted"]
+    audited = sorted({written(path) for path in report["sources"] if origin(path) not in ("extracted", "generated")})
     per_rule = Counter(site["rule"] for site in sites)
     thin = [v for v in values if v["results_core"] and not v["results_native"]]
     return {

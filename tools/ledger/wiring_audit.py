@@ -60,13 +60,25 @@ BUILD_AUDIT
 tar -xf /tmp/src/src.tar -C /tmp/work && cd /tmp/work || exit 90
 opam exec -- python3 verified/scripts/audit_manifest.py > /tmp/w/audit.log 2>&1 || { tail -5 /tmp/w/audit.log; exit 94; }
 opam exec -- dune build @install > /tmp/w/build.log 2>&1 || { tail -40 /tmp/w/build.log; exit 95; }
-find _build/default -name '*.cmt' -not -path '*/.ppx/*' | sort > /tmp/w/cmts.txt
-cd _build/default && /tmp/w/wiring_audit --out /tmp/w/report.json --cmt-list /tmp/w/cmts.txt || exit 93
+cd _build/default || exit 90
+find . -name '*.cmt' -not -path '*/.ppx/*' | sed 's|^\./||' | sort > /tmp/w/cmts.txt
+/tmp/w/wiring_audit --out /tmp/w/report.json --cmt-list /tmp/w/cmts.txt || exit 93
 wc -l < /tmp/w/cmts.txt > /tmp/w/cmt_count.txt
+find /tmp/work -name '*.ml' -not -path '*/_build/*' | wc -l > /tmp/w/ml_count.txt
 """
 
 
-def _run(command: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
+def unread(report: dict[str, Any]) -> list[str]:
+    """Why a report cannot be used: a typed tree the audit could not read, or none read at all."""
+    problems = [f"unreadable typed tree: {item}" for item in report["unreadable"][:5]]
+    if len(report["unreadable"]) > 5:
+        problems.append(f"... and {len(report['unreadable']) - 5} more unreadable typed trees")
+    if not report["implementations_read"]:
+        problems.append("the audit read no implementation")
+    return problems
+
+
+def run(command: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
     return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
@@ -74,7 +86,7 @@ def offline(
     image: str, sources: dict[str, Path | bytes], script: str, wanted: list[str]
 ) -> tuple[int, str, dict[str, bytes]]:
     """Run `script` in a container without network; `sources` land in /tmp/src, `wanted` come back from /tmp/w."""
-    created = _run(["docker", "create", "--network=none", "--entrypoint", "bash", image, "-lc", script])
+    created = run(["docker", "create", "--network=none", "--entrypoint", "bash", image, "-lc", script])
     if created.returncode != 0:
         return 2, created.stderr[-400:], {}
     container = created.stdout.strip()
@@ -105,7 +117,7 @@ def offline(
                         found[name] = member.read()
         return ran.returncode, log, found
     finally:
-        _run(["docker", "rm", "-f", container])
+        run(["docker", "rm", "-f", container])
 
 
 def by_value(report: dict[str, Any], source: str) -> tuple[dict[str, list[str]], dict[str, dict[str, int]]]:
@@ -132,7 +144,7 @@ def run_fixtures(image: str) -> tuple[list[str], dict[str, Any]]:
     report = json.loads(found["report.json"])
     expected = json.loads(ledgerlib.read_text(FIXTURES / "expected.json"))
     rules, results = by_value(report, "cases.ml")
-    problems = []
+    problems = unread(report)
     for name, wanted in expected["sites"].items():
         if rules.get(name, []) != sorted(wanted):
             problems.append(f"{name}: reports {rules.get(name, [])}, expected {sorted(wanted)}")
@@ -146,6 +158,16 @@ def run_fixtures(image: str) -> tuple[list[str], dict[str, Any]]:
         for call in report["core_calls"]
         if call["file"].endswith("cases.ml")
     }
+    named: dict[tuple[str, str], list[str]] = {}
+    for site in report["sites"]:
+        if site["file"].endswith("cases.ml"):
+            named.setdefault((site["inside"], site["rule"]), []).extend(a["callee"] for a in site["applications"])
+    for name, rules_wanted in expected["applications"].items():
+        for rule, wanted in rules_wanted.items():
+            if sorted(named.get((name, rule), [])) != sorted(wanted):
+                problems.append(
+                    f"{name}: {rule} names {sorted(named.get((name, rule), []))}, expected {sorted(wanted)}"
+                )
     for name, callees in expected["references"].items():
         for callee, wanted in callees.items():
             if counted.get((name, callee)) != wanted:
@@ -155,7 +177,7 @@ def run_fixtures(image: str) -> tuple[list[str], dict[str, Any]]:
 
 def pack(fork: Path) -> tuple[bytes, int]:
     """The fork's working tree as a tar archive: tracked files as on disk, modes of the git index."""
-    listed = _run(["git", "-C", str(fork), "ls-files", "-s", "-z"]).stdout.split("\0")
+    listed = run(["git", "-C", str(fork), "ls-files", "-s", "-z"]).stdout.split("\0")
     packed = io.BytesIO()
     count = 0
     with tarfile.open(fileobj=packed, mode="w") as tar:
@@ -196,6 +218,7 @@ def main() -> int:
     parser.add_argument("--fork", type=Path, default=ledgerlib.REPO_ROOT.parent / "frama-c-verified")
     parser.add_argument("--out", type=Path, default=ledgerlib.REPO_ROOT / REPORT)
     parser.add_argument("--raw", type=Path, default=None, help="also write the audit's own report here")
+    parser.add_argument("--report", type=Path, default=None, help="reduce this report of an earlier run: no build")
     args = parser.parse_args()
     if args.command == "fixtures":
         problems, report = run_fixtures(args.image)
@@ -209,20 +232,47 @@ def main() -> int:
             else f"fixtures: {len(problems)} differences"
         )
         return 1 if problems else 0
+    image = run(["docker", "image", "inspect", "--format", "{{.Id}}", args.image]).stdout.strip()
+    if not image.startswith("sha256:"):
+        print(f"no such image: {args.image}")
+        return 1
+    if args.report:
+        import wiring
+
+        report = json.loads(args.report.read_text(encoding="utf-8"))
+        if unread(report):
+            print("\n".join(unread(report)))
+            return 1
+        result = wiring.summarize(report, args.fork, manifest_digest(args.fork), image)
+        ledgerlib.write_text(args.out, ledgerlib.dump_json(result))
+        print(f"wrote {args.out}")
+        return 0
     archive, count = pack(args.fork)
     print(f"packed {count} files of {args.fork}", flush=True)
     script = _FORK.replace("BUILD_AUDIT", _BUILD_AUDIT)
     sources: dict[str, Path | bytes] = {"wiring_audit.ml": AUDIT, "src.tar": archive}
-    code, log, found = offline(args.image, sources, script, ["report.json", "cmt_count.txt"])
+    code, log, found = offline(args.image, sources, script, ["report.json", "cmt_count.txt", "ml_count.txt"])
     if code != 0 or "report.json" not in found:
         print(f"the audit did not run (exit {code}): {log[-2500:]}")
         return 1
     if args.raw:
         args.raw.write_bytes(found["report.json"])
-    print(f"audit read {found.get('cmt_count.txt', b'?').decode().strip()} typed trees", flush=True)
+    report = json.loads(found["report.json"])
+    print(
+        f"typed trees listed: {found.get('cmt_count.txt', b'?').decode().strip()}; "
+        f"implementations read: {report['implementations_read']}; "
+        f".ml files in the tree: {found.get('ml_count.txt', b'?').decode().strip()}",
+        flush=True,
+    )
+    problems = unread(report)
+    if problems:
+        # A record of what the audit could not read would read as "nothing flagged".
+        print("\n".join(problems))
+        print("no record written")
+        return 1
     import wiring  # the post-processing lives with the ledger code: it needs the manifest and the stages
 
-    result = wiring.summarize(json.loads(found["report.json"]), args.fork, manifest_digest(args.fork), args.image)
+    result = wiring.summarize(report, args.fork, manifest_digest(args.fork), image)
     ledgerlib.write_text(args.out, ledgerlib.dump_json(result))
     print(f"wrote {args.out}")
     return 0
