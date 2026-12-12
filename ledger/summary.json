@@ -500,11 +500,11 @@
   "path": "ledger/hooks.json",
   "stages_named": 30,
   "totals": {
-   "declared": 341,
+   "declared": 340,
    "declared_by_several_modules": 0,
-   "functions_named": 369,
+   "functions_named": 368,
    "rows": 307,
-   "rows_naming_a_function": 243,
+   "rows_naming_a_function": 242,
    "tables": 29
   }
  },
@@ -525,8 +525,8 @@
   "classes": {
    "A1": 161,
    "A2": 57,
-   "B": 521,
-   "C": 2543,
+   "B": 520,
+   "C": 2544,
    "D": 0,
    "unmeasured": 194
   },
@@ -560,7 +560,7 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 43,
+    "call_counts_differing": 50,
     "functions_compared": 15763,
     "taken_on": "2026-12-12"
    },
@@ -606,16 +606,17 @@
     "directories": 14,
     "directories_instrumented": 13,
     "functions": 16423,
-    "functions_called_in_a_default_analysis": 721,
-    "functions_called_in_an_analysis": 935,
+    "functions_called_in_a_default_analysis": 720,
+    "functions_called_in_an_analysis": 934,
     "functions_called_in_an_analysis_only_with_a_test_module": 13,
-    "functions_called_in_an_analysis_with_one_input": 128,
+    "functions_called_in_an_analysis_with_one_input": 127,
     "functions_called_only_by_loaded_code_or_other": 79,
     "functions_called_only_with_a_verified_domain": 201,
-    "functions_never_called": 14749,
+    "functions_never_called": 14750,
     "functions_not_instrumented": 660,
     "modules": 51,
-    "values": 968
+    "values": 968,
+    "values_in_nested_modules": 1737
    },
    "upstream_test_files_naming_extracted_code": []
   },
@@ -625,7 +626,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "ead7719091de94ae5a8085bfb89ae782f6dedc921c32d1bff07c23cc041cad25",
+  "manifest_digest": "edf159d93200b3d5d3afca0c3569a1d6fcc06d0689740b0265e040547bcb8a1f",
   "measured": true,
   "reasons": {
    "A1": {
@@ -635,18 +636,18 @@
     "opt_in_callers": 57
    },
    "B": {
-    "hand_written_beside": 521
+    "hand_written_beside": 520
    },
    "C": {
     "absent": 81,
     "every_application_not_live": 45,
-    "not_called": 2417
+    "not_called": 2418
    },
    "unmeasured": {
     "constant": 194
    }
   },
-  "single_input": 98,
+  "single_input": 97,
   "stages_in_the_fork": 48,
   "stages_stale": [],
   "taken_on": {
@@ -688,9 +689,9 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1386,
-    "extracted_functions_applied": 1068,
-    "extracted_values_named": 1174,
+    "call_sites": 1385,
+    "extracted_functions_applied": 1067,
+    "extracted_values_named": 1173,
     "flagged_sites": 200,
     "flagged_sites_by_rule": {
      "constant_arguments": 126,
@@ -709,10 +710,10 @@
     },
     "functions_with_a_flagged_site": 142,
     "functions_with_every_site_flagged_not_live": 75,
-    "references": 1563,
-    "values_calling_an_extracted_function": 979,
+    "references": 1562,
+    "values_calling_an_extracted_function": 978,
     "values_returning_only_core_results": 355,
-    "values_with_a_native_result": 624
+    "values_with_a_native_result": 623
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
@@ -721,8 +722,8 @@
   "liveness_class": {
    "A1": 161,
    "A2": 57,
-   "B": 521,
-   "C": 2543,
+   "B": 520,
+   "C": 2544,
    "D": 0,
    "unmeasured": 194
   },

@@ -1,8 +1,11 @@
 {
   "passed": true,
   "core_count": 46,
-  "v8a_defects_wired": 45,
-  "build_seconds": 50.849,
+  "v8a_defects_wired": 44,
+  "issues_fixed_by_upstream_code": [
+    229
+  ],
+  "build_seconds": 52.545,
   "composition": {
     "passed": true,
     "subpatch_count": 4,
@@ -84,9 +87,14 @@
       "controls_ok": 23
     },
     "WpVc_core": {
-      "total": 7,
-      "fixed": 7,
-      "controls_ok": 7
+      "total": 6,
+      "fixed": 6,
+      "controls_ok": 6
+    },
+    "upstream_fix": {
+      "total": 1,
+      "fixed": 1,
+      "controls_ok": 1
     },
     "WpRegionWhy3_core": {
       "total": 15,
@@ -718,7 +726,7 @@
     {
       "issue": 229,
       "id": "vc-229-tac-overflow-lower",
-      "core": "WpVc_core",
+      "core": "upstream_fix",
       "subpatch": "wp_vc_full",
       "failure_class": "soundness",
       "phase": "patched",

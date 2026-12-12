@@ -2234,7 +2234,7 @@
     [
      "`#229`",
      "`plugins/wp/src/TacOverflow.ml` (`select`)",
-     "`Wp_vc_core_rocq.api_tac_overflow` (emits strict `< min` lower-bound overflow condition instead of `<= min`)"
+     "None (the file is replaced by upstream's own fix of the Lower case, upstream commit `bc11f96c56`; it calls no extracted code)"
     ],
     [
      "`#230`",
@@ -2247,7 +2247,7 @@
      "`Wp_vc_core_rocq.api_tac_separated` (adds `EmptyLeft`/`EmptyRight` cases `n <= 0`, `m <= 0` and guards `OverLap` with `0 < n /\\ 0 < m`)"
     ]
    ],
-   "section": "3.2 `WpVc_core` (`7` Issues: `#219`, `#220`, `#227`--`#230`, `#234`) via `wp_vc_full.patch`"
+   "section": "3.2 `WpVc_core` (`6` Issues: `#219`, `#220`, `#227`, `#228`, `#230`, `#234`; `#229` by upstream's own fix) via `wp_vc_full.patch`"
   },
   {
    "align": [

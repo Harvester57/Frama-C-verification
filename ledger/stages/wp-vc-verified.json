@@ -22,12 +22,11 @@
    "Wp_vc_core_rocq.api_tac_compute_ite",
    "Wp_vc_core_rocq.api_tac_congruence",
    "Wp_vc_core_rocq.api_tac_nf_xor",
-   "Wp_vc_core_rocq.api_tac_overflow",
    "Wp_vc_core_rocq.api_tac_separated",
    "Wp_vc_core_rocq.api_tac_split",
    "Wp_vc_core_rocq.filter_step"
   ],
-  "rows": 10
+  "rows": 9
  },
  "number": 38,
  "operations": {
@@ -43,8 +42,8 @@
    "classes": {
     "A1": 0,
     "A2": 0,
-    "B": 9,
-    "C": 43,
+    "B": 8,
+    "C": 44,
     "D": 0,
     "unmeasured": 0
    },
@@ -56,7 +55,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 239,
-     "functions_called": 18,
+     "functions_called": 17,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_vc_core_rocq",
@@ -289,13 +288,9 @@
      "why": "applications flagged: partly_constant_record (1); 1 of 1 calling values have a result not derived from it"
     },
     "api_tac_overflow": {
-     "calls": {
-      "analysis_default": 2
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_range": {
      "class": "C",
@@ -365,7 +360,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 6,
+   "single_input": 5,
    "stale": false,
    "upstream_models_called": []
   },
