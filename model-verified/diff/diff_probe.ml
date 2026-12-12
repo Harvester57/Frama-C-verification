@@ -901,7 +901,8 @@ let record_prec p = function
   | Incomp -> p.incomparable <- p.incomparable + 1
 
 let under_ops =
-  [ "api_ab_to_bytes_under"; "api_loc_enumerate_bits_under"; "api_loc_enumerate_valid_bits_under"; "api_z_link" ]
+  [ "api_ab_to_bytes_under"; "api_loc_enumerate_bits_under"; "api_loc_enumerate_valid_bits_under"; "api_z_link";
+    "api_loc_enumerate_bits_under_ext"; "api_loc_enumerate_valid_bits_under_ext" ]
 
 let guard f = try Ok (f ()) with Stack_overflow -> Error "Stack_overflow" | exn -> Error (clean_exn exn)
 
@@ -1620,6 +1621,311 @@ let loc_suite ctx =
   done
 
 (* ------------------------------------------------------------------------ *)
+(* Suite 2b: locations whose offsets may be a set (Locations on small Ival   *)
+(* sets).  The reference semantics is that of Suite 2, taken on the points   *)
+(* of the set; Frama-C receives the same offsets as an Ival built by joining *)
+(* singletons.  A set such as {0; 32; 96} is not the image of any location   *)
+(* of Suite 2.                                                               *)
+(* ------------------------------------------------------------------------ *)
+
+let ext_points_in iv lo hi =
+  match iv with
+  | M.IExtBot -> []
+  | M.IExtSet l -> List.sort_uniq Z.compare (List.filter (fun o -> Z.leq lo o && Z.leq o hi) l)
+  | M.IExtItv (a, b, r, m) -> ival_points_in (M.IRange (a, b, r, m)) lo hi
+
+let ext_is_bounded = function M.IExtItv (lo, hi, r, m) -> ival_is_bounded (M.IRange (lo, hi, r, m)) | _ -> true
+
+let gamma_ext_ival_ref iv o =
+  match iv with
+  | M.IExtBot -> false
+  | M.IExtSet l -> List.exists (Z.equal o) l
+  | M.IExtItv (lo, hi, r, m) -> gamma_ival_ref (M.IRange (lo, hi, r, m)) o
+
+let ext_find a b =
+  match a with
+  | M.ABExtMap l -> List.find_opt (fun (k, _) -> Z.equal k (z b)) l |> Option.map snd
+  | M.ABExtTop _ -> None
+
+let gamma_addr_ext_ref a b o =
+  match a with
+  | M.ABExtTop (bs, _) -> bs_mem_ref b bs
+  | M.ABExtMap _ -> ( match ext_find a b with Some iv -> gamma_ext_ival_ref iv o | None -> false)
+
+let addr_ext_set a = pset (gamma_addr_ext_ref a)
+
+(* a bound offset is not bottom: neither IExtBot nor the empty set *)
+let wf_ext_ival_ref = function
+  | M.IExtBot | M.IExtSet [] -> false
+  | M.IExtSet _ -> true
+  | M.IExtItv (lo, hi, r, m) -> wf_ival_ref (M.IRange (lo, hi, r, m))
+
+let wf_addr_ext_ref = function
+  | M.ABExtTop (bs, _) -> wf_bs_ref bs
+  | M.ABExtMap l -> keys_sorted l && List.for_all (fun (b, iv) -> Z.geq b Z.zero && wf_ext_ival_ref iv) l
+
+let wf_loc_ext_ref (l : M.location_ext) =
+  wf_addr_ext_ref l.M.loc_ext_addr && match l.M.loc_ext_size with M.SValue n -> Z.geq n Z.zero | M.STop -> true
+
+(* Offsets of an extended address in base b (bounded window; None for a Top address). *)
+let ext_offsets a b =
+  match a with
+  | M.ABExtTop (bs, _) -> if bs_mem_ref b bs then None else Some []
+  | M.ABExtMap _ -> ( match ext_find a b with Some iv -> Some (ext_points_in iv (z (-1100)) (z 2100)) | None -> Some [])
+
+(* The embedding of the locations of Suite 2, written again here. *)
+let ext_of_ival_ref = function M.IBot -> M.IExtBot | M.IRange (lo, hi, r, m) -> M.IExtItv (lo, hi, r, m)
+
+let ext_of_addr_ref = function
+  | M.ABTop (bs, org) -> M.ABExtTop (bs, org)
+  | M.ABMap l -> M.ABExtMap (List.map (fun (b, iv) -> (b, ext_of_ival_ref iv)) l)
+
+let to_fc_ival_ext = function
+  | M.IExtBot -> Ival.bottom
+  | M.IExtSet l -> List.fold_left (fun acc o -> Ival.join acc (Ival.inject_singleton o)) Ival.bottom l
+  | M.IExtItv (lo, hi, rem, modu) -> Ival.inject_interval ~min:lo ~max:hi ~rem ~modu
+
+let to_fc_bits_ext ctx = function
+  | M.ABExtTop (M.BSTop, _) -> Bits.top
+  | M.ABExtTop (bs, _) -> Bits.inject_top_origin Origin.unknown (Base.SetLattice.project (to_fc_bs ctx bs))
+  | M.ABExtMap l -> List.fold_left (fun acc (b, iv) -> Bits.add (ctx.fcb (zi b)) (to_fc_ival_ext iv) acc) Bits.bottom l
+
+let to_fc_loc_ext ctx (l : M.location_ext) = Loc.make (to_fc_bits_ext ctx l.M.loc_ext_addr) (to_fc_size l.M.loc_ext_size)
+
+let pp_ext_ival = function
+  | M.IExtBot -> "bot"
+  | M.IExtSet l -> "{" ^ String.concat ";" (List.map Z.to_string l) ^ "}"
+  | M.IExtItv (lo, hi, r, m) ->
+    let o = function None -> "-" | Some x -> Z.to_string x in
+    Printf.sprintf "[%s..%s]%s%%%s" (o lo) (o hi) (Z.to_string r) (Z.to_string m)
+
+let pp_addr_ext = function
+  | M.ABExtTop (M.BSTop, _) -> "Top"
+  | M.ABExtTop (M.BSFin l, _) -> "Top{" ^ String.concat "," (List.map Z.to_string l) ^ "}"
+  | M.ABExtMap l -> "{" ^ String.concat ", " (List.map (fun (b, iv) -> "b" ^ Z.to_string b ^ ":" ^ pp_ext_ival iv) l) ^ "}"
+
+let pp_loc_ext (l : M.location_ext) = pp_addr_ext l.M.loc_ext_addr ^ "/" ^ pp_size l.M.loc_ext_size
+
+let rand_ext_ival () =
+  if rng_int 3 = 0 then (
+    (* any set of offsets, in any order one time in five *)
+    let l = List.init (rng_range 1 5) (fun _ -> z (if rng_int 4 = 0 then rng_range (-8) 136 else 8 * rng_range (-1) 17)) in
+    M.IExtSet (if rng_int 5 = 0 then l else List.sort_uniq Z.compare l))
+  else ext_of_ival_ref (rand_ival ())
+
+let rand_addr_ext () =
+  match rng_int 16 with
+  | 0 -> M.ABExtTop (M.BSTop, Z.zero)
+  | 1 -> M.ABExtTop (M.BSFin (List.map z (List.sort_uniq compare [ 0; pick valid_ids; pick valid_ids ])), Z.zero)
+  | 2 -> M.ABExtMap []
+  | _ ->
+    let ids = List.sort_uniq compare (List.init (if rng_int 3 = 0 then 2 else 1) (fun _ -> pick any_ids)) in
+    M.ABExtMap (List.map (fun b -> (z b, rand_ext_ival ())) ids)
+
+let loc_ext_suite ctx =
+  let env = ctx.env in
+  (* the enumeration bound of stock Frama-C (Offsetmap.plevel) *)
+  let plevel = z 200 in
+  let no_fc = (None : (unit -> unit) option) in
+  for i = 0 to random_cases + 12 do
+    (* the embedding: same points, and the image written in ext_of_addr_ref *)
+    let pa = if i = 0 then M.ABTop (M.BSTop, Z.zero) else if i = 1 then M.ABMap [] else rand_addr () in
+    let pl = { M.loc_addr = pa; loc_size = rand_size () } in
+    set_ctx (fun () -> Printf.sprintf "l=%s" (pp_loc pl));
+    let same_points what s =
+      match subset_detail what (addr_set pa) s with Some d -> Some d | None -> subset_detail (what ^ " (added)") s (addr_set pa)
+    in
+    run_case "api_addr_to_ext" ~mc:(fun () -> M.api_addr_to_ext pa) ~mc_wf:wf_addr_ext_ref ~pm:pp_addr_ext
+      ~mc_sound:(fun r ->
+          match same_points "addr_to_ext" (addr_ext_set r) with
+          | Some d -> Some d
+          | None -> ok_if (r = ext_of_addr_ref pa) "not the image of the address")
+      ~fc:no_fc ~fc_sound:(fun _ -> None) ~cmp:(fun _ _ -> Equal);
+    run_case "api_loc_to_ext" ~mc:(fun () -> M.api_loc_to_ext pl) ~mc_wf:wf_loc_ext_ref ~pm:pp_loc_ext
+      ~mc_sound:(fun r ->
+          match same_points "loc_to_ext" (addr_ext_set r.M.loc_ext_addr) with
+          | Some d -> Some d
+          | None ->
+            ok_if (r.M.loc_ext_addr = ext_of_addr_ref pa && r.M.loc_ext_size = pl.M.loc_size) "not the image of the location")
+      ~fc:no_fc ~fc_sound:(fun _ -> None) ~cmp:(fun _ _ -> Equal);
+    (* locations: Top, empty, the set {0; 32; 96}, images of Suite 2 locations, and sets *)
+    let a1 =
+      if i = 0 then M.ABExtTop (M.BSTop, Z.zero)
+      else if i = 1 then M.ABExtMap []
+      else if i = 2 then M.ABExtMap [ (z 1, M.IExtSet [ z 0; z 32; z 96 ]) ]
+      else if i mod 5 = 0 then ext_of_addr_ref pa
+      else rand_addr_ext ()
+    in
+    let a2 = rand_addr_ext () in
+    let l1 = { M.loc_ext_addr = a1; loc_ext_size = (if i = 2 then M.SValue (z 8) else rand_size ()) } in
+    let l2 = { M.loc_ext_addr = a2; loc_ext_size = rand_size () } in
+    let set1 = addr_ext_set a1 in
+    let fl1 () = to_fc_loc_ext ctx l1 in
+    set_ctx (fun () -> Printf.sprintf "l1=%s l2=%s" (pp_loc_ext l1) (pp_loc_ext l2));
+    let lset (l : M.location_ext) = addr_ext_set l.M.loc_ext_addr and fc_lset l = fc_bits_set ctx l.Loc.addr in
+    let lsz (l : M.location_ext) = match l.M.loc_ext_size with M.SValue n -> Some n | M.STop -> None in
+    let lcase ?attr name mcf fcf want =
+      run_case ?attr name ~mc:mcf ~mc_wf:wf_loc_ext_ref ~pm:pp_loc_ext ~mc_sound:(fun r -> want (lset r)) ~fc:(Some fcf)
+        ~fc_sound:(fun r -> want (fc_lset r)) ~cmp:(fun a b -> cmp_sets (lset a) (fc_lset b))
+    in
+    let lak = rand_ak () in
+    let isv_ok r =
+      if not r then None
+      else
+        match lsz l1 with
+        | None -> Some "valid with Top size"
+        | Some n ->
+          if not (checkable_ak lak n) then None
+          else (
+            match a1 with
+            | M.ABExtTop _ -> Some "valid on a garbled address"
+            | M.ABExtMap l ->
+              let bad = ref None in
+              List.iter (fun (b, iv) ->
+                  if not (ext_is_bounded iv) then bad := Some "valid on unbounded offsets"
+                  else List.iter (fun o -> if (not (surely_valid_acc_ref ctx lak n (zi b) o)) && !bad = None then
+                                     bad := Some (Printf.sprintf "(b%s,%s) not surely valid" (Z.to_string b) (Z.to_string o)))
+                      (ext_points_in iv (z (-100000)) (z 100000))) l;
+              !bad)
+    in
+    run_case "api_loc_is_valid_ext" ~mc:(fun () -> M.api_loc_is_valid_ext env lak l1) ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+      ~mc_sound:isv_ok ~fc:(Some (fun () -> Loc.is_valid (to_fc_loc_access lak) (fl1 ()))) ~fc_sound:isv_ok ~cmp:cmp_must;
+    let vp_bf = rng_bool () in
+    let vp_n = match lsz l1 with Some n -> n | None -> Z.zero in
+    let vp_need = pset (fun b o -> gamma_addr_ext_ref a1 b o && checkable_ak lak vp_n && possibly_valid_ref ctx lak vp_n b o
+                                   && (vp_bf || Z.equal (z_emod o (z 8)) Z.zero)) in
+    let vp_attr () =
+      let bad_base b =
+        match (env b).M.bi_validity with
+        | M.VKnown (lo, hi) -> Z.gt (Z.add lo (z_emod (Z.neg lo) (z 8))) (Z.succ hi)
+        | _ -> false
+      in
+      if (not vp_bf) && (match a1 with M.ABExtMap l -> List.exists (fun (b, _) -> bad_base b) l | M.ABExtTop (M.BSFin l, _) -> List.exists bad_base l | _ -> false)
+      then Some "bug_base_offset_for_validity_bitfield_false" else None
+    in
+    lcase ~attr:vp_attr "api_loc_valid_part_ext" (fun () -> M.api_loc_valid_part_ext env lak vp_bf l1)
+      (fun () -> Loc.valid_part (to_fc_loc_access lak) ~bitfield:vp_bf (fl1 ()))
+      (fun s -> match subset_detail "valid_part" vp_need s with Some d -> Some d | None -> subset_detail "reduce: valid_part" s set1);
+    let ext_card a =
+      match a with
+      | M.ABExtTop _ -> max_int
+      | M.ABExtMap l ->
+        if List.for_all (fun (_, iv) -> ext_is_bounded iv) l then
+          List.fold_left (fun n (_, iv) -> n + List.length (ext_points_in iv (z (-100000)) (z 100000))) 0 l
+        else max_int
+    in
+    let lcard_ok r = if r then ok_if (ext_card a1 <= 1) "cardinal_zero_or_one on several addresses" else None in
+    run_case "api_loc_cardinal_zero_or_one_ext" ~mc:(fun () -> M.api_loc_cardinal_zero_or_one_ext env l1) ~mc_wf:(fun _ -> true)
+      ~pm:string_of_bool ~mc_sound:lcard_ok ~fc:(Some (fun () -> Loc.cardinal_zero_or_one (fl1 ()))) ~fc_sound:lcard_ok ~cmp:cmp_must;
+    let fw = rng_bool () in
+    let vcard_ok r =
+      if not r then None
+      else
+        match lsz l1 with
+        | None -> None
+        | Some n ->
+          let ak = if fw then M.AKWrite else M.AKRead in
+          if not (checkable_ak ak n) then None
+          else (
+            match a1 with
+            | M.ABExtTop _ -> Some "valid_cardinal on garbled"
+            | M.ABExtMap l ->
+              let pts = List.concat_map (fun (b, iv) -> List.filter_map (fun o -> if possibly_valid_ref ctx ak n (zi b) o then Some (b, o) else None) (ext_points_in iv (z (-1000)) (z 10000))) l in
+              ok_if (List.length pts <= 1) (Printf.sprintf "%d possibly valid targets" (List.length pts)))
+    in
+    run_case "api_loc_valid_cardinal_zero_or_one_ext" ~mc:(fun () -> M.api_loc_valid_cardinal_zero_or_one_ext env fw l1) ~mc_wf:(fun _ -> true)
+      ~pm:string_of_bool ~mc_sound:vcard_ok ~fc:(Some (fun () -> Loc.valid_cardinal_zero_or_one ~for_writing:fw (fl1 ())))
+      ~fc_sound:vcard_ok ~cmp:cmp_must;
+    let keep = Array.init sample_bases (fun _ -> rng_bool ()) in
+    let f b = let i = zi b in i >= 0 && i < sample_bases && keep.(i) in
+    let ffc fb = let i = id_or_999 ctx fb in i < sample_bases && keep.(i) in
+    let filt = Array.mapi (fun k x -> x && keep.(k / n_offs)) set1 in
+    lcase "api_loc_filter_base_ext" (fun () -> M.api_loc_filter_base_ext f l1) (fun () -> Loc.filter_base ffc (fl1 ()))
+      (fun s -> match subset_detail "filter" filt s with Some d -> Some d | None -> subset_detail "reduce: filter" s set1);
+    (* overlaps *)
+    let partial = rng_bool () in
+    let l2 = if rng_int 3 = 0 then { l2 with M.loc_ext_addr = a1 } else l2 in
+    set_ctx (fun () -> Printf.sprintf "l1=%s l2=%s partial=%b ak=%s" (pp_loc_ext l1) (pp_loc_ext l2) partial
+                (match lak with M.AKRead -> "read" | M.AKWrite -> "write" | M.AKObjectPointer -> "objptr" | M.AKAnyPointer -> "anyptr"));
+    let ov_need =
+      match lsz l1, lsz l2 with
+      | Some n1, Some n2 ->
+        let found = ref false in
+        for b = 0 to sample_bases - 1 do
+          match ext_offsets l1.M.loc_ext_addr b, ext_offsets l2.M.loc_ext_addr b with
+          | Some o1s, Some o2s ->
+            List.iter (fun o1 -> List.iter (fun o2 ->
+                if Z.gt n1 Z.zero && Z.gt n2 Z.zero && Z.lt o1 (Z.add o2 n2) && Z.lt o2 (Z.add o1 n1)
+                   && ((not partial) || not (Z.equal o1 o2 && Z.equal n1 n2)) then found := true) o2s) o1s
+          | None, Some (_ :: _) | Some (_ :: _), None -> found := !found || (Z.gt n1 Z.zero && Z.gt n2 Z.zero)
+          | None, None -> found := !found || (Z.gt n1 Z.zero && Z.gt n2 Z.zero)
+          | _ -> ()
+        done;
+        !found
+      | _ -> false
+    in
+    let ov_ok r = if r then None else ok_if (not ov_need) "overlaps=false on overlapping locations" in
+    let ov_attr () =
+      (* partial mode, different sizes, and a common start offset *)
+      match lsz l1, lsz l2 with
+      | Some n1, Some n2 when partial && not (Z.equal n1 n2) ->
+        let common = ref false in
+        for b = 0 to sample_bases - 1 do
+          match ext_offsets l1.M.loc_ext_addr b, ext_offsets l2.M.loc_ext_addr b with
+          | Some o1s, Some o2s -> if List.exists (fun o -> List.exists (Z.equal o) o2s) o1s then common := true
+          | None, Some (_ :: _) | Some (_ :: _), None | None, None -> common := true
+          | _ -> ()
+        done;
+        if !common then Some "bug_locations_overlaps_partial_prefix" else None
+      | _ -> None
+    in
+    run_case "api_loc_overlaps_ext" ~attr:ov_attr ~mc:(fun () -> M.api_loc_overlaps_ext partial l1 l2) ~mc_wf:(fun _ -> true)
+      ~pm:string_of_bool ~mc_sound:ov_ok
+      ~fc:(Some (fun () -> Loc.overlaps ~partial (fl1 ()) (to_fc_loc_ext ctx l2))) ~fc_sound:ov_ok ~cmp:cmp_may;
+    (* enumerations.  [hits]: some offset o of the address in base b has bit p in [o, o+n). *)
+    let hits ?(valid = None) a n b p =
+      let rec go o =
+        Z.leq o p
+        && ((gamma_addr_ext_ref a b o && (match valid with None -> true | Some ak -> possibly_valid_ref ctx ak n b o)) || go (Z.succ o))
+      in
+      Z.gt n Z.zero && go (Z.succ (Z.sub p n))
+    in
+    let on_top (l : M.location_ext) b = match l.M.loc_ext_addr with M.ABExtTop (bs, _) -> bs_mem_ref b bs | M.ABExtMap _ -> false in
+    let covered ?(valid = None) (l : M.location_ext) = pset (fun b p ->
+        match l.M.loc_ext_size with
+        | M.STop -> on_top l b || (valid = None && (match ext_offsets l.M.loc_ext_addr b with Some (_ :: _) -> true | _ -> false))
+        | M.SValue n -> if on_top l b then valid = None && Z.gt n Z.zero else hits ~valid l.M.loc_ext_addr n b p) in
+    let under_cover ?(valid = None) (l : M.location_ext) = pset (fun b p ->
+        b < n_universe () && (not (is_weak_validity_ref (env (z b)).M.bi_validity)) &&
+        match l.M.loc_ext_size, l.M.loc_ext_addr with
+        | M.SValue n, M.ABExtMap _ -> hits ~valid l.M.loc_ext_addr n b p
+        | _ -> false) in
+    let zcase name mcf fcf mc_want fc_want =
+      run_case name ~mc:mcf ~mc_wf:wf_zone_ref ~pm:pp_zone ~mc_sound:(fun r -> mc_want (zone_set r)) ~fc:(Some fcf)
+        ~fc_sound:(fun r -> fc_want (fc_zone_set ctx r)) ~cmp:(fun a b -> cmp_sets (zone_set a) (fc_zone_set ctx b))
+    in
+    (* loc_enumerate_bits_ext_set_exact: one base bound to a set, a positive size *)
+    let exact = match a1, l1.M.loc_ext_size with M.ABExtMap [ (_, M.IExtSet _) ], M.SValue n -> Z.gt n Z.zero | _ -> false in
+    let enum_sound = subset_detail "enumerate_bits" (covered l1) in
+    zcase "api_loc_enumerate_bits_ext" (fun () -> M.api_loc_enumerate_bits_ext plevel l1) (fun () -> Loc.enumerate_bits (fl1 ()))
+      (fun s -> match enum_sound s with
+         | Some d -> Some d
+         | None -> if exact then subset_detail "enumerate_bits of a set (a bit outside it)" s (covered l1) else None)
+      enum_sound;
+    let under_sound r = subset_detail "enumerate_bits_under" r (under_cover l1) in
+    zcase "api_loc_enumerate_bits_under_ext" (fun () -> M.api_loc_enumerate_bits_under_ext plevel env l1)
+      (fun () -> Loc.enumerate_bits_under (fl1 ())) under_sound under_sound;
+    let ev_ak = pick [| M.AKRead; M.AKWrite |] in
+    let ev_need = match l1.M.loc_ext_size with M.SValue n when Z.gt n Z.zero -> covered ~valid:(Some ev_ak) l1 | _ -> pset (fun _ _ -> false) in
+    let ev_sound = subset_detail "enumerate_valid_bits" ev_need in
+    zcase "api_loc_enumerate_valid_bits_ext" (fun () -> M.api_loc_enumerate_valid_bits_ext plevel env ev_ak l1)
+      (fun () -> Loc.enumerate_valid_bits (to_fc_loc_access ev_ak) (fl1 ())) ev_sound ev_sound;
+    let vunder_sound r = subset_detail "enumerate_valid_bits_under" r (under_cover ~valid:(Some ev_ak) l1) in
+    zcase "api_loc_enumerate_valid_bits_under_ext" (fun () -> M.api_loc_enumerate_valid_bits_under_ext plevel env ev_ak l1)
+      (fun () -> Loc.enumerate_valid_bits_under (to_fc_loc_access ev_ak) (fl1 ())) vunder_sound vunder_sound
+  done
+
+(* ------------------------------------------------------------------------ *)
 (* Suite 3: Lmap_bitwise (bool lattice, both default_is_bottom values)      *)
 (* ------------------------------------------------------------------------ *)
 
@@ -1968,6 +2274,256 @@ module LmbSuite (L : LMB) (P : sig val dib : bool end) = struct
       let g = if dib then pick [| (fun x -> x); (fun _ -> false) |] else pick [| (fun x -> x); (fun _ -> false); (fun _ -> true) |] in
       lcase ctx "api_lmb_map" ~mc:(fun () -> M.api_lmb_map g m1) ~fc:(fun () -> L.map g (fm1 ()))
         ~want:(fun r -> if w1 = None then None else gamma_ref ctx r (fun bb pp -> g (f1 bb pp)));
+      (* ---- the bit offsetmap behind Offsetmap_bitwise: one segment, one value ---- *)
+      (* Frama-C keeps one segment per run of equal values: it is compared on the merged map *)
+      let rec merge_equal = function
+        | ((lo, _), x) :: ((_, hi), y) :: r when x = y -> merge_equal (((lo, hi), x) :: r)
+        | s :: r -> s :: merge_equal r
+        | [] -> []
+      in
+      let uniform x = Array.for_all (fun y -> y = Some x) (bo_arr bo1) in
+      List.iter (fun (bo, with_fc) ->
+          let single = (match bo with [ _ ] -> true | _ -> false) in
+          run_case "api_bo_is_single_interval" ~mc:(fun () -> M.api_bo_is_single_interval bo) ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+            ~mc_sound:(fun r ->
+                if r && not (uniform true || uniform false) then Some "one segment on two values"
+                else ok_if (r = single) "is_single_interval is not 'exactly one segment'")
+            ~fc:(if with_fc then Some (fun () -> L.LOffset.is_single_interval (fb1 ())) else None)
+            ~fc_sound:(fun r -> if r then ok_if (uniform true || uniform false) "single interval on two values" else None) ~cmp:cmp_must;
+          let siv_want = match bo with [ (_, x) ] -> Some x | _ -> None in
+          run_case "api_bo_single_interval_value" ~mc:(fun () -> M.api_bo_single_interval_value bo) ~mc_wf:(fun _ -> true) ~pm:pp_obool
+            ~mc_sound:(fun r -> ok_if (r = siv_want) "not the value of the only segment")
+            ~fc:(if with_fc then Some (fun () -> L.LOffset.single_interval_value (fb1 ())) else None)
+            ~fc_sound:(function Some x -> ok_if (uniform x) "single interval value on another content" | None -> None)
+            ~cmp:(fun a b -> if a = b then Equal else if a <> None then McT else FcT))
+        [ (bo1, false); (merge_equal bo1, true) ];
+      let sv = rng_bool () in
+      run_case "api_bo_is_same_value" ~mc:(fun () -> M.api_bo_is_same_value ops bo1 sv) ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+        ~mc_sound:(fun r -> ok_if (r = uniform sv) "is_same_value is not 'every bit has the value'")
+        ~fc:(Some (fun () -> L.LOffset.is_same_value (fb1 ()) sv))
+        ~fc_sound:(fun r -> if r then ok_if (uniform sv) "same value on another content" else None) ~cmp:cmp_must;
+      (* a write of [wsize] bits at each offset of a set, into a base valid on [0, sz-1] *)
+      let woffs =
+        if rng_int 3 = 0 then (
+          let wlo = rng_range (-2) (zi sz) and wm = pick [| 1; 2; 4; 8 |] in
+          M.IExtItv (Some (z wlo), Some (z (wlo + (wm * rng_int 4))), z_emod (z wlo) (z wm), z wm))
+        else M.IExtSet (List.sort_uniq Z.compare (List.init (rng_range 1 3) (fun _ -> z (rng_range (-2) (zi sz + 1)))))
+      in
+      let wsize = match rng_int 8 with 0 -> M.STop | 1 -> M.SValue Z.zero | _ -> M.SValue (z (pick [| 1; 1; 2; 4; 8 |])) in
+      let wexact = rng_bool () in
+      set_ctx (fun () -> Printf.sprintf "dib=%b bo1=%s offsets=%s size=%s exact=%b v=%b" dib (pp_bo bo1) (pp_ext_ival woffs) (pp_size wsize) wexact v);
+      let wpts = ext_points_in woffs (z (-64)) (z 256) in
+      let valid_offs n = List.filter (fun o -> Z.geq o Z.zero && Z.leq (Z.add o n) sz) wpts in
+      let write_want n =
+        let vo = valid_offs n in
+        let covered p = List.exists (fun o -> Z.leq o (z p) && Z.lt (z p) (Z.add o n)) vo in
+        let strong = wexact && (match vo with [ _ ] -> true | _ -> false) in
+        Array.mapi (fun p o -> if covered p then (if strong then v else o || v) else o) old
+      in
+      let abi_sound (r : bool M.bit_offsetmap M.or_bottom) =
+        match wsize, r with
+        | M.SValue n, M.Bottom when Z.gt n Z.zero -> ok_if (valid_offs n = []) "bottom although an access is valid"
+        | M.SValue n, M.Value bo when Z.gt n Z.zero -> pointwise (write_want n) bo
+        | M.SValue _, M.Bottom -> Some "bottom on a write of no bit"
+        | M.SValue _, M.Value bo -> pointwise old bo
+        | M.STop, M.Bottom -> Some "bottom on a write of unknown size"
+        | M.STop, M.Value bo -> pointwise (Array.map (fun o -> o || v) old) bo
+      in
+      (* through a set of offsets the result is the pointwise update, bit for bit *)
+      let abi_exact (r : bool M.bit_offsetmap M.or_bottom) =
+        match abi_sound r with
+        | Some d -> Some d
+        | None -> (
+          match wsize, woffs, r with
+          | M.SValue n, M.IExtSet _, M.Value bo when Z.gt n Z.zero ->
+            ok_if (Array.map (fun x -> x = Some true) (bo_arr bo) = write_want n) "a bit differs from the pointwise update"
+          | _ -> None)
+      in
+      (* Frama-C keeps ~exact as given when several offsets are valid: the defect already recorded for add_binding_loc *)
+      let abi_attr () =
+        match wsize with
+        | M.SValue n when Z.gt n Z.zero && wexact && List.length (valid_offs n) >= 2 ->
+          Some "bug_lmap_bitwise_add_binding_loc_exact_imprecise"
+        | _ -> None
+      in
+      run_case "api_bo_add_binding_ival" ~attr:abi_attr
+        ~mc:(fun () -> M.api_bo_add_binding_ival ops (z 200) wexact (M.VKnown (Z.zero, Z.pred sz)) woffs wsize v bo1)
+        ~mc_wf:(function M.Bottom -> true | M.Value bo -> wf_bo_ref sz bo)
+        ~pm:(function M.Bottom -> "Bottom" | M.Value bo -> pp_bo bo) ~mc_sound:abi_exact
+        ~fc:(Some (fun () ->
+                 match L.LOffset.add_binding_ival ~validity:fsz_val ~exact:wexact (to_fc_ival_ext woffs) ~size:(to_fc_size wsize) v (fb1 ()) with
+                 | `Bottom -> M.Bottom
+                 | `Value x -> M.Value (bo_of_fc ~size:sz x)))
+        ~fc_sound:abi_sound
+        ~cmp:(fun a b ->
+            match a, b with
+            | M.Bottom, M.Bottom -> Equal
+            | M.Bottom, _ -> McT
+            | _, M.Bottom -> FcT
+            | M.Value x, M.Value y ->
+              cmp_sets (Array.map (fun q -> q = Some true) (bo_arr x)) (Array.map (fun q -> q = Some true) (bo_arr y)));
+      set_ctx (fun () -> Printf.sprintf "dib=%b m1=%s m2=%s" dib (pp_lmb m1) (pp_lmb m2));
+      (* ---- per-base steps of Lmap_bitwise: one base, an absent binding has the default content ---- *)
+      let sb = pick lmb_state_ids in
+      let ssz = Option.get (msize ctx sb) in
+      let dbo = if Z.gt ssz Z.zero then [ ((Z.zero, Z.pred ssz), dflt) ] else [] in
+      let ob1 = if rng_int 4 = 0 then None else Some (rand_bo ssz) in
+      let ob2 = if rng_int 4 = 0 then None else Some (rand_bo ssz) in
+      let bits o = Array.init (zi ssz) (fun p -> match o with Some bo -> bo_get_ref (z p) bo = Some true | None -> dflt) in
+      let c1 = bits ob1 and c2 = bits ob2 in
+      let all_dflt a = Array.for_all (fun x -> x = dflt) a in
+      let pp_obo = function None -> "None" | Some bo -> pp_bo bo in
+      let wf_obo = function None -> true | Some bo -> wf_bo_ref ssz bo in
+      let st o = M.LMBMap (match o with Some bo -> [ (z sb, bo) ] | None -> []) in
+      let fst_of o = to_fc ctx (st o) in
+      (* the bits of the base in a Frama-C state; the valid bits only are compared *)
+      let fc_bits (m : L.t) =
+        match of_fc ctx m with
+        | M.LMBMap l -> Some (bits (List.assoc_opt (z sb) l))
+        | M.LMBTop -> Some (Array.make (zi ssz) true)
+        | M.LMBBottom -> None
+      in
+      let vp = List.filter_map (fun (b, p) -> if b = sb && p < zi ssz then Some p else None) (points ctx) in
+      let fc_at_least want = function
+        | None -> Some "bottom"
+        | Some a -> ok_if (List.for_all (fun p -> (not want.(p)) || a.(p)) vp) "a bit of the base is lost"
+      in
+      let cmp_bits a b = match b with None -> Incomp | Some fb -> cmp_sets (bits a) fb in
+      set_ctx (fun () -> Printf.sprintf "dib=%b base=%d o1=%s o2=%s" dib sb (pp_obo ob1) (pp_obo ob2));
+      let joined = Array.mapi (fun p x -> x || c2.(p)) c1 in
+      run_case "api_lmb_join_base_step" ~mc:(fun () -> M.api_lmb_join_base_step ops dbo ob1 ob2) ~mc_wf:wf_obo ~pm:pp_obo
+        ~mc_sound:(fun r ->
+            if bits r <> joined then Some "the binding is not the pointwise join"
+            else ok_if ((r = None) = all_dflt joined) "a binding is absent exactly when its content is the default")
+        ~fc:(Some (fun () -> fc_bits (L.join (fst_of ob1) (fst_of ob2))))
+        ~fc_sound:(fc_at_least joined) ~cmp:cmp_bits;
+      let incl = Array.for_all (fun x -> x) (Array.mapi (fun p x -> (not x) || c2.(p)) c1) in
+      run_case "api_lmb_is_included_base_step"
+        ~attr:(fun () ->
+            if (not dib) && ob2 <> None && all_dflt c1 then Some "bug_lmap_bitwise_is_included_fast_path" else None)
+        ~mc:(fun () -> M.api_lmb_is_included_base_step ops dbo ob1 ob2) ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+        ~mc_sound:(fun r -> ok_if (r = incl) "not the pointwise inclusion")
+        ~fc:(Some (fun () -> L.is_included (fst_of ob1) (fst_of ob2)))
+        ~fc_sound:(fun r -> if r then ok_if (List.for_all (fun p -> (not c1.(p)) || c2.(p)) vp) "included but a bit is larger" else None)
+        ~cmp:cmp_must;
+      let ss =
+        M.IItvList (List.map (fun (a, b) -> (z a, z b))
+                      (normalize_itvs (List.init (rng_range 1 2) (fun _ -> let a = rng_int (zi ssz) in (a, a + rng_int (zi ssz - a))))))
+      in
+      let in_ss p = gamma_itv_ref ss (z p) in
+      set_ctx (fun () -> Printf.sprintf "dib=%b base=%d o1=%s itvs=%s exact=%b v=%b" dib sb (pp_obo ob1) (pp_zone (M.ZMap [ (z sb, ss) ])) exact v);
+      let upd1 = Array.mapi (fun p o -> if in_ss p then (if exact then v else o || v) else o) c1 in
+      run_case "api_lmb_add_binding_base_step" ~mc:(fun () -> M.api_lmb_add_binding_base_step ops exact ss v ob1) ~mc_wf:wf_obo ~pm:pp_obo
+        ~mc_sound:(fun r ->
+            match ob1 with
+            | None -> ok_if (r = None) "a binding appeared for an absent base"
+            | Some _ ->
+              if bits r <> upd1 then Some "the binding is not the pointwise update"
+              else ok_if ((r = None) = all_dflt upd1) "a binding is absent exactly when its content is the default")
+        ~fc:(if ob1 = None then None
+             else Some (fun () -> fc_bits (L.add_binding ~exact (fst_of ob1) (MZ.inject (ctx.fcb sb) (to_fc_itv ss)) v)))
+        ~fc_sound:(fc_at_least upd1) ~cmp:cmp_bits;
+      let acc = pick [| None; Some false; Some true |] in
+      let read_true ps = List.exists (fun p -> in_ss p && c1.(p)) ps in
+      run_case "api_lmb_find_base_step" ~mc:(fun () -> M.api_lmb_find_base_step ops ss ob1 acc) ~mc_wf:(fun _ -> true) ~pm:pp_obool
+        ~mc_sound:(fun r ->
+            match ob1 with
+            | None -> ok_if (r = acc) "an absent base changed the accumulator"
+            | Some _ ->
+              ok_if ((r = Some true) = (acc = Some true || read_true (range 0 (zi ssz - 1)))) "not the join of the accumulator and the bits read")
+        ~fc:(if ob1 = None then None
+             else Some (fun () ->
+                 match L.find (fst_of ob1) (MZ.inject (ctx.fcb sb) (to_fc_itv ss)) with
+                 | `Bottom -> acc
+                 | `Value x -> Some (x || acc = Some true)))
+        ~fc_sound:(fun r -> if acc = Some true || read_true vp then ok_if (r = Some true) "find lost a true bit" else None)
+        ~cmp:(fun a b -> if a = b then Equal else if b = Some true then McT else if a = Some true then FcT else Incomp);
+      (* ---- the Top/Bottom wrappers of Lmap_bitwise, around the operations on maps ---- *)
+      set_ctx (fun () -> Printf.sprintf "dib=%b m1=%s m2=%s" dib (pp_lmb m1) (pp_lmb m2));
+      let to_st = function M.LMBBottom -> M.LMBottom | M.LMBTop -> M.LMTop | M.LMBMap l -> M.LMMap l in
+      let of_st = function M.LMBottom -> M.LMBBottom | M.LMTop -> M.LMBTop | M.LMMap l -> M.LMBMap l in
+      let on_map f l = match f (M.LMBMap l) with M.LMBMap l' -> l' | _ -> failwith "the operation on maps left the maps" in
+      let on_maps f l1 l2 = match f (M.LMBMap l1) (M.LMBMap l2) with M.LMBMap l' -> l' | _ -> failwith "the operation on maps left the maps" in
+      run_case "api_lmb_top_bot_is_bottom" ~mc:(fun () -> M.api_lmb_top_bot_is_bottom (to_st m1)) ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+        ~mc_sound:isb_ok ~fc:(Some (fun () -> L.is_bottom (fm1 ()))) ~fc_sound:isb_ok ~cmp:cmp_eq;
+      run_case "api_lmb_top_bot_is_empty"
+        ~mc:(fun () -> M.api_lmb_top_bot_is_empty (fun l -> M.api_lmb_is_empty (M.LMBMap l)) (to_st m1)) ~mc_wf:(fun _ -> true)
+        ~pm:string_of_bool
+        ~mc_sound:(fun r -> match ise_ok r with Some d -> Some d | None -> (match m1 with
+                                                               | M.LMBMap _ -> ok_if (r = M.api_lmb_is_empty m1) "on a map, not is_empty of the map"
+                                                               | _ -> ok_if (not r) "Top and Bottom are not the empty map"))
+        ~fc:(Some (fun () -> L.is_empty (fm1 ()))) ~fc_sound:ise_ok ~cmp:cmp_must;
+      let join_want r =
+        match (match w1 with Some f -> gamma_ref ctx r f | None -> None) with
+        | Some d -> Some d
+        | None -> ( match w2 with Some f -> gamma_ref ctx r f | None -> None)
+      in
+      (* with a Top or a Bottom operand the result is one of the operands *)
+      let join_dispatch = match m1, m2 with
+        | M.LMBBottom, x | x, M.LMBBottom -> Some x
+        | M.LMBTop, _ | _, M.LMBTop -> Some M.LMBTop
+        | _ -> None
+      in
+      run_case "api_lmb_top_bot_join" ~pf:(fun r -> pp_lmb (of_fc ctx r))
+        ~mc:(fun () -> of_st (M.api_lmb_top_bot_join (on_maps (M.api_lmb_join ops env)) (to_st m1) (to_st m2)))
+        ~mc_wf:(wf_lmb_ref ctx) ~pm:pp_lmb
+        ~mc_sound:(fun r ->
+            match join_want r with
+            | Some d -> Some d
+            | None -> (
+              match join_dispatch with
+              | Some x -> ok_if (r = x) "join with Top or Bottom is not the expected operand"
+              | None -> ok_if (r = M.api_lmb_join ops env m1 m2) "on two maps, not the join of the maps"))
+        ~fc:(Some (fun () -> L.join (fm1 ()) (fm2 ()))) ~fc_sound:(fun r -> join_want (of_fc ctx r)) ~cmp:(cmp_state ctx);
+      run_case "api_lmb_top_bot_is_included"
+        ~attr:(fun () ->
+            match m1, m2 with
+            | M.LMBMap l1, M.LMBMap l2
+              when (not dib) && List.exists (fun (b, _) -> match List.assoc_opt b l1 with None -> true | Some bo -> List.for_all (fun (_, x) -> x = dflt) bo) l2 ->
+              Some "bug_lmap_bitwise_is_included_fast_path"
+            | _ -> None)
+        ~mc:(fun () ->
+            M.api_lmb_top_bot_is_included (fun l1 l2 -> M.api_lmb_is_included ops env (M.LMBMap l1) (M.LMBMap l2)) (to_st m1) (to_st m2))
+        ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+        ~mc_sound:(fun r ->
+            match lincl_ok r with
+            | Some d -> Some d
+            | None -> (
+              match m1, m2 with
+              | M.LMBBottom, _ | _, M.LMBTop -> ok_if r "Bottom is included in every state, and every state in Top"
+              | M.LMBTop, _ | M.LMBMap _, M.LMBBottom -> ok_if (not r) "Top is included in Top only, and a map never in Bottom"
+              | _ -> ok_if (r = M.api_lmb_is_included ops env m1 m2) "on two maps, not the inclusion of the maps"))
+        ~fc:(Some (fun () -> L.is_included (fm1 ()) (fm2 ()))) ~fc_sound:lincl_ok ~cmp:cmp_must;
+      (* a wrapper applies the operation to a map and leaves Top and Bottom as they are *)
+      let keep_pred b = let i = zi b in i >= 0 && i < sample_bases && keep.(i) in
+      let wcase name ~mc ~fc ~want ~whole =
+        run_case name ~pf:(fun r -> pp_lmb (of_fc ctx r)) ~mc:(fun () -> of_st (mc (to_st m1))) ~mc_wf:(wf_lmb_ref ctx) ~pm:pp_lmb
+          ~mc_sound:(fun r ->
+              match want r with
+              | Some d -> Some d
+              | None -> (
+                match m1 with
+                | M.LMBMap _ -> ok_if (r = whole ()) "on a map, not the operation on the map"
+                | x -> ok_if (r = x) "Top and Bottom are left as they are"))
+          ~fc:(Some fc) ~fc_sound:(fun r -> want (of_fc ctx r)) ~cmp:(cmp_state ctx)
+      in
+      wcase "api_lmb_top_bot_add_base" ~mc:(M.api_lmb_top_bot_add_base (on_map (M.api_lmb_add_base (z ab) abo)))
+        ~fc:(fun () -> L.add_base (ctx.fcb ab) (bo_to_fc (Option.get (fsize ctx ab)) abo) (fm1 ()))
+        ~want:(fun r -> if w1 = None then None else gamma_ref ctx r f_add)
+        ~whole:(fun () -> M.api_lmb_add_base (z ab) abo m1);
+      wcase "api_lmb_top_bot_remove_base" ~mc:(M.api_lmb_top_bot_remove_base (on_map (M.api_lmb_remove_base (z ab))))
+        ~fc:(fun () -> L.remove_base (ctx.fcb ab) (fm1 ()))
+        ~want:(fun r -> if w1 = None then None else gamma_ref ctx r f_rm)
+        ~whole:(fun () -> M.api_lmb_remove_base (z ab) m1);
+      wcase "api_lmb_top_bot_filter_base"
+        ~mc:(M.api_lmb_top_bot_filter_base (on_map (M.api_lmb_filter_base keep_pred)))
+        ~fc:(fun () -> L.filter_base (fun fb -> let i = id_or_999 ctx fb in i < sample_bases && keep.(i)) (fm1 ()))
+        ~want:(fun r -> if w1 = None then None else gamma_ref ctx r f_flt)
+        ~whole:(fun () -> M.api_lmb_filter_base keep_pred m1);
+      wcase "api_lmb_top_bot_map" ~mc:(M.api_lmb_top_bot_map (on_map (M.api_lmb_map g)))
+        ~fc:(fun () -> L.map g (fm1 ()))
+        ~want:(fun r -> if w1 = None then None else gamma_ref ctx r (fun bb pp -> g (f1 bb pp)))
+        ~whole:(fun () -> M.api_lmb_map g m1);
       (* locations seen as written zones *)
       let loc = rand_loc () in
       set_ctx (fun () -> Printf.sprintf "dib=%b m1=%s m2=%s zone=%s loc=%s exact=%b v=%b" dib (pp_lmb m1) (pp_lmb m2) (pp_zone zn) (pp_loc loc) exact v);
@@ -2559,7 +3115,458 @@ let model_suite ctx =
     in
     scase ~attr:multibase_attr "api_m_paste_offsetmap" ~mc:(fun () -> M.api_m_paste_offsetmap env le exact st from loc.M.loc_addr cn)
       ~fc:(fun () -> FM.paste_offsetmap ~from:(to_fc_om from) ~dst_addr:(to_fc_bits ctx loc.M.loc_addr) ~size:cn ~exact (fst ()))
-      ~want:paste_ok
+      ~want:paste_ok;
+    (* ==================================================================== *)
+    (* LmapParam: the Top/Bottom wrappers and the per-base steps of Lmap     *)
+    (* ==================================================================== *)
+    let to_lm = function M.MBottom -> M.LMBottom | M.MTop -> M.LMTop | M.MMap l -> M.LMMap l in
+    let of_lm = function M.LMBottom -> M.MBottom | M.LMTop -> M.MTop | M.LMMap l -> M.MMap l in
+    let is_map = function M.MMap _ -> true | _ -> false in
+    let on_map f l = match f (M.MMap l) with M.MMap l' -> l' | _ -> failwith "the operation on maps left the maps" in
+    let on_maps f l1 l2 = match f (M.MMap l1) (M.MMap l2) with M.MMap l' -> l' | _ -> failwith "the operation on maps left the maps" in
+    let m_equal (l1 : (M.base_id0 * M.offsetmap) list) l2 = l1 = l2 in
+    (* a wrapper around an operation on maps: [sound] holds for Frama-C too, [exact] for the wrapper only *)
+    let wcase ?attr ?(wc = ctx) name ~mc ~fc ~sound ~exact =
+      run_case ?attr name ~pf:(fun r -> pp_model (of_fc_model wc r)) ~mc ~mc_wf:(wf_model_ref ctx) ~pm:pp_model
+        ~mc_sound:(fun r -> match sound r with Some d -> Some d | None -> exact r)
+        ~fc ~fc_sound:(fun r -> sound (of_fc_model wc r)) ~cmp:(cmp_state wc)
+    in
+    (* ---- the tests of the constructor, on a map, the empty map, Top and Bottom ---- *)
+    List.iter
+      (fun x ->
+        set_ctx (fun () -> "state=" ^ pp_model x);
+        let fx () = to_fc_model ctx x in
+        let pred name mc want fc =
+          let chk r = ok_if (r = want) "not the test of the constructor" in
+          run_case name ~mc ~mc_wf:(fun _ -> true) ~pm:string_of_bool ~mc_sound:chk ~fc:(Some fc) ~fc_sound:chk ~cmp:cmp_eq
+        in
+        pred "api_lm_is_top" (fun () -> M.api_lm_is_top (to_lm x)) (x = M.MTop) (fun () -> FM.is_top (fx ()));
+        pred "api_lm_is_bottom" (fun () -> M.api_lm_is_bottom (to_lm x)) (x = M.MBottom) (fun () -> not (FM.is_reachable (fx ())));
+        pred "api_lm_is_reachable" (fun () -> M.api_lm_is_reachable (to_lm x)) (x <> M.MBottom) (fun () -> FM.is_reachable (fx ()));
+        pred "api_lm_is_empty_map"
+          (fun () -> M.api_lm_is_empty_map (fun l -> M.api_m_is_empty (M.MMap l)) (to_lm x))
+          (x = M.MMap [])
+          (fun () -> FM.is_empty_map (fx ())))
+      [ st; M.MMap []; M.MTop; M.MBottom ];
+    (* ---- join and inclusion: each operand is a map, Top or Bottom, with the concrete states it holds ---- *)
+    let sx, wx = match i mod 5 with 0 -> (M.MTop, [ cs1 ]) | 1 -> (M.MBottom, []) | _ -> (e1, [ cs1 ]) in
+    let sy, wy = match i mod 7 with 0 -> (M.MTop, [ cs2 ]) | 1 -> (M.MBottom, []) | 2 -> (e1, [ cs1 ]) | _ -> (e2, [ cs2 ]) in
+    set_ctx (fun () -> Printf.sprintf "sx=%s sy=%s" (pp_model sx) (pp_model sy));
+    wcase "api_lm_join_top_bot"
+      ~mc:(fun () -> of_lm (M.api_lm_join_top_bot m_equal (on_maps (M.api_m_join env)) (to_lm sx) (to_lm sy)))
+      ~fc:(Some (fun () -> FM.join (to_fc_model ctx sx) (to_fc_model ctx sy)))
+      ~sound:(fun r -> all_in r (wx @ wy))
+      ~exact:(fun r ->
+          match sx, sy with
+          | M.MBottom, x | x, M.MBottom -> ok_if (r = x) "the join with Bottom is not the other operand"
+          | M.MTop, _ | _, M.MTop -> ok_if (r = M.MTop) "the join with Top is not Top"
+          | _ ->
+            if sx = sy then ok_if (r = sx) "the join of a state with itself is not that state"
+            else ok_if (r = M.api_m_join env sx sy) "on two maps, not the join of the maps");
+    let incl_case sa sb wsa =
+      set_ctx (fun () -> Printf.sprintf "a=%s b=%s" (pp_model sa) (pp_model sb));
+      let sound r = if r then all_in sb wsa else None in
+      run_case "api_lm_is_included_top_bot"
+        ~mc:(fun () ->
+            M.api_lm_is_included_top_bot (fun l1 l2 -> M.api_m_is_included env (M.MMap l1) (M.MMap l2)) (to_lm sa) (to_lm sb))
+        ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+        ~mc_sound:(fun r ->
+            match sound r with
+            | Some d -> Some d
+            | None -> (
+              match sa, sb with
+              | M.MBottom, _ | _, M.MTop -> ok_if r "Bottom is included in every state, and every state in Top"
+              | M.MTop, _ | M.MMap _, M.MBottom -> ok_if (not r) "Top is included in Top only, and a map never in Bottom"
+              | _ -> ok_if (r = M.api_m_is_included env sa sb) "on two maps, not the inclusion of the maps"))
+        ~fc:(Some (fun () -> FM.is_included (to_fc_model ctx sa) (to_fc_model ctx sb)))
+        ~fc_sound:sound ~cmp:cmp_must
+    in
+    incl_case sx sy wx;
+    incl_case a b wa;
+    (* ---- narrow: cs1 is in both operands unless one is Bottom; Frama-C on two maps is the case of api_m_narrow ---- *)
+    let nx, ny =
+      match i mod 6 with
+      | 0 -> (M.MTop, s13)
+      | 1 -> (s12, M.MTop)
+      | 2 -> (M.MBottom, s13)
+      | 3 -> (s12, M.MBottom)
+      | 4 -> (s12, s12)
+      | _ -> (s12, s13)
+    in
+    set_ctx (fun () -> Printf.sprintf "nx=%s ny=%s" (pp_model nx) (pp_model ny));
+    let m_narrow l1 l2 =
+      match M.api_m_narrow env le (M.MMap l1) (M.MMap l2) with
+      | M.MMap l -> Some l
+      | M.MBottom -> None
+      | M.MTop -> failwith "the narrowing of two maps is Top"
+    in
+    wcase "api_lm_narrow_top_bot"
+      ~mc:(fun () -> of_lm (M.api_lm_narrow_top_bot m_equal m_narrow (to_lm nx) (to_lm ny)))
+      ~fc:(if is_map nx && is_map ny then None else Some (fun () -> FM.narrow (to_fc_model ctx nx) (to_fc_model ctx ny)))
+      ~sound:(fun r -> if nx = M.MBottom || ny = M.MBottom then None else all_in r [ cs1 ])
+      ~exact:(fun r ->
+          match nx, ny with
+          | M.MBottom, _ | _, M.MBottom -> ok_if (r = M.MBottom) "the narrowing with Bottom is not Bottom"
+          | M.MTop, x | x, M.MTop -> ok_if (r = x) "the narrowing with Top is not the other operand"
+          | _ -> if nx = ny then ok_if (r = nx) "the narrowing of a state with itself is not that state"
+            else ok_if (r = M.api_m_narrow env le nx ny) "on two maps, not the narrowing of the maps");
+    (* ---- widen: Frama-C requires the first operand included in the second, and may enlarge a weak base ---- *)
+    let ux, uy, uw =
+      match i mod 6 with
+      | 0 -> (M.MBottom, s12, [ cs1; cs2 ])
+      | 1 -> (M.MTop, s12, [ cs1; cs2 ])
+      | 2 -> (e1, M.MTop, [ cs1 ])
+      | 3 -> (e1, M.MBottom, [ cs1 ])
+      | _ -> (e1, s12, [ cs1; cs2 ])
+    in
+    set_ctx (fun () -> Printf.sprintf "ux=%s uy=%s" (pp_model ux) (pp_model uy));
+    let wctx2 =
+      let fresh = mk_allocated "dh_hw_widen" 8 ~weak:true ~min_alloc:31 ~max_alloc:63 in
+      { ctx with fcb = (fun k -> if k = 7 then fresh else ctx.fcb k); idb = (fun fbase -> if Base.equal fbase fresh then 7 else ctx.idb fbase) }
+    in
+    wcase ~wc:wctx2 "api_lm_widen_top_bot"
+      ~mc:(fun () -> of_lm (M.api_lm_widen_top_bot (on_maps (M.api_m_widen env)) (to_lm ux) (to_lm uy)))
+      ~fc:(if is_map uy && ux <> M.MTop then Some (fun () -> FM.widen (to_fc_model wctx2 ux) (to_fc_model wctx2 uy)) else None)
+      ~sound:(fun r -> all_in r uw)
+      ~exact:(fun r ->
+          match ux, uy with
+          | M.MTop, _ | _, M.MTop -> ok_if (r = M.MTop) "the widening with Top is not Top"
+          | M.MBottom, x | x, M.MBottom -> ok_if (r = x) "the widening with Bottom is not the other operand"
+          | _ -> ok_if (r = M.api_m_widen env ux uy) "on two maps, not the widening of the maps");
+    (* ---- merge: Top and Bottom of either operand are kept; Frama-C returns [t] for ~into:Top (recorded defect) ---- *)
+    let into, tt =
+      match i mod 7 with
+      | 0 -> (M.MTop, t)
+      | 1 -> (M.MBottom, t)
+      | 2 -> (s12, M.MTop)
+      | 3 -> (s12, M.MBottom)
+      | _ -> (s12, t)
+    in
+    set_ctx (fun () -> Printf.sprintf "into=%s t=%s" (pp_model into) (pp_model tt));
+    wcase "api_lm_merge_top_bot"
+      ~attr:(fun () -> if into = M.MTop && is_map tt then Some "bug_lmap_merge_into_top" else None)
+      ~mc:(fun () -> of_lm (M.api_lm_merge_top_bot (on_maps M.api_m_merge) (to_lm into) (to_lm tt)))
+      ~fc:(Some (fun () -> FM.merge ~into:(to_fc_model ctx into) (to_fc_model ctx tt)))
+      ~sound:(fun r -> if into = M.MBottom || tt = M.MBottom then None else gamma_model_ref ctx r merged)
+      ~exact:(fun r ->
+          match into, tt with
+          | M.MBottom, _ | _, M.MBottom -> ok_if (r = M.MBottom) "the merge with Bottom is not Bottom"
+          | M.MTop, _ | _, M.MTop -> ok_if (r = M.MTop) "the merge with Top is not Top"
+          | _ -> ok_if (r = M.api_m_merge into tt) "on two maps, not the merge of the maps");
+    (* ---- remove and filter: the operation on the map, Top and Bottom left as they are ---- *)
+    set_ctx (fun () -> Printf.sprintf "st=%s base=%d" (pp_model st) ab);
+    let keeps whole r =
+      if is_map st then ok_if (r = whole ()) "on a map, not the operation on the map" else ok_if (r = st) "Top and Bottom are left as they are"
+    in
+    let keep_pred b' = let k = zi b' in k >= 0 && k < n_universe () && keep.(k) in
+    wcase "api_lm_remove_base_step"
+      ~mc:(fun () -> of_lm (M.api_lm_remove_base_step (on_map (M.api_m_remove_base (z ab))) (to_lm st)))
+      ~fc:(Some (fun () -> FM.remove_base (ctx.fcb ab) (fst ())))
+      ~sound:(fun r -> w_ok r (defaulted [ ab ]))
+      ~exact:(keeps (fun () -> M.api_m_remove_base (z ab) st));
+    wcase "api_lm_filter_base_step"
+      ~mc:(fun () ->
+          of_lm
+            (M.api_lm_filter_base_step
+               (on_map (M.api_m_filter_base keep_pred))
+               (to_lm st)))
+      ~fc:(Some (fun () -> FM.filter_base (fun fbase -> let k = id_or_999 ctx fbase in k < n_universe () && keep.(k)) (fst ())))
+      ~sound:(fun r -> w_ok r (defaulted (List.filter (fun id -> id > 0) dropped)))
+      ~exact:(keeps (fun () -> M.api_m_filter_base keep_pred st));
+    (* ---- lookup with a default: the step agrees with find_base_or_default on the same state ---- *)
+    set_ctx (fun () -> Printf.sprintf "st=%s base=%d" (pp_model st) fb);
+    let def_lookup = match M.api_m_find_base_or_default env (z fb) (M.MMap []) with M.BLValue d -> M.Value d | _ -> M.Bottom in
+    let whole_lookup = try Some (M.api_m_find_base_or_default env (z fb) st) with _ -> None in
+    run_case "api_lm_find_base_or_default"
+      ~mc:(fun () ->
+          match M.api_lm_find_base_or_default (List.assoc_opt (z fb)) def_lookup (to_lm st) with
+          | M.LMLBottom -> M.BLBottom
+          | M.LMLTop -> M.BLTop
+          | M.LMLValue om -> M.BLValue om)
+      ~mc_wf:(fun _ -> true) ~pm:pp_lookup
+      ~mc_sound:(fun r ->
+          match lookup_ok r with
+          | Some d -> Some d
+          | None -> ok_if (whole_lookup = Some r) "differs from find_base_or_default on the same state")
+      ~fc:(Some (fun () -> of_fc_lookup (FM.find_base_or_default (ctx.fcb fb) (fst ()))))
+      ~fc_sound:lookup_ok
+      ~cmp:(fun x y -> cmp_eq x y);
+    (* ==================================================================== *)
+    (* The per-base steps, on Frama-C's own offsetmaps and values, as the    *)
+    (* fork's lmap.ml instantiates them                                      *)
+    (* ==================================================================== *)
+    let ob = function `Bottom -> M.Bottom | `Value x -> M.Value x in
+    let base_om s fbase = match FM.find_base_or_default fbase s with `Value om -> M.Value om | `Bottom | `Top -> M.Bottom in
+    let set_base fbase s = function M.LMKeep -> s | M.LMSet om -> FM.add_base fbase om s | M.LMRemove -> FM.remove_base fbase s in
+    let finalize had s = match M.api_lm_finalize_binding had s with M.LMMap s' -> s' | M.LMBottom -> FM.bottom | M.LMTop -> FM.top in
+    (match st, loc.M.loc_addr with
+     | M.MMap _, M.ABMap tl ->
+       set_ctx (fun () -> Printf.sprintf "st=%s loc=%s exact=%b" (pp_model st) (pp_loc loc) exact);
+       (* the bases of the location, each with its validity and its offsets *)
+       let fold_bases f init =
+         List.fold_left (fun acc (b', iv) -> let fbase = ctx.fcb (zi b') in f fbase (Base.validity fbase) (to_fc_ival iv) acc) init tl
+       in
+       (* read: Lmap.find folds the step over the bases *)
+       let re_find () =
+         let s0 = fst () in
+         let r =
+           fold_bases
+             (fun fbase validity offsets acc ->
+               let find_om om =
+                 match loc.M.loc_size with
+                 | M.STop -> ob (Om.find_imprecise_everywhere om)
+                 | M.SValue size -> ob (Om.find ~validity ~conflate_bottom:cb ~offsets ~size om)
+               in
+               M.api_lm_find_step Vou.join find_om (base_om s0 fbase) acc)
+             M.Bottom
+         in
+         match r with M.Bottom -> Vou.bottom | M.Value x -> x
+       in
+       run_case "api_lm_find_step" ~pf:pp_vou
+         ~mc:(fun () -> of_fc_vou (re_find ()))
+         ~mc_wf:(fun _ -> true) ~pm:pp_vou
+         ~mc_sound:(read_ok ~indet:true)
+         ~fc:(Some (fun () -> of_fc_vou (FM.find_indeterminate ~conflate_bottom:cb (fst ()) (floc ()))))
+         ~fc_sound:(read_ok ~indet:true) ~cmp:cmp_vou;
+       (* copy: Lmap.copy_offsetmap folds the step over the bases *)
+       let re_copy () =
+         let s0 = fst () in
+         fold_bases
+           (fun fbase validity offsets acc ->
+             M.api_lm_copy_offsetmap_step Om.join (fun om -> ob (Om.copy_slice ~validity ~offsets ~size:cn om)) (base_om s0 fbase) acc)
+           M.Bottom
+       in
+       run_case "api_lm_copy_offsetmap_step"
+         ~mc:(fun () -> match re_copy () with M.Bottom -> M.Bottom | M.Value om -> M.Value (of_fc_om ~size:cn om))
+         ~mc_wf:(fun _ -> true) ~pm:pp_obom ~mc_sound:copy_ok
+         ~fc:(Some (fun () -> FM.copy_offsetmap (to_fc_bits ctx loc.M.loc_addr) cn (fst ())))
+         ~fc_sound:(fun r -> copy_ok (match r with `Bottom -> M.Bottom | `Value om -> M.Value (of_fc_om ~size:cn om)))
+         ~cmp:cmp_om;
+       (* write: Lmap.add_binding folds the step over the bases, then finalizes *)
+       let fv = to_fc_vou vi in
+       let re_write () =
+         let s0 = fst () in
+         let card01 = Loc.cardinal_zero_or_one (floc ()) in
+         let had, res =
+           fold_bases
+             (fun fbase validity offsets (had, res) ->
+               let update_om ex om =
+                 ob
+                   (match loc.M.loc_size with
+                    | M.STop -> Om.update_imprecise_everywhere ~validity (Origin.current Origin.Misalign_write) fv om
+                    | M.SValue size -> Om.update ~validity ~exact:ex ~offsets ~size fv om)
+               in
+               let had', act = M.api_lm_add_binding_step exact card01 Om.equal update_om (base_om s0 fbase) had in
+               (had', set_base fbase res act))
+             (false, s0)
+         in
+         finalize had res
+       in
+       run_case "api_lm_add_binding_step" ~attr:multibase_attr ~pf:(fun r -> pp_model (of_fc_model ctx r))
+         ~mc:(fun () -> of_fc_model ctx (re_write ()))
+         ~mc_wf:(fun _ -> true) ~pm:pp_model
+         ~mc_sound:(write_ok ~indet:true vi)
+         ~fc:(Some (fun () -> FM.add_indeterminate_binding ~exact (fst ()) (floc ()) fv))
+         ~fc_sound:(fun r -> write_ok ~indet:true vi (of_fc_model ctx r))
+         ~cmp:(cmp_state ctx);
+       (* paste: Lmap.paste_offsetmap folds the step over the bases, then finalizes *)
+       let ffrom = to_fc_om from in
+       let re_paste () =
+         let s0 = fst () in
+         let card01 = Loc.cardinal_zero_or_one (to_fc_loc ctx { M.loc_addr = loc.M.loc_addr; loc_size = M.SValue cn }) in
+         let had, res =
+           fold_bases
+             (fun fbase validity offsets (had, res) ->
+               let paste_fn ex om = ob (Om.paste_slice ~validity ~exact:ex ~from:ffrom ~size:cn ~offsets om) in
+               let had', act = M.api_lm_paste_offsetmap_step exact card01 cn Om.equal paste_fn (base_om s0 fbase) had in
+               (had', set_base fbase res act))
+             (false, s0)
+         in
+         finalize had res
+       in
+       run_case "api_lm_paste_offsetmap_step" ~attr:multibase_attr ~pf:(fun r -> pp_model (of_fc_model ctx r))
+         ~mc:(fun () -> of_fc_model ctx (re_paste ()))
+         ~mc_wf:(fun _ -> true) ~pm:pp_model ~mc_sound:paste_ok
+         ~fc:(Some (fun () -> FM.paste_offsetmap ~from:ffrom ~dst_addr:(to_fc_bits ctx loc.M.loc_addr) ~size:cn ~exact (fst ())))
+         ~fc_sound:(fun r -> paste_ok (of_fc_model ctx r))
+         ~cmp:(cmp_state ctx)
+     | _ -> ());
+    (* a paste of no bit keeps the base and leaves the state reachable *)
+    run_case "api_lm_paste_offsetmap_step"
+      ~mc:(fun () ->
+          M.api_lm_paste_offsetmap_step exact (rng_bool ()) Z.zero Om.equal (fun _ _ -> M.Bottom) (base_om (FM.empty_map) (ctx.fcb ab)) false)
+      ~mc_wf:(fun _ -> true)
+      ~pm:(fun (h, _) -> string_of_bool h)
+      ~mc_sound:(fun (h, act) -> ok_if (h && (match act with M.LMKeep -> true | _ -> false)) "a paste of no bit changed the base or made the state unreachable")
+      ~fc:None ~fc_sound:(fun _ -> None) ~cmp:(fun _ _ -> Equal);
+    (* the end of a write: the state the whole write returns, from whether a base took it *)
+    (match st with
+     | M.MMap l0 -> (
+       match (try Some (M.api_m_add_indeterminate_binding env le exact st loc vi) with _ -> None) with
+       | Some w when w <> M.MTop ->
+         set_ctx (fun () -> Printf.sprintf "st=%s loc=%s exact=%b" (pp_model st) (pp_loc loc) exact);
+         let l = match w with M.MMap l -> l | _ -> l0 in
+         wcase "api_lm_finalize_binding" ~attr:multibase_attr
+           ~mc:(fun () -> of_lm (M.api_lm_finalize_binding (w <> M.MBottom) l))
+           ~fc:(Some (fun () -> FM.add_indeterminate_binding ~exact (fst ()) (floc ()) (to_fc_vou vi)))
+           ~sound:(write_ok ~indet:true vi)
+           ~exact:(fun r -> ok_if (r = w) "not the state the write returns")
+       | _ -> ())
+     | _ -> ());
+    (* both arms of the end of a write, on their own *)
+    List.iter
+      (fun had ->
+        run_case "api_lm_finalize_binding"
+          ~mc:(fun () -> M.api_lm_finalize_binding had i)
+          ~mc_wf:(fun _ -> true)
+          ~pm:(function M.LMBottom -> "Bottom" | M.LMTop -> "Top" | M.LMMap n -> string_of_int n)
+          ~mc_sound:(fun r -> ok_if (r = (if had then M.LMMap i else M.LMBottom)) "not Bottom exactly when no base took the write")
+          ~fc:None ~fc_sound:(fun _ -> None) ~cmp:(fun _ _ -> Equal))
+      [ true; false ];
+    (* ---- decisions on one base, under each kind of default content ---- *)
+    let fba = ctx.fcb ab in
+    let fz = fsize ctx ab and mz = msize ctx ab in
+    let fom mem = to_fc_om ?size:fz (om_of_bits mem) in
+    let m1 = cs1.mem.(ab) and m2 = cs2.mem.(ab) and m3 = cs3.mem.(ab) in
+    let dmem = Array.make asz CB_uninit in
+    let fo1 = fom m1 and fo2 = fom m2 and fo3 = fom m3 in
+    let fdef = to_fc_om ?size:fz (om_iso asz vou_uninit_r) in
+    let ftop = to_fc_om ?size:fz (om_iso asz vou_top_r) in
+    let fbot = to_fc_om ?size:fz (om_iso asz vou_bottom_r) in
+    let f12 = Om.join fo1 fo2 and f13 = Om.join fo1 fo3 and fd1 = Om.join fo1 fdef in
+    let tv = to_fc_vou vou_top_r and cv = to_fc_vou vou_uninit_r in
+    (* kinds: 0 an absent base is Bottom and the default offsetmap is the one of the base, as the fork passes it for
+       Cvalue; 1 it is Top; 2 it holds the constant; 3 it holds its default offsetmap; 4 it is Bottom and the default
+       offsetmap holds nothing, which is the hypothesis of the soundness lemmas of LmapParam.v *)
+    let dcs = [| M.DCBottom; M.DCTop tv; M.DCConstant cv; M.DCOther; M.DCBottom |] in
+    let bot k = k = 0 || k = 4 in
+    (* operands, and concrete contents each of them holds *)
+    let opts = [| None; Some fo1; Some fo2; Some fdef; Some f12; Some f13; Some fd1; Some ftop |] in
+    (* the default offsetmap of the base under each kind: the one an absent base reads as *)
+    let def k = match k with 1 -> ftop | 4 -> fbot | _ -> fdef in
+    let wits k j =
+      match j with
+      | 0 -> if bot k then [] else if k = 1 then [ bits ] else [ dmem ]
+      | 1 -> [ m1 ]
+      | 2 -> [ m2 ]
+      | 3 -> [ dmem ]
+      | 4 -> [ m1; m2 ]
+      | 5 -> [ m1; m3 ]
+      | 6 -> [ m1; dmem ]
+      | _ -> [ bits; m1 ]
+    in
+    let in_om fo mem = gamma_om_ref le (of_fc_om ?size:mz fo) mem in
+    (* the content of an operand, and of a result (an absent result is read as the default offsetmap) *)
+    let in_opnd k o mem = match o with Some fo -> in_om fo mem | None -> k = 1 || ((not (bot k)) && in_om fdef mem) in
+    let in_res k o mem = match o with Some fo -> in_om fo mem | None -> k = 1 || (k <> 4 && in_om fdef mem) in
+    let pp_ofo = function None -> "None" | Some fo -> pp_om (of_fc_om ?size:mz fo) in
+    let single o = match o with Some fo -> FM.add_base fba fo FM.empty_map | None -> FM.empty_map in
+    let binding s = match FM.find_base fba s with `Value om -> Some om | `Bottom | `Top -> None | exception Not_found -> None in
+    let same_binding x y = match x, y with None, None -> true | Some p, Some q -> Om.equal p q | _ -> false in
+    let combine_case name step om_op pairs stock =
+      Array.iteri
+        (fun k dc ->
+          let j1, j2 = pairs () in
+          let o1 = opts.(j1) and o2 = opts.(j2) in
+          set_ctx (fun () -> Printf.sprintf "default=%d base=%d o1=%s o2=%s" k ab (pp_ofo o1) (pp_ofo o2));
+          let sound r = first_some (fun mem -> if in_res k r mem then None else Some "the content of an operand is lost") (wits k j1 @ wits k j2) in
+          let canon r =
+            match r, k with
+            | Some fo, 1 -> ok_if (not (Om.is_same_value fo tv)) "a binding to Top is kept"
+            | Some fo, 2 -> ok_if (not (Om.is_same_value fo cv)) "a binding to the constant is kept"
+            | Some fo, 3 -> ok_if (not (Om.equal fo fdef)) "a binding to the default is kept"
+            | None, (0 | 4) -> ok_if (j1 = 0 && j2 = 0) "a binding is dropped although an absent base is Bottom"
+            | _ -> None
+          in
+          run_case name ~pf:pp_ofo
+            ~mc:(fun () -> step dc om_op Om.is_same_value Om.equal (def k) o1 o2)
+            ~mc_wf:(fun _ -> true) ~pm:pp_ofo
+            ~mc_sound:(fun r -> match sound r with Some d -> Some d | None -> canon r)
+            ~fc:(match stock with Some f when k = 0 -> Some (fun () -> binding (f (single o1) (single o2))) | _ -> None)
+            ~fc_sound:sound
+            ~cmp:(fun x y -> if same_binding x y then Equal else Incomp))
+        dcs
+    in
+    combine_case "api_lm_decide_join_base" M.api_lm_decide_join_base Om.join (fun () -> (rng_int 8, rng_int 8)) (Some FM.join);
+    (* Offsetmap.widen requires its first argument included in the second *)
+    let widen_pairs = [| (1, 4); (1, 5); (1, 6); (3, 6); (1, 1); (4, 4); (3, 3); (0, 0); (0, 3); (0, 6); (3, 0); (1, 7); (7, 7) |] in
+    combine_case "api_lm_decide_widen_base" M.api_lm_decide_widen_base
+      (fun x y -> Om.widen x y)
+      (fun () -> pick widen_pairs)
+      (if ab = 7 then None else Some (fun x y -> FM.widen x y));
+    Array.iteri
+      (fun k dc ->
+        let j1 = rng_int 8 and j2 = rng_int 8 in
+        let o1 = opts.(j1) and o2 = opts.(j2) in
+        set_ctx (fun () -> Printf.sprintf "default=%d base=%d o1=%s o2=%s" k ab (pp_ofo o1) (pp_ofo o2));
+        let sound r =
+          if r then first_some (fun mem -> if in_res k o2 mem then None else Some "included, but a content of the first is not in the second") (wits k j1)
+          else None
+        in
+        let must =
+          j1 = j2 || (j1 = 1 && (j2 = 4 || j2 = 5 || j2 = 6)) || (j1 = 2 && j2 = 4) || (j1 = 3 && j2 = 6) || j2 = 7 || (k = 1 && j2 = 0) || (bot k && j1 = 0)
+        in
+        run_case "api_lm_decide_is_included_base"
+          ~mc:(fun () -> M.api_lm_decide_is_included_base dc Om.is_included (def k) o1 o2)
+          ~mc_wf:(fun _ -> true) ~pm:string_of_bool
+          ~mc_sound:(fun r -> match sound r with Some d -> Some d | None -> ok_if (r || not must) "an inclusion that holds is refused")
+          ~fc:(if k = 0 then Some (fun () -> FM.is_included (single o1) (single o2)) else None)
+          ~fc_sound:sound ~cmp:cmp_must)
+      dcs;
+    let om_narrow x y = match Om.narrow x y with `Bottom -> None | `Value r -> Some r in
+    let narrow_pairs = [| (5, 4); (4, 4); (4, 5); (0, 6); (6, 0); (0, 0); (1, 4); (3, 6) |] in
+    let pp_dec = function M.LMNBottom -> "Bottom" | M.LMNNone -> "None" | M.LMNSome fo -> pp_ofo (Some fo) in
+    Array.iteri
+      (fun k dc ->
+        let j1, j2 = if rng_int 3 = 0 then (rng_int 8, rng_int 8) else pick narrow_pairs in
+        let o1 = opts.(j1) and o2 = opts.(j2) in
+        set_ctx (fun () -> Printf.sprintf "default=%d base=%d o1=%s o2=%s" k ab (pp_ofo o1) (pp_ofo o2));
+        (* the contents known to be in both operands *)
+        let common = List.filter (in_opnd k o2) (wits k j1) @ List.filter (in_opnd k o1) (wits k j2) in
+        let in_dec d mem = match d with M.LMNBottom -> false | M.LMNNone -> in_res k None mem | M.LMNSome fo -> in_om fo mem in
+        let sound d = first_some (fun mem -> if in_dec d mem then None else Some "a content of both operands is lost") common in
+        run_case "api_lm_decide_narrow_base" ~pf:pp_dec
+          ~mc:(fun () -> M.api_lm_decide_narrow_base dc om_narrow Om.equal (def k) o1 o2)
+          ~mc_wf:(fun _ -> true) ~pm:pp_dec
+          ~mc_sound:(fun d ->
+              match sound d with
+              | Some x -> Some x
+              | None ->
+                if bot k && (j1 = 0 || j2 = 0) then ok_if (d = M.LMNNone) "a base absent on one side is bound although an absent base is Bottom"
+                else None)
+          ~fc:(if k = 0 then
+                 Some (fun () ->
+                     let r = FM.narrow (single o1) (single o2) in
+                     if not (FM.is_reachable r) then M.LMNBottom else match binding r with Some om -> M.LMNSome om | None -> M.LMNNone)
+               else None)
+          ~fc_sound:sound
+          ~cmp:(fun x y ->
+              match x, y with
+              | M.LMNBottom, M.LMNBottom | M.LMNNone, M.LMNNone -> Equal
+              | M.LMNSome p, M.LMNSome q when Om.equal p q -> Equal
+              | _ -> Incomp))
+      dcs;
+    Array.iteri
+      (fun k dc ->
+        let j = 1 + rng_int 7 in
+        let fo = Option.get opts.(j) in
+        set_ctx (fun () -> Printf.sprintf "default=%d base=%d om=%s" k ab (pp_ofo (Some fo)));
+        let must_remove = (k = 1 && j = 7 && Om.is_same_value ftop tv) || (k = 2 && j = 3 && Om.is_same_value fdef cv) || (k = 3 && j = 3) in
+        run_case "api_lm_add_base_step"
+          ~pf:pp_ofo
+          ~mc:(fun () -> M.api_lm_add_base_step dc Om.is_same_value Om.equal (def k) fo)
+          ~mc_wf:(function M.LMKeep -> false | _ -> true)
+          ~pm:(function M.LMKeep -> "Keep" | M.LMRemove -> "Remove" | M.LMSet o -> pp_ofo (Some o))
+          ~mc_sound:(function
+              | M.LMSet o -> if not (Om.equal o fo) then Some "another offsetmap is bound" else ok_if (not must_remove) "the default content is bound"
+              | M.LMRemove ->
+                if bot k then Some "a binding is dropped although an absent base is Bottom"
+                else first_some (fun mem -> if in_res k None mem then None else Some "a content that is not the default is dropped") (wits k j)
+              | M.LMKeep -> Some "no decision")
+          ~fc:(if k = 0 then Some (fun () -> binding (FM.add_base fba fo FM.empty_map)) else None)
+          ~fc_sound:(fun _ -> None)
+          ~cmp:(fun x y -> match x, y with M.LMSet o, Some o' when Om.equal o o' -> Equal | M.LMRemove, None -> Equal | _ -> Incomp))
+      dcs
   done
 
 (* ------------------------------------------------------------------------ *)
@@ -3135,6 +4142,7 @@ let run () =
   let all_bugs = known_bugs ctx in
   zone_suite ctx;
   loc_suite ctx;
+  loc_ext_suite ctx;
   SuiteB.run ctx;
   SuiteT.run ctx;
   model_suite ctx;

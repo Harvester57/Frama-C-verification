@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -496,9 +497,9 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     """Validate the mandatory invariants of model-verified/diff/diff_report.json."""
     assert data["passed"] is True
-    assert data["frama_c_version"] == "34.0~beta"
-    assert data["ops_tested"] == len(REQUIRED_MODEL_OPS)
-    assert data["api_exported_ops"] == len(REQUIRED_MODEL_OPS)
+    assert isinstance(data["frama_c_version"], str) and data["frama_c_version"]
+    assert data["ops_tested"] == len(ALL_MODEL_OPS)
+    assert data["api_exported_ops"] == len(ALL_MODEL_OPS)
     assert data["api_ops_missing"] == []
     assert data["api_ops_unexpected"] == []
 
@@ -512,7 +513,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
 
     per_op = data["per_op"]
     assert isinstance(per_op, list)
-    assert sorted(entry["op"] for entry in per_op) == sorted(REQUIRED_MODEL_OPS)
+    assert sorted(entry["op"] for entry in per_op) == sorted(ALL_MODEL_OPS)
     assert sum(entry["cases"] for entry in per_op) == data["total_cases"]
 
     c99 = data["c99_oracle"]
@@ -724,14 +725,14 @@ def test_api_surface_is_swept_and_counted_consistently() -> None:
     assert exported == len(mli_ops)
 
     probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
-    unswept = [op for op in REQUIRED_MODEL_OPS if f'"{op}"' not in probe_src]
+    unswept = [op for op in ALL_MODEL_OPS if f'"{op}"' not in probe_src]
     assert not unswept, f"diff_probe.ml does not sweep: {unswept}"
 
     rdata = json.loads((ROCQ_DIR / "rocq_report.json").read_text(encoding="utf-8"))
     assert rdata["exported_operations_count"] == exported
     ddata = json.loads((DIFF_DIR / "diff_report.json").read_text(encoding="utf-8"))
-    assert ddata["api_exported_ops"] == len(REQUIRED_MODEL_OPS)
-    assert ddata["ops_tested"] == len(REQUIRED_MODEL_OPS)
+    assert ddata["api_exported_ops"] == len(ALL_MODEL_OPS)
+    assert ddata["ops_tested"] == len(ALL_MODEL_OPS)
 
     api_src = _rocq_source("ModelApi.v")
     m = re.search(r"Definition api_exported_ops\s*:\s*Z\s*:=\s*(\d+)\s*\.", api_src)
@@ -769,6 +770,11 @@ def test_diff_report_green() -> None:
     assert data["seed"] == 42
     assert data["total_cases"] >= 20000
     assert data["c99_oracle"]["checks"] >= 200000
+    # the committed report comes from the replay the ledger records
+    replay = json.loads((REPO_ROOT / "ledger" / "replay.json").read_text(encoding="utf-8"))
+    recorded = replay["differential"]["model-verified"]
+    assert recorded["status"] == "passed"
+    assert recorded["frama_c"].split()[0] == data["frama_c_version"]
 
 
 @pytest.mark.unit
@@ -868,3 +874,65 @@ def test_docker_diff_probe_live_framac(tmp_path: Path) -> None:
     bug_ids = {entry["bug_id"] for entry in data["known_bugs"] if entry["bug_id"].startswith("bug_")}
     assert bug_ids == set(CONFIRMED_BUG_IDS)
     assert set(rdata["negative_witnesses"]) == set(ALL_WITNESS_IDS)
+
+
+OP_CHECK_MUTANTS = DIFF_DIR / "op_check_mutants.py"
+MUTANT_RUN_TIMEOUT = 3600
+
+
+@pytest.mark.unit
+def test_op_check_mutants_cover_the_fifty_operations(tmp_path: Path) -> None:
+    """Every mutant can be written, and the fifty operations the probe gained checks for each have one."""
+    res = subprocess.run(
+        [sys.executable, str(OP_CHECK_MUTANTS), "generate", str(tmp_path / "out")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    names = (tmp_path / "out" / "mutants.txt").read_text(encoding="utf-8").split()
+    assert len(names) == len(set(names))
+    assert {name.split("__")[1] for name in names} == set(WAVE2_MODEL_OPS)
+
+
+@pytest.mark.integration
+@pytest.mark.slow
+@pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run the offline mutant run")
+def test_offline_docker_op_check_mutants(tmp_path: Path) -> None:
+    """On the unchanged extraction the fifty operations have no failure; with each mutant, its operation has one."""
+    gen = tmp_path / "in"
+    subprocess.run([sys.executable, str(OP_CHECK_MUTANTS), "generate", str(gen)], check=True)
+    cid = subprocess.check_output(
+        [
+            "docker",
+            "create",
+            "--network=none",
+            FRAMAC_IMAGE,
+            "bash",
+            "-lc",
+            "cp -r /tmp/in /tmp/work && bash /tmp/work/run.sh",
+        ],
+        text=True,
+    ).strip()
+    try:
+        subprocess.run(["docker", "cp", str(gen), f"{cid}:/tmp/in"], check=True)
+        res = subprocess.run(
+            ["docker", "start", "-a", cid],
+            timeout=MUTANT_RUN_TIMEOUT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        assert res.returncode == 0, res.stdout[-2000:] + res.stderr[-2000:]
+        subprocess.run(["docker", "cp", f"{cid}:/tmp/work/reports", str(tmp_path)], check=True)
+    finally:
+        subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    verdict = subprocess.run(
+        [sys.executable, str(OP_CHECK_MUTANTS), "check", str(tmp_path / "reports")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert verdict.returncode == 0, verdict.stdout

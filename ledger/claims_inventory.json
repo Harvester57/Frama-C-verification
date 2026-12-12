@@ -2922,15 +2922,6 @@
     "status": "failed"
    }
   },
-  "replay.differential.failing.model-verified": {
-   "formula": "one entry whose script did not pass",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": {
-    "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
-    "status": "failed"
-   }
-  },
   "replay.differential.frama_c.0": {
    "formula": "what `frama-c -version` printed in the image",
    "kind": "relayed",
@@ -2959,7 +2950,7 @@
    "formula": "entries with another status whose inputs are unchanged",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 2
+   "value": 1
   },
   "replay.differential.not_replayed": {
    "formula": "stages with a script and no entry",
@@ -2971,7 +2962,7 @@
    "formula": "entries with status `passed` whose inputs are unchanged since the replay",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 48
+   "value": 49
   },
   "replay.differential.scripts": {
    "formula": "stages that have a script of this kind",
@@ -4722,12 +4713,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "35.0~~dev (Bromine)"
-  },
-  "scope.model-verified.replay.differential.status": {
-   "formula": "field `status` of the stage's entry",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "failed"
   },
   "scope.model-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -6939,7 +6924,7 @@
    "recorded": "counted"
   },
   "*-verified/**/*.md": {
-   "figures": 8343,
+   "figures": 8339,
    "files": 100,
    "flagged_wording": {
     "100%": 64,

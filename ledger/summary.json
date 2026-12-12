@@ -315,18 +315,13 @@
     "inputs_changed_since_the_replay": [],
     "not_passed": [
      {
-      "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
-      "stage": "model-verified",
-      "status": "failed"
-     },
-     {
       "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
       "stage": "engine-verified",
       "status": "failed"
      }
     ],
     "not_replayed": [],
-    "passed": 48,
+    "passed": 49,
     "stages_with_a_script": 50,
     "stages_without_a_script": []
    },

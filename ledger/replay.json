@@ -298,10 +298,9 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "18be2604f967a0f7070ce6bf5621ddc46e16d137a0f90f9cd371d38586016b7c",
-   "last_line": "[diff] Report written to /tmp/work/model-verified/diff/diff_report.json (probe exit code 1)",
+   "inputs": "675049ab54d1056509e673e38f18381c1fd65a591cc556f349b98afcc083a06d",
    "script": "model-verified/diff/run_diff.sh",
-   "status": "failed",
+   "status": "passed",
    "taken_on": "2026-12-12"
   },
   "mthread-verified": {
