@@ -329,6 +329,11 @@ def test_an_operation_that_was_not_compared_never_counts_as_the_same() -> None:
     assert seen["difference"]["not_compared"] == {"narrow": "timeout"}
     assert seen["searches"] == {"holds_on_the_grid": 1, "left_out_by_its_control": 1}
     assert seen["not_searched"] == ["M.narrow_sound"]
+    # A search the file did not reach is counted, and named.
+    cut = mutate.read_witness(log, 134, "helper", {"add"}, ["helper", "add"], {}, {}, ["M.add_wf", "M.add_sound"])
+    assert cut["searches"] == {"holds_on_the_grid": 1, "not_reached_by_the_file": 1}
+    assert cut["not_searched"] == ["M.add_sound"]
+    assert cut["witness_file_exit"] == 134
     # A difference that was found stays one, whatever could not be compared.
     differs = log.replace("diff add\n(Same, nil)", "diff add\n(Drops, sg_v a :: nil)")
     again = mutate.read_witness(differs, 0, "helper", {"add", "narrow"}, compared, {"narrow": "timeout"}, {})
