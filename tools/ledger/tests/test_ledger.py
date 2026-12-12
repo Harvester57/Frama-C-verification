@@ -239,6 +239,14 @@ def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> N
 
 
 @pytest.mark.unit
+def test_integration_bullet_states_the_naming_fact() -> None:
+    """Guards the template against a clobbered variable: the bullet must print two counts."""
+    blocks, _ = render_docs.render_blocks()
+    assert re.search(r"an extracted module of `\d+` of the `\d+` stages", blocks["README.md"]["integration"])
+    assert re.search(r"class `[\d,]+` of `[\d,]+` audited statements", blocks["README.md"]["tcb-summary"])
+
+
+@pytest.mark.unit
 def test_numbers_inside_generated_blocks_are_all_registered() -> None:
     """A number typed by hand into a template would not be in the inventory: reject it."""
     blocks, inventory = render_docs.render_blocks()

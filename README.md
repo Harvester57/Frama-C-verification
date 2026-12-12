@@ -1,13 +1,13 @@
 # Frama-C Formal Verification
 
 <!-- BEGIN GENERATED: headline (python tools/ledger/render_docs.py) -->
-Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **50 staged theories**: proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. `16` patch layers call extracted code from [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork); which stages and operations that covers is not measured yet. Every figure in this block is recomputed from files committed in this repository by [`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.
+Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **50 staged theories**: proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), `16` patch layers add calls to the extracted code to Frama-C; which operations then run on live data is not measured yet. Every figure in this block is recomputed from files committed in this repository by [`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.
 
 | Metric | Value | Computed from |
 | :--- | :--- | :--- |
 | **Verified stages** | `50` | [`./ledger/stages.toml`](./ledger/stages.toml) ([index](#verified-stages-50)) |
 | **Exported operations** | `4,021` extraction roots: `3,476` stage operations + `545` models of upstream behaviour (name contains `upstream` or `buggy`) | `Extraction` command of each stage's `rocq/Extract.v` |
-| **Use inside Frama-C** | Not measured per operation yet. `16` patch layers (`71` patch files) call extracted code from Frama-C; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
+| **Use inside Frama-C** | Not measured per operation yet. `16` patch layers (`71` patch files) add calls to extracted code, and the drop-in sources name an extracted module of `48` of the `50` stages; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
 | **Proved statements** | `16,008` in the stage directories: `8,848` Theorems + `7,112` Lemmas + `48` Corollaries, Examples and Remarks. `1,735` (`10.8%`) have no quantifier or binder in their statement | Stage `.v` sources ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Proof hygiene** | `0` `Admitted` and `0` `Axiom`/`Parameter`/`Conjecture` commands in `392,136` lines of `.v`. `21` `Hypothesis`, `67` `Variable` and `7` `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |
 | **Defect reports** | `461` catalog rows citing `411` distinct issues; `444` GitHub issues (`444` open), `357` labelled `soundness` (snapshot `2026-12-11`). Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
@@ -20,12 +20,16 @@ Claims printed at tag `baseline-2026-12` and withdrawn here until a committed fi
 
 ## Live Integration, Compiler Bridge & Benchmarks
 
-- **Live Drop-In Integration & Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Wires **48 extracted Rocq cores** across **16 layers** (including Layer 16 [`kernel_v11_patch`](./dropin-integration/kernel_v11_patch/README.md), expanding Track 2 `abstract_interp/` verified coverage from `72 -> 297` operations at `0.833x` wall median vs. Layer 15) into live Frama-C `35.0~~dev` to address tracked issues; which of these fixes run extracted code on live data is not measured yet, see the table above (including `#441` `cfloat.mlw` `is_finite` guards, plus `bug_stale_status_after_tuning_revert` and `2` `Cvalue_core` forward/backward probe defects, with `0` residual structural glue across `eva_ext_patch` and `non_eva_patch`, `0` crashes, and `0` unexpected regressions across `73` upstream suites). Published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
-- **Built-in Verified Eva Domains** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Eight `Hptmap_core`-backed Eva domains (`sign`, `equality`, `taint`, `symbolic-locs`, `octagon`, `gauges`, `bitwise`, `multidim`) backed by verified `*Cexp.v` modules and thin adapters, running at `1.01x`–`1.03x` median per-domain overhead.
-- **CompCert `3.18` Translation Validator (`fc-certc` v4)** ([`./cil-clight-bridge/README.md`](./cil-clight-bridge/README.md)): Connects `frama-c-verified` to stock CompCert `3.18` (`x86_64`, `aarch64`, `riscv64`) via `CilClightBridge_core` (`834` proved statements, `38` exported ops, including Rocq-verified `Clight -> CFG` lowering `CertifiedEvaLower*.v` composed directly with `CertifiedEvaRelChecker`, verified cross-TU ID bijection & audited typed extern-spec table, unified relational/list-pool `CertifiedEvaRelChecker` certifying `84/84` (100%) functions across flagship, real-world, and Multi-TU suites, fail-closed OCaml glue across `export_cil_sexp.ml`, `parse_clight.ml`, and `cil_clight_validator.ml`), with `35/35` fail-closed adversarial rejections.
-- **Proof-Checked WP / Why3 Certification (`wp-why3-proofcheck`)** ([`./wp-why3-proofcheck/README.md`](./wp-why3-proofcheck/README.md)): Mechanically realizes all `12/12` `frama_c_wp/*.mlw` Why3 background theories in Rocq `9.2` (`1,102/1,102` Why3 obligations across `1,280` audited theorems, `0` `Admitted`, `0` custom axioms, uncovering live soundness defect `#441` in `cfloat.mlw`), enforces a fail-closed SHA-256 + AST drift gate, and certifies `19/19` WP benchmarks (`108/108` emitted VCs: `88/108` direct Rocq `9.2` replay with zero SMT trust + `20/108` CVC5 ALF/CPC & Z3 proof-DAG checked; `7/7` fail-closed adversarial rejections).
-- **Real-World C Benchmark** ([`./realworld-benchmark/README.md`](./realworld-benchmark/README.md)): Offline comparison of vanilla vs. verified Frama-C across **19 open-source C codebases** (`270k` LoC). Canonical `Hptmap_core` trees eliminated all OOMs (`oscs_microstrain`: `32.8 GiB` OOM -> `569 MiB`), sped up `sqlite_core_50k` by `15.6x`, and brought `full-domains-eva` median overhead to `1.95x` (`1.12x` RSS) with `0` soundness regressions.
-- **Verified AES-128 Case Study (`aes128-case-study`)** ([`./aes128-case-study/README.md`](./aes128-case-study/README.md)): Replicates and extends TrustInSoft's AES-128 case study from the exact same pinned NSA Foundation `spark-v1.0` commit (`502c5b39`, 502-file manifest) across 41 pointer-/heap-/loop-free C99 functions (encryption, decryption, and branchless constant-time algebraic S-Box/InvSBox): `34/34` Rocq `9.2` theorems `Closed under the global context` ($\mathrm{GF}(2^8)$ field laws, MDS invertibility, exhaustive 256-entry S-Box equivalence, and $2^{256}$ universal encrypt/decrypt invertibility), `726/726` JSON (`744/744` total) Frama-C WP + RTE goals `Valid` on both our verified fork (with `12/12` canonical proved `.mlw` theories) and upstream Frama-C, `7/7` adversarial mutants rejected, `7/7` CompCert `3.18` + GCC/Clang 3-architecture KAT builds bit-identical (`814d3058`), and `3/3` `fc-certc` Assurance Certificates (`x86_64`, `aarch64`, `riscv64`; `16/16` `CertifiedEvaChecker` functions) completed offline in `177.8s`.
+<!-- BEGIN GENERATED: integration (python tools/ledger/render_docs.py) -->
+- **Drop-In Integration and Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): `16` patch layers (`71` patch files) add calls to extracted code to Frama-C `35.0~~dev`. The patches and the hand-written adapters name an extracted module of `48` of the `50` stages (all but `Multidim_core`, `RichEngine_core`). That is a fact about their text: which operations run on live data, and which tracked issues that fixes, is not measured yet. The patched tree is published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
+<!-- END GENERATED: integration -->
+- **Built-in Eva Domains** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): the Eva domains `sign`, `equality`, `taint`, `symbolic-locs`, `octagon`, `gauges`, `bitwise` and `multidim`, built on `Hptmap_core` from the stages' `*Cexp.v` modules and hand-written OCaml adapters. The adapters are not covered by a proof. Overhead measurements are in the drop-in README.
+- **CompCert `3.18` Translation Validator (`fc-certc`)** ([`./cil-clight-bridge/README.md`](./cil-clight-bridge/README.md)): connects `frama-c-verified` to stock CompCert `3.18` (`x86_64`, `aarch64`, `riscv64`) through `CilClightBridge_core`: a `Clight -> CFG` lowering proved in Rocq (`CertifiedEvaLower*.v`) and composed with `CertifiedEvaRelChecker`, a cross-translation-unit identifier bijection, a typed extern-specification table, and fail-closed OCaml glue (`export_cil_sexp.ml`, `parse_clight.ml`, `cil_clight_validator.ml`). Certification rates and adversarial-test results are in its README.
+- **Proof-Checked WP / Why3 Certification (`wp-why3-proofcheck`)** ([`./wp-why3-proofcheck/README.md`](./wp-why3-proofcheck/README.md)): Rocq realizations of the `frama_c_wp/*.mlw` Why3 background theories, a digest and AST drift gate on those theories, and replay of WP benchmark verification conditions either in Rocq or through checked CVC5 and Z3 proofs. Counts are in its README.
+- **Real-World C Benchmark** ([`./realworld-benchmark/README.md`](./realworld-benchmark/README.md)): offline comparison of vanilla and verified Frama-C on open-source C codebases. Memory, run-time and overhead results are in its README.
+- **AES-128 Case Study (`aes128-case-study`)** ([`./aes128-case-study/README.md`](./aes128-case-study/README.md)): replicates and extends TrustInSoft's AES-128 case study from the same pinned NSA Foundation `spark-v1.0` commit: Rocq theorems about the cipher's algebra, Frama-C WP and RTE goals on the verified fork and on upstream Frama-C, adversarial mutants, known-answer builds with CompCert `3.18`, GCC and Clang, and `fc-certc` certificates. Counts are in its README.
+
+Bullets in this section describe and link. Their figures stay in each directory's own README, next to the reports and tests that check them.
 
 ---
 
@@ -42,32 +46,31 @@ Claims printed at tag `baseline-2026-12` and withdrawn here until a committed fi
               |                  Integers / Floats / Values / Memory / Cop / ClightBigstep
               v
   [4. Extraction + Live Diff     Extract to pure OCaml 5.5 + audited shims ->
-      + C99 gcc/clang Oracle]    compare live vs. Frama-C and 4-way gcc/clang C99 executions
+      + C99 gcc/clang Oracle]    compare live vs. Frama-C and four-way gcc/clang C99 executions
 ```
 
-1. **Concretization-only proofs:** Every exported operation preserves canonical well-formedness (`wf`) and soundness (`gamma`) with zero `Admitted` and automated `Print Assumptions` audits.
-2. **Formal negative witnesses:** Every confirmed live bug is paired with a closed Rocq refutation (`refute_buggy_*`) and verified fix (`fixed_*_satisfies_spec`).
-3. **Direct CompCert `3.18` bridges:** Zero manual CompCert mirrors — proofs import upstream `coq-compcert.3.18` directly (see [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md)).
-4. **Native OCaml extraction & live oracles:** Extracted code is checked for zero `Obj.magic`, `assert false`, `==`, and mutable references, then tested against live Frama-C and four-way (`gcc`/`clang`, `-O0`/`-O2`, ASan/UBSan) C99 oracles.
+1. **Concretization-based proofs:** each stage states a well-formedness invariant (`wf`) and a concretization (`gamma`) and proves its operations sound against them. Whether every exported operation has such a theorem is not checked mechanically yet; [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md) plans that check.
+2. **Formal negative witnesses:** where a stage reports a Frama-C defect, it models the reported behaviour in Rocq and proves that the model violates the specification (`refute_buggy_*`), next to a proof that the corrected model satisfies it (`fixed_*_satisfies_spec`). How closely each model follows the upstream OCaml is not measured yet.
+3. **Direct CompCert `3.18` bridges:** proofs import upstream `coq-compcert.3.18` instead of mirroring its definitions (see [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md)).
+4. **Native OCaml extraction & live oracles:** each stage's `verify.sh` and host tests reject `Obj.magic`, `assert false`, `==` and mutable references in extracted code, which is then compared with live Frama-C and with C99 executions under `gcc` and `clang`, with and without optimization and sanitizers.
 
-> On Stage 1 (`Ival_core`), we compared Cameleer/Why3 (Track A: `18` math axioms, `638 s`) head-to-head against Rocq `9.2` (Track B: `0` axioms, `29 s`, tighter bitwise/shift precision) and standardized on Track B; see [`./ival-verified/COMPARISON.md`](./ival-verified/COMPARISON.md).
+> Stage `Ival_core` was first proved twice, with Cameleer/Why3 (Track A) and with Rocq (Track B); the project then standardized on Track B. The comparison, with timings and axiom counts, is in [`./ival-verified/COMPARISON.md`](./ival-verified/COMPARISON.md).
 
 ---
 
+<!-- BEGIN GENERATED: stage-index (python tools/ledger/render_docs.py) -->
 ## Verified Stages (50)
 
-| Pillar | Stages | Focus |
+| Pillar | Stages | Cores |
 | :--- | ---: | :--- |
-| **Eva Value, Memory & Builtins** | `11` | Intervals, floats, offsetmaps, `Cvalue`, `Model`, memory/float builtins, initialization, `Numerors` |
-| **Eva Domains & Concurrency** | `10` | Octagons, gauges, equality, multidim, taint, symbolic locations, traces, `Mthread`, Apron glue |
-| **Eva Engine & Infrastructure** | `12` | Fixpoint engine, `Mem_exec`, partitioning, ACSL evaluation, domain products, Eva glue & gaps |
-| **Kernel, CIL, Parser, ACSL & RTE** | `8` | `Hptmap`/`Hptset`, C/ACSL parsing, CIL typing & transforms, ACSL typing, RTE, variadic, `share/libc` |
-| **WP, E-ACSL & Analysis Plug-ins** | `9` | WP/Qed/Why3/Region/Alias, E-ACSL (+ C runtimes), From/PDG/Slicing/Impact/Scope, 10 specialized plug-ins |
+| **Eva Value, Memory, Initialization, and Builtins** | `11` | `Ival_core`, `Fval_core`, `Offsetmap_core`, `Cvalue_core`, `Model_core`, `BitwiseOffsm_core`, `BuiltinsMem_core`, `InitScoping_core`, `BuiltinsFloat_core`, `InoutSign_core`, `Numerors_core` |
+| **Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains** | `10` | `Octagons_core`, `Gauges_core`, `Equality_core`, `Multidim_core`, `MultidimGlue_core`, `Taint_core`, `SymbolicLocs_core`, `Traces_core`, `Mthread_core`, `ApronGlue_core` |
+| **Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure** | `12` | `Engine_core`, `RichEngine_core`, `MemExec_core`, `SubdividedEval_core`, `LogicEval_core`, `Partitioning_core`, `DomainProduct_core`, `EvalTransfer_core`, `LogicEvalExt_core`, `EvaInfra_core`, `EvaGlue_core`, `EvaGap_core` |
+| **WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services** | `17` | `WpQed_core`, `Eacsl_core`, `Cil_core`, `Rte_core`, `KernelSpec_core`, `WpVc_core`, `WpRegionWhy3_core`, `AcslTyping_core`, `CilTransform_core`, `WpBackend_core`, `FromPdgSlicing_core`, `EacslExt_core`, `Parser_core`, `SpecializedPlugins_core`, `Hptmap_core`, `KernelStdlibAux_core`, `WpGap_core` |
 
 <details>
-<summary>Full index of all 50 verified stages (operations, proved statements, defects, and per-stage docs)</summary>
+<summary>Full index of the 50 stages (operations, proved statements, catalog rows and per-stage documents)</summary>
 
-<!-- BEGIN GENERATED: stage-index (python tools/ledger/render_docs.py) -->
 Ops: extraction roots, with models of upstream behaviour in parentheses. Statements: Theorems + Lemmas (+ other kinds). Catalog rows: rows of the defect catalog that name the core. Whether an operation runs inside Frama-C is not measured yet for any stage.
 
 ### Eva Value, Memory, Initialization, and Builtins
@@ -139,8 +142,9 @@ Ops: extraction roots, with models of upstream behaviour in parentheses. Stateme
 | 47 | **`Hptmap_core`** | Canonical Patricia tree maps/sets (`Hptmap`/`Hptset`) with `O(1)` sharing | 94 (4) | 130 + 61 | 4 | [README](./hptmap-verified/README.md) · [TCB](./hptmap-verified/TCB_AUDIT.md) |
 | 48 | **`KernelStdlibAux_core`** | Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/` | 203 (87) | 412 + 104 | 38 | [README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md) |
 | 49 | **`WpGap_core`** | Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers | 48 (15) | 171 + 158 + 1 | 8 | [README](./wp-gap-verified/README.md) · [TCB](./wp-gap-verified/TCB_AUDIT.md) |
-<!-- END GENERATED: stage-index -->
+
 </details>
+<!-- END GENERATED: stage-index -->
 
 ---
 
@@ -168,9 +172,11 @@ See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete cata
 ## Toolchain, TCB, and Scope Boundaries
 
 - **Unified Track B stack:** Rocq `9.2.0`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, upstream CompCert `3.18`, OCaml `5.5.2`, Zarith `1.14`, GCC `14.2.0`, Clang `19.1.7`, and Python `>=3.14` (`pytest`, `ruff`, `mypy`).
-- **Axiom discipline:** `0` `Admitted` and `0` custom axioms across all 50 stages. Automated `Print Assumptions` audits classify theorems into at most three buckets: closed under the global context, the 4 standard `Stdlib.Reals` axioms (Flocq/CompCert floats/memory), and CompCert's 2 `Events` parameters (`Clight`/`ClightBigstep` bridges only).
-- **Audited shims:** Stages share either the `121`-LoC `zarith_shim.ml` or the `607`-LoC Zarith + IEEE-754 `<fenv.h>` shim from [`./fval-verified/rocq/`](./fval-verified/README.md).
-- **Live coverage & remaining TCB:** **48 of 50 stages** run live in the verified Frama-C stack (only the proof-only `RichEngine_core` model and superseded `Multidim_core` are unwired). Remaining unverified boundaries are the patched Frama-C wiring sites, thin `*Cexp.v`-backed OCaml domain adapters, optional `apron` opam packaging, RTE's Eva-based alarm filtering, unpatched Frama-C code, and external SMT solvers.
+<!-- BEGIN GENERATED: tcb-summary (python tools/ledger/render_docs.py) -->
+- **Axiom discipline:** `0` `Admitted` and `0` `Axiom`/`Parameter`/`Conjecture` commands in the stage sources (computed). The stages' own `Print Assumptions` reports, relayed here and not recomputed, class `7,521` of `8,974` audited statements as closed under the global context, `1,260` as resting on `Stdlib.Reals` axioms only and `193` as resting on those axioms and CompCert `Events` parameters, with `0` unexpected axioms. `3` of the `50` reports do not match the committed sources, and some stages also accept `ProofIrrelevance.proof_irrelevance`. The per-stage table is in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md).
+<!-- END GENERATED: tcb-summary -->
+- **Audited shims:** hand-written OCaml and C files are linked with the extracted code (Zarith bindings, and IEEE-754 operations through `<fenv.h>` for the stages that compute on floats). Their sizes, digests and the stages sharing each file are in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md).
+- **Use inside Frama-C and remaining TCB:** which extracted operations run inside Frama-C is not measured yet (see the table at the top). No proof covers the patched Frama-C wiring sites, the hand-written OCaml domain adapters, the optional `apron` opam packaging, RTE's Eva-based alarm filtering, unpatched Frama-C code, or external SMT solvers.
 
 Full per-stage axiom counts, CompCert bridges, and caveats live in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md). Workspace rules live in [`./AGENTS.md`](./AGENTS.md), and stage design plans live under [`./docs/`](./docs/PLAN_DROPIN_INTEGRATION.md).
 
@@ -180,7 +186,7 @@ Full per-stage axiom counts, CompCert bridges, and caveats live in [`./docs/TCB_
 
 ### 1. Host Unit Tests & Linters
 
-Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 50 stages, `dropin-integration`, `cil-clight-bridge`, `wp-why3-proofcheck`, `realworld-benchmark`, and `aes128-case-study`:
+Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all stages, `dropin-integration`, `cil-clight-bridge`, `wp-why3-proofcheck`, `realworld-benchmark`, and `aes128-case-study`:
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"

@@ -1322,6 +1322,12 @@
    "source": "dropin-integration/",
    "value": 16
   },
+  "integration.stages_named_by_dropin_sources": {
+   "formula": "stages with an extracted module named in an added patch line or in a tracked .ml/.mli file, tests excluded",
+   "kind": "computed",
+   "source": "dropin-integration/",
+   "value": 48
+  },
   "operations.roots": {
    "formula": "identifiers named in each stage's Extraction command",
    "kind": "computed",
@@ -1339,6 +1345,30 @@
    "kind": "computed",
    "source": "*/rocq/Extract.v",
    "value": 545
+  },
+  "pillar.Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure": {
+   "formula": "stages registered under this pillar",
+   "kind": "computed",
+   "source": "ledger/stages.toml",
+   "value": 12
+  },
+  "pillar.Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains": {
+   "formula": "stages registered under this pillar",
+   "kind": "computed",
+   "source": "ledger/stages.toml",
+   "value": 10
+  },
+  "pillar.Eva Value, Memory, Initialization, and Builtins": {
+   "formula": "stages registered under this pillar",
+   "kind": "computed",
+   "source": "ledger/stages.toml",
+   "value": 11
+  },
+  "pillar.WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services": {
+   "formula": "stages registered under this pillar",
+   "kind": "computed",
+   "source": "ledger/stages.toml",
+   "value": 17
   },
   "shim.float_shim.ml.caee97fa1ed2.lines": {
    "formula": "lines of the file",

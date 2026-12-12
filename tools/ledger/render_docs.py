@@ -106,6 +106,12 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "directories holding at least one tracked .patch file",
     )
     patches = fig.add("integration.patch_files", integ["patch_files"], "dropin-integration/", "tracked .patch files")
+    named = fig.add(
+        "integration.stages_named_by_dropin_sources",
+        integ["stages_named_by_dropin_sources"],
+        "dropin-integration/",
+        "stages with an extracted module named in an added patch line or in a tracked .ml/.mli file, tests excluded",
+    )
     total = fig.add(
         "statements.total",
         stm["total"],
@@ -221,16 +227,16 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         [
             f"Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **{summary['stages']} staged theories**: "
             "proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. "
-            f"{layers} patch layers call extracted code from [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork); "
-            "which stages and operations that covers is not measured yet. "
+            f"In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), {layers} patch layers add calls to the "
+            "extracted code to Frama-C; which operations then run on live data is not measured yet. "
             "Every figure in this block is recomputed from files committed in this repository by "
             "[`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.",
             "",
             "| Metric | Value | Computed from |",
             "| :--- | :--- | :--- |",
-            f"| **Verified stages** | {n_stages} | [`./ledger/stages.toml`](./ledger/stages.toml) ([index](#verified-stages-50)) |",
+            f"| **Verified stages** | {n_stages} | [`./ledger/stages.toml`](./ledger/stages.toml) ([index](#verified-stages-{summary['stages']})) |",
             f"| **Exported operations** | {roots} extraction roots: {own} stage operations + {upstream} models of upstream behaviour (name contains `upstream` or `buggy`) | `Extraction` command of each stage's `rocq/Extract.v` |",
-            f"| **Use inside Frama-C** | Not measured per operation yet. {layers} patch layers ({patches} patch files) call extracted code from Frama-C; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |",
+            f"| **Use inside Frama-C** | Not measured per operation yet. {layers} patch layers ({patches} patch files) add calls to extracted code, and the drop-in sources name an extracted module of {named} of the {n_stages} stages; which operations run on live data is unknown until coverage is measured | [Drop-In Integration](./dropin-integration/README.md) and the [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |",
             f"| **Proved statements** | {total} in the stage directories: {theorems} Theorems + {lemmas} Lemmas + {others} Corollaries, Examples and Remarks. {closed} ({closed_pct}) have no quantifier or binder in their statement | Stage `.v` sources ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
             f"{hyps} `Hypothesis`, {variables} `Variable` and {contexts} `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |",
@@ -243,14 +249,35 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         ]
     )
 
+    pillars = sorted(
+        {s["pillar"] for s in registry}, key=lambda p: min(s["number"] for s in registry if s["pillar"] == p)
+    )
     index: list[str] = [
+        f"## Verified Stages ({summary['stages']})",
+        "",
+        "| Pillar | Stages | Cores |",
+        "| :--- | ---: | :--- |",
+        *(
+            "| **{p}** | {n} | {cores} |".format(
+                p=pillar,
+                n=fig.add(
+                    f"pillar.{pillar}",
+                    sum(1 for s in registry if s["pillar"] == pillar),
+                    "ledger/stages.toml",
+                    "stages registered under this pillar",
+                ),
+                cores=", ".join(f"`{s['core']}`" for s in registry if s["pillar"] == pillar),
+            )
+            for pillar in pillars
+        ),
+        "",
+        "<details>",
+        f"<summary>Full index of the {summary['stages']} stages (operations, proved statements, catalog rows and per-stage documents)</summary>",
+        "",
         "Ops: extraction roots, with models of upstream behaviour in parentheses. Statements: Theorems + Lemmas (+ other kinds). "
         "Catalog rows: rows of the defect catalog that name the core. Whether an operation runs inside Frama-C is not measured yet for any stage.",
         "",
     ]
-    pillars = sorted(
-        {s["pillar"] for s in registry}, key=lambda p: min(s["number"] for s in registry if s["pillar"] == p)
-    )
     for pillar in pillars:
         index += [
             f"### {pillar}",
@@ -274,7 +301,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
                 "kind": "computed",
             }
         index.append("")
-    index.pop()
+    index.append("</details>")
 
     labels = (
         ("soundness", "Soundness"),
@@ -429,7 +456,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     axiom_lines: list[str] = []
     for name, count in sorted(ra["allowed_axioms"].items(), key=lambda kv: (-kv[1], kv[0])):
         who = [s["core"] for s in listing if name in stages[s["dir"]]["relayed_audit"]["allowed_axioms"]]
-        named = f": {', '.join(f'`{c}`' for c in who)}" if len(who) <= 5 else ""
+        who_text = f": {', '.join(f'`{c}`' for c in who)}" if len(who) <= 5 else ""
         shown = fig.add(
             f"audit.allowed_axiom.{name}",
             count,
@@ -437,7 +464,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "reports listing this axiom",
             kind="relayed",
         )
-        axiom_lines.append(f"- `{name}`: {shown} reports{named}")
+        axiom_lines.append(f"- `{name}`: {shown} reports{who_text}")
     shim_rows = [
         "| `{name}` | {lines} | `{digest}` | {count} |".format(
             name=g["name"],
@@ -459,6 +486,27 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "axioms. They belong to the Cameleer/Why3 track of that stage (Track A) and no Rocq report lists them."
         for path, count in sorted(summary["cameleer_axioms"].items())
     ]
+    not_named = ", ".join(f"`{core}`" for core in integ["stages_not_named_by_dropin_sources"])
+    integration = (
+        "- **Drop-In Integration and Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): "
+        f"{layers} patch layers ({patches} patch files) add calls to extracted code to Frama-C `35.0~~dev`. The patches and the hand-written "
+        f"adapters name an extracted module of {named} of the {n_stages} stages"
+        + (f" (all but {not_named})" if not_named else "")
+        + ". That is a fact about their text: which operations run on live data, and which tracked issues that fixes, is not measured yet. "
+        "The patched tree is published as a directly compilable fork with Docker images at "
+        "[Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork)."
+    )
+    extra_axioms = sorted(
+        name for name, count in ra["allowed_axioms"].items() if count < max(ra["allowed_axioms"].values())
+    )
+    tcb_summary = (
+        f"- **Axiom discipline:** {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in the stage sources (computed). "
+        f"The stages' own `Print Assumptions` reports, relayed here and not recomputed, class {totals[2]} of {totals[1]} audited statements as closed "
+        f"under the global context, {totals[3]} as resting on `Stdlib.Reals` axioms only and {totals[4]} as resting on those axioms and CompCert "
+        f"`Events` parameters, with {totals[5]} unexpected axioms. {n_differ} of the {n_stages} reports do not match the committed sources"
+        + (f", and some stages also accept {', '.join(f'`{name}`' for name in extra_axioms)}" if extra_axioms else "")
+        + ". The per-stage table is in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md)."
+    )
     stage_audits = "\n".join(
         [
             "## 1. Per-Stage TCB Audits and Technical Reports",
@@ -506,7 +554,13 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "surfaces_not_inventoried": list(PENDING_SURFACES),
     }
     blocks = {
-        "README.md": {"headline": headline, "stage-index": "\n".join(index), "defects": defects},
+        "README.md": {
+            "headline": headline,
+            "integration": integration,
+            "stage-index": "\n".join(index),
+            "defects": defects,
+            "tcb-summary": tcb_summary,
+        },
         "docs/DEFECT_CATALOG.md": {"catalog-header": catalog_header},
         "docs/TCB_AND_BRIDGES.md": {"stage-audits": stage_audits},
     }
