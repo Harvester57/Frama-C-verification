@@ -1,0 +1,30 @@
+# Work the specification review found and did not do.
+#
+# An entry names what a tool reported and the change that closes it. It is removed by the change that
+# closes it: tools/specreview/tests/test_followups.py fails as soon as one of the mutants an entry names
+# is no longer a survivor in the committed report.
+
+[[followup]]
+id = "ival-scale-div-under-may-always-be-bottom"
+logged = 2026-12-12
+phase = "5"
+stage = "ival-verified"
+definition = "IvalExtended.scale_div_under"
+report = "ledger/specreview/mutation/ival-verified.json"
+survivors = ["e83ad89924d5", "5408ebda29bc"]
+what = """
+The two statements about scale_div_under, scale_div_under_wf and scale_div_under_sound, start from
+`scale_div_under pos f t = Value res`. No statement says when the result is a Value, so the body
+replaced by `Bottom` builds with every proof of the stage unchanged. Two mutants show it: e83ad89924d5
+puts `Bottom` for the whole body, and 5408ebda29bc drops the test on `f = 0`, which leaves `Bottom`.
+On the grid both return less than the original (verdict Drops): where the original returns the exact
+quotient of an interval, the mutant returns the empty set. The report does not list them among the
+survivors that nothing explains, because the empty set is a correct answer of an under-approximation.
+It is also a useless one, and nothing proved excludes it. The first mutant is in the precision class;
+the second has the same body and is counted as soundness-breaking by its operator.
+"""
+closes_when = """
+A statement of ival-verified fails on both mutants, and the mutation run of ival-verified reports them
+killed: for instance that the result is a Value when `f <> 0` and `scale_div_exact_cond pos f t = true`.
+Or scale_div_under leaves the exported operations.
+"""
