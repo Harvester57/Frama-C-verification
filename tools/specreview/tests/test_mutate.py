@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -193,7 +194,7 @@ def fake_stage() -> mutate.Stage:
     stage = SimpleNamespace(
         statements={"T.v": mutate.statement_spans(blank)},
         audited={"clamp_low"},
-        definitions=definitions,
+        definitions={d.key: d for d in definitions.values()},
         raw={"T.v": SOURCE},
     )
     return cast(mutate.Stage, stage)
@@ -229,7 +230,9 @@ def test_a_rebuild_is_read_as_one_of_the_outcomes() -> None:
 def row(outcome: str, verdict: str = "Same", **more: Any) -> dict[str, Any]:
     base: dict[str, Any] = {
         "id": f"{outcome}-{verdict}-{len(more)}",
+        "file": "M.v",
         "definition": "add",
+        "replacement": "Bottom",
         "operator": "cmp",
         "operations": ["add"],
         "outcome": outcome,
@@ -360,10 +363,165 @@ def test_a_run_whose_controls_fail_is_reported() -> None:
     assert len(mutate.control_problems(controls(must_be_killed=absent), False)) == 1
 
 
-# --- against the stages that have a grid ---------------------------------------------------------
+# --- two files that define one name ----------------------------------------------------------------
+
+BELOW = """Definition top : nat := 0.
+Definition join (a b : nat) : nat := a.
+Definition helper (a : nat) : nat := join a top.
+Lemma join_left : forall a b, join a b = a.
+Proof. reflexivity. Qed.
+"""
+ABOVE = """From T Require Import Below.
+Definition early : nat := top.
+Definition top : nat := S Below.top.
+Definition join (a b : nat) : nat := Below.join a b.
+Definition late : nat := join top (helper early).
+Lemma join_same : forall a b, join a b = Below.join a b.
+Proof. reflexivity. Qed.
+"""
+EXTRACT = """From T Require Import Below Above.
+Extraction "t_core.ml" Above.join Above.late.
+"""
+
+
+@pytest.fixture
+def twice(tmp_path: Path) -> mutate.Stage:
+    """A stage whose two files define `top` and `join`, the upper one through the lower one's module."""
+    folder = tmp_path / "t-verified" / "rocq"
+    folder.mkdir(parents=True)
+    files = {"dune": "(rocq.theory (name T))\n", "Below.v": BELOW, "Above.v": ABOVE, "Extract.v": EXTRACT}
+    for name, content in files.items():
+        (folder / name).write_bytes(content.encode())
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    rules = {"stages": {"t-verified": {"under": {"helper": "Below.join_left"}}}}
+    with pytest.raises(SystemExit, match="does not name it"):
+        mutate.Stage(tmp_path, "t-verified", rules)
+    return mutate.Stage(tmp_path, "t-verified", {})
+
+
+def test_a_name_is_resolved_by_its_module_and_by_where_it_stands(twice: mutate.Stage) -> None:
+    assert twice.duplicates == ["join", "top"] and twice.twice_in_one_file == []
+    above = twice.blank["Above.v"]
+    # Before the file defines its own `top`, the name is the one it imports; after, its own.
+    assert twice.resolve("Above.v", "top", above.index("early")) == "Below.top"
+    assert twice.resolve("Above.v", "top", above.index("late")) == "Above.top"
+    assert twice.resolve("Above.v", "Below.top", above.index("late")) == "Below.top"
+    assert twice.resolve("Above.v", "T.Below.join", 0) == "Below.join"
+    assert twice.resolve("Above.v", "Z.add", 0) is None and twice.resolve("Below.v", "late", 10**6) is None
+    assert twice.uses["Above.join"] == {"Below.join"}
+    assert twice.uses["Above.early"] == {"Below.top"}
+    assert twice.uses["Above.late"] == {"Above.join", "Above.top", "Below.helper", "Above.early"}
+    # The operations are the definitions the extraction command names, not the first of that name.
+    assert twice.operation_keys == {"join": "Above.join", "late": "Above.late"}
+    assert twice.everything == set(twice.definitions)
+    assert twice.plan()["operations_not_found_as_a_definition"] == []
+
+
+def test_a_mutant_of_the_lower_definition_is_restated_with_the_upper_one_under_two_names(twice: mutate.Stage) -> None:
+    assert twice.affected("Below.join") == ["Below.join", "Below.helper", "Above.join", "Above.late"]
+    names = twice.fresh_names("Below.join", "__mut")
+    assert names == {
+        "Below.join": "Below_join__mut",
+        "Below.helper": "helper__mut",
+        "Above.join": "Above_join__mut",
+        "Above.late": "late__mut",
+    }
+    lines = mutate.chain_source(twice, "Below.join", "__mut", " b")
+    assert "Definition Below_join__mut (a b : nat) : nat := b." in lines
+    assert "Definition helper__mut (a : nat) : nat := Below_join__mut a top." in lines
+    assert "Definition Above_join__mut (a b : nat) : nat := Below_join__mut a b." in lines
+    assert "Definition late__mut : nat := Above_join__mut top (helper__mut early)." in lines
+    # A statement is about the definition it names where it stands.
+    about = {
+        f"{module}.{statement['name']}": named
+        for module, statement, named in mutate.statements_about(
+            SimpleNamespace(**{**vars(twice), "audited": {"join_left", "join_same"}, "resolve": twice.resolve}),  # type: ignore[arg-type]
+            ["Below.join", "Above.join"],
+        )
+    }
+    assert about == {"Below.join_left": ["Below.join"], "Above.join_same": ["Below.join", "Above.join"]}
+    assert mutate.compared_in(twice, "Below.join") == ["Below.join", "Above.join", "Above.late"]
+
+
+def test_a_sample_takes_per_definition_one_operator_after_the_other(twice: mutate.Stage, tmp_path: Path) -> None:
+    rules = {"top": {"nat": ["0"]}, "bottom": {"nat": ["1"]}, "sample": {"per_definition": 2}}
+    whole = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": {**rules, "sample": None}}})
+    sampled = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": rules}})
+    assert whole.selected == whole.mutants and [m.id for m in sampled.mutants] == [m.id for m in whole.mutants]
+    per_definition: dict[str, list[str]] = {}
+    for mutant in sampled.selected:
+        per_definition.setdefault(mutant.key, []).append(mutant.operator)
+    assert per_definition["Below.join"] == ["top", "bottom"]
+    assert all(len(operators) <= 2 for operators in per_definition.values())
+    plan, full = sampled.plan(), whole.plan()
+    assert plan["plan_digest"] == full["plan_digest"] and plan["selection_digest"] != full["selection_digest"]
+    coverage = sampled.coverage({m.id for m in sampled.selected})
+    assert coverage["mutants_run"] == len(sampled.selected) < coverage["mutants_in_the_plan"]
+    assert coverage["sample"] == {"per_definition": 2}
+    assert coverage["operations_with_a_mutant_of_their_own_definition_run"] == 2
+    # The rules of a stage are part of what its report was made with; those of another stage are not.
+    other = {"stages": {"t-verified": rules, "u-verified": {"protected": ["x"]}}}
+    left = {k: v for k, v in mutate.tool_digests(ledgerlib.REPO_ROOT, sampled).items() if "#" in k}
+    right = mutate.Stage(tmp_path, "t-verified", other)
+    assert left == {k: v for k, v in mutate.tool_digests(ledgerlib.REPO_ROOT, right).items() if "#" in k}
+    assert left != {k: v for k, v in mutate.tool_digests(ledgerlib.REPO_ROOT, whole).items() if "#" in k}
+
+
+def test_what_a_protected_definition_is_made_of_is_protected_with_it(tmp_path: Path, twice: mutate.Stage) -> None:
+    stage = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": {"protected": ["helper", "nowhere"]}}})
+    assert stage.protected == {"Below.helper", "Below.join", "Below.top"}
+    assert {m.key for m in stage.mutants} <= {"Above.join", "Above.late", "Above.top", "Above.early"}
+    assert stage.plan()["rules_naming_no_definition"] == ["nowhere"]
+    coverage = stage.coverage({m.id for m in stage.selected})
+    assert coverage["definitions_never_mutated_by_rule"] == 3
+
+
+def test_the_class_of_a_mutant_follows_its_operator_and_the_direction_of_its_definition() -> None:
+    assert [mutate.class_of(op, False) for op in ("bottom", "cmp", "logic", "bound", "guard")] == [
+        "soundness-breaking"
+    ] * 5
+    assert [mutate.class_of(op, False) for op in ("top", "arg", "const")] == ["precision", "precision", "constant"]
+    # For an under-approximation, no value at all is the careful answer and the widest one the wrong one.
+    assert (mutate.class_of("bottom", True), mutate.class_of("top", True)) == ("precision", "soundness-breaking")
+    over = row("survived", "Drops", **{"class": "soundness-breaking"})
+    under = row("survived", "Drops", **{"class": "precision", "under": True, "operator": "bottom", "whole": True})
+    wider = row("survived", "Wider", **{"class": "soundness-breaking", "under": True, "id": "w"})
+    blind = row("survived", "not_computed", **{"class": "soundness-breaking", "id": "b"})
+    fine = row("survived", "Wider", **{"class": "soundness-breaking", "id": "f"})
+    totals = mutate.totals_of([over, under, wider, blind, fine, row("killed", "Drops", **{"class": "precision"})])
+    assert totals["survivors_unexplained"] == sorted([over["id"], "w"])
+    assert totals["soundness_breaking_survivors"] == sorted(["b", "f", "w", over["id"]])
+    assert totals["soundness_breaking_survivors_without_an_explanation"] == sorted(["b", "w", over["id"]])
+    assert totals["by_class"] == {
+        "precision": {"killed": 1, "survived": 1},
+        "soundness-breaking": {"killed": 0, "survived": 4},
+    }
+    assert totals["survivors_that_replace_the_whole_body"] == [
+        {"file": "M.v", "definition": "add", "operator": "bottom", "body": "Bottom"}
+    ]
+
+
+def test_a_run_without_a_grid_has_no_comparison_to_control() -> None:
+    bare = controls(classification="none")
+    del bare["controls"]["identity"], bare["controls"]["statements"]
+    assert mutate.control_problems(bare, False) == []
+    assert len(mutate.control_problems(controls(classification="none", must_be_killed=[]), False)) == 1
+    # Every survivor of such a run stays unclassified: it is never counted as the same as the original.
+    seen = row("survived", "not_computed", **{"class": "soundness-breaking"})
+    totals = mutate.totals_of([seen])
+    assert (
+        totals["survivors_not_classified"]
+        == totals["soundness_breaking_survivors_without_an_explanation"]
+        == [seen["id"]]
+    )
+
+
+# --- against the stages that have rules --------------------------------------------------------------
 
 CONFIG = mutate.load_config(ledgerlib.REPO_ROOT)
 STAGES = sorted(CONFIG.get("stages", {}))
+WITH_A_GRID = [name for name in STAGES if "grid_module" in CONFIG["stages"][name]]
 
 
 @pytest.fixture(scope="module", params=STAGES)
@@ -371,48 +529,64 @@ def stage(request: pytest.FixtureRequest) -> mutate.Stage:
     return mutate.Stage(ledgerlib.REPO_ROOT, request.param, CONFIG)
 
 
+@pytest.fixture(scope="module", params=WITH_A_GRID)
+def gridded(request: pytest.FixtureRequest) -> mutate.Stage:
+    return mutate.Stage(ledgerlib.REPO_ROOT, request.param, CONFIG)
+
+
 def test_the_plan_covers_every_exported_operation(stage: mutate.Stage) -> None:
     plan = stage.plan()
     assert plan["operations"] == len(stage.operations) > 0
     assert plan["operations_not_found_as_a_definition"] == []
-    assert plan["definitions_defined_twice"] == []
-    mutated = {m.definition for m in stage.mutants}
-    assert [op for op in stage.operations if op not in mutated and op not in stage.protected] == []
+    assert plan["definitions_defined_twice_in_one_file"] == []
+    assert plan["rules_naming_no_definition"] == []
+    mutated = {m.key for m in stage.mutants}
     assert not mutated & stage.protected
+    assert mutated <= stage.everything
     assert len({m.id for m in stage.mutants}) == len(stage.mutants)
+    # An operation is mutated, or a rule protects its definition, or no operator applies and the plan says so.
+    unmutated = {key for key in stage.operation_keys.values() if key not in mutated and key not in stage.protected}
+    assert unmutated <= set(plan["definitions_with_no_mutant"])
+    coverage = stage.coverage({m.id for m in stage.selected})
+    assert coverage["mutants_run"] == len(stage.selected) <= coverage["mutants_in_the_plan"] == len(stage.mutants)
+    assert set(coverage["operations_never_mutated_by_rule"]) == {
+        op for op, key in stage.operation_keys.items() if key in stage.protected
+    }
 
 
-def test_the_mutants_that_must_be_killed_are_in_the_plan(stage: mutate.Stage) -> None:
+def test_the_mutants_that_must_be_killed_are_in_the_sample(stage: mutate.Stage) -> None:
     wanted = stage.rules.get("must_be_killed", [])
     assert wanted
     for control in wanted:
         assert [
             m
-            for m in stage.mutants
+            for m in stage.selected
             if m.definition == control["definition"]
             and m.operator == control["operator"]
             and mutate.squeeze(m.replacement) == control["replacement"]
         ]
 
 
-def test_the_grid_files_exist_and_admit_nothing(stage: mutate.Stage) -> None:
-    for name in (mutate.GENERIC_GRID, stage.rules["grid_module"] + ".v"):
+def test_the_grid_files_exist_and_admit_nothing(gridded: mutate.Stage) -> None:
+    for name in (mutate.GENERIC_GRID, gridded.rules["grid_module"] + ".v"):
         text = mutate.blank_comments(ledgerlib.read_text(ledgerlib.REPO_ROOT / mutate.GRID_DIR / name))
         words = {token for token, _, _ in mutate.tokens(text)}
         assert not words & {"Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Hypothesis", "admit"}, name
 
 
-def test_a_mutant_is_restated_with_every_definition_that_uses_it(stage: mutate.Stage) -> None:
-    mutant = next(m for m in stage.mutants if len(stage.affected(m.definition)) > 1)
-    used = mutant.definition
+def test_a_mutant_is_restated_with_every_definition_that_uses_it(gridded: mutate.Stage) -> None:
+    stage = gridded
+    mutant = next(m for m in stage.mutants if len(stage.affected(m.key)) > 1)
+    used = mutant.key
     affected = stage.affected(used)
     assert affected[0] == used
     places = [(stage.file_order.index(stage.definitions[n].file), stage.definitions[n].start) for n in affected]
     assert places == sorted(places)
+    names = stage.fresh_names(used, "__mut")
     lines = mutate.witness_source(stage, mutant).splitlines()
-    for name in affected:
-        assert any(line.startswith(f"{stage.definitions[name].kind} {name}__mut ") for line in lines)
-    assert f"  sg_diff_report {stage.qualified(used)} {used}__mut." in lines
+    for key in affected:
+        assert any(line.startswith(f"{stage.definitions[key].kind} {names[key]} ") for line in lines)
+    assert f"  sg_diff_report {stage.qualified(used)} {names[used]}." in lines
     # The grid is imported after the last restated definition, so that it cannot shadow a stage name.
     grid_at = next(i for i, line in enumerate(lines) if line.startswith("From SpecGrid Require Import"))
     assert not [line for line in lines[grid_at:] if line.startswith(("Definition ", "Fixpoint "))]
@@ -420,40 +594,48 @@ def test_a_mutant_is_restated_with_every_definition_that_uses_it(stage: mutate.S
     assert control.count("Proof. reflexivity. Qed.") == len(affected)
 
 
-def test_a_witness_file_leaves_out_what_its_controls_did_not_pass(stage: mutate.Stage) -> None:
+def test_a_witness_file_leaves_out_what_its_controls_did_not_pass(gridded: mutate.Stage) -> None:
+    stage = gridded
     mutant = next(
         m
         for m in stage.mutants
-        if len(mutate.compared_in(stage, m.definition)) > 1
-        and mutate.statements_about(stage, stage.affected(m.definition))
+        if len(mutate.compared_in(stage, m.key)) > 1 and mutate.statements_about(stage, stage.affected(m.key))
     )
-    compared = mutate.compared_in(stage, mutant.definition)
-    assert compared[0] == mutant.definition
-    assert set(compared[1:]) <= set(stage.operations)
+    compared = mutate.compared_in(stage, mutant.key)
+    assert compared[0] == mutant.key
+    assert set(compared[1:]) <= set(stage.operation_keys.values())
     whole = mutate.witness_source(stage, mutant)
     assert whole == mutate.witness_source(stage, mutant, None, None)
     assert whole.count("SPECREVIEW-BEGIN diff ") == len(compared)
-    statements = mutate.statements_about(stage, stage.affected(mutant.definition))
+    statements = mutate.statements_about(stage, stage.affected(mutant.key))
     assert whole.count("SPECREVIEW-BEGIN refute ") == len(statements)
     module, statement, _ = statements[0]
     kept = mutate.witness_source(stage, mutant, {compared[0]}, {f"{module}.{statement['name']}"})
     assert kept.count("SPECREVIEW-BEGIN diff ") == 1
     assert kept.count("SPECREVIEW-BEGIN refute ") == 1
     # The mutant is still defined, with every definition that uses it: whether it type-checks is read there.
-    assert kept.split("Goal Logic.True.")[0].count("__mut ") >= len(stage.affected(mutant.definition))
+    assert kept.split("Goal Logic.True.")[0].count("__mut ") >= len(stage.affected(mutant.key))
     bare = mutate.witness_source(stage, mutant, set(), set())
     assert "SPECREVIEW-DEFINED" in bare and "SPECREVIEW-BEGIN" not in bare
 
 
-def test_the_control_files_name_the_stage_and_change_nothing(stage: mutate.Stage) -> None:
-    name = next(iter(stage.operations))
-    identity = mutate.identity_source(stage, name)
-    assert f"sg_diff_report {stage.qualified(name)} {stage.qualified(name)}." in identity
+def test_the_control_files_name_the_stage_and_change_nothing(gridded: mutate.Stage) -> None:
+    stage = gridded
+    key = stage.operation_keys[next(iter(stage.operations))]
+    identity = mutate.identity_source(stage, key)
+    assert f"sg_diff_report {stage.qualified(key)} {stage.qualified(key)}." in identity
     assert "__mut" not in identity and "Definition" not in identity
-    module, statement, _ = mutate.statements_about(stage, [name])[0]
+    module, statement, _ = mutate.statements_about(stage, [key])[0]
     search = mutate.statement_source(stage, module, statement["name"])
     assert f"type of {stage.theory}.{module}.{statement['name']} in sg_search T" in search
     assert "__mut" not in search
+
+
+def test_an_under_approximation_cites_a_statement_of_the_stage_that_names_it(stage: mutate.Stage) -> None:
+    for name, cited in stage.rules.get("under", {}).items():
+        module, _, statement = cited.rpartition(".")
+        assert statement in stage.audited, f"{name}: {cited} has no Print Assumptions"
+        assert [key for key in stage.under if key.endswith("." + name)], name
 
 
 def test_a_generated_file_runs_under_a_memory_limit_of_its_own() -> None:

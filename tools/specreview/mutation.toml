@@ -1,12 +1,21 @@
 # Per-stage rules of tools/specreview/mutate.py.
 #
 # top     least precise value of a result type, tried as the whole body of a definition
+# bottom  value of a result type that stands for no concrete value, tried the same way
 # const   constants tried as the whole body of a predicate
 # lift    for a result type, the argument type that can stand for it and how: {} is the argument
-# protected  definitions never mutated: the concretisation and what the grid file decides with
+# protected  definitions never mutated, with everything they are made of: the concretisation, the
+#            well-formedness, the words the statements are written with, what the grid decides with
 # concretisation  the predicates that relate an abstract value to concrete ones
+# under   definitions that under-approximate, each with the statement of the stage that says so
+#         (every concrete value of the result is one of the exact set); for them the value that stands
+#         for no concrete value is the least precise one
+# sample  { per_definition = N }: a run takes N mutants of each definition, one operator after the other
 # must_be_killed  mutants that the stage's theorems are known to reject; the run is void otherwise
-# grid_module     the stage's file under tools/specreview/grids/ (grids, decision procedures)
+# grid_module     the stage's file under tools/specreview/grids/ (grids, decision procedures); a stage
+#                 without one is run without comparing its mutants with the originals
+#
+# A report is made with the rules of its own stage: adding a stage leaves the other reports current.
 
 [stages.ival-verified]
 grid_module = "IvalGrid"
@@ -20,11 +29,20 @@ concretisation = ["gamma"]
 "or_bottom (option itv)" = ["Value None"]
 "truth" = ["Unknown"]
 
+[stages.ival-verified.bottom]
+"or_bottom itv" = ["Bottom"]
+"or_bottom (option itv)" = ["Bottom"]
+
 [stages.ival-verified.const]
 "bool" = ["true", "false"]
 
 [stages.ival-verified.lift]
 "or_bottom itv" = ["itv", "Value {}"]
+
+[stages.ival-verified.under]
+add_under = "IvalExtended.add_under_sound"
+scale_div_under = "IvalExtended.scale_div_under_sound"
+complement_under = "IvalArith.complement_under_sound"
 
 [[stages.ival-verified.must_be_killed]]
 definition = "mem"

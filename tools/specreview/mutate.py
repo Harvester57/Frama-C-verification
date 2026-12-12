@@ -19,8 +19,13 @@ records two things.
 2. Whether the stage's proofs reject it: the mutated file replaces the original in the container,
    the stage is rebuilt under a timeout, and the first failing statement of each file is recorded.
 
+A stage without a grid file is run without step 1: a mutant is then killed or survives, and nothing
+more is known of it. A stage whose rules declare a sample is run on that sample, and the report
+says what the sample covers.
+
 `--check` recomputes, without Docker, what a committed report must agree with: the stage sources,
-the mutant list and the tool's own files. A report made from other sources is reported as stale.
+the mutant list, the stage's own rules and the tool's own files. A report made from other sources
+is reported as stale.
 """
 
 from __future__ import annotations
@@ -62,6 +67,7 @@ VERDICTS = ("Same", "Representation", "Wider", "Differs", "Drops")
 UNEXPLAINED = ("Differs", "Drops")
 OPERATORS = {
     "top": "the body is replaced by the least precise value of the result type",
+    "bottom": "the body is replaced by the value of the result type that stands for no concrete value",
     "const": "the body of a predicate is replaced by a constant",
     "arg": "the body is replaced by an argument of the result type",
     "cmp": "one comparison, or one of Z.min and Z.max, is replaced by its neighbour",
@@ -69,6 +75,26 @@ OPERATORS = {
     "bound": "one `Some e` becomes `Some (Z.succ e)` or `Some (Z.pred e)`, or one integer literal grows by one",
     "guard": "one `if c then a else b` is replaced by one of its branches",
 }
+# The two classes of docs/ALIGNMENT_PLAN.md, Phase 5. A surviving mutant of the first class is a change no
+# statement constrains; one of the second class says the statements bound the operation on one side only.
+# A constant put for a predicate is in neither: which constant is the careful one depends on the predicate.
+SOUNDNESS_BREAKING = ("bottom", "cmp", "logic", "bound", "guard")
+PRECISION = ("top", "arg")
+
+
+def class_of(operator: str, under: bool) -> str:
+    """The class of a mutant. For a definition that under-approximates, the value that stands for no
+    concrete value is the least precise one, and the widest value is the one that breaks the statement."""
+    if under and operator in ("top", "bottom"):
+        operator = "bottom" if operator == "top" else "top"
+    if operator in SOUNDNESS_BREAKING:
+        return "soundness-breaking"
+    return "precision" if operator in PRECISION else "constant"
+
+
+def unexplained(row: dict[str, Any]) -> bool:
+    """A survivor that returns, at a well-formed input of the grid, something the original does not allow."""
+    return row["difference"]["verdict"] in (("Differs", "Wider") if row.get("under") else UNEXPLAINED)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -140,6 +166,11 @@ class Definition:
     def body(self) -> tuple[int, int]:
         return self.assign + 2, self.end
 
+    @property
+    def key(self) -> str:
+        """The name with its module: two files of a stage may define one name."""
+        return f"{Path(self.file).stem}.{self.name}"
+
 
 def squeeze(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
@@ -206,6 +237,7 @@ def statement_spans(blank: str) -> list[dict[str, Any]]:
         found.append(
             {
                 "name": statement["name"],
+                "at": statement["at"],
                 "kind": statement["kind"],
                 "first_line": statement["line"],
                 "last_line": blank.count("\n", 0, last) + 1,
@@ -388,6 +420,11 @@ class Mutant:
     end: int
     original: str
     replacement: str
+    whole: bool = False  # the mutant replaces the whole body of its definition
+
+    @property
+    def key(self) -> str:
+        return f"{Path(self.file).stem}.{self.definition}"
 
 
 def mutants_of(definition: Definition, raw: str, blank: str, rules: dict[str, Any]) -> list[Mutant]:
@@ -402,6 +439,8 @@ def mutants_of(definition: Definition, raw: str, blank: str, rules: dict[str, An
     if result is not None:
         for value in rules.get("top", {}).get(result, []):
             edits.append(("top", *whole, " " + value))
+        for value in rules.get("bottom", {}).get(result, []):
+            edits.append(("bottom", *whole, " " + value))
         for value in rules.get("const", {}).get(result, []):
             edits.append(("const", *whole, " " + value))
         lift = rules.get("lift", {}).get(result)
@@ -461,6 +500,7 @@ def mutants_of(definition: Definition, raw: str, blank: str, rules: dict[str, An
                 end=end,
                 original=original,
                 replacement=replacement,
+                whole=squeeze(original) == squeeze(raw[body_start:body_end]),
             )
         )
         counts[operator] += 1
@@ -491,8 +531,36 @@ def digest_of(root: Path, files: list[str]) -> str:
     return total.hexdigest()
 
 
+def spelled_roots(root: Path, stage: str) -> list[tuple[str, str]]:
+    """(file, root as its `Extraction` command spells it) for each operation of the stage, in extraction order.
+
+    `ledgerlib.extraction_roots` keeps the name without its module; which definition a root is needs the module.
+    """
+    wanted = set(ledgerlib.extraction_roots(root, stage).get("stage_operations", []))
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for rel in ledgerlib.tracked_files(root, f"{stage}/rocq/*.v"):
+        source = ledgerlib.read_text(root / rel)
+        if 'Extraction "' not in source:
+            continue
+        for command in ledgerlib._EXTRACTION.finditer(ledgerlib.strip_comments(source)):
+            for spelled in command.group(2).split():
+                name = spelled.rsplit(".", 1)[-1]
+                if name in wanted and name not in seen:
+                    seen.add(name)
+                    found.append((Path(rel).name, spelled))
+    return found
+
+
+SAMPLE_ORDER = ("top", "bottom", "cmp", "bound", "guard", "logic", "const", "arg")
+
+
 class Stage:
-    """What the tracked .v files of a stage say: definitions, statements, operations, mutants."""
+    """What the tracked .v files of a stage say: definitions, statements, operations, mutants.
+
+    A definition is known by its module and its name, `Module.name`: two files of a stage may define
+    one name, and a file may name the definition of another file through its module.
+    """
 
     def __init__(self, root: Path, stage: str, config: dict[str, Any]) -> None:
         self.root, self.name = root, stage
@@ -501,7 +569,8 @@ class Stage:
         self.raw: dict[str, str] = {}
         self.blank: dict[str, str] = {}
         self.definitions: dict[str, Definition] = {}
-        self.duplicates: list[str] = []
+        self.named: dict[str, list[str]] = {}
+        self.twice_in_one_file: list[str] = []
         self.statements: dict[str, list[dict[str, Any]]] = {}
         for rel in self.files:
             file = Path(rel).name
@@ -511,52 +580,75 @@ class Stage:
             if file == "Extract.v":
                 continue
             for definition in definitions_of(self.blank[file], file):
-                if definition.name in self.definitions:
-                    self.duplicates.append(definition.name)
+                if definition.key in self.definitions:
+                    self.twice_in_one_file.append(definition.key)
                 else:
-                    self.definitions[definition.name] = definition
+                    self.definitions[definition.key] = definition
+                    self.named.setdefault(definition.name, []).append(definition.key)
+        self.duplicates = sorted(name for name, keys in self.named.items() if len(keys) > 1)
         dune = ledgerlib.read_text(root / stage / "rocq" / "dune")
         theory = re.search(r"\(name\s+([A-Za-z0-9_]+)\)", dune)
         self.theory = theory.group(1) if theory else ""
-        roots = ledgerlib.extraction_roots(root, stage)
-        self.operations = sorted(name.split(".")[-1] for name in roots.get("stage_operations", []))
-        self.audited = {name for _, name in scan.audited_names(root, f"{stage}/rocq")}
-        self.uses = {
-            name: {
-                token for token, _, _ in tokens(self.blank[d.file][d.body[0] : d.body[1]]) if token in self.definitions
-            }
-            - {name}
-            for name, d in self.definitions.items()
-        }
-        self.users: dict[str, set[str]] = {name: set() for name in self.definitions}
-        for name, used in self.uses.items():
-            for other in used:
-                self.users[other].add(name)
+        self.modules = {Path(file).stem: file for file in self.blank}
+        self.imports, self.requires = self._imports()
         self.file_order = self._file_order()
-        protected = set(self.rules.get("protected", []))
-        self.protected = {
-            name for name, d in self.definitions.items() if name in protected or (d.result or "").endswith("Prop")
+        self.visible = {file: self._visible(file) for file in self.blank}
+        self.uses: dict[str, set[str]] = {}
+        for key, d in self.definitions.items():
+            start, end = d.body
+            found = {self.resolve(d.file, token, at) for token, at, _ in tokens(self.blank[d.file][start:end], start)}
+            self.uses[key] = {other for other in found if other is not None and other != key}
+        self.users: dict[str, set[str]] = {key: set() for key in self.definitions}
+        for key, used in self.uses.items():
+            for other in used:
+                self.users[other].add(key)
+        self.operations: list[str] = []
+        self.operation_keys: dict[str, str] = {}
+        for file, spelled in spelled_roots(root, stage):
+            name = spelled.rsplit(".", 1)[-1]
+            self.operations.append(name)
+            found_key = self.resolve(file, spelled, len(self.blank[file]))
+            if found_key is not None:
+                self.operation_keys[name] = found_key
+        self.operations.sort()
+        self.audited = {name for _, name in scan.audited_names(root, f"{stage}/rocq")}
+        named = set(self.rules.get("protected", []))
+        roots = {key for key, d in self.definitions.items() if d.name in named or key in named}
+        # What a protected definition is made of is protected with it: a change there changes what the
+        # statements say, and not only what the operation does.
+        self.protected = scan.reach(roots, self.uses) | {
+            key for key, d in self.definitions.items() if (d.result or "").endswith("Prop")
         }
-        self.reached = {op: scan.reach({op}, self.uses) for op in self.operations}
-        self.targets = sorted(set().union(*self.reached.values()) - self.protected) if self.reached else []
+        self.reached = {
+            op: scan.reach({self.operation_keys[op]}, self.uses) if op in self.operation_keys else set()
+            for op in self.operations
+        }
+        self.everything: set[str] = set().union(*self.reached.values()) if self.reached else set()
+        self.targets = sorted(self.everything - self.protected)
+        self.under = self._under()
         self.mutants: list[Mutant] = []
-        for name in self.targets:
-            d = self.definitions[name]
+        for key in self.targets:
+            d = self.definitions[key]
             self.mutants += mutants_of(d, self.raw[d.file], self.blank[d.file], self.rules)
+        self.selected = self._sample()
+
+    def _imports(self) -> tuple[dict[str, list[str]], dict[str, set[str]]]:
+        """Per file, the stage files it imports, in the order of its text, and the ones it requires."""
+        imports: dict[str, list[str]] = {}
+        requires: dict[str, set[str]] = {}
+        for file, blank in self.blank.items():
+            imports[file], requires[file] = [], set()
+            for sentence in context_of(blank, self.raw[file], len(blank)):
+                words = re.findall(r"[A-Za-z_][\w']*", sentence)
+                named = [self.modules[word] for word in words if word in self.modules and self.modules[word] != file]
+                if "Require" in words:
+                    requires[file].update(named)
+                if "Import" in words or "Export" in words:
+                    imports[file] += named
+        return imports, requires
 
     def _file_order(self) -> list[str]:
         """The stage's files, each after the stage files it requires."""
-        modules = {Path(file).stem: file for file in self.blank}
-        requires = {
-            file: {
-                modules[token]
-                for sentence in context_of(blank, self.raw[file], len(blank))
-                if "Require" in sentence
-                for token in re.findall(r"[A-Za-z_][\w']*", sentence)
-                if token in modules and modules[token] != file
-            }
-            for file, blank in self.blank.items()
-        }
         ordered: list[str] = []
         visiting: set[str] = set()
 
@@ -564,21 +656,118 @@ class Stage:
             if file in ordered or file in visiting:
                 return
             visiting.add(file)
-            for other in sorted(requires[file]):
+            for other in sorted(self.requires[file]):
                 visit(other)
             ordered.append(file)
 
-        for file in sorted(requires):
+        for file in sorted(self.requires):
             visit(file)
         return ordered
 
-    def affected(self, name: str) -> list[str]:
-        """A definition and every definition that uses it, each after the ones it uses."""
-        found = scan.reach({name}, self.users)
-        return sorted(found, key=lambda n: (self.file_order.index(self.definitions[n].file), self.definitions[n].start))
+    def _visible(self, file: str) -> list[str]:
+        """The other files a bare name of `file` can come from, the one Rocq looks in first at the front:
+        its imports from the last to the first, then what it and they require, the latest file first.
 
-    def qualified(self, name: str) -> str:
-        return f"{self.theory}.{Path(self.definitions[name].file).stem}.{name}"
+        The second part is wider than Rocq's rule (a file required and not exported gives no bare name).
+        It can only add a use, and with it definitions to mutate; it cannot hide one.
+        """
+        nearest = list(dict.fromkeys(reversed(self.imports[file])))
+        behind: set[str] = set()
+        todo = [*self.requires[file], *nearest]
+        while todo:
+            other = todo.pop()
+            if other not in behind:
+                behind.add(other)
+                todo += list(self.requires[other])
+        rest = sorted(behind - set(nearest) - {file}, key=self.file_order.index, reverse=True)
+        return nearest + rest
+
+    def resolve(self, file: str, token: str, at: int) -> str | None:
+        """The definition of the stage that a token names where it stands, `at` being its offset in `file`.
+
+        `Module.name` is the definition of that module. A bare name is the file's own definition when it
+        comes before `at`, and otherwise the definition of the nearest file that has one (`_visible`).
+        """
+        *qualifier, name = token.split(".")
+        if qualifier:
+            key = f"{qualifier[-1]}.{name}"
+            return key if qualifier[-1] in self.modules and key in self.definitions else None
+        if name not in self.named:
+            return None
+        own = self.definitions.get(f"{Path(file).stem}.{name}")
+        if own is not None and own.start <= at:
+            return own.key
+        for other in self.visible.get(file, []):
+            key = f"{Path(other).stem}.{name}"
+            if key in self.definitions:
+                return key
+        return None
+
+    def renamed(self, file: str, source: str, at: int, names: dict[str, str]) -> str:
+        """`source`, read as standing at offset `at` of `file`, with the definitions of `names` under their new names."""
+        out: list[str] = []
+        last = 0
+        for token, start, end in tokens(blank_comments(source)):
+            key = self.resolve(file, token, at)
+            if key is not None and key in names:
+                out += [source[last:start], names[key]]
+                last = end
+        out.append(source[last:])
+        return "".join(out)
+
+    def fresh_names(self, key: str, suffix: str) -> dict[str, str]:
+        """A name of its own for a definition and for each definition that uses it."""
+        affected = self.affected(key)
+        count = Counter(self.definitions[k].name for k in affected)
+        return {
+            k: (self.definitions[k].name if count[self.definitions[k].name] == 1 else k.replace(".", "_")) + suffix
+            for k in affected
+        }
+
+    def _under(self) -> set[str]:
+        """The definitions the rules declare as under-approximations. Each entry cites the statement that
+        says so, and the statement must be in the stage and name the definition."""
+        found: set[str] = set()
+        for name, cited in self.rules.get("under", {}).items():
+            keys = [key for key, d in self.definitions.items() if name in (d.name, key)]
+            module, _, statement = cited.rpartition(".")
+            said = [s for s in self.statements.get(module + ".v", []) if s["name"] == statement]
+            if len(keys) != 1 or not said:
+                raise SystemExit(f"{CONFIG}: under-approximation {name} of {self.name}: {cited} or {name} is not found")
+            named = {self.resolve(module + ".v", token, said[0]["at"]) for token, _, _ in tokens(said[0]["text"])}
+            if keys[0] not in named:
+                raise SystemExit(f"{CONFIG}: under-approximation {name} of {self.name}: {cited} does not name it")
+            found.add(keys[0])
+        return found
+
+    def _sample(self) -> list[Mutant]:
+        """The mutants a run takes: all of them, or per definition as many as the rules say, one operator
+        after the other in a fixed order so that the sample follows from the sources alone."""
+        rule = self.rules.get("sample")
+        if not rule:
+            return list(self.mutants)
+        per_definition = int(rule["per_definition"])
+        chosen: set[str] = set()
+        own: dict[str, list[Mutant]] = {}
+        for mutant in self.mutants:
+            own.setdefault(mutant.key, []).append(mutant)
+        for mutants in own.values():
+            queues = [[m for m in mutants if m.operator == operator] for operator in SAMPLE_ORDER]
+            taken = 0
+            while taken < per_definition and any(queues):
+                for queue in queues:
+                    if queue and taken < per_definition:
+                        chosen.add(queue.pop(0).id)
+                        taken += 1
+        return [m for m in self.mutants if m.id in chosen]
+
+    def affected(self, key: str) -> list[str]:
+        """A definition and every definition that uses it, each after the ones it uses."""
+        found = scan.reach({key}, self.users)
+        return sorted(found, key=lambda k: (self.file_order.index(self.definitions[k].file), self.definitions[k].start))
+
+    def qualified(self, key: str) -> str:
+        return f"{self.theory}.{key}"
 
     def speaks_of_concrete_values(self, qualified: str) -> bool:
         """Whether a statement, given as Module.name, names the stage's concretisation."""
@@ -586,25 +775,63 @@ class Stage:
         wanted = set(self.rules.get("concretisation", []))
         for statement in self.statements.get(module + ".v", []):
             if statement["name"] == name:
-                return any(token in wanted for token, _, _ in tokens(statement["text"]))
+                return any(token.rsplit(".", 1)[-1] in wanted for token, _, _ in tokens(statement["text"]))
         return False
 
-    def operations_of(self, definition: str) -> list[str]:
-        return [op for op in self.operations if definition in self.reached.get(op, set())]
+    def operations_of(self, key: str) -> list[str]:
+        return [op for op in self.operations if key in self.reached.get(op, set())]
+
+    def coverage(self, ids: set[str]) -> dict[str, Any]:
+        """What a run of the mutants `ids` covers of the stage's operations and of what they use."""
+        run = {m.key for m in self.mutants if m.id in ids}
+        with_a_mutant = {m.key for m in self.mutants}
+        return {
+            "mutants_in_the_plan": len(self.mutants),
+            "mutants_run": sum(m.id in ids for m in self.mutants),
+            "sample": self.rules.get("sample"),
+            "definitions_reached_from_the_operations": len(self.everything),
+            "definitions_never_mutated_by_rule": len(self.protected & self.everything),
+            "definitions_with_no_mutant": len(set(self.targets) - with_a_mutant),
+            "definitions_with_a_mutant_run": len(run),
+            "operations": len(self.operations),
+            "operations_never_mutated_by_rule": sorted(
+                op for op, key in self.operation_keys.items() if key in self.protected
+            ),
+            "operations_with_a_mutant_of_their_own_definition_run": sum(
+                self.operation_keys.get(op) in run for op in self.operations
+            ),
+            "operations_with_no_mutant_run_in_what_they_use": sorted(
+                op for op in self.operations if not self.reached[op] & run
+            ),
+        }
+
+    def unknown_names(self) -> list[str]:
+        """Names the stage's rules give that no definition of the stage has: a misspelt rule protects nothing."""
+        given = [
+            *self.rules.get("protected", []),
+            *self.rules.get("concretisation", []),
+            *[wanted["definition"] for wanted in self.rules.get("must_be_killed", [])],
+        ]
+        return sorted({name for name in given if name not in self.named and name not in self.definitions})
 
     def plan(self) -> dict[str, Any]:
-        per_definition = Counter(m.definition for m in self.mutants)
+        per_definition = Counter(m.key for m in self.mutants)
         return {
             "stage": self.name,
             "source_digest": digest_of(self.root, self.files),
             "plan_digest": hashlib.sha256("\n".join(m.id for m in self.mutants).encode()).hexdigest(),
+            "selection_digest": hashlib.sha256("\n".join(m.id for m in self.selected).encode()).hexdigest(),
             "operations": len(self.operations),
-            "operations_not_found_as_a_definition": [op for op in self.operations if op not in self.definitions],
-            "definitions_reached": len(self.targets) + len(self.protected & set().union(*self.reached.values())),
-            "definitions_protected": sorted(self.protected & set().union(*self.reached.values())),
-            "definitions_with_no_mutant": sorted(name for name in self.targets if not per_definition[name]),
-            "definitions_defined_twice": sorted(set(self.duplicates)),
+            "operations_not_found_as_a_definition": [op for op in self.operations if op not in self.operation_keys],
+            "definitions_reached": len(self.everything),
+            "definitions_protected": sorted(self.protected & self.everything),
+            "definitions_with_no_mutant": sorted(key for key in self.targets if not per_definition[key]),
+            "definitions_defined_twice": self.duplicates,
+            "definitions_defined_twice_in_one_file": sorted(set(self.twice_in_one_file)),
+            "rules_naming_no_definition": self.unknown_names(),
+            "definitions_that_under_approximate": sorted(self.under),
             "mutants": len(self.mutants),
+            "mutants_selected": len(self.selected),
             "mutants_by_operator": dict(sorted(Counter(m.operator for m in self.mutants).items())),
             "mutants_by_file": dict(sorted(Counter(m.file for m in self.mutants).items())),
         }
@@ -615,79 +842,75 @@ class Stage:
 # ---------------------------------------------------------------------------------------------
 
 
-def chain_source(stage: Stage, name: str, suffix: str, body: str | None) -> list[str]:
+def chain_source(stage: Stage, key: str, suffix: str, body: str | None) -> list[str]:
     """Copies, under fresh names, of a definition and of every definition that uses it.
 
     Each copy comes after the import, scope and flag sentences that precede the original in its
-    file, and names the copies of the others. `body` replaces the body of `name`; None keeps it.
+    file, and names the copies of the others. `body` replaces the body of `key`; None keeps it.
     """
-    affected = stage.affected(name)
-    rename = re.compile(
-        r"(?<![\w.'])(" + "|".join(re.escape(n) for n in sorted(affected, key=len, reverse=True)) + r")(?![\w'])"
-    )
-
-    def fresh(text: str) -> str:
-        return rename.sub(lambda m: m.group(1) + suffix, text)
-
+    names = stage.fresh_names(key, suffix)
     lines: list[str] = []
     emitted: dict[str, int] = {}
-    for other in affected:
+    for other in stage.affected(key):
         d = stage.definitions[other]
         raw, blank = stage.raw[d.file], stage.blank[d.file]
         lines += context_of(blank, raw, d.start, emitted.get(d.file, 0))
         if d.file not in emitted:
             lines.append(f"From {stage.theory} Require Import {Path(d.file).stem}.")
         emitted[d.file] = d.start
-        text = body if other == name and body is not None else raw[d.body[0] : d.body[1]]
-        lines.append(f"{d.kind} {other}{suffix} {squeeze(fresh(raw[d.name_end : d.assign]))} :={fresh(text)}.")
-        lines += [fresh(sentence) for sentence in arguments_of(blank, raw, other)]
+        text = body if other == key and body is not None else raw[d.body[0] : d.body[1]]
+        header = squeeze(stage.renamed(d.file, raw[d.name_end : d.assign], d.end, names))
+        lines.append(f"{d.kind} {names[other]} {header} :={stage.renamed(d.file, text, d.end, names)}.")
+        lines += [stage.renamed(d.file, sentence, d.end, names) for sentence in arguments_of(blank, raw, d.name)]
     return lines
 
 
-def copy_source(stage: Stage, name: str) -> str:
+def copy_source(stage: Stage, key: str) -> str:
     """The control of a definition: its chain, restated unchanged, must be the original terms."""
-    lines = chain_source(stage, name, "__copy", None)
-    for other in stage.affected(name):
-        lines.append(f"Goal {other}__copy = {stage.qualified(other)}. Proof. reflexivity. Qed.")
+    names = stage.fresh_names(key, "__copy")
+    lines = chain_source(stage, key, "__copy", None)
+    for other in stage.affected(key):
+        lines.append(f"Goal {names[other]} = {stage.qualified(other)}. Proof. reflexivity. Qed.")
     return "\n".join([*lines, ""])
 
 
-def statements_about(stage: Stage, names: list[str]) -> list[tuple[str, dict[str, Any], list[str]]]:
-    """(module, statement, the names it mentions) for the audited statements that mention one of `names`."""
+def statements_about(stage: Stage, keys: list[str]) -> list[tuple[str, dict[str, Any], list[str]]]:
+    """(module, statement, the definitions it names) for the audited statements that name one of `keys`."""
     found = []
-    wanted = set(names)
+    wanted = set(keys)
     for file in stage.file_order:
         if file == "Extract.v":
             continue
         for statement in stage.statements[file]:
             if statement["name"] not in stage.audited:
                 continue
-            mentioned = {token for token, _, _ in tokens(statement["text"])} & wanted
-            if mentioned:
-                found.append((Path(file).stem, statement, [n for n in names if n in mentioned]))
+            named = {stage.resolve(file, token, statement["at"]) for token, _, _ in tokens(statement["text"])}
+            if named & wanted:
+                found.append((Path(file).stem, statement, [key for key in keys if key in named]))
     return found
 
 
-def compared_in(stage: Stage, name: str) -> list[str]:
-    """What a witness file of a mutant of `name` compares: the definition, then the operations that use it."""
-    return [name, *[n for n in stage.affected(name) if n in stage.operations and n != name]]
+def compared_in(stage: Stage, key: str) -> list[str]:
+    """What a witness file of a mutant of `key` compares: the definition, then the operations that use it."""
+    operations = set(stage.operation_keys.values())
+    return [key, *[other for other in stage.affected(key) if other in operations and other != key]]
 
 
-def identity_source(stage: Stage, name: str) -> str:
+def identity_source(stage: Stage, key: str) -> str:
     """The control of a comparison: a definition, compared with itself on the grid, must be `Same`.
 
     A definition that recurses on a proof Rocq keeps opaque (a well-founded recursion started from a
     library lemma) does not reduce to a value inside Rocq, and neither does anything that calls it.
     The comparison of such a definition with a mutant would run until its limit and say nothing.
     """
-    definition = stage.definitions[name]
+    definition = stage.definitions[key]
     return "\n".join(
         [
             f"Require {stage.theory}.{Path(definition.file).stem}.",
             f"From SpecGrid Require Import SpecGrid {stage.rules['grid_module']}.",
             "Goal Logic.True.",
-            f'  idtac "SPECREVIEW-BEGIN identity {name}".',
-            f"  sg_diff_report {stage.qualified(name)} {stage.qualified(name)}.",
+            f'  idtac "SPECREVIEW-BEGIN identity {key}".',
+            f"  sg_diff_report {stage.qualified(key)} {stage.qualified(key)}.",
             '  idtac "SPECREVIEW-END".',
             "Abort.",
             "",
@@ -728,35 +951,35 @@ def witness_source(
     `computable` and `searchable` are the definitions and the statements (`Module.name`) whose control
     passed; None means every one. A comparison or a search whose control did not pass is left out.
     """
-    definition = stage.definitions[mutant.definition]
+    definition = stage.definitions[mutant.key]
     raw = stage.raw[definition.file]
     mutated = apply(raw, mutant)
     body = mutated[definition.body[0] : definition.body[1] + len(mutated) - len(raw)]
-    affected = stage.affected(definition.name)
+    names = stage.fresh_names(mutant.key, "__mut")
     about = [
         (module, statement, named)
-        for module, statement, named in statements_about(stage, affected)
+        for module, statement, named in statements_about(stage, stage.affected(mutant.key))
         if searchable is None or f"{module}.{statement['name']}" in searchable
     ]
-    lines = chain_source(stage, definition.name, "__mut", body)
+    lines = chain_source(stage, mutant.key, "__mut", body)
     lines += [f"Require {stage.theory}.{module}." for module in sorted({module for module, _, _ in about})]
     lines += [
         f"From SpecGrid Require Import SpecGrid {stage.rules['grid_module']}.",
         "Goal Logic.True.",
         '  idtac "SPECREVIEW-DEFINED".',
     ]
-    for other in compared_in(stage, definition.name):
+    for other in compared_in(stage, mutant.key):
         if computable is not None and other not in computable:
             continue
         lines += [
             f'  idtac "SPECREVIEW-BEGIN diff {other}".',
-            f"  sg_diff_report {stage.qualified(other)} {other}__mut.",
+            f"  sg_diff_report {stage.qualified(other)} {names[other]}.",
             '  idtac "SPECREVIEW-END".',
         ]
     for module, statement, named in about:
         originals = ", ".join(stage.qualified(n) for n in named)
         holes = " ".join("_" for _ in named)
-        mutants = " ".join(f"{n}__mut" for n in named)
+        mutants = " ".join(names[n] for n in named)
         lines += [
             f'  idtac "SPECREVIEW-BEGIN refute {module}.{statement["name"]}".',
             f"  (let T := type of {stage.theory}.{module}.{statement['name']} in",
@@ -918,7 +1141,7 @@ def read_build(log: str, code: int, stage: Stage, mutant: Mutant | None, mutated
     if killed_by:
         return {"outcome": "killed", "killed_by": killed_by, "errors_outside_statements": elsewhere}
     if mutant is not None and mutated is not None and elsewhere:
-        d = stage.definitions[mutant.definition]
+        d = stage.definitions[mutant.key]
         raw = stage.raw[mutant.file]
         first = raw.count("\n", 0, d.start) + 1
         last = mutated.count("\n", 0, d.end + len(mutated) - len(raw)) + 1
@@ -1164,17 +1387,16 @@ def spread_of(values: list[float]) -> dict[str, float]:
 def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
     config = load_config(root)
     stage = Stage(root, stage_name, config)
-    if "grid_module" not in stage.rules:
-        raise SystemExit(f"{CONFIG} has no grid for {stage_name}: the mutants could not be classified")
+    grid = "grid_module" in stage.rules
     compiler = stage.rules.get("compiler", "rocq compile")
     mutants = [
         m
-        for m in stage.mutants
+        for m in stage.selected
         if (not args.only or m.file == args.only) and (not args.definition or m.definition == args.definition)
     ]
     if args.limit:
         mutants = spread(mutants, args.limit)
-    partial = len(mutants) != len(stage.mutants)
+    partial = len(mutants) != len(stage.selected)
     image_id = text_of(sh(["docker", "image", "inspect", "-f", "{{.Id}}", args.image])).strip()
     if not image_id.startswith("sha256:"):
         raise SystemExit(f"image {args.image} not found locally")
@@ -1184,8 +1406,9 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
     witness_jobs, host_memory = witness_jobs_for(args.witness_jobs, args.jobs)
     progress = Progress(args.log)
     progress.say(
-        f"{stage_name}: {len(mutants)} mutants, image {args.image} ({image_id[:19]}), {workers} containers, "
-        f"{jobs} build jobs each, {witness_jobs} witness files at once"
+        f"{stage_name}: {len(mutants)} mutants of {len(stage.mutants)} in the plan, image {args.image} "
+        f"({image_id[:19]}), {workers} containers, {jobs} build jobs each, "
+        + (f"{witness_jobs} witness files at once" if grid else "no grid: killed or survived, nothing more")
     )
     phases: dict[str, float] = {}
     containers = [Container(f"specreview-mut-{stage_name}-{k}", args.image, root, stage, jobs) for k in range(workers)]
@@ -1202,102 +1425,123 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
         phases["baseline_builds"] = round(time.perf_counter() - began, 1)
         progress.say(f"baseline built in {workers} containers: {[seconds for _, _, seconds in baselines]} s")
         first = containers[0]
-        prepare_grid(first, root, stage, compiler)
-        mark = time.perf_counter()
-        controls: dict[str, Any] = {"comment_only": {}, "must_be_killed": []}
-
-        # 1. Definitions that can be restated outside their file.
-        involved = sorted({m.definition for m in mutants})
-        copies = run_generated(
-            first,
-            {f"C_{name}.v": copy_source(stage, name) for name in involved},
-            compiler,
-            args.copy_timeout,
-            witness_jobs,
-        )
-        restatable = {name: copies[f"C_{name}.v"][0] == 0 for name in involved}
-        phases["copy_controls"] = round(time.perf_counter() - mark, 1)
-        progress.say(
-            f"copy controls: {sum(restatable.values())} of {len(involved)} definitions restated "
-            f"in {phases['copy_controls']} s"
-        )
-        mark = time.perf_counter()
-
-        # 2. The grid's own controls: which definitions compute inside Rocq, and what a search says of
-        #    the statements as they were proved. One file each, so that one that grows ends alone.
-        subjects = sorted({name for d in involved if restatable[d] for name in compared_in(stage, d)})
-        about: dict[str, tuple[str, str]] = {}
-        for d in involved:
-            if restatable[d]:
-                for module, statement, _ in statements_about(stage, stage.affected(d)):
-                    about[f"{module}.{statement['name']}"] = (module, statement["name"])
-        control_files = {f"I_{k:04d}.v": identity_source(stage, name) for k, name in enumerate(subjects)}
-        control_files |= {f"S_{k:04d}.v": statement_source(stage, *about[key]) for k, key in enumerate(sorted(about))}
-        controlled = run_generated(first, control_files, compiler, args.witness_timeout, witness_jobs)
-        answers = {file: read_control(log, code) for file, (code, log, _) in controlled.items()}
-        identity = {name: answers[f"I_{k:04d}.v"] for k, name in enumerate(subjects)}
-        searched = {key: answers[f"S_{k:04d}.v"] for k, key in enumerate(sorted(about))}
-        computable = {name for name, said in identity.items() if said == "Same"}
-        searchable = {key for key, said in searched.items() if said == "None"}
-        controls["identity"] = {
-            "definitions": len(identity),
-            "same_as_themselves_on_the_grid": len(computable),
-            "not_computed": {name: said for name, said in sorted(identity.items()) if said != "Same"},
+        controls: dict[str, Any] = {
+            "classification": "grid" if grid else "none",
+            "comment_only": {},
+            "must_be_killed": [],
         }
-        controls["statements"] = {
-            "statements": len(searched),
-            "hold_on_the_grid": len(searchable),
-            "refuted_as_proved": sorted(key for key, said in searched.items() if said == "Some"),
-            "not_searched": {key: said for key, said in sorted(searched.items()) if said not in ("None", "Some")},
-        }
-        phases["grid_controls"] = round(time.perf_counter() - mark, 1)
-        progress.say(
-            f"grid controls: {len(computable)} of {len(identity)} definitions compute, {len(searchable)} of "
-            f"{len(searched)} statements hold on the grid, {len(controls['statements']['refuted_as_proved'])} "
-            f"refuted as proved, in {phases['grid_controls']} s"
-        )
-        for name, said in controls["identity"]["not_computed"].items():
-            progress.say(f"identity {name}: {said}")
-        mark = time.perf_counter()
-
-        # 3. What each mutant does.
-        sources = {
-            f"W_{m.id}.v": witness_source(stage, m, computable, searchable) for m in mutants if restatable[m.definition]
-        }
-        witnessed = run_generated(first, sources, compiler, args.witness_timeout, witness_jobs)
+        operations = set(stage.operation_keys.values())
+        involved = sorted({m.key for m in mutants})
+        copies: dict[str, tuple[int, str, int]] = {}
+        restatable: dict[str, bool] = {}
+        identity: dict[str, str] = {}
+        witnessed: dict[str, tuple[int, str, int]] = {}
         witness: dict[str, dict[str, Any]] = {}
-        for mutant in mutants:
-            if not restatable[mutant.definition]:
-                witness[mutant.id] = {"valid": None, "reason": "the definition cannot be restated outside its file"}
-            else:
-                code, log, spent = witnessed[f"W_{mutant.id}.v"]
-                compared = compared_in(stage, mutant.definition)
-                mentioned = [
-                    f"{module}.{statement['name']}"
-                    for module, statement, _ in statements_about(stage, stage.affected(mutant.definition))
-                ]
-                witness[mutant.id] = read_witness(
-                    log,
-                    code,
-                    mutant.definition,
-                    set(stage.operations),
-                    compared,
-                    {name: identity[name] for name in compared if name not in computable},
-                    {key: searched[key] for key in mentioned if key not in searchable},
-                    mentioned,
-                )
-                witness[mutant.id]["witness_seconds"] = spent
-                if code in (124, 137):
-                    witness[mutant.id]["witness_file_timeout"] = True
-                progress.say(
-                    f"witness {mutant.id} {mutant.definition} {mutant.operator}: exit {code}, {spent} s, "
-                    f"valid={witness[mutant.id]['valid']}"
-                )
-        phases["witness_files"] = round(time.perf_counter() - mark, 1)
+        if not grid:
+            for mutant in mutants:
+                witness[mutant.id] = {"valid": None, "reason": "the stage has no grid: nothing was compared"}
+        else:
+            prepare_grid(first, root, stage, compiler)
+            mark = time.perf_counter()
+
+            # 1. Definitions that can be restated outside their file.
+            copy_file = {key: f"C_{k:04d}.v" for k, key in enumerate(involved)}
+            copied = run_generated(
+                first,
+                {copy_file[key]: copy_source(stage, key) for key in involved},
+                compiler,
+                args.copy_timeout,
+                witness_jobs,
+            )
+            copies = {key: copied[copy_file[key]] for key in involved}
+            restatable = {key: copies[key][0] == 0 for key in involved}
+            phases["copy_controls"] = round(time.perf_counter() - mark, 1)
+            progress.say(
+                f"copy controls: {sum(restatable.values())} of {len(involved)} definitions restated "
+                f"in {phases['copy_controls']} s"
+            )
+            mark = time.perf_counter()
+
+            # 2. The grid's own controls: which definitions compute inside Rocq, and what a search says of
+            #    the statements as they were proved. One file each, so that one that grows ends alone.
+            subjects = sorted({key for d in involved if restatable[d] for key in compared_in(stage, d)})
+            about: dict[str, tuple[str, str]] = {}
+            for d in involved:
+                if restatable[d]:
+                    for module, statement, _ in statements_about(stage, stage.affected(d)):
+                        about[f"{module}.{statement['name']}"] = (module, statement["name"])
+            control_files = {f"I_{k:04d}.v": identity_source(stage, key) for k, key in enumerate(subjects)}
+            control_files |= {
+                f"S_{k:04d}.v": statement_source(stage, *about[name]) for k, name in enumerate(sorted(about))
+            }
+            controlled = run_generated(first, control_files, compiler, args.witness_timeout, witness_jobs)
+            answers = {file: read_control(log, code) for file, (code, log, _) in controlled.items()}
+            identity = {key: answers[f"I_{k:04d}.v"] for k, key in enumerate(subjects)}
+            searched = {name: answers[f"S_{k:04d}.v"] for k, name in enumerate(sorted(about))}
+            computable = {key for key, said in identity.items() if said == "Same"}
+            searchable = {name for name, said in searched.items() if said == "None"}
+            controls["identity"] = {
+                "definitions": len(identity),
+                "same_as_themselves_on_the_grid": len(computable),
+                "not_computed": {key: said for key, said in sorted(identity.items()) if said != "Same"},
+            }
+            controls["statements"] = {
+                "statements": len(searched),
+                "hold_on_the_grid": len(searchable),
+                "refuted_as_proved": sorted(name for name, said in searched.items() if said == "Some"),
+                "not_searched": {name: said for name, said in sorted(searched.items()) if said not in ("None", "Some")},
+            }
+            phases["grid_controls"] = round(time.perf_counter() - mark, 1)
+            progress.say(
+                f"grid controls: {len(computable)} of {len(identity)} definitions compute, {len(searchable)} of "
+                f"{len(searched)} statements hold on the grid, {len(controls['statements']['refuted_as_proved'])} "
+                f"refuted as proved, in {phases['grid_controls']} s"
+            )
+            for key, said in controls["identity"]["not_computed"].items():
+                progress.say(f"identity {key}: {said}")
+            mark = time.perf_counter()
+
+            # 3. What each mutant does.
+            sources = {
+                f"W_{m.id}.v": witness_source(stage, m, computable, searchable) for m in mutants if restatable[m.key]
+            }
+            witnessed = run_generated(first, sources, compiler, args.witness_timeout, witness_jobs)
+            for mutant in mutants:
+                if not restatable[mutant.key]:
+                    witness[mutant.id] = {
+                        "valid": None,
+                        "reason": "the definition cannot be restated outside its file",
+                    }
+                else:
+                    code, log, spent = witnessed[f"W_{mutant.id}.v"]
+                    compared = compared_in(stage, mutant.key)
+                    mentioned = [
+                        f"{module}.{statement['name']}"
+                        for module, statement, _ in statements_about(stage, stage.affected(mutant.key))
+                    ]
+                    witness[mutant.id] = read_witness(
+                        log,
+                        code,
+                        mutant.key,
+                        operations,
+                        compared,
+                        {key: identity[key] for key in compared if key not in computable},
+                        {name: searched[name] for name in mentioned if name not in searchable},
+                        mentioned,
+                    )
+                    witness[mutant.id]["witness_seconds"] = spent
+                    if code in (124, 137):
+                        witness[mutant.id]["witness_file_timeout"] = True
+                    progress.say(
+                        f"witness {mutant.id} {mutant.key} {mutant.operator}: exit {code}, {spent} s, "
+                        f"valid={witness[mutant.id]['valid']}"
+                    )
+            phases["witness_files"] = round(time.perf_counter() - mark, 1)
         witness_exits = Counter(str(code) for code, _, _ in witnessed.values())
-        progress.say(
-            f"witness files: {len(witnessed)} in {phases['witness_files']} s, exit codes {dict(witness_exits)}"
-        )
+        if grid:
+            progress.say(
+                f"witness files: {len(witnessed)} in {phases['witness_files']} s, exit codes {dict(witness_exits)}"
+            )
         mark = time.perf_counter()
 
         # 4. Cost of a rebuild, and the first control: a comment must change nothing.
@@ -1349,7 +1593,10 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
         for mutant in mutants:
             row = {k: v for k, v in asdict(mutant).items() if k not in ("start", "end")}
             row["original"], row["replacement"] = squeeze(mutant.original)[:400], squeeze(mutant.replacement)[:400]
-            row["operations"] = stage.operations_of(mutant.definition)
+            row["class"] = class_of(mutant.operator, mutant.key in stage.under)
+            if mutant.key in stage.under:
+                row["under"] = True
+            row["operations"] = stage.operations_of(mutant.key)
             seen = witness[mutant.id]
             if seen.get("valid") is False:
                 row["outcome"] = "invalid"
@@ -1373,6 +1620,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
                 r
                 for r in rows
                 if r["definition"] == wanted["definition"]
+                and r["file"] == wanted.get("file", r["file"])
                 and r["operator"] == wanted["operator"]
                 and r["replacement"] == wanted["replacement"]
             ]
@@ -1382,7 +1630,7 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
         status = sh(["git", "-C", str(root), "status", "--short", "--", stage_name])
         controls["stage_directory_untouched"] = status.returncode == 0 and not status.stdout.strip()
         report = {
-            "note": "Generated by tools/specreview/mutate.py run. One run in one image; see `controls` before reading any count.",
+            "note": "Generated by tools/specreview/mutate.py run. One run in one image; see `controls` and `coverage` before reading any count.",
             "stage": stage_name,
             "partial": partial,
             **{k: v for k, v in stage.plan().items() if k != "stage"},
@@ -1407,10 +1655,11 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
             },
             "operators": OPERATORS,
             "controls": controls,
+            "coverage": stage.coverage({m.id for m in mutants}),
             # With the exit code of the file that restates each: 1 is a statement Rocq refused, 124 its limit of time.
             "definitions_not_restatable": {
-                name: f"exit {copies[f'C_{name}.v'][0]} after {copies[f'C_{name}.v'][2]} s"
-                for name, ok in sorted(restatable.items())
+                key: f"exit {copies[key][0]} after {copies[key][2]} s"
+                for key, ok in sorted(restatable.items())
                 if not ok
             },
             "totals": totals_of(rows),
@@ -1451,14 +1700,16 @@ def control_problems(report: dict[str, Any], partial: bool) -> list[str]:
             problems.append(f"{wanted['definition']} := {wanted['replacement']} was not killed: {wanted['outcome']}")
     if not controls["must_be_killed"]:
         problems.append("no mutant is declared as one that must be killed")
-    for name, said in controls["identity"]["not_computed"].items():
-        # No answer is an outcome of that definition; an answer other than `Same` is the grid being wrong.
-        if said in VERDICTS:
-            problems.append(f"{name} compared with itself on the grid is {said}: the comparison is wrong")
-    for key in controls["statements"]["refuted_as_proved"]:
-        problems.append(f"{key} was proved and the search refutes it as it stands: the search is wrong")
-    if not controls["identity"]["same_as_themselves_on_the_grid"]:
-        problems.append("no definition could be compared with itself on the grid")
+    # A run without a grid compares nothing, so it has no comparison to control: its rows say so one by one.
+    if controls.get("classification", "grid") == "grid":
+        for name, said in controls["identity"]["not_computed"].items():
+            # No answer is an outcome of that definition; an answer other than `Same` is the grid being wrong.
+            if said in VERDICTS:
+                problems.append(f"{name} compared with itself on the grid is {said}: the comparison is wrong")
+        for key in controls["statements"]["refuted_as_proved"]:
+            problems.append(f"{key} was proved and the search refutes it as it stands: the search is wrong")
+        if not controls["identity"]["same_as_themselves_on_the_grid"]:
+            problems.append("no definition could be compared with itself on the grid")
     if not controls["baseline_rebuilt_at_the_end"]:
         problems.append("the unmutated stage did not rebuild at the end")
     if not controls["stage_directory_untouched"]:
@@ -1471,6 +1722,7 @@ def totals_of(rows: list[dict[str, Any]]) -> dict[str, Any]:
     counted = [r for r in rows if r["outcome"] in ("killed", "survived")]
     survivors = [r for r in rows if r["outcome"] == "survived"]
     killed = [r for r in rows if r["outcome"] == "killed"]
+    breaking = [r for r in survivors if r.get("class") == "soundness-breaking"]
 
     return {
         "mutants": len(rows),
@@ -1478,6 +1730,13 @@ def totals_of(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "counted": len(counted),
         "killed": len(killed),
         "survived": len(survivors),
+        "by_class": {
+            name: {
+                "killed": sum(r.get("class", "not recorded") == name for r in killed),
+                "survived": sum(r.get("class", "not recorded") == name for r in survivors),
+            }
+            for name in sorted({r.get("class", "not recorded") for r in counted})
+        },
         "killed_with_an_audited_statement_among_the_first_failures": sum(
             any(k["audited"] for k in r["killed_by"]) for r in killed
         ),
@@ -1493,8 +1752,19 @@ def totals_of(rows: list[dict[str, Any]]) -> dict[str, Any]:
             outcome: dict(sorted(Counter(r["difference"]["verdict"] for r in rows if r["outcome"] == outcome).items()))
             for outcome in ("killed", "survived")
         },
-        "survivors_unexplained": sorted(r["id"] for r in survivors if r["difference"]["verdict"] in UNEXPLAINED),
+        "survivors_unexplained": sorted(r["id"] for r in survivors if unexplained(r)),
         "survivors_not_classified": sorted(r["id"] for r in survivors if r["difference"]["verdict"] not in VERDICTS),
+        # The figure of the exit gate of Phase 5: a survivor of this class with no comparison that explains it.
+        "soundness_breaking_survivors": sorted(r["id"] for r in breaking),
+        "soundness_breaking_survivors_without_an_explanation": sorted(
+            r["id"] for r in breaking if unexplained(r) or r["difference"]["verdict"] not in VERDICTS
+        ),
+        # A survivor whose whole body is a constant or one of its arguments: no statement needs what it computed.
+        "survivors_that_replace_the_whole_body": [
+            {"file": r["file"], "definition": r["definition"], "operator": r["operator"], "body": r["replacement"]}
+            for r in survivors
+            if r.get("whole")
+        ],
         "mutants_with_an_operation_that_does_not_compute_in_rocq": sum(
             bool(r.get("difference", {}).get("not_compared")) for r in rows
         ),
@@ -1508,27 +1778,37 @@ def by_operation(stage: Stage, rows: list[dict[str, Any]], identity: dict[str, s
     """Per exported operation. `identity` is what its comparison with itself said, where one was run."""
     table = {}
     for op in stage.operations:
-        own = [r for r in rows if r["definition"] == op]
-        helpers = [r for r in rows if op in r["operations"] and r["definition"] != op]
+        key = stage.operation_keys.get(op)
+        own = [r for r in rows if f"{Path(r['file']).stem}.{r['definition']}" == key]
+        helpers = [r for r in rows if op in r["operations"] and r not in own]
         survivors = [r for r in own + helpers if r["outcome"] == "survived"]
         table[op] = {
-            "compared_with_itself_on_the_grid": identity.get(op, "not run"),
+            "definition": key,
+            "compared_with_itself_on_the_grid": identity.get(key or "", "not run"),
             "mutants_of_its_definition": len(own),
             "mutants_of_definitions_it_uses": len(helpers),
             "killed": sum(r["outcome"] == "killed" for r in own + helpers),
             "survived": len(survivors),
             "not_counted": sum(r["outcome"] not in ("killed", "survived") for r in own + helpers),
-            "least_precise_value_survives": any(r["operator"] == "top" for r in survivors if r["definition"] == op),
-            "survivors_unexplained": sorted(r["id"] for r in survivors if r["difference"]["verdict"] in UNEXPLAINED),
+            # The operation is then bounded on one side only by its statements: "soundness-only".
+            "least_precise_value_survives": any(
+                r["operator"] in ("top", "bottom") and r["class"] == "precision" for r in survivors if r in own
+            ),
+            "survivors_unexplained": sorted(r["id"] for r in survivors if unexplained(r)),
         }
     return table
 
 
 def tool_digests(root: Path, stage: Stage) -> dict[str, str]:
-    files = ["tools/specreview/mutate.py", CONFIG, f"{GRID_DIR}/{GENERIC_GRID}"]
+    """What a report was made with: the tool, the grid files of a stage that has one, and the stage's own
+    rules. The rules of another stage are not part of it: adding a stage leaves the other reports current."""
+    files = ["tools/specreview/mutate.py"]
     if "grid_module" in stage.rules:
-        files.append(f"{GRID_DIR}/{stage.rules['grid_module']}.v")
-    return {rel: hashlib.sha256((root / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for rel in files}
+        files += [f"{GRID_DIR}/{GENERIC_GRID}", f"{GRID_DIR}/{stage.rules['grid_module']}.v"]
+    digests = {rel: hashlib.sha256((root / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for rel in files}
+    rules = json.dumps(stage.rules, sort_keys=True, ensure_ascii=True)
+    digests[f"{CONFIG}#stages.{stage.name}"] = hashlib.sha256(rules.encode()).hexdigest()
+    return digests
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1545,7 +1825,7 @@ def check(root: Path, strict: bool) -> int:
         report = json.loads(ledgerlib.read_text(path))
         stage = Stage(root, report["stage"], config)
         plan = stage.plan()
-        for key in ("source_digest", "plan_digest"):
+        for key in ("source_digest", "plan_digest", "selection_digest"):
             if report.get(key) != plan[key]:
                 failures.append(f"{path.name}: {key} differs from the tracked sources; run the mutation again")
         if report.get("tool") != tool_digests(root, stage):
@@ -1554,16 +1834,21 @@ def check(root: Path, strict: bool) -> int:
             failures.append(f"{path.name}: a partial run")
         if report.get("totals") != totals_of(report["mutants"]):
             failures.append(f"{path.name}: totals do not follow from the mutants")
+        if report.get("coverage") != stage.coverage({r["id"] for r in report["mutants"]}):
+            failures.append(f"{path.name}: the coverage it states does not follow from its mutants and the sources")
+        if (report["controls"].get("classification", "grid") == "grid") != ("grid_module" in stage.rules):
+            failures.append(f"{path.name}: the stage's rules and the report disagree on whether it has a grid")
         failures += [f"{path.name}: control: {p}" for p in control_problems(report, False)]
-        unexplained = report["totals"]["survivors_unexplained"] + report["totals"]["survivors_not_classified"]
+        unexplained_ids = report["totals"]["survivors_unexplained"] + report["totals"]["survivors_not_classified"]
         refuting = report["totals"]["survivors_refuting_an_audited_statement_on_the_grid"]
         if refuting:
             failures.append(
                 f"{path.name}: {refuting} survivors refute a statement that was proved: the search is wrong"
             )
-        if strict and unexplained:
+        if strict and unexplained_ids:
             failures.append(
-                f"{path.name}: {len(unexplained)} survivors differ from the original and no theorem rejects them"
+                f"{path.name}: {len(unexplained_ids)} survivors differ from the original, or were not compared "
+                "with it, and no theorem rejects them"
             )
     for failure in failures:
         print(failure)
@@ -1610,7 +1895,9 @@ def main() -> int:
         if args.list:
             for mutant in stage.mutants:
                 print(
-                    f"{mutant.id} {mutant.file}:{mutant.line} {mutant.definition} {mutant.operator} | "
+                    f"{mutant.id} {mutant.file}:{mutant.line} {mutant.definition} {mutant.operator} "
+                    f"{class_of(mutant.operator, mutant.key in stage.under)}"
+                    f"{'' if mutant in stage.selected else ' (not in the sample)'} | "
                     f"{squeeze(mutant.original)[:50]} -> {squeeze(mutant.replacement)[:50]}"
                 )
         return 0
