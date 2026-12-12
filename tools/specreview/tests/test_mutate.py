@@ -459,13 +459,49 @@ def test_a_sample_takes_per_definition_one_operator_after_the_other(twice: mutat
     coverage = sampled.coverage({m.id for m in sampled.selected})
     assert coverage["mutants_run"] == len(sampled.selected) < coverage["mutants_in_the_plan"]
     assert coverage["sample"] == {"per_definition": 2}
-    assert coverage["operations_with_a_mutant_of_their_own_definition_run"] == 2
+    assert coverage["operations_with_a_mutant_of_their_own_definition_killed_or_survived"] == 2
+    # A mutant that was refused as a definition, or whose rebuild did not end, covers nothing.
+    none = sampled.coverage({m.id for m in sampled.selected}, set())
+    assert none["mutants_run"] == len(sampled.selected) and none["mutants_killed_or_survived"] == 0
+    assert none["definitions_with_a_mutant_killed_or_survived"] == 0
+    assert none["operations_with_no_mutant_killed_or_survived_in_what_they_use"] == ["join", "late"]
     # The rules of a stage are part of what its report was made with; those of another stage are not.
     other = {"stages": {"t-verified": rules, "u-verified": {"protected": ["x"]}}}
     left = {k: v for k, v in mutate.tool_digests(ledgerlib.REPO_ROOT, sampled).items() if "#" in k}
     right = mutate.Stage(tmp_path, "t-verified", other)
     assert left == {k: v for k, v in mutate.tool_digests(ledgerlib.REPO_ROOT, right).items() if "#" in k}
     assert left != {k: v for k, v in mutate.tool_digests(ledgerlib.REPO_ROOT, whole).items() if "#" in k}
+
+
+def test_a_wrapper_takes_its_direction_from_the_definition_it_applies(twice: mutate.Stage, tmp_path: Path) -> None:
+    rules = {"under": {"Below.join": "Below.join_left"}, "top": {"nat": ["0"]}, "bottom": {"nat": ["1"]}}
+    stage = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": rules}})
+    # `helper` and `Above.join` apply `Below.join` to their binders and to a constant. `late` applies
+    # `Above.join` to the result of another definition: that is more than forwarding, and it takes nothing.
+    assert stage.under == {"Below.join", "Below.helper", "Above.join"}
+    assert stage.wraps == {"Below.helper": "Below.join", "Above.join": "Below.join"}
+    assert stage.direction("Above.late") == "over" and stage.undeclared == set()
+    cited = stage.plan()["under_approximations_cited"]
+    assert cited == {"Below.join": {"statement": "Below.join_left", "audited": False}}
+    classes = {(m.key, m.operator): stage.class_of(m) for m in stage.mutants}
+    assert classes["Above.join", "bottom"] == "precision" and classes["Above.join", "top"] == "soundness-breaking"
+    unstated = {"direction_undeclared": {"Below.join": "no statement about its values"}, "top": {"nat": ["0"]}}
+    other = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": unstated}})
+    assert other.undeclared == {"Below.join", "Below.helper", "Above.join"} and other.under == set()
+    assert {other.class_of(m) for m in other.mutants if m.key == "Above.join"} == {"direction-undeclared"}
+    plan = other.plan()
+    assert plan["definitions_with_no_declared_direction"] == ["Above.join", "Below.helper", "Below.join"]
+    assert plan["definitions_named_under_with_no_rule"] == []
+
+
+def test_a_sample_keeps_the_mutants_that_must_be_killed(twice: mutate.Stage, tmp_path: Path) -> None:
+    control = {"definition": "join", "file": "Below.v", "operator": "arg", "replacement": "b"}
+    rules = {"top": {"nat": ["0"]}, "bottom": {"nat": ["1"]}, "sample": {"per_definition": 1}}
+    without = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": rules}})
+    kept = mutate.Stage(tmp_path, "t-verified", {"stages": {"t-verified": {**rules, "must_be_killed": [control]}}})
+    assert not [m for m in without.selected if mutate.is_wanted(m, control)]
+    assert len([m for m in kept.selected if mutate.is_wanted(m, control)]) == 1
+    assert len(kept.selected) == len(without.selected) + 1
 
 
 def test_what_a_protected_definition_is_made_of_is_protected_with_it(tmp_path: Path, twice: mutate.Stage) -> None:
@@ -478,12 +514,22 @@ def test_what_a_protected_definition_is_made_of_is_protected_with_it(tmp_path: P
 
 
 def test_the_class_of_a_mutant_follows_its_operator_and_the_direction_of_its_definition() -> None:
-    assert [mutate.class_of(op, False) for op in ("bottom", "cmp", "logic", "bound", "guard")] == [
-        "soundness-breaking"
-    ] * 5
-    assert [mutate.class_of(op, False) for op in ("top", "arg", "const")] == ["precision", "precision", "constant"]
+    assert [mutate.class_of(op) for op in ("bottom", "cmp", "logic", "bound", "guard")] == ["soundness-breaking"] * 5
+    assert [mutate.class_of(op) for op in ("top", "arg", "const")] == ["precision", "precision", "constant"]
     # For an under-approximation, no value at all is the careful answer and the widest one the wrong one.
-    assert (mutate.class_of("bottom", True), mutate.class_of("top", True)) == ("precision", "soundness-breaking")
+    assert (mutate.class_of("bottom", "under"), mutate.class_of("top", "under")) == ("precision", "soundness-breaking")
+    # Where no statement gives the direction, a whole value is in neither class; the other changes are.
+    assert [mutate.class_of(op, "undeclared") for op in ("top", "bottom", "arg", "cmp")] == [
+        "direction-undeclared",
+        "direction-undeclared",
+        "direction-undeclared",
+        "soundness-breaking",
+    ]
+    # Without abstract values an argument returned unchanged is a wrong answer, not a loss of precision.
+    assert (mutate.class_of("arg", exact=True), mutate.class_of("const", exact=True)) == (
+        "soundness-breaking",
+        "constant",
+    )
     over = row("survived", "Drops", **{"class": "soundness-breaking"})
     under = row("survived", "Drops", **{"class": "precision", "under": True, "operator": "bottom", "whole": True})
     wider = row("survived", "Wider", **{"class": "soundness-breaking", "under": True, "id": "w"})
@@ -500,6 +546,16 @@ def test_the_class_of_a_mutant_follows_its_operator_and_the_direction_of_its_def
     assert totals["survivors_that_replace_the_whole_body"] == [
         {"file": "M.v", "definition": "add", "operator": "bottom", "body": "Bottom"}
     ]
+    assert totals["other_survivors_without_an_explanation"] == []
+    lost = row("survived", "Wider", **{"class": "direction-undeclared", "direction": "undeclared", "id": "u"})
+    fixed = row("survived", "not_computed", **{"class": "constant", "id": "c"})
+    same = row("survived", "Same", **{"class": "constant", "id": "s"})
+    assert mutate.totals_of([lost, fixed, same])["other_survivors_without_an_explanation"] == ["c", "u"]
+    # An argument returned unchanged that was not compared is listed: nothing says it loses precision only.
+    kept = row("survived", "not_computed", **{"class": "precision", "operator": "arg", "id": "a"})
+    widest = row("survived", "not_computed", **{"class": "precision", "operator": "top", "id": "t"})
+    shown = row("survived", "Wider", **{"class": "precision", "operator": "arg", "id": "g"})
+    assert mutate.totals_of([kept, widest, shown])["argument_survivors_not_compared"] == ["a"]
 
 
 def test_a_run_without_a_grid_has_no_comparison_to_control() -> None:
@@ -540,6 +596,7 @@ def test_the_plan_covers_every_exported_operation(stage: mutate.Stage) -> None:
     assert plan["operations_not_found_as_a_definition"] == []
     assert plan["definitions_defined_twice_in_one_file"] == []
     assert plan["rules_naming_no_definition"] == []
+    assert plan["definitions_named_under_with_no_rule"] == []
     mutated = {m.key for m in stage.mutants}
     assert not mutated & stage.protected
     assert mutated <= stage.everything
@@ -558,13 +615,7 @@ def test_the_mutants_that_must_be_killed_are_in_the_sample(stage: mutate.Stage) 
     wanted = stage.rules.get("must_be_killed", [])
     assert wanted
     for control in wanted:
-        assert [
-            m
-            for m in stage.selected
-            if m.definition == control["definition"]
-            and m.operator == control["operator"]
-            and mutate.squeeze(m.replacement) == control["replacement"]
-        ]
+        assert len([m for m in stage.selected if mutate.is_wanted(m, control)]) == 1, control
 
 
 def test_the_grid_files_exist_and_admit_nothing(gridded: mutate.Stage) -> None:
@@ -634,8 +685,12 @@ def test_the_control_files_name_the_stage_and_change_nothing(gridded: mutate.Sta
 def test_an_under_approximation_cites_a_statement_of_the_stage_that_names_it(stage: mutate.Stage) -> None:
     for name, cited in stage.rules.get("under", {}).items():
         module, _, statement = cited.rpartition(".")
-        assert statement in stage.audited, f"{name}: {cited} has no Print Assumptions"
+        assert [s for s in stage.statements[module + ".v"] if s["name"] == statement], f"{name}: {cited}"
         assert [key for key in stage.under if key.endswith("." + name)], name
+    # A definition is given one direction at most, and a wrapper only the one of what it applies.
+    assert not stage.under & stage.undeclared
+    for wrapper, applied in stage.wraps.items():
+        assert stage.direction(wrapper) == stage.direction(applied) != "over"
 
 
 def test_a_generated_file_runs_under_a_memory_limit_of_its_own() -> None:
