@@ -88,8 +88,9 @@ def readme_row(live: dict[str, Any], own: str, fig: Any) -> str:
     figures = class_figures(live, fig)
     taken = fig.add("liveness.taken_on", live["taken_on"]["coverage"], COVERAGE, "`taken_on` field", kind="relayed")
     return (
-        f"| **Use inside Frama-C** | Measured in the {FORK} on {taken}, while its own assessment and the upstream test "
-        f"suites ran. Of the {own} stage operations: {figures['A1']} class A1 (called by analyses in the default "
+        f"| **Use inside Frama-C** | Measured on {taken} in the working tree of a local checkout of the {FORK}, which "
+        "the records identify by a content digest and by no commit (so not necessarily the fork's published branch), "
+        f"while its own assessment and the upstream test suites ran. Of the {own} stage operations: {figures['A1']} class A1 (called by analyses in the default "
         "configuration, with no hand-written result beside the extracted one in the calling function), "
         f"{figures['A2']} class A2 (the same inside a verified Eva domain that an analysis must ask for), "
         f"{figures['B']} class B (called by analyses, next to hand-written logic or from a flagged call site), "
@@ -196,7 +197,11 @@ def section(
     image = cov("image", live["image"]["coverage"][:19], "first digits of `image`")
     lines += [
         f"What the {FORK} does with each stage operation was measured on one state of it (manifest content digest "
-        f"{digest}, image {image}, Frama-C {cov('frama_c', live['frama_c'], '`frama_c` field')}), in two ways.",
+        f"{digest}, image {image}, Frama-C {cov('frama_c', live['frama_c'], '`frama_c` field')}), in two ways. "
+        "That state is the working tree of a local checkout of the fork, packed as it stood on disk. The records "
+        "identify it only by that digest, computed over the checksums its manifest lists and its patched files, and name "
+        "no commit: they do not show that it is the state of the fork's published branch `verified-main`. "
+        "`python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.",
         "",
         f"**Calls** ([`../{COVERAGE}`](../{COVERAGE}), taken {cov('taken_on', live['taken_on']['coverage'], '`taken_on` field')} "
         "by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every "

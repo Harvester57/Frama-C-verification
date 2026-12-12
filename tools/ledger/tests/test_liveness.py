@@ -698,6 +698,23 @@ def test_wording_of_a_stage_never_claims_more_than_its_record() -> None:
     assert render_liveness.index_cell(_stage_live(A1=1, A2=2, B=3, C=4), measured) == "1 / 2 / 3 / 4"
 
 
+@pytest.mark.unit
+def test_wording_never_says_the_measured_fork_state_is_the_published_one() -> None:
+    """The records name a content digest and no commit, so the text says the published branch may differ."""
+    summary = json.loads(ledgerlib.read_text(REPO_ROOT / "ledger" / "summary.json"))
+    live = summary["liveness"]
+    if not live["measured"]:
+        pytest.skip("no class is computed on this tree")
+    row = render_liveness.readme_row(live, "`1`", _Figures())
+    assert "working tree of a local checkout" in row and "by no commit" in row
+    assert "not necessarily the fork's published branch" in row
+    tcb = ledgerlib.read_text(REPO_ROOT / "docs" / "TCB_AND_BRIDGES.md")
+    block = tcb[tcb.index("<!-- BEGIN GENERATED: liveness") : tcb.index("<!-- END GENERATED: liveness")]
+    assert f"`{live['manifest_digest'][:12]}`" in block
+    assert "name no commit: they do not show that it is the state of the fork's published branch" in block
+    assert "coverage_instrument.py digest --root TREE" in block
+
+
 # ---------------------------------------------------------------------------- the committed records
 
 
