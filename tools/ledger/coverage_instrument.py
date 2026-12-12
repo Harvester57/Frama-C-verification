@@ -223,6 +223,15 @@ def top_level_values(mli: str) -> list[tuple[str, int]]:
     return values
 
 
+def nested_values(mli: str) -> int:
+    """How many `val` declarations of an interface sit inside a nested module.
+
+    The wrapper lists top-level values only, so these have no entry in a report: the count says
+    how much of an interface a report leaves out.
+    """
+    return len(re.findall(r"(?m)^[ \t]+val\s", _strip_comments(mli)))
+
+
 def library_name(directory: Path) -> str:
     dune = directory / "dune"
     if dune.exists():
@@ -483,8 +492,10 @@ def collect(
     for name, directory in suites:
         per_suite[name], suite_facts[name] = _read_counts(directory, None if naming else recorded_root)
     declared: list[dict[str, Any]] = []
+    nested = 0
     for module in extracted_modules(root):
         mli = root / module["directory"] / f"{module['module']}.mli"
+        nested += nested_values(mli.read_text(encoding="utf-8"))
         for name, count in top_level_values(mli.read_text(encoding="utf-8")):
             row: dict[str, Any] = {
                 "library": module["library"],
@@ -549,6 +560,8 @@ def collect(
             "directories_instrumented": len({r["directory"] for r in measured}),
             "functions": len(functions),
             "values": len(declared) - len(functions),
+            # Declared inside a nested module: no wrapper, no entry below.
+            "values_in_nested_modules": nested,
             "functions_not_instrumented": len(functions) - len(measured),
             "functions_called_in_an_analysis": len(called(*ANALYSES)),
             "functions_called_in_a_default_analysis": len(called("analysis_default")),
