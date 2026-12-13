@@ -360,7 +360,9 @@ def test_numbers_inside_generated_blocks_are_all_registered() -> None:
             if block_id == "dashboard-data":
                 continue  # JSON, not prose: checked value by value in the dashboard tests below
             if re.fullmatch(r"hooks-\d+", block_id) or block_id == "catalog-rows":
-                continue  # a hand-written table copied cell for cell: `claims` counts its figures as typed by hand
+                # Hand-written tables: `claims` counts their figures as typed by hand. The two cells
+                # `catalog-rows` adds to each row hold identifiers and class names, no figure.
+                continue
             if block_id == "stage-index":
                 # Rows carry the registry's scope text; their figures are checked through `stage.<dir>` entries.
                 text = "\n".join(ln for ln in text.split("\n") if not ln.startswith("| "))

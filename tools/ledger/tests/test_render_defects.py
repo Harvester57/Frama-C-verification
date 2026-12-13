@@ -149,19 +149,47 @@ def test_the_catalog_tables_get_two_computed_columns_and_keep_every_hand_cell() 
         "| `Core` | `bug_a` | Soundness | w [#7](u) |\n"
         "| `Core` | `f` | Crash | w [#8](u) |\n"
         "| `Core` | `g` | Soundness | w [#9](u) |\n"
+        "| `Core` | `bug_b` (`x | y`) | Soundness | w [#8](u) |\n"
+        "| `Core` | `h` | Soundness | w [#10](u) |\n"
         "\nAfter the table."
     )
-    classified = {"impacts": ["spec-disagreement"], "cases": ["c"], "record": "r", "evidence": "cli", "control_passed": True}
-    files = {"f.json": {"defects": [{"id": "bug_a", "classification": classified, "reachability": "default"}]}}
-    issues = {"8": {"impact": "soundness", "reach": "non-default"}}
+
+    def row(identifier: str, issue: int, impacts: list[str] | None, reach: str | None = None) -> dict[str, Any]:
+        klass = {"impacts": impacts, "cases": ["c"]} if impacts else None
+        return {"id": identifier, "issue": issue, "classification": klass, "reachability": reach}
+
+    files = {
+        "f.json": {
+            "defects": [
+                row("bug_a", 7, ["spec-disagreement"], "default"),
+                # Issue 8: one classified row, one the cases leave out (a case's `rows` key).
+                row("bug_c", 8, ["soundness"], "non-default"),
+                row("bug_b", 8, None),
+                # Issue 10: two rows classified differently.
+                row("bug_d", 10, ["soundness"], "default"),
+                row("bug_e", 10, ["crash"], "default"),
+            ]
+        }
+    }
     fig = render_docs.Figures()
-    text, quoting, with_class = render_defects.catalog_rows(body, files, issues, fig)
+    text, quoting, by_issue, with_class = render_defects.catalog_rows(body, files, fig)
     lines = text.split("\n")
     assert lines[2] == "| Domain | Defect | Class written by hand | Witness | Ledger rows | Computed class |"
     assert lines[3].endswith("| :--- | :--- |")
-    # Through the ledger row it quotes, not through the issue it cites.
     assert lines[4] == "| `Core` | `bug_a` | Soundness | w [#7](u) | `bug_a` | spec-disagreement (default) |"
-    assert lines[5].endswith("| none | soundness (non-default) |")
+    # Through issue 8: its rows are not all classified alike, so no class.
+    assert lines[5].endswith("| `bug_b`, `bug_c` | none |")
     assert lines[6].endswith("| none | none |")
+    # A quoted row the ledger leaves unclassified gets no class, whatever its issue has; the pipe of
+    # its code span is escaped so that the row keeps its cells.
+    assert lines[7] == "| `Core` | `bug_b` (`x \\| y`) | Soundness | w [#8](u) | `bug_b` | none |"
+    assert lines[8].endswith("| `bug_d`, `bug_e` | none |")
     assert lines[0] == "A note." and lines[-1] == "After the table."
-    assert (quoting, with_class) == ("`1`", "`2`")
+    assert (quoting, by_issue, with_class) == ("`2`", "`2`", "`1`")
+
+
+@pytest.mark.unit
+def test_a_catalog_row_with_more_cells_than_its_table_is_refused() -> None:
+    body = "| A | B |\n| :--- | :--- |\n| a | b | c |"
+    with pytest.raises(SystemExit, match="3 cells, its table 2"):
+        render_defects.catalog_rows(body, {}, render_docs.Figures())

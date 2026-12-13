@@ -1333,17 +1333,23 @@
    "source": "ledger/catalog_rows.md",
    "value": 50
   },
-  "catalog.rows_naming_a_ledger_row": {
+  "catalog.rows_matched_through_their_issue": {
+   "formula": "hand-written catalog rows that quote no ledger row and cite one issue that ledger rows carry",
+   "kind": "computed",
+   "source": "ledger/catalog_rows.md",
+   "value": 106
+  },
+  "catalog.rows_quoting_a_ledger_row": {
    "formula": "hand-written catalog rows that quote the identifier of a row of the defect ledger",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 260
+   "value": 325
   },
   "catalog.rows_with_a_computed_class": {
-   "formula": "hand-written catalog rows given a class by the package runs, through a ledger row they quote or the one issue they cite",
+   "formula": "hand-written catalog rows whose matched ledger rows all carry the same computed classification",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 38
+   "value": 37
   },
   "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
    "formula": "field `pillars.compcert_cert.fc_certc_passed`",

@@ -1250,9 +1250,8 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         for path in (f"ledger/defects/{s['dir']}.json" for s in registry)
         if (REPO_ROOT / path).exists()
     }
-    package_runs = _load("ledger/package_runs.json") if (REPO_ROOT / "ledger/package_runs.json").exists() else {}
-    catalog_tables, rows_quoting, rows_classed = render_defects.catalog_rows(
-        ledgerlib.catalog_body(REPO_ROOT), ledger_files, package_runs.get("issues", {}), fig
+    catalog_tables, rows_quoting, rows_by_issue, rows_classed = render_defects.catalog_rows(
+        ledgerlib.catalog_body(REPO_ROOT), ledger_files, fig
     )
     catalog_header = "\n".join(
         [
@@ -1266,10 +1265,11 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "",
             "Every column of the tables but the last two is written by hand, in [`../ledger/catalog_rows.md`](../ledger/catalog_rows.md); its "
             "\"Class written by hand\" is this project's own label, not a computed class. The last two columns are computed. \"Ledger rows\" names the "
-            f"rows of the defect ledger whose identifier the hand row quotes ({rows_quoting} rows quote one). \"Computed class\" is the impact, with "
-            "its reachability, that the package runs ([`../ledger/package_runs.json`](../ledger/package_runs.json)) compute for a ledger row the hand "
-            f"row quotes or, failing that, for the one issue it cites ({rows_classed} rows have one); every other row shows none. What the ledger "
-            "has on record for its own rows is in [Evidence on record](#evidence-on-record).",
+            f"rows of the defect ledger whose identifier the hand row quotes ({rows_quoting} rows quote one) or, when it quotes none, the rows that "
+            f"carry the one issue it cites ({rows_by_issue} more rows). \"Computed class\" is the impact, with its reachability, that those ledger "
+            "rows carry when all of them carry the same; the package runs ([`../ledger/package_runs.json`](../ledger/package_runs.json)) compute it "
+            f"({rows_classed} rows have one). Every other row shows none. What the ledger has on record for its own rows is in "
+            "[Evidence on record](#evidence-on-record).",
         ]
     )
     # Rendered here and not in the table of blocks below: its figures must be in the inventory.
