@@ -139,3 +139,29 @@ def test_the_ledger_does_not_read_back_what_is_rendered_into_the_catalog(tmp_pat
     assert defects.catalog_citation(defects.catalog_rows(tmp_path), "bug_x")[0] == 7
     parsed = ledgerlib.parse_catalog(tmp_path, ["Core"])
     assert (parsed["rows"], parsed["issues_cited"]) == (1, [7])
+
+
+@pytest.mark.unit
+def test_the_catalog_tables_get_two_computed_columns_and_keep_every_hand_cell() -> None:
+    body = (
+        "A note.\n\n"
+        "| Domain | Defect | Failure Class | Witness |\n| :--- | :--- | :--- | :--- |\n"
+        "| `Core` | `bug_a` | Soundness | w [#7](u) |\n"
+        "| `Core` | `f` | Crash | w [#8](u) |\n"
+        "| `Core` | `g` | Soundness | w [#9](u) |\n"
+        "\nAfter the table."
+    )
+    classified = {"impacts": ["spec-disagreement"], "cases": ["c"], "record": "r", "evidence": "cli", "control_passed": True}
+    files = {"f.json": {"defects": [{"id": "bug_a", "classification": classified, "reachability": "default"}]}}
+    issues = {"8": {"impact": "soundness", "reach": "non-default"}}
+    fig = render_docs.Figures()
+    text, quoting, with_class = render_defects.catalog_rows(body, files, issues, fig)
+    lines = text.split("\n")
+    assert lines[2] == "| Domain | Defect | Class written by hand | Witness | Ledger rows | Computed class |"
+    assert lines[3].endswith("| :--- | :--- |")
+    # Through the ledger row it quotes, not through the issue it cites.
+    assert lines[4] == "| `Core` | `bug_a` | Soundness | w [#7](u) | `bug_a` | spec-disagreement (default) |"
+    assert lines[5].endswith("| none | soundness (non-default) |")
+    assert lines[6].endswith("| none | none |")
+    assert lines[0] == "A note." and lines[-1] == "After the table."
+    assert (quoting, with_class) == ("`1`", "`2`")

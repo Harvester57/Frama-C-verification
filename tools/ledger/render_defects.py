@@ -2,8 +2,9 @@
 
 The rows are those of the stages' differential reports (`<stage>/diff/diff_report.json`), which
 `defects.py` turns into `ledger/defects/<stage>.json`. They are not the rows of the hand-written
-tables of `docs/DEFECT_CATALOG.md`: this module renders the section of that document that is
-computed, and the sentences of the root README that quote it.
+tables (`ledger/catalog_rows.md`): this module renders the section of `docs/DEFECT_CATALOG.md` that is
+computed, the hand tables with their computed columns, and the sentences of the root README that quote
+them.
 
 Every count goes through `Figures`, so that it is listed in `ledger/claims_inventory.json` with the
 file that reproduces it.
@@ -11,6 +12,7 @@ file that reproduces it.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Protocol
 
 ISSUES_URL = "https://github.com/Harvester57/Frama-C-verification/issues/"
@@ -393,6 +395,61 @@ def section(
             )
         out += ["", "</details>", ""]
     return "\n".join(out).rstrip("\n")
+
+
+_SEPARATOR = re.compile(r"^\| :?-")
+
+
+def catalog_rows(
+    body: str, files: dict[str, dict[str, Any]], package_issues: dict[str, Any], fig: Figures
+) -> tuple[str, str, str]:
+    """The hand-written tables of `ledger/catalog_rows.md`, each row with two computed columns: the ledger
+    rows it names by identifier, and the class the package runs compute through those rows or, failing
+    that, through the one issue it cites. Every hand cell is kept as written; the header of the hand class
+    says it is the project's own label. Also the two counts, registered."""
+    ledger = {r["id"]: r for file in files.values() for r in file["defects"]}
+    lines = body.split("\n")
+    out: list[str] = []
+    joined = computed = 0
+    in_table = False
+    for index, line in enumerate(lines):
+        following = lines[index + 1] if index + 1 < len(lines) else ""
+        if line.startswith("|") and _SEPARATOR.match(following):
+            out.append(line.replace("| Failure Class |", "| Class written by hand |", 1) + " Ledger rows | Computed class |")
+            in_table = True
+        elif in_table and _SEPARATOR.match(line):
+            out.append(line + " :--- | :--- |")
+        elif in_table and line.startswith("| "):
+            ids = sorted({name for name in re.findall(r"`([A-Za-z_][\w']*)`", line) if name in ledger})
+            classified = [ledger[name] for name in ids if ledger[name]["classification"]]
+            impacts: list[str] = []
+            reaches: list[str] = []
+            if classified:
+                impacts = sorted({i for r in classified for i in r["classification"]["impacts"]})
+                reaches = sorted({r["reachability"] for r in classified if r["reachability"]})
+            else:
+                cited = sorted({int(n) for n in re.findall(r"#(\d+)", line)})
+                got = package_issues.get(str(cited[0])) if len(cited) == 1 else None
+                if got:
+                    impacts = [got["impact"]] if isinstance(got["impact"], str) else sorted(got["impact"])
+                    reaches = [got["reach"]] if got["reach"] else []
+            joined += bool(ids)
+            computed += bool(impacts)
+            names = ", ".join(f"`{name}`" for name in ids) or "none"
+            klass = (", ".join(impacts) + (f" ({', '.join(reaches)})" if reaches else "")) if impacts else "none"
+            out.append(f"{line} {names} | {klass} |")
+        else:
+            in_table = False
+            out.append(line)
+    quoting = fig.add(
+        "catalog.rows_naming_a_ledger_row", joined, "ledger/catalog_rows.md",
+        "hand-written catalog rows that quote the identifier of a row of the defect ledger",
+    )
+    with_class = fig.add(
+        "catalog.rows_with_a_computed_class", computed, "ledger/catalog_rows.md",
+        "hand-written catalog rows given a class by the package runs, through a ledger row they quote or the one issue they cite",
+    )
+    return "\n".join(out), quoting, with_class
 
 
 def _label(row: dict[str, Any]) -> str:
