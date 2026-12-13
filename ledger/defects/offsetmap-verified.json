@@ -8,6 +8,7 @@
      "reproduced_and_fixed": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-12, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",
@@ -69,6 +70,7 @@
      "reproduced_and_fixed": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-12, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",
@@ -130,6 +132,7 @@
      "reproduced_and_fixed": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-12, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",
@@ -191,6 +194,7 @@
      "reproduced_and_fixed": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-12, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",

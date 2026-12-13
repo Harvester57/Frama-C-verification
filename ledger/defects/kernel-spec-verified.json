@@ -12,6 +12,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -",
    "evidence_state": "no-committed-expected-output",
@@ -204,6 +205,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report",
    "evidence_state": "no-committed-expected-output",
@@ -422,6 +424,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -rep",
    "evidence_state": "no-committed-expected-output",
@@ -646,6 +649,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -771,6 +775,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -",
    "evidence_state": "no-committed-expected-output",
@@ -973,6 +978,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report",
    "evidence_state": "no-committed-expected-output",
@@ -1157,6 +1163,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-time",
    "evidence_state": "no-committed-expected-output",
@@ -1363,6 +1370,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prov",
    "evidence_state": "no-committed-expected-output",
@@ -1632,6 +1640,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder",
    "evidence_state": "not-runnable-as-written",
@@ -1817,6 +1826,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -r",
    "evidence_state": "no-committed-expected-output",
@@ -2011,6 +2021,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -t",
    "evidence_state": "no-committed-expected-output",

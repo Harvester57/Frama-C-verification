@@ -10,6 +10,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -362,6 +363,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
    "evidence_state": "not-runnable-as-written",
@@ -535,6 +537,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -783,6 +786,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1033,6 +1037,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1338,6 +1343,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1669,6 +1675,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1897,6 +1904,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "4 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2377,6 +2385,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2722,6 +2731,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2945,6 +2955,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3179,6 +3190,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",

@@ -10,6 +10,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -76,6 +77,19 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "153-struct",
+     "153-uninit"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "crash",
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -85,7 +99,7 @@
    "impact": null,
    "issue": 153,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -143,16 +157,27 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "151-clob"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "builtins_result_drops_clobbered",
-   "impact": null,
+   "impact": "spec-disagreement",
    "issue": 151,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -210,6 +235,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -276,6 +302,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -342,16 +369,27 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "147-padded"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "api-invariant"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "cvalue_queries_backward_aggregate_padding",
-   "impact": null,
+   "impact": "api-invariant",
    "issue": 147,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -409,6 +447,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -475,6 +514,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -541,6 +581,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -607,16 +648,28 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "143-align",
+     "143-invptr"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "eval_typ_need_cast_pointer_alarms",
-   "impact": null,
+   "impact": "spec-disagreement",
    "issue": 143,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -674,16 +727,27 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "140-nan"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "normalize_condition_nan",
-   "impact": null,
+   "impact": "soundness",
    "issue": 140,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -741,6 +805,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -807,6 +872,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
@@ -873,6 +939,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",

@@ -10,6 +10,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c -eva repro/bug_asm_written_formal.c",
    "evidence_state": "no-committed-expected-output",
@@ -138,6 +139,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c",
    "evidence_state": "no-committed-expected-output",
@@ -268,6 +270,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c",
    "evidence_state": "no-committed-expected-output",

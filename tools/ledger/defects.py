@@ -49,6 +49,7 @@ import replays
 
 CONFIG = "ledger/defects.toml"
 RUNS = "ledger/reproducer_runs.json"
+PACKAGE_RUNS = "ledger/package_runs.json"
 OUTPUT_DIR = "ledger/defects"
 SCHEMA = "ledger/schema/defect.json"
 
@@ -766,6 +767,7 @@ def record_of(
         "evidence_note": note,
         "confirmed": True if tier == "cli" else None,
         "reachability": None,
+        "classification": None,
         "reproducer": {"commands": commands, "exec": executions, "oracle": None, "ub_clean": ub_clean},
         "executed_run": executed,
         "runs_dropped_as_stale": stale,
@@ -782,6 +784,28 @@ def record_of(
     }
 
 
+def classify(record: dict[str, Any], package_issues: dict[str, Any]) -> None:
+    """Impact and reachability of a row whose issue the package runs classify (`package_runs.py`).
+
+    The class is computed there, from the cases of `ledger/package_cases.toml` and the rules of Phase 3
+    step 6; a row takes it through its issue. An issue whose cases give several classes and no
+    soundness leaves `impact` empty and lists them. `confirmed` is not touched."""
+    got = package_issues.get(str(record["issue"])) if record["issue"] else None
+    if not got:
+        return
+    impact = got["impact"]
+    impacts = [impact] if isinstance(impact, str) else list(impact)
+    record["impact"] = impacts[0] if len(impacts) == 1 else None
+    record["reachability"] = got["reach"]
+    record["classification"] = {
+        "record": PACKAGE_RUNS,
+        "cases": got["cases"],
+        "impacts": impacts,
+        "evidence": got["evidence"],
+        "control_passed": got["control_passed"],
+    }
+
+
 def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, Any]:
     """Records per stage, the files to write, and the totals for the summary."""
     config = load_config(root)
@@ -795,6 +819,10 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         for issue in json.loads(ledgerlib.read_text(snapshot_path)).get("issues", []):
             labels_by_issue[issue["number"]] = sorted(issue.get("labels", []))
     runs = load_runs(root)
+    package_path = root / PACKAGE_RUNS
+    package_issues: dict[str, Any] = (
+        json.loads(ledgerlib.read_text(package_path)).get("issues", {}) if package_path.exists() else {}
+    )
     recorded_calls = replays.load_calls(root)
     scripts: dict[str, dict[str, Any]] = {}
     files: dict[str, dict[str, Any]] = {}
@@ -833,6 +861,8 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                         stage, path, row, rules, folders, entry, catalog, statements, labels_by_issue, stage_run, runs
                     )
                 )
+        for record in records:
+            classify(record, package_issues)
         ids = Counter(r["id"] for r in records)
         repeated = sorted(i for i, n in ids.items() if n > 1)
         if repeated:
@@ -882,6 +912,12 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                 "of_the_snapshot_reached_by_no_row": sorted(set(labels_by_issue) - reached),
                 "named_by_a_row_and_absent_from_the_snapshot": sorted(reached - set(labels_by_issue)),
                 "rows_without_an_issue": sorted(f"{r['stage']}:{r['id']}" for r in every if not r["issue"]),
+            },
+            "package_runs": {
+                "path": PACKAGE_RUNS,
+                "issues_classified": len(package_issues),
+                "rows_classified": sum(1 for r in every if r["classification"]),
+                "issues_classified_with_no_row": sorted(int(i) for i in package_issues if int(i) not in reached),
             },
             "rows_marked_not_reproduced_by_the_stage_script": sorted(
                 f"{r['stage']}:{r['id']}" for r in every if any(v is False for v in r["claimed"]["reproduced"].values())

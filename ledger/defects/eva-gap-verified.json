@@ -10,6 +10,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
    "evidence_state": "not-runnable-as-written",
@@ -142,6 +143,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -352,6 +354,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -558,6 +561,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -963,6 +967,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1186,6 +1191,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
    "evidence_state": "not-runnable-as-written",
@@ -1334,6 +1340,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1653,6 +1660,17 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "439-numerors"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; 1 other reproducer of the row was not run",
    "evidence_state": "met",
@@ -1763,10 +1781,10 @@
     "verified": null
    },
    "id": "bug_rational_of_string_hex_and_zero_exp",
-   "impact": null,
+   "impact": "soundness",
    "issue": 439,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1984,6 +2002,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2198,6 +2217,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
    "evidence_state": "not-runnable-as-written",

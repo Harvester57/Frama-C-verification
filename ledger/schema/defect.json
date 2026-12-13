@@ -20,6 +20,7 @@
   "evidence_note",
   "confirmed",
   "reachability",
+  "classification",
   "reproducer",
   "executed_run",
   "runs_dropped_as_stale",
@@ -64,7 +65,7 @@
    }
   },
   "impact": {
-   "enum": [null, "soundness", "crash", "hang", "precision", "rejects-valid-code", "api-invariant", "spec-disagreement", "cosmetic"]
+   "enum": [null, "soundness", "soundness_outside_iso_c", "crash", "hang", "precision", "rejects-valid-code", "api-invariant", "spec-disagreement", "cosmetic"]
   },
   "evidence_tier": {"enum": [null, "cli", "probe", "proof"]},
   "evidence_state": {
@@ -73,6 +74,11 @@
   "evidence_note": {"type": "string"},
   "confirmed": {"enum": [true, null]},
   "reachability": {"enum": [null, "default", "non-default", "api-only", "dead-code"]},
+  "classification": {
+   "description": "Set from ledger/package_runs.json through the row's issue: the cases that classify it, every class they give, the evidence tier and whether the package's own patch passed its reproducer.",
+   "type": ["object", "null"],
+   "required": ["record", "cases", "impacts", "evidence", "control_passed"]
+  },
   "reproducer": {
    "type": "object",
    "additionalProperties": false,

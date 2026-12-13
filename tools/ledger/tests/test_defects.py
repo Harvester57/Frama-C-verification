@@ -112,7 +112,26 @@ def test_a_tier_exists_only_where_a_run_is_on_record(built: dict[str, Any]) -> N
             else:
                 assert record["evidence_tier"] is None, record["id"]
             assert (record["confirmed"] is True) == (record["evidence_tier"] == "cli")
-            assert record["impact"] is None and record["reachability"] is None
+            # Impact and reachability come only from the package runs, through the row's issue.
+            got = record["classification"]
+            if got is None:
+                assert record["impact"] is None and record["reachability"] is None, record["id"]
+            else:
+                assert got["record"] == defects.PACKAGE_RUNS, record["id"]
+                assert record["impact"] in got["impacts"] or (record["impact"] is None and len(got["impacts"]) > 1)
+                assert record["reachability"] is not None, record["id"]
+
+
+def test_classification_follows_the_package_record(built: dict[str, Any]) -> None:
+    path = defects.ledgerlib.REPO_ROOT / defects.PACKAGE_RUNS
+    issues = json.loads(path.read_text(encoding="utf-8"))["issues"] if path.exists() else {}
+    for file in built["files"].values():
+        for record in file["defects"]:
+            got = issues.get(str(record["issue"])) if record["issue"] else None
+            assert (record["classification"] is None) == (got is None), record["id"]
+            if got:
+                assert record["classification"]["cases"] == got["cases"], record["id"]
+                assert record["reachability"] == got["reach"], record["id"]
 
 
 def test_issues_are_reconciled_with_the_snapshot(built: dict[str, Any]) -> None:

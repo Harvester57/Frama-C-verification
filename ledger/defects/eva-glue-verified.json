@@ -10,6 +10,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
    "evidence_state": "no-committed-expected-output",
@@ -243,6 +244,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
    "evidence_state": "no-committed-expected-output",
@@ -476,6 +478,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
    "evidence_state": "no-committed-expected-output",
@@ -709,6 +712,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
    "evidence_state": "no-committed-expected-output",
@@ -942,6 +946,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
    "evidence_state": "not-runnable-as-written",
@@ -1065,6 +1070,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
    "evidence_state": "no-committed-expected-output",
@@ -1414,6 +1420,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -th",
    "evidence_state": "no-committed-expected-output",
@@ -1706,6 +1713,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "the row commits no expected output for: frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shif",
    "evidence_state": "no-committed-expected-output",

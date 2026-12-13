@@ -1,0 +1,743 @@
+# Packages and cases read by tools/ledger/package_runs.py.
+#
+# `packages` lists the packages of ../frama-c/docs/upstream/frama-c whose reproducer and patch are run.
+# Each [[case]] classifies one GitHub issue (or one part of it) with a driver C file under
+# tools/ledger/package_harness/cases/, run on stock Frama-C and under three sanitizer configurations:
+#
+#   id, issue, package, case   names
+#   rule           one of package_runs.RULES; how the outputs are judged is written there
+#   driver         path under tools/ledger/package_harness/cases/
+#   frama_c        arguments of `frama-c`, run in the driver's folder
+#   frama_c_checks checks on that output (kinds of tools/ledger/defects.py evaluate_check): what Frama-C
+#                  must report for the rule to hold
+#   frama_c_2, frama_c_2_checks   an optional second command and its checks
+#   variants       runs of the driver: a list of -D options, or {defines, args}
+#   run_checks     checks on the standard output of every run
+#   target, report, clean_variants, ub_variants   for `missing-alarm`: the file:line: of the targeted
+#                  operation, a text its sanitizer report contains, and which variants must run clean and
+#                  which reach the operation with undefined behaviour
+#   requires_extension   the driver is not ISO C; the rule is then not met
+#   otherwise      the class of the row when the rule is not met
+#   note           why the case is written as it is
+#
+# The cases were first run by delegated sessions on 2026-12-13 and are rerun by package_runs.py.
+
+packages = [17, 24, 27, 32, 37, 38, 42, 51, 55, 57, 80, 89, 91, 92, 98, 107, 108, 109,
+            185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199,
+            201, 238, 261]
+
+# ---------------------------------------------------------------- package 199 (Eva logic evaluation)
+
+[[case]]
+id = "123-from"
+issue = 123
+package = 199
+case = "from"
+rule = "two-runs"
+driver = "199/123-from-driver.c"
+frama_c = ["-no-unicode", "-eva", "-from-verify-assigns", "123-from-driver.c", "-then", "-report"]
+frama_c_checks = [{ kind = "contains", text = '[  Valid  ] Froms ("123-from-driver.c", line 12)' }]
+variants = [{ args = ["0", "1"] }, { args = ["5", "1"] }]
+otherwise = "precision"
+note = "assigns *p \\from \\nothing is Valid while *p receives g; two runs differing only in g print a=0 and a=5."
+
+[[case]]
+id = "125-perbhv"
+issue = 125
+package = 199
+case = "perbhv"
+rule = "run-violates"
+driver = "199/125-perbhv-driver.c"
+frama_c = ["-no-unicode", "-eva", "125-perbhv-driver.c", "-then", "-report"]
+frama_c_checks = [
+  { kind = "contains", text = "function f, behavior never: precondition got status invalid" },
+  { kind = "contains", text = "[Unreachable]" },
+]
+run_checks = [{ kind = "contains", text = "after call f: r=0" }]
+otherwise = "spec-disagreement"
+note = "The precondition of an inactive behavior is reported Invalid; the rule needs a pruned state the run reaches, and the second check asks for one."
+
+[[case]]
+id = "126-forannot"
+issue = 126
+package = 199
+case = "forannot"
+rule = "run-violates"
+driver = "199/126-forannot-driver.c"
+frama_c = ["-no-unicode", "-eva", "126-forannot-driver.c", "-then", "-report"]
+frama_c_checks = [
+  { kind = "contains", text = "assertion got status invalid" },
+  { kind = "contains", text = "[Unreachable]" },
+]
+run_checks = [{ kind = "contains", text = "main after f: r=0" }]
+otherwise = "spec-disagreement"
+note = "A for-behavior assertion of an inactive behavior is reported Invalid; the second check asks for a pruned state."
+
+[[case]]
+id = "127-freeable"
+issue = 127
+package = 199
+case = "freeable"
+rule = "run-violates"
+driver = "199/127-freeable-driver.c"
+frama_c = ["-no-unicode", "-eva", "127-freeable-driver.c", "-then", "-report"]
+frama_c_checks = [{ kind = "contains", text = "[  Dead   ] Check 'reached_after_release'" }]
+run_checks = [{ kind = "contains", text = "after_release=1" }]
+otherwise = "precision"
+note = "Eva reports the code after release(q) dead; the run reaches it."
+
+[[case]]
+id = "129-subset"
+issue = 129
+package = 199
+case = "subset"
+rule = "run-violates"
+driver = "199/129-subset-driver.c"
+frama_c = ["-no-unicode", "-eva", "129-subset-driver.c", "-then", "-report"]
+frama_c_checks = [{ kind = "contains", text = "[  Valid  ] Check 'p1'" }]
+run_checks = [{ kind = "contains", text = "p1: ia[0]=7 in {ia[1..9]} = 0" }]
+otherwise = "precision"
+note = "Check p1 is Valid; the run prints ia[0]=7 and ia[1..9] without 7 (little-endian x86_64)."
+
+# ---------------------------------------------------------------- packages 185, 186, 198 (RTE, builtins)
+
+[[case]]
+id = "151-clob"
+issue = 151
+package = 198
+case = "clob"
+rule = "missing-alarm"
+driver = "198/151-clob-driver.c"
+frama_c = ["-no-unicode", "-eva", "-eva-builtin", "my_offset:Frama_C_offset", "151-clob-driver.c"]
+frama_c_checks = [{ kind = "absent", text = "dangling" }]
+variants = [[]]
+clean_variants = []
+ub_variants = [0]
+target = "151-clob-driver.c:23:"
+report = "runtime error"
+otherwise = "spec-disagreement"
+note = "No dangling-pointer alarm at the read of g; reading a dangling pointer value is not instrumented by any sanitizer, so no run shows UB."
+
+[[case]]
+id = "153-struct"
+issue = 153
+package = 198
+case = "struct"
+rule = "missing-alarm"
+driver = "198/153-struct-driver.c"
+frama_c = ["-no-unicode", "-eva", "153-struct-driver.c"]
+frama_c_checks = [{ kind = "exit_zero" }]
+variants = [[]]
+clean_variants = [0]
+ub_variants = []
+target = "153-struct-driver.c:22:"
+report = "runtime error"
+otherwise = "crash"
+note = "Eva stops on a struct argument of Frama_C_assert; there is no alarm count to read."
+
+[[case]]
+id = "153-uninit"
+issue = 153
+package = 198
+case = "uninit"
+rule = "missing-alarm"
+driver = "198/153-uninit-driver.c"
+frama_c = ["-no-unicode", "-eva", "153-uninit-driver.c"]
+frama_c_checks = [{ kind = "absent", text = "Warning: accessing uninitialized" }]
+variants = [[]]
+clean_variants = []
+ub_variants = [0]
+target = "153-uninit-driver.c:22:"
+report = "use-of-uninitialized-value"
+otherwise = "spec-disagreement"
+note = "The copy of an uninitialized struct is not reported by MSan at the call; its first report is inside the native stand-in."
+
+[[case]]
+id = "192-typedef-f1"
+issue = 192
+package = 185
+case = "typedef"
+rule = "missing-alarm"
+driver = "185/192-typedef-driver.c"
+frama_c = ["-no-unicode", "-rte", "192-typedef-driver.c", "-print"]
+frama_c_checks = [
+  { kind = "contains", text = "myint f1(double d) { myint __retres; __retres = (myint)d;" },
+  { kind = "contains", text = "/*@ assert rte: float_to_int: d < 2147483648; */" },
+]
+variants = [{ args = ["n"] }, { args = ["1"] }]
+clean_variants = [0]
+ub_variants = [1]
+target = "192-typedef-driver.c:7:"
+report = "outside the range of representable values"
+otherwise = "precision"
+
+[[case]]
+id = "192-typedef-f2"
+issue = 192
+package = 185
+case = "typedef"
+rule = "missing-alarm"
+driver = "185/192-typedef-driver.c"
+frama_c = ["-no-unicode", "-rte", "192-typedef-driver.c", "-print"]
+frama_c_checks = [
+  { kind = "contains", text = "int32_t f2(double d) { int32_t x = (int32_t)d;" },
+  { kind = "contains", text = "/*@ assert rte: float_to_int: d < 2147483648; */" },
+]
+variants = [{ args = ["n"] }, { args = ["2"] }]
+clean_variants = [0]
+ub_variants = [1]
+target = "192-typedef-driver.c:8:"
+report = "outside the range of representable values"
+otherwise = "precision"
+
+[[case]]
+id = "192-typedef-f3"
+issue = 192
+package = 185
+case = "typedef"
+rule = "missing-alarm"
+driver = "185/192-typedef-driver.c"
+frama_c = ["-no-unicode", "-rte", "192-typedef-driver.c", "-print"]
+frama_c_checks = [
+  { kind = "contains", text = "uint8_t f3(float d) { uint8_t __retres; __retres = (uint8_t)d;" },
+  { kind = "contains", text = "/*@ assert rte: float_to_int: d < 2147483648; */" },
+]
+variants = [{ args = ["n"] }, { args = ["3"] }]
+clean_variants = [0]
+ub_variants = [1]
+target = "192-typedef-driver.c:9:"
+report = "outside the range of representable values"
+otherwise = "precision"
+
+[[case]]
+id = "193-enum"
+issue = 193
+package = 185
+case = "enum"
+rule = "missing-alarm"
+driver = "185/193-enum-driver.c"
+frama_c = ["-no-unicode", "-rte", "193-enum-driver.c", "-print"]
+frama_c_checks = [
+  { kind = "contains", text = "enum E f(double d) { enum E __retres; __retres = (enum E)d;" },
+  { kind = "contains", text = "/*@ assert rte: float_to_int: d < 4294967296; */" },
+]
+variants = [{ args = ["n"] }, { args = ["f"] }]
+clean_variants = [0]
+ub_variants = [1]
+target = "193-enum-driver.c:6:"
+report = "outside the range of representable values"
+otherwise = "precision"
+
+[[case]]
+id = "195-zla"
+issue = 195
+package = 186
+case = "zla"
+rule = "missing-alarm"
+driver = "186/195-zla-driver.c"
+frama_c = ["-no-unicode", "-machdep", "gcc_x86_64", "-rte", "195-zla-driver.c", "-print"]
+frama_c_checks = [{ kind = "contains", text = "assert rte: index_bound: 0 <= i;" }]
+variants = [{ args = ["n"] }, { args = ["f"] }]
+clean_variants = [0]
+ub_variants = [1]
+target = "195-zla-driver.c:10:"
+report = "out of bounds"
+requires_extension = "GNU zero-length arrays: gcc -std=c11 -pedantic-errors rejects the driver"
+otherwise = "soundness_outside_iso_c"
+note = "Open for the owner: whether the missing-alarm rule accepts UB in a GNU C extension."
+
+# ---------------------------------------------------------------- packages 55, 91, 196, 197 (Eva)
+
+[[case]]
+id = '4-backcast'
+issue = 4
+package = 91
+case = 'backward_cast'
+rule = 'run-violates'
+driver = '91/4-91-driver.c'
+frama_c = ['-no-unicode', '-eva', '-warn-special-float', 'none', '4-91-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Check ("4-91-driver.c", line 13)' },
+  { kind = 'contains', text = "[Unreachable] Unreachable call 'printf_va_1' (\"4-91-driver.c\", line 18)" },
+]
+run_checks = [
+  { kind = 'contains', text = 'd1 branch reached: d1=-inf' },
+  { kind = 'contains', text = 'd2 branch reached: d2=inf' },
+]
+otherwise = 'precision'
+note = "The backward cast of an infinite double to float drops the infinities; the run takes both branches. Fixed upstream after the image's tree (the issue is closed)."
+
+[[case]]
+id = '140-nan'
+issue = 140
+package = 196
+case = 'nan'
+rule = 'run-violates'
+driver = '196/140-nan-driver.c'
+frama_c = ['-no-unicode', '-eva', '-warn-special-float', 'none', '140-nan-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[Unreachable] Unreachable call 'printf_va_1' (\"140-nan-driver.c\", line 16)" },
+]
+run_checks = [
+  { kind = 'contains', text = 'then-branch reached:' },
+]
+otherwise = 'precision'
+note = 'x = 0.0 / 0.0 is NaN under IEC 60559 (owner, floating point); Eva marks the branch NaN takes dead.'
+
+[[case]]
+id = '143-align'
+issue = 143
+package = 196
+case = 'align'
+rule = 'missing-alarm'
+driver = '196/143-align-driver.c'
+frama_c = ['-no-unicode', '-eva', '-eva-warn-copy-indeterminate=-main', '143-align-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 143-align-driver.c:9:' },
+]
+variants = [[]]
+clean_variants = []
+ub_variants = [0]
+target = '143-align-driver.c:9:'
+report = 'misaligned'
+otherwise = 'spec-disagreement'
+note = 'The misaligned cast at line 9 is undefined (C11 6.3.2.3p7) but no sanitizer checks a conversion: the first report is the load at line 11, where Eva alarms.'
+
+[[case]]
+id = '143-invptr'
+issue = 143
+package = 196
+case = 'invptr'
+rule = 'missing-alarm'
+driver = '196/143-invptr-driver.c'
+frama_c = ['-no-unicode', '-eva', '-warn-invalid-pointer', '-eva-warn-copy-indeterminate=-main', '143-invptr-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 143-invptr-driver.c:8:' },
+]
+variants = [[], ['-DDEREF']]
+clean_variants = [0]
+ub_variants = [1]
+target = '143-invptr-driver.c:8:'
+report = 'runtime error'
+otherwise = 'spec-disagreement'
+note = 'Converting an integer to a pointer is implementation-defined (C11 6.3.2.3p5), not undefined; the first report of the -DDEREF run is the load at line 11.'
+
+[[case]]
+id = '147-padded'
+issue = 147
+package = 197
+case = 'padded'
+rule = 'run-violates'
+driver = '197/147-padded-driver.c'
+frama_c = ['-no-unicode', '-eva', '147-padded-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = 'a[k] : BOTTOM' },
+  { kind = 'regex', pattern = '^\[(Unreachable|  Dead   )\][^\n]*"147-padded-driver\.c"' },
+]
+variants = [{ args = [] }, { args = ['1'] }]
+run_checks = [
+  { kind = 'contains', text = 'ret=' },
+]
+otherwise = 'api-invariant'
+note = 'Only Frama_C_domain_show_each prints BOTTOM; the second check asks for a point Eva calls dead or unreachable, and there is none.'
+
+[[case]]
+id = '439-numerors'
+issue = 439
+package = 55
+case = 'dbl_max_alarm'
+rule = 'run-violates'
+driver = '55/439-dbl_max_alarm-driver.c'
+frama_c = ['-no-unicode', '-machdep', 'gcc_x86_64', '-eva', '-eva-domains', 'numerors', '439-dbl_max_alarm-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = 'NON TERMINATING FUNCTION' },
+  { kind = 'contains', text = "[Unreachable] Unreachable call 'printf_va_1' (\"439-dbl_max_alarm-driver.c\", line 30)" },
+]
+frama_c_2 = ['-no-unicode', '-machdep', 'gcc_x86_64', '-eva', '439-dbl_max_alarm-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = 'Frama_C_show_each_i: {2}' },
+]
+run_checks = [
+  { kind = 'contains', text = '(x < m)=1 i=2' },
+]
+otherwise = 'precision'
+note = 'The input of the run (1e305) is inside the interval Frama-C is given.'
+
+# ---------------------------------------------------------------- packages 57, 80, 187, 188 (kernel, CIL)
+
+[[case]]
+id = '199-ub-add'
+issue = 199
+package = 187
+case = 'ub'
+rule = 'missing-alarm'
+driver = '187/199-ub-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_add', '199-ub-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 199-ub-driver.c:8:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_add', '199-ub-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 199-ub-driver.c:8:' },
+]
+variants = [[], ['-DCASE_add']]
+clean_variants = [0]
+ub_variants = [1]
+target = '199-ub-driver.c:8:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '199-ub-div'
+issue = 199
+package = 187
+case = 'ub'
+rule = 'missing-alarm'
+driver = '187/199-ub-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_div', '199-ub-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 199-ub-driver.c:9:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_div', '199-ub-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 199-ub-driver.c:9:' },
+]
+variants = [[], ['-DCASE_div']]
+clean_variants = [0]
+ub_variants = [1]
+target = '199-ub-driver.c:9:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '199-ub-mod'
+issue = 199
+package = 187
+case = 'ub'
+rule = 'missing-alarm'
+driver = '187/199-ub-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_mod', '199-ub-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 199-ub-driver.c:10:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_mod', '199-ub-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 199-ub-driver.c:10:' },
+]
+variants = [[], ['-DCASE_mod']]
+clean_variants = [0]
+ub_variants = [1]
+target = '199-ub-driver.c:10:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '199-ub-shl'
+issue = 199
+package = 187
+case = 'ub'
+rule = 'missing-alarm'
+driver = '187/199-ub-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_shl', '199-ub-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 199-ub-driver.c:11:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_shl', '199-ub-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 199-ub-driver.c:11:' },
+]
+variants = [[], ['-DCASE_shl']]
+clean_variants = [0]
+ub_variants = [1]
+target = '199-ub-driver.c:11:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '199-ub-neg'
+issue = 199
+package = 187
+case = 'ub'
+rule = 'missing-alarm'
+driver = '187/199-ub-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_neg', '199-ub-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 199-ub-driver.c:12:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_neg', '199-ub-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 199-ub-driver.c:12:' },
+]
+variants = [[], ['-DCASE_neg']]
+clean_variants = [0]
+ub_variants = [1]
+target = '199-ub-driver.c:12:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '199-ub-shl_neg'
+issue = 199
+package = 187
+case = 'ub'
+rule = 'missing-alarm'
+driver = '187/199-ub-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_shl_neg', '199-ub-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 199-ub-driver.c:13:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_shl_neg', '199-ub-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 199-ub-driver.c:13:' },
+]
+variants = [[], ['-DCASE_shl_neg']]
+clean_variants = [0]
+ub_variants = [1]
+target = '199-ub-driver.c:13:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '200-absorb-mul'
+issue = 200
+package = 187
+case = 'absorb'
+rule = 'missing-alarm'
+driver = '187/200-absorb-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_mul', '200-absorb-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 200-absorb-driver.c:10:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_mul', '200-absorb-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 200-absorb-driver.c:10:' },
+]
+variants = [[], ['-DCASE_mul']]
+clean_variants = [0]
+ub_variants = [1]
+target = '200-absorb-driver.c:10:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '200-absorb-shl'
+issue = 200
+package = 187
+case = 'absorb'
+rule = 'missing-alarm'
+driver = '187/200-absorb-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_shl', '200-absorb-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 200-absorb-driver.c:11:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_shl', '200-absorb-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 200-absorb-driver.c:11:' },
+]
+variants = [[], ['-DCASE_shl']]
+clean_variants = [0]
+ub_variants = [1]
+target = '200-absorb-driver.c:11:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '200-absorb-and'
+issue = 200
+package = 187
+case = 'absorb'
+rule = 'missing-alarm'
+driver = '187/200-absorb-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_and', '200-absorb-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 200-absorb-driver.c:12:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_and', '200-absorb-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 200-absorb-driver.c:12:' },
+]
+variants = [[], ['-DCASE_and']]
+clean_variants = [0]
+ub_variants = [1]
+target = '200-absorb-driver.c:12:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '200-absorb-land'
+issue = 200
+package = 187
+case = 'absorb'
+rule = 'missing-alarm'
+driver = '187/200-absorb-driver.c'
+frama_c = ['-no-unicode', '-keep-logical-operators', '-constfold', '-eva', '-cpp-extra-args=-DCASE_land', '200-absorb-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 200-absorb-driver.c:13:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-keep-logical-operators', '-eva', '-cpp-extra-args=-DCASE_land', '200-absorb-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 200-absorb-driver.c:13:' },
+]
+variants = [[], ['-DCASE_land']]
+clean_variants = [0]
+ub_variants = [1]
+target = '200-absorb-driver.c:13:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '200-absorb-lor'
+issue = 200
+package = 187
+case = 'absorb'
+rule = 'missing-alarm'
+driver = '187/200-absorb-driver.c'
+frama_c = ['-no-unicode', '-keep-logical-operators', '-constfold', '-eva', '-cpp-extra-args=-DCASE_lor', '200-absorb-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 200-absorb-driver.c:14:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-keep-logical-operators', '-eva', '-cpp-extra-args=-DCASE_lor', '200-absorb-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 200-absorb-driver.c:14:' },
+]
+variants = [[], ['-DCASE_lor']]
+clean_variants = [0]
+ub_variants = [1]
+target = '200-absorb-driver.c:14:'
+report = 'runtime error'
+otherwise = 'precision'
+
+[[case]]
+id = '200-absorb-enum'
+issue = 200
+package = 187
+case = 'absorb_enum'
+rule = 'missing-alarm'
+driver = '187/200-absorb_enum-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '200-absorb_enum-driver.c']
+frama_c_checks = [
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '200-absorb_enum-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '1 division by zero' },
+]
+variants = [[]]
+clean_variants = []
+ub_variants = [0]
+target = '200-absorb_enum-driver.c:4:'
+report = 'runtime error'
+otherwise = 'spec-disagreement'
+note = 'gcc and clang reject the enumerator (not an integer constant expression), so no run exists; with -constfold Frama-C accepts it with no alarm, without it Eva reports the division.'
+
+[[case]]
+id = '202-hexfloat'
+issue = 202
+package = 80
+case = 'hexfloat'
+rule = 'run-violates'
+driver = '80/202-hexfloat-driver.c'
+frama_c = ['-no-unicode', '-eva', '202-hexfloat-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = 'up_not_one IN {0}' },
+  { kind = 'contains', text = 'issue_not_one IN {0}' },
+]
+run_checks = [
+  { kind = 'contains', text = 'up_not_one = 1' },
+]
+otherwise = 'precision'
+note = 'A hexadecimal float literal with more digits than a float is rounded down to 1.0: the final values of up_not_one and issue_not_one exclude the 1 the run prints.'
+
+[[case]]
+id = '204-volatile'
+issue = 204
+package = 188
+case = 'volatile'
+rule = 'access-count'
+driver = '188/204-volatile-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '204-volatile-driver.c']
+frama_c_checks = [
+  { kind = 'contains', text = 'h IN {5}' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '204-volatile-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = 'h IN [--..--]' },
+]
+commands = [
+  ['frama-c', '-no-unicode', '-constfold', '204-volatile-driver.c', '-print', '-ocode', 'printed.c'],
+  ['bash', 'count_loads.sh'],
+]
+programs = ['204-volatile-driver.c', 'printed.c']
+otherwise = 'spec-disagreement'
+note = 'Both programs print h = 5; a volatile access is observable behaviour (C11 5.1.2.3p6) and the printed program has none in read_hw (owner, O6).'
+[case.command_checks]
+"1" = [
+  { kind = 'contains', text = '204-volatile-driver.c gcc -O0 loads=1' },
+  { kind = 'contains', text = '204-volatile-driver.c gcc -O2 loads=1' },
+  { kind = 'contains', text = '204-volatile-driver.c clang -O0 loads=1' },
+  { kind = 'contains', text = '204-volatile-driver.c clang -O2 loads=1' },
+  { kind = 'contains', text = 'printed.c gcc -O0 loads=0' },
+  { kind = 'contains', text = 'printed.c gcc -O2 loads=0' },
+  { kind = 'contains', text = 'printed.c clang -O0 loads=0' },
+  { kind = 'contains', text = 'printed.c clang -O2 loads=0' },
+]
+
+[[case]]
+id = '211-wchar'
+issue = 211
+package = 57
+case = 'wchar'
+rule = 'run-violates'
+driver = '57/211-wchar-driver.c'
+frama_c = ['-no-unicode', '-eva', '211-wchar-driver.c']
+frama_c_checks = [
+  { kind = 'contains', text = 'l_cw IN {0}' },
+  { kind = 'contains', text = 'taken IN {0}' },
+]
+run_checks = [
+  { kind = 'contains', text = 'l_cw=1' },
+  { kind = 'contains', text = 'taken=1' },
+]
+otherwise = 'precision'
+note = "(_Bool)L'\\x100' is 1 in ISO C; the front end gives 0. The delegated run of 2026-12-13 rebuilt package 57's patch and found the difference gone."
+
+[[case]]
+id = '376-cp2'
+issue = 376
+package = 51
+case = 'CP-2'
+rule = 'printer-diff'
+driver = '51/376-cp2-driver.c'
+frama_c = ['-no-unicode', '376-cp2-driver.c', '-scf', '-then-on', 'propagated', '-print', '-ocode', '376-cp2-printed.c']
+frama_c_checks = [
+  { kind = 'contains', text = '[scf] constant propagation done' },
+]
+programs = ['376-cp2-driver.c', '376-cp2-printed.c']
+otherwise = 'precision'
+note = "The scf printer writes 1.0 / 3.0 with 12 significant digits. Package 51's patch (pub/frama-c!84) makes the printed program print eq = 1 (run of 2026-12-13 on the image's tree)."
+
+[[case]]
+id = '376-cp3'
+issue = 376
+package = 51
+case = 'CP-3'
+rule = 'printer-diff'
+driver = '51/376-cp3-driver.c'
+frama_c = ['-no-unicode', '-warn-special-float', 'none', '376-cp3-driver.c', '-scf', '-then-on', 'propagated', '-print', '-ocode', '376-cp3-printed.c']
+frama_c_checks = [
+  { kind = 'contains', text = '[scf] constant propagation done' },
+]
+programs = ['376-cp3-driver.c', '376-cp3-printed.c']
+otherwise = 'spec-disagreement'
+note = "The printed program writes inf, which no compiler accepts; with package 51's patch it writes (1.0 / 0.0)."

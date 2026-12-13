@@ -448,7 +448,7 @@
     "evidence_tier": {
      "None": 12
     },
-    "impact_computed": 0,
+    "impact_computed": 4,
     "issue_taken_from": {
      "report": 12
     },
@@ -731,7 +731,7 @@
      "None": 3,
      "cli": 7
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "report": 10
     },
@@ -819,7 +819,7 @@
     "evidence_tier": {
      "None": 14
     },
-    "impact_computed": 0,
+    "impact_computed": 4,
     "issue_taken_from": {
      "report": 14
     },
@@ -1288,7 +1288,7 @@
     "evidence_tier": {
      "None": 7
     },
-    "impact_computed": 0,
+    "impact_computed": 5,
     "issue_taken_from": {
      "report": 7
     },
@@ -1777,7 +1777,7 @@
     "evidence_tier": {
      "None": 6
     },
-    "impact_computed": 0,
+    "impact_computed": 3,
     "issue_taken_from": {
      "report": 6
     },
@@ -1822,7 +1822,7 @@
     "evidence_tier": {
      "None": 36
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "report": 36
     },
@@ -2411,6 +2411,15 @@
     "wp-qed-verified:mem_var_loc_compare_lt"
    ]
   },
+  "package_runs": {
+   "issues_classified": 21,
+   "issues_classified_with_no_row": [
+    4,
+    211
+   ],
+   "path": "ledger/package_runs.json",
+   "rows_classified": 19
+  },
   "path": "ledger/defects",
   "reproducer_runs": {
    "dates": [
@@ -2537,7 +2546,7 @@
     "cli": 117,
     "probe": 10
    },
-   "impact_computed": 0,
+   "impact_computed": 18,
    "issue_taken_from": {
     "None": 101,
     "catalog": 12,

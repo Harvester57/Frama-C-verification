@@ -14,16 +14,27 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "204-volatile"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_const_subst_volatile",
-   "impact": null,
+   "impact": "soundness",
    "issue": 204,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -141,6 +152,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -268,6 +280,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -394,16 +407,32 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "200-absorb-mul",
+     "200-absorb-shl",
+     "200-absorb-and",
+     "200-absorb-land",
+     "200-absorb-lor",
+     "200-absorb-enum"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constfold_absorb_ub",
-   "impact": null,
+   "impact": "soundness",
    "issue": 200,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -521,6 +550,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -648,6 +678,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -775,16 +806,32 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "199-ub-add",
+     "199-ub-div",
+     "199-ub-mod",
+     "199-ub-shl",
+     "199-ub-neg",
+     "199-ub-shl_neg"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_constfold_overflow_wrap",
-   "impact": null,
+   "impact": "soundness",
    "issue": 199,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -902,6 +949,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -1029,16 +1077,27 @@
      "reproduced_live": true
     }
    },
+   "classification": {
+    "cases": [
+     "202-hexfloat"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_hexfloat_single_double_round",
-   "impact": null,
+   "impact": "soundness",
    "issue": 202,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1156,6 +1215,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -1283,6 +1343,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -1409,6 +1470,7 @@
      "reproduced_live": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",

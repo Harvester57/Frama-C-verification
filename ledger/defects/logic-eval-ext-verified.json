@@ -10,6 +10,7 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
@@ -132,16 +133,27 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": {
+    "cases": [
+     "126-forannot"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_for_behavior_annot_raw_status",
-   "impact": null,
+   "impact": "spec-disagreement",
    "issue": 126,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -255,16 +267,27 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": {
+    "cases": [
+     "127-freeable"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_freeable_ignores_free",
-   "impact": null,
+   "impact": "soundness",
    "issue": 127,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -378,16 +401,27 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": {
+    "cases": [
+     "123-from"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_from_verify_under_assigns_zone",
-   "impact": null,
+   "impact": "soundness",
    "issue": 123,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -501,16 +535,27 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": {
+    "cases": [
+     "129-subset"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_offsm_under_interval_misaligned",
-   "impact": null,
+   "impact": "soundness",
    "issue": 129,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -624,16 +669,27 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": {
+    "cases": [
+     "125-perbhv"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_per_behavior_unknown_assumes_active",
-   "impact": null,
+   "impact": "spec-disagreement",
    "issue": 125,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -747,6 +803,7 @@
      "reproduced_on_live_frama_c": true
     }
    },
+   "classification": null,
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
