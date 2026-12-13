@@ -28,6 +28,7 @@ Additive overlaps with preceding layers are strictly bounded to three WP files:
 
 Every patched site marshals live Frama-C WP structures directly into `Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq` and consumes the verified return value directly. Across all four sub-patches there are **zero** `unit -> bool` constant probes (in particular `api_refusage_288_is_heap` is never called), **zero** hardcoded dummy witnesses, **zero** `ignore` calls on Rocq outputs, and **zero** identical-branch dead code.
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) | Live Behavior Fixed |
 | :--- | :--- | :--- | :--- |
 | `#422` | `plugins/wp/src/MemoryContext.ml` (`main_separation`) | `Wp_gap_core_rocq.api_caveat_main_sep` (live `l_zones` and `nullable` byte sizes from `Cil.bytesSizeOf`) | Emits unguarded pairwise core separation (`\separated(q, &g)`) alongside nullable-guarded separation clauses whenever `nullable_args` is non-empty, rejecting aliasing calls under `Caveat -wp-check-memory-model`. |
@@ -39,6 +40,7 @@ Every patched site marshals live Frama-C WP structures directly into `Frama_c_ve
 | `#428` | `plugins/wp/src/Why3Import.ml` (`lt_of_ts`) | `Wp_gap_core_rocq.rec_ddata_entries_fixed`, `count_nat` (live dense `tysymbol` IDs for `ts`, `env.tenv`, and constructor arguments `cs`) | Inserts `ts -> lti` into `env.tenv` before traversing constructor argument types `cli_of_constr`, eliminating duplicate type definitions and `"already defined"` aborts on recursive `Ddata` types. |
 | `#429` | `plugins/wp/src/driver.ml` (`kind`) | `Wp_gap_core_rocq.driver_kind_fixed` (live `ATBool`/`ATInt`/`ATReal`/`ATOther` tokens) | Maps `BOOLEAN` to `LogicBuiltins.B` instead of `A`, enabling external driver lookup for boolean-typed logic functions. |
 | `#288` | `plugins/wp/src/RefUsage.{ml,mli}` (`compute_usage`, `get_verified`), `Factory.ml` (`refusage_param`), `MemVar.ml` (`cvar`) | `Wp_gap_core_rocq.refusage_fixed`, `tu_global_addrof`, `ra_cup`, `place_of_access` (live translation-unit `fn_usage_info list` built from `Globals.Vars`/`Globals.Functions` and `cfun`) | Fixes the upstream `RefUsage.compute_usage` fixpoint (`fixpoint state_fp.redo` + structural `Xmap.equal (=)` in `E.cup_differ` preventing recursion loops), promotes TU-wide address-taken globals to `ByAddr`/`VP_HEAP` under `Typed` (and callee-reachable `&x` under `Caveat`), and dispatches `MemVar.cvar` placement via `place_of_access`. |
+<!-- END GENERATED: hooks-1 -->
 
 ## 4. Implementation Notes & Residual Unverified Adapter Trust Assumptions
 

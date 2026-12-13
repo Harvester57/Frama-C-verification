@@ -12,7 +12,7 @@
 > - Entering a block or a call takes a list of sizes and, for a call, a function identifier; statements and function bodies are not modelled. (`api_enter_block` in [`InitScopingApi.v`](./rocq/InitScopingApi.v))
 > - Write operations store an abstract cell at a byte offset or over a byte range, or copy a byte range between bases. (`api_write_byte_strong` in [`InitScopingApi.v`](./rocq/InitScopingApi.v))
 >
-> **Operations:** `44` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `44` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `3` class A1, `10` class B, `25` class C; `6` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `8` of the operations that analyses call received the same arguments in every counted call. Analyses also call `3` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

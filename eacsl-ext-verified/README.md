@@ -12,7 +12,7 @@
 > - The intermediate-language expression type has constant, variable, coercion and conditional forms over four arithmetic types. (`il_exp` in [`EacslExtLogic.v`](./rocq/EacslExtLogic.v))
 > - A memory block is an integer address, a size, two flags and a list of initialisation bits; block contents are not stored. (`bt_block` in [`EacslExtBittree.v`](./rocq/EacslExtBittree.v))
 >
-> **Operations:** `43` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `29` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `43` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `29` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `2` class B, `41` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `10` of the operations that analyses call received the same arguments in every counted call. Analyses also call `13` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

@@ -12,7 +12,7 @@
 > - Graph transitions carry integer identifiers for conditions, assigned variables and callees, not expressions; the graph is a given list of edges and no function builds it from a function body. (`transition` in [`EvaAutomata.v`](./rocq/EvaAutomata.v))
 > - The analysis state seen by builtin calls is a record of a reachability flag, an optional integer return value and a list of bases. (`cval_state` in [`BuiltinsDispatch.v`](./rocq/BuiltinsDispatch.v))
 >
-> **Operations:** `40` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `23` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `40` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `23` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `32` class C; `8` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `24` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

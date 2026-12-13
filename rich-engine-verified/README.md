@@ -12,7 +12,7 @@
 > - The depth of analyzed calls is bounded by a parameter; deeper calls and recursion beyond the bound use a fallback result. (`rt_fun_body` in [`RichTransfer.v`](./rocq/RichTransfer.v))
 > - Arguments of the analyzed function are integer intervals. (`rich_next` in [`RichEngineApi.v`](./rocq/RichEngineApi.v))
 >
-> **Operations:** `18` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `18` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The verified fork holds no module of this stage: its `18` operations are class C (the stage has a differential report; method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

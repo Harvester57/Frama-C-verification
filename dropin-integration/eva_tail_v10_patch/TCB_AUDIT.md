@@ -29,6 +29,7 @@ All `8` modified upstream files reside strictly inside `plugins/eva/src/`. Zero 
 
 Every patched call site marshals live Frama-C values, zones, offsetmaps, or AST/call contexts into extracted Rocq functions and consumes the returned value directly to drive Frama-C execution. Across all `5` sub-patches there are **zero** `unit -> bool` constant probes, **zero** hardcoded dummy-witness probes, **zero** `ignore` calls on Rocq outputs, and **zero** dead-coded branches.
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Defect / Case | Issue | Sub-patch | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :---: | :--- | :--- | :--- |
 | `bf-107-split-level-overflow` | `#107` | `builtins_split_watch` | `plugins/eva/src/domains/cvalue/builtins_split.ml` (`split_v` / `aux_split`) | `Builtins_float_core_rocq.api_aux_split`, `Builtins_float_core_rocq.ocaml_max_int` (live `Z.t` split level and abstract value representation; guards `>= 2^62` and `< -2^62` against uncaught `Z.Overflow`) |
@@ -43,6 +44,7 @@ Every patched call site marshals live Frama-C values, zones, offsetmaps, or AST/
 | `offsm-37-signed-cast-botvalue` | `#37` | `offsm_native_v10` | `plugins/eva/src/values/offsm_value.ml` (`sign_bit`, `signed_default`) | `Bitwise_offsm_rocq.ov_sign_bit`, `Bitwise_offsm_rocq.ov_signed_default` (returns sound `V_Or_Uninitialized.top` on indeterminate/uninitialized sign bits instead of `C_init_noesc V.bottom`) |
 | `offsm-39-merge-list-mismatch` | `#39` | `offsm_native_v10` | `plugins/eva/src/values/offsm_value.ml` (`map2`, `CacheOr`/`CacheAnd`/`CacheXor`) | `Bitwise_offsm_rocq.ov_map2`, `Bitwise_offsm_rocq.om_size` (returns `None` -> `` `Value Top `` on mismatched-width offsetmaps instead of `Assert_failure`) |
 | `offsm-40-domain-store-top-size` | `#40` | `offsm_native_v10` | `plugins/eva/src/domains/offsm_domain.ml` (`D.store` / `store_via_bw`) | `Bitwise_offsm_rocq.api_bw_store` (live `STop`/`SValue` location and `BWMap` Patricia tree encoding; topifies/kills affected bases while preserving unrelated bases instead of `Assert_failure`) |
+<!-- END GENERATED: hooks-1 -->
 
 ## 4. `-eva-secure-flow` and Track 1 Domain-Routing Boundary
 

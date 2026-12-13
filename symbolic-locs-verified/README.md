@@ -12,7 +12,7 @@
 > - Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors. (`scalar_ty` in [`SymLocTypes.v`](./rocq/SymLocTypes.v))
 > - The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller. (`api_update` in [`SymLocApi.v`](./rocq/SymLocApi.v))
 >
-> **Operations:** `115` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `115` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `7` class A2, `15` class B, `88` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `4` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

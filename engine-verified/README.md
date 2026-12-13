@@ -12,7 +12,7 @@
 > - The memory component is the memory state of the model stage, whose cells hold integer scalars; pointer and float contents of a memory cell have no constructor. (`abs_state` in [`EngineTypes.v`](./rocq/EngineTypes.v))
 > - The composite environment of the exported analysis context is empty, so struct field accesses are outside the fragment the engine evaluates precisely. ([`EngineApi.v`](./rocq/EngineApi.v))
 >
-> **Operations:** `68` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `68` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `3` class B, `58` class C; `7` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `1` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script did not pass on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)` (status `failed`); its committed report is from an earlier run ([details](../docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)). The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

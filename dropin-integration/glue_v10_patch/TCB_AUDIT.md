@@ -44,6 +44,7 @@ Sub-patch ownership:
 
 ## 4. Live-Data Rocq Hook Traceability Matrix
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue / Target | Sub-patch | Upstream File & Function | Extracted Rocq Symbol(s) / Fix (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#192` (typedef `float_to_int`) | `rte_glue_v10` | `plugins/rte/src/visit.ml`, `plugins/rte/src/rte.ml` | `Rte_core_rocq.api_cast_node`, `api_f2i`, `ik_bits`, `api_f64_of_bits`, `api_f32_of_bits` (passes un-unrolled `TNamed` and bitfield width directly to Rocq) |
@@ -60,12 +61,13 @@ Sub-patch ownership:
 | `#239` (`is_same_behavior` `b_allocation`) | `cil_acsl_glue_v10` | `src/kernel/services/ast_queries/logic_utils.ml` | `Acsl_typing_core_rocq.api_is_same_behavior` (interns live `b_name`/`b_assumes`/`b_requires`/`b_post_cond`/`b_assigns`/`b_allocation` into `AT.behavior`) |
 | `#243` (conditional `ASet` target-type forwarding) | `cil_acsl_glue_v10` | `src/kernel/internals/typing/cabs2cil.ml` | `Cil_transform_core_rocq.api_lower`, `api_collapse` (encodes live `(lvt, tresult, t2, t3)` into `CT.ikind` including `KBits`, lowers `RCond`, checks `api_collapse`) |
 | `#180` (`__attribute__((private))`/`((public))` on formal) | `kernel_180_fix` | `src/kernel/internals/typing/translate_lightweight.ml` (`find_matching_predicate`) | Upstream kernel fix: skips 0-ary non-predicate logic constants registered by Eva's `Taint_domain` while preserving valid declspec predicates and `-eva-secure-flow` qualifiers |
-| `#339` (`pop_lex_state` single-frame pop) | `parser_v4_glue_v10` | `src/kernel/internals/parsing/logic_lexer.mll` | Removes manual `pop_one_state` workaround; routes `(`, `)`, `{`, `}`, `[`, `]`, `[|`, `|]` directly through `step_pc_state PC.ATokLParen` / `PC.ATokRParen` -> fixed `Parser_core_rocq.pop_lex_state` |
+| `#339` (`pop_lex_state` single-frame pop) | `parser_v4_glue_v10` | `src/kernel/internals/parsing/logic_lexer.mll` | Removes manual `pop_one_state` workaround; routes `(`, `)`, `{`, `}`, `[`, `]`, `[\|`, `\|]` directly through `step_pc_state PC.ATokLParen` / `PC.ATokRParen` -> fixed `Parser_core_rocq.pop_lex_state` |
 | `#212` (cyclic property graph consolidation) | `kernelspec_fps_v4_glue_v10` | `src/kernel/services/ast_data/property_status.ml` (`ks_consolidate_small`) | Raises `KS.api_consolidate` cap from `64` to `1024` nodes with hypothesis deduplication and branching-excess guard (`<= 64` unconditional, `65..1024` when `branch_excess <= 14`) |
 | `bug_stale_status_after_tuning_revert` | `kernelspec_fps_v4_glue_v10` | `src/kernel/services/ast_data/property_status.ml:65` (`Emitter_with_properties.hash`) | Replaces mutable structural `Caml_hashtbl.hash x.emitter` with immutable `Usable_emitter.hash x.emitter`, restoring OCaml `Hashtbl` invariants on tuning-parameter revert |
 | `#316` (CFG predecessors beyond 500 stmts) | `kernelspec_fps_v4_glue_v10` | `plugins/pdg/src/ctrlDpds.ml` (`build_preds_tbl`) | Removes `500`-stmt unverified fallback entirely; uses full-CFG `Fps_rocq.api_cfg_preds` up to `2048` stmts and O(N+E) target-bucketed `Fps_rocq.api_cfg_preds` above `2048` |
 | `#412` (symbolic variadic ACSL plans) | `ksa_v6_glue_v10` | `src/kernel/services/ast_transformations/variadic/standard.ml` | Routes `%.*s`/`%.Ns` preconditions through `Kernel_stdlib_aux_core_rocq.api_var_printf_s_precond_plan` and `scanf` return-guarded `\initialized` postconditions (excluding `%n`) through `api_var_scanf_init_plan` |
 | `#34` / `#48` (taint cache-key & conservative merge) | `taint_engine_glue_v10` | `plugins/eva/src/utils/engine_taint_hooks.ml` (`must_merge`) | Formally proves `#34` `Mem_exec` cache-key extension invariant in `TaintEngineHooks.v` and hardens `Kernel_function.find_from_sid` `Not_found` in `must_merge` to return `true` (always sound conservative merge) |
+<!-- END GENERATED: hooks-1 -->
 
 ## 5. Residual Unverified Adapter Trust Assumptions
 

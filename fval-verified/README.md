@@ -12,7 +12,7 @@
 > - Forward addition, subtraction, multiplication, division and square root are stated against concrete operations rounding to nearest-even; no other rounding mode is considered for them. (`add_sound` in [`FvalArith.v`](./rocq/FvalArith.v))
 > - The exported operation list has no exponential, logarithm, power or trigonometric function. ([`Extract.v`](./rocq/Extract.v))
 >
-> **Operations:** `54` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `54` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `20` class A1, `19` class B, `14` class C; `1` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `1` function of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

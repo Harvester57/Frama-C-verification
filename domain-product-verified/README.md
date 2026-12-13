@@ -12,7 +12,7 @@
 > - The only alarm carried by an extraction answer is that the value of the base is non-zero. (`read_prop` in [`ProductTypes.v`](./rocq/ProductTypes.v))
 > - The product is instantiated on three leaf domains over interval values: a base-to-interval store, an equality domain and a taint domain. ([`DomainInstances.v`](./rocq/DomainInstances.v))
 >
-> **Operations:** `44` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `4` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `44` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `4` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `2` class A1, `1` class B, `40` class C; `1` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

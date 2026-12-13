@@ -12,7 +12,7 @@
 > - In the hash-consed expression type, binary operators other than plus, minus and multiplication share one tagged constructor, and constant kinds and cast types are integer tags. (`binop` in [`HcexprsSpec.v`](./rocq/HcexprsSpec.v))
 > - In the sign transfer functions, non-integer scalar types are one catch-all constructor. (`scalar_typ` in [`SignValue.v`](./rocq/SignValue.v))
 >
-> **Operations:** `106` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `7` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `106` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `7` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `5` class A1, `5` class A2, `17` class B, `72` class C; `7` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `4` of the operations that analyses call received the same arguments in every counted call. Analyses also call `6` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

@@ -12,7 +12,7 @@
 > - Thread code has no syntax tree: the step relation of a thread is a parameter over program positions, and an action is one of no-op, write, lock, unlock or spawn. (`step_spec` in [`MthreadFixpoint.v`](./rocq/MthreadFixpoint.v))
 > - The result over all threads is a function from thread and position to abstract state constrained by a post-fixpoint predicate; no exported operation computes it, and the exported iteration injects interferences into one abstract memory under a fuel bound. (`is_mt_postfixpoint` in [`MthreadFixpoint.v`](./rocq/MthreadFixpoint.v))
 >
-> **Operations:** `98` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `98` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `5` class A1, `4` class B, `68` class C; `21` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

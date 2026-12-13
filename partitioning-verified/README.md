@@ -12,7 +12,7 @@
 > - Ascending and descending iteration are bounded by fuel counters in the widening configuration. (`widen_config` in [`PartitionTypes.v`](./rocq/PartitionTypes.v))
 > - The iterator works on an association list from integer node identifiers to partitioned stores; the transfer function of each node is an argument. (`api_p_wto_eval` in [`PartitionApi.v`](./rocq/PartitionApi.v))
 >
-> **Operations:** `64` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `64` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `1` class A1, `57` class C; `6` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

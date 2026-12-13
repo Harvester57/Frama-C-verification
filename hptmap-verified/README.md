@@ -12,7 +12,7 @@
 > - Physical-equality shortcuts enter as callback parameters with a stated hypothesis. ([`HptCombine.v`](./rocq/HptCombine.v))
 > - A branch node stores a prefix, a branching bit and two subtrees; no node tag or cached per-subtree value is stored. (`ptree` in [`HptTree.v`](./rocq/HptTree.v))
 >
-> **Operations:** `90` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `4` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `90` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `4` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `8` class A1, `24` class B, `56` class C; `2` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `3` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

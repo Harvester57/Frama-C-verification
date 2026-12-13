@@ -12,7 +12,7 @@
 > - The input-output state is a record of integer sets; locations in its event type are integers. (`inout_state` in [`EvaGapEngineDomains.v`](./rocq/EvaGapEngineDomains.v))
 > - The weak topological ordering is a tree over integer vertex identifiers. (`wto_elem` in [`EvaGapPartitionWto.v`](./rocq/EvaGapPartitionWto.v))
 >
-> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `13` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `5` class A1, `32` class B, `98` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `8` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

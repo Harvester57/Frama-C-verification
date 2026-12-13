@@ -12,7 +12,7 @@
 > - Memory is a function from an address (a base and an offset) to an integer. (`typed_mem` in [`WpMemory.v`](./rocq/WpMemory.v))
 > - Floating-point values use a representation with a single NaN; NaN payloads are not modelled. (`f32` in [`WpFloat.v`](./rocq/WpFloat.v))
 >
-> **Operations:** `111` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `37` more that model upstream logic (their names contain `upstream` or `buggy`). Whether Frama-C calls an operation on live data is not measured yet.
+> **Operations:** `111` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `37` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `17` class B, `93` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call. Analyses also call `2` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-12` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

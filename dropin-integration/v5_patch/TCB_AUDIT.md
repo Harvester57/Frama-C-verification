@@ -25,6 +25,7 @@ All three extracted cores are audited in their stage directories for zero `Admit
 
 `dropin-integration/v5_patch/` is composed of five strictly pairwise file-disjoint sub-patches with **0 file overlap** among themselves and **0 overlap** with `kernel_patch`, `engine_patch`, `non_eva_patch`, or `v4_patch` outside the single sequentially layered `src/lib/dune`:
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Sub-patch | Upstream surface | Files | Delta | Routed Rocq symbols / runtime theorems |
 | :--- | :--- | ---: | :--- | :--- |
 | [`./patches/lib_reexport.patch`](./patches/lib_reexport.patch) | `src/lib/dune` | 1 | `+1/-1` | Re-exports `frama-c.verified_v5_cores` |
@@ -33,6 +34,7 @@ All three extracted cores are audited in their stage directories for zero `Admit
 | [`./patches/specialized_aorai_inst_imp.patch`](./patches/specialized_aorai_inst_imp.patch) | `plugins/{aorai,instantiate,acsl-importer}/src/*` | 21 | `+400/-119` | 71 `Specialized_plugins_core_rocq` symbols |
 | [`./patches/specialized_analysis.patch`](./patches/specialized_analysis.patch) | `plugins/{inout,callgraph,loop_analysis,nonterm,volatile,security_slicing,constant_propagation}/src/*` | 20 | `+392/-87` | 65 `Specialized_plugins_core_rocq` symbols |
 | **Total** | **5 pairwise disjoint sub-patches** | **80** | **`+1,624/-389`** | **`200` distinct Rocq symbols + 12 C runtime theorem correspondences** |
+<!-- END GENERATED: hooks-1 -->
 
 ## 3. Syntactic Plumbing & Candid TCB Boundaries
 

@@ -41,6 +41,7 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 
 ### 3.1 `EvaInfra_core` (`14` Issues: `#140`--`#153`) via `Eva_v7_infra`
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#140` | `ast/eva_ast_builder.ml` (`normalize_condition`) | `should_invert_condition` | `Eva_infra_core_rocq.normalize_condition` (real operator relation and operand float/int type) |
@@ -57,9 +58,11 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#151` | `domains/cvalue/builtins.ml` (`apply_builtin`), `engine/compute_functions.ml` (`compute_builtin`) | `preserve_clobbered_bases` | `Eva_infra_core_rocq.apply_builtin_clobbered` (real pre-call and builtin-returned clobbered `Base.SetLattice.t`) |
 | `#152` | `domains/cvalue/builtins.ml` (`inconsistent_builtin_typ`, `apply_builtin`) | `inconsistent_builtin_is_fun`, `dispatch_extra_args_trim` | `Eva_infra_core_rocq.inconsistent_builtin_typ`, `dispatch_args` (unrolls typedef function types and handles excess call arguments) |
 | `#153` | `domains/cvalue/builtins_misc.ml` (`frama_C_assert`) | `frama_c_assert_verdict` | `Eva_infra_core_rocq.frama_c_assert` (real scalar/non-scalar type flag and `Cvalue.V.t` bottom/zero/nonzero verdict) |
+<!-- END GENERATED: hooks-1 -->
 
 ### 3.2 `EvaGlue_core` (`4` Issues: `#198`, `#216`--`#218`) & `Engine_core` (`bug_alarmset_combine_noncanonical`) via `Eva_v7_glue_engine`
 
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue / Defect | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#198` | `domains/equality/equality_domain.ml` (`coop_eval`) | `eq_coop_alarmset_is_all` | `Eva_glue_core_rocq.api_eq_coop_eval_fixed` (real lvalue/expression equality lookup; uses `Alarmset.all` instead of `Alarmset.none` so `Domain_product.Alarmset.inter` never drops or silences cvalue alarms) |
@@ -67,9 +70,11 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#217` | `alarmset.ml` (`emit_alarm_shift`) | `lhs_shift_alarm_message` | `Eva_glue_core_rocq.api_lhs_shift_msg_fixed` (real shift kind `Left`/`Right` for negative LHS diagnostic text) |
 | `#218` | `parameters.ml` (`EqualityCallFunction.help`) | `equality_call_help_option` | `Eva_glue_core_rocq.api_help_opt_fixed` (returns canonical `-eva-equality-through-calls` option name) |
 | `bug_alarmset_combine_noncanonical` | `alarmset.ml` (`combine`) | `combine_canonical_keep` | `Engine_core_rocq.api_as_combine`, `api_as_is_empty` (real combined alarm status and closed-set flag; guarantees `Alarmset.combine` returns canonical `Alarmset.none` whenever all entries collapse to `True`) |
+<!-- END GENERATED: hooks-2 -->
 
 ### 3.3 `EvalTransfer_core` (`3` Issues: `#111`--`#113`), `SubdividedEval_core` (`#42`), & `MemExec_core` (`#32`, `#34`, Cache Guard) via `Eva_v7_eval_subdiv_memexec`
 
+<!-- BEGIN GENERATED: hooks-3 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#111` | `domains/equality/equality_domain.ml` (`assign`, `rhs_bounds_of_valuation`) | `bitfield_assign_exact` (via `Eva_v7_glue_engine`, keeping `equality_domain.ml` disjoint in `eva_glue_engine.patch`) | `Eval_transfer_core_rocq.bf_abs` (real bitfield width, signedness, and unwrapped pre-cast RHS interval bounds from valuation) |
@@ -78,18 +83,22 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#42` | `engine/subdivided_evaluation.ml` (`make_info_list`) | `filter_subdividable_lvals` | `Subdivided_eval_rocq.api_select_nonlinear_vars` (real lvalue volatility, singleton-location flags, and `Ival` bounds) |
 | `#32` | `domains/octagons.ml` (`finalize_call`) | `revert_recursive_modified_zone` | `Memexec_core_rocq.api_rec_finalize_oct_fixed` (real recursion depth, `(copy, orig)` substitution, withdrawal list, and modified `Memory_zone.t`) |
 | `#34` | `engine/mem_exec.ml` (`store_computed_call`) | `memexec_extend_output_bases`, `memexec_filter_uncertain_bases` | `Memexec_core_rocq.taint_memexec_output_bases_fixed`, `api_diff_base_full_zone` (real C output bases, ACSL-tainted bases, base validities, and `Z`-sorted `under_outputs` `Memory_zone.t`) |
+<!-- END GENERATED: hooks-3 -->
 
 ### 3.4 `DomainProduct_core` (`2` Issues: `#104`--`#105` + `fmode_print_fixed`) & `MemExec_core` (`#33`) via `Eva_v7_domain_product`
 
+<!-- BEGIN GENERATED: hooks-4 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#104` | `domains/taint_domain.ml` (`logic_assign`) | `taint_havoc_should_taint` | `Domain_product_core_rocq.api_taint_havoc_fixed`, `taint_mem` (real written `Memory_zone.t` bases under `logic_assign None` / `Restrict`) |
 | `#105` | `engine/abstractions.ml` (`Config.configure`) | `validate_domain_function_config` | `Domain_product_core_rocq.api_cfg_fixed` (real registered domains, enabled flags, `-eva-domains-function` presence, and `cvalue` `absent_top = false` guard, lazily computing `main_id` only when `Ast.is_computed ()` and per-function modes are present) |
 | `fmode_print` | `domains/domain_mode.ml` (`Function_Mode.to_string`) | `format_function_mode` | `Domain_product_core_rocq.api_fmode_print_fixed` (real current/call read/write permission flags) |
 | `#33` | `domains/taint_domain.ml` (`start_call`, `finalize_call`) | `rec_start_taint_zone`, `rec_finalize_taint_zone` | `Memexec_core_rocq.api_rec_start_taint_fixed`, `api_rec_finalize_taint_fixed` (encodes full `locs_data`/`locs_control` `Memory_zone.t` into `Z`-sorted `ME.zone`, runs Rocq substitution/withdrawal/restoration, and decodes the Rocq `ME.zone` back to `Memory_zone.t`) |
+<!-- END GENERATED: hooks-4 -->
 
 ### 3.5 `ApronGlue_core` (`5` Issues: `#118`--`#122`) via `Eva_v7_apron_glue`
 
+<!-- BEGIN GENERATED: hooks-5 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#118` | `domains/apron/apron_domain.ml` (`expr_of_exp` on `CastE`) | `cast_needs_operand_coerce` | `Apron_glue_core_rocq.api_cast_fixed` (real warn-overflow flags and source integer bit-width/signedness) |
@@ -97,6 +106,7 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#120` | `domains/apron/apron_domain.ml` (`truncate_interval`) | `overflow_forbidden` | `Apron_glue_core_rocq.api_truncate_fixed` (real warn-overflow flags and integer bit-width/signedness, fixing inverted overflow guard) |
 | `#121` | `domains/apron/apron_domain.ml` (`reduce_apron_itv`) | `ival_is_bottom_for_apron`, `reduce_apron_itv_is_bottom` | `Apron_glue_core_rocq.api_reduce_itv_fixed` (real `Ival` emptiness and Apron/Cvalue interval bounds, preventing `Abstract_interp.Error_Bottom` crash) |
 | `#122` | `domains/apron/apron_domain.ml` (`env_union`, `remove_vars`) | `env_filter_new_vars` | `Apron_glue_core_rocq.api_env_union_fixed` (real existing and candidate Apron variable IDs) |
+<!-- END GENERATED: hooks-5 -->
 
 ## 4. Apron Optional Opam Dependency & Verification Boundary
 

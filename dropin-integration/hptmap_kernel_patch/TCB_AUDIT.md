@@ -29,6 +29,7 @@ The extracted OCaml module and its shared Zarith shim are copied read-only from 
 
 Every structural Patricia tree operation in `src/lib/utils/hptmap.ml` (and transitively `src/lib/utils/hptset.ml`, which instantiates `Hptmap.Make(Key)(Datatype.Unit)`) routes through `module H = Hptmap_core_rocq` (`53` distinct constructors and functions):
 
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Frama-C `Hptmap` / `Hptset` API | Routed `Hptmap_core_rocq` Symbol(s) | Defect / Property Covered |
 | :--- | :--- | :--- |
 | `empty`, `is_empty`, `singleton`, `is_singleton` | `pt_empty`, `pt_is_empty`, `pt_singleton_hc`, `pt_is_singleton` | Canonical empty/singleton invariants |
@@ -43,6 +44,7 @@ Every structural Patricia tree operation in `src/lib/utils/hptmap.ml` (and trans
 | `fold`, `fold_rev`, `cardinal`, `min_binding`, `max_binding` | `pt_fold`, `pt_fold_rev`, `pt_cardinal`, `pt_min_binding`, `pt_max_binding` | Deterministic ascending/descending traversal and bounds |
 | `binary_predicate`, `decide_fast_inclusion`, `decide_fast_intersection` | `pt_binary_predicate` (`Pred_Universal`, `Pred_Existential`, `FD_True`, `FD_False`, `FD_Unknown`), `decide_fast_inclusion`, `decide_fast_intersection` | Sound universal/existential predicates with verified fast-path shortcuts and canonical subtree delivery |
 | `compare` | `pt_compare` | Strict total order over keys and values |
+<!-- END GENERATED: hooks-1 -->
 
 ## 4. Candid Unverified OCaml Adapter & TCB Boundaries
 
