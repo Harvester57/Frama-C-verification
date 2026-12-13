@@ -670,7 +670,8 @@
    },
    "classification": {
     "cases": [
-     "125-perbhv"
+     "125-perbhv",
+     "125-usespec"
     ],
     "control_passed": false,
     "evidence": "cli",

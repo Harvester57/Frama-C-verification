@@ -67,6 +67,22 @@ otherwise = "spec-disagreement"
 note = "The precondition of an inactive behavior is reported Invalid; the rule needs a pruned state the run reaches, and the second check asks for one. The package's -eva-use-spec variant (postcondition) was not run."
 
 [[case]]
+id = "125-usespec"
+issue = 125
+package = 199
+case = "perbhv-post"
+rule = "run-violates"
+driver = "199/125-usespec-driver.c"
+frama_c = ["-no-unicode", "-eva", "-eva-use-spec", "f", "125-usespec-driver.c", "-then", "-report"]
+frama_c_checks = [
+  { kind = "contains", text = "[  Alarm  ] Post-condition for 'never'" },
+  { kind = "contains", text = "[Unreachable]" },
+]
+run_checks = [{ kind = "contains", text = "after call f: r=0" }]
+otherwise = "spec-disagreement"
+note = "The postcondition variant of the issue, under -eva-use-spec f: the postcondition of the inactive behavior never is reported false, as the precondition is in 125-perbhv. The rule needs a pruned state the run reaches, and the second check asks for one."
+
+[[case]]
 id = "126-forannot"
 issue = 126
 package = 199

@@ -114,6 +114,54 @@
    "shown_by": null,
    "why": "frama-c checks False, all programs built and clean True, run checks True"
   },
+  "125-usespec": {
+   "case": "perbhv-post",
+   "control_passed": true,
+   "driver_sha256": "aa73830a40b6844b7a31e903a669f5ebd92e4edcd45346caf1992436d8650d0a",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     false
+    ],
+    "exit_code": 0,
+    "output_sha256": "d70945e0789c6fbbe0d1f99e0ef1b9077054dce2b66c641ee4489ed5aae44510"
+   },
+   "impact": "spec-disagreement",
+   "issue": 125,
+   "met": false,
+   "opt_in": [
+    "-eva-use-spec"
+   ],
+   "package": 199,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "6eb79348532d30d6f9213ef3cf55d073302b28361bf0c47e07e9a3f802207727"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "6eb79348532d30d6f9213ef3cf55d073302b28361bf0c47e07e9a3f802207727"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "6eb79348532d30d6f9213ef3cf55d073302b28361bf0c47e07e9a3f802207727"
+    }
+   },
+   "reach": "non-default",
+   "rule": "run-violates",
+   "shown_by": null,
+   "why": "frama-c checks False, all programs built and clean True, run checks True"
+  },
   "126-forannot": {
    "case": "forannot",
    "control_passed": true,
@@ -3088,7 +3136,8 @@
   },
   "125": {
    "cases": [
-    "125-perbhv"
+    "125-perbhv",
+    "125-usespec"
    ],
    "control_passed": false,
    "evidence": "cli",
@@ -6730,5 +6779,5 @@
    "tree": "f796548e0a74aec2045eb1582a29f2e70ee4aea6"
   }
  },
- "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases. The exit codes of package 194 were copied from the rc files of its runs (repro-stock.rc: 1, repro-patched.rc: 0), and the stock exit code of package 80 from the last line of its log (exit=1), by the assembly script."
+ "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases. The exit codes of package 194 were copied from the rc files of its runs (repro-stock.rc: 1, repro-patched.rc: 0), and the stock exit code of package 80 from the last line of its log (exit=1), by the assembly script. Case 125-usespec was added later the same day and run alone by package_runs.py (stage, then run --parts cases with cases.json reduced to that case) on the same image; its folder and the hash of its driver were copied into this run directory."
 }
