@@ -94,6 +94,9 @@ def test_closed_false_refuses_the_models_the_manual_calls_unsound(tmp_path: Path
     assert package_runs.judge(sound, tmp_path)["shown_by"] == "closed-false: second proof"
     assert package_runs.judge(sound | {"falsity": "argument"}, tmp_path)["shown_by"] == "closed-false: argument"
     assert package_runs.judge(case, tmp_path)["shown_by"] is None
+    # An owner ruling overrides the outputs, and says so.
+    ruled = package_runs.judge(sound | {"owner_ruling": "not ISO C"}, tmp_path)
+    assert ruled["met"] is False and ruled["why"].endswith("owner ruling: not ISO C")
 
 
 @pytest.mark.parametrize(

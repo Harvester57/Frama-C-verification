@@ -160,6 +160,13 @@ To confirm at the start of this phase:
      `soundness_outside_iso_c`.
    - **Floating point.** Float witnesses on x86_64 follow IEC 60559 (C11 Annex F). A witness that
      needs an opt-in option is `reach:non-default`.
+   - **Falsity by argument.** A proved statement whose falsity follows from the ACSL definitions,
+     with a run that prints the facts the argument uses, meets the first rule; the ledger records
+     it as shown by argument. A statement on the order of pointers to distinct objects does not:
+     C11 6.5.8p5 leaves that order undefined, so such a proof is an ACSL inconsistency, not ISO C
+     soundness (#173).
+   - **Extensions.** A missing alarm on undefined behaviour inside a GNU extension stays
+     `soundness_outside_iso_c` (#195).
 7. **Test-oracle attribution (staged ablation).** Replace the prose allowlists in `dropin-integration/*/ptests_classification.json` by ablation in two tiers:
    - **Tier 1 (layer-level, mandatory):** for each of the 16 patch layers, verify that the set of ptest oracle changes it introduces equals the set attributed to it.
    - **Tier 2 (issue-level, selective):** for any issue credited with five or more oracle changes (for example `#243`, `#127`, `#402`), revert that issue's hunks (located through `ledger/hooks.json`) when cleanly separable and confirm the changes disappear. Where an issue shares overlapping hunks across layers (for example `plugins/wp/src/Cfloat.ml`, `src/lib/dune`, `plugins/wp/src/dune`), record it explicitly as `layer-attributed (entangled hunks)` rather than forcing broken partial reverts. Categories come from the defect's ledger impact.

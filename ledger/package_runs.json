@@ -1039,9 +1039,9 @@
     "exit_code": 0,
     "output_sha256": "0231beb868ea9a9001d2ed136f1c4a9ccda6bee3376b8a1e7a283f02ab747c0d"
    },
-   "impact": "soundness",
+   "impact": "spec-disagreement",
    "issue": 173,
-   "met": true,
+   "met": false,
    "opt_in": [],
    "package": 195,
    "programs": {
@@ -1069,8 +1069,8 @@
    },
    "reach": "default",
    "rule": "closed-false",
-   "shown_by": "closed-false: argument",
-   "why": "frama-c checks True, model Typed unsound False, falsity shown True"
+   "shown_by": null,
+   "why": "frama-c checks True, model Typed unsound False, falsity shown True; owner ruling: not ISO C soundness (2026-12-13): C11 6.5.8p5 leaves < between distinct objects undefined and memaddr.mlw constrains < only within one base; an ACSL distinct-base pointer-order inconsistency"
   },
   "174-refinit": {
    "case": "refinit",
@@ -3305,13 +3305,13 @@
    "cases": [
     "173-loccmp"
    ],
-   "control_passed": true,
+   "control_passed": false,
    "evidence": "cli",
-   "impact": "soundness",
+   "impact": [
+    "spec-disagreement"
+   ],
    "reach": "default",
-   "shown_by": [
-    "closed-false: argument"
-   ]
+   "shown_by": []
   },
   "174": {
    "cases": [

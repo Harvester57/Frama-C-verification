@@ -17,6 +17,7 @@
 #                  operation, a text its sanitizer report contains, and which variants must run clean and
 #                  which reach the operation with undefined behaviour
 #   requires_extension   the driver is not ISO C; the rule is then not met
+#   owner_ruling   the owner ruled that the case does not meet its rule; the class is `otherwise`
 #   otherwise      the class of the row when the rule is not met (a closed-false case may leave it out:
 #                  when its falsity is no longer shown, the case gives no class)
 #   opt_in_steps   steps outside the command line that make the case non-default (a proof script)
@@ -931,6 +932,8 @@ package = 195
 case = 'loccmp'
 rule = 'closed-false'
 falsity = 'argument'
+owner_ruling = 'not ISO C soundness (2026-12-13): C11 6.5.8p5 leaves < between distinct objects undefined and memaddr.mlw constrains < only within one base; an ACSL distinct-base pointer-order inconsistency'
+otherwise = 'spec-disagreement'
 driver = '195/195-wp-memvar-and-typed-ref-soundness-loccmp.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed', '195-wp-memvar-and-typed-ref-soundness-loccmp.c', '-then', '-report']
 frama_c_checks = [

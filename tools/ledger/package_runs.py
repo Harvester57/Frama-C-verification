@@ -393,6 +393,11 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     if case.get("requires_extension"):
         met = False
         why += f"; not ISO C: {case['requires_extension']}"
+    if case.get("owner_ruling"):
+        # The owner decided that this case does not meet the rule, whatever the outputs; the outputs are
+        # still recorded, and the class is the case's `otherwise`.
+        met = False
+        why += f"; owner ruling: {case['owner_ruling']}"
     obs["shown_by"] = (obs.get("shown_by") or SHOWN_BY.get(rule, rule)) if met else None
     obs.update(met=met, why=why)
     return obs
