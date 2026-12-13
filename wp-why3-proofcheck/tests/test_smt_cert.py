@@ -29,6 +29,7 @@ from smt_cert.vc_to_rocq import (  # noqa: E402
     ALLOWED_REALS_AXIOMS,
     audit_rocq_assumptions,
     audit_rocq_source_hygiene,
+    build_target_invariance_harness,
     translate_smt2_vc_to_rocq,
 )
 from smt_cert.wp_certify import (  # noqa: E402
@@ -72,8 +73,8 @@ def test_live_report_exists_and_passes_all_gates() -> None:
     assert s["admitted_count"] == 0
     assert s["unexpected_axioms_count"] == 0
 
-    # Negative case rejection must be 100% (>= 7 cases)
-    assert s["negative_cases_total"] >= 7
+    # Negative case rejection must be 100% (>= 8 cases)
+    assert s["negative_cases_total"] >= 8
     assert s["negative_cases_rejected"] == s["negative_cases_total"]
     assert s["negative_rejection_percent"] == 100.0
 
@@ -86,6 +87,7 @@ def test_live_report_exists_and_passes_all_gates() -> None:
         "neg_tampered_rocq_proof",
         "neg_tampered_smt_cert",
         "neg_injected_mlw_axiom",
+        "neg_shadowed_vc_target",
     }
     assert required_negs.issubset(neg_ids)
     for n in report["negative_cases"]:
@@ -116,6 +118,7 @@ def test_live_report_per_benchmark_bindings_and_assumptions() -> None:
                 assert t1["ok"] is True
                 assert t1["admitted_count"] == 0
                 assert t1["unexpected_axioms"] == []
+                assert t1.get("target_invariance_checked") is True
                 if not t1["uses_reals_or_floats"]:
                     assert t1["assumption_class"] == "closed"
                     assert t1["axioms_used"] == []
@@ -197,11 +200,50 @@ def test_vc_to_rocq_missing_goal_marker_fails_closed() -> None:
 
 
 def test_rocq_hygiene_and_assumptions_fail_closed() -> None:
-    assert "forbidden_rocq_construct:admitted" in audit_rocq_source_hygiene("Theorem t : True. Proof. Admitted.")
-    assert "forbidden_rocq_construct:axiom" in audit_rocq_source_hygiene(
-        "Axiom cheat : False.\nTheorem t : True. Proof. exact I. Qed."
+    assert "forbidden_rocq_construct:admitted" in audit_rocq_source_hygiene(
+        "Theorem t : True. Proof. Admitted.", require_invariance=False
     )
-    assert "forbidden_rocq_construct:admit" in audit_rocq_source_hygiene("Theorem t : True. Proof. admit. Qed.")
+    assert "forbidden_rocq_construct:axiom" in audit_rocq_source_hygiene(
+        "Axiom cheat : False.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "forbidden_rocq_construct:admit" in audit_rocq_source_hygiene(
+        "Theorem t : True. Proof. admit. Qed.", require_invariance=False
+    )
+    # Expanded Vernac environment-hijack rules
+    assert "forbidden_rocq_construct:notation" in audit_rocq_source_hygiene(
+        'Local Notation "x <= y" := True.\nTheorem t : True. Proof. exact I. Qed.', require_invariance=False
+    )
+    assert "forbidden_rocq_construct:option_mutation" in audit_rocq_source_hygiene(
+        "Unset Guard Checking.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "forbidden_rocq_construct:section_or_module" in audit_rocq_source_hygiene(
+        "Section S.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "forbidden_rocq_construct:coercion_or_canonical" in audit_rocq_source_hygiene(
+        "Coercion f : Z >-> Prop.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "forbidden_rocq_construct:opacity_or_strategy" in audit_rocq_source_hygiene(
+        "Opaque Z.add.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "forbidden_rocq_construct:stray_import" in audit_rocq_source_hygiene(
+        "From Stdlib Require Import Classical.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "forbidden_rocq_construct:instance" in audit_rocq_source_hygiene(
+        "Instance bad_inst : True := I.\nTheorem t : True. Proof. exact I. Qed.", require_invariance=False
+    )
+    assert "missing_target_invariance_check" in audit_rocq_source_hygiene(
+        "Theorem t : True. Proof. exact I. Qed.", require_invariance=True
+    )
+
+    harness = build_target_invariance_harness(
+        header_env="From Stdlib Require Import ZArith Lia Bool.\nOpen Scope Z_scope.",
+        helper_block="Lemma helper_ok : 0 <= 1. Proof. lia. Qed.",
+        theorem_name="vc_unit_ok",
+        target_stmt="forall x : Z, x = x",
+        proof_body="intro x. reflexivity.",
+    )
+    assert audit_rocq_source_hygiene(harness) == []
+    assert "eval cbv delta [__wp_target_before]" in harness
 
     closed = audit_rocq_assumptions("Closed under the global context", allow_reals_axioms=False)
     assert closed["ok"] is True and closed["assumption_class"] == "closed"

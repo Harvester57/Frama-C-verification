@@ -5,6 +5,8 @@
 # Usage:
 #   .\tools\rocq_dev.ps1 init <domain> [-Image <image>] [-Container <name>]
 #   .\tools\rocq_dev.ps1 check <domain> [File1.v File2.v ...] [-MaxLines 40] [-TimeoutSeconds 120]
+#   .\tools\rocq_dev.ps1 query <domain> -File <File.v> -Query "Search Z.rem." [-Line N] [-MaxChars 1200] [-MaxEntries 15] [-IncludeStdlib]
+#   .\tools\rocq_dev.ps1 goals <domain> -File <File.v> -Line <N> [-Tactic "lia."] [-ProbeTimeoutSeconds 5]
 #   .\tools\rocq_dev.ps1 sync <domain>
 #   .\tools\rocq_dev.ps1 log <domain> [-MaxLines 80]
 #   .\tools\rocq_dev.ps1 stop <domain>
@@ -13,7 +15,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet("init", "check", "sync", "log", "stop", "status")]
+    [ValidateSet("init", "check", "query", "goals", "sync", "log", "stop", "status")]
     [string]$Action,
 
     [Parameter(Position = 1)]
@@ -25,7 +27,15 @@ param(
     [string]$Image = "",
     [string]$Container = "",
     [int]$MaxLines = 40,
-    [int]$TimeoutSeconds = 120
+    [int]$TimeoutSeconds = 120,
+    [string]$File = "",
+    [int]$Line = 0,
+    [string]$Query = "",
+    [string]$Tactic = "",
+    [int]$MaxChars = 1200,
+    [int]$MaxEntries = 15,
+    [int]$ProbeTimeoutSeconds = 5,
+    [switch]$IncludeStdlib
 )
 
 Set-StrictMode -Version Latest
@@ -151,8 +161,8 @@ function Resolve-SiblingDomains([string]$DomainName) {
 }
 
 function Invoke-ContainerBash([string]$ContainerName, [string]$Script) {
-    # PowerShell 5.1 appends CRLF when piping strings to native stdin; strip CR inside container.
-    $Script | docker exec -i $ContainerName bash -c "tr -d '\r' | bash -s" | Out-Null
+    # PowerShell 5.1 may prepend UTF-8 BOM and appends CRLF when piping strings to native stdin.
+    $Script | docker exec -i $ContainerName bash -c "sed '1s/^\xef\xbb\xbf//' | tr -d '\r' | bash -s" | Out-Null
     return $LASTEXITCODE
 }
 
@@ -206,6 +216,42 @@ done
     finally {
         Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
     }
+}
+
+function Sync-QueryHelper([string]$ContainerName) {
+    $helperSrc = Join-Path $PSScriptRoot "rocq_query.py"
+    if (-not (Test-Path -LiteralPath $helperSrc)) {
+        Fail "Missing query helper script: $helperSrc"
+    }
+    docker exec -u root $ContainerName bash -c "mkdir -p /tmp/rocq-dev-in" | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "Failed to prepare staging directory for rocq_query.py." }
+
+    docker cp "$helperSrc" "${ContainerName}:/tmp/rocq-dev-in/_rocq_query.py" | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "Failed to docker cp rocq_query.py into '$ContainerName'." }
+
+    $copyCmd = @"
+set -euo pipefail
+if [ ! -f /tmp/rocq-dev/_rocq_query.py ] || ! cmp -s /tmp/rocq-dev-in/_rocq_query.py /tmp/rocq-dev/_rocq_query.py; then
+  cp -f /tmp/rocq-dev-in/_rocq_query.py /tmp/rocq-dev/_rocq_query.py
+fi
+"@
+    $rc = Invoke-ContainerBash $ContainerName $copyCmd
+    docker exec -u root $ContainerName rm -rf /tmp/rocq-dev-in | Out-Null
+    if ($rc -ne 0) { Fail "Failed to stage /tmp/rocq-dev/_rocq_query.py in '$ContainerName'." }
+}
+
+function Invoke-ContainerBashCapture([string]$ContainerName, [string]$Script) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $raw = @($Script | docker exec -i $ContainerName bash -c "sed '1s/^\xef\xbb\xbf//' | tr -d '\r' | bash -s" 2>&1)
+        $code = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $prevEap
+    }
+    $lines = @($raw | ForEach-Object { $_.ToString() })
+    return @{ Code = $code; Lines = $lines }
 }
 
 function Print-CappedLog([string[]]$Lines, [int]$Limit, [string]$ContainerName) {
@@ -344,6 +390,82 @@ dune build $targetArgs > /tmp/rocq-dev/last_check.log 2>&1
             Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
         }
         exit 0
+    }
+
+    "query" {
+        Ensure-ContainerRunning $ContainerName
+        if ([string]::IsNullOrWhiteSpace($File)) {
+            Fail "Action 'query' requires -File <File.v>."
+        }
+        if ([string]::IsNullOrWhiteSpace($Query)) {
+            Fail "Action 'query' requires -Query '<Search|About|Print|Check|Locate ...>'."
+        }
+        Sync-DomainFiles $DomainName $ContainerName
+        Sync-QueryHelper $ContainerName
+
+        $baseFile = [System.IO.Path]::GetFileName($File)
+        if (-not $baseFile.EndsWith(".v")) {
+            $baseFile = "$baseFile.v"
+        }
+        $queryB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($Query))
+        $lineFlag = if ($Line -gt 0) { "--line $Line" } else { "" }
+        $stdlibFlag = if ($IncludeStdlib) { "--include-stdlib" } else { "" }
+        $qCmd = @"
+set -euo pipefail
+CMD_STR="`$(printf '%s' '$queryB64' | base64 -d)"
+timeout --kill-after=5 $TimeoutSeconds python3 /tmp/rocq-dev/_rocq_query.py query \
+  --workspace /tmp/rocq-dev \
+  --file "$DomainName/$baseFile" \
+  --cmd "`$CMD_STR" \
+  $lineFlag \
+  --max-chars $MaxChars \
+  --max-entries $MaxEntries \
+  $stdlibFlag \
+  --timeout $TimeoutSeconds
+"@
+        $res = Invoke-ContainerBashCapture $ContainerName $qCmd
+        foreach ($l in $res.Lines) { Write-Output $l }
+        exit $res.Code
+    }
+
+    "goals" {
+        Ensure-ContainerRunning $ContainerName
+        if ([string]::IsNullOrWhiteSpace($File)) {
+            Fail "Action 'goals' requires -File <File.v>."
+        }
+        if ($Line -le 0) {
+            Fail "Action 'goals' requires -Line <positive integer>."
+        }
+        Sync-DomainFiles $DomainName $ContainerName
+        Sync-QueryHelper $ContainerName
+
+        $baseFile = [System.IO.Path]::GetFileName($File)
+        if (-not $baseFile.EndsWith(".v")) {
+            $baseFile = "$baseFile.v"
+        }
+        $tacticB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($Tactic))
+        $gCmd = @"
+set -euo pipefail
+TAC_STR="`$(printf '%s' '$tacticB64' | base64 -d)"
+if [ -n "`$TAC_STR" ]; then
+  timeout --kill-after=5 $TimeoutSeconds python3 /tmp/rocq-dev/_rocq_query.py goals \
+    --workspace /tmp/rocq-dev \
+    --file "$DomainName/$baseFile" \
+    --line $Line \
+    --tactic "`$TAC_STR" \
+    --probe-timeout $ProbeTimeoutSeconds \
+    --timeout $TimeoutSeconds
+else
+  timeout --kill-after=5 $TimeoutSeconds python3 /tmp/rocq-dev/_rocq_query.py goals \
+    --workspace /tmp/rocq-dev \
+    --file "$DomainName/$baseFile" \
+    --line $Line \
+    --timeout $TimeoutSeconds
+fi
+"@
+        $res = Invoke-ContainerBashCapture $ContainerName $gCmd
+        foreach ($l in $res.Lines) { Write-Output $l }
+        exit $res.Code
     }
 
     "sync" {
