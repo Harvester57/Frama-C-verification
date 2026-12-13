@@ -2607,17 +2607,18 @@
  "github_issues": {
   "by_label": {
    "bug": 444,
-   "soundness": 357,
-   "upstream-drafted": 357,
-   "upstream-filed": 87
+   "soundness": 336,
+   "upstream-drafted": 359,
+   "upstream-filed": 85
   },
   "by_state": {
-   "open": 444
+   "closed": 3,
+   "open": 441
   },
   "issues": 444,
   "path": "ledger/snapshots/github_issues.json",
   "present": true,
-  "snapshot_date": "2026-12-11"
+  "snapshot_date": "2026-12-13"
  },
  "hook_tables": {
   "documents": [

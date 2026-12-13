@@ -13,12 +13,13 @@
  "github_issues": {
   "by_label": {
    "bug": 444,
-   "soundness": 357,
-   "upstream-drafted": 357,
-   "upstream-filed": 87
+   "soundness": 336,
+   "upstream-drafted": 359,
+   "upstream-filed": 85
   },
   "by_state": {
-   "open": 444
+   "closed": 3,
+   "open": 441
   },
   "issues": 444,
   "repository": "Harvester57/Frama-C-verification",
@@ -512,31 +513,31 @@
     "number": 122
    },
    {
-    "body_sha256": "c9a9c80f70294681",
+    "body_sha256": "c7cc853ac67f03ec",
     "number": 123
    },
    {
-    "body_sha256": "ec0dcd1c4ddb9b4a",
+    "body_sha256": "50b02533e6a4aa75",
     "number": 124
    },
    {
-    "body_sha256": "ff7738180f7ebeba",
+    "body_sha256": "08e62a5db947f254",
     "number": 125
    },
    {
-    "body_sha256": "a1201a6a4550e14d",
+    "body_sha256": "0a5e8f0812658161",
     "number": 126
    },
    {
-    "body_sha256": "2f4ca24f1a565ee6",
+    "body_sha256": "23bd40ea14e08689",
     "number": 127
    },
    {
-    "body_sha256": "1536f90790991ff3",
+    "body_sha256": "0ba165d101e1d406",
     "number": 128
    },
    {
-    "body_sha256": "8fd958624b0751fb",
+    "body_sha256": "067f2f98a31a85b1",
     "number": 129
    },
    {
@@ -580,163 +581,163 @@
     "number": 139
    },
    {
-    "body_sha256": "632c9e0ec17012c8",
+    "body_sha256": "f67dcd6971edb4e9",
     "number": 140
    },
    {
-    "body_sha256": "40922c131e29f58b",
+    "body_sha256": "59774f2f72a4b312",
     "number": 141
    },
    {
-    "body_sha256": "eb0843251cc15004",
+    "body_sha256": "e98c3daee9269a17",
     "number": 142
    },
    {
-    "body_sha256": "28dd4c15083a2ddb",
+    "body_sha256": "24fe94e1a7751047",
     "number": 143
    },
    {
-    "body_sha256": "853b8a37c2ea17f7",
+    "body_sha256": "56584cba08006127",
     "number": 144
    },
    {
-    "body_sha256": "9c5cec3419fdb69a",
+    "body_sha256": "41a4b031ff9dc42d",
     "number": 145
    },
    {
-    "body_sha256": "2cff52ad905fbb66",
+    "body_sha256": "0bf801aed6c9ae8f",
     "number": 146
    },
    {
-    "body_sha256": "0d25d8ea800ee316",
+    "body_sha256": "908b315f1bbab11b",
     "number": 147
    },
    {
-    "body_sha256": "cc0de7124908db40",
+    "body_sha256": "84505229274f7531",
     "number": 148
    },
    {
-    "body_sha256": "00622dc41d20fb37",
+    "body_sha256": "69080515dd00f90b",
     "number": 149
    },
    {
-    "body_sha256": "85069c3f9159a9b4",
+    "body_sha256": "72ae9adbf329f324",
     "number": 150
    },
    {
-    "body_sha256": "57bc8e65ae2ccf32",
+    "body_sha256": "6019e926218c1f71",
     "number": 151
    },
    {
-    "body_sha256": "69438e9ddf8af391",
+    "body_sha256": "3c2c2da6e00ace41",
     "number": 152
    },
    {
-    "body_sha256": "e3c29e89b6cc95c2",
+    "body_sha256": "8ce3c51ce0cb9e61",
     "number": 153
    },
    {
-    "body_sha256": "8eb4467db782ae74",
+    "body_sha256": "014171f17e1c9869",
     "number": 154
    },
    {
-    "body_sha256": "8e2c084520da8eba",
+    "body_sha256": "255db3fec5439043",
     "number": 155
    },
    {
-    "body_sha256": "057821454aeec127",
+    "body_sha256": "d67529369229b7c6",
     "number": 156
    },
    {
-    "body_sha256": "75ca480494e57662",
+    "body_sha256": "ab782425bbe2522d",
     "number": 157
    },
    {
-    "body_sha256": "8558115db0e78dc6",
+    "body_sha256": "cb2d95ff4d4d838e",
     "number": 158
    },
    {
-    "body_sha256": "b137f5503533d71c",
+    "body_sha256": "598406e8a4d0a903",
     "number": 159
    },
    {
-    "body_sha256": "7178dc4abd87704a",
+    "body_sha256": "1ad1664876b5015a",
     "number": 160
    },
    {
-    "body_sha256": "e7e5a1cf3b40bb97",
+    "body_sha256": "5ce4726f029c7fa8",
     "number": 161
    },
    {
-    "body_sha256": "97bf956d34cc0451",
+    "body_sha256": "e0bef6b088645fe9",
     "number": 162
    },
    {
-    "body_sha256": "9a1233a9ccf70eee",
+    "body_sha256": "1f410a9b8e4578ac",
     "number": 163
    },
    {
-    "body_sha256": "76b36a16ace13e97",
+    "body_sha256": "a948994f122f27e6",
     "number": 164
    },
    {
-    "body_sha256": "2871326dbda201c0",
+    "body_sha256": "a145dc41e99a4a89",
     "number": 165
    },
    {
-    "body_sha256": "52e6f7630587f234",
+    "body_sha256": "e7a13ce88b89d3ec",
     "number": 166
    },
    {
-    "body_sha256": "a49f9e3e55225fb9",
+    "body_sha256": "ca551289e457b729",
     "number": 167
    },
    {
-    "body_sha256": "125b29b4ccf14821",
+    "body_sha256": "d1e75117f325e924",
     "number": 168
    },
    {
-    "body_sha256": "bbabdec67130da03",
+    "body_sha256": "205979ed04989f64",
     "number": 169
    },
    {
-    "body_sha256": "ca89355628c26854",
+    "body_sha256": "8293d790bd5dbca5",
     "number": 170
    },
    {
-    "body_sha256": "939c32481887629b",
+    "body_sha256": "9f14584a89098cac",
     "number": 171
    },
    {
-    "body_sha256": "a9bf1f8be2e88699",
+    "body_sha256": "7307a06793031411",
     "number": 172
    },
    {
-    "body_sha256": "059835328c3e82ba",
+    "body_sha256": "b506287f7cfef579",
     "number": 173
    },
    {
-    "body_sha256": "5810a3bf36ad627a",
+    "body_sha256": "1750a796085a52b8",
     "number": 174
    },
    {
-    "body_sha256": "d6ea86c8137b2c8b",
+    "body_sha256": "f22102ecf06326c3",
     "number": 175
    },
    {
-    "body_sha256": "a341e97e8c85ad26",
+    "body_sha256": "e6470223c5adf94f",
     "number": 176
    },
    {
-    "body_sha256": "bb180f26f9aa1cf2",
+    "body_sha256": "75017010a14277b4",
     "number": 177
    },
    {
-    "body_sha256": "f21d7c6529fb7a2c",
+    "body_sha256": "03fff46879de543b",
     "number": 178
    },
    {
-    "body_sha256": "1edc38f2e701a5dc",
+    "body_sha256": "41e4b49e57d14175",
     "number": 179
    },
    {
@@ -748,7 +749,7 @@
     "number": 181
    },
    {
-    "body_sha256": "c065abb705ec92ea",
+    "body_sha256": "db66708a6a32fb00",
     "number": 182
    },
    {
@@ -784,31 +785,31 @@
     "number": 190
    },
    {
-    "body_sha256": "eb971a814abdebf4",
+    "body_sha256": "539a9cb87d362c09",
     "number": 191
    },
    {
-    "body_sha256": "6d7475b4f0eb67f5",
+    "body_sha256": "a87bc55f0094d778",
     "number": 192
    },
    {
-    "body_sha256": "5ece08ccc6486b1e",
+    "body_sha256": "19e44c02df64a51a",
     "number": 193
    },
    {
-    "body_sha256": "540b29ad0576085a",
+    "body_sha256": "debf39a35baad9b2",
     "number": 194
    },
    {
-    "body_sha256": "f73c48b4cad60cc3",
+    "body_sha256": "91950ea3124efc2b",
     "number": 195
    },
    {
-    "body_sha256": "e212bcb3692557a7",
+    "body_sha256": "88b62097ebca243c",
     "number": 196
    },
    {
-    "body_sha256": "29a1805853501417",
+    "body_sha256": "3657217e6f2a5c9e",
     "number": 197
    },
    {
@@ -816,55 +817,55 @@
     "number": 198
    },
    {
-    "body_sha256": "1dc658dd9a2a49dd",
+    "body_sha256": "24775bc2eff5c66d",
     "number": 199
    },
    {
-    "body_sha256": "f5e3055fdf4c74b3",
+    "body_sha256": "75a02fdc88b167fd",
     "number": 200
    },
    {
-    "body_sha256": "a9e2457bb00ce146",
+    "body_sha256": "a0d9eee5b61bb068",
     "number": 201
    },
    {
-    "body_sha256": "d4ed0b8a06d0496f",
+    "body_sha256": "193da3aa3ea2037d",
     "number": 202
    },
    {
-    "body_sha256": "493e10b78bfb5004",
+    "body_sha256": "6a0e154e16920b5e",
     "number": 203
    },
    {
-    "body_sha256": "de82759a27eaebab",
+    "body_sha256": "df7097b771f30307",
     "number": 204
    },
    {
-    "body_sha256": "7f09eb7279686d2d",
+    "body_sha256": "517c344516b9c8af",
     "number": 205
    },
    {
-    "body_sha256": "00e65665803b0f5a",
+    "body_sha256": "a6f880a1d186001c",
     "number": 206
    },
    {
-    "body_sha256": "ab579eae20a46de1",
+    "body_sha256": "9c248c3a88c018f1",
     "number": 207
    },
    {
-    "body_sha256": "7458e30995344a9c",
+    "body_sha256": "685f936beabaa122",
     "number": 208
    },
    {
-    "body_sha256": "0db0b1dbe9a5e669",
+    "body_sha256": "115797bd0a76b176",
     "number": 209
    },
    {
-    "body_sha256": "1b0707c31c2c6fc2",
+    "body_sha256": "258caca3941f5279",
     "number": 210
    },
    {
-    "body_sha256": "d931653ca112de1f",
+    "body_sha256": "e3fa5a6f59e518ce",
     "number": 211
    },
    {
@@ -936,7 +937,7 @@
     "number": 228
    },
    {
-    "body_sha256": "c0809cbbdec45a4d",
+    "body_sha256": "416590fa92a8cd92",
     "number": 229
    },
    {
@@ -980,7 +981,7 @@
     "number": 239
    },
    {
-    "body_sha256": "19dcd66dce335f9b",
+    "body_sha256": "5cbadacf7da8634e",
     "number": 240
    },
    {
@@ -1092,7 +1093,7 @@
     "number": 267
    },
    {
-    "body_sha256": "36e32e0775038df0",
+    "body_sha256": "6c0ab2c1962f0ab0",
     "number": 268
    },
    {
@@ -1116,7 +1117,7 @@
     "number": 273
    },
    {
-    "body_sha256": "97d14d7c70a2b1aa",
+    "body_sha256": "60c1c4aadb617180",
     "number": 274
    },
    {
@@ -1124,11 +1125,11 @@
     "number": 275
    },
    {
-    "body_sha256": "ea93cb30f7ce0f20",
+    "body_sha256": "7bf5367903503ba2",
     "number": 276
    },
    {
-    "body_sha256": "2606fcd1444a53fd",
+    "body_sha256": "d207624cb5ea8ff0",
     "number": 277
    },
    {
@@ -1140,11 +1141,11 @@
     "number": 279
    },
    {
-    "body_sha256": "1034ade17049df2e",
+    "body_sha256": "d5c01493bc8f361e",
     "number": 280
    },
    {
-    "body_sha256": "40da4e24848df380",
+    "body_sha256": "e0ce1b40f8f27e3c",
     "number": 281
    },
    {
@@ -1240,7 +1241,7 @@
     "number": 304
    },
    {
-    "body_sha256": "9981f7d74a195dad",
+    "body_sha256": "fd8eb51e6180002b",
     "number": 305
    },
    {
@@ -1524,7 +1525,7 @@
     "number": 375
    },
    {
-    "body_sha256": "8665d37f3c5310ae",
+    "body_sha256": "8bb7ce43f2a51031",
     "number": 376
    },
    {
@@ -1776,11 +1777,11 @@
     "number": 438
    },
    {
-    "body_sha256": "e482c458dbb1a731",
+    "body_sha256": "8a58b62679e80c86",
     "number": 439
    },
    {
-    "body_sha256": "2bbe815cd60045ac",
+    "body_sha256": "1bd7e31c8780a383",
     "number": 440
    },
    {
@@ -1801,10 +1802,10 @@
    }
   ],
   "titles_and_bodies": {
-   "figures": 3575,
+   "figures": 3736,
    "flagged_wording": {
     "100%": 26,
-    "confirmed": 116,
+    "confirmed": 109,
     "eliminate": 1,
     "eliminated": 1,
     "eliminates": 1,
@@ -1816,20 +1817,13 @@
  "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
  "taken_on": "2026-12-13",
  "upstream_packages": {
-  "commit": "e9ce1e4d2fe1d0486260e42ab89643d441dc889f",
-  "documents": 200,
-  "figures": 9577,
-  "flagged_wording": {
-   "100%": 10,
-   "confirmed": 17,
-   "eliminate": 2,
-   "eliminates": 5,
-   "eliminating": 4,
-   "elimination": 2
-  },
+  "commit": "",
+  "documents": 0,
+  "figures": 0,
+  "flagged_wording": {},
   "folder": "docs/upstream/frama-c",
   "repository": "the sibling `frama-c` checkout",
-  "sha256_of_all": "1fdd3365d6693d2cb241d5b8df9e894a4bfd3c5f08be6f3de8c20e950ef0df0a",
-  "uncommitted_changes": true
+  "sha256_of_all": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "uncommitted_changes": false
  }
 }
