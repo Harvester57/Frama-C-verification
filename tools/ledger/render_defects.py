@@ -364,6 +364,10 @@ def section(
         if name in skipped:
             continue
         rows = files[f"ledger/defects/{name}.json"]["defects"]
+        if not rows:
+            # Read, with an empty defect list: the stage reports no defect.
+            out += [f"`{stage['core']}`: its report's defect list is empty.", ""]
+            continue
         fig.record(
             f"defects.rows.{name}",
             {

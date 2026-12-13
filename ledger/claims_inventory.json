@@ -2633,13 +2633,13 @@
    "formula": "recorded calls given to no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 3453
+   "value": 3828
   },
   "defects.calls_recorded": {
    "formula": "recorded calls of frama-c by stage scripts",
    "kind": "computed",
    "source": "ledger/frama_c_calls.json",
-   "value": 4150
+   "value": 4525
   },
   "defects.calls_whose_program_may_have_run_on": {
    "formula": "calls with no end whose program was not set to be killed with its recorder",
@@ -3803,6 +3803,20 @@
     "with_an_issue": 4
    }
   },
+  "defects.stage.rich-engine-verified": {
+   "formula": "counts over the rows of the stage",
+   "kind": "computed",
+   "source": "ledger/defects/rich-engine-verified.json",
+   "value": {
+    "call_of_the_stage_script": 0,
+    "cli": 0,
+    "none": 0,
+    "probe": 0,
+    "rows": 0,
+    "run_by_the_ledger": 0,
+    "with_an_issue": 0
+   }
+  },
   "defects.stage.rte-verified": {
    "formula": "counts over the rows of the stage",
    "kind": "computed",
@@ -3979,7 +3993,7 @@
    "formula": "stages with current recorded calls",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 47
+   "value": 48
   },
   "defects.stages_with_rows": {
    "formula": "stages whose report lists at least one row",

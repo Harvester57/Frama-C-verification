@@ -80,8 +80,9 @@ lists = ["part_d_live_defects.defects"]
 [stages.wp-qed-verified]
 lists = ["part_b_live_defects.live_defects", "part_d_upstream_ocaml_api.api_defects"]
 
-[stages.rich-engine-verified]
-skip = "its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a defect report"
+# rich-engine-verified needs no entry: it is read through its conventional `known_bugs` list, which is
+# empty. Its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a
+# defect report, and they are not read.
 
 [stages.acsl-typing-verified]
 manifest = "diff/live/manifest.json"

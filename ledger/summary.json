@@ -1851,6 +1851,37 @@
     "runs_dropped_as_stale": 0,
     "ub_clean": {}
    },
+   "rich-engine-verified": {
+    "claimed_labels": {},
+    "command_lines_run_by_what_the_stage_commits": {},
+    "command_lines_run_that_met_a_committed_expected_output": 0,
+    "command_lines_that_can_be_run_as_written": 0,
+    "command_lines_with_a_current_run": 0,
+    "confirmed": 0,
+    "evidence_state": {},
+    "evidence_tier": {},
+    "impact_computed": 0,
+    "issue_taken_from": {},
+    "reproducer_entries_by_kind": {},
+    "rows": 0,
+    "rows_by_record_of_a_run": {
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 0,
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+    },
+    "rows_by_tier_and_reproducer_kinds": {},
+    "rows_claimed_reproduced_by_the_stage_script": 0,
+    "rows_classified_by_the_package_runs": 0,
+    "rows_with_a_concrete_execution": 0,
+    "rows_with_a_reproducer_entry": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
+    "rows_with_an_executed_run": 0,
+    "rows_with_an_issue": 0,
+    "rows_written_from_a_package_case": 0,
+    "runs_dropped_as_stale": 0,
+    "ub_clean": {}
+   },
    "rte-verified": {
     "claimed_labels": {},
     "command_lines_run_by_what_the_stage_commits": {},
@@ -2444,11 +2475,11 @@
    "calls_given_to_a_row": 697,
    "calls_given_to_no_row": {
     "names a file run in several directories, from a folder its row does not name": 4,
-    "names a source file that no row names": 3056,
-    "names no source file": 393
+    "names a source file that no row names": 3430,
+    "names no source file": 394
    },
-   "calls_on_a_source_file": 3757,
-   "calls_recorded": 4150,
+   "calls_on_a_source_file": 4131,
+   "calls_recorded": 4525,
    "calls_whose_program_may_have_run_on": 0,
    "calls_without_an_end": 5,
    "how_the_marks_are_computed_as_read": {
@@ -2485,15 +2516,17 @@
     "eva-gap-verified",
     "eva-glue-verified"
    ],
-   "stages_with_recorded_calls": 47,
+   "stages_with_recorded_calls": 48,
    "stages_without_current_recorded_calls": [
     "cil-transform-verified",
     "hptmap-verified"
    ]
   },
-  "stages_skipped": {
-   "rich-engine-verified": "its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a defect report"
-  },
+  "stages_read": 50,
+  "stages_read_with_no_row": [
+   "rich-engine-verified"
+  ],
+  "stages_skipped": {},
   "stages_with_rows": 49,
   "totals": {
    "claimed_labels": {

@@ -1047,7 +1047,10 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         "summary": {
             "path": OUTPUT_DIR,
             "schema": SCHEMA,
-            "stages_with_rows": len(by_stage),
+            "stages_read": len(by_stage),
+            "stages_with_rows": sum(1 for totals in by_stage.values() if totals["rows"]),
+            # A stage whose defect list is present and empty: read, with no defect row.
+            "stages_read_with_no_row": sorted(stage for stage, totals in by_stage.items() if not totals["rows"]),
             "stages_skipped": skipped,
             "totals": totals,
             "issues": {

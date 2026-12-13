@@ -89,7 +89,15 @@ def test_every_stage_is_read_or_skipped_with_a_reason(built: dict[str, Any]) -> 
     summary = built["summary"]
     assert set(built["by_stage"]) | set(summary["stages_skipped"]) == stages
     assert all(reason for reason in summary["stages_skipped"].values())
-    assert all(totals["rows"] > 0 for totals in built["by_stage"].values())
+    # A stage read with no row is one whose report has its defect list, empty.
+    for stage, totals in built["by_stage"].items():
+        if stage in summary["stages_read_with_no_row"]:
+            assert totals["rows"] == 0 and built["files"][f"{defects.OUTPUT_DIR}/{stage}.json"]["defects"] == []
+            report = json.loads(ledgerlib.read_text(ROOT / stage / "diff" / "diff_report.json"))
+            assert any(report.get(name) == [] for name in defects.CONVENTIONAL_LISTS), stage
+        else:
+            assert totals["rows"] > 0, stage
+    assert summary["stages_read"] == len(built["by_stage"])
 
 
 def test_a_tier_exists_only_where_a_run_is_on_record(built: dict[str, Any]) -> None:
