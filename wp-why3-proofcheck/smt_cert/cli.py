@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .external_stress import ExternalStressConfig, run_external_stress
 from .smt_proof_checker import check_cvc5_alf_proof, check_z3_proof
 from .vc_to_rocq import translate_smt2_file_to_rocq
 from .wp_certify import CertificationConfig, run_full_certification, run_preflight_mlw_gate
@@ -72,6 +73,37 @@ def _cmd_check_smt_cert(args: argparse.Namespace) -> int:
     return 0 if res.ok else 1
 
 
+def _cmd_stress_external(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    cfg = ExternalStressConfig(
+        corpus_dir=Path(args.corpus_dir).resolve(),
+        report_path=Path(args.report).resolve(),
+        project_root=root,
+        active_mlw_dir=Path(args.mlw_dir).resolve() if args.mlw_dir else root / "mlw_sync" / "canonical_mlw",
+        manifest_path=Path(args.manifest).resolve() if args.manifest else root / "mlw_sync" / "mlw_manifest.json",
+        rocq_root=root / "rocq",
+        subset=args.subset,
+        limit=args.limit,
+        name_filter=args.filter,
+        extra_cpp_args=tuple(args.cpp_arg),
+        wp_timeout_sec=args.wp_timeout,
+        coqc_timeout_sec=args.coqc_timeout,
+        smt_timeout_sec=args.smt_timeout,
+        tier2_fallback_only=not args.cross_check_tier2,
+    )
+    report = run_external_stress(cfg)
+    s = report.get("summary", {})
+    print(
+        f"[wp-stress] status={report['status']} "
+        f"targets={s.get('targets_processed', 0)}/{s.get('targets_discovered', 0)} "
+        f"vcs={s.get('vcs_emitted_total', 0)} "
+        f"(tier1_rocq={s.get('vcs_rocq_replayed', 0)}, "
+        f"tier2_smt={s.get('vcs_smt_proof_checked', 0)}, "
+        f"uncertified={s.get('vcs_uncertified', 0)})"
+    )
+    return 0 if report.get("status") == "completed" else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="smt_cert",
@@ -106,6 +138,25 @@ def main(argv: list[str] | None = None) -> int:
     p_chk.add_argument("--smt2", required=True)
     p_chk.add_argument("--proof", required=True)
     p_chk.set_defaults(func=_cmd_check_smt_cert)
+
+    p_ext = sub.add_parser(
+        "stress-external",
+        help="Run fail-closed WP VC proof-checking stress test on an external C/ACSL corpus (e.g. AutoRocq-bench).",
+    )
+    p_ext.add_argument("--corpus-dir", required=True, help="Path to external corpus directory.")
+    p_ext.add_argument("--report", required=True, help="Output JSON report path.")
+    p_ext.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    p_ext.add_argument("--mlw-dir", default=None)
+    p_ext.add_argument("--manifest", default=None)
+    p_ext.add_argument("--subset", choices=["all", "verker", "svcomp", "flat"], default="all")
+    p_ext.add_argument("--limit", type=int, default=None)
+    p_ext.add_argument("--filter", default="")
+    p_ext.add_argument("--cpp-arg", action="append", default=[])
+    p_ext.add_argument("--wp-timeout", type=int, default=10)
+    p_ext.add_argument("--coqc-timeout", type=int, default=10)
+    p_ext.add_argument("--smt-timeout", type=int, default=10)
+    p_ext.add_argument("--cross-check-tier2", action="store_true")
+    p_ext.set_defaults(func=_cmd_stress_external)
 
     ns = parser.parse_args(argv)
     return int(ns.func(ns))

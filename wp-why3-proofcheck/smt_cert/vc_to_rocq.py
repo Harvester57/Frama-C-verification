@@ -29,20 +29,79 @@ ALLOWED_REALS_AXIOMS: frozenset[str] = frozenset(
     }
 )
 
-# Forbidden proof-escape tokens in generated or audited Rocq VC files.
+# Forbidden proof-escape and environment-hijack tokens in generated or audited Rocq VC files.
 _FORBIDDEN_ROCQ_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("admitted", re.compile(r"\bAdmitted\s*\.", re.MULTILINE)),
     ("admit", re.compile(r"\badmit\b", re.MULTILINE)),
     (
         "axiom",
         re.compile(
-            r"^\s*(?:Axiom|Axioms|Parameter|Parameters|Conjecture|Variable|Variables|Hypothesis|Hypotheses)\b",
+            r"^\s*(?:(?:Local|Global)\s+)?(?:Axiom|Axioms|Parameter|Parameters|Conjecture|Variable|Variables|Hypothesis|Hypotheses|Context)\b",
             re.MULTILINE,
         ),
     ),
     ("abort", re.compile(r"\bAbort\s*\.", re.MULTILINE)),
     ("give_up", re.compile(r"\bgive_up\b", re.MULTILINE)),
+    (
+        "section_or_module",
+        re.compile(r"^\s*(?:Section|End|Module|Declare\s+Module|Include)\b", re.MULTILINE),
+    ),
+    (
+        "notation",
+        re.compile(
+            r"^\s*(?:(?:Local|Global)\s+)?(?:Notation|Infix|Reserved\s+Notation|Tactic\s+Notation)\b",
+            re.MULTILINE,
+        ),
+    ),
+    (
+        "option_mutation",
+        re.compile(r"^\s*(?:(?:Local|Global)\s+)?(?:Set|Unset|Add|Remove)\s+", re.MULTILINE),
+    ),
+    (
+        "opacity_or_strategy",
+        re.compile(r"^\s*(?:(?:Local|Global)\s+)?(?:Opaque|Transparent|Strategy)\b", re.MULTILINE),
+    ),
+    (
+        "coercion_or_canonical",
+        re.compile(
+            r"^\s*(?:(?:Local|Global)\s+)?(?:Coercion|Identity\s+Coercion|Canonical)\b",
+            re.MULTILINE,
+        ),
+    ),
+    (
+        "program_or_class",
+        re.compile(
+            r"^\s*(?:Program\b|(?:(?:Local|Global)\s+)?(?:Class|Existing\s+Class)\b)",
+            re.MULTILINE,
+        ),
+    ),
+    (
+        "hint_extern",
+        re.compile(
+            r"^\s*(?:#\[[^\]]*\]\s*)?(?:(?:Local|Global|Export)\s+)?Hint\s+Extern\b",
+            re.MULTILINE,
+        ),
+    ),
 )
+
+_ALLOWED_IMPORT_LINES: frozenset[str] = frozenset(
+    {
+        "From Stdlib Require Import ZArith Lia Bool.",
+        "From WpWhy3IntMem Require Import IntMemPrelude CintRealization CdivRealization CbitsRealization MemAddrRealization MemoryRealization.",
+        "From Stdlib Require Import Reals Lra.",
+        "From Flocq Require Import Core IEEE754.BinarySingleNaN.",
+        "From WpWhy3FloatMath Require Import FlocqBridge CmathRealization CfloatRealization.",
+    }
+)
+
+_ALLOWED_INSTANCE_LINES: frozenset[str] = frozenset(
+    {
+        "Local Existing Instance MemAddr.DecEq_addr.",
+    }
+)
+
+_IMPORT_LINE_RE = re.compile(r"^\s*(?:From\s+\S+\s+)?(?:Require|Import|Export)\b")
+_INSTANCE_LINE_RE = re.compile(r"^\s*(?:(?:Local|Global)\s+)?(?:Declare\s+Instance|Existing\s+Instance|Instance)\b")
 
 # Rocq reserved words that must be alpha-renamed if they appear as SMT2 variable names.
 _ROCQ_RESERVED: frozenset[str] = frozenset(
@@ -198,6 +257,7 @@ class _SortEnv:
     used_uninterpreted: set[str] = field(default_factory=set)
     used_chunks: set[str] = field(default_factory=set)
     used_cdiv: bool = False
+    used_zdiv: bool = False
     used_cbits: bool = False
     used_memory: bool = False
     used_floats: bool = False
@@ -210,11 +270,20 @@ class _SortEnv:
             used_uninterpreted=self.used_uninterpreted,
             used_chunks=self.used_chunks,
             used_cdiv=self.used_cdiv,
+            used_zdiv=self.used_zdiv,
             used_cbits=self.used_cbits,
             used_memory=self.used_memory,
             used_floats=self.used_floats,
         )
         return child
+
+    def merge_flags_from(self, child: _SortEnv) -> None:
+        self.uses_reals_or_floats = self.uses_reals_or_floats or child.uses_reals_or_floats
+        self.used_cdiv = self.used_cdiv or child.used_cdiv
+        self.used_zdiv = self.used_zdiv or child.used_zdiv
+        self.used_cbits = self.used_cbits or child.used_cbits
+        self.used_memory = self.used_memory or child.used_memory
+        self.used_floats = self.used_floats or child.used_floats
 
     def bind(self, smt_name: str, sort_tag: str) -> str:
         safe = _sanitize_ident(smt_name)
@@ -401,23 +470,22 @@ def _infer_term(expr: SExpr, env: _SortEnv) -> tuple[str, str]:
     if head == "!" and len(expr) >= 2:
         return _infer_term(expr[1], env)
 
-    # Local let binding inside term
+    # Local let binding inside term (evaluate RHS bindings in outer env before copying flags)
     if head == "let" and len(expr) == 3 and isinstance(expr[1], SExprList):
-        child_env = env.copy_scope()
-        bindings: list[tuple[str, str]] = []
+        evaluated: list[tuple[str, str, str]] = []
         for b in expr[1]:
             if not isinstance(b, SExprList) or len(b) != 2:
                 raise TranslationError(f"Malformed let binding: {b}")
             b_name = atom_str(b[0])
             b_sort, b_rocq = _infer_term(b[1], env)
+            evaluated.append((b_name, b_sort, b_rocq))
+        child_env = env.copy_scope()
+        bindings: list[tuple[str, str]] = []
+        for b_name, b_sort, b_rocq in evaluated:
             r_name = child_env.bind(b_name, b_sort)
             bindings.append((r_name, b_rocq))
         body_sort, body_rocq = _infer_term(expr[2], child_env)
-        env.uses_reals_or_floats = child_env.uses_reals_or_floats
-        env.used_cdiv = child_env.used_cdiv
-        env.used_cbits = child_env.used_cbits
-        env.used_memory = child_env.used_memory
-        env.used_floats = child_env.used_floats
+        env.merge_flags_from(child_env)
         out = body_rocq
         for r_name, b_rocq in reversed(bindings):
             out = f"(let {r_name} := {b_rocq} in {out})"
@@ -472,10 +540,12 @@ def _infer_term(expr: SExpr, env: _SortEnv) -> tuple[str, str]:
         _, t2 = _infer_term(expr[2], env)
         return ("Int", f"(Cdiv.cmod {t1} {t2})")
     if head == "div" and len(expr) == 3:
+        env.used_zdiv = True
         _, t1 = _infer_term(expr[1], env)
         _, t2 = _infer_term(expr[2], env)
         return ("Int", f"(Z.div {t1} {t2})")
     if head == "mod" and len(expr) == 3:
+        env.used_zdiv = True
         _, t1 = _infer_term(expr[1], env)
         _, t2 = _infer_term(expr[2], env)
         return ("Int", f"(Z.modulo {t1} {t2})")
@@ -722,11 +792,7 @@ def _translate_prop(expr: SExpr, env: _SortEnv) -> str:
             r_name = child_env.bind(b_name, sort_tag)
             binders.append(f"({r_name} : {rocq_ty})")
         body = _translate_prop(expr[2], child_env)
-        env.uses_reals_or_floats = child_env.uses_reals_or_floats
-        env.used_cdiv = child_env.used_cdiv
-        env.used_cbits = child_env.used_cbits
-        env.used_memory = child_env.used_memory
-        env.used_floats = child_env.used_floats
+        env.merge_flags_from(child_env)
         if head == "forall":
             return f"(forall {' '.join(binders)}, {body})"
         # Rocq `exists` takes nested single binders if multiple vars
@@ -735,23 +801,22 @@ def _translate_prop(expr: SExpr, env: _SortEnv) -> str:
             out = f"(exists {binder}, {out})"
         return out
 
-    # Local let binding around Prop
+    # Local let binding around Prop (evaluate RHS bindings in outer env before copying flags)
     if head == "let" and len(expr) == 3 and isinstance(expr[1], SExprList):
-        child_env = env.copy_scope()
-        bindings: list[tuple[str, str]] = []
+        evaluated: list[tuple[str, str, str]] = []
         for b in expr[1]:
             if not isinstance(b, SExprList) or len(b) != 2:
                 raise TranslationError(f"Malformed let binding: {b}")
             b_name = atom_str(b[0])
             b_sort, b_rocq = _infer_term(b[1], env)
+            evaluated.append((b_name, b_sort, b_rocq))
+        child_env = env.copy_scope()
+        bindings: list[tuple[str, str]] = []
+        for b_name, b_sort, b_rocq in evaluated:
             r_name = child_env.bind(b_name, b_sort)
             bindings.append((r_name, b_rocq))
         body = _translate_prop(expr[2], child_env)
-        env.uses_reals_or_floats = child_env.uses_reals_or_floats
-        env.used_cdiv = child_env.used_cdiv
-        env.used_cbits = child_env.used_cbits
-        env.used_memory = child_env.used_memory
-        env.used_floats = child_env.used_floats
+        env.merge_flags_from(child_env)
         out = body
         for r_name, b_rocq in reversed(bindings):
             out = f"(let {r_name} := {b_rocq} in {out})"
@@ -981,7 +1046,46 @@ def _build_rocq_file(
             " forall p : MemAddr.addr, region (MemAddr.base p) <= 0 -> region (MemAddr.base (Map.get m p)) <= 0."
         )
 
-    # Helper lemmas for Flocq comparisons and Cdiv/Cbits bounds (all proved with Qed, zero axioms!)
+    # Build universal parameter prefix for uninterpreted symbols
+    uninterp_binders: list[str] = []
+    if "region" in env.used_uninterpreted:
+        uninterp_binders.append("(wp_region : Z -> Z)")
+    if "linked" in env.used_uninterpreted:
+        uninterp_binders.append("(wp_linked : MemAddr.malloc -> Prop)")
+    if "sconst" in env.used_uninterpreted:
+        uninterp_binders.append("(wp_sconst : Map.map MemAddr.addr Z -> Prop)")
+    if "binit" in env.used_uninterpreted:
+        uninterp_binders.append("(wp_binit : Z -> Prop)")
+
+    if uninterp_binders:
+        full_stmt = f"forall {' '.join(uninterp_binders)}, {goal_prop}"
+    else:
+        full_stmt = goal_prop
+
+    # Capture the elaborated target proposition strictly BEFORE any helper lemmas
+    # so the Rocq kernel can verify syntactic constr_eq invariance after helpers.
+    lines.extend(
+        [
+            "",
+            "Definition __wp_target_before : Prop :=",
+            f"  {full_stmt}.",
+        ]
+    )
+
+    # Helper lemmas for Flocq comparisons, Cdiv/Z.div/Cbits bounds, and MemAddr.shift (all Qed, zero axioms)
+    if env.used_memory:
+        lines.extend(
+            [
+                "",
+                "Lemma wp_shift_eq_iff : forall (p : MemAddr.addr) (i j : Z),",
+                "  MemAddr.shift p i = MemAddr.shift p j <-> i = j.",
+                "Proof.",
+                "  intros [b o] i j. unfold MemAddr.shift. cbn [MemAddr.base MemAddr.offset].",
+                "  split; [intro H; injection H; lia | intro H; subst; reflexivity].",
+                "Qed.",
+            ]
+        )
+
     if env.used_cdiv:
         lines.extend(
             [
@@ -991,6 +1095,14 @@ def _build_rocq_file(
                 "  intros a b Ha Hb. unfold Cdiv.div, ComputerDivision.div.",
                 "  rewrite Z.quot_div_nonneg by lia.",
                 "  split; [apply Z.div_pos; lia | apply Z.div_le_upper_bound; nia].",
+                "Qed.",
+                "Lemma wp_cmod_nonneg_bounds : forall a b : Z, 0 <= a -> 0 < b ->",
+                "  0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a.",
+                "Proof.",
+                "  intros a b Ha Hb. unfold Cdiv.cmod, Cdiv.div, ComputerDivision.cmod, ComputerDivision.div.",
+                "  rewrite Z.rem_mod_nonneg, Z.quot_div_nonneg by lia.",
+                "  pose proof (Z.div_mod a b ltac:(lia)).",
+                "  pose proof (Z.mod_pos_bound a b ltac:(lia)). lia.",
                 "Qed.",
                 "Lemma wp_cdiv_le_mono_num : forall a b d : Z, 0 <= a -> a <= b -> 0 < d -> Cdiv.div a d <= Cdiv.div b d.",
                 "Proof.",
@@ -1016,6 +1128,29 @@ def _build_rocq_file(
                 "Proof.",
                 "  intros x Hx. unfold Cdiv.div, ComputerDivision.div.",
                 "  rewrite Z.quot_div_nonneg by lia.",
+                "  pose proof (Z.div_mod x 2 ltac:(lia)).",
+                "  pose proof (Z.mod_pos_bound x 2 ltac:(lia)). lia.",
+                "Qed.",
+            ]
+        )
+
+    if env.used_zdiv:
+        lines.extend(
+            [
+                "",
+                "Lemma wp_zdiv_nonneg_bounds : forall a b : Z, 0 <= a -> 0 < b ->",
+                "  0 <= Z.div a b <= a /\\ 0 <= Z.modulo a b < b /\\ Z.div a b * b + Z.modulo a b = a.",
+                "Proof.",
+                "  intros a b Ha Hb.",
+                "  pose proof (Z.div_mod a b ltac:(lia)).",
+                "  pose proof (Z.mod_pos_bound a b ltac:(lia)).",
+                "  assert (0 <= Z.div a b) by (apply Z.div_pos; lia).",
+                "  assert (Z.div a b <= a) by (apply Z.div_le_upper_bound; nia).",
+                "  lia.",
+                "Qed.",
+                "Lemma wp_zdiv_by2 : forall x : Z, 0 <= x -> 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1.",
+                "Proof.",
+                "  intros x Hx.",
                 "  pose proof (Z.div_mod x 2 ltac:(lia)).",
                 "  pose proof (Z.mod_pos_bound x 2 ltac:(lia)). lia.",
                 "Qed.",
@@ -1082,22 +1217,6 @@ def _build_rocq_file(
             ]
         )
 
-    # Build universal parameter prefix for uninterpreted symbols
-    uninterp_binders: list[str] = []
-    if "region" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_region : Z -> Z)")
-    if "linked" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_linked : MemAddr.malloc -> Prop)")
-    if "sconst" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_sconst : Map.map MemAddr.addr Z -> Prop)")
-    if "binit" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_binit : Z -> Prop)")
-
-    if uninterp_binders:
-        full_stmt = f"forall {' '.join(uninterp_binders)}, {goal_prop}"
-    else:
-        full_stmt = goal_prop
-
     lines.extend(
         [
             "",
@@ -1132,7 +1251,8 @@ def _build_rocq_file(
         tactic_steps.extend(
             [
                 "  (* Fast polynomial Map.get/Map.set and valid_rw/valid_rd/shift solver *)",
-                "  try (unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.valid_obj, MemAddr.invalid, MemAddr.included, MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global, Memory.eqmem in *;",
+                "  try solve [",
+                "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.valid_obj, MemAddr.invalid, MemAddr.included, MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global, Memory.eqmem in *;",
                 "       cbn [MemAddr.base MemAddr.offset] in *;",
                 "       repeat match goal with",
                 "       | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia))",
@@ -1147,9 +1267,10 @@ def _build_rocq_file(
                 "                 | rewrite Map.get_set_other by (intro Heq; try congruence; injection Heq; intros; lia) ]",
                 "       end;",
                 "       unfold Cint.is_bool, Cint.is_uint8, Cint.is_sint8, Cint.is_uint16, Cint.is_sint16, Cint.is_uint32, Cint.is_sint32, Cint.is_uint64, Cint.is_sint64, Cint.max_uint8, Cint.max_sint8, Cint.max_uint16, Cint.max_sint16, Cint.max_uint32, Cint.max_sint32, Cint.max_uint64, Cint.max_sint64 in *;",
-                "       try congruence; try lia);",
+                "       first [ congruence | lia ] ];",
                 "  (* Handle mkaddr equality/disequality and chunk predicates without exponential splits *)",
-                "  try (unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.included, MemAddr.separated, MemAddr.shift in *;",
+                "  try solve [",
+                "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.included, MemAddr.separated, MemAddr.shift in *;",
                 "       cbn [MemAddr.base MemAddr.offset] in *;",
                 "       repeat match goal with",
                 "       | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia))",
@@ -1166,7 +1287,7 @@ def _build_rocq_file(
                 "            | H : forall p : MemAddr.addr, _ |- context[Map.get _ ?q] => specialize (H q)",
                 "            end);",
                 "       unfold Cint.is_bool, Cint.is_uint8, Cint.is_sint8, Cint.is_uint16, Cint.is_sint16, Cint.is_uint32, Cint.is_sint32, Cint.is_uint64, Cint.is_sint64, Cint.max_uint8, Cint.max_sint8, Cint.max_uint16, Cint.max_sint16, Cint.max_uint32, Cint.max_sint32, Cint.max_uint64, Cint.max_sint64 in *;",
-                "       try congruence; try lia);",
+                "       first [ congruence | lia ] ];",
             ]
         )
 
@@ -1176,35 +1297,78 @@ def _build_rocq_file(
                 "  try (repeat match goal with",
                 "       | H : context[Map.get (Map.set _ _ _) _] |- _ =>",
                 "           first [ rewrite Map.get_set_same in H",
-                "                 | rewrite Map.get_set_other in H by (intro Heq; try congruence; injection Heq; intros; lia) ]",
+                "                 | rewrite Map.get_set_other in H by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ]",
                 "       | |- context[Map.get (Map.set _ _ _) _] =>",
                 "           first [ rewrite Map.get_set_same",
-                "                 | rewrite Map.get_set_other by (intro Heq; try congruence; injection Heq; intros; lia) ]",
+                "                 | rewrite Map.get_set_other by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ]",
                 "       end;",
-                "       try (match goal with | |- context[Cdiv.div ?x 2] => pose proof (wp_cdiv_by2 x) end);",
-                "       try (match goal with | H : context[Cdiv.div ?x 2] |- _ => pose proof (wp_cdiv_by2 x) end);",
+                "       repeat match goal with",
+                "       | |- context[Cdiv.div ?x 2] =>",
+                "           match goal with",
+                "           | H0 : 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1 |- _ => fail 1",
+                "           | _ => pose proof (wp_cdiv_by2 x ltac:(lia))",
+                "           end",
+                "       | H : context[Cdiv.div ?x 2] |- _ =>",
+                "           match goal with",
+                "           | H0 : 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1 |- _ => fail 1",
+                "           | _ => pose proof (wp_cdiv_by2 x ltac:(lia))",
+                "           end",
+                "       end;",
                 "       repeat match goal with",
                 "       | |- context[Cdiv.div ?a ?b] =>",
-                "           first [ assert_succeeds (match goal with H : 0 <= Cdiv.div a b <= a |- _ => idtac end)",
-                "                 | pose proof (wp_cdiv_nonneg_bounds a b); pose proof (Cdiv.euclidian a b); pose proof (Cdiv.remainder a b) ]",
+                "           match goal with",
+                "           | H0 : 0 <= Cdiv.div a b <= a |- _ => fail 1",
+                "           | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia))",
+                "           end",
                 "       | H : context[Cdiv.div ?a ?b] |- _ =>",
-                "           first [ assert_succeeds (match goal with H0 : 0 <= Cdiv.div a b <= a |- _ => idtac end)",
-                "                 | pose proof (wp_cdiv_nonneg_bounds a b); pose proof (Cdiv.euclidian a b); pose proof (Cdiv.remainder a b) ]",
+                "           match goal with",
+                "           | H0 : 0 <= Cdiv.div a b <= a |- _ => fail 1",
+                "           | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia))",
+                "           end",
                 "       | |- context[Cdiv.cmod ?a ?b] =>",
-                "           first [ assert_succeeds (match goal with H0 : a = Cdiv.div a b * b + Cdiv.cmod a b |- _ => idtac end)",
-                "                 | pose proof (Cdiv.euclidian a b); pose proof (Cdiv.remainder a b) ]",
+                "           match goal with",
+                "           | H0 : 0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a |- _ => fail 1",
+                "           | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia))",
+                "           end",
+                "       | H : context[Cdiv.cmod ?a ?b] |- _ =>",
+                "           match goal with",
+                "           | H0 : 0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a |- _ => fail 1",
+                "           | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia))",
+                "           end",
                 "       end;",
                 "       unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *;",
                 "       repeat match goal with | H : _ /\\ _ |- _ => destruct H end;",
-                "       repeat match goal with",
-                "       | H : (?a <= ?b) -> _ |- _ => specialize (H ltac:(lia))",
-                "       | H : (?a < ?b) -> _ |- _ => specialize (H ltac:(lia))",
-                "       | H : (?a >= ?b) -> _ |- _ => specialize (H ltac:(lia))",
-                "       | H : (?a > ?b) -> _ |- _ => specialize (H ltac:(lia))",
-                "       | H : (?a <> ?b) -> _ |- _ => specialize (H ltac:(lia))",
+                "       try lia; try (timeout 3 nia));",
+            ]
+        )
+
+    if env.used_zdiv:
+        tactic_steps.extend(
+            [
+                "  try (repeat match goal with",
+                "       | |- context[Z.div ?x 2] =>",
+                "           match goal with",
+                "           | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1",
+                "           | _ => pose proof (wp_zdiv_by2 x ltac:(lia))",
+                "           end",
+                "       | H : context[Z.div ?x 2] |- _ =>",
+                "           match goal with",
+                "           | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1",
+                "           | _ => pose proof (wp_zdiv_by2 x ltac:(lia))",
+                "           end",
+                "       | |- context[Z.div ?a ?b] =>",
+                "           match goal with",
+                "           | H0 : 0 <= Z.div a b <= a /\\ _ |- _ => fail 1",
+                "           | _ => pose proof (wp_zdiv_nonneg_bounds a b ltac:(lia) ltac:(lia))",
+                "           end",
+                "       | |- context[Z.modulo ?a ?b] =>",
+                "           match goal with",
+                "           | H0 : 0 <= Z.div a b <= a /\\ _ |- _ => fail 1",
+                "           | _ => pose proof (wp_zdiv_nonneg_bounds a b ltac:(lia) ltac:(lia))",
+                "           end",
                 "       end;",
                 "       repeat match goal with | H : _ /\\ _ |- _ => destruct H end;",
-                "       try lia; try nia);",
+                "       try lia; try (timeout 3 nia));",
             ]
         )
 
@@ -1247,32 +1411,108 @@ def _build_rocq_file(
             ]
         )
 
-    # Quantified loop invariant / array element discharge (non-branching!)
+    # Quantified loop invariant / array element discharge (non-branching explosion!)
+    shift_neq_tac = (
+        "rewrite wp_shift_eq_iff; lia" if env.used_memory else "intro Heq; try congruence; injection Heq; intros; lia"
+    )
     tactic_steps.extend(
         [
             "  (* Quantified array / loop invariant solver *)",
-            "  try (repeat match goal with",
-            "       | H : context[Map.get (Map.set _ _ _) _] |- _ =>",
-            "           first [ rewrite Map.get_set_same in H",
-            "                 | rewrite Map.get_set_other in H by (intro Heq; try congruence; injection Heq; intros; lia) ]",
-            "       | |- context[Map.get (Map.set _ _ _) _] =>",
-            "           first [ rewrite Map.get_set_same",
-            "                 | rewrite Map.get_set_other by (intro Heq; try congruence; injection Heq; intros; lia) ]",
-            "       end;",
+            "  try (",
+            "       (* Step 1: Discharge biconditional goals (e.g., memcmp diff = 0 <-> forall k, ...) *)",
             "       try (match goal with",
-            "            | |- exists k : Z, _ =>",
-            "                first [ exists 0%Z; try lia; try congruence",
-            "                      | match goal with x : Z |- _ => exists x; split; [lia | try lia; try congruence] end ]",
+            "            | |- (forall _ : Z, _) <-> (?v = 0%Z) =>",
+            "                split;",
+            "                [ intro Hall; destruct (Z.eq_dec v 0%Z) as [Hv0 | Hvne];",
+            "                  [ exact Hv0",
+            "                  | match goal with",
+            "                    | Hne : (~ (v = 0%Z)) -> exists _ : Z, _ |- _ =>",
+            "                        destruct (Hne Hvne) as [kw [Hw1 [Hw2 Hw3]]];",
+            "                        exfalso; apply Hw1; apply Hall; lia",
+            "                    end ]",
+            "                | intros Hv0 k Hk1 Hk2;",
+            "                  match goal with",
+            "                  | H0 : (v = 0%Z) -> forall _ : Z, _ |- _ => apply (H0 Hv0 k); lia",
+            "                  end ]",
+            "            | |- (?v = 0%Z) <-> (forall _ : Z, _) =>",
+            "                split;",
+            "                [ intros Hv0 k Hk1 Hk2;",
+            "                  match goal with",
+            "                  | H0 : (v = 0%Z) -> forall _ : Z, _ |- _ => apply (H0 Hv0 k); lia",
+            "                  end",
+            "                | intro Hall; destruct (Z.eq_dec v 0%Z) as [Hv0 | Hvne];",
+            "                  [ exact Hv0",
+            "                  | match goal with",
+            "                    | Hne : (~ (v = 0%Z)) -> exists _ : Z, _ |- _ =>",
+            "                        destruct (Hne Hvne) as [kw [Hw1 [Hw2 Hw3]]];",
+            "                        exfalso; apply Hw1; apply Hall; lia",
+            "                    end ] ]",
             "            end);",
+            "       (* Step 2: Specialize guarded conditional hypotheses and unpack existentials *)",
+            "       repeat match goal with",
+            "       | H : (?x = 0%Z) -> _ |- _ => specialize (H ltac:(lia))",
+            "       | H : (~ (?x = 0%Z)) -> _ |- _ => specialize (H ltac:(lia))",
+            "       | H : exists _ : Z, _ |- _ => destruct H as [?kw ?Hkw]",
+            "       | H : _ /\\ _ |- _ => destruct H",
+            "       end;",
+            "       (* Step 3: Simplify Map.get / Map.set and handle k = i step-update case splits *)",
             "       try (match goal with",
-            "            | H : forall _ : Z, _, k : Z |- _ => specialize (H k)",
+            "            | |- context[Map.get (Map.set _ (MemAddr.shift ?a ?idx) _) (MemAddr.shift ?a ?k)] =>",
+            f"                destruct (Z.eq_dec k idx); [ subst; rewrite Map.get_set_same; try reflexivity; try lia | rewrite Map.get_set_other by ({shift_neq_tac}) ]",
             "            end);",
             "       repeat match goal with",
-            "       | H : (?a <= ?b) -> _ |- _ => specialize (H ltac:(lia))",
-            "       | H : (?a < ?b) -> _ |- _ => specialize (H ltac:(lia))",
-            "       | H : (?a > ?b) -> _ |- _ => specialize (H ltac:(lia))",
-            "       | H : _ /\\ _ |- _ => destruct H",
-            "       end; try congruence; try lia).",
+            "       | H : context[Map.get (Map.set _ _ _) _] |- _ =>",
+            "           first [ rewrite Map.get_set_same in H",
+            "                 | rewrite Map.get_set_other in H by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ]",
+            "       | |- context[Map.get (Map.set _ _ _) _] =>",
+            "           first [ rewrite Map.get_set_same",
+            "                 | rewrite Map.get_set_other by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ]",
+            "       end;",
+            "       (* Step 4: Normalize forced zero index in MemAddr.shift (e.g., 0 <= k <= 0) *)",
+            "       try (match goal with",
+            "            | |- context[MemAddr.shift ?a ?k] =>",
+            "                assert (k = 0%Z) as __Hk0 by lia; rewrite __Hk0 in *; clear __Hk0; try lia; try congruence",
+            "            end);",
+            "       (* Step 5: Discharge existential goals by trying 0%Z and each Z variable in context *)",
+            "       try (match goal with",
+            "            | |- exists _ : Z, _ =>",
+            "                first [ solve [ exists 0%Z; repeat split; try reflexivity; try lia; try congruence ]",
+            "                      | match goal with",
+            "                        | x : Z |- _ => solve [ exists x; repeat split; try reflexivity; try lia; try congruence ]",
+            "                        end ]",
+            "            end);",
+            "       (* Step 6: Direct specialization of forall-quantified invariant on goal index k *)",
+            "       try (match goal with",
+            "            | H : forall _ : Z, _ |- context[MemAddr.shift _ ?k] =>",
+            "                solve [",
+            "                  pose proof (H k) as __Hinst;",
+            "                  repeat match goal with",
+            "                  | H0 : (?a <= ?b) -> _ |- _ => specialize (H0 ltac:(lia))",
+            "                  | H0 : (?a < ?b) -> _ |- _ => specialize (H0 ltac:(lia))",
+            "                  | H0 : (?a > ?b) -> _ |- _ => specialize (H0 ltac:(lia))",
+            "                  | H0 : _ /\\ _ |- _ => destruct H0",
+            "                  end; try congruence; try lia",
+            "                ]",
+            "            end);",
+            "       (* Step 7: Step-preservation split k <= idx -> k = idx \\/ k < idx *)",
+            "       try (match goal with",
+            "            | Hle : ?k <= ?idx |- context[MemAddr.shift _ ?k] =>",
+            "                solve [",
+            "                  destruct (Z.eq_dec k idx);",
+            "                  [ subst; try lia; try congruence",
+            "                  | match goal with",
+            "                    | H : forall _ : Z, _ |- _ =>",
+            "                        pose proof (H k) as __Hinst;",
+            "                        repeat match goal with",
+            "                        | H0 : (?a <= ?b) -> _ |- _ => specialize (H0 ltac:(lia))",
+            "                        | H0 : (?a < ?b) -> _ |- _ => specialize (H0 ltac:(lia))",
+            "                        | H0 : (?a > ?b) -> _ |- _ => specialize (H0 ltac:(lia))",
+            "                        | H0 : _ /\\ _ |- _ => destruct H0",
+            "                        end; try congruence; try lia",
+            "                    end ]",
+            "                ]",
+            "            end);",
+            "       try congruence; try lia).",
         ]
     )
 
@@ -1281,11 +1521,59 @@ def _build_rocq_file(
         [
             "Qed.",
             "",
+            "Lemma __wp_target_invariance : True.",
+            "Proof.",
+            "  let a := eval cbv delta [__wp_target_before] in __wp_target_before in",
+            f"  let b := type of {theorem_name} in",
+            "  constr_eq a b; exact I.",
+            "Qed.",
+            "",
             f"Print Assumptions {theorem_name}.",
             "",
         ]
     )
     return "\n".join(lines)
+
+
+def build_target_invariance_harness(
+    header_env: str,
+    helper_block: str,
+    theorem_name: str,
+    target_stmt: str,
+    proof_body: str,
+) -> str:
+    """Build a zero-Admitted Rocq 9.2 file verifying that ``helper_block`` does not alter ``target_stmt``.
+
+    Elaborates ``__wp_target_before`` strictly before ``helper_block``, then proves
+    ``theorem_name`` after ``helper_block`` and checks syntactic ``constr_eq`` invariance
+    between the unfolded pre-helper definition and the kernel type of ``theorem_name``.
+    """
+    return "\n".join(
+        [
+            header_env.rstrip(),
+            "",
+            "Definition __wp_target_before : Prop :=",
+            f"  {target_stmt}.",
+            "",
+            helper_block.rstrip(),
+            "",
+            f"Theorem {theorem_name} :",
+            f"  {target_stmt}.",
+            "Proof.",
+            f"  {proof_body.strip()}",
+            "Qed.",
+            "",
+            "Lemma __wp_target_invariance : True.",
+            "Proof.",
+            "  let a := eval cbv delta [__wp_target_before] in __wp_target_before in",
+            f"  let b := type of {theorem_name} in",
+            "  constr_eq a b; exact I.",
+            "Qed.",
+            "",
+            f"Print Assumptions {theorem_name}.",
+            "",
+        ]
+    )
 
 
 def translate_smt2_vc_to_rocq(
@@ -1321,13 +1609,25 @@ def translate_smt2_vc_to_rocq(
         )
 
 
-def _strip_rocq_comments(text: str) -> str:
-    """Strip nested ``(* ... *)`` comments from Rocq source for hygiene checks."""
+def _strip_rocq_comments_and_strings(text: str) -> str:
+    """Strip nested ``(* ... *)`` comments and blank double-quoted string interiors."""
     out: list[str] = []
     depth = 0
+    in_string = False
     i = 0
     n = len(text)
     while i < n:
+        if depth == 0 and in_string:
+            if text[i] == '"':
+                if i + 1 < n and text[i + 1] == '"':
+                    i += 2
+                    continue
+                in_string = False
+                out.append('"')
+            elif text[i] == "\n":
+                out.append("\n")
+            i += 1
+            continue
         if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
@@ -1337,20 +1637,48 @@ def _strip_rocq_comments(text: str) -> str:
             i += 2
             continue
         if depth == 0:
-            out.append(text[i])
+            if text[i] == '"':
+                in_string = True
+                out.append('"')
+            else:
+                out.append(text[i])
+        elif text[i] == "\n":
+            out.append("\n")
         i += 1
     return "".join(out)
 
 
-def audit_rocq_source_hygiene(rocq_source: str) -> list[str]:
-    """Fail-closed static check that a Rocq VC file contains zero Admitted/Axiom/Parameter."""
-    stripped = _strip_rocq_comments(rocq_source)
+def audit_rocq_source_hygiene(rocq_source: str, *, require_invariance: bool = True) -> list[str]:
+    """Fail-closed static check that a Rocq VC file has zero proof escapes or env hijacks."""
+    stripped = _strip_rocq_comments_and_strings(rocq_source)
     violations: list[str] = []
     for kind, pattern in _FORBIDDEN_ROCQ_PATTERNS:
         if pattern.search(stripped):
             violations.append(f"forbidden_rocq_construct:{kind}")
+
+    # Audit import and instance lines against strict canonical allowlists
+    for raw_line in stripped.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if _IMPORT_LINE_RE.match(line) and line not in _ALLOWED_IMPORT_LINES:
+            if "forbidden_rocq_construct:stray_import" not in violations:
+                violations.append("forbidden_rocq_construct:stray_import")
+        if _INSTANCE_LINE_RE.match(line) and line not in _ALLOWED_INSTANCE_LINES:
+            if "forbidden_rocq_construct:instance" not in violations:
+                violations.append("forbidden_rocq_construct:instance")
+
     if "Qed." not in stripped:
         violations.append("missing_qed_terminator")
+
+    if require_invariance:
+        if (
+            "Definition __wp_target_before : Prop :=" not in stripped
+            or "Lemma __wp_target_invariance : True." not in stripped
+            or "constr_eq " not in stripped
+        ):
+            violations.append("missing_target_invariance_check")
+
     return violations
 
 
