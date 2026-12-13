@@ -117,19 +117,24 @@ def test_a_probe_tier_is_printed_with_what_was_read_in_the_file_that_computes_it
 
 @pytest.mark.unit
 def test_the_ledger_does_not_read_back_what_is_rendered_into_the_catalog(tmp_path: Path) -> None:
-    """The rendered section has a table row per ledger row, each naming its identifier and its issue."""
-    catalog = tmp_path / "docs" / "DEFECT_CATALOG.md"
-    catalog.parent.mkdir()
+    """The hand-written rows are read from ledger/catalog_rows.md only. The document holds the rendered
+    section (a table row per ledger row) and a copy of the hand rows; neither is read back."""
     row = "| `Core` | `bug_x` | Soundness | text | [#7](u) |"
     rendered = "| `bug_x` | [#9](u) | soundness | `cli` | met |"
+    table = f"| Domain | Defect | Class | Text | Issue |\n| :--- | :--- | :--- | :--- | :--- |\n{row}"
+    data = tmp_path / "ledger" / "catalog_rows.md"
+    data.parent.mkdir()
+    data.write_bytes(f"<!-- hand-written rows -->\n\n{table}\n".encode())
+    catalog = tmp_path / "docs" / "DEFECT_CATALOG.md"
+    catalog.parent.mkdir()
     catalog.write_bytes(
         (
             "<!-- BEGIN GENERATED: catalog-header (tool) -->\n| a | b | c |\n<!-- END GENERATED: catalog-header -->\n"
-            "| Domain | Defect | Class | Text | Issue |\n| :--- | :--- | :--- | :--- | :--- |\n"
-            f"{row}\n"
             f"<!-- BEGIN GENERATED: catalog-evidence (tool) -->\n{rendered}\n<!-- END GENERATED: catalog-evidence -->\n"
+            f"<!-- BEGIN GENERATED: catalog-rows (tool) -->\n{table}\n<!-- END GENERATED: catalog-rows -->\n"
         ).encode()
     )
+    assert ledgerlib.catalog_body(tmp_path) == table
     assert defects.catalog_rows(tmp_path) == [row]
     assert defects.catalog_citation(defects.catalog_rows(tmp_path), "bug_x")[0] == 7
     parsed = ledgerlib.parse_catalog(tmp_path, ["Core"])

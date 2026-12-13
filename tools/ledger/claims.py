@@ -91,11 +91,12 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
     ("README.md", "none", "figures appear only inside the generated blocks"),
     ("docs/TCB_AND_BRIDGES.md", "none", "figures appear only inside the generated blocks"),
     ("docs/DOCKER_REPRODUCTION.md", "listed", "commands and their expected output; not replayed by the ledger"),
+    ("docs/DEFECT_CATALOG.md", "none", "the whole document is generated; its hand-written rows come from ledger/catalog_rows.md"),
     (
-        "docs/DEFECT_CATALOG.md",
+        "ledger/catalog_rows.md",
         "prose",
-        "the header is generated and the prose carries no figure (a test enforces it); each table row is one defect "
-        "report, written by hand, and no defect has computed evidence before Phase 3",
+        "the hand-written rows and notes of the defect catalog, copied into docs/DEFECT_CATALOG.md; each table row is "
+        "one defect report, written by hand, and its class is the project's own label",
     ),
     (
         "docs/PLAN_*.md",

@@ -1556,6 +1556,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         "docs/DEFECT_CATALOG.md": {
             "catalog-header": catalog_header,
             "catalog-evidence": catalog_evidence,
+            "catalog-rows": ledgerlib.catalog_body(REPO_ROOT),
         },
         "docs/TCB_AND_BRIDGES.md": {
             "stage-audits": stage_audits,

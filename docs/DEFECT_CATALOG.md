@@ -996,6 +996,7 @@ A third record is per stage: `483` rows belong to a stage whose script passed a 
 </details>
 <!-- END GENERATED: catalog-evidence -->
 
+<!-- BEGIN GENERATED: catalog-rows (python tools/ledger/render_docs.py) -->
 | Domain | Frama-C `34.0~beta` Defect | Failure Class | Concrete Witness | Frama-C `34.0~beta` Behavior | Verified Behavior |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Ival_core` | `Int_interval.complement_under` | Soundness (unclamped bounds) | `complement_under 0 255 {-2}` | Returns `[-1..255]` (`-1 < 0`, outside target range) | Returns `[0..255]` |
@@ -1503,3 +1504,4 @@ Stages 14-32 (`BitwiseOffsm_core` through `WpQed_core`) add the rows below (GitH
 *Note: Stage 49 `WpGap_core` also isolates and fixes the default `Typed` root cause of `#288` (`RefUsage` + `MemVar` + `Factory`, counted once under `WpRegionWhy3_core`).*
 
 See each domain's `README.md` in the stage index of the [repository overview](../README.md) for full details. Per [`../AGENTS.md`](../AGENTS.md) Section 1, defects are tracked as GitHub issues on `Harvester57/Frama-C-verification` and no ad-hoc upstream bug report files are created in this repository.
+<!-- END GENERATED: catalog-rows -->

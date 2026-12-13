@@ -25,7 +25,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 LEDGER_DIR = REPO_ROOT / "ledger"
 REGISTRY_PATH = LEDGER_DIR / "stages.toml"
 SNAPSHOT_PATH = LEDGER_DIR / "snapshots" / "github_issues.json"
-CATALOG_PATH = REPO_ROOT / "docs" / "DEFECT_CATALOG.md"
+# The hand-written rows and notes of the catalog. docs/DEFECT_CATALOG.md is generated: render_docs.py copies
+# this file into its `catalog-rows` block.
+CATALOG_PATH = REPO_ROOT / "ledger" / "catalog_rows.md"
+CATALOG_DOC = REPO_ROOT / "docs" / "DEFECT_CATALOG.md"
 
 # --------------------------------------------------------------------------- files
 
@@ -390,10 +393,18 @@ _CLASSES = (
 _GENERATED_BLOCK = re.compile(r"<!-- BEGIN GENERATED: \S+ .*?<!-- END GENERATED: [^>]*-->", re.S)
 
 
+_LEADING_COMMENT = re.compile(r"\A<!--.*?-->\n", re.S)
+
+
 def catalog_lines(root: Path) -> list[str]:
-    """Lines of the hand-written catalog. What `render_docs.py` writes into the document is left out: it
-    is computed from this ledger, and a ledger that read it back would change with every rendering."""
+    """Lines of the hand-written catalog (`ledger/catalog_rows.md`). It holds no generated block; were one
+    added, it would be left out, since a ledger that read its own rendering back would change with each one."""
     return _GENERATED_BLOCK.sub("", read_text(root / CATALOG_PATH.relative_to(REPO_ROOT))).split("\n")
+
+
+def catalog_body(root: Path) -> str:
+    """The hand-written catalog without its leading comment: the `catalog-rows` block of the document."""
+    return _LEADING_COMMENT.sub("", read_text(root / CATALOG_PATH.relative_to(REPO_ROOT))).strip("\n")
 
 
 def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
@@ -432,7 +443,7 @@ def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
         else:
             other_domain += 1
     return {
-        "path": "docs/DEFECT_CATALOG.md",
+        "path": "ledger/catalog_rows.md",
         "rows": rows,
         "rows_citing_an_issue": with_issue,
         "rows_citing_no_issue": without_issue,

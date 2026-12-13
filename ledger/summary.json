@@ -9,7 +9,7 @@
    "Printed code",
    "x) << 1) <= ((1"
   ],
-  "path": "docs/DEFECT_CATALOG.md",
+  "path": "ledger/catalog_rows.md",
   "rows": 461,
   "rows_by_catalog_label": {
    "crash_or_undefined_behaviour": 68,
