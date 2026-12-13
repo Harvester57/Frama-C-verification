@@ -147,6 +147,19 @@ To confirm at the start of this phase:
    | libc contracts | an `ensures` contradicted by a conforming implementation's concrete behaviour |
 
    Anything else is `crash`, `hang`, `precision`, `rejects-valid-code`, `api-invariant`, `spec-disagreement`, or `cosmetic`.
+
+   Owner clarifications of 2026-12-13, applied to every relabel batch:
+   - **Proved false statements.** A false closed statement or lemma, or `ensures \false` under a
+     satisfiable precondition, proved on a sound WP or kernel model is soundness evidence even when
+     no program can run it. Options the WP manual documents as unsound (`Typed+cast`) do not count,
+     and neither do tool or Why3 errors: a Why3 type mismatch is `crash`.
+   - **Missing alarms.** For an analyzer that emits alarms (RTE, Eva, CIL constant folding), a
+     missing alarm on undefined behaviour is a soundness defect. The evidence is one concrete run
+     whose prefix is free of UB, whose first UBSan, ASan or MSan report is genuine ISO C UB at the
+     targeted operation, and at whose site Frama-C emits no alarm. These rows are not
+     `soundness_outside_iso_c`.
+   - **Floating point.** Float witnesses on x86_64 follow IEC 60559 (C11 Annex F). A witness that
+     needs an opt-in option is `reach:non-default`.
 7. **Test-oracle attribution (staged ablation).** Replace the prose allowlists in `dropin-integration/*/ptests_classification.json` by ablation in two tiers:
    - **Tier 1 (layer-level, mandatory):** for each of the 16 patch layers, verify that the set of ptest oracle changes it introduces equals the set attributed to it.
    - **Tier 2 (issue-level, selective):** for any issue credited with five or more oracle changes (for example `#243`, `#127`, `#402`), revert that issue's hunks (located through `ledger/hooks.json`) when cleanly separable and confirm the changes disappear. Where an issue shares overlapping hunks across layers (for example `plugins/wp/src/Cfloat.ml`, `src/lib/dune`, `plugins/wp/src/dune`), record it explicitly as `layer-attributed (entangled hunks)` rather than forcing broken partial reverts. Categories come from the defect's ledger impact.
@@ -347,3 +360,21 @@ New end-to-end checks:
      independent agent digests to the Phase 4 shortlist first.
    - Moved the unified Track B base image ahead of Phase 6 and scoped the ratchet to Class A counts
      and zero `A -> B/C/D` regressions rather than raw total extraction roots.
+10. **Phase 3 step 1, owner decisions on the triage of the filed packages (2026-12-13).** The triage
+    is `../frama-c/docs/upstream/frama-c/triage-filed-packages-2026-12-12.md`.
+    - Batch 1 (close pub/frama-c!130, close GitHub #3, #4 and #229 as fixed upstream, `#277` and
+      `#376` to `upstream-drafted`) and Batch 4a (tracking-label and link corrections, status lines
+      of 80 issue bodies, `soundness` removed from 21 issues) were approved and executed on
+      2026-12-13.
+    - Batch 4b (`evidence:*`, `reach:*`, `impact:*`) waits until the ledger imports the triage runs
+      and computes those labels. Batch 3 (upstream text amendments) waits for the driver reruns, so
+      each merge request is amended once; pub/frama-c!115 is not amended.
+    - The proved-false-statement, missing-alarm and floating-point rules are written into step 6.
+    - Package 194 drops its `Typed+cast` item (`#178`) and its pointer-to-pointer item (half of
+      `#177`) before pub/frama-c!124 is amended.
+    - Where a reproducer does not show the value or the path, a minimal driver is written and run
+      offline before the class is set. A row is downgraded only when no clean command-line witness
+      exists (`reach:api-only`). A volatile access a native run cannot observe is recorded from the
+      generated assembly.
+    - Rebasing E-ACSL packages 24 and 238 onto upstream `a810fbaa11` is deferred.
+    - AGENTS.md Section 1 stays: no severity label is assigned by hand.
