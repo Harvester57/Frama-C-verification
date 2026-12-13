@@ -705,17 +705,17 @@ let test_canonical_subtrees_and_comp_scaling () =
         the ratio stays near 1.  An MC.add that recomputes compositional_bool
         by walking the subtree instead (every leaf is false here, so an OR
         cannot stop early) does O(N) work per insertion and O(N^2) for the
-        loop: its ratio grows with N, and at N = 4096 it lies far above 1.80.
+        loop: its ratio grows with N, and at N = 4096 it lies well above 1.80.
         The bound also rejects a constant overhead of MC.add over M.add above
         80%.
 
         How it is measured.  One loop takes a few milliseconds at most, about
         as long as the share of a processor the scheduler gives a process on a
-        loaded machine.  Timed by the wall clock, a loop then counts every
-        interval in which the process waited for a processor: on a shared CI
+        loaded machine.  Timed by the wall clock, a loop also counts every
+        interval in which the process waited for a processor.  On a shared CI
         runner, with the other checks of the fork assessment running beside
-        this suite, a single wall-clock sample of each loop of the O(1)
-        implementation exceeded the bound, and even the fastest of several
+        this suite, one wall-clock sample of each loop put the O(1)
+        implementation above the bound, and even the fastest of several
         wall-clock samples depends on which loop happened to run once without
         being preempted.  Each loop is therefore timed by the processor time
         of the process (Sys.time), which does not advance while the process
