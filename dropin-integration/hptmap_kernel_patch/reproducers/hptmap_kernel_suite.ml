@@ -709,33 +709,39 @@ let test_canonical_subtrees_and_comp_scaling () =
         The bound also rejects a constant overhead of MC.add over M.add above
         80%.
 
-        How it is measured.  One loop takes about a millisecond, so a single
-        timing of each loop follows whatever else the machine runs: on a
-        shared CI runner, with the other checks of the fork assessment running
-        beside this suite, one such sample of the O(1) implementation exceeded
-        the bound.  Each loop is therefore timed [scale_reps] times, the two
-        loops interleaved with their order alternated, and the ratio divides
-        the fastest MC.add loop by the fastest M.add loop (not the fastest of
-        the per-repetition ratios, which a slowed M.add sample would lower).
-        Load, preemption and GC slices only add time, so the fastest sample is
-        the closest to the loop's own cost and one undisturbed sample of each
-        loop suffices, while a slowdown of MC.add itself is in every sample,
-        the fastest included.  Each repetition inserts its own odd values, so
-        no hash-consed node of an earlier repetition is reused and every leaf
-        stays false, and starts after a Gc.full_major outside the timed region,
-        so every sample starts from the same heap state. *)
+        How it is measured.  One loop takes a few milliseconds at most, about
+        as long as the share of a processor the scheduler gives a process on a
+        loaded machine.  Timed by the wall clock, a loop then counts every
+        interval in which the process waited for a processor: on a shared CI
+        runner, with the other checks of the fork assessment running beside
+        this suite, a single wall-clock sample of each loop of the O(1)
+        implementation exceeded the bound, and even the fastest of several
+        wall-clock samples depends on which loop happened to run once without
+        being preempted.  Each loop is therefore timed by the processor time
+        of the process (Sys.time), which does not advance while the process
+        waits, and [scale_reps] times, the two loops interleaved with their
+        order alternated.  The ratio divides the fastest MC.add loop by the
+        fastest M.add loop (not the fastest of the per-repetition ratios,
+        which a slowed M.add sample would lower): what processor time still
+        picks up from other work, such as cache and memory contention, only
+        adds time, so the fastest sample is the closest to the loop's own
+        cost, while a slowdown of MC.add itself is in every sample, the
+        fastest included.  Each repetition inserts its own odd values, so no
+        hash-consed node of an earlier repetition is reused and every leaf
+        stays false, and starts after a Gc.full_major outside the timed
+        region, so every sample starts from the same heap state. *)
   let n_scale = 4096 in
   let scale_reps = 15 in
   let keys = Array.init n_scale (fun i -> (i * 13) + 1) in
   let time_build add empty rep =
     let base = 2 * n_scale * rep in
     Gc.full_major ();
-    let t0 = Unix.gettimeofday () in
+    let t0 = Sys.time () in
     let m = ref empty in
     for i = 0 to n_scale - 1 do
       m := add keys.(i) (base + (2 * i) + 1) !m
     done;
-    let dt = Unix.gettimeofday () -. t0 in
+    let dt = Sys.time () -. t0 in
     (dt, !m)
   in
   let best_plain = ref infinity and best_comp = ref infinity in
