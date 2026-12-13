@@ -18,8 +18,8 @@
    "executed_run": null,
    "id": "live_free_dangling",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 59,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -82,8 +82,12 @@
    ],
    "title": "free() does not remove the keys whose value points into the freed base; the stale value masks the dangling-pointer alarm of the cvalue domain.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -111,8 +115,8 @@
    "executed_run": null,
    "id": "live_memexec_merge_crash",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 58,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -176,8 +180,11 @@
    ],
    "title": "Mem_exec replay merges the cached keys into a state that already binds one of them; K2V.merge aborts on its 'assert false' decide function.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -205,8 +212,8 @@
    "executed_run": null,
    "id": "live_memexec_stale_reuse",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 57,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -269,8 +276,12 @@
    ],
    "title": "Mem_exec replay re-injects a key of the cached call whose value no longer holds; the analysis then loses the only real execution.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -298,8 +309,8 @@
    "executed_run": null,
    "id": "live_recursive_finalize_stale",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 60,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -362,8 +373,12 @@
    ],
    "title": "A key created in the inner instance of a recursive call over the caller's locals survives finalize_call and contradicts the caller's later writes.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -391,8 +406,8 @@
    "executed_run": null,
    "id": "live_recursive_start_stale",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 61,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -455,8 +470,12 @@
    ],
    "title": "A key whose zone covers the caller's locals is kept by start_call on a recursive call; the inner instance writes those locals through an alias and the key goes stale.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

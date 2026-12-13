@@ -70,17 +70,27 @@
      "reproduced_and_fixed": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "4-backcast"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-12, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",
    "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_fval_backward_cast",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 4,
+   "issue_source": "adapter",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -113,8 +123,12 @@
    "stage_script_calls": [],
    "title": "backward_cast Double->Single [-inf..+inf]: Frama-C applies next_float(-inf)/prev_float(+inf) and drops +-inf",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

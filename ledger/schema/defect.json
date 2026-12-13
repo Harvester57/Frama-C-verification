@@ -41,7 +41,7 @@
    "properties": {"path": {"type": "string"}, "list": {"type": "string"}}
   },
   "issue": {"type": ["integer", "null"], "minimum": 1},
-  "issue_source": {"enum": ["report", "catalog", null]},
+  "issue_source": {"enum": ["report", "adapter", "catalog", "issue-body", "package-case", null]},
   "upstream_site": {
    "type": "object",
    "additionalProperties": false,
@@ -93,7 +93,7 @@
       "properties": {
        "role": {"enum": ["reproducer", "control"]},
        "kind": {"enum": ["cli", "probe", "macro", "file-only", "other"]},
-       "source": {"enum": ["manifest", "report"]},
+       "source": {"enum": ["manifest", "report", "package-case"]},
        "text": {"type": ["string", "null"]},
        "argv": {"type": ["array", "null"], "items": {"type": "string"}},
        "env": {"type": "object", "additionalProperties": {"type": "string"}},

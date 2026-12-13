@@ -18,8 +18,8 @@
    "executed_run": null,
    "id": "live_addr_field_stale",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 21,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -82,8 +82,12 @@
    ],
    "title": "&ptr->y stale address-of equality after ptr = &s3 (equality.ml:248-252, hcexprs.ml:136-137)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -111,8 +115,8 @@
    "executed_run": null,
    "id": "live_addr_index_stale",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 21,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -175,8 +179,12 @@
    ],
    "title": "&a[i] stale address-of equality after i = i + 1 (equality.ml:248-252, hcexprs.ml:136-137)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -204,8 +212,8 @@
    "executed_run": null,
    "id": "live_rec_unscope_modified_zone",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 22,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -268,8 +276,12 @@
    ],
    "title": "Recursive call mutating caller local via pointer under default -eva-equality-through-calls formals (and none) drops modified_zone on unscope (equality_domain.ml:261-265,501-515)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -297,8 +309,8 @@
    "executed_run": null,
    "id": "live_startof_stale",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 21,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -361,8 +373,12 @@
    ],
    "title": "StartOf m[i] stale address-of equality after i = i + 1 (equality.ml:248-252, hcexprs.ml:136-137)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

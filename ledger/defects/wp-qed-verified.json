@@ -19,8 +19,8 @@
    "executed_run": null,
    "id": "arith_pow_neg_zero",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 157,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -110,8 +110,11 @@
    ],
    "title": "Qed proves \\pow(0.0,0.0)==1.0 && \\pow(-1.0,1.0)==-1.0 without a > 0.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -856,17 +859,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "158-lslcmp"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bw_lsl_cmp_nonzero",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 158,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -955,8 +968,12 @@
    ],
    "title": "Qed proves ((1|x) << 1) <= ((1|x) << 2), false at x = -2 (-2 > -4).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -985,8 +1002,8 @@
    "executed_run": null,
    "id": "bw_lsl_cst_neg_shift",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 160,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1076,8 +1093,11 @@
    ],
    "title": "Qed proves \\forall k; (1 << k) != 0 without k >= 0 guard.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1106,8 +1126,8 @@
    "executed_run": null,
    "id": "bw_shift_overflow_crash",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 161,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1197,8 +1217,11 @@
    ],
    "title": "smp_shift raises uncaught Z.Overflow (exit code 125) on 1 << 2^62.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1227,8 +1250,8 @@
    "executed_run": null,
    "id": "flt_bool_if_why3_error",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 167,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1318,8 +1341,11 @@
    ],
    "title": "if(x) on float emits ill-typed Why3 (Type mismatch between ieee_float.Float32.t and int).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1348,8 +1374,8 @@
    "executed_run": null,
    "id": "flt_cfloat_mlw_nan_false",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 164,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1439,8 +1465,12 @@
    ],
    "title": "cfloat.mlw total conversion axioms prove !\\is_NaN((double)x) when \\is_NaN(x).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1469,8 +1499,8 @@
    "executed_run": null,
    "id": "flt_cfloat_mlw_neg0_false",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 164,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1560,8 +1590,12 @@
    ],
    "title": "cfloat.mlw f32_to_f64 equates -0.0f and +0.0f via real 0.0, proving \\false.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1590,8 +1624,8 @@
    "executed_run": null,
    "id": "flt_cfloat_mlw_overflow_false",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 164,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1681,8 +1715,12 @@
    ],
    "title": "cfloat.mlw to_f32_plus_infinity contradicts f64_to_f32 on 0x1.fffffe8p127, proving \\false.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1711,8 +1749,8 @@
    "executed_run": null,
    "id": "flt_cfloat_mlw_sign_nan_false",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 165,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -1802,8 +1840,12 @@
    ],
    "title": "cfloat.mlw 2-constructor sign axiom proves \\false on NaN.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1824,17 +1866,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "162-negzero"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_neg_zero_div",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 162,
+   "issue_source": "issue-body",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1923,8 +1975,12 @@
    ],
    "title": "WP proves 1.0f / (-0.0f) == +inf (IEEE-754 ground truth is -inf).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1945,17 +2001,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "162-negzero"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_neg_zero_mul",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 162,
+   "issue_source": "issue-body",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -2044,8 +2110,12 @@
    ],
    "title": "WP proves 1.0f / ((-1.0f) * 0.0f) == +inf (IEEE-754 ground truth is -inf).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2066,17 +2136,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "166-rounddir"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_round_rtz_overflow",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 166,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2165,8 +2245,12 @@
    ],
    "title": "cfloat.mlw proves \\is_plus_infinity(\\round_float(\\ToZero, 2^128)) (should be FLT_MAX).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2187,17 +2271,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "168-2drev"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_2d_array_reversal",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 168,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2286,8 +2380,12 @@
    ],
    "title": "getmatrix reverses 2D indices for MemLoader, proving s.a[0][1] == 2 instead of 1.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2308,17 +2406,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "171-range"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_addr_range_drop_offset",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 171,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2407,8 +2515,12 @@
    ],
    "title": "MemAddr.range drops +5 offset on semi-infinite range, proving !\\separated(a+2,(a+5)+(0..)).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2429,17 +2541,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "169-oob"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_array_oob_framed_false",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 169,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2528,8 +2650,12 @@
    ],
    "title": "Unconditional MemLoader Array_get contradicts Array_framed on OOB index, proving \\false.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2550,17 +2676,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "170-rank"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "crash"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_chunk_rank_u128_f32",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "crash",
+   "issue": 170,
+   "issue_source": "issue-body",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -2649,8 +2785,11 @@
    ],
    "title": "MemTyped Chunk.rank maps UInt128 and M_f32 to rank 9, causing Why3 Float32.t vs int error.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2679,8 +2818,8 @@
    "executed_run": null,
    "id": "mem_layout_fits_ptr_ptr",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 177,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -2770,8 +2909,12 @@
    ],
    "title": "Default Typed Layout.fits conflates int** and char**, proving x == 1 after **qq = 0.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2792,17 +2935,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "177-pad"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_layout_fits_tail_pad",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 177,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2891,8 +3044,12 @@
    ],
    "title": "Default Typed Layout.fits ignores struct tail padding, proving o1.c == 4 (actual 7).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2913,17 +3070,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "174-refinit"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_ref_always_init_false",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 174,
+   "issue_source": "issue-body",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -3012,8 +3179,12 @@
    ],
    "title": "Typed+ref assumes CREF pointee always initialized, proving \\false from !\\initialized(p).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -3042,8 +3213,8 @@
    "executed_run": null,
    "id": "mem_typed_cast_type_pun",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 178,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -3133,8 +3304,11 @@
    ],
    "title": "Typed+cast splits unsigned/signed int heaps, proving x == 1 after *(unsigned*)&x = 2.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -3155,17 +3329,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "175-obj"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_typed_obj_drops_len",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 175,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3254,8 +3438,12 @@
    ],
    "title": "MemTyped s_valid OBJ drops range length, proving \\object_pointer(p+(0..1000)) from \\valid(p).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -3276,17 +3464,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "172-2drange"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_var_2d_range_check",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 172,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3375,8 +3573,12 @@
    ],
    "title": "MemVar range_check passes outer dim 3 into inner check, proving OOB \\valid(a[2]+(0..11)).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -3397,17 +3599,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "176-constlocal"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_var_const_local_valid",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 176,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3496,8 +3708,12 @@
    ],
    "title": "MemVar valid_base omits const check on local var, proving both \\valid(&x) and !\\valid(p).",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -3518,17 +3734,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "173-loccmp"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "mem_var_loc_compare_lt",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "spec-disagreement",
+   "issue": 173,
+   "issue_source": "issue-body",
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3617,8 +3843,11 @@
    ],
    "title": "MemVar loc_compare proves &x < &y && &y < &x for distinct globals.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

@@ -24,6 +24,10 @@
 #   falsity        for closed-false: "argument" when the run prints the facts an argument from the ACSL
 #                  definitions uses, rather than a violation it observes
 #   note           why the case is written as it is
+#   rows           the defect-ledger rows ("stage:id") whose defect the case shows. Needed when the
+#                  issue reaches more than one row: only the rows named take the class
+#   stage          for an issue that no stage report lists: the stage whose domain the issue names.
+#                  The ledger then writes a row for the case in that stage's file
 #
 # The cases were first run by delegated sessions on 2026-12-13 and are rerun by package_runs.py.
 
@@ -704,6 +708,7 @@ issue = 211
 package = 57
 case = 'wchar'
 rule = 'run-violates'
+stage = "cil-verified"
 driver = '57/211-wchar-driver.c'
 frama_c = ['-no-unicode', '-eva', '211-wchar-driver.c']
 frama_c_checks = [
@@ -1006,6 +1011,7 @@ issue = 177
 package = 194
 case = 'pad (tail padding)'
 rule = 'closed-false'
+rows = ["wp-qed-verified:mem_layout_fits_tail_pad"]
 driver = '194/v177.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', 'v177.c', '-then', '-report']
 frama_c_checks = [

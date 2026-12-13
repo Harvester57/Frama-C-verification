@@ -4,6 +4,10 @@
 
 The snapshot is the only source for issue counts in generated documents. A ledger build never
 contacts GitHub, so the date is passed explicitly and stored with the data.
+
+With the state and the labels, each issue keeps the names its body writes in backticks that look like
+a file name or an identifier (`NAMED`): the defect ledger links a row with no issue to the one issue
+whose body names the row's id or one of its source files.
 """
 
 from __future__ import annotations
@@ -16,6 +20,12 @@ import sys
 import ledgerlib
 
 REPO = "Harvester57/Frama-C-verification"
+# A backticked name with no space: a file name or an identifier of seven characters or more.
+NAMED = re.compile(r"`([A-Za-z_][\w.\-]{6,})`")
+
+
+def named(body: str | None) -> list[str]:
+    return sorted(set(NAMED.findall(body or "")))
 
 
 def main(argv: list[str]) -> int:
@@ -23,13 +33,19 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     raw = subprocess.run(
-        ["gh", "issue", "list", "--repo", REPO, "--state", "all", "--limit", "5000", "--json", "number,state,labels"],
+        ["gh", "issue", "list", "--repo", REPO, "--state", "all", "--limit", "5000", "--json",
+         "number,state,labels,body"],
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8")
     issues = sorted(
         (
-            {"number": i["number"], "state": i["state"], "labels": sorted(lb["name"] for lb in i["labels"])}
+            {
+                "number": i["number"],
+                "state": i["state"],
+                "labels": sorted(lb["name"] for lb in i["labels"]),
+                "named": named(i.get("body")),
+            }
             for i in json.loads(raw)
         ),
         key=lambda i: i["number"],

@@ -82,8 +82,8 @@
    "executed_run": null,
    "id": "bug_lmap_add_binding_exact_multibase",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 14,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -117,8 +117,12 @@
    "stage_script_calls": [],
    "title": "Cvalue.Model.add_binding ~exact:true keeps the strong update for an imprecise location (lmap.ml add_binding never intersects exact with Locations.cardinal_zero_or_one, unlike paste_offsetmap): on {g32+0, l32+0} the untouched base reads {5} although it concretely still holds 1; on g32+{0,8} byte 1 re",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -146,8 +150,8 @@
    "executed_run": null,
    "id": "bug_lmap_bitwise_add_binding_loc_exact_imprecise",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 15,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -181,8 +185,12 @@
    "stage_script_calls": [],
    "title": "Lmap_bitwise.add_binding_loc ~exact:true writes strongly through imprecise locations: from a state where every bit of g64 and g32 is true, writing false through g64+[0..32] (32 bits), {g32+0, g64+0} (8 bits) or g64+{0,32} (8 bits) clears bits that a concrete execution leaves untouched. Witness: Make",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -274,8 +282,8 @@
    "executed_run": null,
    "id": "bug_lmap_bitwise_is_included_fast_path",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 13,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -309,8 +317,12 @@
    "stage_script_calls": [],
    "title": "With default_is_bottom = false (default = true) a missing base means all bits true, but the Hptmap fast path decide_fast_inclusion answers true whenever the left subtree is empty, so decide_snd (default <= right binding) is never called for bases bound only on the right: is_included empty {g32 = fal",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -338,8 +350,8 @@
    "executed_run": null,
    "id": "bug_lmap_merge_into_top",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 16,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -373,8 +385,12 @@
    "stage_script_calls": [],
    "title": "Lmap.merge ~into:Top t returns t: merging an empty map into Top yields the empty map (every Var base uninitialized), dropping every state Top described (lmap_sig.ml: merge adds the bindings of t into into). Witness: Cvalue.Model.merge ~into:Cvalue.Model.top Cvalue.Model.empty_map",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -469,8 +485,8 @@
    "executed_run": null,
    "id": "bug_lmap_paste_size0_garbled_dst",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 17,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -504,8 +520,12 @@
    "stage_script_calls": [],
    "title": "Pasting a 0-bit offsetmap (memcpy of 0 bytes, a no-op in C) through a garbled destination Top({g32,g64}) makes the whole state Bottom: find_imprecise on the 0-size validity returns Bottom and the result is reported as unreachable. Witness: a reachable state binding every valid base; paste_offsetmap ",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -597,8 +617,8 @@
    "executed_run": null,
    "id": "bug_locations_overlaps_partial_prefix",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 12,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -632,8 +652,12 @@
    "stage_script_calls": [],
    "title": "Locations.overlaps ~partial:true returns false for bits 0..7 vs bits 0..15 of the same base, which overlap without being equal (locations.mli: partial must return true when the locations may overlap without being equal). Witness: Locations.overlaps ~partial:true (g32, bit offset 0, size 8) (g32, bit",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

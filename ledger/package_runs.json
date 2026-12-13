@@ -1252,6 +1252,9 @@
     }
    },
    "reach": "default",
+   "rows": [
+    "wp-qed-verified:mem_layout_fits_tail_pad"
+   ],
    "rule": "closed-false",
    "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
@@ -2689,6 +2692,7 @@
    "reach": "default",
    "rule": "run-violates",
    "shown_by": "run-violates: a clean run",
+   "stage": "cil-verified",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "229-tacovf": {

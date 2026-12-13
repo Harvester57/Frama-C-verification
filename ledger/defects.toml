@@ -23,6 +23,9 @@
 #                printed with the tier. Only then can the replay of the stage's script give its rows
 #                tier `probe`. A script that copies the mark into its report gets no such entry.
 #                Once the file changes the entry stops counting.
+#   issues       { <row id> = { issue, reading } }: the GitHub issue of a row whose report gives none,
+#                where no catalog row and no single issue body names the row. `reading` says what in
+#                the issue and in the row ties them; the entry is reviewed like a manifest reading.
 #
 # `wp_common`, `common_flags` and the reading of a manifest transcribe `run_case` of each stage's
 # `diff/diff_driver.py`. Read by
@@ -112,3 +115,12 @@ manifest = "diff/live/manifest.json"
 [stages.eva-gap-verified]
 manifest = "diff/live/manifest.json"
 common_flags = "eva"
+
+# Read on 2026-12-13. The probe row of fval-verified carries no issue, no catalog row names it with
+# one, and no issue body names its id.
+[stages.fval-verified.issues.bug_fval_backward_cast]
+issue = 4
+reading = """
+#4 names `Float_interval.backward_cast` on a Double -> Single cast of [-inf..+inf] that drops both
+infinities. The row's `op` is `backward_cast`, its description the same cast and interval, and its
+Frama-C output [-DBL_MAX..+DBL_MAX]."""

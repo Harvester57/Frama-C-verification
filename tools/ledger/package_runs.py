@@ -510,7 +510,7 @@ def import_run(run_dir: Path) -> dict[str, Any]:
             "driver_sha256": inputs.get(driver), "reach": reach, "opt_in": opt_in,
             "evidence": evidence, "control_passed": control,
             "impact": "soundness" if obs["met"] else case.get("otherwise"),
-        } | obs
+        } | {k: case[k] for k in ("rows", "stage") if k in case} | obs
     for case_id, case in record["cases"].items():
         issue = record["issues"].setdefault(str(case["issue"]), {"cases": []})
         issue["cases"].append(case_id)

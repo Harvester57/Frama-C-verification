@@ -18,8 +18,8 @@
    "executed_run": null,
    "id": "live_hcexprs_signed_zero",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 117,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -82,8 +82,12 @@
    ],
    "title": null,
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -111,8 +115,8 @@
    "executed_run": null,
    "id": "live_inout_call_args",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 114,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -175,8 +179,12 @@
    ],
    "title": null,
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -204,8 +212,8 @@
    "executed_run": null,
    "id": "live_inout_entry_initializers",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 116,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -268,8 +276,12 @@
    ],
    "title": null,
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -297,8 +309,8 @@
    "executed_run": null,
    "id": "live_inout_recursive_copies",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 115,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -361,8 +373,12 @@
    ],
    "title": null,
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

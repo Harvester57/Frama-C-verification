@@ -19,8 +19,8 @@
    "executed_run": null,
    "id": "bug_gauges_absolute_pointer_wrap",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 19,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -129,8 +129,12 @@
    ],
    "title": "With -warn-unsigned-overflow the range check of pointer-typed results is skipped, but Eva emits no alarm for pointer arithmetic and wraps absolute addresses modulo 2^64 in the cvalue domain. The gauge of a pointer stepped below address 0 denotes negative integers, its intersection with the wrapped c",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -159,8 +163,8 @@
    "executed_run": null,
    "id": "bug_gauges_pointer_narrow_cast",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 18,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -267,8 +271,12 @@
    ],
    "title": "A cast of a tracked pointer to an integer type narrower than a pointer keeps the gauge of the pointer: the narrow variable is given the value &a + offset. A later widening conversion then yields the full address again, so a comparison of the truncated value with the pointer is evaluated as always tr",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

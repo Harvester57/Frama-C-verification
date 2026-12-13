@@ -2693,20 +2693,20 @@
    "formula": "issues of the snapshot named by a row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 379
+   "value": 428
   },
   "defects.issues_reached_by_no_row": {
    "formula": "issues of the snapshot named by no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 65
+   "value": 16
   },
   "defects.issues_reached_by_no_row.numbers": {
    "formula": "numbers of the issues of the snapshot that no row names",
    "kind": "computed",
    "source": "ledger/summary.json",
    "value": {
-    "numbers": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 23 24 25 26 27 28 29 30 31 57 58 59 60 61 114 115 116 117 157 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 180 181 211 298 420 421 440 441 442 444"
+    "numbers": "1 2 3 5 6 7 23 180 181 298 420 421 440 441 442 444"
    }
   },
   "defects.record.both": {
@@ -2731,7 +2731,7 @@
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 201
+   "value": 202
   },
   "defects.record.stage_script": {
    "formula": "rows with that record",
@@ -2740,10 +2740,10 @@
    "value": 271
   },
   "defects.rows": {
-   "formula": "rows of the stages' differential reports",
+   "formula": "rows of the defect ledger: the rows of the stages' differential reports and the rows written from a package case",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 489
+   "value": 490
   },
   "defects.rows.acsl-typing-verified": {
    "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
@@ -2810,9 +2810,9 @@
    "kind": "computed",
    "source": "ledger/defects/cil-verified.json",
    "value": {
-    "identifiers": "bug_const_subst_volatile bug_const_subst_zero_fallback bug_constexpr_lnot_logic_rejected bug_constfold_absorb_ub bug_constfold_int_to_float_double_round bug_constfold_logical_unnormalized bug_constfold_overflow_wrap bug_desig_brace_reinit_stale bug_hexfloat_single_double_round bug_packed_zero_width_bitfield_layout bug_sizeof_vla_call_rejected bug_union_multi_designator_rejected",
-    "issues": "204 203 208 200 201 210 199 205 202 209 207 206",
-    "labels": "           "
+    "identifiers": "bug_const_subst_volatile bug_const_subst_zero_fallback bug_constexpr_lnot_logic_rejected bug_constfold_absorb_ub bug_constfold_int_to_float_double_round bug_constfold_logical_unnormalized bug_constfold_overflow_wrap bug_desig_brace_reinit_stale bug_hexfloat_single_double_round bug_packed_zero_width_bitfield_layout bug_sizeof_vla_call_rejected bug_union_multi_designator_rejected package-211-wchar",
+    "issues": "204 203 208 200 201 210 199 205 202 209 207 206 211",
+    "labels": "            "
    }
   },
   "defects.rows.cvalue-verified": {
@@ -2821,7 +2821,7 @@
    "source": "ledger/defects/cvalue-verified.json",
    "value": {
     "identifiers": "bug_cvalue_backward_binop_float bug_cvalue_cast_int_to_float_inverse_int bug_cvalue_cast_int_to_int_float bug_cvalue_forward_assume_pointer_float bug_cvalue_forward_binop_int_float bug_cvalue_merge_distinct_bits_float bug_int_val_forward_comp bug_ival_narrow_zero_neg_zero",
-    "issues": "",
+    "issues": "20 8",
     "labels": "crash crash crash soundness_alarm_defect crash crash precision_defect soundness_lattice_violation"
    }
   },
@@ -2861,7 +2861,7 @@
    "source": "ledger/defects/engine-verified.json",
    "value": {
     "identifiers": "bug_alarmset_combine_noncanonical bug_stale_status_after_tuning_revert",
-    "issues": "",
+    "issues": "11",
     "labels": "precision_defect soundness"
    }
   },
@@ -2871,7 +2871,7 @@
    "source": "ledger/defects/equality-verified.json",
    "value": {
     "identifiers": "live_addr_field_stale live_addr_index_stale live_rec_unscope_modified_zone live_startof_stale",
-    "issues": "",
+    "issues": "21 21 22 21",
     "labels": "   "
    }
   },
@@ -2931,7 +2931,7 @@
    "source": "ledger/defects/fval-verified.json",
    "value": {
     "identifiers": "bug_fval_backward_add bug_fval_backward_cast bug_fval_backward_sub",
-    "issues": "",
+    "issues": "4",
     "labels": "  "
    }
   },
@@ -2941,7 +2941,7 @@
    "source": "ledger/defects/gauges-verified.json",
    "value": {
     "identifiers": "bug_gauges_absolute_pointer_wrap bug_gauges_pointer_narrow_cast",
-    "issues": "",
+    "issues": "19 18",
     "labels": "soundness_outside_iso_c soundness"
    }
   },
@@ -2971,7 +2971,7 @@
    "source": "ledger/defects/inout-sign-verified.json",
    "value": {
     "identifiers": "live_hcexprs_signed_zero live_inout_call_args live_inout_entry_initializers live_inout_recursive_copies",
-    "issues": "",
+    "issues": "117 114 116 115",
     "labels": "   "
    }
   },
@@ -3041,7 +3041,7 @@
    "source": "ledger/defects/model-verified.json",
    "value": {
     "identifiers": "bug_base_offset_for_validity_bitfield_false bug_lmap_add_binding_exact_multibase bug_lmap_bitwise_add_binding_loc_exact_imprecise bug_lmap_bitwise_bottom_top_zone bug_lmap_bitwise_is_included_fast_path bug_lmap_merge_into_top bug_lmap_paste_all_invalid_unchanged bug_lmap_paste_size0_garbled_dst bug_lmap_write_empty_base bug_locations_overlaps_partial_prefix bug_memory_zone_of_bases_extra_bit design_bits_to_bytes_under_unaligned design_cvalue_missing_var_is_bottom design_lmap_narrow_allocated_bottom precond_cvalue_reduce_imprecise_loc precond_lmap_bitwise_invalid_base precond_lmap_replace_base_size_mismatch precond_lmap_widen_not_included",
-    "issues": "443",
+    "issues": "14 15 13 16 443 17 12",
     "labels": "crash soundness soundness precision_defect soundness soundness precision_defect soundness precision_defect soundness precision_defect design_assumption design_assumption design_assumption precondition precondition precondition precondition"
    }
   },
@@ -3061,7 +3061,7 @@
    "source": "ledger/defects/multidim-glue-verified.json",
    "value": {
     "identifiers": "bug_multidim_copy_loses_referers bug_multidim_linearity_addrof bug_multidim_memexec_stale_bounds bug_multidim_oracle_addrof_crash bug_multidim_partition_empty_crash bug_multidim_pointer_index_range bug_multidim_scope_drops_referers bug_multidim_union_padding bug_multidim_unsigned_wrap_bound bug_multidim_unsigned_wrap_incr",
-    "issues": "",
+    "issues": "25 30 31 29 28 24 26 27",
     "labels": "soundness soundness soundness crash crash soundness soundness soundness soundness soundness"
    }
   },
@@ -3071,7 +3071,7 @@
    "source": "ledger/defects/multidim-verified.json",
    "value": {
     "identifiers": "bug_multidim_copy_loses_referers bug_multidim_linearity_addrof bug_multidim_memexec_stale_bounds bug_multidim_oracle_addrof_crash bug_multidim_partition_empty_crash bug_multidim_pointer_index_range bug_multidim_scope_drops_referers bug_multidim_union_padding bug_multidim_unsigned_wrap_bound bug_multidim_unsigned_wrap_incr",
-    "issues": "",
+    "issues": "25 30 31 29 28 24 26 27",
     "labels": "soundness soundness soundness crash crash soundness soundness soundness soundness soundness"
    }
   },
@@ -3091,7 +3091,7 @@
    "source": "ledger/defects/octagons-verified.json",
    "value": {
     "identifiers": "bug_octagon_eval_ne_missing bug_octagon_minuspp_unscaled bug_octagon_self_indirect_sub_delta",
-    "issues": "",
+    "issues": "10 9",
     "labels": "  "
    }
   },
@@ -3161,7 +3161,7 @@
    "source": "ledger/defects/symbolic-locs-verified.json",
    "value": {
     "identifiers": "live_free_dangling live_memexec_merge_crash live_memexec_stale_reuse live_recursive_finalize_stale live_recursive_start_stale",
-    "issues": "",
+    "issues": "59 58 57 60 61",
     "labels": "    "
    }
   },
@@ -3211,7 +3211,7 @@
    "source": "ledger/defects/wp-qed-verified.json",
    "value": {
     "identifiers": "arith_pow_neg_zero bug_cfloat_neg_zero_fold bug_cfloat_round_of_real_uncond bug_cint_bittest_neg_k bug_cint_lsl_cmp_nonzero bug_cint_lsl_cst_unconstrained_shift bug_cint_shift_overflow_crash bug_memaddr_int_of_addr_trunc bug_qed_acst_aset_eq bug_qed_acst_subst_alpha bug_qed_consequence_or_imply bw_lsl_cmp_nonzero bw_lsl_cst_neg_shift bw_shift_overflow_crash flt_bool_if_why3_error flt_cfloat_mlw_nan_false flt_cfloat_mlw_neg0_false flt_cfloat_mlw_overflow_false flt_cfloat_mlw_sign_nan_false flt_neg_zero_div flt_neg_zero_mul flt_round_rtz_overflow mem_2d_array_reversal mem_addr_range_drop_offset mem_array_oob_framed_false mem_chunk_rank_u128_f32 mem_layout_fits_ptr_ptr mem_layout_fits_tail_pad mem_ref_always_init_false mem_typed_cast_type_pun mem_typed_obj_drops_len mem_var_2d_range_check mem_var_const_local_valid mem_var_loc_compare_lt",
-    "issues": "162 163 159 158 160 161 179 154 156 155",
+    "issues": "157 162 163 159 158 160 161 179 154 156 155 158 160 161 167 164 164 164 165 162 162 166 168 171 169 170 177 177 174 178 175 172 176 173",
     "labels": "soundness soundness soundness soundness soundness soundness crash soundness soundness soundness soundness soundness soundness crash why3_type_error soundness soundness soundness soundness soundness soundness soundness soundness soundness soundness why3_type_error soundness soundness soundness soundness soundness soundness soundness soundness"
    }
   },
@@ -3235,6 +3235,18 @@
     "labels": "           "
    }
   },
+  "defects.rows_classified": {
+   "formula": "rows whose impact and reachability come from the package runs of their issue",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 42
+  },
+  "defects.rows_from_a_case": {
+   "formula": "rows written from a case of ledger/package_cases.toml, for an issue that no stage report lists",
+   "kind": "computed",
+   "source": "ledger/defects/*.json",
+   "value": 1
+  },
   "defects.rows_under_a_replay_record": {
    "formula": "rows of stages whose script passed a recorded replay of its current inputs and wrote the report in the tree",
    "kind": "computed",
@@ -3242,16 +3254,16 @@
    "value": 483
   },
   "defects.rows_with_an_issue": {
-   "formula": "rows that name an issue, or that one catalog row names",
+   "formula": "rows whose issue comes from their report, a reviewed adapter entry, the single catalog row or the single issue body that names them, or the case they were written from",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 388
+   "value": 456
   },
   "defects.rows_without_an_issue": {
    "formula": "rows with no issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 101
+   "value": 34
   },
   "defects.run_dates": {
    "formula": "days of the runs",
@@ -3350,11 +3362,11 @@
    "value": {
     "call_of_the_stage_script": 12,
     "cli": 0,
-    "none": 12,
+    "none": 13,
     "probe": 0,
-    "rows": 12,
+    "rows": 13,
     "run_by_the_ledger": 0,
-    "with_an_issue": 12
+    "with_an_issue": 13
    }
   },
   "defects.stage.cvalue-verified": {
@@ -3368,7 +3380,7 @@
     "probe": 0,
     "rows": 8,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 2
    }
   },
   "defects.stage.domain-product-verified": {
@@ -3424,7 +3436,7 @@
     "probe": 0,
     "rows": 2,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 1
    }
   },
   "defects.stage.equality-verified": {
@@ -3438,7 +3450,7 @@
     "probe": 0,
     "rows": 4,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 4
    }
   },
   "defects.stage.eva-gap-verified": {
@@ -3522,7 +3534,7 @@
     "probe": 3,
     "rows": 3,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 1
    }
   },
   "defects.stage.gauges-verified": {
@@ -3536,7 +3548,7 @@
     "probe": 0,
     "rows": 2,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 2
    }
   },
   "defects.stage.hptmap-verified": {
@@ -3578,7 +3590,7 @@
     "probe": 0,
     "rows": 4,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 4
    }
   },
   "defects.stage.ival-verified": {
@@ -3676,7 +3688,7 @@
     "probe": 0,
     "rows": 18,
     "run_by_the_ledger": 0,
-    "with_an_issue": 1
+    "with_an_issue": 7
    }
   },
   "defects.stage.mthread-verified": {
@@ -3704,7 +3716,7 @@
     "probe": 0,
     "rows": 10,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 8
    }
   },
   "defects.stage.multidim-verified": {
@@ -3718,7 +3730,7 @@
     "probe": 0,
     "rows": 10,
     "run_by_the_ledger": 10,
-    "with_an_issue": 0
+    "with_an_issue": 8
    }
   },
   "defects.stage.numerors-verified": {
@@ -3746,7 +3758,7 @@
     "probe": 0,
     "rows": 3,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 2
    }
   },
   "defects.stage.offsetmap-verified": {
@@ -3844,7 +3856,7 @@
     "probe": 0,
     "rows": 5,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 5
    }
   },
   "defects.stage.taint-verified": {
@@ -3914,7 +3926,7 @@
     "probe": 0,
     "rows": 34,
     "run_by_the_ledger": 0,
-    "with_an_issue": 10
+    "with_an_issue": 34
    }
   },
   "defects.stage.wp-region-why3-verified": {
@@ -3985,7 +3997,7 @@
    "formula": "rows with no tier",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 362
+   "value": 363
   },
   "defects.tier.probe": {
    "formula": "rows under a replay of their stage's script that computes their mark",

@@ -41,6 +41,10 @@ def issue_link(number: int) -> str:
     return f"[#{number}]({ISSUES_URL}{number})"
 
 
+FROM_A_CASE = "rows written from a case of ledger/package_cases.toml, for an issue that no stage report lists"
+CLASSIFIED = "rows whose impact and reachability come from the package runs of their issue"
+
+
 def _tiers(totals: dict[str, Any]) -> tuple[int, int, int]:
     tiers = totals["evidence_tier"]
     return tiers.get("cli", 0), tiers.get("probe", 0), tiers.get("None", 0)
@@ -49,7 +53,10 @@ def _tiers(totals: dict[str, Any]) -> tuple[int, int, int]:
 def _registered(totals: dict[str, Any], fig: Figures) -> tuple[str, str, str, str]:
     """The row count and the three tier counts, registered once under the same keys wherever they are printed."""
     cli, probe, none = _tiers(totals)
-    rows = fig.add("defects.rows", totals["rows"], DEFECTS, "rows of the stages' differential reports")
+    rows = fig.add(
+        "defects.rows", totals["rows"], DEFECTS,
+        "rows of the defect ledger: the rows of the stages' differential reports and the rows written from a package case",
+    )
     confirmed = fig.add(
         "defects.tier.cli",
         cli,
@@ -67,7 +74,7 @@ def readme_clause(defects: dict[str, Any], fig: Figures) -> str:
     """One clause for the headline table of the root README."""
     rows, confirmed, weaker, without = _registered(defects["totals"], fig)
     return (
-        f"Of the {rows} rows of the stages' differential reports, the ledger ran the reproducer and the control of {confirmed} "
+        f"Of the {rows} rows of the defect ledger, the ledger ran the reproducer and the control of {confirmed} "
         f"on stock Frama-C with each meeting an output its stage commits; {weaker} rest on a replay of their stage's "
         f"script and {without} have no tier ([evidence](./docs/DEFECT_CATALOG.md#evidence-on-record))"
     )
@@ -78,6 +85,8 @@ def readme_table(defects: dict[str, Any], fig: Figures) -> list[str]:
     totals = defects["totals"]
     _rows, confirmed, weaker, without = _registered(totals, fig)
     kinds = totals["rows_by_record_of_a_run"]
+    from_cases = fig.add("defects.rows_from_a_case", totals["rows_written_from_a_package_case"], DEFECTS, FROM_A_CASE)
+    classified = fig.add("defects.rows_classified", totals["rows_classified_by_the_package_runs"], DEFECTS, CLASSIFIED)
     by_ledger = fig.add(
         "defects.record.ledger",
         kinds["a_command_line_run_by_the_ledger"],
@@ -91,12 +100,14 @@ def readme_table(defects: dict[str, Any], fig: Figures) -> list[str]:
         "rows with a recorded call of their stage's script that names a source file only they name",
     )
     return [
-        "The ledger grades the rows of the stages' differential reports, which are not the catalog rows. A row is `cli` when the ledger itself "
+        "The ledger grades the rows of the stages' differential reports, which are not the catalog rows, and the rows written from a case of "
+        f"the package runs for an issue that no report lists ({from_cases}). A row is `cli` when the ledger itself "
         "ran its reproducer and its control on stock Frama-C and each met an output that the stage commits, one of them being something the output "
         "must show. A row is `probe` when its stage's script was replayed, gave no source file to `frama-c`, and computes the mark of the row in a "
-        "file that was read. No impact (soundness, crash, precision) is computed for any row.",
+        f"file that was read. An impact (soundness, crash, precision) and a reachability are computed for {classified} rows, from the runs of "
+        "[`ledger/package_runs.json`](./ledger/package_runs.json) for their issue; no other row has one.",
         "",
-        "| Evidence on record | Rows of the stage reports |",
+        "| Evidence on record | Rows of the ledger |",
         "| :--- | ---: |",
         f"| Tier `cli` | {confirmed} |",
         f"| Tier `probe` | {weaker} |",
@@ -123,8 +134,13 @@ def section(
         return fig.add(f"defects.{key}", value, source, formula)
 
     n_stages = count("stages_with_rows", defects["stages_with_rows"], "stages whose report lists at least one row")
+    from_cases = count("rows_from_a_case", totals["rows_written_from_a_package_case"], FROM_A_CASE)
+    classified = count("rows_classified", totals["rows_classified_by_the_package_runs"], CLASSIFIED)
     with_issue = count(
-        "rows_with_an_issue", totals["rows_with_an_issue"], "rows that name an issue, or that one catalog row names"
+        "rows_with_an_issue",
+        totals["rows_with_an_issue"],
+        "rows whose issue comes from their report, a reviewed adapter entry, the single catalog row or the single issue body "
+        "that names them, or the case they were written from",
     )
     no_issue = count("rows_without_an_issue", len(issues["rows_without_an_issue"]), "rows with no issue")
     reached = count("issues_reached", issues["reached_by_a_row"], "issues of the snapshot named by a row", summary)
@@ -259,8 +275,9 @@ def section(
         "The tables further down are descriptions written by hand; their column headers name the Frama-C version each was written against, and nothing "
         "in them is recomputed. This section is generated from [`../ledger/defects/`](../ledger/defects) by "
         "[`../tools/ledger/render_docs.py`](../tools/ledger/render_docs.py). It grades the rows that the stages' differential reports list "
-        f"(`<stage>/diff/diff_report.json`): {n_rows} rows "
-        f"in {n_stages} stages. A report row and a catalog row are the same defect only where the catalog row quotes the row's identifier.",
+        f"(`<stage>/diff/diff_report.json`) and, for an issue that no report lists, the rows written from a case of the package runs: {n_rows} "
+        f"rows in {n_stages} stages, {from_cases} of them from a case. A report row and a catalog row are the same defect only where the catalog "
+        "row quotes the row's identifier.",
         "",
         f"The runs behind this section used stock Frama-C {version} in an offline container, on {dates}. "
         "The image keeps a source tree; that its `frama-c` was built from that tree is not something a run shows.",
@@ -273,7 +290,9 @@ def section(
         f"source file to `frama-c`, and it computes the mark of the row in a file that was read. The ledger read no output of the run | {weaker} |",
         f"| none | Everything else, by state in the table of each stage below | {without} |",
         "",
-        "No row has an impact (soundness, crash, precision) or a reachability computed. The class shown per row is the label its stage gave it.",
+        f"{classified} rows have an impact (soundness, crash, precision) and a reachability, computed from the runs of "
+        "[`../ledger/package_runs.json`](../ledger/package_runs.json) for their issue by the rules of the alignment plan. For every other row "
+        "the class shown is the label its stage gave it.",
         "",
         *marks,
         "### Records of a run",
@@ -301,11 +320,14 @@ def section(
         "",
         "### Issues",
         "",
-        f"{with_issue} rows name a GitHub issue, or are named by exactly one catalog row that cites one; {no_issue} rows have no issue. "
+        f"{with_issue} rows have a GitHub issue: the one their report names, else the one a reviewed entry of "
+        "[`../ledger/defects.toml`](../ledger/defects.toml) gives, else the one cited by the single catalog row that names them, else the "
+        "single issue whose body names their identifier or one of their source files, or, for a row written from a case, the case's issue; "
+        f"{no_issue} rows have no issue. "
         f"Of the {in_snapshot} issues of the committed snapshot, {reached} are reached by a row and {unreached} by none.",
         "",
         "<details>",
-        "<summary>Issues of the snapshot that no row of a stage report names</summary>",
+        "<summary>Issues of the snapshot that no row of the ledger names</summary>",
         "",
         ", ".join(issue_link(n) for n in issues["of_the_snapshot_reached_by_no_row"]) or "None.",
         "",

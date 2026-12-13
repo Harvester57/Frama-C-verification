@@ -50,6 +50,8 @@ import replays
 CONFIG = "ledger/defects.toml"
 RUNS = "ledger/reproducer_runs.json"
 PACKAGE_RUNS = "ledger/package_runs.json"
+PACKAGE_CASES = "ledger/package_cases.toml"
+PACKAGE_HARNESS = "tools/ledger/package_harness/cases"
 OUTPUT_DIR = "ledger/defects"
 SCHEMA = "ledger/schema/defect.json"
 
@@ -433,6 +435,25 @@ def catalog_citation(rows: list[str], identifier: str) -> tuple[int | None, list
     return (issues[0] if len(issues) == 1 else None), names
 
 
+_WITNESS_PREFIX = re.compile(r"^(?:repro|ctrl|bug|witness)_")
+
+
+def row_names(identifier: str, commands: list[dict[str, Any]], executions: list[dict[str, Any]]) -> set[str]:
+    """The id of a row and the names of its source files, with and without a witness prefix."""
+    names = {identifier}
+    files = [f for c in commands for f in c.get("files") or []] + [e["file"] for e in executions]
+    for path in files:
+        base = path.rsplit("/", 1)[-1]
+        names |= {base, _WITNESS_PREFIX.sub("", base)}
+    return {name for name in names if len(name) >= 7}
+
+
+def body_citation(names_by_issue: dict[int, set[str]], names: set[str]) -> int | None:
+    """The single issue whose body names one of these names in backticks (`snapshot_issues.py`)."""
+    hits = [number for number, named in names_by_issue.items() if names & named]
+    return hits[0] if len(hits) == 1 else None
+
+
 def statement_names(root: Path, stage: str) -> set[str]:
     names: set[str] = set()
     for rel in ledgerlib.tracked_files(root, f"{stage}/rocq/*.v"):
@@ -674,19 +695,31 @@ def record_of(
     labels_by_issue: dict[int, list[str]],
     stage_run: dict[str, Any] | None,
     runs: dict[str, Any],
+    names_by_issue: dict[int, set[str]] | None = None,
 ) -> dict[str, Any]:
     identifier = str(_first(row, (rules["id"],) if rules.get("id") else ID_FIELDS) or "")
     if not identifier:
         raise SystemExit(f"{stage}: a row of `{list_path}` has no id ({sorted(row)[:8]})")
-    issue = _issue(_first(row, ISSUE_FIELDS))
-    cited_issue, cited_names = catalog_citation(catalog, identifier)
-    issue_source = "report" if issue else ("catalog" if cited_issue else None)
-    issue = issue or cited_issue
     if committed is not None:
         commands = [dict(c) for c in committed["commands"]]
         executions = [dict(e) for e in committed["exec"]]
     else:
         commands, executions = report_commands(row), []
+    # Where the issue of a row comes from, first found: the stage's report, a reviewed entry of the
+    # adapter configuration, the single catalog row that names the id, the single issue whose body
+    # names the id or one of the row's source files.
+    issue = _issue(_first(row, ISSUE_FIELDS))
+    cited_issue, cited_names = catalog_citation(catalog, identifier)
+    linked = (rules.get("issues") or {}).get(identifier, {}).get("issue")
+    issue_source = None
+    if issue:
+        issue_source = "report"
+    elif linked:
+        issue, issue_source = int(linked), "adapter"
+    elif cited_issue:
+        issue, issue_source = cited_issue, "catalog"
+    elif names_by_issue and (named := body_citation(names_by_issue, row_names(identifier, commands, executions))):
+        issue, issue_source = named, "issue-body"
     for command in commands:
         if command["source"] == "report" and is_runnable(command):
             where = locate(command, folders.present)
@@ -784,14 +817,20 @@ def record_of(
     }
 
 
-def classify(record: dict[str, Any], package_issues: dict[str, Any]) -> None:
+def classify(
+    record: dict[str, Any], package_issues: dict[str, Any], package_cases: dict[str, Any] | None = None
+) -> None:
     """Impact and reachability of a row whose issue the package runs classify (`package_runs.py`).
 
     The class is computed there, from the cases of `ledger/package_cases.toml` and the rules of Phase 3
-    step 6; a row takes it through its issue. An issue whose cases give several classes and no
-    soundness leaves `impact` empty and lists them. `confirmed` is not touched."""
+    step 6; a row takes it through its issue. When a case of the issue names its rows (`rows`), only
+    those rows take it. An issue whose cases give several classes and no soundness leaves `impact` empty
+    and lists them. `confirmed` is not touched."""
     got = package_issues.get(str(record["issue"])) if record["issue"] else None
     if not got:
+        return
+    named = {r for case in got["cases"] for r in (package_cases or {}).get(case, {}).get("rows", [])}
+    if named and f"{record['stage']}:{record['id']}" not in named:
         return
     impact = got["impact"]
     impacts = [impact] if isinstance(impact, str) else list(impact)
@@ -806,6 +845,71 @@ def classify(record: dict[str, Any], package_issues: dict[str, Any]) -> None:
     }
 
 
+def package_record(
+    stage: str, case_id: str, case: dict[str, Any], run: dict[str, Any], package: dict[str, Any],
+    labels_by_issue: dict[int, list[str]],
+) -> dict[str, Any]:
+    """A row for an issue that no stage report lists, written from its case of `ledger/package_cases.toml`
+    and the run of that case recorded in `ledger/package_runs.json`. Its commands are run by
+    `package_runs.py` in its own container, not by `run_reproducers.py`."""
+    folder = f"{PACKAGE_HARNESS}/{case['driver'].rsplit('/', 1)[0]}"
+    commands = []
+    for key in ("frama_c", "frama_c_2"):
+        if case.get(key):
+            argv = ["frama-c", *case[key]]
+            command = _command("reproducer", "package-case", argv, " ".join(argv))
+            command.update(
+                kind="cli", cwd=folder, copy_root=folder, files=[case["driver"].rsplit("/", 1)[-1]],
+                checks=list(case.get(f"{key}_checks", [])),
+                not_runnable="run by tools/ledger/package_runs.py in its own container",
+            )
+            commands.append(command)
+    checks_met = all(c is True for c in (run.get("frama_c") or {}).get("checks", [])) and run.get("evidence") == "cli"
+    # No tier and no `confirmed`: those need the ledger's own runs of a reproducer and of a control
+    # (`run_reproducers.py`), and the package record keeps hashes and check results, not those runs.
+    # What the case shows is in `classification`.
+    tier, state = None, "not-run"
+    issue = int(case["issue"])
+    github_labels = labels_by_issue.get(issue)
+    cases_part = package.get("parts", {}).get("cases", {})
+    image = package.get("image", {}).get("id")
+    return {
+        "stage": stage,
+        "id": f"package-{case_id}",
+        "title": " ".join((case.get("note") or "").split())[:300] or None,
+        "source": {"path": PACKAGE_RUNS, "list": f"cases.{case_id}"},
+        "issue": issue,
+        "issue_source": "package-case",
+        "upstream_site": {"text": None, "file": None, "function": None, "line": None, "commit": None},
+        "claimed": {"labels": {}, "reproduced": {}, "controls": {}},
+        "impact": None,
+        "evidence_tier": tier,
+        "evidence_state": state,
+        "evidence_note": (
+            f"not run by the ledger's reproducer runner; the case `{case_id}` of {PACKAGE_CASES} "
+            f"(rule {run.get('rule')}) was run by package_runs.py on {cases_part.get('date')}, image {image}: Frama-C checks "
+            f"{'met' if checks_met else 'not met'}, and the package's own patch "
+            f"{'passed' if run.get('control_passed') else 'did not pass'} its reproducer"
+        ),
+        "confirmed": None,
+        "reachability": None,
+        "classification": None,
+        "reproducer": {"commands": commands, "exec": [], "oracle": None, "ub_clean": None},
+        # `executed_run` is a run of the ledger's own runner; the run of the case, with the image id,
+        # is in the record that `classification` names.
+        "executed_run": None,
+        "runs_dropped_as_stale": 0,
+        "stage_run": None,
+        "stage_script_calls": [],
+        "root_cause_group": None,
+        "rocq": {"cited_by_the_catalog": [], "refutation": [], "fix": [], "model_fidelity": None},
+        "upstream": {
+            "github_labels": github_labels,
+            "tracking_label": next((lb for lb in github_labels or [] if lb.startswith("upstream-")), None),
+        },
+    }
+
+
 def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, Any]:
     """Records per stage, the files to write, and the totals for the summary."""
     config = load_config(root)
@@ -815,14 +919,24 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
     catalog = catalog_rows(root)
     snapshot_path = root / ledgerlib.SNAPSHOT_PATH.relative_to(ledgerlib.REPO_ROOT)
     labels_by_issue: dict[int, list[str]] = {}
+    names_by_issue: dict[int, set[str]] = {}
     if snapshot_path.exists():
         for issue in json.loads(ledgerlib.read_text(snapshot_path)).get("issues", []):
             labels_by_issue[issue["number"]] = sorted(issue.get("labels", []))
+            names_by_issue[issue["number"]] = set(issue.get("named", []))
     runs = load_runs(root)
     package_path = root / PACKAGE_RUNS
-    package_issues: dict[str, Any] = (
-        json.loads(ledgerlib.read_text(package_path)).get("issues", {}) if package_path.exists() else {}
-    )
+    package: dict[str, Any] = json.loads(ledgerlib.read_text(package_path)) if package_path.exists() else {}
+    package_issues: dict[str, Any] = package.get("issues", {})
+    package_cases: dict[str, Any] = package.get("cases", {})
+    spec_cases: dict[str, Any] = {}
+    if (root / PACKAGE_CASES).exists():
+        with (root / PACKAGE_CASES).open("rb") as handle:
+            spec_cases = {case["id"]: case for case in tomllib.load(handle).get("case", [])}
+    for stage, rules in config.items():
+        for identifier, entry in (rules.get("issues") or {}).items():
+            if not isinstance(entry.get("issue"), int) or not str(entry.get("reading", "")).strip():
+                raise SystemExit(f"{CONFIG}: stages.{stage}.issues.{identifier} needs an `issue` and a `reading`")
     recorded_calls = replays.load_calls(root)
     scripts: dict[str, dict[str, Any]] = {}
     files: dict[str, dict[str, Any]] = {}
@@ -858,15 +972,19 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                     entry = committed[identifier]
                 records.append(
                     record_of(
-                        stage, path, row, rules, folders, entry, catalog, statements, labels_by_issue, stage_run, runs
+                        stage, path, row, rules, folders, entry, catalog, statements, labels_by_issue, stage_run, runs,
+                        names_by_issue,
                     )
                 )
         for record in records:
-            classify(record, package_issues)
+            classify(record, package_issues, package_cases)
         ids = Counter(r["id"] for r in records)
         repeated = sorted(i for i, n in ids.items() if n > 1)
         if repeated:
             raise SystemExit(f"{stage}: defect ids used by more than one row: {repeated}")
+        unlinked = sorted(set(rules.get("issues") or {}) - set(ids))
+        if unlinked:
+            raise SystemExit(f"{CONFIG}: stages.{stage}.issues names rows the report does not have: {unlinked}")
         absent = sorted(set(committed or {}) - set(ids))
         if absent:
             raise SystemExit(f"{stage}: {rules['manifest']} has defects with no row in the report: {absent}")
@@ -893,6 +1011,32 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         }
         by_stage[stage] = totals_of(records)
         every.extend(records)
+    # An issue the package runs classify and no stage report lists: a row from each of its cases that
+    # names the stage of its domain.
+    reached = {r["issue"] for r in every if r["issue"]}
+    for case_id, case in sorted(spec_cases.items()):
+        stage = case.get("stage")
+        if not stage or int(case["issue"]) in reached:
+            continue
+        key = f"{OUTPUT_DIR}/{stage}.json"
+        if key not in files:
+            raise SystemExit(f"{PACKAGE_CASES}: case {case_id} names `{stage}`, which has no rows file")
+        if case_id not in package_cases:
+            raise SystemExit(f"{PACKAGE_CASES}: case {case_id} has no run in {PACKAGE_RUNS}")
+        record = package_record(stage, case_id, case, package_cases[case_id], package, labels_by_issue)
+        classify(record, package_issues, package_cases)
+        rows = files[key]["defects"]
+        if any(r["id"] == record["id"] for r in rows):
+            raise SystemExit(f"{stage}: defect id {record['id']} already used")
+        rows.append(record)
+        rows.sort(key=lambda r: r["id"])
+        by_stage[stage] = totals_of(rows)
+        every.append(record)
+    known = {f"{r['stage']}:{r['id']}": r for r in every}
+    for case_id, case in sorted(spec_cases.items()):
+        for name in case.get("rows", []):
+            if name not in known or known[name]["issue"] != case["issue"]:
+                raise SystemExit(f"{PACKAGE_CASES}: case {case_id} names row {name}, which is not a row of #{case['issue']}")
     totals = totals_of(every)
     reached = {r["issue"] for r in every if r["issue"]}
     totals["distinct_issues"] = len(reached)
@@ -918,6 +1062,12 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                 "issues_classified": len(package_issues),
                 "rows_classified": sum(1 for r in every if r["classification"]),
                 "issues_classified_with_no_row": sorted(int(i) for i in package_issues if int(i) not in reached),
+                "rows_written_from_a_case": sorted(f"{r['stage']}:{r['id']}" for r in every if r["issue_source"] == "package-case"),
+                "rows_of_a_classified_issue_its_cases_do_not_name": sorted(
+                    f"{r['stage']}:{r['id']}"
+                    for r in every
+                    if r["issue"] and str(r["issue"]) in package_issues and not r["classification"]
+                ),
             },
             "rows_marked_not_reproduced_by_the_stage_script": sorted(
                 f"{r['stage']}:{r['id']}" for r in every if any(v is False for v in r["claimed"]["reproduced"].values())
@@ -1056,6 +1206,8 @@ def totals_of(records: list[dict[str, Any]]) -> dict[str, Any]:
         "rows_with_a_concrete_execution": len(with_exec),
         "ub_clean": dict(sorted(Counter(str(r["reproducer"]["ub_clean"]) for r in with_exec).items())),
         "impact_computed": sum(1 for r in records if r["impact"]),
+        "rows_classified_by_the_package_runs": sum(1 for r in records if r["classification"]),
+        "rows_written_from_a_package_case": sum(1 for r in records if r["issue_source"] == "package-case"),
         "claimed_labels": dict(
             sorted(
                 Counter(

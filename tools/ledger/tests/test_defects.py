@@ -124,12 +124,16 @@ def test_a_tier_exists_only_where_a_run_is_on_record(built: dict[str, Any]) -> N
 
 def test_classification_follows_the_package_record(built: dict[str, Any]) -> None:
     path = defects.ledgerlib.REPO_ROOT / defects.PACKAGE_RUNS
-    issues = json.loads(path.read_text(encoding="utf-8"))["issues"] if path.exists() else {}
+    package = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    issues, cases = package.get("issues", {}), package.get("cases", {})
     for file in built["files"].values():
         for record in file["defects"]:
             got = issues.get(str(record["issue"])) if record["issue"] else None
-            assert (record["classification"] is None) == (got is None), record["id"]
-            if got:
+            named = {r for c in got["cases"] for r in cases[c].get("rows", [])} if got else set()
+            # A case that names its rows classifies only those rows of its issue.
+            expected = got is not None and (not named or f"{record['stage']}:{record['id']}" in named)
+            assert (record["classification"] is not None) == expected, record["id"]
+            if got is not None and expected:
                 assert record["classification"]["cases"] == got["cases"], record["id"]
                 assert record["reachability"] == got["reach"], record["id"]
 
@@ -686,3 +690,58 @@ def test_the_driver_that_runs_in_the_image_needs_only_the_standard_library() -> 
     source = ledgerlib.read_text(ROOT / "tools" / "ledger" / "reproducer_driver.py")
     imported = set(re.findall(r"(?m)^(?:import|from)\s+([\w.]+)", source))
     assert imported == {"json", "os", "shutil", "subprocess", "time", "pathlib"}
+
+
+# ----------------------------------------------------------------------------- where the issue comes from
+
+UNTRACKED = {k: v for k, v in ROW.items() if k != "github_issue"}
+
+
+def linked(row: dict[str, Any], rules: dict[str, Any], names: dict[int, set[str]], catalog: list[str]) -> Any:
+    folders = cast(defects.Folders, FakeFolders())
+    return defects.record_of("s-verified", "live_defects", row, rules, folders, None, catalog, set(), {}, None, {}, names)
+
+
+def test_a_row_takes_the_issue_of_the_single_body_that_names_its_file() -> None:
+    assert defects.row_names("bug_x", [{"files": ["live/repro_long_name.c"]}], []) == {
+        "repro_long_name.c",
+        "long_name.c",
+    }
+    seen = linked(UNTRACKED, {}, {12: {"bug_x.c"}, 13: {"other_name.c"}}, [])
+    assert (seen["issue"], seen["issue_source"]) == (12, "issue-body")
+    # Two bodies name it: no issue is taken.
+    seen = linked(UNTRACKED, {}, {12: {"bug_x.c"}, 13: {"bug_x.c"}}, [])
+    assert (seen["issue"], seen["issue_source"]) == (None, None)
+
+
+def test_the_report_then_the_adapter_then_the_catalog_then_a_body() -> None:
+    adapter = {"issues": {"bug_x": {"issue": 9, "reading": "why"}}}
+    catalog = ["| `bug_x` | [#11](https://example.invalid/11) |"]
+    bodies = {12: {"bug_x.c"}}
+    assert linked(ROW, adapter, bodies, catalog)["issue_source"] == "report"
+    seen = linked(UNTRACKED, adapter, bodies, catalog)
+    assert (seen["issue"], seen["issue_source"]) == (9, "adapter")
+    seen = linked(UNTRACKED, {}, bodies, catalog)
+    assert (seen["issue"], seen["issue_source"]) == (11, "catalog")
+
+
+def test_a_case_that_names_its_rows_classifies_only_those() -> None:
+    issues = {"7": {"impact": "soundness", "reach": "default", "cases": ["c1"], "evidence": "cli",
+                    "control_passed": True}}
+    row = record(ROW)
+    defects.classify(row, issues, {"c1": {"rows": ["s-verified:other"]}})
+    assert row["classification"] is None and row["impact"] is None
+    defects.classify(row, issues, {"c1": {"rows": ["s-verified:bug_x"]}})
+    assert row["impact"] == "soundness" and row["classification"]["cases"] == ["c1"]
+
+
+def test_a_row_written_from_a_case_is_not_confirmed_and_is_not_run_by_the_runner(built: dict[str, Any]) -> None:
+    summary = built["summary"]["package_runs"]
+    assert summary["issues_classified_with_no_row"] == []
+    rows = [r for f in built["files"].values() for r in f["defects"] if r["issue_source"] == "package-case"]
+    assert [f"{r['stage']}:{r['id']}" for r in rows] == summary["rows_written_from_a_case"]
+    for row in rows:
+        assert row["source"]["path"] == defects.PACKAGE_RUNS and row["classification"] is not None
+        assert row["confirmed"] is None and row["evidence_tier"] is None and row["executed_run"] is None
+        assert "image sha256:" in row["evidence_note"]
+        assert row["reproducer"]["commands"] and not any(defects.is_runnable(c) for c in row["reproducer"]["commands"])

@@ -210,8 +210,8 @@
    "executed_run": null,
    "id": "bug_cvalue_forward_assume_pointer_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 20,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -245,8 +245,12 @@
    "stage_script_calls": [],
    "title": "Cvalue_forward.assume_pointer({1.0}) returns Unknown({0}), spuriously collapsing non-zero float 1.0 (0x3f800000) to NULL",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -466,8 +470,8 @@
    "executed_run": null,
    "id": "bug_ival_narrow_zero_neg_zero",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 8,
+   "issue_source": "issue-body",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -501,8 +505,12 @@
    "stage_script_calls": [],
    "title": "Ival.narrow {0} {-0.0} returns {-0.0} even though is_included {-0.0} {0} = false and +0.0 (0x00000000) vs -0.0 (0x80000000) are disjoint IEEE-754 bit patterns",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
