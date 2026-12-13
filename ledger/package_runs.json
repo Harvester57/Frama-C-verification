@@ -65,6 +65,7 @@
    },
    "reach": "non-default",
    "rule": "two-runs",
+   "shown_by": "two-runs: two clean runs",
    "why": "frama-c checks True, clean True, outputs differ True"
   },
   "125-perbhv": {
@@ -110,6 +111,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": null,
    "why": "frama-c checks False, all programs built and clean True, run checks True"
   },
   "126-forannot": {
@@ -155,6 +157,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": null,
    "why": "frama-c checks False, all programs built and clean True, run checks True"
   },
   "127-freeable": {
@@ -199,6 +202,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "129-subset": {
@@ -243,6 +247,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "140-nan": {
@@ -289,6 +294,7 @@
    },
    "reach": "non-default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "143-align": {
@@ -321,20 +327,21 @@
     "p0.v0.clang-ub-asan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "143-align-driver.c:11:11: runtime error: load of misaligned address 0x7f8a4e500021 for type 'int', which requires 4 byte alignment",
+     "first_report": "143-align-driver.c:11:11: runtime error: load of misaligned address 0x7f67be500021 for type 'int', which requires 4 byte alignment",
      "run_rc": 1,
      "stdout_sha256": "b856d7e08a3a5a7aaa6d92e520ac562a3ead4f7279a5a49668b8b5baf6051f56"
     },
     "p0.v0.gcc-ub-asan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "143-align-driver.c:11:7: runtime error: load of misaligned address 0x7efcdc500021 for type 'int', which requires 4 byte alignment",
+     "first_report": "143-align-driver.c:11:7: runtime error: load of misaligned address 0x7f8dbc300021 for type 'int', which requires 4 byte alignment",
      "run_rc": 1,
      "stdout_sha256": "b856d7e08a3a5a7aaa6d92e520ac562a3ead4f7279a5a49668b8b5baf6051f56"
     }
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks True, clean prefix True, first reports at target 0, elsewhere 2"
   },
   "143-invptr": {
@@ -382,7 +389,7 @@
     "p0.v1.clang-msan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "ERROR: MemorySanitizer: SEGV on unknown address 0x000000001001 (pc 0x55e893947071 bp 0x7ffc952a1520 sp 0x7ffc952a14a0 T488) at /tmp/case-143-invptr/143-invptr-driver.c:11:",
+     "first_report": "ERROR: MemorySanitizer: SEGV on unknown address 0x000000001001 (pc 0x559985f45071 bp 0x7ffcc2630930 sp 0x7ffcc26308b0 T488) at /tmp/case-143-invptr/143-invptr-driver.c:11:",
      "run_rc": 1,
      "stdout_sha256": "7fe898f3c8751fd35739bca3150289f692e750213b3f0043688cf3f8e07597af"
     },
@@ -403,6 +410,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks True, clean prefix True, first reports at target 0, elsewhere 3"
   },
   "147-padded": {
@@ -469,6 +477,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": null,
    "why": "frama-c checks False, all programs built and clean True, run checks True"
   },
   "151-clob": {
@@ -515,6 +524,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks True, clean prefix True, first reports at target 0, elsewhere 0"
   },
   "153-struct": {
@@ -559,6 +569,7 @@
    },
    "reach": "default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks False, clean prefix True, first reports at target 0, elsewhere 0"
   },
   "153-uninit": {
@@ -603,6 +614,7 @@
    },
    "reach": "default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks True, clean prefix True, first reports at target 0, elsewhere 1"
   },
   "158-lslcmp": {
@@ -654,6 +666,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: second proof",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "162-negzero": {
@@ -667,7 +680,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "5b370bb12d6364b165941f39c82ff85851b4fc461f906c74161d516f2ec9d807"
+    "output_sha256": "4c6f9a31f8b06133ae3b68bfc98f9a250be3f72b6c7db36411adc18951051d42"
    },
    "impact": "soundness",
    "issue": 162,
@@ -701,6 +714,7 @@
    },
    "reach": "non-default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "163-roundreal": {
@@ -745,6 +759,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "166-rounddir": {
@@ -760,7 +775,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "60aca122e4809ac3da29e129a56e3599f9a258d2e691d8a165e56a788a311b13"
+    "output_sha256": "4735a83d39ea9fb01ca1fc99cbb9ac0648d315ddb2784bb79af17bb9dbeb4eb3"
    },
    "impact": "soundness",
    "issue": 166,
@@ -792,6 +807,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "168-2drev": {
@@ -805,7 +821,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "e9d86e82c49ea3d4affb8541dd85c0a1f688f208e68ebb94d6dd53d59d204900"
+    "output_sha256": "c6dd8672674cca14ddb6bdb7f82c26f084acb392347846a04b905ddc2b589ee5"
    },
    "impact": "soundness",
    "issue": 168,
@@ -837,6 +853,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "169-oob": {
@@ -849,7 +866,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "7ee7f5da9b7b512f5bd54a5f596b5b038d25117425baa50c9703330c278ccf27"
+    "output_sha256": "c0a1cedb6c3a0843ca0d4199d46956d0fa0f468532eb160a77240ff0aad6e0b2"
    },
    "impact": "soundness",
    "issue": 169,
@@ -881,6 +898,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "170-rank": {
@@ -893,12 +911,14 @@
      false
     ],
     "exit_code": 0,
-    "output_sha256": "098d6052649e1c36ac2f8270fb934911a69182be6933c0b9b9b0438a2399b7f8"
+    "output_sha256": "5100214b6e774a2c82a83611b100f3adb00b6038cf109da64580d5f6229cc69b"
    },
    "impact": "crash",
    "issue": 170,
    "met": false,
-   "opt_in": [],
+   "opt_in": [
+    "-machdep"
+   ],
    "package": 194,
    "programs": {
     "p0.v0.clang-msan": {
@@ -911,8 +931,9 @@
      "build_rc": 1
     }
    },
-   "reach": "default",
+   "reach": "non-default",
    "rule": "closed-false",
+   "shown_by": null,
    "why": "frama-c checks False, model Typed unsound False, falsity shown False"
   },
   "171-range": {
@@ -926,7 +947,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "2c7b9fb07611c57ce81febfa26329d22bbe3a2b95bdc036c720280e38a293236"
+    "output_sha256": "74def255f76fa9a597aba9aae0b754ee590dbdeecccb5e6ddde572caf7cf2f18"
    },
    "impact": "soundness",
    "issue": 171,
@@ -958,6 +979,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "172-2drange": {
@@ -1002,6 +1024,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "173-loccmp": {
@@ -1027,25 +1050,26 @@
      "clean": true,
      "first_report": null,
      "run_rc": 0,
-     "stdout_sha256": "ac52a00c6ed4261f5ac8c03e4a6e3525472f0507b7a6c7ff3f9931b2d611b327"
+     "stdout_sha256": "d6c3bdc224f10fa5414f4f960c2922cf46afaaae2a8db4d6a1ab7ba45fc69b3a"
     },
     "p0.v0.clang-ub-asan": {
      "build_rc": 0,
      "clean": true,
      "first_report": null,
      "run_rc": 0,
-     "stdout_sha256": "53d510bf163a9b071b5722877d424c3e3f2f27d6ddbb5c98cdc0d57e37233443"
+     "stdout_sha256": "ee3391ea48a0fc4b7767765675675190ff5831980b7f4eaaa4d215df7d5db924"
     },
     "p0.v0.gcc-ub-asan": {
      "build_rc": 0,
      "clean": true,
      "first_report": null,
      "run_rc": 0,
-     "stdout_sha256": "6a1a1c1343eb3e6757ff0e76653f39b1f24ab0c7a35a39237b78b8649eefed48"
+     "stdout_sha256": "801b941ecb4159ca4703d4249daf930311a94898db3d486026247de1f3652a41"
     }
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "174-refinit": {
@@ -1092,6 +1116,7 @@
    },
    "reach": "non-default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed+ref unsound False, falsity shown True"
   },
   "175-obj": {
@@ -1104,7 +1129,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "8ff3ea16f21e23a7a20bb4b17dc8e8451a3d1fe3a5cac95af44e6436490fd4f2"
+    "output_sha256": "099781dc6b256123d33d3f03f9a2a071b49a70ade7e87fb1d958cc901a2e0aba"
    },
    "impact": "soundness",
    "issue": 175,
@@ -1136,6 +1161,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "176-constlocal": {
@@ -1149,7 +1175,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "03db884d63b30d86799e21ea2e6686bd751bb9156159f1c91dff73728125f1e2"
+    "output_sha256": "de0fc7fb4a586c8a3a45e2e62d2527ff00d1bc1247d3de1d67b1518fa8c09c4b"
    },
    "impact": "soundness",
    "issue": 176,
@@ -1181,19 +1207,21 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "177-pad": {
    "case": "pad (tail padding)",
    "control_passed": true,
-   "driver_sha256": "955e82e2f31708be57936a12777a4d2ca1a83532196e68096eae0b68313e6893",
+   "driver_sha256": "fc6708f0f823d944f1147e22803ad5e4012f016e2148d757b20e89cb5ca14181",
    "evidence": "cli",
    "frama_c": {
     "checks": [
+     true,
      true
     ],
     "exit_code": 0,
-    "output_sha256": "1fac868bf87a148eb34f884f7114aca8854f9dbc2041ff4b821eda1648ce34c5"
+    "output_sha256": "f267967ce75c7f32bca19f808340039604106909516875dfec3bc5794003c38b"
    },
    "impact": "soundness",
    "issue": 177,
@@ -1206,25 +1234,26 @@
      "clean": true,
      "first_report": null,
      "run_rc": 0,
-     "stdout_sha256": "9f90f9a7cf5a1e77312da478bfdfdd19f19246a9e588f21926d4a5397d08986c"
+     "stdout_sha256": "4267d829510a6993d572991d47f032ecd5dabcad1e8e6bb6318aa07a1fc6a4d0"
     },
     "p0.v0.clang-ub-asan": {
      "build_rc": 0,
      "clean": true,
      "first_report": null,
      "run_rc": 0,
-     "stdout_sha256": "9f90f9a7cf5a1e77312da478bfdfdd19f19246a9e588f21926d4a5397d08986c"
+     "stdout_sha256": "4267d829510a6993d572991d47f032ecd5dabcad1e8e6bb6318aa07a1fc6a4d0"
     },
     "p0.v0.gcc-ub-asan": {
      "build_rc": 0,
      "clean": true,
      "first_report": null,
      "run_rc": 0,
-     "stdout_sha256": "9f90f9a7cf5a1e77312da478bfdfdd19f19246a9e588f21926d4a5397d08986c"
+     "stdout_sha256": "4267d829510a6993d572991d47f032ecd5dabcad1e8e6bb6318aa07a1fc6a4d0"
     }
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "179-ioa": {
@@ -1253,7 +1282,9 @@
    "impact": "soundness",
    "issue": 179,
    "met": true,
-   "opt_in": [],
+   "opt_in": [
+    "-machdep"
+   ],
    "package": 194,
    "programs": {
     "p0.v0.clang-msan": {
@@ -1266,8 +1297,9 @@
      "build_rc": 1
     }
    },
-   "reach": "default",
+   "reach": "non-default",
    "rule": "closed-false",
+   "shown_by": "closed-false: command",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "192-typedef-f1": {
@@ -1334,6 +1366,7 @@
    },
    "reach": "default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0"
   },
   "192-typedef-f2": {
@@ -1400,6 +1433,7 @@
    },
    "reach": "default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0"
   },
   "192-typedef-f3": {
@@ -1466,6 +1500,7 @@
    },
    "reach": "default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0"
   },
   "193-enum": {
@@ -1532,6 +1567,7 @@
    },
    "reach": "default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0"
   },
   "195-zla": {
@@ -1549,7 +1585,9 @@
    "impact": "soundness_outside_iso_c",
    "issue": 195,
    "met": false,
-   "opt_in": [],
+   "opt_in": [
+    "-machdep"
+   ],
    "package": 186,
    "programs": {
     "p0.v0.clang-msan": {
@@ -1576,14 +1614,14 @@
     "p0.v1.clang-msan": {
      "build_rc": 0,
      "clean": true,
-     "first_report": "ERROR: MemorySanitizer: SEGV on unknown address 0x7ffefffffffd (pc 0x55ccb21330d4 bp 0x7fff00000001 sp 0x7fff893a2250 T386)",
+     "first_report": "ERROR: MemorySanitizer: SEGV on unknown address 0x7ffdfffffffd (pc 0x56291513f0d4 bp 0x7ffe00000001 sp 0x7ffe07b48e50 T386)",
      "run_rc": 1,
      "stdout_sha256": "ac184264e84c65892951179f9f71c7536b3a27715e252accb1d6eb92a276f96c"
     },
     "p0.v1.clang-ub-asan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f7eef500028 at pc 0x5645ae24ba18 bp 0x7ffc366e2610 sp 0x7ffc366e2608 at /tmp/case-195-zla/195-zla-driver.c:10:",
+     "first_report": "ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f6919300028 at pc 0x56005421ca18 bp 0x7ffc5a0247d0 sp 0x7ffc5a0247c8 at /tmp/case-195-zla/195-zla-driver.c:10:",
      "run_rc": 1,
      "stdout_sha256": "ac184264e84c65892951179f9f71c7536b3a27715e252accb1d6eb92a276f96c"
     },
@@ -1595,8 +1633,9 @@
      "stdout_sha256": "ac184264e84c65892951179f9f71c7536b3a27715e252accb1d6eb92a276f96c"
     }
    },
-   "reach": "default",
+   "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks True, clean prefix True, first reports at target 1, elsewhere 0; not ISO C: GNU zero-length arrays: gcc -std=c11 -pedantic-errors rejects the driver"
   },
   "199-ub-add": {
@@ -1671,6 +1710,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 1, elsewhere 0, control run True"
   },
   "199-ub-div": {
@@ -1745,6 +1785,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "199-ub-mod": {
@@ -1819,6 +1860,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "199-ub-neg": {
@@ -1893,6 +1935,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "199-ub-shl": {
@@ -1967,6 +2010,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "199-ub-shl_neg": {
@@ -2041,6 +2085,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "200-absorb-and": {
@@ -2094,7 +2139,7 @@
     "p0.v1.clang-msan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x56551a1c1f6f (pc 0x56551a1c1f6f bp 0x7ffd83a56ee0 sp 0x7ffd83a56ed0 T955) at /tmp/case-200-absorb-and/200-absorb-driver.c:12:",
+     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x56303a7c4f6f (pc 0x56303a7c4f6f bp 0x7ffc4dc3c230 sp 0x7ffc4dc3c220 T955) at /tmp/case-200-absorb-and/200-absorb-driver.c:12:",
      "run_rc": 1,
      "stdout_sha256": "4f1d9fdd749f0f23aa4be46f4798c415e2880549a57630b6a015951b86007934"
     },
@@ -2115,6 +2160,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "200-absorb-enum": {
@@ -2155,6 +2201,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": null,
    "why": "frama-c checks True, clean prefix True, first reports at target 0, elsewhere 0, control run True"
   },
   "200-absorb-land": {
@@ -2209,7 +2256,7 @@
     "p0.v1.clang-msan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x55e1de0c8045 (pc 0x55e1de0c8045 bp 0x7ffc230f59f0 sp 0x7ffc230f59c0 T1001) at /tmp/case-200-absorb-land/200-absorb-driver.c:13:",
+     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x561df89bc045 (pc 0x561df89bc045 bp 0x7ffddfaaa870 sp 0x7ffddfaaa840 T1001) at /tmp/case-200-absorb-land/200-absorb-driver.c:13:",
      "run_rc": 1,
      "stdout_sha256": "4f1d9fdd749f0f23aa4be46f4798c415e2880549a57630b6a015951b86007934"
     },
@@ -2230,6 +2277,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "200-absorb-lor": {
@@ -2284,7 +2332,7 @@
     "p0.v1.clang-msan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x55c049d39175 (pc 0x55c049d39175 bp 0x7ffcfa366a00 sp 0x7ffcfa3669d0 T1047) at /tmp/case-200-absorb-lor/200-absorb-driver.c:14:",
+     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x55cd4f786175 (pc 0x55cd4f786175 bp 0x7ffc33d127a0 sp 0x7ffc33d12770 T1047) at /tmp/case-200-absorb-lor/200-absorb-driver.c:14:",
      "run_rc": 1,
      "stdout_sha256": "4f1d9fdd749f0f23aa4be46f4798c415e2880549a57630b6a015951b86007934"
     },
@@ -2305,6 +2353,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "200-absorb-mul": {
@@ -2358,7 +2407,7 @@
     "p0.v1.clang-msan": {
      "build_rc": 0,
      "clean": false,
-     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x559f98fe2dd5 (pc 0x559f98fe2dd5 bp 0x7fff3c550930 sp 0x7fff3c550910 T865) at /tmp/case-200-absorb-mul/200-absorb-driver.c:10:",
+     "first_report": "ERROR: MemorySanitizer: FPE on unknown address 0x55ccf40a1dd5 (pc 0x55ccf40a1dd5 bp 0x7ffc24c3bb10 sp 0x7ffc24c3baf0 T865) at /tmp/case-200-absorb-mul/200-absorb-driver.c:10:",
      "run_rc": 1,
      "stdout_sha256": "4f1d9fdd749f0f23aa4be46f4798c415e2880549a57630b6a015951b86007934"
     },
@@ -2379,6 +2428,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "200-absorb-shl": {
@@ -2453,6 +2503,7 @@
    },
    "reach": "non-default",
    "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "202-hexfloat": {
@@ -2498,6 +2549,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "204-volatile": {
@@ -2590,6 +2642,7 @@
    },
    "reach": "non-default",
    "rule": "access-count",
+   "shown_by": "access-count: observable access counted in the assembly",
    "why": "frama-c checks True, access counts True, control run True"
   },
   "211-wchar": {
@@ -2635,6 +2688,7 @@
    },
    "reach": "default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "229-tacovf": {
@@ -2650,7 +2704,7 @@
      true
     ],
     "exit_code": 0,
-    "output_sha256": "c906c2d29ab09e6bf14361eadc730211853bdfc94dc859dd9eece0bb556b821f"
+    "output_sha256": "98890e95ae27359f6fe325f809af415da58fca42a89067c041b5094ac4a1beb9"
    },
    "impact": "soundness",
    "issue": 229,
@@ -2684,6 +2738,7 @@
    },
    "reach": "non-default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "240-bool": {
@@ -2730,6 +2785,7 @@
    },
    "reach": "default",
    "rule": "closed-false",
+   "shown_by": "closed-false: run",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
   "305-real": {
@@ -2777,6 +2833,7 @@
    },
    "reach": "non-default",
    "rule": "closed-false",
+   "shown_by": null,
    "why": "frama-c checks True, model +real unsound True, falsity shown True"
   },
   "376-cp2": {
@@ -2844,6 +2901,7 @@
    },
    "reach": "non-default",
    "rule": "printer-diff",
+   "shown_by": "printer-diff: the printed program run",
    "why": "frama-c checks True, clean True, outputs differ True"
   },
   "376-cp3": {
@@ -2900,6 +2958,7 @@
    },
    "reach": "non-default",
    "rule": "printer-diff",
+   "shown_by": null,
    "why": "frama-c checks True, clean False, outputs differ True"
   },
   "4-backcast": {
@@ -2947,6 +3006,7 @@
    },
    "reach": "non-default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
   },
   "439-numerors": {
@@ -2972,7 +3032,8 @@
    "issue": 439,
    "met": true,
    "opt_in": [
-    "-eva-domains"
+    "-eva-domains",
+    "-machdep"
    ],
    "package": 55,
    "programs": {
@@ -3000,6 +3061,7 @@
    },
    "reach": "non-default",
    "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True, control run True"
   }
  },
@@ -3015,7 +3077,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "two-runs: two clean runs"
+   ]
   },
   "125": {
    "cases": [
@@ -3026,7 +3091,8 @@
    "impact": [
     "spec-disagreement"
    ],
-   "reach": "default"
+   "reach": "default",
+   "shown_by": []
   },
   "126": {
    "cases": [
@@ -3037,7 +3103,8 @@
    "impact": [
     "spec-disagreement"
    ],
-   "reach": "default"
+   "reach": "default",
+   "shown_by": []
   },
   "127": {
    "cases": [
@@ -3046,7 +3113,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   },
   "129": {
    "cases": [
@@ -3055,7 +3125,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   },
   "140": {
    "cases": [
@@ -3064,7 +3137,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   },
   "143": {
    "cases": [
@@ -3076,7 +3152,8 @@
    "impact": [
     "spec-disagreement"
    ],
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": []
   },
   "147": {
    "cases": [
@@ -3087,7 +3164,8 @@
    "impact": [
     "api-invariant"
    ],
-   "reach": "default"
+   "reach": "default",
+   "shown_by": []
   },
   "151": {
    "cases": [
@@ -3098,7 +3176,8 @@
    "impact": [
     "spec-disagreement"
    ],
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": []
   },
   "153": {
    "cases": [
@@ -3111,7 +3190,8 @@
     "crash",
     "spec-disagreement"
    ],
-   "reach": "default"
+   "reach": "default",
+   "shown_by": []
   },
   "158": {
    "cases": [
@@ -3120,7 +3200,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: second proof"
+   ]
   },
   "162": {
    "cases": [
@@ -3129,7 +3212,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "163": {
    "cases": [
@@ -3138,7 +3224,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: argument"
+   ]
   },
   "166": {
    "cases": [
@@ -3147,7 +3236,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "168": {
    "cases": [
@@ -3156,7 +3248,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "169": {
    "cases": [
@@ -3165,7 +3260,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "170": {
    "cases": [
@@ -3176,7 +3274,8 @@
    "impact": [
     "crash"
    ],
-   "reach": "default"
+   "reach": "non-default",
+   "shown_by": []
   },
   "171": {
    "cases": [
@@ -3185,7 +3284,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: argument"
+   ]
   },
   "172": {
    "cases": [
@@ -3194,7 +3296,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: argument"
+   ]
   },
   "173": {
    "cases": [
@@ -3203,7 +3308,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: argument"
+   ]
   },
   "174": {
    "cases": [
@@ -3212,7 +3320,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "175": {
    "cases": [
@@ -3221,7 +3332,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: argument"
+   ]
   },
   "176": {
    "cases": [
@@ -3230,7 +3344,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: argument"
+   ]
   },
   "177": {
    "cases": [
@@ -3239,7 +3356,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "179": {
    "cases": [
@@ -3248,7 +3368,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "non-default",
+   "shown_by": [
+    "closed-false: command"
+   ]
   },
   "192": {
    "cases": [
@@ -3259,7 +3382,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "missing-alarm: first sanitizer report at the operation"
+   ]
   },
   "193": {
    "cases": [
@@ -3268,7 +3394,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "missing-alarm: first sanitizer report at the operation"
+   ]
   },
   "195": {
    "cases": [
@@ -3279,7 +3408,8 @@
    "impact": [
     "soundness_outside_iso_c"
    ],
-   "reach": "default"
+   "reach": "non-default",
+   "shown_by": []
   },
   "199": {
    "cases": [
@@ -3293,7 +3423,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "missing-alarm: first sanitizer report at the operation"
+   ]
   },
   "200": {
    "cases": [
@@ -3307,7 +3440,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "missing-alarm: first sanitizer report at the operation"
+   ]
   },
   "202": {
    "cases": [
@@ -3316,7 +3452,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   },
   "204": {
    "cases": [
@@ -3325,7 +3464,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "access-count: observable access counted in the assembly"
+   ]
   },
   "211": {
    "cases": [
@@ -3334,7 +3476,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   },
   "229": {
    "cases": [
@@ -3343,7 +3488,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "240": {
    "cases": [
@@ -3352,7 +3500,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "default"
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
   },
   "305": {
    "cases": [
@@ -3363,7 +3514,8 @@
    "impact": [
     "spec-disagreement"
    ],
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": []
   },
   "376": {
    "cases": [
@@ -3373,7 +3525,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "printer-diff: the printed program run"
+   ]
   },
   "4": {
    "cases": [
@@ -3382,7 +3537,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   },
   "439": {
    "cases": [
@@ -3391,7 +3549,10 @@
    "control_passed": true,
    "evidence": "cli",
    "impact": "soundness",
-   "reach": "non-default"
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
   }
  },
  "note": "Written by tools/ledger/package_runs.py --import. Runs of the upstream bug packages and of the case drivers of ledger/package_cases.toml, without network, on the image named by its id. Only exit codes, RESULT lines, hashes and check results are kept; how a case is judged is in package_runs.py.",
@@ -6565,5 +6726,5 @@
    "tree": "f796548e0a74aec2045eb1582a29f2e70ee4aea6"
   }
  },
- "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases."
+ "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases. The exit codes of package 194 were copied from the rc files of its runs (repro-stock.rc: 1, repro-patched.rc: 0), and the stock exit code of package 80 from the last line of its log (exit=1), by the assembly script."
 }

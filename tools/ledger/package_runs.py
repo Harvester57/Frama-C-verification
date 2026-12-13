@@ -74,7 +74,6 @@ NEUTRAL = {
     "-wp-session": "where proofs and scripts are kept",
     "-wp-print": "prints the goals",
     "-wp-rte": "adds RTE guards to WP goals",
-    "-machdep": "selects the target ABI, part of the program's meaning",
     "-eva-msg-key": "message selection",
     "-wp-msg-key": "message selection",
     "-kernel-msg-key": "message selection",
@@ -106,6 +105,16 @@ RULES = {
     "access-count": "the code Frama-C prints differs from the source in an access the native run cannot show, "
     "counted in the printed code and the compiled source",
     "no-cli": "no command line reaches the code: never soundness",
+}
+
+
+# How a met case shows its rule, as `--labels` prints it next to the labels.
+SHOWN_BY = {
+    "run-violates": "run-violates: a clean run",
+    "two-runs": "two-runs: two clean runs",
+    "missing-alarm": "missing-alarm: first sanitizer report at the operation",
+    "printer-diff": "printer-diff: the printed program run",
+    "access-count": "access-count: observable access counted in the assembly",
 }
 
 
@@ -354,6 +363,12 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
         by_command = bool(counted) and all(all(c["checks"]) for c in counted)
         falsity = (bool(second) and all(second)) or (bool(runs) and by_run) or by_command
         met = fc_ok and not unsound and falsity
+        if met:
+            # How the falsity was shown. A case may say that its run only prints the facts an argument
+            # from the ACSL definitions uses, rather than a violation it observes.
+            shown = ("argument" if case.get("falsity") == "argument" else "second proof" if second and all(second)
+                     else "run" if bool(runs) and by_run else "command")
+            obs["shown_by"] = f"closed-false: {shown}"
         why = f"frama-c checks {fc_ok}, model {model or 'Typed'} unsound {unsound}, falsity shown {falsity}"
     elif rule == "printer-diff":
         clean = all_built and all(r["clean"] for r in built)
@@ -378,6 +393,7 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     if case.get("requires_extension"):
         met = False
         why += f"; not ISO C: {case['requires_extension']}"
+    obs["shown_by"] = (obs.get("shown_by") or SHOWN_BY.get(rule, rule)) if met else None
     obs.update(met=met, why=why)
     return obs
 
@@ -503,6 +519,7 @@ def import_run(run_dir: Path) -> dict[str, Any]:
             if reaches else None
         issue["evidence"] = "cli" if any(c["evidence"] == "cli" for c in chosen) else None
         issue["control_passed"] = bool(sound) and all(c["control_passed"] for c in sound)
+        issue["shown_by"] = sorted({c["shown_by"] for c in sound if c.get("shown_by")})
     return record
 
 
@@ -541,7 +558,8 @@ def main(argv: list[str]) -> int:
     if args.labels:
         record = json.loads((ledgerlib.REPO_ROOT / RECORD).read_text(encoding="utf-8"))
         for number, names in labels(record).items():
-            print(f"#{number}: {' '.join(names)}")
+            shown = record["issues"][number].get("shown_by") or []
+            print(f"#{number}: {' '.join(names)}" + (f"    ({'; '.join(shown)})" if shown else ""))
         return 0
     parser.print_help()
     return 2

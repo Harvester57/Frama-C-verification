@@ -593,7 +593,7 @@
    "impact": "soundness",
    "issue": 179,
    "issue_source": "catalog",
-   "reachability": "default",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [],
     "exec": [],

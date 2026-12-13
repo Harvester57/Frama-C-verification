@@ -89,6 +89,11 @@ def test_closed_false_refuses_the_models_the_manual_calls_unsound(tmp_path: Path
     assert package_runs.judge(case | {"frama_c": ["-wp", "-wp-model", "+real", "d.c"]}, tmp_path)["met"] is False
     assert package_runs.judge(case | {"frama_c": ["-wp", "d.c"]}, tmp_path)["met"] is True
     assert package_runs.judge(case | {"frama_c": ["-wp", "-wp-model", "Typed+ref", "d.c"]}, tmp_path)["met"] is True
+    # The record says how the falsity was shown, and a case may say its run only supports an argument.
+    sound = case | {"frama_c": ["-wp", "d.c"]}
+    assert package_runs.judge(sound, tmp_path)["shown_by"] == "closed-false: second proof"
+    assert package_runs.judge(sound | {"falsity": "argument"}, tmp_path)["shown_by"] == "closed-false: argument"
+    assert package_runs.judge(case, tmp_path)["shown_by"] is None
 
 
 @pytest.mark.parametrize(
@@ -101,6 +106,7 @@ def test_closed_false_refuses_the_models_the_manual_calls_unsound(tmp_path: Path
         (["-eva", "-cpp-extra-args=-DCASE_add", "d.c"], "default", []),
         (["-wp", "-wp-par", "1", "-wp-session", "s", "-wp-print", "d.c"], "default", []),
         (["-wp", "-wp-model", "Typed+ref", "d.c"], "non-default", ["-wp-model"]),
+        (["-machdep", "gcc_x86_32", "-wp", "d.c"], "non-default", ["-machdep"]),
     ],
 )
 def test_reach_counts_only_options_that_change_the_analysis(argv: list[str], reach: str, opt_in: list[str]) -> None:

@@ -20,6 +20,8 @@
 #   otherwise      the class of the row when the rule is not met (a closed-false case may leave it out:
 #                  when its falsity is no longer shown, the case gives no class)
 #   opt_in_steps   steps outside the command line that make the case non-default (a proof script)
+#   falsity        for closed-false: "argument" when the run prints the facts an argument from the ACSL
+#                  definitions uses, rather than a violation it observes
 #   note           why the case is written as it is
 #
 # The cases were first run by delegated sessions on 2026-12-13 and are rerun by package_runs.py.
@@ -57,7 +59,7 @@ frama_c_checks = [
 ]
 run_checks = [{ kind = "contains", text = "after call f: r=0" }]
 otherwise = "spec-disagreement"
-note = "The precondition of an inactive behavior is reported Invalid; the rule needs a pruned state the run reaches, and the second check asks for one."
+note = "The precondition of an inactive behavior is reported Invalid; the rule needs a pruned state the run reaches, and the second check asks for one. The package's -eva-use-spec variant (postcondition) was not run."
 
 [[case]]
 id = "126-forannot"
@@ -797,6 +799,7 @@ issue = 163
 package = 193
 case = 'round_of_real'
 rule = 'closed-false'
+falsity = 'argument'
 driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-round-of-real.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed', '-wp-print', '193-wp-cfloat-and-why3-float-soundness-and-crash-round-of-real.c', '-then', '-report']
 frama_c_checks = [
@@ -890,6 +893,7 @@ issue = 171
 package = 194
 case = 'range'
 rule = 'closed-false'
+falsity = 'argument'
 driver = '194/194-wp-memtyped-memloader-memaddr-soundness-rangeofs.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-rangeofs.c', '-then', '-report']
 frama_c_checks = [
@@ -909,6 +913,7 @@ issue = 172
 package = 195
 case = '2drange'
 rule = 'closed-false'
+falsity = 'argument'
 driver = '195/195-wp-memvar-and-typed-ref-soundness-2drange.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed', '195-wp-memvar-and-typed-ref-soundness-2drange.c', '-then', '-report']
 frama_c_checks = [
@@ -925,6 +930,7 @@ issue = 173
 package = 195
 case = 'loccmp'
 rule = 'closed-false'
+falsity = 'argument'
 driver = '195/195-wp-memvar-and-typed-ref-soundness-loccmp.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed', '195-wp-memvar-and-typed-ref-soundness-loccmp.c', '-then', '-report']
 frama_c_checks = [
@@ -959,6 +965,7 @@ issue = 175
 package = 194
 case = 'obj'
 rule = 'closed-false'
+falsity = 'argument'
 driver = '194/194-wp-memtyped-memloader-memaddr-soundness-objlen.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-objlen.c', '-then', '-report']
 frama_c_checks = [
@@ -976,6 +983,7 @@ issue = 176
 package = 195
 case = 'constlocal'
 rule = 'closed-false'
+falsity = 'argument'
 driver = '195/195-wp-memvar-and-typed-ref-soundness-constlocal.c'
 frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '195-wp-memvar-and-typed-ref-soundness-constlocal.c', '-then', '-report']
 frama_c_checks = [
@@ -995,17 +1003,17 @@ issue = 177
 package = 194
 case = 'pad (tail padding)'
 rule = 'closed-false'
-driver = '194/194-wp-memtyped-memloader-memaddr-soundness-tailpad.c'
-frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-tailpad.c', '-then', '-report']
+driver = '194/v177.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', 'v177.c', '-then', '-report']
 frama_c_checks = [
-  { kind = 'contains', text = '[  Valid  ] Post-condition ("194-wp-memtyped-memloader-memaddr-soundness-tailpad.c", line 6)' },
+  { kind = 'contains', text = "[  Valid  ] Post-condition 'addr_eq'" },
+  { kind = 'absent', text = 'v177.c:10: Warning' },
 ]
-programs = ['d177_tailpad.c']
+programs = ['d177_addr.c']
 run_checks = [
-  { kind = 'contains', text = 'offsetof(O1,c)=8 offsetof(O2,c)=5' },
-  { kind = 'contains', text = 'f returned 7; ensures \result == 4 holds: 0' },
+  { kind = 'contains', text = 'offsetof(O2,c)=5 offsetof(O1,c)=8 addr_eq=0' },
 ]
-note = 'No sanitizer checks the effective-type rules for the store through the struct O2 lvalue, so the run is sanitizer-clean only. WP gives no warning on the cast from struct O1 * to struct O2 *.'
+note = 'The address variant of the session of 2026-12-13: addr_eq is a statement on addresses with no memory access, proved with no warning on its line, while WP warns on the cast of line 15. The WP manual says heterogeneous casts cannot be translated in the Typed model. The package file stores through ((struct O2 *)&o1)->c, a struct-cast access that no sanitizer checks, so its run is not used.'
 
 [[case]]
 id = '179-ioa'
