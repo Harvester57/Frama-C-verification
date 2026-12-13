@@ -209,7 +209,7 @@ index 4afaf67379..932f177e84 100644
              let do_it ?error env (t1, _, t2) =
                let error = do_term ?error env t1 in
 diff --git a/plugins/e-acsl/src/analyses/logic_normalizer.ml b/plugins/e-acsl/src/analyses/logic_normalizer.ml
-index bd4320c852..55db16de24 100644
+index e5a383e163..0f0a735f5c 100644
 --- a/plugins/e-acsl/src/analyses/logic_normalizer.ml
 +++ b/plugins/e-acsl/src/analyses/logic_normalizer.ml
 @@ -119,6 +119,8 @@ end
@@ -221,7 +221,7 @@ index bd4320c852..55db16de24 100644
  module Here_inliner : sig
    val preprocess_pred : predicate -> predicate option
    val preprocess_term : term -> term option
-@@ -201,6 +203,7 @@ end = struct
+@@ -207,6 +209,7 @@ end = struct
          pred_or_term
          Printer.pp_logic_info li
          pp_logic_info li';
@@ -229,19 +229,19 @@ index bd4320c852..55db16de24 100644
        Some li'
      in
      Option.get @@ Here_specialized.memoize f li
-@@ -325,8 +328,30 @@ let preprocessor = object
-     Cil.DoChildren
- end
+@@ -333,8 +336,30 @@ module Preprocessor = E_acsl_visitor.Specialize (struct
+     end
+   end)
  
 +let () =
 +  normalize_logic_info_ref := (fun li ->
 +    match li.l_body with
-+    | LBterm t -> ignore (Visitor.visitFramacTerm (preprocessor :> Visitor.frama_c_inplace) t)
-+    | LBpred p -> ignore (Visitor.visitFramacPredicate (preprocessor :> Visitor.frama_c_inplace) p)
++    | LBterm t -> ignore (Preprocessor.visit_term t)
++    | LBpred p -> ignore (Preprocessor.visit_predicate p)
 +    | _ -> ())
 +
  let preprocess ast =
-   preprocessor#visit_file ast;
+   Preprocessor.visit_file ast;
 +  let norm_funs =
 +    let p = Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.normalize_prog_verified
 +      { Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.lp_funs = [ (0, Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.LTNumof (Z.zero, Z.one)) ];
@@ -341,26 +341,26 @@ index 8c98aef3ef..54ce898467 100644
          in
          try
 diff --git a/plugins/e-acsl/src/analyses/rte_analysis.ml b/plugins/e-acsl/src/analyses/rte_analysis.ml
-index ce3fa40e6e..65080f018a 100644
+index 9e218be145..c86296fda1 100644
 --- a/plugins/e-acsl/src/analyses/rte_analysis.ml
 +++ b/plugins/e-acsl/src/analyses/rte_analysis.ml
-@@ -552,7 +552,15 @@ let rte_visitor =
-           (Ast_types.Acsl.direct_array_element t.term_type)
-       in
-       let old = self#get_orig () in
--      ignore @@ self#vterm rt;
-+      let visit_rec =
-+        match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rte_array_cmp_verified Z.zero with
-+        | Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.RteCleanAbort -> true
-+        | _ -> false
-+      in
-+      if visit_rec then
-+        ignore @@ Visitor.visitFramacTerm (self :> Visitor.frama_c_visitor) rt
-+      else
-+        ignore @@ self#vterm rt;
-       orig <- Some old;
-       Guards.filter (
-         fun g -> Guard.kind g != Guard.Out_of_bounds) (Pub.from_term rt);
+@@ -550,7 +550,15 @@ module Rte_visitor = E_acsl_visitor.Specialize (struct
+             (Ast_types.Acsl.direct_array_element t.term_type)
+         in
+         let old = self#get_orig () in
+-        ignore @@ self#vterm rt;
++        let visit_rec =
++          match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rte_array_cmp_verified Z.zero with
++          | Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.RteCleanAbort -> true
++          | _ -> false
++        in
++        if visit_rec then
++          ignore @@ Visitor.visitFramacTerm (self :> Visitor.frama_c_visitor) rt
++        else
++          ignore @@ self#vterm rt;
+         orig <- Some old;
+         Guards.filter (
+           fun g -> Guard.kind g != Guard.Out_of_bounds) (Pub.from_term rt);
 diff --git a/plugins/e-acsl/src/code_generator/env.ml b/plugins/e-acsl/src/code_generator/env.ml
 index 589bd60d81..141aa0297b 100644
 --- a/plugins/e-acsl/src/code_generator/env.ml
