@@ -38,8 +38,8 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "0e45c0acc8494b80a571b6069e01c0adedcb761d811cc8cb9ed5650e948e7403",
-   "report": "7bfa2242a9978fc301887ad41a76de66438d6959dfaf7b0940a571bcf7e935b9",
+   "inputs": "8915a2417dfa35196191a0808f1c4d1de0d201a9b67b1f2d790ab9e97b356790",
+   "report": "35608ba0e7050549daff82a6ed9d65266a2d688ef06e6238fbad8030a8e1d5ce",
    "script": "builtins-float-verified/diff/run_diff.sh",
    "status": "passed",
    "taken_on": "2026-12-13"

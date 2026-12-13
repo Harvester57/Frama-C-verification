@@ -65,9 +65,6 @@ of the stage's own extracted core. The script passes only when the mark holds fo
 lists = ["part_d_direct_ocaml_and_live_defects.live_defects"]
 id = "diff_report_id"
 
-[stages.builtins-float-verified]
-lists = ["part_b_live_reproducers.reproducers"]
-
 [stages.builtins-mem-verified]
 lists = ["live_reproducers.defects"]
 

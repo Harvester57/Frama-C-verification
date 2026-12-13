@@ -150,6 +150,13 @@ report = {
     "part_d_e_direct_and_extraction": probe,
     "exit_codes": {"probe": probe_rc, "live": live_rc, "snippets": snip_rc},
 }
+# The live reproducers once more, in the names of the defect ledger (tools/ledger/fragment.py,
+# ledger/schema/defect_fragment.json): the ledger reads this list and no other part of the report.
+live_rows = live.get("reproducers") if isinstance(live.get("reproducers"), dict) else {}
+report["ledger_defects"] = [
+    {"id": name, "issue": row["github_issue"], "reproduced": row["reproduced"]}
+    for name, row in sorted(live_rows.items())
+]
 with open(out_p, "w", encoding="utf-8") as fh:
     json.dump(report, fh, indent=1, sort_keys=True)
     fh.write(chr(10))

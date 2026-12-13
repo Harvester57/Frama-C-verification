@@ -34,7 +34,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_reproducers.reproducers",
+    "list": "ledger_defects",
     "path": "builtins-float-verified/diff/diff_report.json"
    },
    "stage": "builtins-float-verified",
@@ -100,7 +100,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_reproducers.reproducers",
+    "list": "ledger_defects",
     "path": "builtins-float-verified/diff/diff_report.json"
    },
    "stage": "builtins-float-verified",
@@ -166,7 +166,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_reproducers.reproducers",
+    "list": "ledger_defects",
     "path": "builtins-float-verified/diff/diff_report.json"
    },
    "stage": "builtins-float-verified",
@@ -232,7 +232,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_reproducers.reproducers",
+    "list": "ledger_defects",
     "path": "builtins-float-verified/diff/diff_report.json"
    },
    "stage": "builtins-float-verified",
@@ -297,7 +297,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_reproducers.reproducers",
+    "list": "ledger_defects",
     "path": "builtins-float-verified/diff/diff_report.json"
    },
    "stage": "builtins-float-verified",

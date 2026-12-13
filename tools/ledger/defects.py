@@ -44,6 +44,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import fragment
 import ledgerlib
 import replays
 
@@ -176,8 +177,19 @@ def _at(node: Any, path: str) -> Any:
     return node
 
 
-def defect_lists(report: dict[str, Any], rules: dict[str, Any]) -> list[tuple[str, list[dict[str, Any]]]]:
-    """(path, rows) of the lists that hold one row per defect."""
+def defect_lists(
+    report: dict[str, Any], rules: dict[str, Any], stage: str = ""
+) -> list[tuple[str, list[dict[str, Any]]]]:
+    """(path, rows) of the lists that hold one row per defect. A fragment the stage's script wrote
+    (`fragment.KEY`) is read as it is; an adapter rule beside it would be a second reading of the same
+    report, and is refused."""
+    if fragment.KEY in report:
+        if rules.get("lists") or rules.get("id"):
+            raise SystemExit(f"{CONFIG}: the report of {stage} holds `{fragment.KEY}`; drop the `lists` and `id` rules")
+        problems = fragment.check(report[fragment.KEY], fragment.load_schema())
+        if problems:
+            raise SystemExit(f"{stage}: `{fragment.KEY}` does not fit {fragment.SCHEMA}: " + "; ".join(problems[:5]))
+        return [(fragment.KEY, report[fragment.KEY])]
     paths = rules.get("lists") or [name for name in CONVENTIONAL_LISTS if isinstance(report.get(name), list)][:1]
     found = []
     for path in paths:
@@ -952,7 +964,7 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         if not report_path.exists():
             raise SystemExit(f"{stage}: no diff/diff_report.json, and no `skip` entry in {CONFIG}")
         report = json.loads(ledgerlib.read_text(report_path))
-        lists = defect_lists(report, rules)
+        lists = defect_lists(report, rules, stage)
         if not lists:
             raise SystemExit(f"{stage}: no `live_defects` or `known_bugs` list, and no entry in {CONFIG}")
         committed: dict[str, dict[str, Any]] | None = None

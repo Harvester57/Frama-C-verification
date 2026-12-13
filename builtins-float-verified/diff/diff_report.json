@@ -4,6 +4,33 @@
   "probe": 0,
   "snippets": 0
  },
+ "ledger_defects": [
+  {
+   "id": "live_ieee754_elementary_threshold",
+   "issue": 108,
+   "reproduced": true
+  },
+  {
+   "id": "live_ieee754_exactness_on_reals",
+   "issue": 109,
+   "reproduced": true
+  },
+  {
+   "id": "live_pow_nan_special_values",
+   "issue": 106,
+   "reproduced": true
+  },
+  {
+   "id": "live_split_level_overflow",
+   "issue": 107,
+   "reproduced": true
+  },
+  {
+   "id": "live_watch_outside_fatal",
+   "issue": 110,
+   "reproduced": true
+  }
+ ],
  "part_a_c99_oracle": {
   "annex_f_premises": {
    "adjacent_monotone": 0,
@@ -1024,7 +1051,7 @@
   },
   "passed": true,
   "random_cases": 4000,
-  "seconds": 0.503,
+  "seconds": 0.474,
   "seed": 42
  },
  "passed": true,
