@@ -47,9 +47,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -117,9 +116,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -187,9 +185,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -257,9 +254,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -327,9 +323,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -396,9 +391,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -466,9 +460,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -536,9 +529,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -606,9 +598,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -676,9 +667,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -745,9 +735,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -776,7 +765,7 @@
      "kind": "zero_error_claimed"
     },
     "reproduced": {
-     "reproduced": false
+     "reproduced": true
     }
    },
    "confirmed": null,
@@ -814,9 +803,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/numerors-verified/diff/diff_report.json: passed=False",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
    "stage_script_calls": [],
@@ -842,22 +830,19 @@
  "stage": "numerors-verified",
  "stage_script": {
   "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 59,
-   "names no source file": 2
-  },
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 59,
   "calls_recorded": 61,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 2,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "failed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-12",

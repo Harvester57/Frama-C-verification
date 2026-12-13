@@ -97,8 +97,7 @@
    },
    "rocq": {
     "cited_by_the_catalog": [
-     "at_flat_index_in_bounds",
-     "at_flat_index_injective"
+     "at_flat_index_roundtrip"
     ],
     "fix": [],
     "model_fidelity": null,

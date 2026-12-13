@@ -2626,19 +2626,19 @@
    "formula": "recorded calls naming a source file only one row names",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 697
+   "value": 638
   },
   "defects.calls_given_to_no_row": {
    "formula": "recorded calls given to no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 3452
+   "value": 3288
   },
   "defects.calls_recorded": {
    "formula": "recorded calls of frama-c by stage scripts",
    "kind": "computed",
    "source": "ledger/frama_c_calls.json",
-   "value": 4149
+   "value": 3926
   },
   "defects.calls_whose_program_may_have_run_on": {
    "formula": "calls with no end whose program was not set to be killed with its recorder",
@@ -2650,7 +2650,7 @@
    "formula": "recorded calls with no line for their end",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 5
+   "value": 3
   },
   "defects.command_lines_exit_only": {
    "formula": "run command lines with exit checks only",
@@ -2718,7 +2718,7 @@
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 288
+   "value": 256
   },
   "defects.record.ledger": {
    "formula": "rows with that record",
@@ -2730,13 +2730,13 @@
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 201
+   "value": 233
   },
   "defects.record.stage_script": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 271
+   "value": 239
   },
   "defects.rows": {
    "formula": "rows of the stages' differential reports",
@@ -3851,7 +3851,7 @@
    "kind": "computed",
    "source": "ledger/defects/taint-verified.json",
    "value": {
-    "call_of_the_stage_script": 8,
+    "call_of_the_stage_script": 0,
     "cli": 0,
     "none": 8,
     "probe": 0,
@@ -3907,7 +3907,7 @@
    "kind": "computed",
    "source": "ledger/defects/wp-qed-verified.json",
    "value": {
-    "call_of_the_stage_script": 24,
+    "call_of_the_stage_script": 0,
     "cli": 0,
     "none": 34,
     "probe": 0,
@@ -3966,7 +3966,7 @@
    "formula": "stages with current recorded calls",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 47
+   "value": 42
   },
   "defects.stages_with_rows": {
    "formula": "stages whose report lists at least one row",

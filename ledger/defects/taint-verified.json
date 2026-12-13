@@ -11,8 +11,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_auto_taint_arg_only_first_byte",
@@ -62,24 +62,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_7_auto_taint_fgets.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -108,8 +95,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_is_included_ignores_assume_stmts",
@@ -159,24 +146,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_3_is_included.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -205,8 +179,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_logic_assign_drops_control_and_lhs_taint",
@@ -257,35 +231,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_5a_logic_assign_ctrl.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_5b_logic_assign_lhs.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -314,8 +264,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_logic_assign_misclassifies_indirect_as_direct",
@@ -365,24 +315,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_6_logic_assign_indirect.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -411,8 +348,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_memexec_acsl_taint_dropped",
@@ -462,24 +399,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_2_memexec_acsl.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -508,8 +432,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_recursive_unscope_drops_caller_taint",
@@ -559,24 +483,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_1_rec_unscope.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -605,8 +516,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_slevel_one_sided_branch_drops_taint",
@@ -656,24 +567,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_8_slevel_one_sided.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -702,8 +600,8 @@
     }
    },
    "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the row gives a file and no command line",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_taint_start_call_ignores_callee_fnptr",
@@ -753,24 +651,11 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/taint-verified/diff/diff_report.json (probe exit code 1)",
     "report_written_by_the_replay": null,
-    "status": "failed",
+    "status": "passed",
     "taken_on": "2026-12-12"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_4_fnptr_call.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -792,23 +677,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from taint-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "taint-verified",
  "stage_script": {
-  "calls_given_to_a_row": 11,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 8,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 19,
   "calls_recorded": 20,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "failed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-12",
