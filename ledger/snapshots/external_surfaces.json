@@ -13,7 +13,7 @@
  "github_issues": {
   "by_label": {
    "bug": 444,
-   "soundness": 327,
+   "soundness": 326,
    "upstream-drafted": 358,
    "upstream-filed": 86
   },
@@ -1817,9 +1817,9 @@
  "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
  "taken_on": "2026-12-13",
  "upstream_packages": {
-  "commit": "e8b8a0c2dad3dcca64255f0ad0b9e52b7c1fbe92",
+  "commit": "43db55a072845babd856a46660e7d6158e29ad64",
   "documents": 201,
-  "figures": 10441,
+  "figures": 10454,
   "flagged_wording": {
    "100%": 10,
    "confirmed": 17,
@@ -1830,7 +1830,7 @@
   },
   "folder": "docs/upstream/frama-c",
   "repository": "the sibling `frama-c` checkout",
-  "sha256_of_all": "97889a188f45ae5278343c2f1735c31145c0f986220d4e6236c1a66531acc9fd",
+  "sha256_of_all": "838a87fc39f69fbc83e6b84d99df653f3fca5da0d60dd535d945b82108965251",
   "uncommitted_changes": true
  }
 }

@@ -2651,7 +2651,7 @@
  "github_issues": {
   "by_label": {
    "bug": 444,
-   "soundness": 327,
+   "soundness": 326,
    "upstream-drafted": 358,
    "upstream-filed": 86
   },
