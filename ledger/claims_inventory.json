@@ -16,9 +16,9 @@
   "github_issues": {
    "by_label": {
     "bug": 444,
-    "soundness": 336,
-    "upstream-drafted": 359,
-    "upstream-filed": 85
+    "soundness": 327,
+    "upstream-drafted": 358,
+    "upstream-filed": 86
    },
    "by_state": {
     "closed": 3,
@@ -29,7 +29,7 @@
    "repository": "Harvester57/Frama-C-verification",
    "status": "unsupported",
    "titles_and_bodies": {
-    "figures": 3736,
+    "figures": 3752,
     "flagged_wording": {
      "100%": 26,
      "confirmed": 109,
@@ -45,16 +45,23 @@
   "snapshot": "ledger/snapshots/external_surfaces.json",
   "taken_on": "2026-12-13",
   "upstream_packages": {
-   "commit": "",
-   "documents": 0,
-   "figures": 0,
-   "flagged_wording": {},
+   "commit": "e8b8a0c2dad3dcca64255f0ad0b9e52b7c1fbe92",
+   "documents": 201,
+   "figures": 10441,
+   "flagged_wording": {
+    "100%": 10,
+    "confirmed": 17,
+    "eliminate": 2,
+    "eliminates": 5,
+    "eliminating": 4,
+    "elimination": 2
+   },
    "folder": "docs/upstream/frama-c",
    "note": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until the Phase 3 triage",
    "repository": "the sibling `frama-c` checkout",
-   "sha256_of_all": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sha256_of_all": "97889a188f45ae5278343c2f1735c31145c0f986220d4e6236c1a66531acc9fd",
    "status": "unsupported",
-   "uncommitted_changes": false
+   "uncommitted_changes": true
   }
  },
  "generated_figures": {
@@ -4176,19 +4183,19 @@
    "formula": "issues labelled `soundness`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 336
+   "value": 327
   },
   "github.label.upstream-drafted": {
    "formula": "issues labelled `upstream-drafted`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 359
+   "value": 358
   },
   "github.label.upstream-filed": {
    "formula": "issues labelled `upstream-filed`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 85
+   "value": 86
   },
   "github.open": {
    "formula": "issues whose state is open",

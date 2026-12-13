@@ -2627,9 +2627,9 @@
  "github_issues": {
   "by_label": {
    "bug": 444,
-   "soundness": 336,
-   "upstream-drafted": 359,
-   "upstream-filed": 85
+   "soundness": 327,
+   "upstream-drafted": 358,
+   "upstream-filed": 86
   },
   "by_state": {
    "closed": 3,

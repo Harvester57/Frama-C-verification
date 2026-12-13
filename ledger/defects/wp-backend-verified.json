@@ -1024,7 +1024,6 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
