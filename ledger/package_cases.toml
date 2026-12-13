@@ -64,7 +64,7 @@ frama_c_checks = [
 ]
 run_checks = [{ kind = "contains", text = "after call f: r=0" }]
 otherwise = "spec-disagreement"
-note = "The precondition of an inactive behavior is reported Invalid; the rule needs a pruned state the run reaches, and the second check asks for one. The package's -eva-use-spec variant (postcondition) was not run."
+note = "The precondition of an inactive behavior is reported Invalid; the rule needs a pruned state the run reaches, and the second check asks for one. The issue's postcondition variant under -eva-use-spec is case 125-usespec (package 199 has no file for it)."
 
 [[case]]
 id = "125-usespec"
