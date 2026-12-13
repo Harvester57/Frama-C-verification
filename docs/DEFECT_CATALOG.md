@@ -34,14 +34,14 @@ Two kinds of record are per row, and they are counted apart. A call of the stage
 | Record | Rows |
 | :--- | ---: |
 | A command line run by the ledger on the stock image, its output read against what the stage commits | `158` |
-| A call of `frama-c` made by the stage's own script on a file that only the row names; the ledger saw it run and read nothing | `239` |
-| At least one of the two | `256` |
+| A call of `frama-c` made by the stage's own script on a file that only the row names; the ledger saw it run and read nothing | `271` |
+| At least one of the two | `288` |
 | Both | `141` |
-| Neither of the two | `233` |
+| Neither of the two | `201` |
 
-The ledger ran `424` command lines of `13` stages: `351` have an output check committed by their stage, `1` have exit checks only and `72` have no committed check. The recorder saw `3,926` calls of `frama-c` in the replays of `42` stages; `638` name a source file that exactly one row names and `3,288` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `3` of them. `3` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
+The ledger ran `424` command lines of `13` stages: `351` have an output check committed by their stage, `1` have exit checks only and `72` have no committed check. The recorder saw `4,150` calls of `frama-c` in the replays of `47` stages; `697` name a source file that exactly one row names and `3,453` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `3` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
 
-A third record is per stage: `406` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
+A third record is per stage: `483` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
 
 ### Issues
 
@@ -73,7 +73,7 @@ A third record is per stage: `406` rows belong to a stage whose script passed a 
 | 13 | `MultidimGlue_core` | 10 | 0 | 0 | 0 | 10 | 0 | 10 |
 | 14 | `BitwiseOffsm_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | 15 | `SubdividedEval_core` | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
-| 16 | `Taint_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| 16 | `Taint_core` | 8 | 8 | 0 | 0 | 8 | 0 | 8 |
 | 17 | `BuiltinsMem_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | 18 | `SymbolicLocs_core` | 5 | 0 | 0 | 0 | 5 | 0 | 5 |
 | 19 | `LogicEval_core` | 13 | 13 | 0 | 0 | 13 | 0 | 13 |
@@ -89,7 +89,7 @@ A third record is per stage: `406` rows belong to a stage whose script passed a 
 | 29 | `LogicEvalExt_core` | 7 | 7 | 0 | 0 | 7 | 0 | 7 |
 | 30 | `Numerors_core` | 12 | 12 | 0 | 0 | 12 | 0 | 0 |
 | 31 | `EvaInfra_core` | 14 | 14 | 0 | 0 | 14 | 0 | 0 |
-| 32 | `WpQed_core` | 34 | 10 | 0 | 0 | 34 | 0 | 0 |
+| 32 | `WpQed_core` | 34 | 10 | 0 | 0 | 34 | 0 | 24 |
 | 33 | `Eacsl_core` | 10 | 10 | 0 | 0 | 10 | 0 | 10 |
 | 34 | `Cil_core` | 12 | 12 | 0 | 0 | 12 | 0 | 12 |
 | 35 | `Rte_core` | 6 | 6 | 0 | 0 | 6 | 0 | 6 |
@@ -307,14 +307,14 @@ A third record is per stage: `406` rows belong to a stage whose script passed a 
 
 | Row | Issue | Label given by the stage | Tier | State |
 | :--- | :--- | :--- | :--- | :--- |
-| `bug_taint_auto_taint_arg_only_first_byte` | [#47](https://github.com/Harvester57/Frama-C-verification/issues/47) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_is_included_ignores_assume_stmts` | [#43](https://github.com/Harvester57/Frama-C-verification/issues/43) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_logic_assign_drops_control_and_lhs_taint` | [#45](https://github.com/Harvester57/Frama-C-verification/issues/45) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_logic_assign_misclassifies_indirect_as_direct` | [#46](https://github.com/Harvester57/Frama-C-verification/issues/46) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_memexec_acsl_taint_dropped` | [#34](https://github.com/Harvester57/Frama-C-verification/issues/34) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_recursive_unscope_drops_caller_taint` | [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_slevel_one_sided_branch_drops_taint` | [#48](https://github.com/Harvester57/Frama-C-verification/issues/48) | none | none | names a reproducer that cannot be run as written |
-| `bug_taint_start_call_ignores_callee_fnptr` | [#44](https://github.com/Harvester57/Frama-C-verification/issues/44) | none | none | names a reproducer that cannot be run as written |
+| `bug_taint_auto_taint_arg_only_first_byte` | [#47](https://github.com/Harvester57/Frama-C-verification/issues/47) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_is_included_ignores_assume_stmts` | [#43](https://github.com/Harvester57/Frama-C-verification/issues/43) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_logic_assign_drops_control_and_lhs_taint` | [#45](https://github.com/Harvester57/Frama-C-verification/issues/45) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_logic_assign_misclassifies_indirect_as_direct` | [#46](https://github.com/Harvester57/Frama-C-verification/issues/46) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_memexec_acsl_taint_dropped` | [#34](https://github.com/Harvester57/Frama-C-verification/issues/34) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_recursive_unscope_drops_caller_taint` | [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_slevel_one_sided_branch_drops_taint` | [#48](https://github.com/Harvester57/Frama-C-verification/issues/48) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bug_taint_start_call_ignores_callee_fnptr` | [#44](https://github.com/Harvester57/Frama-C-verification/issues/44) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
 
 </details>
 
@@ -550,7 +550,7 @@ A third record is per stage: `406` rows belong to a stage whose script passed a 
 
 | Row | Issue | Label given by the stage | Tier | State |
 | :--- | :--- | :--- | :--- | :--- |
-| `arith_pow_neg_zero` | none | soundness | none | names a reproducer that cannot be run as written |
+| `arith_pow_neg_zero` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
 | `bug_cfloat_neg_zero_fold` | [#162](https://github.com/Harvester57/Frama-C-verification/issues/162) | soundness | none | names no reproducer |
 | `bug_cfloat_round_of_real_uncond` | [#163](https://github.com/Harvester57/Frama-C-verification/issues/163) | soundness | none | names no reproducer |
 | `bug_cint_bittest_neg_k` | [#159](https://github.com/Harvester57/Frama-C-verification/issues/159) | soundness | none | names no reproducer |
@@ -561,29 +561,29 @@ A third record is per stage: `406` rows belong to a stage whose script passed a 
 | `bug_qed_acst_aset_eq` | [#154](https://github.com/Harvester57/Frama-C-verification/issues/154) | soundness | none | names no reproducer |
 | `bug_qed_acst_subst_alpha` | [#156](https://github.com/Harvester57/Frama-C-verification/issues/156) | soundness | none | names no reproducer |
 | `bug_qed_consequence_or_imply` | [#155](https://github.com/Harvester57/Frama-C-verification/issues/155) | soundness | none | names no reproducer |
-| `bw_lsl_cmp_nonzero` | none | soundness | none | names a reproducer that cannot be run as written |
-| `bw_lsl_cst_neg_shift` | none | soundness | none | names a reproducer that cannot be run as written |
-| `bw_shift_overflow_crash` | none | crash | none | names a reproducer that cannot be run as written |
-| `flt_bool_if_why3_error` | none | why3_type_error | none | names a reproducer that cannot be run as written |
-| `flt_cfloat_mlw_nan_false` | none | soundness | none | names a reproducer that cannot be run as written |
-| `flt_cfloat_mlw_neg0_false` | none | soundness | none | names a reproducer that cannot be run as written |
-| `flt_cfloat_mlw_overflow_false` | none | soundness | none | names a reproducer that cannot be run as written |
-| `flt_cfloat_mlw_sign_nan_false` | none | soundness | none | names a reproducer that cannot be run as written |
-| `flt_neg_zero_div` | none | soundness | none | names a reproducer that cannot be run as written |
-| `flt_neg_zero_mul` | none | soundness | none | names a reproducer that cannot be run as written |
-| `flt_round_rtz_overflow` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_2d_array_reversal` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_addr_range_drop_offset` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_array_oob_framed_false` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_chunk_rank_u128_f32` | none | why3_type_error | none | names a reproducer that cannot be run as written |
-| `mem_layout_fits_ptr_ptr` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_layout_fits_tail_pad` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_ref_always_init_false` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_typed_cast_type_pun` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_typed_obj_drops_len` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_var_2d_range_check` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_var_const_local_valid` | none | soundness | none | names a reproducer that cannot be run as written |
-| `mem_var_loc_compare_lt` | none | soundness | none | names a reproducer that cannot be run as written |
+| `bw_lsl_cmp_nonzero` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bw_lsl_cst_neg_shift` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `bw_shift_overflow_crash` | none | crash | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_bool_if_why3_error` | none | why3_type_error | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_nan_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_neg0_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_overflow_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_cfloat_mlw_sign_nan_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_neg_zero_div` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_neg_zero_mul` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `flt_round_rtz_overflow` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_2d_array_reversal` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_addr_range_drop_offset` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_array_oob_framed_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_chunk_rank_u128_f32` | none | why3_type_error | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_layout_fits_ptr_ptr` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_layout_fits_tail_pad` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_ref_always_init_false` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_typed_cast_type_pun` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_typed_obj_drops_len` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_var_2d_range_check` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_var_const_local_valid` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `mem_var_loc_compare_lt` | none | soundness | none | its file was given to `frama-c` by the stage script; no committed expected output |
 
 </details>
 

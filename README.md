@@ -165,7 +165,7 @@ The ledger grades the rows of the stages' differential reports, which are not th
 | Tier `probe` | `10` |
 | No tier | `362` |
 
-`158` rows have a command line the ledger ran, and `239` have a call that their stage's own script made on a file only they name; the two are counted apart in the [evidence section](./docs/DEFECT_CATALOG.md#evidence-on-record) of the catalog.
+`158` rows have a command line the ledger ran, and `271` have a call that their stage's own script made on a file only they name; the two are counted apart in the [evidence section](./docs/DEFECT_CATALOG.md#evidence-on-record) of the catalog.
 
 | Catalog label | Rows |
 | :--- | ---: |

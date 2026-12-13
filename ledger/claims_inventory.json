@@ -2626,19 +2626,19 @@
    "formula": "recorded calls naming a source file only one row names",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 638
+   "value": 697
   },
   "defects.calls_given_to_no_row": {
    "formula": "recorded calls given to no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 3288
+   "value": 3453
   },
   "defects.calls_recorded": {
    "formula": "recorded calls of frama-c by stage scripts",
    "kind": "computed",
    "source": "ledger/frama_c_calls.json",
-   "value": 3926
+   "value": 4150
   },
   "defects.calls_whose_program_may_have_run_on": {
    "formula": "calls with no end whose program was not set to be killed with its recorder",
@@ -2650,7 +2650,7 @@
    "formula": "recorded calls with no line for their end",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 3
+   "value": 5
   },
   "defects.command_lines_exit_only": {
    "formula": "run command lines with exit checks only",
@@ -2718,7 +2718,7 @@
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 256
+   "value": 288
   },
   "defects.record.ledger": {
    "formula": "rows with that record",
@@ -2730,13 +2730,13 @@
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 233
+   "value": 201
   },
   "defects.record.stage_script": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 239
+   "value": 271
   },
   "defects.rows": {
    "formula": "rows of the stages' differential reports",
@@ -3238,7 +3238,7 @@
    "formula": "rows of stages whose script passed a recorded replay of its current inputs and wrote the report in the tree",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 406
+   "value": 483
   },
   "defects.rows_with_an_issue": {
    "formula": "rows that name an issue, or that one catalog row names",
@@ -3851,7 +3851,7 @@
    "kind": "computed",
    "source": "ledger/defects/taint-verified.json",
    "value": {
-    "call_of_the_stage_script": 0,
+    "call_of_the_stage_script": 8,
     "cli": 0,
     "none": 8,
     "probe": 0,
@@ -3907,7 +3907,7 @@
    "kind": "computed",
    "source": "ledger/defects/wp-qed-verified.json",
    "value": {
-    "call_of_the_stage_script": 0,
+    "call_of_the_stage_script": 24,
     "cli": 0,
     "none": 34,
     "probe": 0,
@@ -3966,7 +3966,7 @@
    "formula": "stages with current recorded calls",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 42
+   "value": 47
   },
   "defects.stages_with_rows": {
    "formula": "stages whose report lists at least one row",
@@ -5851,6 +5851,12 @@
    "source": "ledger/replay.json",
    "value": "2026-12-12"
   },
+  "replay.differential.day.1": {
+   "formula": "field `taken_on`",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-13"
+  },
   "replay.differential.failing.engine-verified": {
    "formula": "one entry whose script did not pass",
    "kind": "relayed",
@@ -6242,7 +6248,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-13"
   },
   "scope.builtins-float-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -8448,7 +8454,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-13"
   },
   "scope.model-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -8756,7 +8762,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-13"
   },
   "scope.numerors-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -9598,7 +9604,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-13"
   },
   "scope.taint-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -9954,7 +9960,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-13"
   },
   "scope.wp-qed-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",

@@ -337,8 +337,8 @@
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 5,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 5
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 5
@@ -1422,8 +1422,8 @@
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 18,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 18
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 18
@@ -1586,8 +1586,8 @@
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 12,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 12
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: none": 12
@@ -1935,7 +1935,7 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-runnable-as-written": 8
+     "run-by-the-stage-script": 8
     },
     "evidence_tier": {
      "None": 8
@@ -1950,10 +1950,10 @@
     },
     "rows": 8,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 8,
      "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 8,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 8
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 7,
@@ -2116,7 +2116,7 @@
     "confirmed": 0,
     "evidence_state": {
      "no-reproducer-entry": 10,
-     "not-runnable-as-written": 24
+     "run-by-the-stage-script": 24
     },
     "evidence_tier": {
      "None": 34
@@ -2131,10 +2131,10 @@
     },
     "rows": 34,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 24,
      "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 34,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 34
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: file-only": 24,
@@ -2436,16 +2436,16 @@
   "rows_marked_not_reproduced_by_the_stage_script": [],
   "schema": "ledger/schema/defect.json",
   "stage_scripts": {
-   "calls_given_to_a_row": 638,
+   "calls_given_to_a_row": 697,
    "calls_given_to_no_row": {
     "names a file run in several directories, from a folder its row does not name": 4,
-    "names a source file that no row names": 2898,
-    "names no source file": 386
+    "names a source file that no row names": 3056,
+    "names no source file": 393
    },
-   "calls_on_a_source_file": 3540,
-   "calls_recorded": 3926,
+   "calls_on_a_source_file": 3757,
+   "calls_recorded": 4150,
    "calls_whose_program_may_have_run_on": 0,
-   "calls_without_an_end": 3,
+   "calls_without_an_end": 5,
    "how_the_marks_are_computed_as_read": {
     "fval-verified": {
      "computed_in": "fval-verified/diff/diff_probe.ml",
@@ -2480,15 +2480,10 @@
     "eva-gap-verified",
     "eva-glue-verified"
    ],
-   "stages_with_recorded_calls": 42,
+   "stages_with_recorded_calls": 47,
    "stages_without_current_recorded_calls": [
-    "builtins-float-verified",
     "cil-transform-verified",
-    "hptmap-verified",
-    "model-verified",
-    "numerors-verified",
-    "taint-verified",
-    "wp-qed-verified"
+    "hptmap-verified"
    ]
   },
   "stages_skipped": {
@@ -2533,8 +2528,8 @@
     "met-only-by-absence": 7,
     "no-committed-expected-output": 30,
     "no-reproducer-entry": 170,
-    "not-runnable-as-written": 57,
-    "run-by-the-stage-script": 98,
+    "not-runnable-as-written": 25,
+    "run-by-the-stage-script": 130,
     "stage-replay": 10
    },
    "evidence_tier": {
@@ -2556,10 +2551,10 @@
    },
    "rows": 489,
    "rows_by_record_of_a_run": {
-    "a_call_of_the_stage_script_given_to_the_row": 239,
+    "a_call_of_the_stage_script_given_to_the_row": 271,
     "a_command_line_run_by_the_ledger": 158,
-    "none_of_the_three": 82,
-    "the_replay_of_the_stage_script_that_wrote_the_report": 406
+    "none_of_the_three": 5,
+    "the_replay_of_the_stage_script_that_wrote_the_report": 483
    },
    "rows_by_tier_and_reproducer_kinds": {
     "None: cli": 29,
@@ -3232,7 +3227,8 @@
   "kinds": {
    "differential": {
     "days": [
-     "2026-12-12"
+     "2026-12-12",
+     "2026-12-13"
     ],
     "frama_c": [
      "35.0~~dev (Bromine)"
