@@ -173,11 +173,11 @@
     "status": "passed",
     "summary.benchmarks_certified": 19,
     "summary.benchmarks_total": 19,
-    "summary.negative_cases_rejected": 7,
-    "summary.negative_cases_total": 7,
+    "summary.negative_cases_rejected": 8,
+    "summary.negative_cases_total": 8,
     "summary.vcs_emitted_total": 108,
-    "summary.vcs_rocq_replayed": 88,
-    "summary.vcs_smt_proof_checked": 20,
+    "summary.vcs_rocq_replayed": 108,
+    "summary.vcs_smt_proof_checked": 0,
     "summary.vcs_uncertified": 0
    },
    "wp-why3-proofcheck/rocq/rocq_report.json": {

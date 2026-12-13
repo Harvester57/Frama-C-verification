@@ -1792,13 +1792,13 @@
    "formula": "field `summary.negative_cases_rejected`",
    "kind": "relayed",
    "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
-   "value": 7
+   "value": 8
   },
   "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.negative_cases_total": {
    "formula": "field `summary.negative_cases_total`",
    "kind": "relayed",
    "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
-   "value": 7
+   "value": 8
   },
   "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_emitted_total": {
    "formula": "field `summary.vcs_emitted_total`",
@@ -1810,13 +1810,13 @@
    "formula": "field `summary.vcs_rocq_replayed`",
    "kind": "relayed",
    "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
-   "value": 88
+   "value": 108
   },
   "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_smt_proof_checked": {
    "formula": "field `summary.vcs_smt_proof_checked`",
    "kind": "relayed",
    "source": "wp-why3-proofcheck/reports/wp_proofcheck_report.json",
-   "value": 20
+   "value": 0
   },
   "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:summary.vcs_uncertified": {
    "formula": "field `summary.vcs_uncertified`",
