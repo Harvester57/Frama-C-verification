@@ -70,6 +70,9 @@ NEUTRAL = {
     "-wp-prover": "chooses the provers",
     "-wp-timeout": "prover time limit",
     "-wp-cache": "prover cache mode",
+    "-wp-par": "number of prover processes",
+    "-wp-session": "where proofs and scripts are kept",
+    "-wp-print": "prints the goals",
     "-wp-rte": "adds RTE guards to WP goals",
     "-machdep": "selects the target ABI, part of the program's meaning",
     "-eva-msg-key": "message selection",
@@ -80,11 +83,14 @@ NEUTRAL = {
 # Options that take an argument (the next word is not an option of its own).
 TAKES_ARGUMENT = {"-ocode", "-wp-prover", "-wp-timeout", "-wp-cache", "-machdep", "-eva-msg-key",
                   "-wp-msg-key", "-kernel-msg-key", "-cpp-extra-args", "-wp-model", "-eva-domains",
-                  "-eva-builtin", "-eva-slevel", "-eva-precision", "-then-on",
+                  "-eva-builtin", "-eva-slevel", "-eva-precision", "-then-on", "-wp-par", "-wp-session",
                   "-warn-special-float"}
 # WP models the WP manual documents as unsound (section 2.4.3 of the local copy,
 # ../frama-c/docs/references/wp/frama-c-wp-manual.md).
-UNSOUND_MODELS = {"Typed+cast": "\"Select Typed memory model with unlimited casts (unsound)\""}
+UNSOUND_MODELS = {
+    "cast": "\"Select Typed memory model with unlimited casts (unsound).\"",
+    "real": "\"Real Model: floating-point operations are transformed on reals, with no rounding. This is completely unsound with respect to C and IEEE semantics.\"",
+}
 
 RULES = {
     "run-violates": "a goal or status Valid, a value range missed or a point reported unreachable, and one "
@@ -340,10 +346,13 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
         why = f"frama-c checks {fc_ok}, clean prefix {clean}, first reports at target {hits}, elsewhere {stray}"
     elif rule == "closed-false":
         model = _option_value(case.get("frama_c", []), "-wp-model")
-        unsound = model in UNSOUND_MODELS
+        # A model is a combination such as Typed+cast or +real; one unsound part makes it unsound.
+        unsound = any(part.lower() in UNSOUND_MODELS for part in (model or "").split("+"))
         second = obs.get("frama_c_2", {}).get("checks") or []
         by_run = all_built and all(r["clean"] for r in built) and run_checks_ok()
-        falsity = (bool(second) and all(second)) or (bool(runs) and by_run)
+        counted = [c for c in obs.get("commands", []) if c["checks"]]
+        by_command = bool(counted) and all(all(c["checks"]) for c in counted)
+        falsity = (bool(second) and all(second)) or (bool(runs) and by_run) or by_command
         met = fc_ok and not unsound and falsity
         why = f"frama-c checks {fc_ok}, model {model or 'Typed'} unsound {unsound}, falsity shown {falsity}"
     elif rule == "printer-diff":
@@ -401,6 +410,8 @@ def reach_of(case: dict[str, Any]) -> tuple[str, list[str]]:
             continue
         if name not in NEUTRAL:
             opt_in.append(name)
+    # A step that is not an option of the command line, such as a proof script applying a tactic.
+    opt_in += case.get("opt_in_steps", [])
     return ("non-default" if opt_in else "default"), sorted(set(opt_in))
 
 

@@ -2503,7 +2503,17 @@
      "reproduced_live": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "229-tacovf"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "3 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2658,10 +2668,10 @@
     "verified": null
    },
    "id": "bug_tac_overflow_lower",
-   "impact": null,
+   "impact": "soundness",
    "issue": 229,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {

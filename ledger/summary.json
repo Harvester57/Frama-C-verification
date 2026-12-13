@@ -209,7 +209,7 @@
     "evidence_tier": {
      "cli": 7
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "report": 7
     },
@@ -2027,7 +2027,7 @@
      "None": 1,
      "cli": 11
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "report": 12
     },
@@ -2121,7 +2121,7 @@
     "evidence_tier": {
      "None": 34
     },
-    "impact_computed": 0,
+    "impact_computed": 4,
     "issue_taken_from": {
      "None": 24,
      "catalog": 10
@@ -2207,7 +2207,7 @@
     "evidence_tier": {
      "cli": 12
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "report": 12
     },
@@ -2412,13 +2412,24 @@
    ]
   },
   "package_runs": {
-   "issues_classified": 21,
+   "issues_classified": 39,
    "issues_classified_with_no_row": [
     4,
+    166,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
     211
    ],
    "path": "ledger/package_runs.json",
-   "rows_classified": 19
+   "rows_classified": 26
   },
   "path": "ledger/defects",
   "reproducer_runs": {
@@ -2546,7 +2557,7 @@
     "cli": 117,
     "probe": 10
    },
-   "impact_computed": 18,
+   "impact_computed": 25,
    "issue_taken_from": {
     "None": 101,
     "catalog": 12,

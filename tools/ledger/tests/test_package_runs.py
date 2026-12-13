@@ -86,7 +86,9 @@ def test_closed_false_refuses_the_models_the_manual_calls_unsound(tmp_path: Path
             "frama_c_2_checks": [{"kind": "contains", "text": "Valid"}]}
     _write(tmp_path, {"frama_c.out": "Valid\n", "frama_c.rc": "0", "frama_c_2.out": "Valid\n", "frama_c_2.rc": "0"})
     assert package_runs.judge(case, tmp_path)["met"] is False
+    assert package_runs.judge(case | {"frama_c": ["-wp", "-wp-model", "+real", "d.c"]}, tmp_path)["met"] is False
     assert package_runs.judge(case | {"frama_c": ["-wp", "d.c"]}, tmp_path)["met"] is True
+    assert package_runs.judge(case | {"frama_c": ["-wp", "-wp-model", "Typed+ref", "d.c"]}, tmp_path)["met"] is True
 
 
 @pytest.mark.parametrize(
@@ -97,10 +99,17 @@ def test_closed_false_refuses_the_models_the_manual_calls_unsound(tmp_path: Path
         (["d.c", "-scf", "-then-on", "propagated", "-print", "-ocode", "p.c"], "non-default", ["-scf"]),
         (["-wp", "-wp-model", "Typed", "d.c"], "default", []),
         (["-eva", "-cpp-extra-args=-DCASE_add", "d.c"], "default", []),
+        (["-wp", "-wp-par", "1", "-wp-session", "s", "-wp-print", "d.c"], "default", []),
+        (["-wp", "-wp-model", "Typed+ref", "d.c"], "non-default", ["-wp-model"]),
     ],
 )
 def test_reach_counts_only_options_that_change_the_analysis(argv: list[str], reach: str, opt_in: list[str]) -> None:
     assert package_runs.reach_of({"rule": "run-violates", "frama_c": argv}) == (reach, opt_in)
+
+
+def test_reach_counts_a_step_that_is_not_an_option() -> None:
+    case = {"rule": "closed-false", "frama_c": ["-wp", "d.c"], "opt_in_steps": ["proof script"]}
+    assert package_runs.reach_of(case) == ("non-default", ["proof script"])
 
 
 def test_the_case_table_is_consistent() -> None:
@@ -111,7 +120,9 @@ def test_the_case_table_is_consistent() -> None:
         assert case["rule"] in package_runs.RULES, case["id"]
         assert case["package"] in spec["packages"], case["id"]
         assert (package_runs.HARNESS / "cases" / case["driver"]).is_file(), case["id"]
-        assert case.get("otherwise") or case["rule"] == "no-cli", case["id"]
+        # A case says what it is when its rule is not met, except a proved statement whose falsity is shown:
+        # if that stops, the run decides nothing and the case has no class.
+        assert case.get("otherwise") or case["rule"] in ("no-cli", "closed-false"), case["id"]
         if case["rule"] == "missing-alarm":
             assert case["target"].endswith(":") and case["target"].split(":")[0] in case["driver"], case["id"]
 

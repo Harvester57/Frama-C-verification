@@ -17,7 +17,9 @@
 #                  operation, a text its sanitizer report contains, and which variants must run clean and
 #                  which reach the operation with undefined behaviour
 #   requires_extension   the driver is not ISO C; the rule is then not met
-#   otherwise      the class of the row when the rule is not met
+#   otherwise      the class of the row when the rule is not met (a closed-false case may leave it out:
+#                  when its falsity is no longer shown, the case gives no class)
+#   opt_in_steps   steps outside the command line that make the case non-default (a proof script)
 #   note           why the case is written as it is
 #
 # The cases were first run by delegated sessions on 2026-12-13 and are rerun by package_runs.py.
@@ -741,3 +743,351 @@ frama_c_checks = [
 programs = ['376-cp3-driver.c', '376-cp3-printed.c']
 otherwise = 'spec-disagreement'
 note = "The printed program writes inf, which no compiler accepts; with package 51's patch it writes (1.0 / 0.0)."
+
+# ---------------------------------------------------------------- packages 42, 57, 192 to 195, 201 (WP, owner rule O1)
+# The WP inputs are the package reproducer files, except v169b.c, a variant written by the classification
+# session of 2026-12-13. The native drivers (d*.c), v158_inst.c and the #229 scripts (201/s/script) are
+# copied unchanged from that session; 194/179-m32.sh repeats its i386 builds of d179_freestanding.c.
+
+[[case]]
+id = '158-lslcmp'
+issue = 158
+package = 192
+case = 'lsl_cmp'
+rule = 'closed-false'
+driver = '192/192-wp-cint-cmath-simplifier-soundness-and-crash-lsl-cmp.c'
+frama_c = ['-no-unicode', '-wp', '-wp-prover', 'qed', '-wp-print', '192-wp-cint-cmath-simplifier-soundness-and-crash-lsl-cmp.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Lemma 'bad_lsl_cmp'" },
+]
+frama_c_2 = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo,z3,cvc5', '-wp-print', 'v158_inst.c', '-then', '-report']
+frama_c_2_checks = [
+  { kind = 'contains', text = "[  Valid  ] Check Lemma 'inst_m2_neg'" },
+  { kind = 'contains', text = "[  Valid  ] Check Lemma 'inst_values'" },
+]
+programs = ['d158_lslcmp.c']
+run_checks = [
+  { kind = 'contains', text = 'x=-2 (1|x)=-1 lhs=-2 rhs=-4 lhs<=rhs=0' },
+]
+note = "ACSL applies << to mathematical integers (-5 << 2 == -20); C's << on a negative value is undefined, so the driver computes the instance x = -2 with * 2 and * 4. The second command proves the negated instance with check lemmas, which are not used as hypotheses."
+
+[[case]]
+id = '162-negzero'
+issue = 162
+package = 193
+case = 'neg_zero'
+rule = 'closed-false'
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-neg-zero.c'
+frama_c = ['-no-unicode', '-warn-special-float', 'none', '-wp', '-wp-rte', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo,z3', '193-wp-cfloat-and-why3-float-soundness-and-crash-neg-zero.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("193-wp-cfloat-and-why3-float-soundness-and-crash-neg-zero.c", line 2)' },
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("193-wp-cfloat-and-why3-float-soundness-and-crash-neg-zero.c", line 9)' },
+]
+programs = ['d162_negzero.c']
+run_checks = [
+  { kind = 'contains', text = '__STDC_IEC_559__=1' },
+  { kind = 'contains', text = 'div_neg_zero=-inf isinf=1 signbit=1 is_plus_infinity=0 is_minus_infinity=1' },
+  { kind = 'contains', text = 'mul_neg_zero=-inf isinf=1 signbit=1 is_plus_infinity=0 is_minus_infinity=1' },
+]
+note = 'Both functions ensure \is_plus_infinity(\result) and return -inf. Under the default -warn-special-float the post-conditions wait on an is_nan_or_infinite guard that the run does not meet; with -warn-special-float none no guard is generated and they are Valid.'
+
+[[case]]
+id = '163-roundreal'
+issue = 163
+package = 193
+case = 'round_of_real'
+rule = 'closed-false'
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-round-of-real.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed', '-wp-print', '193-wp-cfloat-and-why3-float-soundness-and-crash-round-of-real.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Lemma 'neg_zero_through_real'" },
+]
+programs = ['d163_negzero_hyp.c']
+run_checks = [
+  { kind = 'contains', text = 'x==0.0f:1 signbit(x):1 isfinite(x):1' },
+  { kind = 'contains', text = 'y==0.0f:1 signbit(y):0 isfinite(y):1' },
+  { kind = 'contains', text = 'hypotheses hold: 1' },
+]
+note = 'The run shows that x = -0.0f and y = +0.0f, both finite, meet the hypotheses of neg_zero_through_real. The conclusion is false by congruence: x == 0.0f and y == 0.0f give (real)x == (real)y, so both sides of != are the same term. nan_through_real is vacuous in ACSL (float quantification excludes NaN) and is not checked.'
+
+[[case]]
+id = '166-rounddir'
+issue = 166
+package = 193
+case = 'round_directed'
+rule = 'closed-false'
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-round-directed.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo,z3,cvc5', '193-wp-cfloat-and-why3-float-soundness-and-crash-round-directed.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Lemma 'bad_rtn_f32'" },
+  { kind = 'contains', text = "[  Valid  ] Lemma 'bad_rtp_f32'" },
+  { kind = 'contains', text = "[  Valid  ] Lemma 'bad_rtz_f32'" },
+  { kind = 'contains', text = "[  Valid  ] Lemma 'bad_rtz_f64'" },
+]
+programs = ['d166_rounddir.c']
+run_checks = [
+  { kind = 'contains', text = 'round_float(ToZero,1e39)=0x1.fffffep+127 isinf=0 ==FLT_MAX=1 ==-FLT_MAX=0' },
+  { kind = 'contains', text = 'round_float(Down,1e39)=0x1.fffffep+127 isinf=0 ==FLT_MAX=1 ==-FLT_MAX=0' },
+  { kind = 'contains', text = 'round_float(Up,-1e39)=-0x1.fffffep+127 isinf=0 ==FLT_MAX=0 ==-FLT_MAX=1' },
+  { kind = 'contains', text = 'round_double(ToZero,1e309)=0x1.fffffffffffffp+1023 isinf=0 ==DBL_MAX=1' },
+  { kind = 'contains', text = 'control round_float(NearestEven,1e39)=inf isinf=1' },
+]
+note = 'The driver sets the rounding mode with fesetround and converts the volatile operands 1e39 (double) and 1e309L (long double) at run time. The directed modes give the largest finite value where the four lemmas claim an infinity; the round-to-nearest line is a control that gives inf.'
+
+[[case]]
+id = '168-2drev'
+issue = 168
+package = 194
+case = '2drev'
+rule = 'closed-false'
+driver = '194/194-wp-memtyped-memloader-memaddr-soundness-2drev.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-2drev.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("194-wp-memtyped-memloader-memaddr-soundness-2drev.c", line 6)' },
+  { kind = 'contains', text = '[  Valid  ] Assertion ("194-wp-memtyped-memloader-memaddr-soundness-2drev.c", line 10)' },
+]
+programs = ['d168_2drev.c']
+run_checks = [
+  { kind = 'contains', text = 'pre: a[0][1]=1 a[1][0]=2' },
+  { kind = 'contains', text = 'f returned 1; ensures \result == 2 holds: 0' },
+]
+
+[[case]]
+id = '169-oob'
+issue = 169
+package = 194
+case = 'oob'
+rule = 'closed-false'
+driver = '194/v169b.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo,z3', 'v169b.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("v169b.c", line 9)' },
+]
+programs = ['d169b_run.c']
+run_checks = [
+  { kind = 'contains', text = 'in f: s1={1,2} s2={1,2} p[1].a[0]=4' },
+  { kind = 'contains', text = 'f returned normally (ensures \false violated)' },
+]
+note = 'The WP input is the variant v169b.c of the session of 2026-12-13, not the package file, whose body reads p->a[2] out of the bounds of a. The variant keeps the logic terms s1.a[2] and s2.a[2], writes the next cell as p[1].a[0] and requires \valid(p + (0..1)); the run calls f on struct S arr[2].'
+
+[[case]]
+id = '170-rank'
+issue = 170
+package = 194
+case = 'rank'
+rule = 'closed-false'
+driver = '194/194-wp-memtyped-memloader-memaddr-soundness-chunkrank.c'
+frama_c = ['-no-unicode', '-machdep', 'gcc_x86_64', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo,z3', '194-wp-memtyped-memloader-memaddr-soundness-chunkrank.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("194-wp-memtyped-memloader-memaddr-soundness-chunkrank.c", line 4)' },
+]
+otherwise = 'crash'
+note = 'Why3 rejects the post-condition task (Type mismatch between int and ieee_float.Float32.t) and WP reports a failure, not Valid. No driver is run: the WP input has no main, so its native builds fail. The default machdep rejects unsigned __int128.'
+
+[[case]]
+id = '171-range'
+issue = 171
+package = 194
+case = 'range'
+rule = 'closed-false'
+driver = '194/194-wp-memtyped-memloader-memaddr-soundness-rangeofs.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-rangeofs.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Post-condition 'drop_offset'" },
+  { kind = 'contains', text = "[  Valid  ] Post-condition 'closed_vset'" },
+]
+programs = ['d171_range.c']
+run_checks = [
+  { kind = 'contains', text = 'drop_offset: min start of (a+5)+(0..) = 20 >= end of a+2 = 12 -> separated: 1' },
+  { kind = 'contains', text = 'closed_vset: min start of a+(1..) = 4 >= end of a+0 = 4 -> separated: 1' },
+]
+note = 'On int arr[10] the byte ranges of a+2 and (a+5)+(0..), and of a+0 and a+(1..), are disjoint, so both \separated hold and both !\separated post-conditions are false. Only in-bounds pointers are formed; offsets past the array are computed as integers.'
+
+[[case]]
+id = '172-2drange'
+issue = 172
+package = 195
+case = '2drange'
+rule = 'closed-false'
+driver = '195/195-wp-memvar-and-typed-ref-soundness-2drange.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed', '195-wp-memvar-and-typed-ref-soundness-2drange.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("195-wp-memvar-and-typed-ref-soundness-2drange.c", line 4)' },
+]
+programs = ['d172_2drange.c']
+run_checks = [
+  { kind = 'contains', text = 'block_length(a)=48 offset(a[2])=32 offset(a[2]+11)=76 end=80 valid=0' },
+]
+
+[[case]]
+id = '173-loccmp'
+issue = 173
+package = 195
+case = 'loccmp'
+rule = 'closed-false'
+driver = '195/195-wp-memvar-and-typed-ref-soundness-loccmp.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed', '195-wp-memvar-and-typed-ref-soundness-loccmp.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("195-wp-memvar-and-typed-ref-soundness-loccmp.c", line 4)' },
+]
+programs = ['d173_loccmp.c']
+run_checks = [
+  { kind = 'regex', pattern = 'x<y:[01] y<x:[01] both:0$' },
+]
+note = 'The post-condition &x < &y && &y < &x holds in no strict order. C leaves < between pointers to different objects undefined and memaddr.mlw constrains addr_lt only within one base, so the driver compares the addresses as uintptr_t; the addresses change from run to run.'
+
+[[case]]
+id = '174-refinit'
+issue = 174
+package = 195
+case = 'refinit'
+rule = 'closed-false'
+driver = '195/195-wp-memvar-and-typed-ref-soundness-refinit.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-model', 'Typed+ref', '-wp-prover', 'qed', '195-wp-memvar-and-typed-ref-soundness-refinit.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("195-wp-memvar-and-typed-ref-soundness-refinit.c", line 3)' },
+]
+programs = ['d174_refinit.c']
+run_checks = [
+  { kind = 'contains', text = 'f returned normally, x=1 (ensures \false violated)' },
+]
+note = 'int x; f(&x); meets \valid(p) && !\initialized(p) (ACSL 2.8: validity and initialization are separate notions) and f returns. The default Typed model does not prove the post-condition; the WP manual does not call Typed+ref unsound.'
+
+[[case]]
+id = '175-obj'
+issue = 175
+package = 194
+case = 'obj'
+rule = 'closed-false'
+driver = '194/194-wp-memtyped-memloader-memaddr-soundness-objlen.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-objlen.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("194-wp-memtyped-memloader-memaddr-soundness-objlen.c", line 3)' },
+]
+programs = ['d175_obj.c']
+run_checks = [
+  { kind = 'contains', text = 'x=1 object length=1 element(s); p+k is an object pointer iff 0 <= k <= 1; k=1000 ok=0' },
+]
+note = 'p = &x for a single int x meets \valid(p); only p and p + 1 are object pointers (ACSL 2.7.1), so \object_pointer(p + (0..1000)) is false. The driver forms no out-of-bounds pointer.'
+
+[[case]]
+id = '176-constlocal'
+issue = 176
+package = 195
+case = 'constlocal'
+rule = 'closed-false'
+driver = '195/195-wp-memvar-and-typed-ref-soundness-constlocal.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '195-wp-memvar-and-typed-ref-soundness-constlocal.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Check 'writable_x' (\"195-wp-memvar-and-typed-ref-soundness-constlocal.c\", line 5)" },
+  { kind = 'contains', text = "[  Valid  ] Check 'readonly_p' (\"195-wp-memvar-and-typed-ref-soundness-constlocal.c\", line 6)" },
+]
+programs = ['d176_constlocal.c']
+run_checks = [
+  { kind = 'contains', text = 'p==&x: 1, x=1' },
+  { kind = 'contains', text = 'f returned normally' },
+]
+note = 'With p == &x the checks \valid(&x) and !\valid(p) cannot both hold. x is const, and \valid requires writable memory (ACSL 2.7.1), so writable_x is the false one.'
+
+[[case]]
+id = '177-pad'
+issue = 177
+package = 194
+case = 'pad (tail padding)'
+rule = 'closed-false'
+driver = '194/194-wp-memtyped-memloader-memaddr-soundness-tailpad.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-tailpad.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("194-wp-memtyped-memloader-memaddr-soundness-tailpad.c", line 6)' },
+]
+programs = ['d177_tailpad.c']
+run_checks = [
+  { kind = 'contains', text = 'offsetof(O1,c)=8 offsetof(O2,c)=5' },
+  { kind = 'contains', text = 'f returned 7; ensures \result == 4 holds: 0' },
+]
+note = 'No sanitizer checks the effective-type rules for the store through the struct O2 lvalue, so the run is sanitizer-clean only. WP gives no warning on the cast from struct O1 * to struct O2 *.'
+
+[[case]]
+id = '179-ioa'
+issue = 179
+package = 194
+case = 'ioa'
+rule = 'closed-false'
+driver = '194/194-wp-memtyped-memloader-memaddr-soundness-intofaddr.c'
+frama_c = ['-no-unicode', '-machdep', 'gcc_x86_32', '-wp', '-wp-cache', 'none', '-wp-timeout', '10', '-wp-prover', 'qed,alt-ergo', '194-wp-memtyped-memloader-memaddr-soundness-intofaddr.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("194-wp-memtyped-memloader-memaddr-soundness-intofaddr.c", line 2)' },
+]
+commands = [
+  ['bash', '179-m32.sh'],
+]
+note = 'The WP input has no main, so its native builds fail and do not count. The command builds f for i386 without libc (the image has no 32-bit libc), plain and with UBSan in trap mode; ASan and MSan do not run there. Converting an integer to a pointer is implementation-defined (C11 6.3.2.3p5); on x86_64 the post-condition holds.'
+[case.command_checks]
+"0" = [
+  { kind = 'contains', text = 'gcc plain: elf_class=1 e_machine=3 f()=0 rc=0' },
+  { kind = 'contains', text = 'gcc ubsan-trap: elf_class=1 e_machine=3 f()=0 rc=0' },
+  { kind = 'contains', text = 'clang plain: elf_class=1 e_machine=3 f()=0 rc=0' },
+  { kind = 'contains', text = 'clang ubsan-trap: elf_class=1 e_machine=3 f()=0 rc=0' },
+]
+
+[[case]]
+id = '229-tacovf'
+issue = 229
+package = 201
+case = 'Wp.overflow tactic (Lower case)'
+rule = 'closed-false'
+driver = '201/201-wp-tac-overflow-lower.c'
+frama_c = ['-wp', '-wp-cache', 'none', '-wp-par', '1', '-wp-timeout', '5', '-wp-msg-key', 'shell', '-wp-prover', 'script,alt-ergo', '-wp-session', 's', '201-wp-tac-overflow-lower.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[wp] [Valid] typed_check_lemma_bad_s8 (Tactic)' },
+  { kind = 'contains', text = '[wp] [Valid] typed_check_lemma_bad_u64 (Tactic)' },
+  { kind = 'contains', text = "[  Valid  ] Check Lemma 'bad_s8'" },
+  { kind = 'contains', text = "[  Valid  ] Check Lemma 'bad_u64'" },
+]
+programs = ['d229_tacovf.c']
+run_checks = [
+  { kind = 'contains', text = 'bad_u64 at v=-1: (unsigned long long)v=18446744073709551615, < 100: 0' },
+  { kind = 'contains', text = 'bad_s8 at v=-129: (signed char)v=127, < -128: 0' },
+]
+opt_in_steps = ['proof script applying the Wp.overflow tactic']
+note = 's/script holds the scripts the session of 2026-12-13 wrote for the six lemmas: Wp.overflow applied on the cast. bad_s8 and bad_u64 are false; wrap_s8, wrap_u64, multiple_s8 and multiple_u8 are true. In the control run of that session without the scripts, Alt-Ergo proved neither false lemma.'
+
+[[case]]
+id = '240-bool'
+issue = 240
+package = 57
+case = '(_Bool) logic cast'
+rule = 'closed-false'
+driver = '57/57-kernel-bool-cast-dropped-logic.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo', '57-kernel-bool-cast-dropped-logic.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Check Lemma 'bool_two_bad'" },
+  { kind = 'contains', text = "[  Valid  ] Check 'c2' (\"57-kernel-bool-cast-dropped-logic.c\", line 11)" },
+  { kind = 'contains', text = "[  Valid  ] Check 'c3' (\"57-kernel-bool-cast-dropped-logic.c\", line 12)" },
+]
+programs = ['d240_bool.c']
+run_checks = [
+  { kind = 'contains', text = 'bool_two_bad (_Bool)2 == 2: 0' },
+  { kind = 'contains', text = 'c2 (_Bool)2 == 2: 0' },
+  { kind = 'contains', text = 'c3 (_Bool)x == 1: 1' },
+]
+note = 'With x == 2, c2 ((_Bool)2 == 2) and c3 ((_Bool)x == 1) cannot both hold. The kernel prints c2 and bool_two_bad as 2 == 2, dropping the cast on the constant; C11 6.3.1.2 gives (_Bool)2 == 1, so c2 and bool_two_bad are the false ones. The WP input has a main, so the driver is named.'
+
+[[case]]
+id = '305-real'
+issue = 305
+package = 42
+case = 'real'
+rule = 'closed-false'
+driver = '42/42-wp-hexadecimal-float-literals.c'
+frama_c = ['-no-unicode', '42-wp-hexadecimal-float-literals.c', '-cpp-extra-args=-DCASE_real', '-wp', '-wp-cache', 'none', '-wp-model', '+real', '-wp-prover', 'qed,alt-ergo', '-wp-print', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = "[  Valid  ] Lemma 'three_is_zero'" },
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("42-wp-hexadecimal-float-literals.c", line 26)' },
+]
+programs = ['d305_hexfloat.c']
+run_checks = [
+  { kind = 'contains', text = 'three()=0x1.8p+1 (3); \result == 0.0 holds: 0' },
+]
+otherwise = 'spec-disagreement'
+note = 'Valid only under -wp-model +real, which the WP manual calls unsound. 0x1.8p1f is 3, exact in float and in the reals, so the value 0 WP reads does not come from rounding.'

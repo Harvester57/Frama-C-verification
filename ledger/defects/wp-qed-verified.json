@@ -132,17 +132,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "162-negzero"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_cfloat_neg_zero_fold",
-   "impact": null,
+   "impact": "soundness",
    "issue": 162,
    "issue_source": "catalog",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -201,17 +211,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "163-roundreal"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_cfloat_round_of_real_uncond",
-   "impact": null,
+   "impact": "soundness",
    "issue": 163,
    "issue_source": "catalog",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -338,17 +358,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "158-lslcmp"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_cint_lsl_cmp_nonzero",
-   "impact": null,
+   "impact": "soundness",
    "issue": 158,
    "issue_source": "catalog",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -543,17 +573,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "179-ioa"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the row names no reproducer",
    "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_memaddr_int_of_addr_trunc",
-   "impact": null,
+   "impact": "soundness",
    "issue": 179,
    "issue_source": "catalog",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
