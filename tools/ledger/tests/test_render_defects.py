@@ -189,6 +189,21 @@ def test_the_catalog_tables_get_two_computed_columns_and_keep_every_hand_cell() 
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    ("line", "escaped"),
+    [
+        ("| `a | b` | c |", "| `a \\| b` | c |"),
+        # A double-backtick span holding a backtick closes on the next double run only.
+        ("| x (`` `V d ``) | `p|q` |", "| x (`` `V d ``) | `p\\|q` |"),
+        ("| `open | y |", "| `open | y |"),
+        ("| `a \\| b` |", "| `a \\| b` |"),
+    ],
+)
+def test_pipes_inside_code_spans_are_escaped(line: str, escaped: str) -> None:
+    assert render_defects._escape_code_pipes(line) == escaped
+
+
+@pytest.mark.unit
 def test_a_catalog_row_with_more_cells_than_its_table_is_refused() -> None:
     body = "| A | B |\n| :--- | :--- |\n| a | b | c |"
     with pytest.raises(SystemExit, match="3 cells, its table 2"):
