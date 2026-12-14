@@ -421,9 +421,9 @@ New end-to-end checks:
       open issue carries `unconfirmed` exactly when the ledger does not confirm it. AGENTS.md
       Section 1 is amended to match.
 12. **Phase 3 closed (owner ruling of 2026-12-14, recorded on `align/phase-3-bookkeeping`).**
-    - **The batch of step 8.** The owner approved the plan computed on `main` at `1be0b6f` with
-      `--close 93`, and `issue_batch.py --apply` posted it on 2026-12-14, issue `#387` first as a
-      canary. It created the taxonomy labels the repository lacked, set the computed `evidence:*`,
+    - **The batch of step 8.** The owner approved the plan computed on `align/phase-3-close` with
+      `--close 93`. It was computed again, identical, on `main` at `1be0b6f`, and
+      `issue_batch.py --apply` posted it on 2026-12-14, issue `#387` first as a canary. It created the taxonomy labels the repository lacked, set the computed `evidence:*`,
       `reach:*` and `impact:*` labels and `unconfirmed`, removed `soundness` from every issue whose
       computed impact is not `soundness`, and appended the evidence block to every issue the ledger
       covered. The plan computed again after the apply had no action left. `#93` was closed as a
