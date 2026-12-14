@@ -60,6 +60,12 @@ def test_the_container_script_is_lf_and_checks_every_tree() -> None:
 
 
 @pytest.mark.unit
+def test_only_files_with_a_work_tree_mark_count_as_written_by_the_build() -> None:
+    status = "M  src/staged.ml\nA  src/added.ml\n M share/gen.mlw\nMM src/both.ml\n?? share/new.mlw\n"
+    assert ablation.written_by_the_build(status) == ["share/gen.mlw", "src/both.ml", "share/new.mlw"]
+
+
+@pytest.mark.unit
 def test_the_record_when_present_names_its_rules_and_inputs() -> None:
     if not ablation.RECORD.exists():
         pytest.skip("no Tier 1 record yet")

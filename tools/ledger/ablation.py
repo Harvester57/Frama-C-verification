@@ -85,7 +85,20 @@ A case is a result log pair (<stem>.res.log, <stem>.err.log) of a result directo
   `precision_diffs`, the others' top-level keys. first(k) is the set of keys of layer k's file that no
   earlier layer's file holds. For each patch layer, delta(k) is compared with first(k), and the file as a
   whole with cumulative(k); each difference is listed with where the key was changed or credited
-  instead. Nothing is edited to fit."""
+  instead. Nothing is edited to fit.
+- files_written_by_the_build lists, per step, the source files that `git status --porcelain` shows with
+  a work-tree mark after that step's build and tests: files the build changed or created. The overlay
+  and the layer files are staged before the build and are not listed. They are restored before the
+  next step is applied.
+- build_seconds and ptests_seconds are the wall times of this one run. The steps share one dune build
+  directory, so a test whose inputs a step leaves unchanged is not run again; they do not measure a
+  layer."""
+
+
+def written_by_the_build(status: str) -> list[str]:
+    """Paths of `git status --porcelain` lines whose work-tree column is set. A line whose only mark is
+    in the index column is a file staged before the build (the overlay or a layer file)."""
+    return [ln[3:] for ln in status.splitlines() if len(ln) > 3 and ln[1] != " "]
 
 
 def git(repo: Path | str, *args: str, binary: bool = False) -> Any:
@@ -537,7 +550,7 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
     for k in range(len(names)):
         p = work_out / f"promoted{k}.txt"
         if p.exists():
-            promoted[names[k]] = [ln[3:] for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            promoted[names[k]] = written_by_the_build(p.read_text(encoding="utf-8"))
     run_meta = (
         json.loads((work_out / "run.json").read_text(encoding="utf-8")) if (work_out / "run.json").exists() else {}
     )
