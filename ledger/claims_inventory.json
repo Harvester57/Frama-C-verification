@@ -2,14 +2,14 @@
  "external_surfaces": {
   "fork_readme": {
    "branch": "verified-main",
-   "commit": "89e3ea8fe982075096438bec90eb65abe19d5476",
+   "commit": "f3d8a328102edea6adf8d5bcee49f94d389aaf0f",
    "figures": 0,
    "file": "README.md",
    "flagged_wording": {},
    "lines": 216,
    "note": "its figures sit in blocks generated from the fork's manifest and assessment lists by `verified/scripts/render_readme.py`, which the fork CI checks; the text outside them carries no figure",
    "repository": "Harvester57/Frama-C-verified-fork",
-   "sha256": "99a24cdf625e7368c13a4a215551564a81df13bc27c1413a1a3eb8ce98c25abb",
+   "sha256": "814a49f50aa1a4d784f6909686a476c181b81b63c48e77fe8dd220692a7225eb",
    "status": "generated blocks only",
    "uncommitted_changes": false
   },
@@ -43,25 +43,25 @@
   },
   "recorded": "counted",
   "snapshot": "ledger/snapshots/external_surfaces.json",
-  "taken_on": "2026-12-13",
+  "taken_on": "2026-12-14",
   "upstream_packages": {
-   "commit": "43db55a072845babd856a46660e7d6158e29ad64",
+   "commit": "974f1df166e8be199c691de86f69082064e2fa07",
    "documents": 201,
-   "figures": 10454,
+   "figures": 10074,
    "flagged_wording": {
     "100%": 10,
     "confirmed": 17,
     "eliminate": 2,
     "eliminates": 5,
     "eliminating": 4,
-    "elimination": 2
+    "elimination": 1
    },
    "folder": "docs/upstream/frama-c",
    "note": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until the Phase 3 triage",
    "repository": "the sibling `frama-c` checkout",
-   "sha256_of_all": "838a87fc39f69fbc83e6b84d99df653f3fca5da0d60dd535d945b82108965251",
+   "sha256_of_all": "4e1c92baaf32bc23716ecaf9feaa056e23294eb43246aff86fafe77767557547",
    "status": "unsupported",
-   "uncommitted_changes": true
+   "uncommitted_changes": false
   }
  },
  "generated_figures": {
