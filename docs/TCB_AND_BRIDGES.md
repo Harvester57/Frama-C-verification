@@ -127,8 +127,8 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
-| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-12` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12`, `2026-12-14` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
+| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-12`, `2026-12-13`, `2026-12-14` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -142,11 +142,11 @@ Scripts that did not pass:
 <!-- BEGIN GENERATED: hook-tables (python tools/ledger/render_docs.py) -->
 ### Hook tables of the drop-in layers
 
-The audit document of a drop-in layer lists, row by row, which upstream function is routed to which extracted function. Those tables are now data: [`../ledger/hooks.json`](../ledger/hooks.json) holds their cells, and `12` layer documents render them from it. The rows were written by hand when each layer was built. They say what the author of the patch intended, not what runs: whether a named function is called on live data is measured by the coverage run and the wiring audit of Phase 2, and no class is derived from these tables. Their wording and figures stay counted as hand-written in the claims inventory.
+The audit document of a drop-in layer lists, row by row, which upstream function is routed to which extracted function. Those tables are now data: [`../ledger/hooks.json`](../ledger/hooks.json) holds their cells, and `13` layer documents render them from it. The rows were written by hand when each layer was built. They say what the author of the patch intended, not what runs: whether a named function is called on live data is measured by the coverage run and the wiring audit of Phase 2, and no class is derived from these tables. Their wording and figures stay counted as hand-written in the claims inventory.
 
 | Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | Declared by several, attributed to none | Not declared | Stages with an attributed function |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `29` | `307` | `242` | `368` | `340` | `0` | `28` | `30` |
+| `32` | `314` | `249` | `379` | `351` | `0` | `28` | `34` |
 
 Names that no extracted interface of this repository declares (a table that no longer matches the code, a name of hand-written code, or a module extracted elsewhere):
 

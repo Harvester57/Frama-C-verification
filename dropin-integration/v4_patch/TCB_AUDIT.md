@@ -39,6 +39,17 @@ All four extracted cores are audited in their stage directories for zero `Admitt
 
 Five of the 57 files (`src/lib/dune`, `plugins/wp/src/{dune,Cfloat.ml,ProverScript.ml,TacSplit.ml}`) cleanly layer on top of [`../non_eva_patch/verified-non-eva.patch`](../non_eva_patch/verified-non-eva.patch), preserving all 29 v3 Non-Eva fixes intact; the remaining 52 files are untouched by any earlier patch layer. Neither `src/kernel/dune` nor `src/kernel/services/ast_queries/logic_const.ml` nor `src/kernel/internals/typing/cfg.ml` is modified by `v4_patch`.
 
+### 2.1 Issue Rows of `From_pdg_slicing_core_rocq` (`#312`, `#314`)
+
+Each row names the upstream functions the patch changes for one issue, as a reading of the patch's hunks finds them. `../../tools/ledger/ablation_tier2.py` locates an issue's hunks from these rows; a function the patch adds is marked new.
+
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
+| Issue | Upstream File & Function | Extracted Rocq Symbol(s) |
+| :--- | :--- | :--- |
+| `#312` | `plugins/from/src/from_compute.ml` (`compute_using_prototype_for_state`, new helper `rocq_proto_is_sure`) | `From_pdg_slicing_core_rocq.api_from_prototype` |
+| `#314` | `plugins/from/src/from_compute.ml` (`bind_locals`, `lval_to_precise_loc_with_deps`, new helpers `base_is_volatile`, `zone_has_volatile`, `zone_remove_volatile`, `rocq_eff_exact`), `plugins/pdg/src/build.ml` (`get_lval_infos`, new helper `rocq_pdg_eff_exact`); Sparecode is not changed | `From_pdg_slicing_core_rocq.api_from_bind`, `From_pdg_slicing_core_rocq.pdg_state_write_one` |
+<!-- END GENERATED: hooks-2 -->
+
 ## 3. Syntactic Plumbing & Candid TCB Boundaries
 
 Everything outside the four extracted Rocq modules remains in the unverified TCB and is explicitly audited below:

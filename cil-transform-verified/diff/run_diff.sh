@@ -144,6 +144,8 @@ inner_rocq() {
   python3 -I "${SCRIPT_DIR}/diff_driver.py" report --build "${out}" --rocq "${ROCQ_DIR}" \
     --out "${out}/diff_report.json" "${eargs[@]}" || rc=$?
   [[ -s "${out}/diff_report.json" ]] || harness_failure "diff_driver.py wrote no report (rc=${rc})"
+  # The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+  python3 -I "${SCRIPT_DIR}/ledger_defects.py" "${out}/diff_report.json" || harness_failure "ledger_defects.py failed"
   return "${rc}"
 }
 

@@ -1,0 +1,866 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "dead_branch"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_backward_compare_on_reals",
+   "impact": null,
+   "issue": 132,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "dead_branch"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_backward_compare_on_reals_ne",
+   "impact": null,
+   "issue": 132,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "float_outside"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_cast_singleton_real_rounding",
+   "impact": null,
+   "issue": 138,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "float_outside"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_double_interval_real_bounds",
+   "impact": null,
+   "issue": 136,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "crash"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_elementary_log2_zero",
+   "impact": null,
+   "issue": 130,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "float_outside"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_int_to_float_cast_exact",
+   "impact": null,
+   "issue": 133,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "float_outside"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_pow2_scaling_underflow",
+   "impact": null,
+   "issue": 131,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "float_outside"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_represents_double_rounding",
+   "impact": null,
+   "issue": 137,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "abs_excludes"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_sqrt_absolute_scale",
+   "impact": null,
+   "issue": 135,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "hang"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_sqrt_infinite_bound_hang",
+   "impact": null,
+   "issue": 134,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "hang"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_sqrt_relative_top_hang",
+   "impact": null,
+   "issue": 134,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {
+     "kind": "zero_error_claimed"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_sterbenz_zero_endpoint",
+   "impact": null,
+   "issue": 139,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "numerors-verified/diff/diff_report.json"
+   },
+   "stage": "numerors-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from numerors-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "numerors-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 59,
+   "names no source file": 3
+  },
+  "calls_on_a_source_file": 59,
+  "calls_recorded": 62,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 2,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-14",
+  "verdicts_computed_by_the_run": null
+ }
+}

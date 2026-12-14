@@ -815,5 +815,135 @@
     "seeded_checks": 1000,
     "extracted_checks": 38124,
     "mutants_caught": 4
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_exists_conjunct_dropped",
+      "issue": 191,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_exists_conjunct_dropped.c",
+        "live/bug_exists_conjunct_dropped_paren.c"
+      ],
+      "controls": [
+        "live/ctrl_exists_conjunct_dropped.c"
+      ]
+    },
+    {
+      "id": "bug_float_literal_trunc",
+      "issue": 182,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_float_literal_trunc.c",
+        "live/bug_float_literal_trunc_alarm.c",
+        "live/bug_float_literal_trunc_pi.c"
+      ],
+      "controls": [
+        "live/ctrl_float_literal_trunc.c"
+      ]
+    },
+    {
+      "id": "bug_initialized_empty_range",
+      "issue": 183,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_initialized_empty_range.c",
+        "live/bug_initialized_empty_range_null.c"
+      ],
+      "controls": [
+        "live/ctrl_initialized_empty_range.c"
+      ]
+    },
+    {
+      "id": "bug_quantif_guard_stale_bound",
+      "issue": 186,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_quantif_guard_stale_bound.c",
+        "live/bug_quantif_guard_stale_bound_crash.c"
+      ],
+      "controls": [
+        "live/ctrl_quantif_guard_stale_bound.c"
+      ]
+    },
+    {
+      "id": "bug_range_size_stale_n2",
+      "issue": 185,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_range_size_stale_n2.c"
+      ],
+      "controls": [
+        "live/ctrl_range_size_stale_n2.c"
+      ]
+    },
+    {
+      "id": "bug_real_cast_arith_crash",
+      "issue": 187,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_real_cast_arith_crash.c"
+      ],
+      "controls": [
+        "live/ctrl_real_cast_arith_crash.c"
+      ]
+    },
+    {
+      "id": "bug_rem_int_min_overflow",
+      "issue": 189,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_rem_int_min_overflow.c"
+      ],
+      "controls": [
+        "live/ctrl_rem_int_min_overflow.c"
+      ]
+    },
+    {
+      "id": "bug_runtime_shadow_misaligned",
+      "issue": 190,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_runtime_shadow_misaligned.c",
+        "live/bug_runtime_shadow_misaligned_aligned_object.c"
+      ],
+      "controls": [
+        "live/ctrl_runtime_shadow_misaligned.c"
+      ]
+    },
+    {
+      "id": "bug_tif_register_unguarded",
+      "issue": 184,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_tif_register_unguarded.c",
+        "live/bug_tif_register_unguarded_let.c",
+        "live/bug_tif_register_unguarded_oob.c"
+      ],
+      "controls": [
+        "live/ctrl_tif_register_unguarded.c"
+      ]
+    },
+    {
+      "id": "bug_ull_bitfield_gmp_crash",
+      "issue": 188,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ull_bitfield_gmp_crash.c"
+      ],
+      "controls": [
+        "live/ctrl_ull_bitfield_gmp_crash.c"
+      ]
+    }
+  ]
 }

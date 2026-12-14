@@ -197,5 +197,7 @@ if [[ -n "${DIFF_KEEP_LOGS:-}" ]]; then
   cp ./*.log ./*.rc ./*.conc.txt ./*.san.txt oracle_harness.c runs.txt "${DIFF_KEEP_LOGS}/" 2> /dev/null || true
 fi
 echo "[diff] Report written to ${OUT_FILE} (probe exit code ${rc})"
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
 if [[ "${rc}" -ne 0 && "${rc}" -ne 1 ]]; then exit 2; fi
 exit "${rc}"

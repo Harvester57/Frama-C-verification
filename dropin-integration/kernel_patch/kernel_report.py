@@ -79,7 +79,10 @@ def floats(path: Path) -> list[float]:
 
 def main() -> int:
     run = Path(sys.argv[1])
-    classification = json.loads(Path(sys.argv[2]).read_text())
+    sys.path.insert(0, str(Path(sys.argv[2]).resolve().parents[1]))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
+
+    classification = ptests_allowlist.allowlist("kernel_patch", Path(sys.argv[2]).resolve().parents[1])
     out_path = Path(sys.argv[3])
     expect = json.loads((HERE / "reproducers" / "expect.json").read_text())
     nat, ver = run / "native", run / "verified"

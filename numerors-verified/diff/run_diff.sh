@@ -119,8 +119,9 @@ DIFF_OUT="${BUILD_DIR}/probe.json" \
 # Merge
 # ---------------------------------------------------------------------------
 mkdir -p "$(dirname "${OUT_FILE}")"
+rc=0
 python3 - "${BUILD_DIR}/probe.json" "${BUILD_DIR}/live.json" "${BUILD_DIR}/snippets.json" "${OUT_FILE}" \
-  "${probe_rc}" "${live_rc}" "${snip_rc}" "${oracle_rc}" "${ORACLE_LINES}" "${BUILD_DIR}/oracle_gcc_O0.txt" << 'PYEOF'
+  "${probe_rc}" "${live_rc}" "${snip_rc}" "${oracle_rc}" "${ORACLE_LINES}" "${BUILD_DIR}/oracle_gcc_O0.txt" << 'PYEOF' || rc=$?
 import json, subprocess, sys
 probe_p, live_p, snip_p, out_p = sys.argv[1:5]
 probe_rc, live_rc, snip_rc, oracle_rc, oracle_lines = map(int, sys.argv[5:10])
@@ -172,3 +173,6 @@ with open(out_p, "w", encoding="utf-8") as fh:
 print(f"[diff] Report written to {out_p}: passed={passed}")
 sys.exit(0 if passed else 1)
 PYEOF
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
+exit "${rc}"

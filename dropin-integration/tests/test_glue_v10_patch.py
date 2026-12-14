@@ -137,11 +137,10 @@ def test_glue_v10_scripts_and_classification_schema() -> None:
         assert required_nonreg in run_sh, f"run_glue_v10_dropin.sh missing non-regression {required_nonreg}"
 
     cls_data = json.loads((GLUE_V10 / "ptests_classification.json").read_text(encoding="utf-8"))
-    assert isinstance(cls_data, dict)
-    for key, val in cls_data.items():
+    for key, val in cls_data["classifications"].items():
         assert isinstance(key, str) and "/" in key
-        assert isinstance(val, dict)
-        assert val.get("category") in ("soundness_fix", "precision"), (key, val)
+        assert val["attribution"] in ("this layer", "another layer", "issue revert", "none"), (key, val)
+        assert (val["category"] == "unattributed") == (val["attribution"] == "none"), (key, val)
         assert isinstance(val.get("reason"), str) and val["reason"].strip(), (key, val)
 
 

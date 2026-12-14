@@ -153,4 +153,6 @@ echo "[diff] Part E: $(grep -c '^oracle OK' probe_out.txt) oracle facts and $(gr
 rc=0
 python3 "${SCRIPT_DIR}/diff_check.py" check "${WORK}" "${OUT_FILE}" || rc=$?
 echo "[diff] Report written to ${OUT_FILE} (exit code ${rc})"
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
 exit "${rc}"

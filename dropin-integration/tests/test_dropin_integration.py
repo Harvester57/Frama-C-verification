@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -76,6 +77,14 @@ def load(path: Path) -> Any:
 # ---------------------------------------------------------------------------
 # Text hygiene
 # ---------------------------------------------------------------------------
+
+
+def _allowlist(layer: str) -> dict[str, dict[str, str]]:
+    """The allowlist of a layer's stack, read from the generated classification files (ptests_allowlist.py)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import ptests_allowlist
+
+    return ptests_allowlist.allowlist(layer)
 
 
 @pytest.mark.unit
@@ -252,10 +261,21 @@ def test_stub_restores_rounding_mode() -> None:
     assert "FE_TONEAREST" in stubs or "fegetround" in stubs
 
 
+def current_branch() -> str:
+    branch = os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME")
+    if branch:
+        return branch
+    out = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip()
+
+
 @pytest.mark.unit
 def test_root_files_untouched_on_feature_branch() -> None:
     if shutil.which("git") is None:
         pytest.skip("git not available")
+    # AGENTS.md, Section 5: alignment branches (align/*) may make cross-stage edits, root files included.
+    if current_branch().startswith("align/"):
+        pytest.skip("align/* branches may edit root files")
     base = subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", "main"], capture_output=True, text=True)
     if base.returncode != 0:
         pytest.skip("main not available")
@@ -431,9 +451,8 @@ def test_readme_numbers_match_reports() -> None:
 @pytest.mark.unit
 def test_ptests_classification_matches_report() -> None:
     rep = load(KERNEL_REPORT)
-    cls = load(DI / "kernel_patch" / "ptests_classification.json")
     differing = {f"{s}/{c}" for s, v in rep["upstream_eva_tests"]["suites"].items() for c in v["differing"]}
-    assert differing == set(cls)
+    assert differing == set(_allowlist("kernel_patch"))
 
 
 # ---------------------------------------------------------------------------

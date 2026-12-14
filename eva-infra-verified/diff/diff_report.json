@@ -168,5 +168,105 @@
     "passed": true,
     "checks_total": 38,
     "failures_count": 0
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "normalize_condition_nan",
+      "issue": 140,
+      "upstream_location": "eva_ast_builder.ml",
+      "kind": "cli",
+      "reproduced": true
+    },
+    {
+      "id": "const_fold_land_and_double_round",
+      "issue": 141,
+      "upstream_location": "eva_ast_utils.ml",
+      "kind": "api",
+      "reproduced": true
+    },
+    {
+      "id": "build_field_typedef_crash",
+      "issue": 142,
+      "upstream_location": "eva_ast_builder.ml",
+      "kind": "api",
+      "reproduced": true
+    },
+    {
+      "id": "eval_typ_need_cast_pointer_alarms",
+      "issue": 143,
+      "upstream_location": "eval_typ.ml",
+      "kind": "cli",
+      "reproduced": true
+    },
+    {
+      "id": "eval_typ_bitfield_and_funptr_crash",
+      "issue": 144,
+      "upstream_location": "eval_typ.ml",
+      "kind": "cli_api",
+      "reproduced": true
+    },
+    {
+      "id": "widen_dynamic_top_crash",
+      "issue": 145,
+      "upstream_location": "widen.ml",
+      "kind": "api",
+      "reproduced": true
+    },
+    {
+      "id": "eva_annotations_cases_collision",
+      "issue": 146,
+      "upstream_location": "eva_annotations.ml",
+      "kind": "cli",
+      "reproduced": true
+    },
+    {
+      "id": "cvalue_queries_backward_aggregate_padding",
+      "issue": 147,
+      "upstream_location": "cvalue_queries.ml",
+      "kind": "cli",
+      "reproduced": true
+    },
+    {
+      "id": "eva_results_roundtrip_dead_to_valid",
+      "issue": 148,
+      "upstream_location": "eva_results.ml",
+      "kind": "api",
+      "reproduced": true
+    },
+    {
+      "id": "results_queries_bottom_empty_top_callee",
+      "issue": 149,
+      "upstream_location": "results.ml",
+      "kind": "api",
+      "reproduced": true
+    },
+    {
+      "id": "red_statuses_kglobal_and_at_label",
+      "issue": 150,
+      "upstream_location": "red_statuses.ml",
+      "kind": "cli_api",
+      "reproduced": true
+    },
+    {
+      "id": "builtins_result_drops_clobbered",
+      "issue": 151,
+      "upstream_location": "builtins.ml",
+      "kind": "cli",
+      "reproduced": true
+    },
+    {
+      "id": "builtins_typedef_fn_and_extra_args",
+      "issue": 152,
+      "upstream_location": "builtins.ml",
+      "kind": "cli",
+      "reproduced": true
+    },
+    {
+      "id": "builtins_misc_assert_struct",
+      "issue": 153,
+      "upstream_location": "builtins_misc.ml",
+      "kind": "cli",
+      "reproduced": true
+    }
+  ]
 }

@@ -187,9 +187,8 @@ def test_kernel_v11_report_and_classification_complete() -> None:
     assert pt["unexpected_regressions"] == 0
     assert pt["l15_logs"] == pt["l16_logs"]
     assert pt["l16_logs"] >= 3000
-    assert pt["total_diffs"] == len(classification["classified_diffs"])
-    assert classification["new_crashes"] == 0
-    assert classification["unexpected_regressions"] == 0
+    # The layer's own run and the Tier 1 step of kernel_v11_patch count the same result logs changed.
+    assert pt["total_diffs"] == sum("log" in e["outputs"] for e in classification["classifications"].values())
 
     perf = val["performance_benchmark"]
     assert perf["within_budget"] is True

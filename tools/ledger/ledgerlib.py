@@ -25,7 +25,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 LEDGER_DIR = REPO_ROOT / "ledger"
 REGISTRY_PATH = LEDGER_DIR / "stages.toml"
 SNAPSHOT_PATH = LEDGER_DIR / "snapshots" / "github_issues.json"
-CATALOG_PATH = REPO_ROOT / "docs" / "DEFECT_CATALOG.md"
+# The hand-written rows and notes of the catalog. docs/DEFECT_CATALOG.md is generated: render_docs.py copies
+# this file into its `catalog-rows` block.
+CATALOG_PATH = REPO_ROOT / "ledger" / "catalog_rows.md"
+CATALOG_DOC = REPO_ROOT / "docs" / "DEFECT_CATALOG.md"
 
 # --------------------------------------------------------------------------- files
 
@@ -387,6 +390,23 @@ _CLASSES = (
 )
 
 
+_GENERATED_BLOCK = re.compile(r"<!-- BEGIN GENERATED: \S+ .*?<!-- END GENERATED: [^>]*-->", re.S)
+
+
+_LEADING_COMMENT = re.compile(r"\A<!--.*?-->\n", re.S)
+
+
+def catalog_lines(root: Path) -> list[str]:
+    """Lines of the hand-written catalog (`ledger/catalog_rows.md`). It holds no generated block; were one
+    added, it would be left out, since a ledger that read its own rendering back would change with each one."""
+    return _GENERATED_BLOCK.sub("", read_text(root / CATALOG_PATH.relative_to(REPO_ROOT))).split("\n")
+
+
+def catalog_body(root: Path) -> str:
+    """The hand-written catalog without its leading comment: the `catalog-rows` block of the document."""
+    return _LEADING_COMMENT.sub("", read_text(root / CATALOG_PATH.relative_to(REPO_ROOT))).strip("\n")
+
+
 def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
     """Rows of the hand-written catalog table. The class is the catalog's own label, not evidence."""
     rows = 0
@@ -397,7 +417,7 @@ def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
     by_core: Counter[str] = Counter()
     other_domain = 0
     unlabelled: list[str] = []
-    for line in read_text(root / CATALOG_PATH.relative_to(REPO_ROOT)).split("\n"):
+    for line in catalog_lines(root):
         if not line.startswith("| ") or line.startswith("| :") or line.startswith("| Domain "):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
@@ -423,7 +443,7 @@ def parse_catalog(root: Path, cores: list[str]) -> dict[str, Any]:
         else:
             other_domain += 1
     return {
-        "path": "docs/DEFECT_CATALOG.md",
+        "path": "ledger/catalog_rows.md",
         "rows": rows,
         "rows_citing_an_issue": with_issue,
         "rows_citing_no_issue": without_issue,
@@ -785,6 +805,11 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     summary["companions"] = companion_reports(root)
     summary["replay"] = {"path": replayed["path"], "kinds": replayed["kinds"]}
     summary["liveness"] = {key: value for key, value in lived.items() if key != "by_stage"}
+    import defects  # imported here: `defects` itself imports this module
+
+    reported = defects.build(root, [s["dir"] for s in registry], replayed)
+    files.update(reported["files"])
+    summary["defects"] = {**reported["summary"], "by_stage": reported["by_stage"]}
     summary["hook_tables"] = {
         "path": hooked["source"],
         "totals": hooked["totals"],
@@ -800,7 +825,7 @@ def stale_files(root: Path = REPO_ROOT) -> list[str]:
     """Ledger files whose committed content differs from a fresh build (or that should not exist)."""
     fresh = {path: dump_json(obj) for path, obj in build_all(root).items()}
     stale = [path for path, text in fresh.items() if not (root / path).exists() or read_text(root / path) != text]
-    for rel in tracked_files(root, "ledger/stages/*.json"):
+    for rel in tracked_files(root, "ledger/stages/*.json", "ledger/defects/*.json"):
         if rel not in fresh:
             stale.append(rel)
     return sorted(stale)

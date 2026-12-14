@@ -1324,5 +1324,216 @@
     "extracted_checks": 79226,
     "mutants_caught": 14,
     "api_ops_exercised": 55
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_membytes_memcpy_length",
+      "issue": 282,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_bytes_memcpy_havoc_addr.c @WP60 -wp-model bytes -wp-fct f -then -report",
+        "frama-c bug_bytes_memcpy_havoc_global.c @WP60 -wp-model bytes+raw -wp-fct f -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_bytes_memcpy_havoc_addr.c @WP60 -wp-model bytes -wp-fct f -then -report",
+        "frama-c ctl_bytes_memcpy_havoc_global.c @WP60 -wp-model bytes+raw -wp-fct f -then -report"
+      ]
+    },
+    {
+      "id": "bug_region_field_included",
+      "issue": 283,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_field_addr.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_field_addr.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_region_formals_separated",
+      "issue": 284,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_formals.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_formals.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_region_global_init",
+      "issue": 285,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_global_init.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_global_init.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_region_uintptr_roundtrip",
+      "issue": 286,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_uintptr.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_uintptr.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_region_bytecopy_pointer",
+      "issue": 287,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_ptr_bytecopy.c @WP20 -wp-model region -then -report",
+        "frama-c bug_region_ptr_contractcopy.c @WP20 -wp-model region -wp-fct main -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_ptr_bytecopy.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_wp_from_nothing",
+      "issue": 288,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_from_nothing.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_from_nothing.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_memval_may_must",
+      "issue": 289,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_eva_separated.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c bug_eva_initialized.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c bug_eva_valid_read.c -eva -then @WP20 -wp-model eva -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_eva_separated.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c ctl_eva_initialized.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c ctl_eva_valid_read.c -eva -then @WP20 -wp-model eva -then -report"
+      ]
+    },
+    {
+      "id": "bug_region_crashes",
+      "issue": 290,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_region_absaddr_crash.c -region -then -report",
+        "frama-c bug_region_fam_crash.c @WP20 -wp-model region -then -report",
+        "frama-c bug_region_incomplete_array_crash.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_absaddr_crash.c -region -then -report",
+        "frama-c ctl_region_fam_crash.c @WP20 -wp-model region -then -report",
+        "frama-c ctl_region_incomplete_array_crash.c @WP20 -wp-model region -then -report"
+      ]
+    },
+    {
+      "id": "bug_zeroalias_array_crash",
+      "issue": 291,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_zeroalias_array_crash.c @WP20 -wp-model zeroalias -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_zeroalias_array_crash.c @WP20 -wp-model zeroalias -then -report"
+      ]
+    },
+    {
+      "id": "bug_alias_crashes",
+      "issue": 292,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_alias_a1.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a1b.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a2.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a4.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a1.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c ctl_alias_a2.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c ctl_alias_a4.c -alias -alias-verbose 3 -no-variadic-translation"
+      ]
+    },
+    {
+      "id": "bug_alias_struct_copy",
+      "issue": 293,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_alias_a5.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a5b.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a5.c -alias -alias-verbose 3 -no-variadic-translation"
+      ]
+    },
+    {
+      "id": "bug_alias_union_fields",
+      "issue": 294,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_alias_a6.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a6.c -alias -alias-verbose 3 -no-variadic-translation"
+      ]
+    },
+    {
+      "id": "bug_alias_global_summary",
+      "issue": 295,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_alias_a7.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a7.c -alias -alias-verbose 3 -no-variadic-translation"
+      ]
+    },
+    {
+      "id": "bug_alias_loop_fixpoint",
+      "issue": 296,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_alias_a8.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a8.c -alias -alias-verbose 3 -no-variadic-translation"
+      ]
+    },
+    {
+      "id": "bug_alias_first_member_cast",
+      "issue": 297,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c bug_alias_a10.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a10.c -alias -alias-verbose 3 -no-variadic-translation"
+      ]
+    }
+  ]
 }

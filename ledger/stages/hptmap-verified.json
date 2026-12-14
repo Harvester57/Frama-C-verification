@@ -839,11 +839,20 @@
  "replay": {
   "differential": {
    "frama_c": "35.0~~dev (Bromine)",
+   "images": {
+    "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+   },
    "inputs_unchanged_since": true,
+   "report_written_by_the_replay": null,
    "status": "passed",
    "taken_on": "2026-12-12"
   },
   "proof": {
+   "images": {
+    "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+   },
    "inputs_unchanged_since": true,
    "status": "passed",
    "taken_on": "2026-12-12"

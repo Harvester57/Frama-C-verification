@@ -786,5 +786,91 @@
       }
     ],
     "status": "passed"
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "live_freeable_ignores_free",
+      "issue": 127,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "repro_freeable_ignores_free.c"
+      ],
+      "controls": [
+        "ctrl_freeable_ignores_free.c"
+      ]
+    },
+    {
+      "id": "live_extremum_real_empty_range_crash",
+      "issue": 128,
+      "failure_class": "crash",
+      "reproduced": true,
+      "reproducers": [
+        "repro_extremum_real_empty_range_crash.c"
+      ],
+      "controls": [
+        "ctrl_extremum_real_empty_range_crash.c"
+      ]
+    },
+    {
+      "id": "live_offsm_under_interval_misaligned",
+      "issue": 129,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "repro_offsm_under_interval_misaligned.c"
+      ],
+      "controls": [
+        "ctrl_offsm_under_interval_misaligned.c"
+      ]
+    },
+    {
+      "id": "live_from_verify_under_assigns_zone",
+      "issue": 123,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "repro_from_verify_under_assigns_zone.c"
+      ],
+      "controls": [
+        "ctrl_from_verify_under_assigns_zone.c"
+      ]
+    },
+    {
+      "id": "live_use_spec_post_valid_without_hyps",
+      "issue": 124,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "repro_use_spec_post_valid_without_hyps.c"
+      ],
+      "controls": [
+        "repro_use_spec_post_valid_without_hyps.c"
+      ]
+    },
+    {
+      "id": "live_per_behavior_unknown_assumes_active",
+      "issue": 125,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "repro_per_behavior_unknown_assumes_active.c"
+      ],
+      "controls": [
+        "ctrl_per_behavior_unknown_assumes_active.c"
+      ]
+    },
+    {
+      "id": "live_for_behavior_annot_raw_status",
+      "issue": 126,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "repro_for_behavior_annot_raw_status.c"
+      ],
+      "controls": [
+        "ctrl_for_behavior_annot_raw_status.c"
+      ]
+    }
+  ]
 }

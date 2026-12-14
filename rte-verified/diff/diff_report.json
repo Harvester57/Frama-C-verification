@@ -862,5 +862,81 @@
     "live_probe_cases": 19,
     "extracted_checks": 2643,
     "mutants_caught": 5
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_f2i_enum_dst",
+      "issue": 193,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_f2i_enum_dst.c"
+      ],
+      "controls": [
+        "live/ctrl_f2i_enum_dst.c"
+      ]
+    },
+    {
+      "id": "bug_f2i_real_arith_pred",
+      "issue": 194,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_f2i_real_arith_pred.c",
+        "live/bug_f2i_real_arith_pred_ll.c"
+      ],
+      "controls": [
+        "live/ctrl_f2i_real_arith_pred.c"
+      ]
+    },
+    {
+      "id": "bug_f2i_typedef_dst",
+      "issue": 192,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_f2i_typedef_dst.c"
+      ],
+      "controls": [
+        "live/ctrl_f2i_typedef_dst.c"
+      ]
+    },
+    {
+      "id": "bug_shift_trivial_false_invalid",
+      "issue": 196,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_shift_trivial_false_invalid.c"
+      ],
+      "controls": [
+        "live/ctrl_shift_trivial_false_invalid.c"
+      ]
+    },
+    {
+      "id": "bug_shift_trivial_zoverflow_crash",
+      "issue": 197,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_shift_trivial_zoverflow_crash.c",
+        "live/bug_shift_trivial_zoverflow_crash_int.c"
+      ],
+      "controls": [
+        "live/ctrl_shift_trivial_zoverflow_crash.c"
+      ]
+    },
+    {
+      "id": "bug_zero_length_var_unguarded",
+      "issue": 195,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_zero_length_var_unguarded.c"
+      ],
+      "controls": [
+        "live/ctrl_zero_length_var_unguarded.c"
+      ]
+    }
+  ]
 }

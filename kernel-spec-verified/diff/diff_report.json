@@ -2498,5 +2498,178 @@
   "extracted_checks": 6784,
   "mutants_caught": 10,
   "model_vs_live_mismatches": 0
- }
+ },
+  "ledger_defects": [
+    {
+      "id": "bug_cycle_memo_order",
+      "issue": 212,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_cycle_memo_order.c",
+        "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+        "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+      ],
+      "controls": [
+        "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+        "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs",
+        "live/ctrl_cycle_memo_order.c"
+      ]
+    },
+    {
+      "id": "bug_classify_invalid_under_hyp",
+      "issue": 213,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_classify_invalid_under_hyp.c",
+        "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit",
+        "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c bug_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+      ],
+      "controls": [
+        "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit",
+        "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c ctrl_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs",
+        "live/ctrl_classify_invalid_under_hyp.c"
+      ]
+    },
+    {
+      "id": "bug_callsite_fptr_proxy",
+      "issue": 214,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_callsite_fptr_proxy.c",
+        "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      ],
+      "controls": [
+        "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+        "live/ctrl_callsite_fptr_proxy.c"
+      ]
+    },
+    {
+      "id": "bug_false_reachable_dead",
+      "issue": 215,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_false_reachable_dead.c",
+        "DIFF_PROBE_MODE=script DIFF_EMITS=1:pQ:T:;2:pQ:FAR:;1:pP:T:pU;2:pP:FAR:;1:pU:DK: DIFF_QUERY=pP,pQ,pU DIFF_PROBE_OUT=dump.json frama-c bug_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+      ],
+      "controls": [
+        "DIFF_PROBE_MODE=script DIFF_EMITS=1:pP:T:;2:pP:FAR: DIFF_QUERY=pP DIFF_PROBE_OUT=dump.json frama-c ctrl_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report",
+        "live/ctrl_false_reachable_dead.c"
+      ]
+    },
+    {
+      "id": "bug_ghost_builtin_write",
+      "issue": 222,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ghost_builtin_write.c",
+        "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+      ],
+      "controls": [
+        "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report",
+        "live/ctrl_ghost_builtin_write.c"
+      ]
+    },
+    {
+      "id": "bug_ghost_nonterm_call",
+      "issue": 223,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ghost_nonterm_call.c",
+        "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+      ],
+      "controls": [
+        "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report",
+        "live/ctrl_ghost_nonterm_call.c"
+      ]
+    },
+    {
+      "id": "bug_reduc_nan_false",
+      "issue": 224,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_reduc_nan_false.c",
+        "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -print -no-unicode -ocode out.c",
+        "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+      ],
+      "controls": [
+        "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -print -no-unicode -ocode out.c",
+        "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3",
+        "live/ctrl_reduc_nan_false.c"
+      ]
+    },
+    {
+      "id": "bug_reduc_float_bound_inward",
+      "issue": 225,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_reduc_float_bound_inward.c",
+        "live/bug_reduc_float_bound_inward_rte.c",
+        "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode",
+        "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+      ],
+      "controls": [
+        "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report",
+        "live/ctrl_reduc_float_bound_inward.c"
+      ]
+    },
+    {
+      "id": "bug_reduc_congruence_negative",
+      "issue": 226,
+      "class": "bug",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_reduc_congruence_negative.c",
+        "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+      ],
+      "controls": [
+        "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode",
+        "live/ctrl_reduc_congruence_negative.c"
+      ]
+    },
+    {
+      "id": "design_infer_assigns_ptr_to_ptr",
+      "class": "design",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_infer_assigns_ptr_to_ptr.c",
+        "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      ],
+      "controls": [
+        "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode",
+        "live/ctrl_infer_assigns_ptr_to_ptr.c"
+      ]
+    },
+    {
+      "id": "design_asm_memory_clobber",
+      "class": "design",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_asm_memory_clobber.c",
+        "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      ],
+      "controls": [
+        "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode",
+        "live/ctrl_asm_memory_clobber.c"
+      ]
+    }
+  ]
 }

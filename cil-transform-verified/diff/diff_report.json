@@ -1491,7 +1491,7 @@
      "framac_rc": 0,
      "key_lines": [
       "[wp] [Unknown] typed_main_terminates (Alt-Ergo)",
-      "[wp] [Timeout] typed_main_assert_entry (Qed 0.86ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_main_assert_entry (Qed 1ms) (Alt-Ergo)",
       "[wp] Proved goals:    4 / 6",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
@@ -1823,8 +1823,8 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_f_assigns (Qed 0.57ms) (Alt-Ergo)",
-      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.89ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_f_assigns (Qed 0.87ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 1ms) (Alt-Ergo)",
       "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
       "[wp] Proved goals:    8 / 11",
       "[    -    ] Assigns nothing",
@@ -2380,7 +2380,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_call_dv_requires (Qed 1ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_call_dv_requires (Alt-Ergo)",
       "[wp] Proved goals:    6 / 7",
       "[    -    ] Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)",
       "[    -    ] Instance of 'Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)' at initialization of 'r' (\"ctl_inline_requires_dropped.c\", line 7)"
@@ -2434,5 +2434,151 @@
   "structural_unexplained": 0,
   "extracted_checks": 19085,
   "mutants_caught": 19
- }
+ },
+  "ledger_defects": [
+    {
+      "id": "bug_cond_assign_tresult",
+      "issue": 243,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_cond_assign_tresult.c"
+      ],
+      "controls": [
+        "live/ctl_cond_assign_tresult.c"
+      ]
+    },
+    {
+      "id": "bug_bool_call_collapse",
+      "issue": 244,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_bool_call_collapse.c"
+      ],
+      "controls": [
+        "live/ctl_bool_call_collapse.c"
+      ]
+    },
+    {
+      "id": "bug_simplify_cfg_default",
+      "issue": 245,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_simplify_cfg_default.c"
+      ],
+      "controls": [
+        "live/bug_simplify_cfg_default.c",
+        "live/ctl_simplify_cfg_default.c"
+      ]
+    },
+    {
+      "id": "bug_ulevel_residual_loopentry",
+      "issue": 246,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ulevel_residual_loopentry.c"
+      ],
+      "controls": [
+        "live/ctl_ulevel_residual_loopentry.c"
+      ]
+    },
+    {
+      "id": "bug_inline_pre_label",
+      "issue": 247,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_inline_pre_label.c"
+      ],
+      "controls": [
+        "live/ctl_inline_pre_label.c"
+      ]
+    },
+    {
+      "id": "bug_special_float_negated_requires",
+      "issue": 248,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_special_float_negated_requires.c"
+      ],
+      "controls": [
+        "live/ctl_special_float_negated_requires.c"
+      ]
+    },
+    {
+      "id": "bug_special_float_merge_assigns",
+      "issue": 249,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_special_float_merge_assigns.c"
+      ],
+      "controls": [
+        "live/ctl_special_float_merge_assigns.c"
+      ]
+    },
+    {
+      "id": "bug_ulevel_invariant_residual_only",
+      "issue": 250,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ulevel_invariant_residual_only.c"
+      ],
+      "controls": [
+        "live/ctl_ulevel_invariant_residual_only.c"
+      ]
+    },
+    {
+      "id": "bug_ulevel_copy_name_capture",
+      "issue": 251,
+      "class": "printed code",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ulevel_copy_name_capture.c"
+      ],
+      "controls": [
+        "live/ctl_ulevel_copy_name_capture.c"
+      ]
+    },
+    {
+      "id": "bug_ulevel_goto_loop_label",
+      "issue": 252,
+      "class": "printed code",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_ulevel_goto_loop_label.c"
+      ],
+      "controls": [
+        "live/ctl_ulevel_goto_loop_label.c"
+      ]
+    },
+    {
+      "id": "bug_inline_requires_dropped",
+      "issue": 253,
+      "class": "soundness",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_inline_requires_dropped.c"
+      ],
+      "controls": [
+        "live/ctl_inline_requires_dropped.c"
+      ]
+    }
+  ]
 }

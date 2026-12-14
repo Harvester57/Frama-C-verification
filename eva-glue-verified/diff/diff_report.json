@@ -892,7 +892,7 @@
         "p2": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 2",
         "p3": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 3",
         "p4": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 4",
-        "veq": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -load-module /tmp/eva-glue-diff.KFBStt/plugins/dropin_common.cmxs,/tmp/eva-glue-diff.KFBStt/plugins/verified_equality.cmxs -eva-domains cvalue,verified-equality"
+        "veq": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -load-module /tmp/eva-glue-diff.1JWgMr/plugins/dropin_common.cmxs,/tmp/eva-glue-diff.1JWgMr/plugins/verified_equality.cmxs -eva-domains cvalue,verified-equality"
       },
       "classes": {
         "always": 8,
@@ -3745,5 +3745,135 @@
     "extracted_checks": 111,
     "mutants_killed": "30/30"
   },
-  "generated": "2026-12-12T03:49:27Z"
+  "generated": "2026-12-13T23:49:34Z",
+  "ledger_defects": [
+    {
+      "id": "bug_59_free_dangling",
+      "issue": 198,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_59_free_dangling.c",
+        "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "controls": [
+        "live/ctrl_59_free_dangling.c",
+        "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ]
+    },
+    {
+      "id": "bug_eq_free",
+      "issue": 198,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_eq_free.c",
+        "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "controls": [
+        "live/ctrl_eq_free.c",
+        "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ]
+    },
+    {
+      "id": "bug_eq_inconsistent_bottom",
+      "issue": 198,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_eq_inconsistent_bottom.c",
+        "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "controls": [
+        "live/ctrl_eq_inconsistent_bottom.c",
+        "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ]
+    },
+    {
+      "id": "bug_eq_scope",
+      "issue": 198,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_eq_scope.c",
+        "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "controls": [
+        "live/ctrl_eq_scope.c",
+        "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ]
+    },
+    {
+      "id": "bug_help_unknown_option",
+      "issue": 218,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_help_unknown_option.sh",
+        "bash live/bug_help_unknown_option.sh"
+      ],
+      "controls": [
+        "live/ctrl_help_unknown_option.sh",
+        "bash live/ctrl_help_unknown_option.sh"
+      ]
+    },
+    {
+      "id": "bug_precision3",
+      "issue": 198,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_precision3.c",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 2",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3 -eva-domains cvalue"
+      ],
+      "controls": [
+        "live/ctrl_precision3.c",
+        "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 2",
+        "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+      ]
+    },
+    {
+      "id": "bug_precision_then_override",
+      "issue": 216,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_precision_then_override.c",
+        "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -then -eva-domains cvalue -eva-precision 3 -eva",
+        "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 10 -eva-precision 3 -eva"
+      ],
+      "controls": [
+        "live/ctrl_precision_then_override.c",
+        "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-domains cvalue -eva-precision 3",
+        "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 12 -eva-precision 3 -eva",
+        "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-slevel 10 -eva-precision 3"
+      ]
+    },
+    {
+      "id": "bug_shift_lhs_message_direction",
+      "issue": 217,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "live/bug_shift_lhs_message_direction.c",
+        "frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shift-negative"
+      ],
+      "controls": [
+        "live/ctrl_shift_lhs_message_direction.c",
+        "frama-c live/ctrl_shift_lhs_message_direction.c -eva -eva-no-show-progress"
+      ]
+    }
+  ]
 }

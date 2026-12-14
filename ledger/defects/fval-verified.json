@@ -1,0 +1,328 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-14, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
+   "executed_run": null,
+   "id": "bug_fval_backward_add",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "fval-verified/diff/diff_report.json"
+   },
+   "stage": "fval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": "backward_add Double l={-inf} r=[1..2] res=[-DBL_MAX..1]: Frama-C computes (-inf)-(-inf)=-nan and crashes with Kernel.fatal",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": {
+    "cases": [
+     "4-backcast"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-14, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
+   "executed_run": null,
+   "id": "bug_fval_backward_cast",
+   "impact": "soundness",
+   "issue": 4,
+   "issue_source": "adapter",
+   "reachability": "non-default",
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "fval-verified/diff/diff_report.json"
+   },
+   "stage": "fval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": "backward_cast Double->Single [-inf..+inf]: Frama-C applies next_float(-inf)/prev_float(+inf) and drops +-inf",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-14, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
+   "executed_run": null,
+   "id": "bug_fval_backward_sub",
+   "impact": null,
+   "issue": null,
+   "issue_source": null,
+   "reachability": null,
+   "reproducer": {
+    "commands": [],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "fval-verified/diff/diff_report.json"
+   },
+   "stage": "fval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [],
+   "title": "backward_sub Double l=[1..2] r={+inf} res=[-DBL_MAX..1]: Frama-C negates right to {-inf} and crashes in backward_add with Kernel.fatal",
+   "upstream": {
+    "github_labels": null,
+    "tracking_label": null
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {},
+    "reproduced": {}
+   },
+   "classification": {
+    "cases": [
+     "440-i2f-f"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": null,
+   "evidence_note": "not run by the ledger's reproducer runner; the case `440-i2f-f` of ledger/package_cases.toml (rule run-violates) was run by package_runs.py on 2026-12-13, image sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c: Frama-C checks met, and the package's own patch passed its reproducer",
+   "evidence_state": "not-run",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "package-440-i2f-f",
+   "impact": "soundness",
+   "issue": 440,
+   "issue_source": "package-case",
+   "reachability": "default",
+   "reproducer": {
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "440-i2f-driver.c"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "fl IN {18014398509481984}"
+       },
+       {
+        "kind": "contains",
+        "text": "nl IN {18014398509481984}"
+       }
+      ],
+      "copy_root": "tools/ledger/package_harness/cases/187",
+      "cwd": "tools/ledger/package_harness/cases/187",
+      "env": {},
+      "files": [
+       "440-i2f-driver.c"
+      ],
+      "kind": "cli",
+      "limit_seconds": null,
+      "not_runnable": "run by tools/ledger/package_runs.py in its own container",
+      "role": "reproducer",
+      "source": "package-case",
+      "text": "frama-c -no-unicode -eva 440-i2f-driver.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "cases.440-i2f-f",
+    "path": "ledger/package_runs.json"
+   },
+   "stage": "fval-verified",
+   "stage_run": null,
+   "stage_script_calls": [],
+   "title": "Item f of the i2f part, plus the conversion of a non-const global, which no constant folder reaches. Base C11 6.3.1.4p2 allows either neighbour; Annex F (IEC 60559, owner ruling on floating point) fixes the nearest, 0x1.000002p+54. No defect row carries #440, hence stage. The otherwise class is api-",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from fval-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "fval-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {
+   "names no source file": 2
+  },
+  "calls_on_a_source_file": 0,
+  "calls_recorded": 2,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "fval-verified/diff/diff_probe.ml",
+   "reading": "`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row."
+  },
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": true,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-14",
+  "verdicts_computed_by_the_run": true
+ }
+}

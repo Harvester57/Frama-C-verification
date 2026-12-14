@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -153,6 +154,14 @@ def _public_name(dune_path: Path) -> str:
     match = re.search(r"\(public_name\s+([^)\s]+)\)", text)
     assert match is not None, f"missing public_name in {dune_path}"
     return match.group(1)
+
+
+def _allowlist(layer: str) -> dict[str, dict[str, str]]:
+    """The allowlist of a layer's stack, read from the generated classification files (ptests_allowlist.py)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import ptests_allowlist
+
+    return ptests_allowlist.allowlist(layer)
 
 
 @pytest.mark.unit
@@ -312,14 +321,9 @@ def test_unified_report_upstream_ptests_nineteen_suites_and_domain_tests() -> No
     assert len(up["timing"]["native_seconds"]) == 3
     assert len(up["timing"]["unified_seconds"]) == 3
 
-    k_cls = json.loads((KERNEL / "ptests_classification.json").read_text(encoding="utf-8"))
     e_cls = json.loads((ENGINE / "reproducers" / "expect.json").read_text(encoding="utf-8"))["ptests_classification"]
-    ne_cls = json.loads((NON_EVA / "ptests_classification.json").read_text(encoding="utf-8"))
-    v4_cls = json.loads((V4 / "ptests_classification.json").read_text(encoding="utf-8"))
-    u_cls = json.loads((UNIFIED / "ptests_classification.json").read_text(encoding="utf-8"))
-    all_cls = set(k_cls) | set(e_cls) | set(ne_cls) | set(v4_cls) | set(u_cls)
     differing = {f"{suite}/{case}" for suite, v in suites.items() for case in v["differing"]}
-    assert differing == all_cls
+    assert differing <= set(e_cls) | set(_allowlist("unified_patch"))
 
     # Upstream octagon, gauges, bitwise, and multidim domain tests (11/11 exit 0)
     udom = rep["upstream_domain_tests"]

@@ -242,5 +242,34 @@
     }
   ],
   "documented_preconditions": [],
-  "failures": []
+  "failures": [],
+  "ledger_defects": [
+    {
+      "id": "bug_eq_bitfield_trunc",
+      "issue": 111,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c"
+      ]
+    },
+    {
+      "id": "bug_asm_written_formal",
+      "issue": 112,
+      "failure_class": "soundness",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c -eva repro/bug_asm_written_formal.c"
+      ]
+    },
+    {
+      "id": "bug_f2u128_overflow",
+      "issue": 113,
+      "failure_class": "crash",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c"
+      ]
+    }
+  ]
 }

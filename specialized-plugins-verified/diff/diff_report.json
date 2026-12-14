@@ -511,5 +511,331 @@
     "api_total": 116,
     "api_covered": 116,
     "api_uncovered": []
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "SP-01",
+      "issue": 342,
+      "summary": "rc=0; S2 deleted from enum aorai_States",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-02",
+      "issue": 343,
+      "summary": "rc=0; XNOR guard collapsed to unconditional S1->S2",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-03",
+      "issue": 344,
+      "summary": "rc=0; valid other-branch state S3 deleted from AST",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-04",
+      "issue": 345,
+      "summary": "rc=0; x < y inverted at init, pruning S1 to ensures \\false",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-05",
+      "issue": 346,
+      "summary": "rc=0; join kept unsound 3 <= aorai_counter instead of 1 <=",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-06",
+      "issue": 347,
+      "summary": "rc=0; nested loop early return corrupted main contract to requires \\false",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-07",
+      "issue": 348,
+      "summary": "rc=0; f contract contradicts aorai_m == 0 with aorai_m == 1",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-08",
+      "issue": 349,
+      "summary": "rc=0; action aorai_m = 42 silently dropped from other transition",
+      "failure_class": "Soundness",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-09",
+      "issue": 350,
+      "summary": "rc=0; -aorai-spec-off unconditionally sets aorai_CurStates = aorai_reject",
+      "failure_class": "Soundness / Crash",
+      "plugin": "aorai",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-10",
+      "issue": 351,
+      "summary": "WP proved 6/6 (false assert a[2]==1), gcc runtime a[2]=2",
+      "failure_class": "Soundness",
+      "plugin": "instantiate",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-11",
+      "issue": 352,
+      "summary": "WP proved 5/5 (false assert a[1][0]==0), gcc runtime a[1][0]=1",
+      "failure_class": "Soundness",
+      "plugin": "instantiate",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-12",
+      "issue": 353,
+      "summary": "WP proved 6/6 (false memcmp(+0.0,-0.0)==0), gcc returned non-zero (rc=1)",
+      "failure_class": "Soundness",
+      "plugin": "instantiate",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-13",
+      "issue": 354,
+      "summary": "rc=0; calloc quantifies 0 <= j0 < num and never_allocable uses &&",
+      "failure_class": "Soundness",
+      "plugin": "instantiate",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-14",
+      "issue": 355,
+      "summary": "WP proved 7/7 (false my_flag==0 on hijacked memcpy), gcc returned 1",
+      "failure_class": "Soundness / Crash",
+      "plugin": "instantiate",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-15",
+      "issue": 356,
+      "summary": "rc=0; unroll-loop-conditions caused NON TERMINATING FUNCTION, gcc returned 40",
+      "failure_class": "Soundness",
+      "plugin": "acsl-importer",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-16",
+      "issue": 357,
+      "summary": "rc=0; \\at(x, Pre) bound shadowing local x_0",
+      "failure_class": "Soundness",
+      "plugin": "acsl-importer",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-17",
+      "issue": 358,
+      "summary": "cyclic include hung past 4s timeout",
+      "failure_class": "Crash / Hang",
+      "plugin": "acsl-importer",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-18",
+      "issue": 359,
+      "summary": "rc=0; main Operational inputs dropped g ('Operational inputs:\\n    c')",
+      "failure_class": "Soundness",
+      "plugin": "inout",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-19",
+      "issue": 360,
+      "summary": "rc=0; scalar array init dropped g from Operational inputs on termination",
+      "failure_class": "Soundness",
+      "plugin": "inout",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-20",
+      "issue": 361,
+      "summary": "rc=0; volatile write put v in Sure outputs and erased v from Operational inputs",
+      "failure_class": "Soundness",
+      "plugin": "inout",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-21",
+      "issue": 362,
+      "summary": "rc=0; p->b deref misreported as s.a instead of s.b",
+      "failure_class": "Soundness",
+      "plugin": "inout",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-22",
+      "issue": 363,
+      "summary": "rc=0; -cg-roots leaf emitted empty subgraph omitting leaf",
+      "failure_class": "Soundness / Crash",
+      "plugin": "callgraph",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-23",
+      "issue": 364,
+      "summary": "rc=0; Cg.G.nb_edges=1 but Uses.nb_calls()=0 (divided by 2)",
+      "failure_class": "Soundness / Spec",
+      "plugin": "callgraph",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-24",
+      "issue": 365,
+      "summary": "rc=0; while(1) if(i>10) break under-reported as 10 (actual 11)",
+      "failure_class": "Soundness",
+      "plugin": "loop_analysis",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-25",
+      "issue": 366,
+      "summary": "rc=0; infinite loop with i=reset() falsely bounded at 10",
+      "failure_class": "Soundness",
+      "plugin": "loop_analysis",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-26",
+      "issue": 367,
+      "summary": "rc=0; descending i+5>0 under-reported as 5 (actual 15)",
+      "failure_class": "Soundness",
+      "plugin": "loop_analysis",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-27",
+      "issue": 368,
+      "summary": "unreachable loop hung past 4s timeout",
+      "failure_class": "Hang / Crash",
+      "plugin": "loop_analysis",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-28",
+      "issue": 369,
+      "summary": "rc=0; goto infinite loop produced zero nonterm warnings",
+      "failure_class": "Soundness",
+      "plugin": "nonterm",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-29",
+      "issue": 370,
+      "summary": "rc=0; terminates \\false spec produced zero nonterm warnings",
+      "failure_class": "Soundness / Spec",
+      "plugin": "nonterm",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-30",
+      "issue": 371,
+      "summary": "rc=0; *p hook wrongly injected onto pointer read &p",
+      "failure_class": "Soundness",
+      "plugin": "volatile",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-31",
+      "issue": 372,
+      "summary": "rc=0; Local_init x = 42 left unhooked while x = 99 was hooked",
+      "failure_class": "Soundness / Crash",
+      "plugin": "volatile",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-32",
+      "issue": 373,
+      "summary": "rc=0; get_forward_component=0 (missed arr[secret] leak) vs impact=3",
+      "failure_class": "Soundness",
+      "plugin": "security_slicing",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-33",
+      "issue": 374,
+      "summary": "rc=125; impact_analysis crashed with uncaught Pdg.Top",
+      "failure_class": "Soundness / Crash",
+      "plugin": "security_slicing",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-34",
+      "issue": 375,
+      "summary": "rc=0; -scf folded volatile v * 0 to constant int x = 0",
+      "failure_class": "Soundness",
+      "plugin": "constant_propagation",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-35",
+      "issue": 376,
+      "summary": "rc=0; double 1.0/3.0 truncated to 0.333333333333, flipping gcc exit 1->0",
+      "failure_class": "Soundness",
+      "plugin": "constant_propagation",
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "SP-36",
+      "issue": 377,
+      "summary": "rc=0; -scf folded faulting 10 / x to constant int y = 10",
+      "failure_class": "Soundness / Crash",
+      "plugin": "constant_propagation",
+      "reproduced": true,
+      "control_passed": true
+    }
+  ]
 }

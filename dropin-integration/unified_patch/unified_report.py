@@ -738,17 +738,10 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
     comp = json.loads((run / "composition_check.json").read_text(encoding="utf-8"))
     k_expect = _load_kernel_expect(root)
     eng_expect = _load_engine_expect(root)
-    k_cls = json.loads(
-        (root / "dropin-integration" / "kernel_patch" / "ptests_classification.json").read_text(encoding="utf-8")
-    )
-    ne_cls = json.loads(
-        (root / "dropin-integration" / "non_eva_patch" / "ptests_classification.json").read_text(encoding="utf-8")
-    )
-    v4_cls_path = root / "dropin-integration" / "v4_patch" / "ptests_classification.json"
-    v4_cls = json.loads(v4_cls_path.read_text(encoding="utf-8")) if v4_cls_path.exists() else {}
-    u_cls_path = root / "dropin-integration" / "unified_patch" / "ptests_classification.json"
-    u_cls = json.loads(u_cls_path.read_text(encoding="utf-8")) if u_cls_path.exists() else {}
-    classification = {**k_cls, **eng_expect["ptests_classification"], **ne_cls, **v4_cls, **u_cls}
+    sys.path.insert(0, str(root / "dropin-integration"))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
+
+    classification = {**eng_expect["ptests_classification"], **ptests_allowlist.allowlist("unified_patch", root / "dropin-integration")}
 
     domains_help = (uni / "domains_help.txt").read_text(encoding="utf-8")
     registered = sorted(d for d in EXPECTED_VERIFIED_DOMAINS if d in domains_help)

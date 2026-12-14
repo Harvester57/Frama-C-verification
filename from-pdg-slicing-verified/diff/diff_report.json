@@ -626,7 +626,7 @@
             "frama-c",
             "bug_fps10.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -653,7 +653,7 @@
             "frama-c",
             "ctl_fps10.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -687,7 +687,7 @@
             "frama-c",
             "bug_fps11.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -714,7 +714,7 @@
             "frama-c",
             "ctl_fps11.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -980,7 +980,7 @@
             "frama-c",
             "bug_fps15.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -1321,7 +1321,7 @@
             "frama-c",
             "bug_fps20.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -1346,7 +1346,7 @@
             "frama-c",
             "bug_fps20_bw.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -1373,7 +1373,7 @@
             "frama-c",
             "ctl_fps20.c",
             "-load-module",
-            "/tmp/fps-diff.IU34hy/diff_probe_upstream.cmxs"
+            "/tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
           ],
           "rc": 0,
           "ok": true,
@@ -1461,5 +1461,250 @@
     "api_total": 75,
     "api_covered": 75,
     "api_uncovered": []
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "FPS-01",
+      "issue": 311,
+      "summary": "From local array CompoundInit overwrites explicit initializers with Deps.bottom (\\result FROM \\nothing)",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps01.c -main f -deps"
+      ],
+      "controls": [
+        "frama-c ctl_fps01.c -main f -deps"
+      ]
+    },
+    {
+      "id": "FPS-02",
+      "issue": 312,
+      "summary": "From prototype assigns clobbers overlapping clauses via sequential strong updates (drops a)",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps02.c -deps"
+      ],
+      "controls": [
+        "frama-c ctl_fps02.c -deps"
+      ]
+    },
+    {
+      "id": "FPS-03",
+      "issue": 313,
+      "summary": "From -deps drops recursive dependency y on 0-alarm unrolled recursion",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps03.c -eva-unroll-recursive-calls 2 -deps"
+      ],
+      "controls": [
+        "frama-c ctl_fps03.c -deps"
+      ]
+    },
+    {
+      "id": "FPS-04",
+      "issue": 314,
+      "summary": "From ignores volatile on strong update (\\result FROM \\nothing)",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps04.c -deps"
+      ],
+      "controls": [
+        "frama-c ctl_fps04.c -deps"
+      ]
+    },
+    {
+      "id": "FPS-05",
+      "issue": 315,
+      "summary": "From -calldeps merges indirect calls per callsite, leaking dead callee formals p1 and q2",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps05.c -calldeps"
+      ],
+      "controls": [
+        "frama-c ctl_fps05.c -calldeps"
+      ]
+    },
+    {
+      "id": "FPS-06",
+      "issue": 316,
+      "summary": "PDG PdgPostdom.preds drops outer-loop entry on nested loops; -slice-return deletes if(cond) and returns 1 instead of 0",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps06.c -main f -slice-return f -then-on Slicing export -print"
+      ],
+      "controls": [
+        "frama-c ctl_fps06.c -main f -slice-return f -then-on Slicing export -print"
+      ]
+    },
+    {
+      "id": "FPS-07",
+      "issue": 317,
+      "summary": "PDG process_init ignores implicit zero-init in partial array CompoundInit; -slice-return drops initializer (UB)",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps07.c -slice-return main -then-on Slicing export -print"
+      ],
+      "controls": [
+        "frama-c ctl_fps07.c -slice-return main -then-on Slicing export -print"
+      ]
+    },
+    {
+      "id": "FPS-08",
+      "issue": 318,
+      "summary": "PDG indirect-call CallCtrl drops func_dpds and VarDecl; -slice-assert emits (*p)() with undeclared p",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
+      ],
+      "controls": [
+        "frama-c ctl_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
+      ]
+    },
+    {
+      "id": "FPS-09",
+      "issue": 319,
+      "summary": "PDG finalize_pdg for spec-only functions resolves \\result in post-assigns state, dropping In(g)",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps09.c -pdg -fct-pdg ext"
+      ],
+      "controls": [
+        "frama-c ctl_fps09.c -pdg -fct-pdg ext"
+      ]
+    },
+    {
+      "id": "FPS-10",
+      "issue": 320,
+      "summary": "PDG Sets.find_location_nodes_at_stmt ~before:false reads entry stmt.succs on Block, missing writes inside block",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps10.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ],
+      "controls": [
+        "frama-c ctl_fps10.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ]
+    },
+    {
+      "id": "FPS-11",
+      "issue": 321,
+      "summary": "PdgIndex.Signature.merge crashes (Assert_failure) when implicit_inputs <> [] in merge_slices",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps11.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ],
+      "controls": [
+        "frama-c ctl_fps11.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ]
+    },
+    {
+      "id": "FPS-12",
+      "issue": 322,
+      "summary": "Sparecode mutates signature of address-taken function f(int a, int b) to f(int a)",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps12.c -sparecode-analysis -then-last -print"
+      ],
+      "controls": [
+        "frama-c ctl_fps12.c -sparecode-analysis -then-last -print"
+      ]
+    },
+    {
+      "id": "FPS-13",
+      "issue": 323,
+      "summary": "Sparecode ignores -sparecode-no-annot: deletes x = 5 while keeping assert x == 5",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps13.c -no-unicode -sparecode-analysis -sparecode-no-annot -then-last -print"
+      ],
+      "controls": [
+        "frama-c ctl_fps13.c -no-unicode -sparecode-analysis -then-last -print"
+      ]
+    },
+    {
+      "id": "FPS-14",
+      "issue": 324,
+      "summary": "Slicing apply_change_call filters InImpl via C-only Inout, deleting g = 42 while keeping assert g == 42",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
+      ],
+      "controls": [
+        "frama-c ctl_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
+      ]
+    },
+    {
+      "id": "FPS-15",
+      "issue": 325,
+      "summary": "Slicing -slice-rd misses return x and Slicing.Api.Mark.is_data/is_addr are swapped",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps15.c -slice-rd x -then-on Slicing export -print",
+        "frama-c bug_fps15.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ],
+      "controls": [
+        "frama-c ctl_fps15.c -slice-rd x -then-on Slicing export -print"
+      ]
+    },
+    {
+      "id": "FPS-16",
+      "issue": 326,
+      "summary": "Impact filter unconditionally drops callee InCtrl entry node, missing G = 1 inside if(x) callee()",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps16.c -impact-annot main -impact-print"
+      ],
+      "controls": [
+        "frama-c ctl_fps16.c -impact-annot main -impact-print"
+      ]
+    },
+    {
+      "id": "FPS-17",
+      "issue": 327,
+      "summary": "Impact misses downward InImpl propagation when no SigCallKey is impacted",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps17.c -impact-annot main -impact-print"
+      ],
+      "controls": [
+        "frama-c ctl_fps17.c -impact-annot main -impact-print"
+      ]
+    },
+    {
+      "id": "FPS-18",
+      "issue": 328,
+      "summary": "Impact add_to_do_aux overwrites cur.zone on indirect callsite, dropping ua = s.a",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps18.c -impact-annot leaf -impact-print"
+      ],
+      "controls": [
+        "frama-c ctl_fps18.c -impact-annot leaf -impact-print"
+      ]
+    },
+    {
+      "id": "FPS-19",
+      "issue": 329,
+      "summary": "Scope Datascope (-eva-remove-redundant-alarms) ignores AAssert behavior guards and inline asm outputs, marking FALSE assertions Valid",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps19.c -eva -eva-partition-path 2 -eva-remove-redundant-alarms -report",
+        "frama-c bug_fps19_asm.c -eva -eva-remove-redundant-alarms -report"
+      ],
+      "controls": [
+        "frama-c ctl_fps19.c -eva -eva-remove-redundant-alarms -report"
+      ]
+    },
+    {
+      "id": "FPS-20",
+      "issue": 330,
+      "summary": "Scope Zones drops CompoundInit defs and BackwardScope swallows Modif on non-Instr",
+      "reproduced": true,
+      "reproducers": [
+        "frama-c bug_fps20.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs",
+        "frama-c bug_fps20_bw.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ],
+      "controls": [
+        "frama-c ctl_fps20.c -load-module /tmp/fps-diff.4bshLp/diff_probe_upstream.cmxs"
+      ]
+    }
+  ]
 }

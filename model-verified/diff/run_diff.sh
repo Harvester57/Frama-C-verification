@@ -78,4 +78,6 @@ mkdir -p "$(dirname "${OUT_FILE}")"
 rc=0
 frama-c -load-module "${BUILD_DIR}/diff_probe.cmxs" "${BUILD_DIR}/dummy.c" || rc=$?
 echo "[diff] Report written to ${OUT_FILE} (probe exit code ${rc})"
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
 exit "${rc}"

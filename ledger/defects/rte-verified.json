@@ -1,0 +1,855 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": {
+    "cases": [
+     "193-enum"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": null,
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_f2i_enum_dst",
+   "impact": "soundness",
+   "issue": 193,
+   "issue_source": "report",
+   "reachability": "default",
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_enum_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_enum_dst.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_f2i_enum_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_f2i_enum_dst.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_f2i_enum_dst.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_f2i_enum_dst.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_f2i_real_arith_pred",
+   "impact": null,
+   "issue": 194,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_real_arith_pred.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_real_arith_pred.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_real_arith_pred_ll.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_real_arith_pred_ll.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_f2i_real_arith_pred.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_f2i_real_arith_pred.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_f2i_real_arith_pred.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_f2i_real_arith_pred_ll.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_f2i_real_arith_pred.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": {
+    "cases": [
+     "192-typedef-f1",
+     "192-typedef-f2",
+     "192-typedef-f3"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": null,
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_f2i_typedef_dst",
+   "impact": "soundness",
+   "issue": 192,
+   "issue_source": "report",
+   "reachability": "default",
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_f2i_typedef_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_f2i_typedef_dst.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_f2i_typedef_dst.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_f2i_typedef_dst.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_f2i_typedef_dst.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_f2i_typedef_dst.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_shift_trivial_false_invalid",
+   "impact": null,
+   "issue": 196,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_shift_trivial_false_invalid.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_shift_trivial_false_invalid.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_shift_trivial_false_invalid.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_shift_trivial_false_invalid.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_shift_trivial_false_invalid.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_shift_trivial_false_invalid.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_shift_trivial_zoverflow_crash",
+   "impact": null,
+   "issue": 197,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_shift_trivial_zoverflow_crash.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_shift_trivial_zoverflow_crash.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_shift_trivial_zoverflow_crash_int.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_shift_trivial_zoverflow_crash_int.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_shift_trivial_zoverflow_crash.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_shift_trivial_zoverflow_crash.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "bug_shift_trivial_zoverflow_crash.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "bug_shift_trivial_zoverflow_crash_int.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_shift_trivial_zoverflow_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {
+     "control_passed": true
+    },
+    "labels": {},
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": {
+    "cases": [
+     "195-zla"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "soundness_outside_iso_c"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": null,
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "bug_zero_length_var_unguarded",
+   "impact": "soundness_outside_iso_c",
+   "issue": 195,
+   "issue_source": "report",
+   "reachability": "non-default",
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/bug_zero_length_var_unguarded.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "live/bug_zero_length_var_unguarded.c"
+     },
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "live/ctrl_zero_length_var_unguarded.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "control",
+      "source": "report",
+      "text": "live/ctrl_zero_length_var_unguarded.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "rte-verified/diff/diff_report.json"
+   },
+   "stage": "rte-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_zero_length_var_unguarded.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_zero_length_var_unguarded.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": null,
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from rte-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "rte-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 14,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 41,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 55,
+  "calls_recorded": 56,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-14",
+  "verdicts_computed_by_the_run": null
+ }
+}

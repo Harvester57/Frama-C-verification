@@ -1,0 +1,1288 @@
+{
+ "defects": [
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "crash"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_block_length_etype_crash",
+   "impact": null,
+   "issue": 88,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_block_length_etype_crash.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_block_length_etype_crash.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "repro_block_length_etype_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "`\\block_length` is evaluated with a pointer type; an integer-only operator applied to it aborts the analyzer.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_bnot_unsigned_etype",
+   "impact": null,
+   "issue": 82,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_bnot_unsigned_etype.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_bnot_unsigned_etype.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bnot_unsigned_etype.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "`~` on an unsigned C operand hidden behind a logic coercion is evaluated with the 32-bit unsigned complement while ACSL defines it on mathematical integers; a true assertion gets status invalid and the rest of the function is lost.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_bool_cast_noop",
+   "impact": null,
+   "issue": 87,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_bool_cast_noop.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_bool_cast_noop.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bool_cast_noop.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "A logic cast to `_Bool` from an unsigned type of at most 8 bits is treated as a no-op; `(_Bool)2 == 1` gets status invalid.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_comprehension_under_separated",
+   "impact": null,
+   "issue": 94,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_comprehension_under_separated.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_comprehension_under_separated.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_comprehension_under_separated.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "A set comprehension keeps the under-approximation of its body although its condition may be false; `\\separated` of the empty set gets status invalid.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_float_to_int_cast_range",
+   "impact": null,
+   "issue": 89,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_float_to_int_cast_range.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_float_to_int_cast_range.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_float_to_int_cast_range.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "A logic cast of a floating-point value to an integer type keeps the part of the range that fits and reports nothing for the rest; a property that fails on the truncated value gets status valid.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_inactive_behavior_invalid",
+   "impact": null,
+   "issue": 93,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_inactive_behavior_invalid.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_inactive_behavior_invalid.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_inactive_behavior_invalid.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "The postcondition of a behavior whose assumes clause is unknown, and false on every real execution, is recorded as invalid.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "crash"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_integer_var_real_narrow_crash",
+   "impact": null,
+   "issue": 90,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_integer_var_real_narrow_crash.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_integer_var_real_narrow_crash.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "repro_integer_var_real_narrow_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "Reduction of an `integer` logic variable by an equality with a real constant stores a floating-point value in it; the next integer operation aborts the analyzer.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_nexists_positive_reduce",
+   "impact": null,
+   "issue": 83,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_nexists_positive_reduce.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_nexists_positive_reduce.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_nexists_positive_reduce.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "Reduction by a negated existential assumes the body true instead of false; the state that satisfies the assertion is dropped.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_not_aligned_reduce",
+   "impact": null,
+   "issue": 84,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_not_aligned_reduce.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_not_aligned_reduce.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_not_aligned_reduce.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "Reduction by `!\\aligned(p, n)` ignores the polarity and keeps the aligned addresses only.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_not_initialized_aggregate",
+   "impact": null,
+   "issue": 86,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_not_initialized_aggregate.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_not_initialized_aggregate.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_not_initialized_aggregate.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "Reduction by `!\\initialized(&s)` on an aggregate requires every member to be uninitialized; the state where one member is initialized is dropped.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_subset_maybe_empty",
+   "impact": null,
+   "issue": 85,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_subset_maybe_empty.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_subset_maybe_empty.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_subset_maybe_empty.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "`\\subset` concludes from the over-approximation of a set that may be empty, on either side; a true inclusion gets status invalid.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_valid_const_empty",
+   "impact": null,
+   "issue": 91,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_valid_const_empty.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_valid_const_empty.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_valid_const_empty.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "`\\valid` on a pointer to a const-qualified type answers false before looking at the range; the empty range `p + (1 .. 0)` gets status invalid.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  },
+  {
+   "claimed": {
+    "controls": {},
+    "labels": {
+     "failure_class": "soundness"
+    },
+    "reproduced": {
+     "reproduced": true
+    }
+   },
+   "classification": null,
+   "confirmed": null,
+   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
+   "evidence_state": "run-by-the-stage-script",
+   "evidence_tier": null,
+   "executed_run": null,
+   "id": "live_valid_label_ignored",
+   "impact": null,
+   "issue": 92,
+   "issue_source": "report",
+   "reachability": null,
+   "reproducer": {
+    "commands": [
+     {
+      "argv": null,
+      "checks": [],
+      "copy_root": null,
+      "cwd": null,
+      "env": {},
+      "files": [
+       "repro_valid_label_ignored.c"
+      ],
+      "kind": "file-only",
+      "limit_seconds": null,
+      "not_runnable": "the row gives a file and no command line",
+      "role": "reproducer",
+      "source": "report",
+      "text": "repro_valid_label_ignored.c"
+     }
+    ],
+    "exec": [],
+    "oracle": null,
+    "ub_clean": null
+   },
+   "rocq": {
+    "cited_by_the_catalog": [],
+    "fix": [],
+    "model_fidelity": null,
+    "refutation": []
+   },
+   "root_cause_group": null,
+   "runs_dropped_as_stale": 0,
+   "source": {
+    "list": "ledger_defects",
+    "path": "logic-eval-verified/diff/diff_report.json"
+   },
+   "stage": "logic-eval-verified",
+   "stage_run": {
+    "frama_c": "35.0~~dev (Bromine)",
+    "images": {
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+    },
+    "inputs_unchanged_since": true,
+    "report_written_by_the_replay": true,
+    "status": "passed",
+    "taken_on": "2026-12-14"
+   },
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_valid_label_ignored.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
+   "title": "`\\valid{L}` is evaluated in the current state; a variable that is not yet in scope at L is reported valid there.",
+   "upstream": {
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
+   },
+   "upstream_site": {
+    "commit": null,
+    "file": null,
+    "function": null,
+    "line": null,
+    "text": null
+   }
+  }
+ ],
+ "note": "Generated by tools/ledger/build_ledger.py from logic-eval-verified/diff/diff_report.json. See ledger/schema/defect.json.",
+ "stage": "logic-eval-verified",
+ "stage_script": {
+  "calls_given_to_a_row": 13,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 122,
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 135,
+  "calls_recorded": 136,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": false,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-14",
+  "verdicts_computed_by_the_run": null
+ }
+}

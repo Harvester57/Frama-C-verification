@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The defect rows a stage's differential script writes under `ledger_defects` in its diff/diff_report.json",
+ "description": "What the stage knows of each defect, in the names tools/ledger/defects.py reads: its identifier, the issue it tracks, its own labels, what its run reproduced, and the commands. What the ledger computes (where the issue comes from, the evidence state, the executed runs, the class, the reach) is not part of it. A stage that writes this key is read through it, not through an adapter of ledger/defects.toml.",
+ "type": "array",
+ "items": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id"],
+  "properties": {
+   "id": {"type": "string", "minLength": 1},
+   "issue": {"type": ["integer", "null"], "minimum": 1},
+   "summary": {"type": "string", "minLength": 1},
+   "upstream_location": {"type": "string", "minLength": 1},
+   "failure_class": {"type": "string"},
+   "category": {"type": "string"},
+   "class": {"type": "string"},
+   "kind": {"type": "string"},
+   "status": {"type": "string"},
+   "mode": {"type": "string"},
+   "pillar": {"type": "string"},
+   "plugin": {"type": "string"},
+   "subsystem": {"type": "string"},
+   "reproduced": {"type": "boolean"},
+   "control_passed": {"type": "boolean"},
+   "reproducers": {
+    "type": "array",
+    "items": {
+     "type": ["string", "object"],
+     "additionalProperties": false,
+     "required": ["cmd"],
+     "properties": {"cmd": {"type": "string", "minLength": 1}, "cwd": {"type": "string"}}
+    }
+   },
+   "controls": {
+    "type": "array",
+    "items": {
+     "type": ["string", "object"],
+     "additionalProperties": false,
+     "required": ["cmd"],
+     "properties": {"cmd": {"type": "string", "minLength": 1}, "cwd": {"type": "string"}}
+    }
+   }
+  }
+ }
+}

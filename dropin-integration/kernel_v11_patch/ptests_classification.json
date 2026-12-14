@@ -1,49 +1,138 @@
 {
-  "schema_version": 1,
-  "layer": "kernel_v11_patch",
-  "baseline": "Layer 15 (50-core unified stack through glue_v10_patch)",
-  "suites_evaluated": [
-    "plugins/eva/tests/value",
-    "plugins/eva/tests/float",
-    "plugins/eva/tests/builtins",
-    "plugins/eva/tests/idct",
-    "tests/misc",
-    "tests/spec",
-    "tests/syntax"
-  ],
-  "total_logs_compared": 3258,
-  "new_crashes": 0,
-  "unexpected_regressions": 0,
-  "classified_diffs": [
-    {
-      "log": "_build/default/plugins/eva/tests/value/result/offsetmap.0.res.log",
-      "category": "sound_precision_improvement",
-      "verified_core": "Offsetmap_core_rocq.om_weak_update_node_step",
-      "summary": "Tightens single-block weak isotropic byte writes in offsetmap.i:90 ([-2147483648..2147483647] -> {0; 1; 256; 257}) and offsetmap.i:104 ([-32768..32767] -> {0; 1; 256; 257}) while preserving all memory-access and pointer-comparison alarms at line 95 and fixing residual #7 straddling weak isotropic writes."
-    },
-    {
-      "log": "_build/default/plugins/eva/tests/value/result/offsetmap.1.res.log",
-      "category": "sound_precision_improvement",
-      "verified_core": "Offsetmap_core_rocq.om_weak_update_node_step",
-      "summary": "Preserves per-block alignment on weak isotropic writes to TT[0..2] instead of collapsing TT[0][8..31]..TT[2][0..7] to [--..--]."
-    },
-    {
-      "log": "_build/default/plugins/eva/tests/value/result/offsetmap.2.res.log",
-      "category": "sound_precision_improvement",
-      "verified_core": "Offsetmap_core_rocq.om_weak_update_node_step",
-      "summary": "Same verified single-block weak isotropic precision improvement as offsetmap.0 under alternate test configuration."
-    },
-    {
-      "log": "_build/default/plugins/eva/tests/float/result/nonlin.1.res.log",
-      "category": "sound_subdivision_midpoint_delta",
-      "verified_core": "Fval_core_rocq.subdivide",
-      "summary": "1-ULP sound lower-bound shift (-0x1.8effffffffff8p1 vs -0x1.8effffffffff7p1) under -eva-subdivide-non-linear because verified Fval_core_rocq.subdiv_avg_candidate rounds midpoint downward (DN) rather than OCaml default round-to-nearest-even (NE); both sub-intervals exhaustively partition the interval."
-    },
-    {
-      "log": "_build/default/plugins/eva/tests/float/result/nonlin.2.res.log",
-      "category": "sound_subdivision_midpoint_delta",
-      "verified_core": "Fval_core_rocq.subdivide",
-      "summary": "Same 1-ULP sound downward-rounded subdivision midpoint shift as nonlin.1."
-    }
-  ]
+ "classifications": {
+  "plugins/e-acsl/tests/arith/bitwise.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "plugins/e-acsl/tests/arith/gen_bitwise.0.c"
+   ],
+   "reason": "Tier 1: changes at kernel_v11_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "plugins/eva/tests/float/nonlin.1": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "kernel_v11_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at kernel_v11_patch; credited by this layer's former list (no issue number).",
+   "tier2": {}
+  },
+  "plugins/eva/tests/float/nonlin.2": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "kernel_v11_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at kernel_v11_patch; credited by this layer's former list (no issue number).",
+   "tier2": {}
+  },
+  "plugins/eva/tests/value/offsetmap.0": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "kernel_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch",
+    "kernel_v11_patch"
+   ],
+   "differs_at_last_step": false,
+   "impacts": {
+    "#7": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    7
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at kernel_v11_patch; credited by this layer's former list (#7).",
+   "tier2": {}
+  },
+  "plugins/eva/tests/value/offsetmap.1": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "kernel_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch",
+    "kernel_v11_patch"
+   ],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at kernel_v11_patch; credited by this layer's former list (no issue number).",
+   "tier2": {}
+  },
+  "plugins/eva/tests/value/offsetmap.2": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "kernel_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch",
+    "kernel_v11_patch"
+   ],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at kernel_v11_patch; credited by this layer's former list (no issue number).",
+   "tier2": {}
+  }
+ },
+ "former_entries_without_a_change_here": {},
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "kernel_v11_patch",
+ "outputs_with_no_case": [],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": true,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "stack_ends_at": "kernel_v11_patch",
+  "step": 16,
+  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
 }

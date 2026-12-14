@@ -35,20 +35,20 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 <!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- |
-| `#154` | `src/lib/qed/term.ml` (`e_eq` / `is_eq` on `Acst`/`Aset`) | `Wp_qed_core_rocq.api_qed_eq_acst_aset` (real `QAAcst`/`QAAset`/`QAVar` array terms) |
-| `#155` | `src/lib/qed/term.ml` (`consequence` on `Or`/`Imply`) | `Wp_qed_core_rocq.api_qed_consequence` (real `QBOr`/`QBImply`/`QBAnd`/`QBNot` boolean ASTs) |
-| `#156` | `src/lib/qed/term.ml` (`lc_subst` / `e_subst` on `Acst`) | `Wp_qed_core_rocq.api_qed_subst_arr` (real variable binding ID and `Acst` body) |
-| `#157` | `plugins/wp/src/Cmath.ml` (`smp_pow`) | `Wp_qed_core_rocq.api_cmath_pow_simp` (real base positivity flag and exponent `QIKint`/`QIVar`) |
+| `#154` | `src/lib/qed/term.ml` (`eq_symb` / `neq_symb` on `Acst`/`Aset`) | `Wp_qed_core_rocq.api_qed_eq_acst_aset` (real `QAAcst`/`QAAset`/`QAVar` array terms) |
+| `#155` | `src/lib/qed/term.ml` (`consequence_aux` on `Or`/`Imply`) | `Wp_qed_core_rocq.api_qed_consequence` (real `QBOr`/`QBImply`/`QBAnd`/`QBNot` boolean ASTs) |
+| `#156` | `src/lib/qed/term.ml` (`lc_alpha` / `rebuild` on `Acst`) | `Wp_qed_core_rocq.api_qed_subst_arr` (real variable binding ID and `Acst` body) |
+| `#157` | `plugins/wp/src/Cmath.ml` (`builtin_pow`) | `Wp_qed_core_rocq.api_cmath_pow_simp` (real base positivity flag and exponent `QIKint`/`QIVar`) |
 | `#158` | `plugins/wp/src/Cint.ml` (`smp_cmp_with_lsl`) | `Wp_qed_core_rocq.api_smp_cmp_with_lsl`, `sign_gt_zero`, `sign_lt_zero` (real `Sign.get` domain and shift exponents) |
 | `#159` | `plugins/wp/src/Cint.ml` (`smp_bitk_positive`) | `Wp_qed_core_rocq.api_smp_bitk_lsr`, `api_smp_bitk_lsl`, `api_smp_bitk_power2` (real bit index `k` and shift/power exponent) |
 | `#160` | `plugins/wp/src/Cint.ml` (`smp_eq_with_lsl_cst`) | `Wp_qed_core_rocq.api_smp_eq_with_lsl_cst` (real `Sign.get` of shift operand and integer constants `a1`, `b1`) |
-| `#161` | `plugins/wp/src/Cint.ml` (`smp_lsl`, `smp_lsr`) | `Wp_qed_core_rocq.api_smp_shift_lsl`, `api_smp_shift_lsr`, `shift_cap` (real `Z.t` operand and shift width, preventing `Z.Overflow`) |
-| `#163` | `plugins/wp/src/Cfloat.ml` (`flt_rnd` / `round_of_real`) | `Wp_qed_core_rocq.api_f32_round_of_real` (real `is_finite` provenance and IEEE-754 float kind) |
-| `#166` | `plugins/wp/share/why3/frama_c_wp/cfloat.mlw` (`round_float`, `round_double`, `to_f32_*_infinity`, `to_f64_*_infinity`) | Clamps directed-mode (`RTZ`/`RTN`/`RTP`) overflows to `+/-max_real` matching `Wp_qed_core_rocq.cfloat_of_Z_mode`, and completes `#164` by guarding `to_f32_*_infinity`/`to_f64_*_infinity` on `F32.round RNE x` / `F64.round RNE x` so Z3 cannot derive `False` in the `(max_real, max_real + 0.5 ulp)` gap |
+| `#161` | `plugins/wp/src/Cint.ml` (`smp_shift`; `bi_lsl`/`bi_lsr` in the builtin registration; `shift_cap` guard in `smp_bitk_positive`) | `Wp_qed_core_rocq.api_smp_shift_lsl`, `api_smp_shift_lsr`, `shift_cap` (real `Z.t` operand and shift width, preventing `Z.Overflow`) |
+| `#163` | `plugins/wp/src/Cfloat.ml` (`round`; new helper `f32_bits_of_float`) | `Wp_qed_core_rocq.api_f32_round_of_real` (real `is_finite` provenance and IEEE-754 float kind) |
+| `#166` | `plugins/wp/share/why3/frama_c_wp/cfloat.mlw` (`round_float`, `round_double`, `to_f32_minus_infinity`, `to_f32_plus_infinity`, `to_f64_minus_infinity`, `to_f64_plus_infinity`) | Clamps directed-mode (`RTZ`/`RTN`/`RTP`) overflows to `+/-max_real` matching `Wp_qed_core_rocq.cfloat_of_Z_mode`, and completes `#164` by guarding `to_f32_*_infinity`/`to_f64_*_infinity` on `F32.round RNE x` / `F64.round RNE x` so Z3 cannot derive `False` in the `(max_real, max_real + 0.5 ulp)` gap |
 | `#167` | `plugins/wp/src/CodeSemantics.ml` (`float_cond_nonzero`) | `Wp_qed_core_rocq.api_f32_to_bool` (real IEEE-754 32-bit pattern for constant floats and `Cfloat.fneq` with `float_of_real 0.0` for symbolic floats) |
 | `#168` | `src/lib/qed/term.ml` + `plugins/wp/src/MemLoader.ml` (`ARRAY_GEN`) | `Wp_qed_core_rocq.api_memloader_2d_get` (real 2D matrix dimensions `(d1, d2)` and index order `(k1, k2)`) |
 | `#169` | `plugins/wp/src/MemLoader.ml` (`ARRAY_GEN` `set_builtin_get`) | `Wp_qed_core_rocq.api_memloader_2d_get` (enforces in-bounds guards before reducing `Array_*_access`) |
-| `#170` | `plugins/wp/src/MemTyped.ml` (`Chunk.rank`, `Chunk.compare`, `opaque_comp`) | `Wp_qed_core_rocq.api_chunk_rank` (collision-free ranks for `CM_S128`/`CM_U128` vs. `CM_F32`/`CM_F64`) |
+| `#170` | `plugins/wp/src/MemTyped.ml` (`Chunk.rank`, new `Chunk.to_rocq_chunk` replacing `Chunk.int_rank`, `all_value_chunks`) | `Wp_qed_core_rocq.api_chunk_rank` (collision-free ranks for `CM_S128`/`CM_U128` vs. `CM_F32`/`CM_F64`) |
 | `#171` | `plugins/wp/src/MemAddr.ml` (`range_set`) | `Wp_qed_core_rocq.api_memaddr_range` (preserves pointer base offset `offset(a)` on symbolic range sets) |
 | `#172` | `plugins/wp/src/MemVar.ml` (`in_range` / `valid_range`) | `Wp_qed_core_rocq.api_memvar_range_check_2d` (checks both outer and inner bounds on 2D `MemVar` arrays) |
 | `#173` | `plugins/wp/src/MemVar.ml` (`loc_compare`) | `Wp_qed_core_rocq.api_memvar_loc_lt` (returns `CmpUnknown` rather than `CmpTrue`/`CmpFalse` across distinct bases) |
@@ -70,7 +70,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#227` | `plugins/wp/src/Conditions.ml{,i}`, `Filtering.ml` (`filter`) | `Wp_vc_core_rocq.filter_step` (retains branch guard `WV.Branch` when any dependent branch hypothesis survives) |
 | `#228` | `plugins/wp/src/LogicCompiler.ml` (`compile_logic` recursive label params) | `Wp_vc_core_rocq.api_sig` (canonicalizes recursive logic signature label parameters before Why3 emission) |
 | `#229` | `plugins/wp/src/TacOverflow.ml` (`select`) | None (the file is replaced by upstream's own fix of the Lower case, upstream commit `bc11f96c56`; it calls no extracted code) |
-| `#230` | `plugins/wp/src/TacCongruence.ml` (`select` on `cdiv`/`qdiv`) | `Wp_vc_core_rocq.api_tac_congruence` (guards division congruence rules with non-zero divisor and exact divisibility) |
+| `#230` | `plugins/wp/src/TacCongruence.ml` (`compare` on `IDIV_K`/`Ival`, `compare_ratio` on `QDIV`, `equal` on `IDIV_K`; `compare_div` and `EQ` removed) | `Wp_vc_core_rocq.api_tac_congruence` (guards division congruence rules with non-zero divisor and exact divisibility) |
 | `#234` | `plugins/wp/src/TacHavoc.ml` (`separated`) | `Wp_vc_core_rocq.api_tac_separated` (adds `EmptyLeft`/`EmptyRight` cases `n <= 0`, `m <= 0` and guards `OverLap` with `0 < n /\ 0 < m`) |
 <!-- END GENERATED: hooks-2 -->
 
@@ -87,11 +87,11 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#288` | `plugins/region/src/annot.ml` (`add_points_to` on `From []`) | `Wp_region_why3_core_rocq.api_contract_may_alias` (links `assigns gp \from \nothing` to address-taken globals) |
 | `#289` | `plugins/wp/src/MemVal.ml` (`vset_from_validity`, `separated`, `initialized`) | `Wp_region_why3_core_rocq.vset_of_validity_fixed`, `api_separated`, `api_included`, `api_memval_init` (fixes `Base.Invalid -> VEmpty`, inclusive range bound, `separated` implication/disjunction, and non-constant `initialized`) |
 | `#290` | `plugins/region/src/{guards,memory,ranges,fields}.ml`, `plugins/wp/src/MemBytes.ml` | `Wp_region_why3_core_rocq.api_region_node` with `RIntToPtr`, `RField`, `RIncompleteArray` (replaces fatal crashes with sound over-approximation or `Warning.error`) |
-| `#291` | `plugins/wp/src/MemZeroAlias.ml` (`obj_path`) | `Wp_region_why3_core_rocq.api_obj_path` (handles pointer-dereference array indexing `p[0]` without crashing) |
+| `#291` | `plugins/wp/src/MemZeroAlias.ml` (`object_of_rpath`) | `Wp_region_why3_core_rocq.api_obj_path` (handles pointer-dereference array indexing `p[0]` without crashing) |
 | `#292` | `plugins/alias/src/abstract_state.ml` (`call`, `fsucc_opt`, `lhost`) | `Wp_region_why3_core_rocq.api_bind_targets`, `api_alias_fsucc`, `api_alias_lhost_mem` (prevents crashes on mixed-arity indirect calls, array-to-struct casts, and constant addresses) |
-| `#293` | `plugins/alias/src/abstract_state.ml` (`assignment`, `local_init`) | `Wp_region_why3_core_rocq.api_may_alias` with `WR.SCopy` (propagates field pointer aliasing across struct copy and initialization) |
+| `#293` | `plugins/alias/src/abstract_state.ml` (`assignment`; new helpers `ptr_field_offsets`, `add_field_path`) | `Wp_region_why3_core_rocq.api_may_alias` with `WR.SCopy` (propagates field pointer aliasing across struct copy and initialization) |
 | `#294` | `plugins/alias/src/abstract_state.ml` (`lval` offset resolution) | `Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TUnion` (maps overlapping union fields to a shared byte-offset vertex) |
-| `#295` | `plugins/alias/src/abstract_state.ml` (`instantiate_summary`) | `Wp_region_why3_core_rocq.api_alias_inst_summary` (preserves global vertex identity across callee summary instantiation) |
+| `#295` | `plugins/alias/src/abstract_state.ml` (`call`) | `Wp_region_why3_core_rocq.api_alias_inst_summary` (preserves global vertex identity across callee summary instantiation) |
 | `#296` | `plugins/alias/src/abstract_state.ml` (`is_included`) | `Wp_region_why3_core_rocq.api_alias_incl` (checks full-depth inclusion during loop fixpoint iteration) |
 | `#297` | `plugins/alias/src/abstract_state.ml` (`lval` cast/offset resolution) | `Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TStruct` (unifies struct base address with first-member offset-0 cast) |
 <!-- END GENERATED: hooks-3 -->

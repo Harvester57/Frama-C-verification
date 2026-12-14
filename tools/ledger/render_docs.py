@@ -17,6 +17,7 @@ from typing import Any
 
 import claims
 import ledgerlib
+import render_defects
 import render_liveness
 from ledgerlib import REPO_ROOT, read_text
 
@@ -221,6 +222,8 @@ RELAYED_SOURCES = (
     "*-verified/diff/rocq_report.json",
     "ledger/extraction_probe.json",
     "ledger/replay.json",
+    # The runs of the defect reproducers: the version the image's `frama-c` printed and the days of the runs.
+    "ledger/reproducer_runs.json",
     *(path for reports in ledgerlib.COMPANION_REPORTS.values() for path in reports),
 )
 
@@ -811,6 +814,352 @@ def render_hooks(summary: dict[str, Any], fig: Figures) -> tuple[str, dict[str, 
     return "\n".join(lines), blocks
 
 
+def render_attribution(fig: Figures) -> dict[str, str]:
+    """The blocks of docs/TEST_ORACLE_ATTRIBUTION.md, from the two ablation records."""
+    import attribution
+
+    t1, t2 = attribution.load(REPO_ROOT)
+    data = attribution.compute(t1, t2, attribution.impacts_by_issue(REPO_ROOT))
+    s1, s2 = attribution.TIER1, attribution.TIER2
+
+    def n1(key: str, value: int, how: str) -> str:
+        return fig.add(f"attribution.{key}", value, s1, how)
+
+    def n2(key: str, value: int, how: str) -> str:
+        return fig.add(f"attribution.{key}", value, s2, how)
+
+    def link(layer: str) -> str:
+        return f"[`{layer}`](../dropin-integration/{layer}/ptests_classification.json)"
+
+    image, c0 = t1["image"], t1["step0_control"]
+    excluded = "; ".join(f"`{s}` ({why})" for s, why in t1["excluded_suites"].items())
+    run = [
+        f"Taken on {fig.add('attribution.tier1.taken_on', t1['taken_on'], s1, 'date of the Tier 1 run')} in `{image['name']}` (`{image['id'][:19]}`, Frama-C `{image['commit'][:10]}`). "
+        f"The fork's `{t1['target']}` (`{t1['target_commit'][:10]}`) was rebuilt on its upstream base "
+        f"`{t1['upstream_base'][:10]}` one layer at a time, with the layer files of this repository at "
+        f"`{t1['source_commit'][:10]}`, and "
+        f"{n1('tier1.suites', len(t1['suites']), 'upstream test suites run at every step')} upstream test suites "
+        f"ran at every step. Left out: {excluded}.",
+        "",
+        "Step 0, the upstream base, is checked against its own oracles: "
+        f"{n1('tier1.step0.logs', c0['logs'], 'result logs of step 0')} result logs, "
+        f"{n1('tier1.step0.logs_differ', len(c0['differ']), 'step 0 logs that differ from their oracles')} differing, "
+        f"and {n1('tier1.step0.generated', c0['generated'], 'generated outputs of step 0 compared')} generated outputs, "
+        f"{n1('tier1.step0.generated_differ', len(c0['generated_differ']), 'step 0 generated outputs that differ')} "
+        "differing ("
+        f"{n1('tier1.step0.generated_absent', len(c0['generated_absent']), 'oracle-directory files step 0 did not write')} "
+        "files of the oracle directories are not written by the run).",
+        "",
+        "| Step | Layer | Status | Plug-ins installed | Build (s) | ptests (s) | Oracles ptests reports | Failed commands |",
+        "| ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for st in t1["steps"]:
+        k, name = st["step"], st["name"]
+
+        def cell(field: str, value: Any, how: str, k: int = k) -> str:
+            return n1(f"tier1.step{k}.{field}", value, how) if value is not None else ""
+
+        run.append(
+            f"| {k} | `{name}` | {st.get('status', '')} "
+            f"| {cell('installed_plugins', st.get('installed_plugins'), 'plug-ins dune installed at the step')} "
+            f"| {cell('build_seconds', st.get('build_seconds'), 'wall time of the build in this run')} "
+            f"| {cell('ptests_seconds', st.get('ptests_seconds'), 'wall time of ptests in this run')} "
+            f"| {cell('ptests_reported', st.get('ptests_reported', len(c0['ptests_reported']) if k == 0 else None), 'oracles ptests reports as differing')} "
+            f"| {cell('return_codes', len(st.get('return_codes', [])), 'cases whose command ptests reports as failed')} |"
+        )
+    run += [
+        "",
+        "The times are those of this one run. The steps share one dune build directory, so a test whose inputs a step "
+        "leaves unchanged is not run again: a time does not measure a layer.",
+    ]
+
+    layer_rows = [
+        "| Step | Layer | Cases changed here | Former list: this layer | Only another layer | None "
+        "| Former entries with no change here | Generated outputs with no case |",
+        "| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    steps_of = {layer["layer"]: layer["step"] for layer in t1["layers"]}
+    for name in data["order"] + list(attribution.NO_STEP):
+        layer = data["layers"].get(name)
+        if layer is None:
+            continue
+        entries = layer["classifications"]
+        former = len(layer["former_entries_without_a_change_here"]) if layer["former_list"] else None
+        label = link(name) if (REPO_ROOT / "dropin-integration" / name).is_dir() else f"`{name}`"
+        if not layer["former_list"]:
+            label += " (no former list)"
+        att = [e["attribution"] for e in entries.values()]
+        step = steps_of.get(name)
+
+        def lc(field: str, value: int | None, how: str, name: str = name) -> str:
+            return n1(f"tier1.layer.{name}.{field}", value, how) if value is not None else ""
+
+        layer_rows.append(
+            f"| {step if step is not None else ''} | {label} "
+            f"| {lc('changed', len(entries) if step is not None else None, 'cases or cram tests with an output that changes at the step')} "
+            f"| {lc('this_layer', att.count('this layer') if step is not None else None, "of those, named by this layer's former list")} "
+            f"| {lc('another_layer', att.count('another layer') if step is not None else None, "named only by other layers' former lists")} "
+            f"| {lc('none', att.count('none') if step is not None else None, 'named by no former list')} "
+            f"| {lc('former_without_change', former, 'keys of the former list with no output that changes at the step')} "
+            f"| {lc('no_case', len(data['no_case'].get(name, [])) if step is not None else None, 'generated outputs changed at the step whose name gives no case')} |"
+        )
+    final = t1["final"]
+    logs, gen, cram = final["by_key"], final["generated"]["by_key"], final["cram"]["by_key"]
+    layers_text = [
+        "Each row counts the entries of the layer's classification file (linked), which list every case with an output "
+        "that changes at the layer's step. `engine_patch` had no former list: its harness keeps its own expectations in "
+        "`reproducers/expect.json`, which is not changed. `eva_domains` has no directory here. `unified_patch` has no "
+        "step: its patch is the union of the layers up to `v4_patch`, and its file lists only its former entries.",
+        "",
+        *layer_rows,
+        "",
+        "With every layer applied, "
+        f"{n1('final.logs', len(logs), 'cases whose result logs differ from the upstream base at the last step')} cases "
+        "have result logs that differ from the upstream base; "
+        f"{n1('final.logs_credited', sum(1 for v in logs.values() if v['credited_in']), 'of those, named by at least one former list')} "
+        "of them are named by a former list and "
+        f"{n1('final.logs_unattributed', len(final['credited_in_no_file']), 'of those, named by no former list')} by none. "
+        f"{n1('final.generated', len(gen), 'generated outputs that differ at the last step')} generated outputs differ: "
+        f"{n1('final.generated_credited', sum(1 for v in gen.values() if v['credited_in']), 'generated outputs whose case a former list names')} "
+        "belong to a case that a former list names, "
+        f"{n1('final.generated_unattributed', len(final['generated']['credited_in_no_file']), 'generated outputs whose case no former list names')} "
+        "to a case that none names, and "
+        f"{n1('final.generated_no_case', len(final['generated']['no_case']), 'generated outputs whose name gives no case')} "
+        "to no case. "
+        f"{n1('final.cram', len(cram), 'cram tests whose output differs at the last step')} cram test differs, named by "
+        f"{n1('final.cram_credited', sum(1 for v in cram.values() if v['credited_in']), 'cram tests a former list names')} "
+        "former list.",
+    ]
+
+    t2rows = [
+        "| Issue | Credited cases | Status | Hunks reverted | Back | Kept | Other | Collateral | With |",
+        "| :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: | :--- |",
+    ]
+    for e in t2["issues"]:
+        n = e["issue"]
+        hunks = sum(len(h) for h in e.get("hunks", {}).values()) if e["status"] == "run" else None
+        with_ = ", ".join(f"#{o}" for o in e.get("entangled_with", []))
+        if e.get("added_files_not_reverted"):
+            with_ = (
+                (with_ + "; " if with_ else "")
+                + "kept, added by a layer: "
+                + ", ".join(f"`{p}`" for p in e["added_files_not_reverted"])
+            )
+
+        def tc(field: str, value: int | None, how: str, n: int = n) -> str:
+            return n2(f"tier2.{n}.{field}", value, how) if value is not None else ""
+
+        ran = e["status"] == "run"
+        t2rows.append(
+            f"| #{n} | {tc('credited', len(e['credited_cases']), 'cases credited to the issue that differ at the last step')} "
+            f"| {e['status']} | {tc('hunks', hunks, 'hunks of the issue reverted')} "
+            f"| {tc('back', e.get('back') if ran else None, 'credited cases back to the upstream output')} "
+            f"| {tc('kept', e.get('kept') if ran else None, 'credited cases that keep the last step output')} "
+            f"| {tc('other', e.get('other') if ran else None, 'credited cases with another output')} "
+            f"| {tc('collateral', len(e.get('collateral', [])) + len(e.get('collateral_cram', [])) if ran else None, 'other outputs of the suites run that change')} "
+            f"| {with_} |"
+        )
+    ctl = t2["control"]
+    tier2_text = [
+        f"Taken on {fig.add('attribution.tier2.taken_on', t2['taken_on'], s2, 'date of the Tier 2 run')} in the same image, on the last Tier 1 step (tree `{t2['final_tree'][:10]}`). An "
+        f"issue is selected when its former entries credit it with at least "
+        f"{n2('tier2.threshold', t2['threshold'], 'credited cases needed to select an issue')} cases that differ at the "
+        "last step. Its hunks are found through the rows of [`../ledger/hooks.json`](../ledger/hooks.json), and it is "
+        "run only when no other issue's row claims one of them; the rules are in the record.",
+        "",
+        "The control run of the last step's tree, on the union of the suites run, installed "
+        f"{n2('tier2.control.plugins', ctl['installed_plugins'], 'plug-ins installed by the control run')} plug-ins; "
+        f"{n2('tier2.control.differ', len(ctl['differ_from_tier1_last_step']), 'control outputs that differ from Tier 1 last step')} "
+        f"of its {n2('tier2.control.outputs', ctl['outputs'], 'outputs compared by the control run')} outputs differ from "
+        "those of Tier 1's last step.",
+        "",
+        *t2rows,
+    ]
+
+    back = data["revert_back"]
+    uncredited = [
+        *final["credited_in_no_file"],
+        *final["generated"]["credited_in_no_file"],
+        *final["generated"]["no_case"],
+        *final["cram"]["credited_in_no_file"],
+    ]
+    reverted = [k for k in uncredited if k in back]
+    unat = [
+        "Of these outputs, "
+        f"{n2('final.uncredited_back_under_revert', len(reverted), 'outputs credited by no former list that a Tier 2 revert brings back to the upstream output')} "
+        "go back to the upstream output when one issue's hunks are reverted in Tier 2; they are attributed by that "
+        "revert and listed first. The others are unattributed.",
+        "",
+        "#### Uncredited outputs that a Tier 2 revert brings back",
+        "",
+        "| Output | Issue reverted |",
+        "| :--- | :--- |",
+        *[f"| `{k}` | {', '.join(f'#{n}' for n in back[k])} |" for k in reverted],
+        "",
+        "#### Result logs that no former list credits",
+        "",
+        "| Case | Changed at |",
+        "| :--- | :--- |",
+        *[
+            f"| `{k}` | {', '.join(f'`{x}`' for x in logs[k]['changed_at'])} |"
+            for k in final["credited_in_no_file"]
+            if k not in back
+        ],
+        "",
+        "#### Generated outputs whose case no former list credits",
+        "",
+        "| Output | Case | Case's logs differ | Changed at |",
+        "| :--- | :--- | :--- | :--- |",
+        *[
+            f"| `{k}` | `{gen[k]['case']}` | {'yes' if gen[k]['case_logs_changed'] else 'no'} "
+            f"| {', '.join(f'`{x}`' for x in gen[k]['changed_at'])} |"
+            for k in final["generated"]["credited_in_no_file"]
+            if k not in back
+        ],
+        "",
+        "#### Generated outputs whose name gives no case",
+        "",
+        "| Output | Changed at |",
+        "| :--- | :--- |",
+        *[
+            f"| `{k}` | {', '.join(f'`{x}`' for x in gen[k]['changed_at'])} |"
+            for k in final["generated"]["no_case"]
+            if k not in back
+        ],
+        "",
+        "#### Cram tests that no former list credits",
+        "",
+        "| Test | Changed at |",
+        "| :--- | :--- |",
+        *[
+            f"| `{k}` | {', '.join(f'`{x}`' for x in cram[k]['changed_at'])} |"
+            for k in final["cram"]["credited_in_no_file"]
+        ],
+        "",
+        "#### Credited cases that a Tier 2 revert did not bring back",
+        "",
+        "| Issue | Case | Result |",
+        "| :--- | :--- | :--- |",
+        *[
+            f"| #{e['issue']} | `{case}` | {result} |"
+            for e in t2["issues"]
+            if e["status"] == "run"
+            for case, result in sorted(e["cases"].items())
+            if result != "back"
+        ],
+    ]
+
+    elsewhere = [
+        "| Layer | Case | Outputs changed there | Named by |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    nowhere = ["| Layer | Case | Issues |", "| :--- | :--- | :--- |"]
+    carried = wrong_step = 0
+    named_by = data["credited_in"]
+    for name in data["order"] + list(attribution.NO_STEP):
+        entries = (data["layers"].get(name) or {}).get("classifications", {})
+        for key, e in entries.items():
+            if e["attribution"] == "another layer":
+                outs = ", ".join("log" if o == "log" else "cram" if o == "cram" else f"`{o}`" for o in e["outputs"])
+                elsewhere.append(f"| `{name}` | `{key}` | {outs} | {', '.join(f'`{x}`' for x in e['credited_in'])} |")
+        for key, f in ((data["layers"].get(name) or {}).get("former_entries_without_a_change_here") or {}).items():
+            issues = ", ".join(f"#{n}" for n in f["issues"])
+            if not f["changed_at"]:
+                nowhere.append(f"| `{name}` | `{key}` | {issues} |")
+            elif any(name_at in named_by.get(key, []) for name_at in f["changed_at"]):
+                carried += 1
+            else:
+                wrong_step += 1
+    mismatch = [
+        "#### Cases changed at a step whose own layer's list does not name them",
+        "",
+        "Another layer's former list names each of these cases; the step that changes it is the one listed first.",
+        "",
+        *elsewhere,
+        "",
+        "#### Former entries whose case no step changes",
+        "",
+        *nowhere,
+        "",
+        "Of the other former entries with no change at their own step, "
+        f"{n1('mismatch.carried', carried, 'former entries with no change at their step whose case changes at a step whose list names it')} "
+        "name a case that changes at a step whose list also names it (a list that repeats earlier layers' entries), and "
+        f"{n1('mismatch.wrong_step', wrong_step, 'former entries with no change at their step whose case changes only at steps whose lists do not name it')} "
+        "name a case that changes only at steps whose lists do not name it; each such case is in the first table.",
+    ]
+
+    first_failed: dict[str, str] = {}
+    for st in t1["steps"]:
+        for case in st.get("return_codes", []):
+            first_failed.setdefault(case, st["name"])
+    last = t1["steps"][-1]
+    written: dict[str, str] = {}
+    for step_name, paths in t1["files_written_by_the_build"].items():
+        for p in paths:
+            written.setdefault(p, step_name)
+    follow = [
+        "| Recorded at the last step | Since |",
+        "| :--- | :--- |",
+        *[f"| command of `{c}` fails | `{first_failed[c]}` |" for c in last.get("return_codes", [])],
+        *[f"| `{c}` differs | `{cram[c]['changed_at'][0]}` |" for c in cram],
+        *[f"| the build writes `{p}` | `{s}` |" for p, s in sorted(written.items())],
+    ]
+    blocks = {
+        "oracle-run": "\n".join(run),
+        "oracle-layers": "\n".join(layers_text),
+        "oracle-tier2": "\n".join(tier2_text),
+        "oracle-unattributed": "\n".join(unat),
+        "oracle-mismatch": "\n".join(mismatch),
+        "oracle-follow-up": "\n".join(follow),
+    }
+    # The digits of identifiers (case keys, outputs, layer names, issue numbers, commits) are not figures. A code
+    # span or issue number of a block is registered only when the records hold it: a string of either record (a
+    # commit may be shortened), or an issue number of a former list or of a Tier 2 entry. Any other number in a
+    # block stays unregistered, and the inventory test rejects it.
+    record_strings: set[str] = set()
+    issue_refs: set[str] = set()
+
+    def walk(obj: Any, key: str = "") -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                record_strings.add(str(k))
+                walk(v, str(k))
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v, key)
+        elif isinstance(obj, str):
+            record_strings.add(obj)
+            issue_refs.update(re.findall(r"#\d+", obj))
+        elif (
+            isinstance(obj, int)
+            and not isinstance(obj, bool)
+            and key in ("issue", "entangled_with", "credited_issue_refs")
+        ):
+            issue_refs.add(f"#{obj}")
+
+    walk(t1)
+    walk(t2)
+    for per_layer in t1.get("file_issue_refs", {}).values():
+        issue_refs.update(f"#{n}" for ns in per_layer.values() for n in ns)
+    long = [x for x in record_strings if re.fullmatch(r"[0-9a-f]{12,}", x)]
+
+    def held(span: str) -> bool:
+        if span in record_strings or span in issue_refs:
+            return True
+        return bool(re.fullmatch(r"[0-9a-f]{7,}", span)) and any(x.startswith(span) for x in long)
+
+    for block_id, text in blocks.items():
+        found = set(re.findall(r"`([^`\n]*[A-Za-z_/:][^`\n]*)`", text)) | set(re.findall(r"#\d+", text))
+        spans = {x for x in found if held(x)}
+        fig.record(
+            f"attribution.identifiers.{block_id}",
+            {"identifiers": " ".join(sorted(spans))},
+            f"{s1}, {s2}",
+            "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+        )
+    return blocks
+
+
 def _load(path: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads(read_text(REPO_ROOT / path))
     return data
@@ -828,13 +1177,15 @@ OPEN_ITEMS = (
     (
         "Defect evidence",
         "Catalog rows and issue labels are this project's own classification. Whether each defect reproduces from a C file "
-        "on stock Frama-C, and under which options it is reachable, is not recorded.",
+        "on stock Frama-C, and under which options it is reachable, is recorded only for the issues whose package cases "
+        "have run (ledger/package_runs.json).",
         "Phase 3",
     ),
     (
         "Upstream regression suites",
-        "No committed aggregate of the per-layer comparison reports exists, and the classification of changed test oracles "
-        "comes from hand-written lists.",
+        "The per-layer comparison reports are not aggregated. The step that changes each upstream test output is "
+        "measured (docs/TEST_ORACLE_ATTRIBUTION.md); which issue explains a change is still the credit of the former "
+        "hand-written lists, except for the cases of the issues whose hunks an issue-level run reverted.",
         "Phase 3",
     ),
     (
@@ -1122,6 +1473,10 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
 
     replay_section, replay_row = render_replay(summary["replay"], registry, fig)
     hooks_section, hook_blocks = render_hooks(summary, fig)
+    attribution_blocks = render_attribution(fig)
+    import attribution
+
+    t1_final = attribution.load(REPO_ROOT)[0]["final"]
     live = summary["liveness"]
     liveness_section = render_liveness.section(live, registry, stages, summary["replay"], fig)
     headline = "\n".join(
@@ -1143,9 +1498,14 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             f"Separately, the stages' own reports say they passed {audited_total} statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "
             f"{hyps} `Hypothesis`, {variables} `Variable` and {contexts} `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |",
-            f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels; evidence per defect is not computed yet | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
+            f"| **Defect reports** | {rows} catalog rows citing {issues_cited} distinct issues; {gh_headline}. Classes are this project's own labels. {render_defects.readme_clause(summary['defects'], fig)} | [Defect Catalog](./docs/DEFECT_CATALOG.md) |",
             replay_row,
-            "| **Upstream regression suites** | No committed aggregate. Per-layer comparison reports are in `dropin-integration/` | [Drop-In Integration](./dropin-integration/README.md) |",
+            "| **Upstream regression suites** | The fork rebuilt one layer at a time on its upstream base: "
+            f"{fig.add('attribution.final.logs', len(t1_final['by_key']), attribution.TIER1, 'cases whose result logs differ from the upstream base at the last step')} "
+            "cases have result logs that differ from upstream at the last step, and the step that changes each is measured; "
+            f"{fig.add('attribution.final.logs_unattributed', len(t1_final['credited_in_no_file']), attribution.TIER1, 'of those, named by no former list')} "
+            "of them are credited by no layer's list. The per-layer comparison reports are not aggregated "
+            "| [Test-oracle attribution](./docs/TEST_ORACLE_ATTRIBUTION.md), [`./ledger/ablation.json`](./ledger/ablation.json) |",
             "",
             f"Claims printed at tag `{BASELINE_TAG}` and withdrawn here until a committed file reproduces them: "
             + "; ".join(f'"{claim}"' for claim, _ in WITHDRAWN)
@@ -1229,9 +1589,10 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "",
             f"The [defect catalog](./docs/DEFECT_CATALOG.md) has {rows} rows; {rows_issue} cite a GitHub issue ({issues_cited} distinct issues) and {rows_no_issue} cite none. {gh_sentence}",
             "",
-            "These are reports, not graded evidence. The failure class is the label this project gave each row. `upstream-filed` records that a report was "
-            "packaged or filed upstream and says nothing about its acceptance. Whether a defect reproduces from a C file on stock Frama-C, and under which "
-            "options it is reachable, is computed in Phase 3 of [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md).",
+            "The failure class is the label this project gave each row. `upstream-filed` records that a report was packaged or filed upstream and says "
+            "nothing about its acceptance.",
+            "",
+            *render_defects.readme_table(summary["defects"], fig),
             "",
             "| Catalog label | Rows |",
             "| :--- | ---: |",
@@ -1241,18 +1602,35 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
         ]
     )
 
+    ledger_files = {
+        path: _load(path)
+        for path in (f"ledger/defects/{s['dir']}.json" for s in registry)
+        if (REPO_ROOT / path).exists()
+    }
+    catalog_tables, rows_quoting, rows_by_issue, rows_classed = render_defects.catalog_rows(
+        ledgerlib.catalog_body(REPO_ROOT), ledger_files, fig
+    )
     catalog_header = "\n".join(
         [
             "# Frama-C Defect Catalog",
             "",
             "Back to [repository overview](../README.md).",
             "",
-            f"{rows} rows, {rows_issue} citing a GitHub issue ({issues_cited} distinct issues). Rows cover the fifty stages, drop-in integration "
-            "([`../dropin-integration/`](../dropin-integration/README.md)) and `wp-why3-proofcheck` ([`../wp-why3-proofcheck/`](../wp-why3-proofcheck/README.md)). "
-            "The failure class of a row is this project's own label. The evidence tier of each row (C reproducer on stock Frama-C, OCaml probe, or proof only) "
-            "is not computed yet; see [`./ALIGNMENT_PLAN.md`](./ALIGNMENT_PLAN.md), Phase 3.",
+            "This document is generated by [`../tools/ledger/render_docs.py`](../tools/ledger/render_docs.py); edit nothing in it. "
+            f"Its tables hold {rows} rows, {rows_issue} citing a GitHub issue ({issues_cited} distinct issues), covering the fifty stages, drop-in integration "
+            "([`../dropin-integration/`](../dropin-integration/README.md)) and `wp-why3-proofcheck` ([`../wp-why3-proofcheck/`](../wp-why3-proofcheck/README.md)).",
+            "",
+            "Every column of the tables but the last two is written by hand, in [`../ledger/catalog_rows.md`](../ledger/catalog_rows.md); its "
+            '"Class written by hand" is this project\'s own label, not a computed class. The last two columns are computed. "Ledger rows" names the '
+            f"rows of the defect ledger whose identifier the hand row quotes ({rows_quoting} rows quote one) or, when it quotes none, the rows that "
+            f'carry the one issue it cites ({rows_by_issue} more rows). "Computed class" is the impact, with its reachability, that those ledger '
+            "rows carry when all of them carry the same; the package runs ([`../ledger/package_runs.json`](../ledger/package_runs.json)) compute it "
+            f"({rows_classed} rows have one). Every other row shows none. What the ledger has on record for its own rows is in "
+            "[Evidence on record](#evidence-on-record).",
         ]
     )
+    # Rendered here and not in the table of blocks below: its figures must be in the inventory.
+    catalog_evidence = render_defects.section(summary["defects"], ledger_files, registry, fig)
 
     # ---- docs/TCB_AND_BRIDGES.md: assumption audits (relayed from the stage reports) and shims (computed)
     ra = summary["relayed_audit"]
@@ -1538,7 +1916,11 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "defects": defects,
             "tcb-summary": tcb_summary,
         },
-        "docs/DEFECT_CATALOG.md": {"catalog-header": catalog_header},
+        "docs/DEFECT_CATALOG.md": {
+            "catalog-header": catalog_header,
+            "catalog-evidence": catalog_evidence,
+            "catalog-rows": catalog_tables,
+        },
         "docs/TCB_AND_BRIDGES.md": {
             "stage-audits": stage_audits,
             "self-reports": self_reports,
@@ -1548,6 +1930,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "extraction-realizations": extraction_section,
         },
         "docs/verification_map.html": {"dashboard-data": dashboard},
+        "docs/TEST_ORACLE_ATTRIBUTION.md": attribution_blocks,
         **scope_boxes,
         **hook_blocks,
     }
@@ -1575,6 +1958,9 @@ def rendered_files() -> dict[str, str]:
     # Scanned after rendering, so the line numbers are those of the documents as they will be written.
     inventory["hand_written_surfaces"] = claims.scan_surfaces(REPO_ROOT, out)
     out[INVENTORY_PATH] = ledgerlib.dump_json(inventory)
+    import attribution
+
+    out.update(attribution.classification_files(REPO_ROOT))
     return out
 
 

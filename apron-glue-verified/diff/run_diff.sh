@@ -154,3 +154,5 @@ run_fc repro5_glue frama-c -no-unicode -load-module ./diff_probe.cmxs -eva -eva-
 
 echo "[diff] Part D & E: running direct OCaml checks and extracted replay, writing ${DIFF_OUT}..."
 DIFF_STAGE=check frama-c -no-unicode -load-module ./diff_probe.cmxs
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
