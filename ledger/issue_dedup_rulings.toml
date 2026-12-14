@@ -1,0 +1,91 @@
+# The owner's rulings on the closures that tools/ledger/dedup_sites.py plans (AGENTS.md Section 1,
+# docs/ALIGNMENT_PLAN.md Phase 3 step 8). Reviewed by hand; no tool writes this file.
+#
+# Each entry names the pair as the plan named it: the issue to close, its canonical issue, and the
+# upstream file and function their first references resolve to. A pairing that differs in any of these
+# is proposed afresh.
+#
+# - `closed`: the closure was posted. A ledger row whose source names the closed issue takes the
+#   canonical issue and keeps the one its source names (tools/ledger/defects.py).
+# - `declined`: the owner kept both issues open. dedup_sites.py lists the pair under `declined` and
+#   plans no closure for it, so issue_batch.py proposes none.
+
+[[closed]]
+issue = 93
+duplicate_of = 125
+file = "plugins/eva/src/engine/transfer_logic.ml"
+function = "refine_active"
+date = "2026-12-14"
+ruling = "closed as a duplicate by the GitHub batch the owner approved with `--close 93`"
+
+[[declined]]
+issue = 19
+duplicate_of = 18
+file = "plugins/eva/src/domains/gauges/gauges_domain.ml"
+function = "translate_exp"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 115
+duplicate_of = 114
+file = "plugins/eva/src/domains/inout_domain.ml"
+function = "start_call"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 46
+duplicate_of = 45
+file = "plugins/eva/src/domains/taint_domain.ml"
+function = "logic_assign_per_taint"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 44
+duplicate_of = 33
+file = "plugins/eva/src/domains/taint_domain.ml"
+function = "start_call"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 79
+duplicate_of = 76
+file = "plugins/eva/src/domains/traces_domain.ml"
+function = "widen"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 101
+duplicate_of = 100
+file = "plugins/eva/src/engine/concurrency/interferences.ml"
+function = "inject_after_change"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 64
+duplicate_of = 63
+file = "plugins/eva/src/engine/initialization.ml"
+function = "initialize_var_lib_entry"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 92
+duplicate_of = 91
+file = "plugins/eva/src/legacy/eval_terms.ml"
+function = "eval_predicate"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"
+
+[[declined]]
+issue = 443
+duplicate_of = 17
+file = "src/kernel/services/abstract_interp/lmap.ml"
+function = "paste_offsetmap"
+date = "2026-12-14"
+ruling = "left open: the owner approved the GitHub batch with `--close 93` only"

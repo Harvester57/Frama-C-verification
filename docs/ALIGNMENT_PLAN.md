@@ -420,3 +420,37 @@ New end-to-end checks:
       is computed; the computed `evidence:*` and `reach:*` labels also go on unconfirmed issues; an
       open issue carries `unconfirmed` exactly when the ledger does not confirm it. AGENTS.md
       Section 1 is amended to match.
+12. **Phase 3 closed (owner ruling of 2026-12-14, recorded on `align/phase-3-bookkeeping`).**
+    - **The batch of step 8.** The owner approved the plan computed on `align/phase-3-close` with
+      `--close 93`. It was computed again, identical, on `main` at `1be0b6f`, and
+      `issue_batch.py --apply` posted it on 2026-12-14, issue `#387` first as a canary. It created the taxonomy labels the repository lacked, set the computed `evidence:*`,
+      `reach:*` and `impact:*` labels and `unconfirmed`, removed `soundness` from every issue whose
+      computed impact is not `soundness`, and appended the evidence block to every issue the ledger
+      covered. The plan computed again after the apply had no action left. `#93` was closed as a
+      duplicate of `#125`. The other 9 closures of the dedup plan were declined. The snapshot of
+      2026-12-14 (`ledger/snapshots/github_issues.json`, merged in `4681139`) records the issues as
+      posted.
+    - **Dedup rulings.** `ledger/issue_dedup_rulings.toml` records the owner's rulings on the dedup
+      plan. `dedup_sites.py` lists a declined pair under `declined` in `ledger/issue_dedup.json` and
+      plans no closure for it; `issue_batch.py --close` refuses it. A ledger row whose source names an
+      issue closed as a duplicate takes the canonical issue and keeps the closed one as
+      `issue_closed_as_duplicate`: `logic-eval-verified:live_inactive_behavior_invalid`, whose report
+      names `#93`, is now a row of `#125` and carries the class that `#125`'s cases compute. Closed
+      `#93` has no row left, so the ledger computes no label for it. The next batch would remove
+      `evidence:proof` from `#93` and replace the evidence block of `#125`; nothing was posted for
+      this change.
+    - **Exit gate.** The owner ruled the gate met. Clause by clause:
+      - Filed issues triaged with owner sign-off: the decisions of 2026-12-13 (amendment 10).
+      - Executed-run records: each of the `491` rows of the ledger has a run record with an image
+        digest (`ledger/summary.json`, `defects.run_records`). `279` rows hold only the replay of
+        their stage, and `2` rows (`engine-verified:bug_alarmset_combine_noncanonical`,
+        `engine-verified:bug_stale_status_after_tuning_revert`) hold only a failed record.
+      - `soundness` label count: `92` issues carry it in the snapshot of 2026-12-14, and the ledger
+        computes `92`.
+      - Test-oracle attribution: Tier 1 (`ledger/ablation.json`) and Tier 2
+        (`ledger/ablation_tier2.json`) ran on 2026-12-14 against `verified-main` at `bf6e752`. The
+        outputs no ablation attributes are listed in
+        [Unattributed changes](./TEST_ORACLE_ATTRIBUTION.md#unattributed-changes).
+      - The gate names a scheduled run. None exists before Phase 6, so the gate was checked by runs
+        started by hand.
+    - The freeze of AGENTS.md Section 7 stays in place until the owner lifts it.

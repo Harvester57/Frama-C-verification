@@ -43,6 +43,11 @@
   },
   "issue": {"type": ["integer", "null"], "minimum": 1},
   "issue_source": {"enum": ["report", "adapter", "catalog", "issue-body", "package-case", null]},
+  "issue_closed_as_duplicate": {
+   "description": "The issue the row's source names, when the owner closed it as a duplicate of `issue` (ledger/issue_dedup_rulings.toml). Absent otherwise.",
+   "type": "integer",
+   "minimum": 1
+  },
   "upstream_site": {
    "type": "object",
    "additionalProperties": false,

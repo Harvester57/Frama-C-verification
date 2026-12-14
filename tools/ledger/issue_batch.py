@@ -13,12 +13,14 @@ The plan is computed from the committed ledger and the issues as GitHub has them
 - taxonomy: every label of the enums of `ledger/schema/defect.json` that the repository lacks is created,
   with `unconfirmed` when the plan uses it;
 - dedup: the closures of `ledger/issue_dedup.json` (`tools/ledger/dedup_sites.py`), each closed as a
-  duplicate of its canonical issue with a comment that names the shared upstream site;
+  duplicate of its canonical issue with a comment that names the shared upstream site. A pair the owner
+  declined (`ledger/issue_dedup_rulings.toml`) is listed there under `declined`, not as a closure;
 - bodies: the evidence block of `render_issue_evidence.py` is appended to, or replaces the block of, every
   issue the ledger covers.
 
 `--skip` leaves out whole kinds of action and `--close` keeps only the closures of the issues it names,
-so that an approval can exclude them; both are recorded in the plan. `--canary N` posts the actions of
+so that an approval can exclude them; both are recorded in the plan. `--close` refuses an issue that
+the dedup plan does not close. `--canary N` posts the actions of
 issue N only and reads that issue back, before the rest is posted. `--apply` computes the
 plan again from GitHub and runs only when every action left is one of PLAN.json (a run stopped half way
 resumes with the same PLAN.json); a write refused for its rate is retried after a pause. It then reads
@@ -123,6 +125,15 @@ def taxonomy() -> list[str]:
 
 
 MAX_BODY = 65536
+
+
+def unplanned_closures(dedup: dict[str, Any], numbers: list[int]) -> list[str]:
+    """The issues of `--close` that `ledger/issue_dedup.json` does not plan to close, each with why."""
+    planned = {c["close"] for c in dedup.get("closures", [])}
+    ruled = {r["close"]: "declined" for r in dedup.get("declined", [])} | {
+        r["issue"]: "already closed" for r in dedup.get("closed", [])
+    }
+    return [f"#{n} ({ruled.get(n, 'not planned')})" for n in numbers if n not in planned]
 
 
 def plan(
@@ -337,6 +348,9 @@ def main(argv: list[str]) -> int:
         if unknown:
             parser.error(f"unknown kinds to skip: {sorted(unknown)}")
         close_only = sorted(int(n) for n in args.close.split(",") if n) if args.close is not None else None
+        refused = unplanned_closures(data["dedup"], close_only or [])
+        if refused:
+            parser.error("--close names issues the dedup plan does not close: " + "; ".join(refused))
     result = plan(data, read_github(), skip, close_only)
     if not args.apply:
         if args.out:

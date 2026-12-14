@@ -326,8 +326,9 @@ def section(
         "",
         f"{with_issue} rows have a GitHub issue: the one their report names, else the one a reviewed entry of "
         "[`../ledger/defects.toml`](../ledger/defects.toml) gives, else the one cited by the single catalog row that names them, else the "
-        "single issue whose body names their identifier or one of their source files, or, for a row written from a case, the case's issue; "
-        f"{no_issue} rows have no issue. "
+        "single issue whose body names their identifier or one of their source files, or, for a row written from a case, the case's issue. "
+        "An issue the owner closed as a duplicate ([`../ledger/issue_dedup_rulings.toml`](../ledger/issue_dedup_rulings.toml)) gives way "
+        f"to its canonical issue. {no_issue} rows have no issue. "
         f"Of the {in_snapshot} issues of the committed snapshot, {reached} are reached by a row and {unreached} by none.",
         "",
         "<details>",
@@ -391,6 +392,8 @@ def section(
         ]
         for row in rows:
             issue = issue_link(row["issue"]) if row["issue"] else "none"
+            if row.get("issue_closed_as_duplicate"):
+                issue += f" (cited as {issue_link(row['issue_closed_as_duplicate'])}, closed as a duplicate)"
             tier = f"`{row['evidence_tier']}`" if row["evidence_tier"] else "none"
             out.append(
                 f"| `{row['id']}` | {issue} | {_label(row) or 'none'} | {tier} | {STATE_WORDING[row['evidence_state']]} |"
