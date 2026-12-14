@@ -905,5 +905,379 @@
     ],
     "failures": [],
     "passed": true
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bw_lsl_cst_neg_shift",
+      "summary": "Qed proves \\forall k; (1 << k) != 0 without k >= 0 guard.",
+      "failure_class": "soundness",
+      "subsystem": "WpBitwise",
+      "reproduced": true,
+      "reproducers": [
+        "repro_bw_lsl_cst_neg_shift.c"
+      ],
+      "controls": [
+        "ctrl_bw_lsl_cst_neg_shift.c"
+      ]
+    },
+    {
+      "id": "bw_lsl_cmp_nonzero",
+      "summary": "Qed proves ((1|x) << 1) <= ((1|x) << 2), false at x = -2 (-2 > -4).",
+      "failure_class": "soundness",
+      "subsystem": "WpBitwise",
+      "reproduced": true,
+      "reproducers": [
+        "repro_bw_lsl_cmp_nonzero.c"
+      ],
+      "controls": [
+        "ctrl_bw_lsl_cmp_nonzero.c"
+      ]
+    },
+    {
+      "id": "bw_shift_overflow_crash",
+      "summary": "smp_shift raises uncaught Z.Overflow (exit code 125) on 1 << 2^62.",
+      "failure_class": "crash",
+      "subsystem": "WpBitwise",
+      "reproduced": true,
+      "reproducers": [
+        "repro_bw_shift_overflow_crash.c"
+      ],
+      "controls": [
+        "ctrl_bw_shift_overflow_crash.c"
+      ]
+    },
+    {
+      "id": "arith_pow_neg_zero",
+      "summary": "Qed proves \\pow(0.0,0.0)==1.0 && \\pow(-1.0,1.0)==-1.0 without a > 0.",
+      "failure_class": "soundness",
+      "subsystem": "WpArith",
+      "reproduced": true,
+      "reproducers": [
+        "repro_arith_pow_neg_zero.c"
+      ],
+      "controls": [
+        "ctrl_arith_pow_neg_zero.c"
+      ]
+    },
+    {
+      "id": "flt_neg_zero_div",
+      "summary": "WP proves 1.0f / (-0.0f) == +inf (IEEE-754 ground truth is -inf).",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_neg_zero_div.c"
+      ],
+      "controls": [
+        "ctrl_flt_neg_zero_div.c"
+      ]
+    },
+    {
+      "id": "flt_neg_zero_mul",
+      "summary": "WP proves 1.0f / ((-1.0f) * 0.0f) == +inf (IEEE-754 ground truth is -inf).",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_neg_zero_mul.c"
+      ],
+      "controls": [
+        "ctrl_flt_neg_zero_mul.c"
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_sign_nan_false",
+      "summary": "cfloat.mlw 2-constructor sign axiom proves \\false on NaN.",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_cfloat_mlw_sign_nan_false.c"
+      ],
+      "controls": [
+        "ctrl_flt_cfloat_mlw_sign_nan_false.c"
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_overflow_false",
+      "summary": "cfloat.mlw to_f32_plus_infinity contradicts f64_to_f32 on 0x1.fffffe8p127, proving \\false.",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_cfloat_mlw_overflow_false.c"
+      ],
+      "controls": [
+        "ctrl_flt_cfloat_mlw_overflow_false.c"
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_neg0_false",
+      "summary": "cfloat.mlw f32_to_f64 equates -0.0f and +0.0f via real 0.0, proving \\false.",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_cfloat_mlw_neg0_false.c"
+      ],
+      "controls": [
+        "ctrl_flt_cfloat_mlw_neg0_false.c"
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_nan_false",
+      "summary": "cfloat.mlw total conversion axioms prove !\\is_NaN((double)x) when \\is_NaN(x).",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_cfloat_mlw_nan_false.c"
+      ],
+      "controls": [
+        "ctrl_flt_cfloat_mlw_nan_false.c"
+      ]
+    },
+    {
+      "id": "flt_round_rtz_overflow",
+      "summary": "cfloat.mlw proves \\is_plus_infinity(\\round_float(\\ToZero, 2^128)) (should be FLT_MAX).",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_round_rtz_overflow.c"
+      ],
+      "controls": [
+        "ctrl_flt_round_rtz_overflow.c"
+      ]
+    },
+    {
+      "id": "flt_bool_if_why3_error",
+      "summary": "if(x) on float emits ill-typed Why3 (Type mismatch between ieee_float.Float32.t and int).",
+      "failure_class": "why3_type_error",
+      "subsystem": "WpFloat",
+      "reproduced": true,
+      "reproducers": [
+        "repro_flt_bool_if_why3_error.c"
+      ],
+      "controls": [
+        "ctrl_flt_bool_if_why3_error.c"
+      ]
+    },
+    {
+      "id": "mem_2d_array_reversal",
+      "summary": "getmatrix reverses 2D indices for MemLoader, proving s.a[0][1] == 2 instead of 1.",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_2d_array_reversal.c"
+      ],
+      "controls": [
+        "ctrl_mem_2d_array_reversal.c"
+      ]
+    },
+    {
+      "id": "mem_array_oob_framed_false",
+      "summary": "Unconditional MemLoader Array_get contradicts Array_framed on OOB index, proving \\false.",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_array_oob_framed_false.c"
+      ],
+      "controls": [
+        "ctrl_mem_array_oob_framed_false.c"
+      ]
+    },
+    {
+      "id": "mem_chunk_rank_u128_f32",
+      "summary": "MemTyped Chunk.rank maps UInt128 and M_f32 to rank 9, causing Why3 Float32.t vs int error.",
+      "failure_class": "why3_type_error",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_chunk_rank_u128_f32.c"
+      ],
+      "controls": [
+        "ctrl_mem_chunk_rank_u128_f32.c"
+      ]
+    },
+    {
+      "id": "mem_var_2d_range_check",
+      "summary": "MemVar range_check passes outer dim 3 into inner check, proving OOB \\valid(a[2]+(0..11)).",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_var_2d_range_check.c"
+      ],
+      "controls": [
+        "ctrl_mem_var_2d_range_check.c"
+      ]
+    },
+    {
+      "id": "mem_var_loc_compare_lt",
+      "summary": "MemVar loc_compare proves &x < &y && &y < &x for distinct globals.",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_var_loc_compare_lt.c"
+      ],
+      "controls": [
+        "ctrl_mem_var_loc_compare_lt.c"
+      ]
+    },
+    {
+      "id": "mem_ref_always_init_false",
+      "summary": "Typed+ref assumes CREF pointee always initialized, proving \\false from !\\initialized(p).",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_ref_always_init_false.c"
+      ],
+      "controls": [
+        "ctrl_mem_ref_always_init_false.c"
+      ]
+    },
+    {
+      "id": "mem_layout_fits_tail_pad",
+      "summary": "Default Typed Layout.fits ignores struct tail padding, proving o1.c == 4 (actual 7).",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_layout_fits_tail_pad.c"
+      ],
+      "controls": [
+        "ctrl_mem_layout_fits_tail_pad.c"
+      ]
+    },
+    {
+      "id": "mem_layout_fits_ptr_ptr",
+      "summary": "Default Typed Layout.fits conflates int** and char**, proving x == 1 after **qq = 0.",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_layout_fits_ptr_ptr.c"
+      ],
+      "controls": [
+        "ctrl_mem_layout_fits_ptr_ptr.c"
+      ]
+    },
+    {
+      "id": "mem_typed_cast_type_pun",
+      "summary": "Typed+cast splits unsigned/signed int heaps, proving x == 1 after *(unsigned*)&x = 2.",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_typed_cast_type_pun.c"
+      ],
+      "controls": [
+        "ctrl_mem_typed_cast_type_pun.c"
+      ]
+    },
+    {
+      "id": "mem_addr_range_drop_offset",
+      "summary": "MemAddr.range drops +5 offset on semi-infinite range, proving !\\separated(a+2,(a+5)+(0..)).",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_addr_range_drop_offset.c"
+      ],
+      "controls": [
+        "ctrl_mem_addr_range_drop_offset.c"
+      ]
+    },
+    {
+      "id": "mem_typed_obj_drops_len",
+      "summary": "MemTyped s_valid OBJ drops range length, proving \\object_pointer(p+(0..1000)) from \\valid(p).",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_typed_obj_drops_len.c"
+      ],
+      "controls": [
+        "ctrl_mem_typed_obj_drops_len.c"
+      ]
+    },
+    {
+      "id": "mem_var_const_local_valid",
+      "summary": "MemVar valid_base omits const check on local var, proving both \\valid(&x) and !\\valid(p).",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true,
+      "reproducers": [
+        "repro_mem_var_const_local_valid.c"
+      ],
+      "controls": [
+        "ctrl_mem_var_const_local_valid.c"
+      ]
+    },
+    {
+      "id": "bug_qed_acst_aset_eq",
+      "failure_class": "soundness",
+      "subsystem": "QedCore",
+      "reproduced": true
+    },
+    {
+      "id": "bug_qed_consequence_or_imply",
+      "failure_class": "soundness",
+      "subsystem": "QedCore",
+      "reproduced": true
+    },
+    {
+      "id": "bug_qed_acst_subst_alpha",
+      "failure_class": "soundness",
+      "subsystem": "QedCore",
+      "reproduced": true
+    },
+    {
+      "id": "bug_cint_bittest_neg_k",
+      "failure_class": "soundness",
+      "subsystem": "WpBitwise",
+      "reproduced": true
+    },
+    {
+      "id": "bug_cint_lsl_cmp_nonzero",
+      "failure_class": "soundness",
+      "subsystem": "WpBitwise",
+      "reproduced": true
+    },
+    {
+      "id": "bug_cint_lsl_cst_unconstrained_shift",
+      "failure_class": "soundness",
+      "subsystem": "WpBitwise",
+      "reproduced": true
+    },
+    {
+      "id": "bug_cint_shift_overflow_crash",
+      "failure_class": "crash",
+      "subsystem": "WpBitwise",
+      "reproduced": true
+    },
+    {
+      "id": "bug_cfloat_neg_zero_fold",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true
+    },
+    {
+      "id": "bug_cfloat_round_of_real_uncond",
+      "failure_class": "soundness",
+      "subsystem": "WpFloat",
+      "reproduced": true
+    },
+    {
+      "id": "bug_memaddr_int_of_addr_trunc",
+      "failure_class": "soundness",
+      "subsystem": "WpMemory",
+      "reproduced": true
+    }
+  ]
 }

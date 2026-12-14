@@ -70,7 +70,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -80,9 +80,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -172,7 +171,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -182,9 +181,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -252,7 +250,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -262,9 +260,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -322,7 +319,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -332,9 +329,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -401,7 +397,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -411,9 +407,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -471,7 +466,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -481,9 +476,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -540,7 +534,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -550,9 +544,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -619,7 +612,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -629,9 +622,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -689,7 +681,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -699,9 +691,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -758,7 +749,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -768,9 +759,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -827,7 +817,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_d_upstream_ocaml_api.api_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -837,9 +827,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
@@ -939,7 +928,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -949,9 +938,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1065,7 +1053,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1075,9 +1063,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1190,7 +1177,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1200,9 +1187,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1315,7 +1301,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1325,9 +1311,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1452,7 +1437,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1462,9 +1447,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1590,7 +1574,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1600,9 +1584,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1728,7 +1711,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1738,9 +1721,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -1864,7 +1846,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -1874,9 +1856,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2000,7 +1981,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2010,9 +1991,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2136,7 +2116,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2146,9 +2126,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2272,7 +2251,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2282,9 +2261,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2408,7 +2386,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2418,9 +2396,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2544,7 +2521,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2554,9 +2531,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2680,7 +2656,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2690,9 +2666,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2816,7 +2791,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2826,9 +2801,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -2941,7 +2915,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -2951,9 +2925,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3077,7 +3050,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3087,9 +3060,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3213,7 +3185,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3223,9 +3195,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3339,7 +3310,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3349,9 +3320,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3474,7 +3444,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3484,9 +3454,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3610,7 +3579,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3620,9 +3589,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3746,7 +3714,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3756,9 +3724,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3882,7 +3849,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "part_b_live_defects.live_defects",
+    "list": "ledger_defects",
     "path": "wp-qed-verified/diff/diff_report.json"
    },
    "stage": "wp-qed-verified",
@@ -3892,9 +3859,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
@@ -3958,7 +3924,7 @@
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": false,
-  "script_status": "failed",
+  "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null

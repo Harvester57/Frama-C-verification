@@ -64,12 +64,6 @@ function returns. `bug_paste_slice_bottom` records an exception raised by the ke
 `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test
 of the stage's own extracted core. The script passes only when the mark holds for every row."""
 
-# wp-qed-verified: its script writes `ledger_defects`, but its replay of 2026-12-14 did not pass (one WP
-# goal timed out while other containers loaded the machine), so the committed report predates the step
-# and is read through its lists until a replay of the script passes.
-[stages.wp-qed-verified]
-lists = ["part_b_live_defects.live_defects", "part_d_upstream_ocaml_api.api_defects"]
-
 # rich-engine-verified needs no entry: its `ledger_defects` list is built from its `known_bugs` list,
 # which is empty. Its `defect_catalog` rows compare the alarm classes of two analysers on test programs;
 # none is a defect report, and they are not read.
