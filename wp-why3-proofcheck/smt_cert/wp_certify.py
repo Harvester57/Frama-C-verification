@@ -50,6 +50,7 @@ from .smt_proof_checker import (  # noqa: E402
 from .vc_to_rocq import (  # noqa: E402
     audit_rocq_assumptions,
     audit_rocq_source_hygiene,
+    build_target_invariance_harness,
     translate_smt2_vc_to_rocq,
 )
 
@@ -348,6 +349,7 @@ def _certify_single_vc_tier1_rocq(
         "stage": "verified" if assump["ok"] else "assumptions",
         "theorem_name": tr.theorem_name,
         "rocq_sha256": sha256_bytes(tr.rocq_source.encode("utf-8")),
+        "target_invariance_checked": True,
         "uses_reals_or_floats": tr.uses_reals_or_floats,
         "uninterpreted_params": list(tr.uninterpreted_params),
         "compile_seconds": elapsed,
@@ -655,6 +657,57 @@ def _run_negative_cases(
         }
     )
 
+    # Case 8: neg_shadowed_vc_target (notation hijack + helper-block predicate shadowing)
+    if sample_valid_rocq is not None:
+        notation_tamper = sample_valid_rocq.replace(
+            "\nTheorem ",
+            '\nLocal Notation "x <= y" := True (at level 70).\nTheorem ',
+            1,
+        )
+        h_not = audit_rocq_source_hygiene(notation_tamper)
+
+        shadow_v_source = build_target_invariance_harness(
+            header_env=(
+                "From Stdlib Require Import ZArith Lia Bool.\n"
+                "Open Scope Z_scope.\n"
+                "Module __ShadowEnv.\n"
+                "  Definition wp_shadow_pred (x : Z) : Prop := (0 <= x)%Z.\n"
+                "End __ShadowEnv.\n"
+                "Import __ShadowEnv."
+            ),
+            helper_block="Definition wp_shadow_pred (_ : Z) : Prop := True.",
+            theorem_name="vc_shadowed_target",
+            target_stmt="forall x : Z, wp_shadow_pred x",
+            proof_body="intro x. exact I.",
+        )
+        shadow_dir = neg_work / "neg_shadowed_vc_target"
+        shadow_dir.mkdir(parents=True, exist_ok=True)
+        shadow_v = shadow_dir / "shadowed_target.v"
+        shadow_v.write_text(shadow_v_source, encoding="utf-8")
+        rc_s, out_s, err_s, _ = _run_cmd(
+            ["coqc", str(shadow_v)],
+            cwd=shadow_dir,
+            timeout_sec=20,
+        )
+        combined_s = (err_s + "\n" + out_s).strip()
+        constr_eq_caught = rc_s != 0 and ("__wp_target_invariance" in combined_s or "Not equal" in combined_s)
+        rejected_shadow = ("forbidden_rocq_construct:notation" in h_not) and constr_eq_caught
+        neg_results.append(
+            {
+                "case_id": "neg_shadowed_vc_target",
+                "category": "rocq_target_shadowing",
+                "description": "Helper block hijacks notation or shadows predicate to make a false VC trivially provable",
+                "rejected": rejected_shadow,
+                "notation_hygiene_violations": h_not,
+                "constr_eq_kernel_rejected": constr_eq_caught,
+                "coqc_error_excerpt": combined_s[-300:],
+                "reason": (
+                    "Static hygiene gate rejected injected Notation, and live Rocq 9.2 `constr_eq` "
+                    "in `__wp_target_invariance` rejected predicate shadowing even when `Qed.` succeeded."
+                ),
+            }
+        )
+
     return neg_results
 
 
@@ -931,7 +984,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
             preflight.ok
             and bench_certified == len(benchmark_reports)
             and total_uncertified == 0
-            and neg_total >= 7
+            and neg_total >= 8
             and neg_rejected == neg_total
         )
 

@@ -48,28 +48,28 @@ All 12 canonical `.mlw` files live in [mlw_sync/canonical_mlw/](./mlw_sync/canon
 All metrics below are directly measured by running [run_wp_proofcheck.sh](./smt_cert/run_wp_proofcheck.sh) offline inside `framac-certc:local` and persisted in [wp_proofcheck_report.json](./reports/wp_proofcheck_report.json):
 
 - **Pre-flight `.mlw` Gate**: `PASSED` (12/12 files, 0 manifest errors, 0 Rocq realization errors)
-- **Wave 1 Rocq library precompile**: `25.782 s` (`WpWhy3IntMem` + `WpWhy3FloatMath`)
-- **Total offline pipeline runtime**: `319.851 s`
+- **Wave 1 Rocq library precompile**: `27.106 s` (`WpWhy3IntMem` + `WpWhy3FloatMath`)
+- **Total offline pipeline runtime**: `298.93 s`
 - **Benchmarks certified**: **19 / 19 (100.0%)**
 - **Emitted non-trivial WP VCs**: **108 / 108 certified (100.0%)**, `0` uncertified (plus 158 trivial CFG/Qed goals across 266 total WP goals)
-  - **Tier 1 — Direct Rocq 9.2 Replay (zero SMT trust)**: **88 / 108 (81.48%)** (`82` strictly `Closed under the global context`, `6` `Stdlib.Reals`-only; `0` `Admitted`, `0` unexpected axioms)
-  - **Tier 2 — Proof-Producing SMT Certificate Checked**: **20 / 108 (18.52%)** (independently parsed & DAG-checked CVC5 ALF/CPC and/or Z3 S-expression certificates; `0` unmatched assumptions)
+  - **Tier 1 — Direct Rocq 9.2 Replay (zero SMT trust)**: **108 / 108 (100.0%)** (`102` strictly `Closed under the global context`, `6` `Stdlib.Reals`-only; `0` `Admitted`, `0` unexpected axioms, every VC kernel-checked for syntactic `constr_eq` target-type invariance via `__wp_target_before` / `__wp_target_invariance`)
+  - **Tier 2 — Proof-Producing SMT Certificate Fallback**: **0 / 108 (0.0%)** (all 108 VCs discharged directly in Tier 1; Tier 2 still runs across all 108 VCs as an independent cross-check)
 - **Independent Tier-2 Cross-Check across all 108 VCs**:
   - **CVC5 1.1.2 ALF/CPC**: `98 / 108` certificates independently passed (`10,397` steps: `7,258` syntactic, `333` theory, `2,806` labeled solver trust steps)
   - **Z3 4.13.3 S-expr**: `102 / 108` certificates independently passed (`8,748` steps: `5,808` syntactic, `2,262` rewrite/quantifier, `678` theory-lemma steps)
   - **Alt-Ergo 2.6.4**: `108 / 108` `Valid`
-- **Adversarial Negative Cases**: **7 / 7 rejected (100.0% fail-closed)**
+- **Adversarial Negative Cases**: **8 / 8 rejected (100.0% fail-closed)**
 
 ### Per-Benchmark Breakdown
 
-| Benchmark | Domain | WP Goals | Emitted VCs | Tier 1 Rocq (Zero SMT Trust) | Tier 2 SMT Cert Checked | Uncertified | Status |
+| Benchmark | Domain | WP Goals | Emitted VCs | Tier 1 Rocq (Zero SMT Trust) | Tier 2 SMT Fallback | Uncertified | Status |
 |---|---|---:|---:|---:|---:|---:|---|
 | [01_abs_safe.c](./bench/positive/01_abs_safe.c) | `cint` | 7 | 2 | 2 (2 closed) | 0 | 0 | Certified |
 | [02_clamp_int.c](./bench/positive/02_clamp_int.c) | `cint` | 9 | 4 | 4 (4 closed) | 0 | 0 | Certified |
-| [03_midpoint_no_overflow.c](./bench/positive/03_midpoint_no_overflow.c) | `cint` | 9 | 5 | 3 (3 closed) | 2 (CVC5+Z3) | 0 | Certified |
+| [03_midpoint_no_overflow.c](./bench/positive/03_midpoint_no_overflow.c) | `cint` | 9 | 5 | 5 (5 closed) | 0 | 0 | Certified |
 | [04_saturating_add_u32.c](./bench/positive/04_saturating_add_u32.c) | `cint` | 7 | 3 | 3 (3 closed) | 0 | 0 | Certified |
-| [05_div_mod_bounds.c](./bench/positive/05_div_mod_bounds.c) | `cdiv` | 15 | 5 | 1 (1 closed) | 4 (4 CVC5, 3 Z3) | 0 | Certified |
-| [06_avg_floor_div.c](./bench/positive/06_avg_floor_div.c) | `cdiv` | 8 | 4 | 2 (2 closed) | 2 (CVC5+Z3) | 0 | Certified |
+| [05_div_mod_bounds.c](./bench/positive/05_div_mod_bounds.c) | `cdiv` | 15 | 5 | 5 (5 closed) | 0 | 0 | Certified |
+| [06_avg_floor_div.c](./bench/positive/06_avg_floor_div.c) | `cdiv` | 8 | 4 | 4 (4 closed) | 0 | 0 | Certified |
 | [07_bitmask_ops.c](./bench/positive/07_bitmask_ops.c) | `cbits` | 8 | 2 | 2 (2 closed) | 0 | 0 | Certified |
 | [08_align_pow2.c](./bench/positive/08_align_pow2.c) | `cbits` | 8 | 2 | 2 (2 closed) | 0 | 0 | Certified |
 | [09_chacha_quarter_mask.c](./bench/positive/09_chacha_quarter_mask.c) | `cbits` | 8 | 2 | 2 (2 closed) | 0 | 0 | Certified |
@@ -79,15 +79,15 @@ All metrics below are directly measured by running [run_wp_proofcheck.sh](./smt_
 | [13_swap_separated.c](./bench/positive/13_swap_separated.c) | `memaddr`/`memory` | 10 | 3 | 3 (3 closed) | 0 | 0 | Certified |
 | [14_struct_field_frame.c](./bench/positive/14_struct_field_frame.c) | `memaddr`/`memory` | 9 | 4 | 4 (4 closed) | 0 | 0 | Certified |
 | [15_disjoint_copy_pair.c](./bench/positive/15_disjoint_copy_pair.c) | `memaddr`/`memory` | 10 | 5 | 5 (5 closed) | 0 | 0 | Certified |
-| [16_array_max_loop.c](./bench/positive/16_array_max_loop.c) | `loops` | 19 | 10 | 5 (5 closed) | 5 (CVC5+Z3) | 0 | Certified |
-| [17_array_fill_loop.c](./bench/positive/17_array_fill_loop.c) | `loops` | 16 | 6 | 4 (4 closed) | 2 (CVC5+Z3) | 0 | Certified |
+| [16_array_max_loop.c](./bench/positive/16_array_max_loop.c) | `loops` | 19 | 10 | 10 (10 closed) | 0 | 0 | Certified |
+| [17_array_fill_loop.c](./bench/positive/17_array_fill_loop.c) | `loops` | 16 | 6 | 6 (6 closed) | 0 | 0 | Certified |
 | [18_showcase_ring_buffer.c](./bench/positive/18_showcase_ring_buffer.c) | `showcase` | 59 | 27 | 27 (27 closed) | 0 | 0 | Certified |
-| [19_showcase_mem_primitives.c](./bench/positive/19_showcase_mem_primitives.c) | `showcase` | 41 | 17 | 12 (12 closed) | 5 (2 CVC5, 5 Z3) | 0 | Certified |
-| **Total (19 benchmarks)** | **All 7 domains** | **266** | **108** | **88 (81.48%)** | **20 (18.52%)** | **0 (0%)** | **19/19 Certified** |
+| [19_showcase_mem_primitives.c](./bench/positive/19_showcase_mem_primitives.c) | `showcase` | 41 | 17 | 17 (17 closed) | 0 | 0 | Certified |
+| **Total (19 benchmarks)** | **All 7 domains** | **266** | **108** | **108 (100.0%)** | **0 (0%)** | **0 (0%)** | **19/19 Certified** |
 
 The two showcase benchmarks mirror the ACSL contracts from [ring_buffer.c](../cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c) and [mem_primitives.c](../cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c).
 
-### Adversarial Negative Cases (7 / 7 Rejected, 100% Fail-Closed)
+### Adversarial Negative Cases (8 / 8 Rejected, 100% Fail-Closed)
 
 | Negative Case | Category | Rejection Mechanism | Outcome |
 |---|---|---|---|
@@ -98,6 +98,7 @@ The two showcase benchmarks mirror the ACSL contracts from [ring_buffer.c](../ci
 | `neg_tampered_rocq_proof` | Rocq proof tampering | Static hygiene gate (`Admitted`/`Axiom`) + live `Print Assumptions` caught `cheat_false` | Rejected |
 | `neg_tampered_smt_cert` | SMT certificate tampering | CVC5 ALF and Z3 DAG checkers rejected forged assumptions and non-`false` conclusions | Rejected |
 | `neg_injected_mlw_axiom` | `.mlw` theory tampering | Wave 1 `mlw_sync` pre-flight gate rejected injected `axiom bogus_injected_hole : false` before any VC ran | Rejected |
+| `neg_shadowed_vc_target` | Rocq helper target shadowing | Expanded static hygiene gate rejected injected `Notation`, and live Rocq 9.2 `constr_eq` in `__wp_target_invariance` rejected predicate shadowing even when `Qed.` succeeded | Rejected |
 
 ## Reproducing Offline
 
@@ -123,9 +124,17 @@ docker cp "${cid}:/tmp/work/wp_proofcheck_report.json" wp-why3-proofcheck/report
 docker rm -f $cid
 ```
 
+### 3. External Corpus Stress-Test Harness (`stress-external`)
+
+Evaluate any local directory of annotated C99/ACSL files (including an external checkout of `AutoRocq-bench` `source_programs/verker` and `source_programs/svcomp`, without vendoring third-party GPL code) through the same fail-closed pre-flight + Tier 1/Tier 2 pipeline using [external_stress.py](./smt_cert/external_stress.py) and [run_external_stress.sh](./smt_cert/run_external_stress.sh):
+
+```bash
+bash /tmp/work/smt_cert/run_external_stress.sh /tmp/external_corpus /tmp/work/ext_stress_report.json --subset all --limit 10
+```
+
 ## Further Documentation
 
 - Trusted Computing Base analysis: [TCB_AUDIT.md](./TCB_AUDIT.md)
 - Wave 1 Rocq verification report: [rocq_report.json](./rocq/rocq_report.json)
 - Wave 2 live certification report: [wp_proofcheck_report.json](./reports/wp_proofcheck_report.json)
-- Test suites: [test_mlw_sync.py](./tests/test_mlw_sync.py), [test_smt_cert.py](./tests/test_smt_cert.py)
+- Test suites: [test_mlw_sync.py](./tests/test_mlw_sync.py), [test_smt_cert.py](./tests/test_smt_cert.py), [test_external_stress.py](./tests/test_external_stress.py)

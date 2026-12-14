@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "status": "passed",
   "execution_mode": "offline_docker_framac_certc",
-  "total_elapsed_seconds": 319.851,
-  "wave1_rocq_lib_compile_seconds": 25.782,
+  "total_elapsed_seconds": 298.93,
+  "wave1_rocq_lib_compile_seconds": 27.106,
   "tool_versions": {
     "frama_c": "35.0~~dev (Bromine)",
     "why3": "Why3 platform, version 1.8.2",
@@ -14,7 +14,7 @@
   },
   "preflight_mlw_gate": {
     "ok": true,
-    "mlw_dir": "/tmp/work/mlw_sync/canonical_mlw",
+    "mlw_dir": "/tmp/work_wp/mlw_sync/canonical_mlw",
     "mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
     "files_checked": 12,
     "manifest_ok": true,
@@ -33,17 +33,17 @@
     "wp_goals_total_including_trivial": 266,
     "wp_trivial_qed_cfg_goals": 158,
     "vcs_emitted_total": 108,
-    "vcs_rocq_replayed": 88,
-    "vcs_rocq_closed_under_global_context": 82,
+    "vcs_rocq_replayed": 108,
+    "vcs_rocq_closed_under_global_context": 102,
     "vcs_rocq_stdlib_reals_only": 6,
-    "vcs_smt_proof_checked": 20,
+    "vcs_smt_proof_checked": 0,
     "vcs_uncertified": 0,
-    "tier1_rocq_replay_percent": 81.48,
+    "tier1_rocq_replay_percent": 100.0,
     "total_vc_certification_percent": 100.0,
     "admitted_count": 0,
     "unexpected_axioms_count": 0,
-    "negative_cases_total": 7,
-    "negative_cases_rejected": 7,
+    "negative_cases_total": 8,
+    "negative_cases_rejected": 8,
     "negative_rejection_percent": 100.0,
     "tier2_crosscheck": {
       "cvc5_alf_checked": 108,
@@ -69,7 +69,7 @@
       "c_source_sha256": "0fcb276f0d734cfb75bb460e4e008402971822bce8a086df633ab2e7f79fb023",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.8233,
+      "wp_elapsed_seconds": 0.6966,
       "wp_goals": {
         "proved": 7,
         "total": 7,
@@ -93,10 +93,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_abs_safe_ensures_2",
-            "rocq_sha256": "22ab9d701dc70d89a6a0b0bd6013e1facd596c81df63bbacf0cf16fec7b77bba",
+            "rocq_sha256": "6c402e071e976c9cb5c6a55942c41cbf551c1623c80870d4a46ada4c96770ae1",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.6695,
+            "compile_seconds": 0.6184,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -134,7 +135,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0162
+              "elapsed_seconds": 0.014
             },
             "z3_proof": {
               "ok": true,
@@ -157,7 +158,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0121
+              "elapsed_seconds": 0.011
             },
             "alt_ergo_verdict": "valid"
           }
@@ -170,10 +171,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_abs_safe_ensures",
-            "rocq_sha256": "fec82fe2055f1b4d2e8141103d8b54003bd8f478b4e1a1f0faf21547c146f934",
+            "rocq_sha256": "1e374d07361a34f1f7a0c2d4025abc4467a02a6dee9651f8b62a5b3df7a71a8d",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.9089,
+            "compile_seconds": 0.4535,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -209,7 +211,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0161
+              "elapsed_seconds": 0.0136
             },
             "z3_proof": {
               "ok": true,
@@ -232,7 +234,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.019
+              "elapsed_seconds": 0.0107
             },
             "alt_ergo_verdict": "valid"
           }
@@ -246,7 +248,7 @@
       "c_source_sha256": "44636f981abfde8a3531e7368fa5ba231ad3263bbcd2ef202b2e62f740abcbef",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.8907,
+      "wp_elapsed_seconds": 0.7273,
       "wp_goals": {
         "proved": 9,
         "total": 9,
@@ -270,10 +272,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_clamp_int_ensures_2",
-            "rocq_sha256": "e47f2fcb8b20832b094acb11535aaf3674c9b3da2f9a3659c301280df5d6df30",
+            "rocq_sha256": "8cac0a0888016bc86b8368eae1e89c5f507ccef5e6b174d34ac048fb0bae0076",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.6681,
+            "compile_seconds": 0.634,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -307,7 +310,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.015
+              "elapsed_seconds": 0.0136
             },
             "z3_proof": {
               "ok": true,
@@ -328,7 +331,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0128
+              "elapsed_seconds": 0.0103
             },
             "alt_ergo_verdict": "valid"
           }
@@ -341,10 +344,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_clamp_int_ensures_3",
-            "rocq_sha256": "5d1787a8901679006ead12bf1286a33140364820fa127406645e254d69966478",
+            "rocq_sha256": "765193e80f68164cebdf390ce51e9e04707212ff911a2582ebf3e1c1e091d26c",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.6594,
+            "compile_seconds": 0.6407,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -379,7 +383,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0177
+              "elapsed_seconds": 0.0135
             },
             "z3_proof": {
               "ok": true,
@@ -400,7 +404,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0112
+              "elapsed_seconds": 0.008
             },
             "alt_ergo_verdict": "valid"
           }
@@ -413,10 +417,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_clamp_int_ensures_4",
-            "rocq_sha256": "949a125bb0447a341b58667c33c9469375db748eb5f3b14c65c7c52aebdc69a4",
+            "rocq_sha256": "9ed7ace7f3b4c1af3f801afac093f60dc0125153e250dc419a7c549a54ee09e3",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.8031,
+            "compile_seconds": 0.4727,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -453,7 +458,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0197
+              "elapsed_seconds": 0.0138
             },
             "z3_proof": {
               "ok": true,
@@ -476,7 +481,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0377
+              "elapsed_seconds": 0.0116
             },
             "alt_ergo_verdict": "valid"
           }
@@ -489,10 +494,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_clamp_int_ensures",
-            "rocq_sha256": "23e52af417fa74bab6179f23fd00402c8e86778cd25840238cbbc1d866640bd5",
+            "rocq_sha256": "d3da844ea53092b3e9dcd56a9b116f65bce5bda595e87f181ff8d6cfe931f4c0",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 1.3941,
+            "compile_seconds": 0.4715,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -529,7 +535,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0281
+              "elapsed_seconds": 0.0155
             },
             "z3_proof": {
               "ok": true,
@@ -552,7 +558,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0207
+              "elapsed_seconds": 0.0117
             },
             "alt_ergo_verdict": "valid"
           }
@@ -566,7 +572,7 @@
       "c_source_sha256": "ea45da5bb3f81dad25ec4740a201905c8671c173fb08bb36405a5559dc65f348",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 1.3808,
+      "wp_elapsed_seconds": 0.7556,
       "wp_goals": {
         "proved": 9,
         "total": 9,
@@ -577,8 +583,8 @@
         "unknown": 0
       },
       "vcs_emitted": 5,
-      "rocq_replayed": 3,
-      "smt_proof_checked": 2,
+      "rocq_replayed": 5,
+      "smt_proof_checked": 0,
       "uncertified": 0,
       "certified": true,
       "vcs": [
@@ -590,10 +596,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_midpoint_no_overflow_assert_rte_signed_overflow_2",
-            "rocq_sha256": "b82b5ddf7edf589096579336144159e74b7b4b14d5387145daf22af081213767",
+            "rocq_sha256": "5a556ea2ab894a98be785afa8a737320a5e6bffddfd8bb1c849a88a05231b653",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.7506,
+            "compile_seconds": 0.6621,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -629,7 +636,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0189
+              "elapsed_seconds": 0.0124
             },
             "z3_proof": {
               "ok": true,
@@ -652,7 +659,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0178
+              "elapsed_seconds": 0.0108
             },
             "alt_ergo_verdict": "valid"
           }
@@ -665,10 +672,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_midpoint_no_overflow_assert_rte_signed_overflow_3",
-            "rocq_sha256": "c349ead73ab346626877dee88299fa983713664a2a53dfc70bedb1c16b2c9679",
+            "rocq_sha256": "501b42271f35a06bdca469be23054a3d7e2ce8f617746e1d2e20b6caf48ad1b3",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.6924,
+            "compile_seconds": 0.4633,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -704,7 +712,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0216
+              "elapsed_seconds": 0.0157
             },
             "z3_proof": {
               "ok": true,
@@ -727,7 +735,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0167
+              "elapsed_seconds": 0.0131
             },
             "alt_ergo_verdict": "valid"
           }
@@ -735,14 +743,21 @@
         {
           "vc_name": "midpoint_no_overflow_assert_rte_signed_overflow_4",
           "smt2_sha256": "20cf45a9088291b5b6de59a2d47636fbf9a5402c22feda67d6c384dae3da959a",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_midpoint_no_overflow_assert_rte_signed_overflow_4",
+            "rocq_sha256": "860582806b8083307523531fe32ad93415492364cccdca405790730b883d35fe",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.4899,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/03_midpoint_no_overflow/vc_check/vc_midpoint_no_overflow_assert_rte_signed_overflow_4.v\", line 50, characters 0-4:\nError:\n (in proof vc_midpoint_no_overflow_assert_rte_signed_overflow_4): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [],
+            "compile_seconds": 0.4747,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -775,7 +790,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0343
+              "elapsed_seconds": 0.0196
             },
             "z3_proof": {
               "ok": true,
@@ -798,7 +813,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0183
+              "elapsed_seconds": 0.0133
             },
             "alt_ergo_verdict": "valid"
           }
@@ -811,10 +826,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_midpoint_no_overflow_assert_rte_signed_overflow",
-            "rocq_sha256": "771f6b92f0eade0082934c9a439df41da78efff9113b48045e9328d648e148b7",
+            "rocq_sha256": "01108bedc4624fe48e0880ad6d36574fd81b1ab9690dcf8ac2c816aebb184d9b",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.6454,
+            "compile_seconds": 0.4168,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -851,7 +867,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0177
+              "elapsed_seconds": 0.0123
             },
             "z3_proof": {
               "ok": true,
@@ -874,7 +890,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0179
+              "elapsed_seconds": 0.0104
             },
             "alt_ergo_verdict": "valid"
           }
@@ -882,14 +898,21 @@
         {
           "vc_name": "midpoint_no_overflow_ensures",
           "smt2_sha256": "0f0db3372a05b99a235981ddf72d7eede633ad9e6341e1177aa79798f7c06267",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_midpoint_no_overflow_ensures",
+            "rocq_sha256": "d23bb8adbe8895c6792890d73ab9d00d1ad419558fab3b0a9a40982bbb456ed6",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.6355,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/03_midpoint_no_overflow/vc_check/vc_midpoint_no_overflow_ensures.v\", line 50, characters 0-4:\nError:\n (in proof vc_midpoint_no_overflow_ensures): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [],
+            "compile_seconds": 0.6752,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -922,7 +945,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0278
+              "elapsed_seconds": 0.0197
             },
             "z3_proof": {
               "ok": true,
@@ -945,7 +968,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0167
+              "elapsed_seconds": 0.0149
             },
             "alt_ergo_verdict": "valid"
           }
@@ -959,7 +982,7 @@
       "c_source_sha256": "aefd6de39489ef31f304f991ae88a18e20cc39c108adbb32ad9f9ee7909daba1",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.8638,
+      "wp_elapsed_seconds": 0.6946,
       "wp_goals": {
         "proved": 7,
         "total": 7,
@@ -983,10 +1006,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_saturating_add_u32_ensures_2",
-            "rocq_sha256": "fe6ac2d1099e031df5be775ee1b409417a67d35ddc8294308bdfb50fb82de3f5",
+            "rocq_sha256": "efd3636ebef546e0e87e541a4775dcb9bd7d8cf14df02faac674783aab635dd3",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.626,
+            "compile_seconds": 0.577,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1024,7 +1048,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.016
+              "elapsed_seconds": 0.0148
             },
             "z3_proof": {
               "ok": true,
@@ -1047,7 +1071,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0129
+              "elapsed_seconds": 0.0117
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1060,10 +1084,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_saturating_add_u32_ensures_3",
-            "rocq_sha256": "bf68785d033c795508fff0acffeefe7e8e0d7307fc1390e1f1ba1854828eb4e7",
+            "rocq_sha256": "e896b098524a51cb7cbfb27144334701ba640075f199a1e08dafb50a0c402655",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.531,
+            "compile_seconds": 0.4713,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1102,7 +1127,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0184
+              "elapsed_seconds": 0.0171
             },
             "z3_proof": {
               "ok": true,
@@ -1125,7 +1150,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0135
+              "elapsed_seconds": 0.0114
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1138,10 +1163,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_saturating_add_u32_ensures",
-            "rocq_sha256": "164b02d2b8c408af79979637ee5cd69c5494e63efcb69d942637945047b8f1a1",
+            "rocq_sha256": "a40ea8a766ea88fb32686f3912da50a1b1d929fa2be6e7d2c6dce22c0b5a867e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.5732,
+            "compile_seconds": 0.4475,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1181,7 +1207,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.017
+              "elapsed_seconds": 0.0171
             },
             "z3_proof": {
               "ok": true,
@@ -1204,7 +1230,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.013
+              "elapsed_seconds": 0.0129
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1218,7 +1244,7 @@
       "c_source_sha256": "934eb8703ec54590ea62077afe7888334f21ce8e1f472df92803333a94fb871d",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 1.025,
+      "wp_elapsed_seconds": 0.8978,
       "wp_goals": {
         "proved": 15,
         "total": 15,
@@ -1229,22 +1255,33 @@
         "unknown": 0
       },
       "vcs_emitted": 5,
-      "rocq_replayed": 1,
-      "smt_proof_checked": 4,
+      "rocq_replayed": 5,
+      "smt_proof_checked": 0,
       "uncertified": 0,
       "certified": true,
       "vcs": [
         {
           "vc_name": "div_mod_bounds_assert_rte_signed_overflow",
           "smt2_sha256": "087db02222a146923893877410e6303385391b03fc760aba7c2f4bbea768e489",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_div_mod_bounds_assert_rte_signed_overflow",
+            "rocq_sha256": "f9ab49345079717f08b73f6e6ed04999a33ae66d34967ac04fdc6e4662a94547",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 10.0208,
-            "error": "TIMEOUT after 10s"
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.6555,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -1276,7 +1313,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0434
+              "elapsed_seconds": 0.0429
             },
             "z3_proof": {
               "ok": true,
@@ -1299,7 +1336,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0188
+              "elapsed_seconds": 0.018
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1307,14 +1344,25 @@
         {
           "vc_name": "div_mod_bounds_ensures_3",
           "smt2_sha256": "a2f90b3e40eff938de91d6fe423793e703e41341253fd24b65beb414010ce373",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_div_mod_bounds_ensures_3",
+            "rocq_sha256": "fd2acf5844922b98cd58030d6a93d411462fb3b338fd7f17b9f21cf2d3e44693",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3428,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/05_div_mod_bounds/vc_check/vc_div_mod_bounds_ensures_3.v\", line 90, characters 0-4:\nError:\n (in proof vc_div_mod_bounds_ensures_3): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.5663,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -1347,7 +1395,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0476
+              "elapsed_seconds": 0.0469
             },
             "z3_proof": {
               "ok": true,
@@ -1371,7 +1419,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0385
+              "elapsed_seconds": 0.0366
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1379,14 +1427,25 @@
         {
           "vc_name": "div_mod_bounds_ensures_4",
           "smt2_sha256": "58378ed61350c56a1730d363e3d8afe5f09e85655bb0ee3de62b4ada941047dd",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_div_mod_bounds_ensures_4",
+            "rocq_sha256": "e3bbb2cfee3781c8d689845b5412db72d1e94646ff1031cbaace591bd84b65c8",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.5209,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/05_div_mod_bounds/vc_check/vc_div_mod_bounds_ensures_4.v\", line 90, characters 0-4:\nError:\n (in proof vc_div_mod_bounds_ensures_4): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.64,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -1416,7 +1475,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0441
+              "elapsed_seconds": 0.0429
             },
             "z3_proof": {
               "ok": true,
@@ -1439,7 +1498,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0189
+              "elapsed_seconds": 0.0211
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1447,14 +1506,25 @@
         {
           "vc_name": "div_mod_bounds_ensures_5",
           "smt2_sha256": "d7244d0ffc3cede3432f9e9d871f27779fe30d552d4176ca229b23b5fb895f84",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_div_mod_bounds_ensures_5",
+            "rocq_sha256": "71532d5cf950efd89008cd7c3c1d228067c002eb9752e94fb7232e4c7b1ef442",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3091,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/05_div_mod_bounds/vc_check/vc_div_mod_bounds_ensures_5.v\", line 90, characters 0-4:\nError:\n (in proof vc_div_mod_bounds_ensures_5): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.4803,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -1493,7 +1563,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1546
+              "elapsed_seconds": 0.1343
             },
             "z3_proof": {
               "ok": false,
@@ -1516,7 +1586,7 @@
               "errors": [
                 "z3_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.0163
+              "elapsed_seconds": 10.0154
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1529,14 +1599,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_div_mod_bounds_ensures",
-            "rocq_sha256": "2d307c673b25535dbff5174994b3e3ba20c5c6d81b15b13ce73729f66113c94b",
+            "rocq_sha256": "acea3717eff05a6ec6223fc95f148dc3e37ef95f44974ec88da5a6ffbcf6a835",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.8148,
+            "compile_seconds": 0.755,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1566,7 +1637,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.015
+              "elapsed_seconds": 0.0146
             },
             "z3_proof": {
               "ok": true,
@@ -1589,7 +1660,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0185
+              "elapsed_seconds": 0.0174
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1603,7 +1674,7 @@
       "c_source_sha256": "d6bbe2bfefaa3ae13fec5a070d56dc29fc43ddfbc299ab8d43812fb781b4f21e",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.7768,
+      "wp_elapsed_seconds": 0.7225,
       "wp_goals": {
         "proved": 8,
         "total": 8,
@@ -1614,8 +1685,8 @@
         "unknown": 0
       },
       "vcs_emitted": 4,
-      "rocq_replayed": 2,
-      "smt_proof_checked": 2,
+      "rocq_replayed": 4,
+      "smt_proof_checked": 0,
       "uncertified": 0,
       "certified": true,
       "vcs": [
@@ -1627,10 +1698,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_avg_floor_div_assert_rte_signed_overflow_2",
-            "rocq_sha256": "59833d32033902c939e49a0c0b2e9aa604c75870314440dcd598130073c2511c",
+            "rocq_sha256": "7b5cef6edf1ba19a6f95ec76a62572ff34a545b3d30b398be294179581be7f91",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.7638,
+            "compile_seconds": 0.5789,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1666,7 +1738,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0123
+              "elapsed_seconds": 0.0119
             },
             "z3_proof": {
               "ok": true,
@@ -1689,7 +1761,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0102
+              "elapsed_seconds": 0.0096
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1702,10 +1774,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_avg_floor_div_assert_rte_signed_overflow",
-            "rocq_sha256": "52eb3f60418f8cd9e3aa7390505546b171f6447826a203d9ded52f7e361b13e0",
+            "rocq_sha256": "4b25edbe39a077ef8379a669994c9f1af6ed4cf6260fc11bc994b67aa48eb880",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4286,
+            "compile_seconds": 0.4047,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1741,7 +1814,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.014
+              "elapsed_seconds": 0.0114
             },
             "z3_proof": {
               "ok": true,
@@ -1764,7 +1837,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0116
+              "elapsed_seconds": 0.0093
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1772,14 +1845,21 @@
         {
           "vc_name": "avg_floor_div_ensures_2",
           "smt2_sha256": "84a9d05779f95df61af4b94e7c8664da4a258f2131b3223475f400629c747fdc",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_avg_floor_div_ensures_2",
+            "rocq_sha256": "67d9c5fec9287e730019a061ba8a72a53746d89615d16d29b41e3d26ffeb7a1e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.2981,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/06_avg_floor_div/vc_check/vc_avg_floor_div_ensures_2.v\", line 50, characters 0-4:\nError:\n (in proof vc_avg_floor_div_ensures_2): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [],
+            "compile_seconds": 0.6524,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -1813,7 +1893,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0228
+              "elapsed_seconds": 0.0209
             },
             "z3_proof": {
               "ok": true,
@@ -1836,7 +1916,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0138
+              "elapsed_seconds": 0.0124
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1844,14 +1924,21 @@
         {
           "vc_name": "avg_floor_div_ensures_3",
           "smt2_sha256": "5ae45c68411c26bea55a4de501a85ff590f7df1cf45dc47e55a4a3fe74ebd603",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_avg_floor_div_ensures_3",
+            "rocq_sha256": "493d79011118549017ca304e8a496d221b49650c52b34be16b2fc47a8e6b14d0",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.296,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/06_avg_floor_div/vc_check/vc_avg_floor_div_ensures_3.v\", line 50, characters 0-4:\nError:\n (in proof vc_avg_floor_div_ensures_3): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [],
+            "compile_seconds": 0.4661,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -1885,7 +1972,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0225
+              "elapsed_seconds": 0.0211
             },
             "z3_proof": {
               "ok": true,
@@ -1908,7 +1995,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0136
+              "elapsed_seconds": 0.0127
             },
             "alt_ergo_verdict": "valid"
           }
@@ -1922,7 +2009,7 @@
       "c_source_sha256": "5bb90cec57768714f51edaabc8564cb3cd94e9a3620db2b37f37b95be34e9f1c",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.7392,
+      "wp_elapsed_seconds": 0.7309,
       "wp_goals": {
         "proved": 8,
         "total": 8,
@@ -1946,10 +2033,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_low_byte_ensures",
-            "rocq_sha256": "7e4c372fc5239c011d5c815bd263cb07c196d6a6a843266cfa0cebf8f52e8d47",
+            "rocq_sha256": "d524c249817b10004d355e0342b841eb174acfeb3e0a21cfa0f2f8f0a91ab96a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.7673,
+            "compile_seconds": 0.5886,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -1979,7 +2067,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0241
+              "elapsed_seconds": 0.0233
             },
             "z3_proof": {
               "ok": true,
@@ -2000,7 +2088,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0246
+              "elapsed_seconds": 0.0227
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2013,10 +2101,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_low_nibble_ensures",
-            "rocq_sha256": "0f935a9adf5e1030f5674584056fbbbd57ee901edef28eded9641ce5fd867a4f",
+            "rocq_sha256": "259996936570e0e09101deb4211e35fc03ea3aa96a6fb5aadc69054ae2000107",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4073,
+            "compile_seconds": 0.4016,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -2046,7 +2135,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0221
+              "elapsed_seconds": 0.0225
             },
             "z3_proof": {
               "ok": true,
@@ -2067,7 +2156,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0249
+              "elapsed_seconds": 0.0226
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2081,7 +2170,7 @@
       "c_source_sha256": "1f8e1e7453301da6f0b6ba9ca1e0873b54d310651a8f4712ef6499dbd10d5247",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.7465,
+      "wp_elapsed_seconds": 0.737,
       "wp_goals": {
         "proved": 8,
         "total": 8,
@@ -2105,10 +2194,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_align_rem_8_ensures",
-            "rocq_sha256": "4049096b1eb90075ce4833395b09d1e5c42d7fe2dd3c2c94f1924f8ac00a3cca",
+            "rocq_sha256": "3a4a4f4e8e8c7e70eb264cf28c5856475b0b37c4b8a805554cede6a580d6397d",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.7586,
+            "compile_seconds": 0.6898,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -2138,7 +2228,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0222
+              "elapsed_seconds": 0.022
             },
             "z3_proof": {
               "ok": true,
@@ -2159,7 +2249,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0241
+              "elapsed_seconds": 0.0224
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2172,10 +2262,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_high_byte_u16_ensures",
-            "rocq_sha256": "863842a10c54acca078b5f2ca35d56781e008a8e8ad1c9c9c217ca658b36a502",
+            "rocq_sha256": "4472a4639aa357056f17f5aff52e76ad63be6edd10f0a1cc505f8ad5ef8da499",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4046,
+            "compile_seconds": 0.4061,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -2205,7 +2296,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0227
+              "elapsed_seconds": 0.0226
             },
             "z3_proof": {
               "ok": true,
@@ -2226,7 +2317,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0247
+              "elapsed_seconds": 0.0223
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2240,7 +2331,7 @@
       "c_source_sha256": "9935b461f6726c53709b93bddf3ba4f2afe684be7cdb7796f7ddb1b33402e63b",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.7664,
+      "wp_elapsed_seconds": 0.7267,
       "wp_goals": {
         "proved": 8,
         "total": 8,
@@ -2264,10 +2355,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_extract_byte1_ensures",
-            "rocq_sha256": "966c25cbb90b162fb774d4d4ed08674e1756e21dba046a16617f3f6b300a45db",
+            "rocq_sha256": "6098103ef77d62e95e507fb9624a56edafaaa41b4dad4d9cd8eed0d882816359",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.7987,
+            "compile_seconds": 0.659,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -2297,7 +2389,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0224
+              "elapsed_seconds": 0.023
             },
             "z3_proof": {
               "ok": true,
@@ -2318,7 +2410,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0247
+              "elapsed_seconds": 0.0219
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2331,10 +2423,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_xor_byte_lane_ensures",
-            "rocq_sha256": "37dbf01323122654043bf0dc2acf92699daa76e4a5bfd75256b9f41f178067c2",
+            "rocq_sha256": "f6b9c0951bd4d8b3803d3feaab4fc68e54d445ba06f75629b0d1fcceaff3be80",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4958,
+            "compile_seconds": 0.4172,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -2364,7 +2457,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0241
+              "elapsed_seconds": 0.0225
             },
             "z3_proof": {
               "ok": true,
@@ -2385,7 +2478,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0265
+              "elapsed_seconds": 0.0219
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2399,7 +2492,7 @@
       "c_source_sha256": "fc767f714cab1c0d68518743529092626cb7b89585d2789ccd4ece1bbc57691a",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 3.7407,
+      "wp_elapsed_seconds": 3.5657,
       "wp_goals": {
         "proved": 9,
         "total": 9,
@@ -2423,10 +2516,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_float_clamp_finite_assert_rte_is_nan_or_infinite",
-            "rocq_sha256": "782ed48dda33a596a713ff8cb0e2473f7cb744706af5abc2483943498e9404b0",
+            "rocq_sha256": "d0f55df597f98e8c139eba27c1be7157c0e60f42b185d0766561fd6537ba7600",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 0.3888,
+            "compile_seconds": 0.3801,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -2474,7 +2568,7 @@
                 "forged_or_unmatched_assumption:@p20",
                 "forged_or_unmatched_assumption:@p21"
               ],
-              "elapsed_seconds": 0.0075
+              "elapsed_seconds": 0.008
             },
             "z3_proof": {
               "ok": true,
@@ -2508,10 +2602,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_float_clamp_finite_ensures_2",
-            "rocq_sha256": "fdbfd436b917c83c89421cec000f614333052fce13eec828c479d5607c069963",
+            "rocq_sha256": "42f1771f88e0ab313f791e4b824168608ff2440e950d5a4371aac67061a22929",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 0.9674,
+            "compile_seconds": 1.0842,
             "assumption_class": "stdlib_reals_only",
             "axioms_used": [
               "ClassicalDedekindReals.sig_forall_dec",
@@ -2575,7 +2670,7 @@
                 "forged_or_unmatched_assumption:@p21",
                 "forged_or_unmatched_assumption:@p26"
               ],
-              "elapsed_seconds": 0.1914
+              "elapsed_seconds": 0.1764
             },
             "z3_proof": {
               "ok": false,
@@ -2598,7 +2693,7 @@
               "errors": [
                 "z3_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.0703
+              "elapsed_seconds": 10.0649
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2611,10 +2706,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_float_clamp_finite_ensures",
-            "rocq_sha256": "164d42471e25dc21ca1e4faa18013d6f77ab5286617fda835a0891e41a129010",
+            "rocq_sha256": "dab9ab3b5916c5c9665602a7ab00ada976a024a95e79660a01ee5dd315fda08f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 0.8867,
+            "compile_seconds": 0.8954,
             "assumption_class": "stdlib_reals_only",
             "axioms_used": [
               "ClassicalDedekindReals.sig_forall_dec",
@@ -2674,7 +2770,7 @@
                 "forged_or_unmatched_assumption:@p20",
                 "forged_or_unmatched_assumption:@p21"
               ],
-              "elapsed_seconds": 0.1073
+              "elapsed_seconds": 0.1022
             },
             "z3_proof": {
               "ok": true,
@@ -2698,7 +2794,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0316
+              "elapsed_seconds": 0.0276
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2712,7 +2808,7 @@
       "c_source_sha256": "5172cc0d18a55aa31db014acb80752c37c05f801f3641ab0958f60df33445b37",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 3.1134,
+      "wp_elapsed_seconds": 3.2237,
       "wp_goals": {
         "proved": 7,
         "total": 7,
@@ -2736,10 +2832,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_double_clamp_unit100_ensures_2",
-            "rocq_sha256": "0c750e3514e251f7e86a42e1051098269ff7810d9430b7a6447fa9f98abadfb5",
+            "rocq_sha256": "5fe65c9f1edae1f7301e9f708fb2e01eb6964bb55b9bb7f918d3e18aaaff2d82",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 0.9267,
+            "compile_seconds": 0.8855,
             "assumption_class": "stdlib_reals_only",
             "axioms_used": [
               "ClassicalDedekindReals.sig_forall_dec",
@@ -2803,7 +2900,7 @@
                 "forged_or_unmatched_assumption:@p21",
                 "forged_or_unmatched_assumption:@p26"
               ],
-              "elapsed_seconds": 0.254
+              "elapsed_seconds": 0.2299
             },
             "z3_proof": {
               "ok": false,
@@ -2826,7 +2923,7 @@
               "errors": [
                 "z3_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.0628
+              "elapsed_seconds": 10.0559
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2839,10 +2936,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_double_clamp_unit100_ensures",
-            "rocq_sha256": "54f4327a12ba05c503e7e362edd8fefbaa6450aab81994fc48f9d321debc880f",
+            "rocq_sha256": "f56817240a18fd1ae917fc5accf60c89c26b914c149de5ef425c62bf4623a9f2",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 0.8769,
+            "compile_seconds": 0.8627,
             "assumption_class": "stdlib_reals_only",
             "axioms_used": [
               "ClassicalDedekindReals.sig_forall_dec",
@@ -2903,7 +3001,7 @@
                 "forged_or_unmatched_assumption:@p21",
                 "forged_or_unmatched_assumption:@p26"
               ],
-              "elapsed_seconds": 0.1537
+              "elapsed_seconds": 0.1552
             },
             "z3_proof": {
               "ok": false,
@@ -2926,7 +3024,7 @@
               "errors": [
                 "z3_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.067
+              "elapsed_seconds": 10.0636
             },
             "alt_ergo_verdict": "valid"
           }
@@ -2940,7 +3038,7 @@
       "c_source_sha256": "538bbaf7109853892f2445b76d22f4fb2acb9f19398c3540568d42dafdf2030f",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 10.7284,
+      "wp_elapsed_seconds": 10.6601,
       "wp_goals": {
         "proved": 7,
         "total": 7,
@@ -2964,10 +3062,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_pid_output_clamp_ensures_2",
-            "rocq_sha256": "ee3d075ae50e64aec73f3da758231817818cdc7038e10cf6ed8209fe27f0bcdb",
+            "rocq_sha256": "976312d4fce09a12d5b10355b77a71f45d523053055ec23513cc5ff98ee55fb2",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 1.3469,
+            "compile_seconds": 1.1755,
             "assumption_class": "stdlib_reals_only",
             "axioms_used": [
               "ClassicalDedekindReals.sig_forall_dec",
@@ -3002,7 +3101,7 @@
               "errors": [
                 "cvc5_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.0242
+              "elapsed_seconds": 10.0239
             },
             "z3_proof": {
               "ok": false,
@@ -3025,7 +3124,7 @@
               "errors": [
                 "z3_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.0696
+              "elapsed_seconds": 10.0664
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3038,10 +3137,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_pid_output_clamp_ensures",
-            "rocq_sha256": "6ee4fff574af0e6cb193edf3fabf36ede22aff3cfd695a055331e73dbe1b52ef",
+            "rocq_sha256": "ebdbaccbb244e4bde4f35b0383362c1ed45085794154cfe52c4382dc227f85b4",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": true,
             "uninterpreted_params": [],
-            "compile_seconds": 0.8069,
+            "compile_seconds": 0.8305,
             "assumption_class": "stdlib_reals_only",
             "axioms_used": [
               "ClassicalDedekindReals.sig_forall_dec",
@@ -3102,7 +3202,7 @@
                 "forged_or_unmatched_assumption:@p21",
                 "forged_or_unmatched_assumption:@p26"
               ],
-              "elapsed_seconds": 0.2508
+              "elapsed_seconds": 0.2624
             },
             "z3_proof": {
               "ok": false,
@@ -3125,7 +3225,7 @@
               "errors": [
                 "z3_exec_failed:rc=124:TIMEOUT after 10s"
               ],
-              "elapsed_seconds": 10.0662
+              "elapsed_seconds": 10.067
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3139,7 +3239,7 @@
       "c_source_sha256": "0fb9c1fed24967739e5f34aee3d569f859f22e63eec967bf2d53383cabd43b3f",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.745,
+      "wp_elapsed_seconds": 0.7582,
       "wp_goals": {
         "proved": 10,
         "total": 10,
@@ -3163,14 +3263,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_swap_separated_assert_rte_mem_access_3",
-            "rocq_sha256": "438bba85f8882a9e34a5dfb9395d9f8c83e26cc56ed8850aa739165f7c787432",
+            "rocq_sha256": "93255a5de8236ff3773e49a0f53b605e1fe8f39d86193792cf194c452697ac57",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4481,
+            "compile_seconds": 0.4486,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3205,7 +3306,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.023
+              "elapsed_seconds": 0.0219
             },
             "z3_proof": {
               "ok": true,
@@ -3228,7 +3329,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0213
+              "elapsed_seconds": 0.019
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3241,14 +3342,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_swap_separated_assert_rte_mem_access",
-            "rocq_sha256": "3566632404db576fe1ef4b4c0a72b4a8d4b7345ecb00fffcf941850cde07ec15",
+            "rocq_sha256": "8e99bf54b34af31e37376ae74b920920ab0a7b0fc8f5df8c269aa8ba720b114e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.425,
+            "compile_seconds": 0.427,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3283,7 +3385,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0217
+              "elapsed_seconds": 0.0215
             },
             "z3_proof": {
               "ok": true,
@@ -3306,7 +3408,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0236
+              "elapsed_seconds": 0.0188
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3319,14 +3421,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_swap_separated_ensures",
-            "rocq_sha256": "9ed7a88b0e0e3c9c30853aca969e0703b06ca1fd16dedac18e1769965009b107",
+            "rocq_sha256": "60e87ee75c23c797517f1fad8b76dbc012ec2e5a053eaa487a82569f8e086173",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4602,
+            "compile_seconds": 0.4285,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3356,7 +3459,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.014
+              "elapsed_seconds": 0.0125
             },
             "z3_proof": {
               "ok": true,
@@ -3379,7 +3482,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0166
+              "elapsed_seconds": 0.0147
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3393,7 +3496,7 @@
       "c_source_sha256": "ae89e76e5cb2ef43092e51dc2296d2520cdb20ac93f53b500240a38537c7ec5a",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.8104,
+      "wp_elapsed_seconds": 0.8148,
       "wp_goals": {
         "proved": 9,
         "total": 9,
@@ -3417,14 +3520,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_struct_field_frame_assert_rte_mem_access_2",
-            "rocq_sha256": "95ddd533452dffaa4d10297f4db28312fd1e1f53160a273f4cfdc2a14c322d74",
+            "rocq_sha256": "2edb560e7756fd7d6dd9aaec3af4427349970f758685f710a3446494ca5d7a3a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.502,
+            "compile_seconds": 0.7258,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3459,7 +3563,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0214
+              "elapsed_seconds": 0.0217
             },
             "z3_proof": {
               "ok": true,
@@ -3482,7 +3586,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0224
+              "elapsed_seconds": 0.0213
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3495,14 +3599,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_struct_field_frame_assert_rte_mem_access",
-            "rocq_sha256": "ee01730d76ec01891c4c383d23d7ccaa672c6e3dd323bc7328d9f57fca7294e7",
+            "rocq_sha256": "a3ac047f0329107d216beb6000727ce6b0f847163f600d16027055be1e7eba29",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7373,
+            "compile_seconds": 0.4259,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3542,7 +3647,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0372
+              "elapsed_seconds": 0.036
             },
             "z3_proof": {
               "ok": true,
@@ -3566,7 +3671,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0327
+              "elapsed_seconds": 0.0304
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3579,14 +3684,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_struct_field_frame_assert_rte_signed_overflow_2",
-            "rocq_sha256": "4134f6ad0cfb6e87fe7046273502e5ccc38d5e4e42865dbc9f7d5d369caaf804",
+            "rocq_sha256": "6e24fa6dcf0f8e196557e4ccb89e8320a2f7298b018e086fc39dc259ee36e15a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4677,
+            "compile_seconds": 0.4246,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3622,7 +3728,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0188
+              "elapsed_seconds": 0.0183
             },
             "z3_proof": {
               "ok": true,
@@ -3645,7 +3751,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0149
+              "elapsed_seconds": 0.0139
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3658,14 +3764,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_struct_field_frame_assert_rte_signed_overflow",
-            "rocq_sha256": "72329e386e8c82d692795a3ac4596ee46da93fa55ab6dfcfa3fee7a162163f54",
+            "rocq_sha256": "1cf186583024fdeed58cd7b33f0e49abde5ae9f44b7e411efa7eaa8b4101c100",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4134,
+            "compile_seconds": 0.4219,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3701,7 +3808,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0195
+              "elapsed_seconds": 0.0183
             },
             "z3_proof": {
               "ok": true,
@@ -3724,7 +3831,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0147
+              "elapsed_seconds": 0.0133
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3738,7 +3845,7 @@
       "c_source_sha256": "f2d7c61c8c55fb095da8241a9bc7131d505af0ff0cf44ee151993e6bb1359f3a",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.838,
+      "wp_elapsed_seconds": 0.8246,
       "wp_goals": {
         "proved": 10,
         "total": 10,
@@ -3762,14 +3869,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_disjoint_copy_pair_assert_rte_mem_access_2",
-            "rocq_sha256": "6c3eb0aff4c1247f4288a731700436d0916fe9f4e94ca30014e91a51a354ba76",
+            "rocq_sha256": "16a42cbf37a24ed179896bc198719c2c4fc2d341ccf9ed6a8bcfbb1b4d1e586e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7633,
+            "compile_seconds": 0.745,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3808,7 +3916,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0365
+              "elapsed_seconds": 0.0367
             },
             "z3_proof": {
               "ok": true,
@@ -3832,7 +3940,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0347
+              "elapsed_seconds": 0.0317
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3845,14 +3953,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_disjoint_copy_pair_assert_rte_mem_access_3",
-            "rocq_sha256": "82d1d8814c84751a82bfe2806cabc475ac6c2623631247a61a11cfda40a1f653",
+            "rocq_sha256": "9b9652c9edf4a2471d97b01d58a26d70029524301cdf102d5b834ee31d707aba",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4185,
+            "compile_seconds": 0.438,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3894,7 +4003,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0385
+              "elapsed_seconds": 0.0389
             },
             "z3_proof": {
               "ok": true,
@@ -3918,7 +4027,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1061
+              "elapsed_seconds": 0.1062
             },
             "alt_ergo_verdict": "valid"
           }
@@ -3931,14 +4040,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_disjoint_copy_pair_assert_rte_mem_access_4",
-            "rocq_sha256": "b1b49c5ac0be6e46c6990c0f477b351809d39fcdde3f052ffb3d23e30d142951",
+            "rocq_sha256": "961f951cdeeeda869da6c4a8a7d475186a12fbcdb457044ab0317084245b554a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.42,
+            "compile_seconds": 0.4353,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -3980,7 +4090,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0398
+              "elapsed_seconds": 0.0418
             },
             "z3_proof": {
               "ok": true,
@@ -4004,7 +4114,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.2364
+              "elapsed_seconds": 0.2415
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4017,14 +4127,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_disjoint_copy_pair_assert_rte_mem_access",
-            "rocq_sha256": "83bfb479a0833f613667d1a582abb3da116ca6eef40de0b1358f230ce4f28d7e",
+            "rocq_sha256": "592f0b2f254bb95043c09c16a89d988e0cc78deda963221b4bbe0f7c6745ef2f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5934,
+            "compile_seconds": 0.5994,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4063,7 +4174,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0365
+              "elapsed_seconds": 0.0361
             },
             "z3_proof": {
               "ok": true,
@@ -4087,7 +4198,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0353
+              "elapsed_seconds": 0.0337
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4100,14 +4211,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_disjoint_copy_pair_ensures_2",
-            "rocq_sha256": "189dd37fd755eb40f0dfdd7734f5a7b86fe70adb4497ada5960cd86b5dfd5ea2",
+            "rocq_sha256": "b23594fea5c035f0c978e62b27d66a6e276bc633ade977858335e4c4d0d242be",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7338,
+            "compile_seconds": 0.6284,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4147,7 +4259,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0442
+              "elapsed_seconds": 0.0446
             },
             "z3_proof": {
               "ok": true,
@@ -4172,7 +4284,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0538
+              "elapsed_seconds": 0.0523
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4186,7 +4298,7 @@
       "c_source_sha256": "c9c6980f23f527388a394c405af84f2890d3af8ca0223afc4fd0e11c8eaff3d5",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 1.121,
+      "wp_elapsed_seconds": 1.1145,
       "wp_goals": {
         "proved": 19,
         "total": 19,
@@ -4197,8 +4309,8 @@
         "unknown": 0
       },
       "vcs_emitted": 10,
-      "rocq_replayed": 5,
-      "smt_proof_checked": 5,
+      "rocq_replayed": 10,
+      "smt_proof_checked": 0,
       "uncertified": 0,
       "certified": true,
       "vcs": [
@@ -4210,14 +4322,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_max_loop_assert_rte_mem_access_2",
-            "rocq_sha256": "a47737fb1cc2ec00c56761256144d078172bb865a9c7a82d03369651d53cd761",
+            "rocq_sha256": "cceadd3fe8e3c1529266a79988cd7154c974681840ad23482de0e5d5f5c33853",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7629,
+            "compile_seconds": 0.794,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4283,7 +4396,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1412
+              "elapsed_seconds": 0.1343
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4296,14 +4409,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_max_loop_assert_rte_mem_access",
-            "rocq_sha256": "32c3671f38bfa168252a8475587cc89b7a5fb0c35b782b28422dfc62b47eb33a",
+            "rocq_sha256": "49701e1ff0d324f3e40e7acc23a8e93b06327f148d0d069673504d1ac6035ff6",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5618,
+            "compile_seconds": 0.5773,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4341,7 +4455,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0409
+              "elapsed_seconds": 0.0351
             },
             "z3_proof": {
               "ok": true,
@@ -4365,7 +4479,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0255
+              "elapsed_seconds": 0.0217
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4378,14 +4492,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_max_loop_assert_rte_signed_overflow",
-            "rocq_sha256": "1c12c11728f070eccbc99334e51a40ade4df2a661ff8b8503ff8aad03fb3ff4a",
+            "rocq_sha256": "ac6d8b385289ab1a152aad4e80cc6bd6e37d614253a05c001b8e925f9c14f9b4",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5589,
+            "compile_seconds": 0.4426,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4422,7 +4537,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0208
+              "elapsed_seconds": 0.0201
             },
             "z3_proof": {
               "ok": true,
@@ -4445,7 +4560,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0185
+              "elapsed_seconds": 0.0139
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4453,14 +4568,25 @@
         {
           "vc_name": "array_max_loop_ensures_2",
           "smt2_sha256": "f86c70f1e3a0cec9bc59e012d77bce1d78e4f876588e6c52488527bcc8e83e75",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_max_loop_ensures_2",
+            "rocq_sha256": "e894fe0b68262d4c2b3b04af2cf7d7c94dbd8904b192fb8333fab4cbb023ce99",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3152,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/16_array_max_loop/vc_check/vc_array_max_loop_ensures_2.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_max_loop_ensures_2): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.4499,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -4495,7 +4621,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0454
+              "elapsed_seconds": 0.0427
             },
             "z3_proof": {
               "ok": true,
@@ -4518,7 +4644,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0207
+              "elapsed_seconds": 0.0193
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4526,14 +4652,25 @@
         {
           "vc_name": "array_max_loop_ensures",
           "smt2_sha256": "e5106a1c3eef67f0a80a956b0074bb9f3f6b8ec29f59a9a4190efd358a3c2585",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_max_loop_ensures",
+            "rocq_sha256": "c966ca1a681c731acde05ea4687b8c2d438870f10c8dbd86bac1241267346d99",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.615,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/16_array_max_loop/vc_check/vc_array_max_loop_ensures.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_max_loop_ensures): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.4409,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -4568,7 +4705,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0431
+              "elapsed_seconds": 0.0427
             },
             "z3_proof": {
               "ok": true,
@@ -4591,7 +4728,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0217
+              "elapsed_seconds": 0.0195
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4599,14 +4736,25 @@
         {
           "vc_name": "array_max_loop_loop_invariant_2_established",
           "smt2_sha256": "5d5a39470852c9f16342442e2685fe2352a09d02d5e611b59b137c01f575bbe8",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_max_loop_loop_invariant_2_established",
+            "rocq_sha256": "00751d8f38a7be1e497dce47af25638242b02d300e478d832e3de4af88f30a7e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.5943,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/16_array_max_loop/vc_check/vc_array_max_loop_loop_invariant_2_established.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_max_loop_loop_invariant_2_established): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.4323,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -4640,7 +4788,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0216
+              "elapsed_seconds": 0.0199
             },
             "z3_proof": {
               "ok": true,
@@ -4663,7 +4811,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0203
+              "elapsed_seconds": 0.0166
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4671,14 +4819,25 @@
         {
           "vc_name": "array_max_loop_loop_invariant_2_preserved",
           "smt2_sha256": "23be4cd80f086752b1e1b25bdcce0039eff85060d84331e91fc790799ed9a86a",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_max_loop_loop_invariant_2_preserved",
+            "rocq_sha256": "b2e210e447396ba9ed2bc13222b98c210abe5cd30ae0ad00645cd8897a607fd7",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3961,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/16_array_max_loop/vc_check/vc_array_max_loop_loop_invariant_2_preserved.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_max_loop_loop_invariant_2_preserved): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.5241,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -4717,7 +4876,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0575
+              "elapsed_seconds": 0.0528
             },
             "z3_proof": {
               "ok": true,
@@ -4740,7 +4899,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1557
+              "elapsed_seconds": 0.1532
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4753,14 +4912,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_max_loop_loop_invariant_3_established",
-            "rocq_sha256": "4109689bc379fbe058191942faf42e36335f3ca7f5562b4e72a147424cb3d37e",
+            "rocq_sha256": "f76d457fedb0512ac6ea6c5e4cbde2d1b8244948f388a64af3f3cc969aa1feff",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5091,
+            "compile_seconds": 0.4912,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4796,7 +4956,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.044
+              "elapsed_seconds": 0.0436
             },
             "z3_proof": {
               "ok": true,
@@ -4817,7 +4977,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0164
+              "elapsed_seconds": 0.0162
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4825,14 +4985,25 @@
         {
           "vc_name": "array_max_loop_loop_invariant_3_preserved",
           "smt2_sha256": "58ba7e58987436e2d832928ac8be758c7c09d8b6f4e8df0ec72d493ae1de01a4",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_max_loop_loop_invariant_3_preserved",
+            "rocq_sha256": "05eeec70abaa62f4ddd388fad7d3d3ecb6a969b4e92a48b4edfef1b6ba4a4e73",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.6737,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/16_array_max_loop/vc_check/vc_array_max_loop_loop_invariant_3_preserved.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_max_loop_loop_invariant_3_preserved): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.7029,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -4867,7 +5038,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0464
+              "elapsed_seconds": 0.0472
             },
             "z3_proof": {
               "ok": true,
@@ -4890,7 +5061,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0184
+              "elapsed_seconds": 0.0194
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4903,14 +5074,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_max_loop_loop_invariant_preserved",
-            "rocq_sha256": "515aaf528d4ee26ea0c2cae9b50cf1241222af9bfaa06105eb32752bee1ab52c",
+            "rocq_sha256": "bd8320ca1be0129efbd3f9fcfbc1c8438706af4082ecb76bc99a0758798e6ab0",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4365,
+            "compile_seconds": 0.4508,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -4948,7 +5120,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0199
+              "elapsed_seconds": 0.0206
             },
             "z3_proof": {
               "ok": true,
@@ -4971,7 +5143,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0142
+              "elapsed_seconds": 0.0147
             },
             "alt_ergo_verdict": "valid"
           }
@@ -4985,7 +5157,7 @@
       "c_source_sha256": "4698836a4324999bdf4791973b4ea2fa4e49b3893814cf441486fa74256cfac1",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 0.895,
+      "wp_elapsed_seconds": 0.9008,
       "wp_goals": {
         "proved": 16,
         "total": 16,
@@ -4996,8 +5168,8 @@
         "unknown": 0
       },
       "vcs_emitted": 6,
-      "rocq_replayed": 4,
-      "smt_proof_checked": 2,
+      "rocq_replayed": 6,
+      "smt_proof_checked": 0,
       "uncertified": 0,
       "certified": true,
       "vcs": [
@@ -5009,14 +5181,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_fill_loop_assert_rte_mem_access",
-            "rocq_sha256": "f9862c88ac173a4e9d4f15b869b56b176e0b0fdee4bc147660641e2bb46e0f25",
+            "rocq_sha256": "cab0bfa7655e8085bf0cc6bca2444aeca75f7409ffeaacfca3fe34a136f04d65",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7744,
+            "compile_seconds": 0.7797,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5061,7 +5234,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0437
+              "elapsed_seconds": 0.044
             },
             "z3_proof": {
               "ok": true,
@@ -5085,7 +5258,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1072
+              "elapsed_seconds": 0.1108
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5098,14 +5271,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_fill_loop_assert_rte_signed_overflow",
-            "rocq_sha256": "370a72efc8f30ff9be12f75c79fd5f4030a2891d7aa186f4c2628bcbb7452f8b",
+            "rocq_sha256": "0aa7b4f69566bc4b3b46b7e70852c6c2802faf4511a77008e1aef51a6e5b08a6",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.487,
+            "compile_seconds": 0.5176,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5165,7 +5339,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0168
+              "elapsed_seconds": 0.0141
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5173,14 +5347,25 @@
         {
           "vc_name": "array_fill_loop_ensures",
           "smt2_sha256": "9fed389953bc4c434a280c6c56ffba7dad0deab30a8b8f2fe97148e3fe6e9523",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_fill_loop_ensures",
+            "rocq_sha256": "3f04661b2302e26ae67fe6366eeebefb883f9d1ed66f5e32b8172869843fdc32",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3435,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/17_array_fill_loop/vc_check/vc_array_fill_loop_ensures.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_fill_loop_ensures): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.4427,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -5215,7 +5400,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0605
+              "elapsed_seconds": 0.0435
             },
             "z3_proof": {
               "ok": true,
@@ -5238,7 +5423,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0172
+              "elapsed_seconds": 0.0168
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5251,14 +5436,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_fill_loop_loop_assigns_part3",
-            "rocq_sha256": "117b35b0dde3ff882269da13754a27c21a3e510b98fde4d27144f7bb590eaef0",
+            "rocq_sha256": "1fcdfee7eb3f99fad65bed79448a22ab7df52641fc5dfa325e5e3838789a85df",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7726,
+            "compile_seconds": 0.442,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5301,7 +5487,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0534
+              "elapsed_seconds": 0.0479
             },
             "z3_proof": {
               "ok": true,
@@ -5325,7 +5511,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.345
+              "elapsed_seconds": 0.2832
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5333,14 +5519,25 @@
         {
           "vc_name": "array_fill_loop_loop_invariant_2_preserved",
           "smt2_sha256": "1857732b4111f9f8abe99cba418d98ada204f4fb91dff81476e2ed7f90185000",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_array_fill_loop_loop_invariant_2_preserved",
+            "rocq_sha256": "736d0df15a76c89cca7d74ef0e437ceaf22284d4e9dd8e0187af99122fc0c13f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.7303,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/17_array_fill_loop/vc_check/vc_array_fill_loop_loop_invariant_2_preserved.v\", line 90, characters 0-4:\nError:\n (in proof vc_array_fill_loop_loop_invariant_2_preserved): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.6409,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -5374,7 +5571,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0533
+              "elapsed_seconds": 0.0473
             },
             "z3_proof": {
               "ok": true,
@@ -5398,7 +5595,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.3611
+              "elapsed_seconds": 0.3509
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5411,14 +5608,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_array_fill_loop_loop_invariant_preserved",
-            "rocq_sha256": "0f9db0f50b7f6581e81e1da9339404cc9005bfc9722eda5c59b391eb23fb5b44",
+            "rocq_sha256": "c641544588552a5f0f105cbb4f51cce5827f002d79482eebf159c80b8ce63c7f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4298,
+            "compile_seconds": 0.6016,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5456,7 +5654,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0192
+              "elapsed_seconds": 0.0205
             },
             "z3_proof": {
               "ok": true,
@@ -5479,7 +5677,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.014
+              "elapsed_seconds": 0.0143
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5493,7 +5691,7 @@
       "c_source_sha256": "c7039440ac34468af35e7a11814ed436a974c1d686ea843c2a87d3233e4e72fa",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 2.223,
+      "wp_elapsed_seconds": 2.2477,
       "wp_goals": {
         "proved": 59,
         "total": 59,
@@ -5517,10 +5715,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_free_slots_assert_rte_signed_overflow_2",
-            "rocq_sha256": "dd937734efce4933628137ce17c62945cb0132846087bc97538c73a2f8de0e2f",
+            "rocq_sha256": "ea717d9253f0d202dcefae58100968ec9222a9f189202358426b4d982d04ba21",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.7513,
+            "compile_seconds": 0.7375,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5557,7 +5756,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.012
+              "elapsed_seconds": 0.011
             },
             "z3_proof": {
               "ok": true,
@@ -5580,7 +5779,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0105
+              "elapsed_seconds": 0.0095
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5593,10 +5792,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_free_slots_assert_rte_signed_overflow",
-            "rocq_sha256": "273ab7f32a636f3c89951ff834ed05e1a4b838a3c90abd0d3b6fc3be601c7f1c",
+            "rocq_sha256": "8299cbabf6aae0345dc23479a86625b9b8e77c28dd30ec81039df578293777da",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4222,
+            "compile_seconds": 0.401,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5633,7 +5833,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0115
+              "elapsed_seconds": 0.011
             },
             "z3_proof": {
               "ok": true,
@@ -5656,7 +5856,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0099
+              "elapsed_seconds": 0.0094
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5669,14 +5869,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_init_assert_rte_mem_access_2",
-            "rocq_sha256": "265f40bec27dd92c48782115b63b4e0187ef7c4f5bdad4b291935a55486ed9f6",
+            "rocq_sha256": "4f902de196a872fa15fd8a6700ad961816b2f923d0eb269b9931c0b7829ec8e1",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.8089,
+            "compile_seconds": 0.619,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5716,7 +5917,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0383
+              "elapsed_seconds": 0.0374
             },
             "z3_proof": {
               "ok": true,
@@ -5740,7 +5941,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0541
+              "elapsed_seconds": 0.0523
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5753,14 +5954,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_init_assert_rte_mem_access_3",
-            "rocq_sha256": "0c02d2df333dc9e2dd9666ee17d066d8bb8ca3a22c17c549df72c44377fafc7a",
+            "rocq_sha256": "7cd6a47f9c3347b26f5abed9a6b39c70d9d89bfc26059c6b3d87d70d56b60428",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4359,
+            "compile_seconds": 0.4272,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5800,7 +6002,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.044
+              "elapsed_seconds": 0.038
             },
             "z3_proof": {
               "ok": true,
@@ -5824,7 +6026,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0637
+              "elapsed_seconds": 0.0578
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5837,14 +6039,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_init_assert_rte_mem_access",
-            "rocq_sha256": "7964e93385698fec97c6856a36a09f8fb724037fea4970a06a66898cb53c0e09",
+            "rocq_sha256": "50c6ece5762390453664fa781a166899066443adc0db8f9e83bd7e6472d571ba",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7547,
+            "compile_seconds": 0.4213,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5884,7 +6087,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0359
+              "elapsed_seconds": 0.0376
             },
             "z3_proof": {
               "ok": true,
@@ -5908,7 +6111,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0462
+              "elapsed_seconds": 0.0451
             },
             "alt_ergo_verdict": "valid"
           }
@@ -5921,14 +6124,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_mem_access_2",
-            "rocq_sha256": "d0a12b053c2cc30e38f8cc950becb02012f64a0c3deddc93f56e54150008a47c",
+            "rocq_sha256": "66035d1a41a162ea2e7d28bd1b514f7d2951e9963e6e7803cbaaf242bff7902c",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4459,
+            "compile_seconds": 0.4548,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -5968,7 +6172,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0411
+              "elapsed_seconds": 0.0407
             },
             "z3_proof": {
               "ok": true,
@@ -5992,7 +6196,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0782
+              "elapsed_seconds": 0.081
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6005,14 +6209,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_mem_access_4",
-            "rocq_sha256": "b702d6682ef378a4a37e55acb2e9fe86ee08715967e438b5e9ae96bf9a0d13c4",
+            "rocq_sha256": "24bdc93da4657020c8431460566ec7f78780907bc367c79995c7b4d6520fb367",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4504,
+            "compile_seconds": 0.4547,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6054,7 +6259,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0425
+              "elapsed_seconds": 0.0443
             },
             "z3_proof": {
               "ok": true,
@@ -6078,7 +6283,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.7457
+              "elapsed_seconds": 0.7157
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6091,14 +6296,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_mem_access_5",
-            "rocq_sha256": "7b9df461a1827a6482ae4abfbf17bc52a15d802d0c02e70541453a2bedc0cfcc",
+            "rocq_sha256": "7f7d1a2f6edb9549bca9927427dca66225c2e2d25a1638a4012a2df631f680f7",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7749,
+            "compile_seconds": 0.8271,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6138,7 +6344,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0414
+              "elapsed_seconds": 0.0449
             },
             "z3_proof": {
               "ok": true,
@@ -6162,7 +6368,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0592
+              "elapsed_seconds": 0.0611
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6175,14 +6381,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_mem_access_6",
-            "rocq_sha256": "03cd47a15939de814183ca612a393ae54de7da0c41fe097296bb8da66e8ed646",
+            "rocq_sha256": "193087cc20f4e86325a99c824d11a042f25053326676aba3a5405e9a666d1891",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4911,
+            "compile_seconds": 0.506,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6222,7 +6429,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0433
+              "elapsed_seconds": 0.0447
             },
             "z3_proof": {
               "ok": true,
@@ -6246,7 +6453,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0613
+              "elapsed_seconds": 0.062
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6259,14 +6466,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_mem_access",
-            "rocq_sha256": "aa4dd76f4d250c5fc39a7c2934c842cb50753525b22a0a9919b26028d782a553",
+            "rocq_sha256": "98ed2fa5b67b53a927e3235820ee0fcc66f68e60fa4665038c2e5bd134749283",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4345,
+            "compile_seconds": 0.4428,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6306,7 +6514,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0387
+              "elapsed_seconds": 0.0393
             },
             "z3_proof": {
               "ok": true,
@@ -6330,7 +6538,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0762
+              "elapsed_seconds": 0.0778
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6343,14 +6551,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_signed_overflow_2",
-            "rocq_sha256": "11d067339ec851134800bdefd6cde5832166d6f878ef5ee28ffc05023cd2ab8d",
+            "rocq_sha256": "c7ce0c8870cf92a5b1c737b17af884334db6ec69a9f6c46a1821f9b9e85b1468",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4668,
+            "compile_seconds": 0.4641,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6387,7 +6596,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0207
+              "elapsed_seconds": 0.0198
             },
             "z3_proof": {
               "ok": true,
@@ -6410,7 +6619,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0152
+              "elapsed_seconds": 0.0148
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6423,14 +6632,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_assert_rte_signed_overflow",
-            "rocq_sha256": "894fc61afba1ae9b4c6be8f7c57dc630cf45bc2af8b6851c39e2ce6f6e99dce4",
+            "rocq_sha256": "6ea4cbf2739cbc5f207d10ec796f16648934bb5d9bef8af7f546e76caa33394f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4316,
+            "compile_seconds": 0.4341,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6467,7 +6677,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0195
+              "elapsed_seconds": 0.0194
             },
             "z3_proof": {
               "ok": true,
@@ -6490,7 +6700,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0148
+              "elapsed_seconds": 0.0141
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6503,14 +6713,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_ensures_2",
-            "rocq_sha256": "89a48b178619b0c5035c836d55789ae42124236c7381a8f1ca11d9c392f01136",
+            "rocq_sha256": "324178f4ae913d6c964cd2947abc0c9393fec64b90a2769a0e8f279fafe66f7e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.5577,
+            "compile_seconds": 1.1523,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6549,7 +6760,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0824
+              "elapsed_seconds": 0.0548
             },
             "z3_proof": {
               "ok": true,
@@ -6574,7 +6785,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 1.1923
+              "elapsed_seconds": 0.9695
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6587,14 +6798,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_ensures_3",
-            "rocq_sha256": "f4fbd4bc1609a7dc2186aa65480c99f49ab54ad7b3556d79a96e101f099ce8ce",
+            "rocq_sha256": "1fc45d7438debff670b9190e1d9bec7ed1b547b90c6efd040aacfbec2e07a401",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.5665,
+            "compile_seconds": 1.4794,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6634,7 +6846,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0575
+              "elapsed_seconds": 0.0542
             },
             "z3_proof": {
               "ok": true,
@@ -6659,7 +6871,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.9564
+              "elapsed_seconds": 0.9883
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6672,14 +6884,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_ensures_4",
-            "rocq_sha256": "753916d9eb253e34a8af9ceee3957463ff2e063e93844877c0110ec2d938faf3",
+            "rocq_sha256": "e36ccb0f75387d41c91b8b86a8e4471e86716e2fab15597dfcc218e0b880f98a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.8566,
+            "compile_seconds": 0.8898,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6713,7 +6926,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0226
+              "elapsed_seconds": 0.0221
             },
             "z3_proof": {
               "ok": true,
@@ -6734,7 +6947,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0177
+              "elapsed_seconds": 0.0158
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6747,14 +6960,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_pop_ensures",
-            "rocq_sha256": "7a56d94c5856cdeaf1a3f28ad013d5e37702f21c8a19333a725d6f1f66a48f88",
+            "rocq_sha256": "8d8ee344bdb0cf4212e587920444360fc4c5cca3c56ace1b75e6f12601a1150f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.1644,
+            "compile_seconds": 1.1458,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6794,7 +7008,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0558
+              "elapsed_seconds": 0.0569
             },
             "z3_proof": {
               "ok": true,
@@ -6819,7 +7033,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 1.0157
+              "elapsed_seconds": 1.0187
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6832,14 +7046,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_mem_access_2",
-            "rocq_sha256": "69f9007bde2ede6ce0d9c7fbc001b042936320a7936aeebbbf5372fe8eab9c21",
+            "rocq_sha256": "4812faa65a6cd4ed8b8ab441c4de881a9f40d351a686b1f39ac8877aec9ff83a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7575,
+            "compile_seconds": 0.7694,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6879,7 +7094,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0398
+              "elapsed_seconds": 0.0399
             },
             "z3_proof": {
               "ok": true,
@@ -6903,7 +7118,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0678
+              "elapsed_seconds": 0.0669
             },
             "alt_ergo_verdict": "valid"
           }
@@ -6916,14 +7131,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_mem_access_3",
-            "rocq_sha256": "ed42805a67420136fac43b252fffbf2a56c4df21ab096742e9ec6ee1ecc46252",
+            "rocq_sha256": "c3735b827b321ea312d35825e157306512282c4ae05178a05e9d1e7ae4c0d5ae",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4365,
+            "compile_seconds": 0.6312,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -6965,7 +7181,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0423
+              "elapsed_seconds": 0.0424
             },
             "z3_proof": {
               "ok": true,
@@ -6989,7 +7205,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.6765
+              "elapsed_seconds": 0.6617
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7002,14 +7218,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_mem_access_4",
-            "rocq_sha256": "f5a1fc16e65c991268b1713bf4b5e26f17506423a99288f0e6f711487125cff5",
+            "rocq_sha256": "60b009465e6df7656d64fc22baefe65e1eef712241115f4a2f33e957ebc43ab2",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.9535,
+            "compile_seconds": 0.6751,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7049,7 +7266,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0446
+              "elapsed_seconds": 0.041
             },
             "z3_proof": {
               "ok": true,
@@ -7073,7 +7290,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0573
+              "elapsed_seconds": 0.0507
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7086,14 +7303,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_mem_access_5",
-            "rocq_sha256": "811bae488faf53ef5bc09f4376f5b28fd52d65d20ecc5825ba46acce4ca56807",
+            "rocq_sha256": "0da4c9abb1548b7246dc9bc803846e114efcb3db60726b541f7024841930f134",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5495,
+            "compile_seconds": 0.4974,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7133,7 +7351,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0456
+              "elapsed_seconds": 0.0423
             },
             "z3_proof": {
               "ok": true,
@@ -7157,7 +7375,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.068
+              "elapsed_seconds": 0.0536
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7170,14 +7388,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_mem_access",
-            "rocq_sha256": "3833a1833dd475da8fdde492135814e67a93e30352003e82113baed570bab1ae",
+            "rocq_sha256": "e4e84cbd23002db3a266af281753cd6aa66e84ebfd8d04790c34b9a8dbc2eac2",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5353,
+            "compile_seconds": 0.4427,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7217,7 +7436,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0434
+              "elapsed_seconds": 0.0385
             },
             "z3_proof": {
               "ok": true,
@@ -7241,7 +7460,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0681
+              "elapsed_seconds": 0.0638
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7254,14 +7473,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_signed_overflow_2",
-            "rocq_sha256": "c4b97483c89b5351e5d10977631747ccbf4266763983012346685fbf47bd3cea",
+            "rocq_sha256": "9250a66f573f55f26267b2a69779e70c1e9df5ebb21c06e13591693776e8e6cc",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7837,
+            "compile_seconds": 0.4625,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7298,7 +7518,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0199
+              "elapsed_seconds": 0.0201
             },
             "z3_proof": {
               "ok": true,
@@ -7321,7 +7541,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.015
+              "elapsed_seconds": 0.0144
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7334,14 +7554,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_assert_rte_signed_overflow",
-            "rocq_sha256": "d5a98d231e4d5c22960ab062f97f191b4bd09016ad7342079722f23f915f35b2",
+            "rocq_sha256": "e13924719a38e3e90fd8eb7786bd8e6bc42f4bd01804f074a7a7f8811ba8b6a8",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4992,
+            "compile_seconds": 0.4339,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7378,7 +7599,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0197
+              "elapsed_seconds": 0.0192
             },
             "z3_proof": {
               "ok": true,
@@ -7401,7 +7622,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0159
+              "elapsed_seconds": 0.0141
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7414,14 +7635,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_ensures_2",
-            "rocq_sha256": "9d3ec64f7a018f2b6beca0492714d67b7d1a48a03618a79ad63963908124c8ab",
+            "rocq_sha256": "4403b0a3df5dabc941eefc14949ab8ffddbe5a9d8fc61a44d787cfcc5aa80ce7",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.1093,
+            "compile_seconds": 1.0606,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7462,7 +7684,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0713
+              "elapsed_seconds": 0.0588
             },
             "z3_proof": {
               "ok": true,
@@ -7487,7 +7709,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 1.2133
+              "elapsed_seconds": 0.9193
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7500,14 +7722,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_ensures_3",
-            "rocq_sha256": "b13b9b7dd942f2940834421675e7a8aa4048120681cebd3a71678be824e5d488",
+            "rocq_sha256": "948327f301b8b34b3c3f1dc27eb84ad7682389b197928b144bb5599f1914967d",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.5391,
+            "compile_seconds": 1.4117,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7547,7 +7770,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0536
+              "elapsed_seconds": 0.0309
             },
             "z3_proof": {
               "ok": true,
@@ -7572,7 +7795,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 1.296
+              "elapsed_seconds": 0.8966
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7585,14 +7808,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_ensures_4",
-            "rocq_sha256": "8f42effb15327049ae678ea3b46c78fa78a441255db392f49587bfa94348303e",
+            "rocq_sha256": "64bb1dc066f994e69140e5b3767cdaecd3a01c3423762864ed50ab25ba640017",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.0706,
+            "compile_seconds": 0.8826,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7626,7 +7850,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0301
+              "elapsed_seconds": 0.023
             },
             "z3_proof": {
               "ok": true,
@@ -7647,7 +7871,7 @@
               "theory_breakdown": {},
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0182
+              "elapsed_seconds": 0.0146
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7660,14 +7884,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_ring_push_ensures",
-            "rocq_sha256": "8cfea25179b2836273fc92a04c79ada1c0703f78ad94c3389f912a9cf8d2a461",
+            "rocq_sha256": "e0544db3e468ea229ce2ed2ec9a9252794fd1646b8b82121cced0627549c4c9e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 1.8762,
+            "compile_seconds": 1.0634,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7707,7 +7932,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1492
+              "elapsed_seconds": 0.0544
             },
             "z3_proof": {
               "ok": true,
@@ -7732,7 +7957,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 2.0279
+              "elapsed_seconds": 0.8934
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7746,7 +7971,7 @@
       "c_source_sha256": "6f84eb116fb9d1cc1f2c9fc3d1f59a42603dca16422c8abf2fc4bef0c4d34b0a",
       "active_mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
       "wp_all_proved": true,
-      "wp_elapsed_seconds": 2.0556,
+      "wp_elapsed_seconds": 1.4295,
       "wp_goals": {
         "proved": 41,
         "total": 41,
@@ -7757,8 +7982,8 @@
         "unknown": 0
       },
       "vcs_emitted": 17,
-      "rocq_replayed": 12,
-      "smt_proof_checked": 5,
+      "rocq_replayed": 17,
+      "smt_proof_checked": 0,
       "uncertified": 0,
       "certified": true,
       "vcs": [
@@ -7770,13 +7995,14 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memcmp_assert_rte_mem_access_2",
-            "rocq_sha256": "f23bf83e7f9f869800580725cb40c5ecf3c46c241d0250efc8cf0948e5efdfe3",
+            "rocq_sha256": "d8e5e4dee4a22222f04dc501f6f8582b9b6993983e5c81496437b9a96336f494",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "linked",
               "region"
             ],
-            "compile_seconds": 0.8661,
+            "compile_seconds": 0.7612,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7814,7 +8040,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0226
+              "elapsed_seconds": 0.0197
             },
             "z3_proof": {
               "ok": true,
@@ -7837,7 +8063,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0199
+              "elapsed_seconds": 0.014
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7850,13 +8076,14 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memcmp_assert_rte_mem_access",
-            "rocq_sha256": "ee8424363f11224479fedb0457fbe3fbca8e0f46f2b77a02d13d30df183a4822",
+            "rocq_sha256": "489a4e9ef05a0f912538e9e3eb09de6644c22a4bc470770ef4875afb4b4e7c02",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "linked",
               "region"
             ],
-            "compile_seconds": 0.6122,
+            "compile_seconds": 0.4336,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7894,7 +8121,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0287
+              "elapsed_seconds": 0.0188
             },
             "z3_proof": {
               "ok": true,
@@ -7917,7 +8144,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0188
+              "elapsed_seconds": 0.0142
             },
             "alt_ergo_verdict": "valid"
           }
@@ -7930,13 +8157,14 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memcmp_assert_rte_signed_overflow_2",
-            "rocq_sha256": "a02e950a3254585ba73abbb1265b4f81707d7bb06eaf1eaa9fa915ab5c61d7ef",
+            "rocq_sha256": "cbc9f10ffcec4c4783bd19cb0088a94959166b26db571ee471767376df7f4ad1",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5496,
+            "compile_seconds": 0.4267,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -7973,7 +8201,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0209
+              "elapsed_seconds": 0.0185
             },
             "z3_proof": {
               "ok": true,
@@ -7996,7 +8224,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0165
+              "elapsed_seconds": 0.0135
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8009,13 +8237,14 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memcmp_assert_rte_signed_overflow_3",
-            "rocq_sha256": "5add8f7af66097332f463dcce5eab36da160cbb4dc9476df11aff32f22dc553e",
+            "rocq_sha256": "2a6aea87649f9272e762447dd22eaf13b8b2461f392337fbc787c1c0c7ad17ce",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "linked",
               "region"
             ],
-            "compile_seconds": 0.6352,
+            "compile_seconds": 0.4842,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8052,7 +8281,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0231
+              "elapsed_seconds": 0.0198
             },
             "z3_proof": {
               "ok": true,
@@ -8075,7 +8304,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0171
+              "elapsed_seconds": 0.0143
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8088,13 +8317,14 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memcmp_assert_rte_signed_overflow",
-            "rocq_sha256": "09ba44d008ddf636c2edea495a7ea8660197c63a1fabeb26066935ca1bc2ffb8",
+            "rocq_sha256": "ed987f6d5845bc2420e558c52c3c430a6535a660c77faea8a188933360a19df6",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "linked",
               "region"
             ],
-            "compile_seconds": 0.6383,
+            "compile_seconds": 0.4263,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8131,7 +8361,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0205
+              "elapsed_seconds": 0.0186
             },
             "z3_proof": {
               "ok": true,
@@ -8154,7 +8384,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0186
+              "elapsed_seconds": 0.0137
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8162,14 +8392,24 @@
         {
           "vc_name": "fc_memcmp_ensures",
           "smt2_sha256": "905cd074212297ef1852bd1893f25493c2b2b769c07478802747ed7dd36a1b5a",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_fc_memcmp_ensures",
+            "rocq_sha256": "db0bbf3c37fa85f5f9170e0027b2f942d280c5323fef072bea070d6bdc7b5948",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3903,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/19_showcase_mem_primitives/vc_check/vc_fc_memcmp_ensures.v\", line 89, characters 0-4:\nError:  (in proof vc_fc_memcmp_ensures): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.438,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -8194,7 +8434,7 @@
               "errors": [
                 "non_unsat_verdict:unknown"
               ],
-              "elapsed_seconds": 0.0499
+              "elapsed_seconds": 0.0406
             },
             "z3_proof": {
               "ok": true,
@@ -8217,7 +8457,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 1.4201
+              "elapsed_seconds": 1.1266
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8225,14 +8465,24 @@
         {
           "vc_name": "fc_memcmp_loop_invariant_2_preserved",
           "smt2_sha256": "8fcfde55ccfe2240bd7858e9c45d15d6e1aea677d5210c5f9f67759e8d10d6d3",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_fc_memcmp_loop_invariant_2_preserved",
+            "rocq_sha256": "043db63bff67a709e2f02a7fc9156eff8331a4fda6b5a89b5f80b4de92fe196b",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.4309,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/19_showcase_mem_primitives/vc_check/vc_fc_memcmp_loop_invariant_2_preserved.v\", line 89, characters 0-4:\nError:\n (in proof vc_fc_memcmp_loop_invariant_2_preserved): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.8548,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -8257,7 +8507,7 @@
               "errors": [
                 "non_unsat_verdict:unknown"
               ],
-              "elapsed_seconds": 0.0385
+              "elapsed_seconds": 0.0355
             },
             "z3_proof": {
               "ok": true,
@@ -8280,7 +8530,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0219
+              "elapsed_seconds": 0.0182
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8288,14 +8538,24 @@
         {
           "vc_name": "fc_memcmp_loop_invariant_3_preserved",
           "smt2_sha256": "03b681562f608f388941a83cfb12f10e271c08988031c8eace33685ddd75cde1",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_fc_memcmp_loop_invariant_3_preserved",
+            "rocq_sha256": "e18d1a44ba6c9550297c9f68b67e68e93c954a5c1fcc48a1b3ac6946372670d8",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
+            "uninterpreted_params": [
+              "linked",
+              "region"
+            ],
             "compile_seconds": 0.6863,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/19_showcase_mem_primitives/vc_check/vc_fc_memcmp_loop_invariant_3_preserved.v\", line 89, characters 0-4:\nError:\n (in proof vc_fc_memcmp_loop_invariant_3_preserved): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -8320,7 +8580,7 @@
               "errors": [
                 "non_unsat_verdict:unknown"
               ],
-              "elapsed_seconds": 0.0376
+              "elapsed_seconds": 0.0348
             },
             "z3_proof": {
               "ok": true,
@@ -8343,7 +8603,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 1.4617
+              "elapsed_seconds": 1.2458
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8356,13 +8616,14 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memcmp_loop_invariant_preserved",
-            "rocq_sha256": "4c929e2569f328252d469460210a1c7816b582ffb092fd6fd8baaaac699e9007",
+            "rocq_sha256": "63a1ae11a8b796f8f0f34d69cda420240ab592ea1b1617ebc3267ce0b99c42ca",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "linked",
               "region"
             ],
-            "compile_seconds": 0.4924,
+            "compile_seconds": 0.8043,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8400,7 +8661,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0214
+              "elapsed_seconds": 0.02
             },
             "z3_proof": {
               "ok": true,
@@ -8423,7 +8684,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0154
+              "elapsed_seconds": 0.0145
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8436,14 +8697,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memset_assert_rte_mem_access",
-            "rocq_sha256": "a3096431590ff1942a15809c05f3608e9ad7525333a2dda10a6d401835ba3623",
+            "rocq_sha256": "864269f1961fe400bc2e778987772b55cb05a9809b55bf0148340349e57e91f1",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.78,
+            "compile_seconds": 0.4254,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8488,7 +8750,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0473
+              "elapsed_seconds": 0.0448
             },
             "z3_proof": {
               "ok": true,
@@ -8512,7 +8774,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.1173
+              "elapsed_seconds": 0.1079
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8525,14 +8787,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memset_assert_rte_signed_overflow",
-            "rocq_sha256": "a28b26b2ac6aefed99d9af0a877db3bfa443c6d5f7ab0a7a4cddf40eded3cd7c",
+            "rocq_sha256": "b76cd1e34c7843657595cddfc03fa60011f228df1320e05042c5d1f2ae908012",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.5695,
+            "compile_seconds": 0.497,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8569,7 +8832,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0203
+              "elapsed_seconds": 0.0191
             },
             "z3_proof": {
               "ok": true,
@@ -8592,7 +8855,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0155
+              "elapsed_seconds": 0.014
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8600,14 +8863,25 @@
         {
           "vc_name": "fc_memset_ensures",
           "smt2_sha256": "9fed389953bc4c434a280c6c56ffba7dad0deab30a8b8f2fe97148e3fe6e9523",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_fc_memset_ensures",
+            "rocq_sha256": "14d343824caf225c8163162a9a8bfdd32c52308e67fcf47fc35265dbacc3af0e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.3325,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/19_showcase_mem_primitives/vc_check/vc_fc_memset_ensures.v\", line 90, characters 0-4:\nError:  (in proof vc_fc_memset_ensures): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.4355,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -8642,7 +8916,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0483
+              "elapsed_seconds": 0.0427
             },
             "z3_proof": {
               "ok": true,
@@ -8665,7 +8939,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0183
+              "elapsed_seconds": 0.0154
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8678,14 +8952,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memset_loop_assigns_part3",
-            "rocq_sha256": "e1ad5b3fa0c1ef5563dd53b39d63ab7212d3040766de0a0d6427351b274ef1ab",
+            "rocq_sha256": "f5ceefe7ef4c6889dc6ad512af2184cd45d72f759120364c39c1966e4e70074a",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.6915,
+            "compile_seconds": 0.4361,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8728,7 +9003,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0521
+              "elapsed_seconds": 0.0476
             },
             "z3_proof": {
               "ok": true,
@@ -8752,7 +9027,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.3163
+              "elapsed_seconds": 0.2811
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8760,14 +9035,25 @@
         {
           "vc_name": "fc_memset_loop_invariant_2_preserved",
           "smt2_sha256": "1857732b4111f9f8abe99cba418d98ada204f4fb91dff81476e2ed7f90185000",
-          "certification_tier": "smt_proof_checked",
+          "certification_tier": "rocq_replayed",
           "tier1_rocq": {
-            "ok": false,
-            "stage": "coqc",
+            "ok": true,
+            "stage": "verified",
             "theorem_name": "vc_fc_memset_loop_invariant_2_preserved",
+            "rocq_sha256": "c12512ae4e846d3f5ee360090ed6656192a44ba7f4648f2b9e96d490214ca94e",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
-            "compile_seconds": 0.5184,
-            "error": "File \"/tmp/wp_proofcheck_rwcsprgu/bench/19_showcase_mem_primitives/vc_check/vc_fc_memset_loop_invariant_2_preserved.v\", line 90, characters 0-4:\nError:\n (in proof vc_fc_memset_loop_invariant_2_preserved): Attempt to save an incomplete proof\n(there are remaining open goals)."
+            "uninterpreted_params": [
+              "binit",
+              "linked",
+              "region"
+            ],
+            "compile_seconds": 0.6371,
+            "assumption_class": "closed",
+            "axioms_used": [],
+            "unexpected_axioms": [],
+            "admitted_count": 0,
+            "error": ""
           },
           "tier2_smt_cert": {
             "ok": true,
@@ -8801,7 +9087,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0505
+              "elapsed_seconds": 0.0468
             },
             "z3_proof": {
               "ok": true,
@@ -8825,7 +9111,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.3582
+              "elapsed_seconds": 0.3471
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8838,14 +9124,15 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_fc_memset_loop_invariant_preserved",
-            "rocq_sha256": "b7f863385d186aca5e2c05f7dc9b57aa5db9dc9b83b0c9ee2a156690763887f1",
+            "rocq_sha256": "bcede414a3263d81094bfd68b3012c3342e05d31194633570d721988f389e56f",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [
               "binit",
               "linked",
               "region"
             ],
-            "compile_seconds": 0.7777,
+            "compile_seconds": 0.618,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8883,7 +9170,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0201
+              "elapsed_seconds": 0.0202
             },
             "z3_proof": {
               "ok": true,
@@ -8906,7 +9193,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0146
+              "elapsed_seconds": 0.0155
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8919,10 +9206,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_mem_span_end_assert_rte_signed_overflow_2",
-            "rocq_sha256": "1c3abc9ab596543e17b7f186dafcfb7815ff524b3f343726e2c876fb95ea3d9d",
+            "rocq_sha256": "b5580a6b915006702c15a36721d37265dedd1acb5f67b82381f25e251ef6e6b6",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4182,
+            "compile_seconds": 0.4078,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -8958,7 +9246,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0119
+              "elapsed_seconds": 0.0115
             },
             "z3_proof": {
               "ok": true,
@@ -8981,7 +9269,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0105
+              "elapsed_seconds": 0.0092
             },
             "alt_ergo_verdict": "valid"
           }
@@ -8994,10 +9282,11 @@
             "ok": true,
             "stage": "verified",
             "theorem_name": "vc_mem_span_end_assert_rte_signed_overflow",
-            "rocq_sha256": "264f6b4b4f322271186e96f2eee4b587b6624fca86501440f03d7a249207392f",
+            "rocq_sha256": "fca5bdd5b0e3698b5df02337b074623fcce381b76713b6414368950d007c3a3b",
+            "target_invariance_checked": true,
             "uses_reals_or_floats": false,
             "uninterpreted_params": [],
-            "compile_seconds": 0.4238,
+            "compile_seconds": 0.4035,
             "assumption_class": "closed",
             "axioms_used": [],
             "unexpected_axioms": [],
@@ -9033,7 +9322,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.013
+              "elapsed_seconds": 0.0114
             },
             "z3_proof": {
               "ok": true,
@@ -9056,7 +9345,7 @@
               },
               "final_false_derived": true,
               "errors": [],
-              "elapsed_seconds": 0.0099
+              "elapsed_seconds": 0.0095
             },
             "alt_ergo_verdict": "valid"
           }
@@ -9074,7 +9363,7 @@
       "wp_proved": 3,
       "wp_total": 4,
       "unproved_vcs_rejected_by_both_tiers": 1,
-      "elapsed_seconds": 5.9744,
+      "elapsed_seconds": 5.7097,
       "reason": "WP left 1/4 goals unproved; 1 VC(s) rejected by both Tier 1 Rocq and Tier 2 SMT cert checkers."
     },
     {
@@ -9086,7 +9375,7 @@
       "wp_proved": 4,
       "wp_total": 6,
       "unproved_vcs_rejected_by_both_tiers": 2,
-      "elapsed_seconds": 5.8196,
+      "elapsed_seconds": 5.729,
       "reason": "WP left 2/6 goals unproved; 2 VC(s) rejected by both Tier 1 Rocq and Tier 2 SMT cert checkers."
     },
     {
@@ -9098,7 +9387,7 @@
       "wp_proved": 3,
       "wp_total": 4,
       "unproved_vcs_rejected_by_both_tiers": 1,
-      "elapsed_seconds": 5.947,
+      "elapsed_seconds": 5.8343,
       "reason": "WP left 1/4 goals unproved; 1 VC(s) rejected by both Tier 1 Rocq and Tier 2 SMT cert checkers."
     },
     {
@@ -9121,7 +9410,8 @@
         "missing_qed_terminator"
       ],
       "axiom_hygiene_violations": [
-        "forbidden_rocq_construct:axiom"
+        "forbidden_rocq_construct:axiom",
+        "missing_target_invariance_check"
       ],
       "print_assumptions_rejected": true,
       "unexpected_axioms_caught": [
@@ -9163,6 +9453,18 @@
         "[rocq:missing_in_rocq] cint.mlw: MLW axiom `Cint.bogus_injected_hole` has no matching Theorem/Lemma in `CintRealization.v` module `Cint`"
       ],
       "reason": "Wave 1 `mlw_sync` pre-flight gate rejected injected `.mlw` axiom immediately before any VC ran."
+    },
+    {
+      "case_id": "neg_shadowed_vc_target",
+      "category": "rocq_target_shadowing",
+      "description": "Helper block hijacks notation or shadows predicate to make a false VC trivially provable",
+      "rejected": true,
+      "notation_hygiene_violations": [
+        "forbidden_rocq_construct:notation"
+      ],
+      "constr_eq_kernel_rejected": true,
+      "coqc_error_excerpt": "File \"/tmp/wp_proofcheck_hqwlc90w/negative_runs/neg_shadowed_vc_target/shadowed_target.v\", line 23, characters 2-15:\nError: Tactic failure: Not equal.",
+      "reason": "Static hygiene gate rejected injected Notation, and live Rocq 9.2 `constr_eq` in `__wp_target_invariance` rejected predicate shadowing even when `Qed.` succeeded."
     }
   ]
 }
