@@ -1381,17 +1381,29 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "164-overflow",
+     "164-negzero",
+     "164-nan"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_cfloat_mlw_nan_false",
-   "impact": null,
+   "impact": "soundness",
    "issue": 164,
    "issue_source": "issue-body",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1507,17 +1519,29 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "164-overflow",
+     "164-negzero",
+     "164-nan"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_cfloat_mlw_neg0_false",
-   "impact": null,
+   "impact": "soundness",
    "issue": 164,
    "issue_source": "issue-body",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1633,17 +1657,29 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "164-overflow",
+     "164-negzero",
+     "164-nan"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_cfloat_mlw_overflow_false",
-   "impact": null,
+   "impact": "soundness",
    "issue": 164,
    "issue_source": "issue-body",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1759,17 +1795,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "165-signnan"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "flt_cfloat_mlw_sign_nan_false",
-   "impact": null,
+   "impact": "soundness",
    "issue": 165,
    "issue_source": "issue-body",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {

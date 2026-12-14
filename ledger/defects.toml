@@ -115,3 +115,18 @@ reading = """
 #4 names `Float_interval.backward_cast` on a Double -> Single cast of [-inf..+inf] that drops both
 infinities. The row's `op` is `backward_cast`, its description the same cast and interval, and its
 Frama-C output [-DBL_MAX..+DBL_MAX]."""
+
+# Read on 2026-12-14, for the cases of #2 and #7 (ledger/package_cases.toml): the two probe rows carry
+# no issue, no catalog row names them with one, and no issue body names their ids.
+[stages.ival-verified.issues.bug_c_rem]
+issue = 2
+reading = """
+#2 names `Int_interval.c_rem` (int_interval.ml:641) and the witness `c_rem [1..10] [-10..0]`, for which
+Frama-C returns Bottom. The row's description is the same call on the same intervals, with the same
+Bottom result."""
+
+[stages.offsetmap-verified.issues.bug_update_itv_isotropic]
+issue = 7
+reading = """
+#7 names `V_Offsetmap.update_itv_with_rem` at offsetmap.ml:1666 and 1683, skipping topification on
+weak isotropic writes. The row's description names the same function and the same two lines."""

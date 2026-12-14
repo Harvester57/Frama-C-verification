@@ -10,17 +10,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "191-exists"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_exists_conjunct_dropped",
-   "impact": null,
+   "impact": "soundness",
    "issue": 191,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -164,17 +174,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "182-floatlit"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_float_literal_trunc",
-   "impact": null,
+   "impact": "soundness",
    "issue": 182,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {

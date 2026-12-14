@@ -1124,3 +1124,407 @@ run_checks = [
 ]
 otherwise = 'spec-disagreement'
 note = 'Valid only under -wp-model +real, which the WP manual calls unsound. 0x1.8p1f is 3, exact in float and in the reals, so the value 0 WP reads does not come from rounding.'
+
+# ================================================================ cases of 2026-12-14
+# Written for the 13 issues that carried `soundness` with no case (drafted by delegated sessions,
+# each judged by package_runs.judge before it was merged here; run by package_runs.py).
+
+# ---------------------------------------------------------------- packages 98, 109 and 199: issues #2, #7 and #124
+
+[[case]]
+id = '2-crem'
+issue = 2
+package = 98
+case = 'c_rem'
+rule = 'monitor-accepts'
+rows = ['ival-verified:bug_c_rem']
+driver = '98/2-crem-driver.c'
+frama_c = ['-no-unicode', '-e-acsl', '2-crem-driver.c', '-then-last', '-print']
+frama_c_checks = [
+  { kind = 'regex', pattern = '\(unsigned int\)\(x % __gen_e_acsl_y\w*\) \* 3000000U\b|\(?x % __gen_e_acsl_y\w*\)? \* 3000000\b' },
+]
+commands = [
+  ['e-acsl-gcc', '-q', '-c', '-o', 'mon.frama.c', '-O', 'mon', '2-crem-driver.c'],
+  ['bash', '-c', 'ulimit -c 0; ./mon.e-acsl'],
+  ['bash', '-c', 'ulimit -c 0; ./mon.e-acsl control'],
+]
+run_checks = [
+  { kind = 'contains', text = 'x=1000000000: y in [-1000000, -1] with (x % y) * 3000000 < 0: 0, least product 0' },
+]
+otherwise = 'api-invariant'
+note = "The package reaches c_rem through E-ACSL only (Eva removes 0 from a C divisor before calling it), so the case follows the E-ACSL row. The frama-c check asks that the instrumented code multiply x % y by 3000000 in 32-bit int or unsigned int, not in long or GMP; the plain -e-acsl command stands for e-acsl-gcc's defaults, whose extra options (-constfold, -machdep gcc_x86_64) would otherwise count as opt-ins. One monitor, built by e-acsl-gcc with its defaults, runs twice: with no argument it passes the false assertion 'target' (the package case) and runs to its end; with an argument it reports the false control assertion over -1000000 <= y < -1, whose loop interval does not end at 0. The native run computes every product in long long and finds none negative. Without the E-ACSL route the defect is a kernel library function returning Bottom for a non-empty result, shown by the stage's OCaml probe: api-invariant. The stage row ival-verified:bug_c_rem is tied to #2 by a reviewed `issues` entry of ledger/defects.toml."
+[case.command_checks]
+"0" = [{ kind = 'exit_zero' }]
+"1" = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = 'after assertion target over -1000000 <= y < 0' },
+  { kind = 'contains', text = 'end of main' },
+  { kind = 'absent', text = 'Assertion failed' },
+  { kind = 'absent', text = 'no sound verdict' },
+]
+"2" = [
+  { kind = 'exit_nonzero' },
+  { kind = 'contains', text = 'before assertion control over -1000000 <= y < -1' },
+  { kind = 'contains', text = 'Error: Assertion failed: The failing predicate is: control:' },
+  { kind = 'absent', text = 'after assertion control' },
+]
+
+# ---------------------------------------------------------------- package 109 (kernel Offsetmap, through Eva)
+
+[[case]]
+id = '7-isotropic'
+issue = 7
+package = 109
+case = 'isotropic'
+rule = 'run-violates'
+rows = ['offsetmap-verified:bug_update_itv_isotropic']
+driver = '109/7-isotropic-driver.c'
+frama_c = ['-no-unicode', '-eva', '7-isotropic-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Assertion ("7-isotropic-driver.c", line 40)' },
+  { kind = 'contains', text = '[  Valid  ] Assertion ("7-isotropic-driver.c", line 51)' },
+]
+run_checks = [
+  { kind = 'contains', text = 'idx=0 v8=240 (v8 == 0 || v8 == 255)=0' },
+  { kind = 'contains', text = 'idx=0 v7=112 (v7 == 0 || v7 == 127)=0' },
+]
+otherwise = 'api-invariant'
+note = "The C part of the package, under default Eva: both assertions on the bit-fields are Valid; the run reads the volatile k as 0, a value Eva admits, and prints the fields 240 and 112. Bit-field allocation is implementation-defined (C11 6.7.2.1p11); the witness uses gcc and clang's x86_64 layout, low-order bit first. The package's OCaml probe calls V_Offsetmap.update directly; without the C route the defect is a kernel library function under-approximating its result: api-invariant. The stage row offsetmap-verified:bug_update_itv_isotropic is tied to #7 by a reviewed `issues` entry of ledger/defects.toml."
+
+# ---------------------------------------------------------------- package 199 (Eva logic evaluation)
+
+[[case]]
+id = '124-usespec'
+issue = 124
+package = 199
+case = 'usespec'
+rule = 'run-violates'
+driver = '199/124-usespec-driver.c'
+frama_c = ['-no-unicode', '-eva', '-eva-use-spec', 'f', '124-usespec-driver.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("124-usespec-driver.c", line 14)' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '124-usespec-driver.c', '-then', '-report']
+frama_c_2_checks = [
+  { kind = 'contains', text = 'function f: postcondition got status invalid' },
+]
+run_checks = [
+  { kind = 'contains', text = 'after call f: old_g=0 g=1 (g == old_g)=0' },
+]
+otherwise = 'spec-disagreement'
+note = "Package 199's usespec file and command: under -eva-use-spec f the ensures g == \\old(g) of f is reported Valid with no hypothesis, while the body, which Eva does not analyse, increments g; the run prints g == old_g + 1. The control is the issue's own: without -eva-use-spec Eva analyses the body and reports the postcondition invalid. The issue notes that emitting a status under -eva-use-spec is an upstream design choice and that the defect is the empty hypothesis list; if the rule is not met, that disagreement is what remains: spec-disagreement."
+
+# ---------------------------------------------------------------- packages 187, 188 and 189: issues #201, #203, #205, #209, #210 and #440
+
+[[case]]
+id = '201-i2f-q'
+issue = 201
+package = 187
+case = 'i2f'
+rule = 'printer-diff'
+driver = '187/201-i2f-driver.c'
+frama_c = ['-no-unicode', '-constfold', '201-i2f-driver.c', '-print', '-ocode', '201-i2f-printed.c']
+frama_c_checks = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = '[kernel] Parsing 201-i2f-driver.c (with preprocessing)' },
+]
+commands = [
+  ['gcc', '-std=c11', '-pedantic-errors', '-fsyntax-only', '201-i2f-driver.c'],
+  ['clang', '-std=c11', '-pedantic-errors', '-fsyntax-only', '201-i2f-driver.c'],
+]
+programs = ['201-i2f-driver.c', '201-i2f-printed.c']
+requires_extension = "the enumerator is not an integer constant expression (C11 6.6p6: its cast converts to float); gcc and clang fold it as an extension (C11 6.6p10)"
+otherwise = 'soundness_outside_iso_c'
+note = "Item q of the i2f part. Without -constfold the printed program prints q = 1 like the source (probe of 2026-12-14): the front end does not fold the enumerator, and -eva evaluates Q1 with its own cast (#440's site, as read in cabs2cil.ml and evaluation.ml at 9cc2d11373). -constfold folds the read of Q1 with Cil.constFold and the printed program prints q = 0. The commands record that gcc and clang reject the enumerator under -std=c11 -pedantic-errors."
+[case.command_checks]
+"0" = [{ kind = 'exit_nonzero' }]
+"1" = [{ kind = 'exit_nonzero' }]
+
+[[case]]
+id = '440-i2f-f'
+issue = 440
+package = 187
+case = 'i2f'
+rule = 'run-violates'
+stage = 'fval-verified'
+driver = '187/440-i2f-driver.c'
+frama_c = ['-no-unicode', '-eva', '440-i2f-driver.c']
+frama_c_checks = [
+  { kind = 'contains', text = 'fl IN {18014398509481984}' },
+  { kind = 'contains', text = 'nl IN {18014398509481984}' },
+]
+run_checks = [
+  { kind = 'contains', text = 'fl = 18014400656965632' },
+  { kind = 'contains', text = 'nl = 18014400656965632' },
+]
+otherwise = 'api-invariant'
+note = "Item f of the i2f part, plus the conversion of a non-const global, which no constant folder reaches. Base C11 6.3.1.4p2 allows either neighbour; Annex F (IEC 60559, owner ruling on floating point) fixes the nearest, 0x1.000002p+54. No defect row carries #440, hence stage. The otherwise class is api-invariant: without the run, what remains is Fc_float.of_integer's result excluding the exact value."
+
+[[case]]
+id = '210-logic'
+issue = 210
+package = 187
+case = 'logic'
+rule = 'printer-diff'
+driver = '187/210-logic-driver.c'
+frama_c = ['-no-unicode', '-keep-logical-operators', '-constfold', '210-logic-driver.c', '-print', '-ocode', '210-logic-printed.c']
+frama_c_checks = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = '[kernel] Parsing 210-logic-driver.c (with preprocessing)' },
+]
+programs = ['210-logic-driver.c', '210-logic-printed.c']
+otherwise = 'spec-disagreement'
+note = "-constfold rewrites the AST, so the program Frama-C prints is the normalised program; the source prints a = 1 b = 1 c = 1. If the printed program does not differ, what remains is Frama-C's reading of the expressions disagreeing with C11 6.5.13p3 and 6.5.14p3."
+
+[[case]]
+id = '203-index'
+issue = 203
+package = 188
+case = 'index'
+rule = 'printer-diff'
+driver = '188/203-index-driver.c'
+frama_c = ['-no-unicode', '-constfold', '203-index-driver.c', '-print', '-ocode', '203-index-printed.c']
+frama_c_checks = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = '[kernel] Parsing 203-index-driver.c (with preprocessing)' },
+]
+programs = ['203-index-driver.c', '203-index-printed.c']
+otherwise = 'spec-disagreement'
+note = "The in-bounds reads with a non-constant index (tab[j], m2[1][j]): the source prints a = 20 c = 4. nd is 0 in the runs, so oob() is not called. The out-of-bounds read is case 203-index-oob."
+
+[[case]]
+id = '203-index-oob'
+issue = 203
+package = 188
+case = 'index'
+rule = 'missing-alarm'
+driver = '188/203-index-driver.c'
+frama_c = ['-no-unicode', '-constfold', '-eva', '-cpp-extra-args=-DCASE_oob', '203-index-driver.c']
+frama_c_checks = [
+  { kind = 'absent', text = '[eva:alarm] 203-index-driver.c:16:' },
+  { kind = 'contains', text = '0 alarms generated by the analysis.' },
+]
+frama_c_2 = ['-no-unicode', '-eva', '-cpp-extra-args=-DCASE_oob', '203-index-driver.c']
+frama_c_2_checks = [
+  { kind = 'contains', text = '[eva:alarm] 203-index-driver.c:16:' },
+]
+variants = [[], ['-DCASE_oob']]
+clean_variants = [0]
+ub_variants = [1]
+target = '203-index-driver.c:16:'
+report = 'out of bounds'
+otherwise = 'precision'
+note = "The read tab[5] that -constfold replaces by 0 (C11 6.5.6p8). Frama-C reads nd as volatile in both commands; the control without -constfold reports the alarm at line 16."
+
+[[case]]
+id = '205-desig'
+issue = 205
+package = 189
+case = 'desig'
+rule = 'printer-diff'
+driver = '189/205-desig-driver.c'
+frama_c = ['-no-unicode', '205-desig-driver.c', '-print', '-ocode', '205-desig-printed.c']
+frama_c_checks = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = '[kernel] Parsing 205-desig-driver.c (with preprocessing)' },
+]
+programs = ['205-desig-driver.c', '205-desig-printed.c']
+otherwise = 'spec-disagreement'
+note = "cabs2cil builds the initializers, so the printed program is the normalised one, on the default command. The expected 0 rests on C11 6.7.9p19 (a later initializer for a subobject overrides an earlier one for part of it), as gcc and clang read it."
+
+[[case]]
+id = '209-packed'
+issue = 209
+package = 189
+case = 'packed'
+rule = 'printer-diff'
+driver = '189/209-packed-driver.c'
+frama_c = ['-no-unicode', '209-packed-driver.c', '-print', '-ocode', '209-packed-printed.c']
+frama_c_checks = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = '[kernel] Parsing 209-packed-driver.c (with preprocessing)' },
+]
+programs = ['209-packed-driver.c', '209-packed-printed.c']
+requires_extension = "__attribute__((packed)) is a GNU extension; ISO C has no packed structures"
+otherwise = 'soundness_outside_iso_c'
+note = "The printed program shows the layout only where the front end folds it: offsetof (__builtin_offsetof, through Cil.bitsOffset) gives ob1 and ob2; sizeof stays symbolic and the printed structures keep the packed attribute, so gcc and clang lay them out again."
+
+# ---------------------------------------------------------------- package 187: a second case of #201, on a strict ISO C driver
+
+[[case]]
+id = '201-i2f-constfold'
+issue = 201
+package = 187
+case = 'i2f-constfold'
+rule = 'printer-diff'
+driver = '187/440-i2f-driver.c'
+frama_c = ['-no-unicode', '-constfold', '440-i2f-driver.c', '-print', '-ocode', '201-i2f-constfold-printed.c']
+frama_c_checks = [{ kind = 'exit_zero' }]
+programs = ['440-i2f-driver.c', '201-i2f-constfold-printed.c']
+otherwise = 'precision'
+note = "Added after 201-i2f-q, whose witness needs an enumerator that is not an integer constant expression (a GNU extension), fell under requires_extension. #201's code site is Cil.constFold, reached under -constfold; on the strict ISO C driver of #440 (a global float initialised from a long long constant) the program -constfold prints sets the float to 18014398509481984 where the source gives 18014400656965632. First run as a drafting probe (probe-440-f-constfold), then written here unchanged except for its id and the name of the printed file. otherwise: a constant folded to a neighbouring float is a precision loss when no program shows it."
+
+# ---------------------------------------------------------------- package 193: issues #164 and #165
+
+[[case]]
+id = '164-overflow'
+issue = 164
+package = 193
+case = 'cfloat_conv'
+rule = 'closed-false'
+rows = ['wp-qed-verified:flt_cfloat_mlw_overflow_false']
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo,z3,cvc5', '-wp-print', '193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c", line 4)' },
+]
+programs = ['d164_overflow.c']
+run_checks = [
+  { kind = 'contains', text = '__STDC_IEC_559__=1' },
+  { kind = 'contains', text = 'lo=340282346638528859811704183484516925440.0 hi=340282356779733661637539395458142568448.0' },
+  { kind = 'contains', text = 'requires: d=0x1.fffffe8p+127 lo<d=1 d<hi=1' },
+  { kind = 'contains', text = 'r=(float)d=0x1.fffffep+127 isfinite=1 isinf=0 r==FLT_MAX=1' },
+  { kind = 'contains', text = 'overflow_gap_false returned normally (ensures \false violated)' },
+]
+note = 'The package file and command, with -wp-print. overflow_gap_false ensures \false; d = 0x1.fffffe8p127 meets both requires, whose bounds the run prints in the decimal text of the annotation, and the function returns with the finite FLT_MAX (round to nearest), so the post-condition is violated. The program includes the WP input as is. RTE would guard only the narrowing (float)d (plugins/rte/src/visit.ml), and its result is finite. No otherwise: if the proof or the run stops showing the falsity, the case gives no class.'
+
+[[case]]
+id = '164-negzero'
+issue = 164
+package = 193
+case = 'cfloat_conv'
+rule = 'closed-false'
+rows = ['wp-qed-verified:flt_cfloat_mlw_neg0_false']
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo,z3,cvc5', '-wp-print', '193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c", line 16)' },
+]
+programs = ['d164_negzero.c']
+run_checks = [
+  { kind = 'contains', text = '__STDC_IEC_559__=1' },
+  { kind = 'contains', text = 'requires: x==0.0f=1 signbit(x)=1 y==0.0f=1 signbit(y)=0' },
+  { kind = 'contains', text = 'asserts: x==y=1 signbit((double)x)=1 signbit((double)y)=0' },
+  { kind = 'contains', text = 'neg_zero_cast_false returned normally (ensures \false violated)' },
+]
+note = 'The package file and command, with -wp-print. neg_zero_cast_false ensures \false; x = -0.0f and y = +0.0f meet both requires, the widening conversions keep the signs (both assertions hold) and the function returns, so the post-condition is violated. The program includes the WP input as is; RTE guards no widening conversion. No otherwise: if the proof or the run stops showing the falsity, the case gives no class.'
+
+[[case]]
+id = '164-nan'
+issue = 164
+package = 193
+case = 'cfloat_conv'
+rule = 'closed-false'
+rows = ['wp-qed-verified:flt_cfloat_mlw_nan_false']
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo,z3,cvc5', '-wp-print', '193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("193-wp-cfloat-and-why3-float-soundness-and-crash-cfloat-conv.c", line 27)' },
+]
+programs = ['d164_nan.c']
+run_checks = [
+  { kind = 'contains', text = '__STDC_IEC_559__=1' },
+  { kind = 'contains', text = 'requires: isnan(x)=1' },
+  { kind = 'contains', text = 'nan_cast_not_nan returned: isnan(result)=1 (ensures !\is_NaN(\result) violated: 1)' },
+]
+note = 'The package file and command, with -wp-print. nan_cast_not_nan ensures !\is_NaN(\result) under requires \is_NaN(x); a quiet NaN from NAN meets the precondition and its widening conversion is a NaN (C11 F.3), so the post-condition is violated. The post-condition is not \false: it is judged by closed-false, as 168-2drev, because the defect is a cfloat.mlw axiom and that rule checks the WP model. RTE guards no widening conversion. No otherwise: if the proof or the run stops showing the falsity, the case gives no class.'
+
+[[case]]
+id = '165-signnan'
+issue = 165
+package = 193
+case = 'sign_nan'
+rule = 'closed-false'
+driver = '193/193-wp-cfloat-and-why3-float-soundness-and-crash-sign-nan.c'
+frama_c = ['-no-unicode', '-wp', '-wp-cache', 'none', '-wp-prover', 'qed,alt-ergo,z3,cvc5', '-wp-print', '193-wp-cfloat-and-why3-float-soundness-and-crash-sign-nan.c', '-then', '-report']
+frama_c_checks = [
+  { kind = 'contains', text = '[  Valid  ] Post-condition ("193-wp-cfloat-and-why3-float-soundness-and-crash-sign-nan.c", line 3)' },
+]
+programs = ['d165_signnan.c']
+run_checks = [
+  { kind = 'contains', text = '__STDC_IEC_559__=1' },
+  { kind = 'contains', text = 'requires: isnan(x)=1' },
+  { kind = 'contains', text = 'f returned normally (ensures \false violated)' },
+]
+note = 'The package file and command, with -wp-print. f ensures \false under requires \is_NaN(x); a quiet NaN from NAN meets the precondition, f has no C statement and returns, so the post-condition is violated. The program includes the WP input as is. No otherwise: if the proof or the run stops showing the falsity, the case gives no class.'
+
+# ---------------------------------------------------------------- packages 51 and 24 (E-ACSL): issues #182 and #191
+
+[[case]]
+id = '182-floatlit'
+issue = 182
+package = 51
+case = 'float-literal'
+rule = 'monitor-accepts'
+driver = '51/182-floatlit-driver.c'
+frama_c = ['-no-unicode', '-e-acsl', '182-floatlit-driver.c', '-then-last', '-print']
+frama_c_checks = [
+  { kind = 'contains', text = 'name = "under_test"' },
+  { kind = 'contains', text = '__e_acsl_assert((double)f != 0.10000000149,' },
+]
+commands = [
+  ['e-acsl-gcc', '-q', '-c', '-X', '-o', '182-under-test.frama.c', '-O', '182-under-test', '182-floatlit-driver.c'],
+  ['sh', '-c', 'ulimit -c 0; exec ./182-under-test.e-acsl'],
+  ['e-acsl-gcc', '-q', '-c', '-X', '-E', '-DCONTROL', '-o', '182-control.frama.c', '-O', '182-control', '182-floatlit-driver.c'],
+  ['sh', '-c', 'ulimit -c 0; exec ./182-control.e-acsl'],
+]
+run_checks = [{ kind = 'contains', text = 'f == 0.1f: 1' }]
+otherwise = 'precision'
+note = 'The annotation under test, f != 0.1f, is false when f == 0.1f, which the native runs print. Its E-ACSL monitor compares (double)f with 0.10000000149, the literal printed with 12 digits, and accepts the run; the control f == 0.5f, false on the same run, is reported by the same monitor. e-acsl-gcc runs with its defaults (-c is its default, -X skips the uninstrumented build, -q only lowers message levels; the control build adds -E -DCONTROL). Without the accepting run, what is left is the truncated literal, which rejects the true f == 0.1f (package 51, eacsl_annot): precision, as for 376-cp2 of the same printer.'
+[case.command_checks]
+"0" = [{ kind = 'exit_zero' }]
+"1" = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = 'f == 0.1f: 1' },
+  { kind = 'contains', text = 'end of main' },
+  { kind = 'absent', text = 'Assertion failed' },
+]
+"2" = [{ kind = 'exit_zero' }]
+"3" = [
+  { kind = 'exit_nonzero' },
+  { kind = 'contains', text = 'f == 0.1f: 1' },
+  { kind = 'contains', text = '182-floatlit-driver.c:12: Error: Assertion failed:' },
+  { kind = 'contains', text = 'The failing predicate is: control:' },
+  { kind = 'absent', text = 'end of main' },
+]
+
+# ---------------------------------------------------------------- package 24 (E-ACSL guarded \exists)
+
+[[case]]
+id = '191-exists'
+issue = 191
+package = 24
+case = 'exists-conjunct'
+rule = 'monitor-accepts'
+driver = '24/191-exists-driver.c'
+frama_c = ['-no-unicode', '-e-acsl', '191-exists-driver.c', '-then-last', '-print']
+frama_c_checks = [
+  { kind = 'contains', text = 'name = "under_test"' },
+  { kind = 'contains', text = '__e_acsl_assert(__gen_e_acsl_exists,' },
+  { kind = 'contains', text = 'if (! (__gen_e_acsl_i >= 0)) ;' },
+]
+commands = [
+  ['e-acsl-gcc', '-q', '-c', '-X', '-o', '191-under-test.frama.c', '-O', '191-under-test', '191-exists-driver.c'],
+  ['sh', '-c', 'ulimit -c 0; exec ./191-under-test.e-acsl'],
+  ['e-acsl-gcc', '-q', '-c', '-X', '-E', '-DCONTROL', '-o', '191-control.frama.c', '-O', '191-control', '191-exists-driver.c'],
+  ['sh', '-c', 'ulimit -c 0; exec ./191-control.e-acsl'],
+]
+run_checks = [{ kind = 'contains', text = 'size = 2, witnesses: 0' }]
+otherwise = 'spec-disagreement'
+note = 'The annotation under test, \exists integer i; 0 <= i < size && i == 100 && i >= 0, is false when size == 2; the native runs count its witnesses in [0, size) and print 0. Its E-ACSL monitor tests only the last conjunct i >= 0 in the loop and accepts the run; the control is the same predicate with the two conjuncts swapped, false on the same run, and the same monitor reports it. The bound is a program variable, as in package 24, so that the run prints the state that makes the annotation false. e-acsl-gcc runs with its defaults (-c is its default, -X skips the uninstrumented build, -q only lowers message levels; the control build adds -E -DCONTROL). Without the accepting run, what is left is a monitor that checks a different predicate from the ACSL one: spec-disagreement.'
+[case.command_checks]
+"0" = [{ kind = 'exit_zero' }]
+"1" = [
+  { kind = 'exit_zero' },
+  { kind = 'contains', text = 'size = 2, witnesses: 0' },
+  { kind = 'contains', text = 'end of main' },
+  { kind = 'absent', text = 'Assertion failed' },
+]
+"2" = [{ kind = 'exit_zero' }]
+"3" = [
+  { kind = 'exit_nonzero' },
+  { kind = 'contains', text = 'size = 2, witnesses: 0' },
+  { kind = 'contains', text = '191-exists-driver.c:17: Error: Assertion failed:' },
+  { kind = 'contains', text = 'The failing predicate is: control:' },
+  { kind = 'absent', text = 'end of main' },
+]

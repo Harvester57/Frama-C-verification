@@ -70,17 +70,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "7-isotropic"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-14, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",
    "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_update_itv_isotropic",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 7,
+   "issue_source": "adapter",
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -113,8 +123,12 @@
    "stage_script_calls": [],
    "title": "update_itv_with_rem (offsetmap.ml:1666,1683) computes off-by-one new_node_size and skips topification on weak isotropic write over [4..11]->{255}, dropping 240 (0xF0)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

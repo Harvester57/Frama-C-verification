@@ -70,17 +70,27 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "2-crem"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the stage's differential script was replayed on 2026-12-14, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
    "evidence_state": "stage-replay",
    "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_c_rem",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 2,
+   "issue_source": "adapter",
+   "reachability": "default",
    "reproducer": {
     "commands": [],
     "exec": [],
@@ -113,8 +123,12 @@
    "stage_script_calls": [],
    "title": "c_rem [1..10] [-10..0]: Frama-C returns Bottom despite 1 rem (-3) = 1",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "soundness",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

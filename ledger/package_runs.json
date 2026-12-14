@@ -68,6 +68,59 @@
    "shown_by": "two-runs: two clean runs",
    "why": "frama-c checks True, clean True, outputs differ True"
   },
+  "124-usespec": {
+   "case": "usespec",
+   "control_passed": true,
+   "driver_sha256": "c21f9d52ac894da3f97bc4f9d90011fa4c8e3a3abcf9be74eb9eb88a61645008",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "29466f55c4e8bf170dee5057e1b1659e67799d0dde9f45807f8eba10b6656d33"
+   },
+   "frama_c_2": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0
+   },
+   "impact": "soundness",
+   "issue": 124,
+   "met": true,
+   "opt_in": [
+    "-eva-use-spec"
+   ],
+   "package": 199,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "37bfba75bf875721603abf7c9f195fa4acf50c0f1f4e08ae976f13110218b192"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "37bfba75bf875721603abf7c9f195fa4acf50c0f1f4e08ae976f13110218b192"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "37bfba75bf875721603abf7c9f195fa4acf50c0f1f4e08ae976f13110218b192"
+    }
+   },
+   "reach": "non-default",
+   "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
+   "why": "frama-c checks True, all programs built and clean True, run checks True, control run True"
+  },
   "125-perbhv": {
    "case": "perbhv",
    "control_passed": true,
@@ -810,6 +863,195 @@
    "shown_by": "closed-false: argument",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
   },
+  "164-nan": {
+   "case": "cfloat_conv",
+   "control_passed": true,
+   "driver_sha256": "f7d8f92eff03fee25b4cbef47e3c6c8536931c6167f39ed77265b123c15fb276",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "0504b0b2276323e4a98ba6aa278d50b4cd8001a91c6c6d1531a064b8576d332c"
+   },
+   "impact": "soundness",
+   "issue": 164,
+   "met": true,
+   "opt_in": [],
+   "package": 193,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "140db5423db343bbfe4699a872526527d34b0af9407241152b6b4bb474e5115c"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "140db5423db343bbfe4699a872526527d34b0af9407241152b6b4bb474e5115c"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "140db5423db343bbfe4699a872526527d34b0af9407241152b6b4bb474e5115c"
+    }
+   },
+   "reach": "default",
+   "rows": [
+    "wp-qed-verified:flt_cfloat_mlw_nan_false"
+   ],
+   "rule": "closed-false",
+   "shown_by": "closed-false: run",
+   "why": "frama-c checks True, model Typed unsound False, falsity shown True"
+  },
+  "164-negzero": {
+   "case": "cfloat_conv",
+   "control_passed": true,
+   "driver_sha256": "f7d8f92eff03fee25b4cbef47e3c6c8536931c6167f39ed77265b123c15fb276",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "2795498e273dee41466294cedf17b78fb738eac40681f19ecbc6dd0c6b8159c8"
+   },
+   "impact": "soundness",
+   "issue": 164,
+   "met": true,
+   "opt_in": [],
+   "package": 193,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "782aae2f696944632af2941d1e0d8bfca929e972ca2e2e41c23a67c3a4118feb"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "782aae2f696944632af2941d1e0d8bfca929e972ca2e2e41c23a67c3a4118feb"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "782aae2f696944632af2941d1e0d8bfca929e972ca2e2e41c23a67c3a4118feb"
+    }
+   },
+   "reach": "default",
+   "rows": [
+    "wp-qed-verified:flt_cfloat_mlw_neg0_false"
+   ],
+   "rule": "closed-false",
+   "shown_by": "closed-false: run",
+   "why": "frama-c checks True, model Typed unsound False, falsity shown True"
+  },
+  "164-overflow": {
+   "case": "cfloat_conv",
+   "control_passed": true,
+   "driver_sha256": "f7d8f92eff03fee25b4cbef47e3c6c8536931c6167f39ed77265b123c15fb276",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "3f66b26eae3d3a9381fa8f1b152b5b7875d22cbffa7d6e7f63bed1d5d6f284c1"
+   },
+   "impact": "soundness",
+   "issue": 164,
+   "met": true,
+   "opt_in": [],
+   "package": 193,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "a226d750fd7c961719ec36cc221001ee9a5de997d3aad0816170995f1eec1085"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "a226d750fd7c961719ec36cc221001ee9a5de997d3aad0816170995f1eec1085"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "a226d750fd7c961719ec36cc221001ee9a5de997d3aad0816170995f1eec1085"
+    }
+   },
+   "reach": "default",
+   "rows": [
+    "wp-qed-verified:flt_cfloat_mlw_overflow_false"
+   ],
+   "rule": "closed-false",
+   "shown_by": "closed-false: run",
+   "why": "frama-c checks True, model Typed unsound False, falsity shown True"
+  },
+  "165-signnan": {
+   "case": "sign_nan",
+   "control_passed": true,
+   "driver_sha256": "f6f269f87963a6271fd6a78d4df7f23ee6fd28df784f94f704a47faf50e5343d",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "a400776c963b2dd5bb5c0c2b764d939f341f4a7fc483867d77c6d9b595b335ee"
+   },
+   "impact": "soundness",
+   "issue": 165,
+   "met": true,
+   "opt_in": [],
+   "package": 193,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "ed1082c85024eeeaf6157217b68d0d7215bc23870f8d5916e7175942c0c69cd6"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "ed1082c85024eeeaf6157217b68d0d7215bc23870f8d5916e7175942c0c69cd6"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "ed1082c85024eeeaf6157217b68d0d7215bc23870f8d5916e7175942c0c69cd6"
+    }
+   },
+   "reach": "default",
+   "rule": "closed-false",
+   "shown_by": "closed-false: run",
+   "why": "frama-c checks True, model Typed unsound False, falsity shown True"
+  },
   "166-rounddir": {
    "case": "round_directed",
    "control_passed": true,
@@ -1352,6 +1594,165 @@
    "rule": "closed-false",
    "shown_by": "closed-false: command",
    "why": "frama-c checks True, model Typed unsound False, falsity shown True"
+  },
+  "182-floatlit": {
+   "case": "float-literal",
+   "commands": [
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": -6
+    }
+   ],
+   "control_passed": true,
+   "driver_sha256": "06dd62bbc1df0c664a7a98fc819503e238eed837d091e3734413061a6866f501",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "f0a98c9013cc65152fef73c496dc238e3284c80ad2a4931d1943e04c74156d6b"
+   },
+   "impact": "soundness",
+   "issue": 182,
+   "met": true,
+   "opt_in": [],
+   "package": 51,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "edfa04860990eb4fe9cbe9f051fba279598c5b166f83235417dcecf89ae44445"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "edfa04860990eb4fe9cbe9f051fba279598c5b166f83235417dcecf89ae44445"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "edfa04860990eb4fe9cbe9f051fba279598c5b166f83235417dcecf89ae44445"
+    }
+   },
+   "reach": "default",
+   "rule": "monitor-accepts",
+   "shown_by": "monitor-accepts: the instrumented run and a clean native run",
+   "why": "frama-c checks True, monitor checks True, native runs clean True, run checks True"
+  },
+  "191-exists": {
+   "case": "exists-conjunct",
+   "commands": [
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": -6
+    }
+   ],
+   "control_passed": true,
+   "driver_sha256": "211d6cb6a98103ca5e01827e8cb1c02ec4eebe40aa116b54bc835dad93f93f08",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "3e0e92e7292f6e7757f2734aa296df2b297029dc442cac98a42b2f070f85cd23"
+   },
+   "impact": "soundness",
+   "issue": 191,
+   "met": true,
+   "opt_in": [],
+   "package": 24,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "7a3cab9462c6e0154a896c23309969254ac8f4491d5cc633c13faab019d0d596"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "7a3cab9462c6e0154a896c23309969254ac8f4491d5cc633c13faab019d0d596"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "7a3cab9462c6e0154a896c23309969254ac8f4491d5cc633c13faab019d0d596"
+    }
+   },
+   "reach": "default",
+   "rule": "monitor-accepts",
+   "shown_by": "monitor-accepts: the instrumented run and a clean native run",
+   "why": "frama-c checks True, monitor checks True, native runs clean True, run checks True"
   },
   "192-typedef-f1": {
    "case": "typedef",
@@ -2139,6 +2540,81 @@
    "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
+  "2-crem": {
+   "case": "c_rem",
+   "commands": [
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": -6
+    }
+   ],
+   "control_passed": true,
+   "driver_sha256": "551ebe0e801007b0dd40cc1ba0508bee74cb56b9577376ab1561757a76095ecf",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "c1173154fbe74fc8b91b5f8870093b1256742c304a1e2dc1ea07c05efc77bcc5"
+   },
+   "impact": "soundness",
+   "issue": 2,
+   "met": true,
+   "opt_in": [],
+   "package": 98,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "9ad6c15415e9b3088251746df07ece99b645793890b6f734470ee4a7bf708c59"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "9ad6c15415e9b3088251746df07ece99b645793890b6f734470ee4a7bf708c59"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "9ad6c15415e9b3088251746df07ece99b645793890b6f734470ee4a7bf708c59"
+    }
+   },
+   "reach": "default",
+   "rows": [
+    "ival-verified:bug_c_rem"
+   ],
+   "rule": "monitor-accepts",
+   "shown_by": "monitor-accepts: the instrumented run and a clean native run",
+   "why": "frama-c checks True, monitor checks True, native runs clean True, run checks True"
+  },
   "200-absorb-and": {
    "case": "absorb",
    "control_passed": true,
@@ -2557,6 +3033,157 @@
    "shown_by": "missing-alarm: first sanitizer report at the operation",
    "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
+  "201-i2f-constfold": {
+   "case": "i2f-constfold",
+   "control_passed": true,
+   "driver_sha256": "f3948990816d922dc5e73b004953a4ad6e7d904854b5036d8d0a82fca6e8ca53",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "d38032a60df57610565191761cb0b83d6c66cc80849f12a082f880810433b130"
+   },
+   "impact": "soundness",
+   "issue": 201,
+   "met": true,
+   "opt_in": [
+    "-constfold"
+   ],
+   "package": 187,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "bb1d6a489fa36d322e60ffdb8a67d0c642687b4327ff379525ec8caa76bc6393"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "bb1d6a489fa36d322e60ffdb8a67d0c642687b4327ff379525ec8caa76bc6393"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "bb1d6a489fa36d322e60ffdb8a67d0c642687b4327ff379525ec8caa76bc6393"
+    },
+    "p1.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "de57b5cefaa40c479b3b13309de2db341775ef5df52af02195b9cf933a795b1a"
+    },
+    "p1.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "de57b5cefaa40c479b3b13309de2db341775ef5df52af02195b9cf933a795b1a"
+    },
+    "p1.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "de57b5cefaa40c479b3b13309de2db341775ef5df52af02195b9cf933a795b1a"
+    }
+   },
+   "reach": "non-default",
+   "rule": "printer-diff",
+   "shown_by": "printer-diff: the printed program run",
+   "why": "frama-c checks True, clean True, outputs differ True"
+  },
+  "201-i2f-q": {
+   "case": "i2f",
+   "commands": [
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 1
+    },
+    {
+     "checks": [
+      true
+     ],
+     "exit_code": 1
+    }
+   ],
+   "control_passed": true,
+   "driver_sha256": "47d4d9b8f7a827e28f6b57490d33168e50c17cf85d5b97dd06efb16070f9ab07",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "3692717acd9b7d4c9d6f6fac3388554d12a3daec00e2edc3c7d8ebb6963faa3a"
+   },
+   "impact": "soundness_outside_iso_c",
+   "issue": 201,
+   "met": false,
+   "opt_in": [
+    "-constfold"
+   ],
+   "package": 187,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "81d1abb45f0660cfdfe35a0a3c8d404f153235b01d1d709aa5f67d3f22e36ed5"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "81d1abb45f0660cfdfe35a0a3c8d404f153235b01d1d709aa5f67d3f22e36ed5"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "81d1abb45f0660cfdfe35a0a3c8d404f153235b01d1d709aa5f67d3f22e36ed5"
+    },
+    "p1.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "704aa36f9757eb9aeb150787f857baf6fe59b002a623060649e2cccdd32eebcd"
+    },
+    "p1.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "704aa36f9757eb9aeb150787f857baf6fe59b002a623060649e2cccdd32eebcd"
+    },
+    "p1.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "704aa36f9757eb9aeb150787f857baf6fe59b002a623060649e2cccdd32eebcd"
+    }
+   },
+   "reach": "non-default",
+   "rule": "printer-diff",
+   "shown_by": null,
+   "why": "frama-c checks True, clean True, outputs differ True; not ISO C: the enumerator is not an integer constant expression (C11 6.6p6: its cast converts to float); gcc and clang fold it as an extension (C11 6.6p10)"
+  },
   "202-hexfloat": {
    "case": "hexfloat",
    "control_passed": true,
@@ -2602,6 +3229,150 @@
    "rule": "run-violates",
    "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True"
+  },
+  "203-index": {
+   "case": "index",
+   "control_passed": true,
+   "driver_sha256": "f63dfa0379973c66577d3268b7834d0fac193d6b73cf556f17e4bd8982f5d94d",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "ad0cdebde955d90ae7a552ddaf5f206bada52470100427c641afe5343d6b14d2"
+   },
+   "impact": "soundness",
+   "issue": 203,
+   "met": true,
+   "opt_in": [
+    "-constfold"
+   ],
+   "package": 188,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p1.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "97cf308ab10e2d80e24d8937897bb42ed440ceb17bc548e691565b0af047cb08"
+    },
+    "p1.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "97cf308ab10e2d80e24d8937897bb42ed440ceb17bc548e691565b0af047cb08"
+    },
+    "p1.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "97cf308ab10e2d80e24d8937897bb42ed440ceb17bc548e691565b0af047cb08"
+    }
+   },
+   "reach": "non-default",
+   "rule": "printer-diff",
+   "shown_by": "printer-diff: the printed program run",
+   "why": "frama-c checks True, clean True, outputs differ True"
+  },
+  "203-index-oob": {
+   "case": "index",
+   "control_passed": true,
+   "driver_sha256": "f63dfa0379973c66577d3268b7834d0fac193d6b73cf556f17e4bd8982f5d94d",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "09e267603b721d7c0692b4a0759ae4b795f4bd9773aacf07039fb9f814087b55"
+   },
+   "frama_c_2": {
+    "checks": [
+     true
+    ],
+    "exit_code": 0
+   },
+   "impact": "soundness",
+   "issue": 203,
+   "met": true,
+   "opt_in": [
+    "-constfold"
+   ],
+   "package": 188,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v1.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 2,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v1.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": false,
+     "first_report": "203-index-driver.c:16:24: runtime error: index 5 out of bounds for type 'const int[3]'",
+     "run_rc": 1,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    },
+    "p0.v1.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": false,
+     "first_report": "203-index-driver.c:16:27: runtime error: index 5 out of bounds for type 'int [3]'",
+     "run_rc": 1,
+     "stdout_sha256": "517e2f4cec99af916f33ce16572b1a08fd434b0755e59b529023fb2f396ca271"
+    }
+   },
+   "reach": "non-default",
+   "rule": "missing-alarm",
+   "shown_by": "missing-alarm: first sanitizer report at the operation",
+   "why": "frama-c checks True, clean prefix True, first reports at target 2, elsewhere 0, control run True"
   },
   "204-volatile": {
    "case": "volatile",
@@ -2695,6 +3466,210 @@
    "rule": "access-count",
    "shown_by": "access-count: observable access counted in the assembly",
    "why": "frama-c checks True, access counts True, control run True"
+  },
+  "205-desig": {
+   "case": "desig",
+   "control_passed": true,
+   "driver_sha256": "d90a2b17aa187aa8c3438208ff0943efba28fbf1bc8ca572c10eea731add1ab3",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "f4b4425e5b86d239e62bebfa2ec5c8ef08c8f10fe7e50391c4f457beb19e7fdb"
+   },
+   "impact": "soundness",
+   "issue": 205,
+   "met": true,
+   "opt_in": [],
+   "package": 189,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "0f30ce761dbe3ba0b40c5fc39995cc346cb57ef8260298ccc7c2c287b7f38f7c"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "0f30ce761dbe3ba0b40c5fc39995cc346cb57ef8260298ccc7c2c287b7f38f7c"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "0f30ce761dbe3ba0b40c5fc39995cc346cb57ef8260298ccc7c2c287b7f38f7c"
+    },
+    "p1.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "4746867819aeb31bded499a49d13611aaf6d99657c2871e798fd528a97f5a368"
+    },
+    "p1.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "4746867819aeb31bded499a49d13611aaf6d99657c2871e798fd528a97f5a368"
+    },
+    "p1.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "4746867819aeb31bded499a49d13611aaf6d99657c2871e798fd528a97f5a368"
+    }
+   },
+   "reach": "default",
+   "rule": "printer-diff",
+   "shown_by": "printer-diff: the printed program run",
+   "why": "frama-c checks True, clean True, outputs differ True"
+  },
+  "209-packed": {
+   "case": "packed",
+   "control_passed": true,
+   "driver_sha256": "98e15d96fd1630050f0aa58768620720182d032e9beadf08f694da7bbd8a0ba5",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "74ee754f030b656b9afb2ddcbd6c354ec23c2ee2b9e504454851a855bbb0c2cf"
+   },
+   "impact": "soundness_outside_iso_c",
+   "issue": 209,
+   "met": false,
+   "opt_in": [],
+   "package": 189,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "66773b3e888fb30e96b7b7366735a5b81dc14d592f836cef6a09cad72b351dc5"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "66773b3e888fb30e96b7b7366735a5b81dc14d592f836cef6a09cad72b351dc5"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "66773b3e888fb30e96b7b7366735a5b81dc14d592f836cef6a09cad72b351dc5"
+    },
+    "p1.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "b7d8f071df481c97c079631a67cec365067e5f23046687a666859e9f2a8c488e"
+    },
+    "p1.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "b7d8f071df481c97c079631a67cec365067e5f23046687a666859e9f2a8c488e"
+    },
+    "p1.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "b7d8f071df481c97c079631a67cec365067e5f23046687a666859e9f2a8c488e"
+    }
+   },
+   "reach": "default",
+   "rule": "printer-diff",
+   "shown_by": null,
+   "why": "frama-c checks True, clean True, outputs differ True; not ISO C: __attribute__((packed)) is a GNU extension; ISO C has no packed structures"
+  },
+  "210-logic": {
+   "case": "logic",
+   "control_passed": true,
+   "driver_sha256": "ca4595db778cd7002d7eabdad5447c98c14ab2963deac362c7ba41304dafff0d",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "a6e3ed060f03f47cbd01823776491001bae1f4feb4989cd619b0f5c8e19cb901"
+   },
+   "impact": "soundness",
+   "issue": 210,
+   "met": true,
+   "opt_in": [
+    "-constfold",
+    "-keep-logical-operators"
+   ],
+   "package": 187,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "43cbb297d67a05d662e4eae4924c8cb1d350523dd9f56be0b4b5d49252e24b9f"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "43cbb297d67a05d662e4eae4924c8cb1d350523dd9f56be0b4b5d49252e24b9f"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "43cbb297d67a05d662e4eae4924c8cb1d350523dd9f56be0b4b5d49252e24b9f"
+    },
+    "p1.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "d956202225faaf688154d4ba15ff4dc676bd647be8858cbb6e98371dd1cb5c60"
+    },
+    "p1.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "d956202225faaf688154d4ba15ff4dc676bd647be8858cbb6e98371dd1cb5c60"
+    },
+    "p1.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "d956202225faaf688154d4ba15ff4dc676bd647be8858cbb6e98371dd1cb5c60"
+    }
+   },
+   "reach": "non-default",
+   "rule": "printer-diff",
+   "shown_by": "printer-diff: the printed program run",
+   "why": "frama-c checks True, clean True, outputs differ True"
   },
   "211-wchar": {
    "case": "wchar",
@@ -3115,6 +4090,102 @@
    "rule": "run-violates",
    "shown_by": "run-violates: a clean run",
    "why": "frama-c checks True, all programs built and clean True, run checks True, control run True"
+  },
+  "440-i2f-f": {
+   "case": "i2f",
+   "control_passed": true,
+   "driver_sha256": "f3948990816d922dc5e73b004953a4ad6e7d904854b5036d8d0a82fca6e8ca53",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "564fffd56134156152195f5694acdfb7c90aa044fabdeb55c1dd36eef01c50f6"
+   },
+   "impact": "soundness",
+   "issue": 440,
+   "met": true,
+   "opt_in": [],
+   "package": 187,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "bb1d6a489fa36d322e60ffdb8a67d0c642687b4327ff379525ec8caa76bc6393"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "bb1d6a489fa36d322e60ffdb8a67d0c642687b4327ff379525ec8caa76bc6393"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "bb1d6a489fa36d322e60ffdb8a67d0c642687b4327ff379525ec8caa76bc6393"
+    }
+   },
+   "reach": "default",
+   "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
+   "stage": "fval-verified",
+   "why": "frama-c checks True, all programs built and clean True, run checks True"
+  },
+  "7-isotropic": {
+   "case": "isotropic",
+   "control_passed": true,
+   "driver_sha256": "64b1273f996bceb6cad1e0316eba2e55b6cca09f82ff6b3f7ff2fb580b82f8f9",
+   "evidence": "cli",
+   "frama_c": {
+    "checks": [
+     true,
+     true
+    ],
+    "exit_code": 0,
+    "output_sha256": "996d535c9b444e5e7906772e79ba7c399752b5add0a80e96492025a1777d275a"
+   },
+   "impact": "soundness",
+   "issue": 7,
+   "met": true,
+   "opt_in": [],
+   "package": 109,
+   "programs": {
+    "p0.v0.clang-msan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "35983b075f11a31cc4d7c57e703df7f2731cd694c614df0bc167635d40f3e459"
+    },
+    "p0.v0.clang-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "35983b075f11a31cc4d7c57e703df7f2731cd694c614df0bc167635d40f3e459"
+    },
+    "p0.v0.gcc-ub-asan": {
+     "build_rc": 0,
+     "clean": true,
+     "first_report": null,
+     "run_rc": 0,
+     "stdout_sha256": "35983b075f11a31cc4d7c57e703df7f2731cd694c614df0bc167635d40f3e459"
+    }
+   },
+   "reach": "default",
+   "rows": [
+    "offsetmap-verified:bug_update_itv_isotropic"
+   ],
+   "rule": "run-violates",
+   "shown_by": "run-violates: a clean run",
+   "why": "frama-c checks True, all programs built and clean True, run checks True"
   }
  },
  "image": {
@@ -3132,6 +4203,18 @@
    "reach": "non-default",
    "shown_by": [
     "two-runs: two clean runs"
+   ]
+  },
+  "124": {
+   "cases": [
+    "124-usespec"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run"
    ]
   },
   "125": {
@@ -3282,6 +4365,32 @@
     "closed-false: argument"
    ]
   },
+  "164": {
+   "cases": [
+    "164-overflow",
+    "164-negzero",
+    "164-nan"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
+  },
+  "165": {
+   "cases": [
+    "165-signnan"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "closed-false: run"
+   ]
+  },
   "166": {
    "cases": [
     "166-rounddir"
@@ -3426,6 +4535,30 @@
     "closed-false: command"
    ]
   },
+  "182": {
+   "cases": [
+    "182-floatlit"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "monitor-accepts: the instrumented run and a clean native run"
+   ]
+  },
+  "191": {
+   "cases": [
+    "191-exists"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "monitor-accepts: the instrumented run and a clean native run"
+   ]
+  },
   "192": {
    "cases": [
     "192-typedef-f1",
@@ -3481,6 +4614,18 @@
     "missing-alarm: first sanitizer report at the operation"
    ]
   },
+  "2": {
+   "cases": [
+    "2-crem"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "monitor-accepts: the instrumented run and a clean native run"
+   ]
+  },
   "200": {
    "cases": [
     "200-absorb-mul",
@@ -3498,6 +4643,19 @@
     "missing-alarm: first sanitizer report at the operation"
    ]
   },
+  "201": {
+   "cases": [
+    "201-i2f-q",
+    "201-i2f-constfold"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "printer-diff: the printed program run"
+   ]
+  },
   "202": {
    "cases": [
     "202-hexfloat"
@@ -3510,6 +4668,20 @@
     "run-violates: a clean run"
    ]
   },
+  "203": {
+   "cases": [
+    "203-index",
+    "203-index-oob"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "missing-alarm: first sanitizer report at the operation",
+    "printer-diff: the printed program run"
+   ]
+  },
   "204": {
    "cases": [
     "204-volatile"
@@ -3520,6 +4692,42 @@
    "reach": "non-default",
    "shown_by": [
     "access-count: observable access counted in the assembly"
+   ]
+  },
+  "205": {
+   "cases": [
+    "205-desig"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "printer-diff: the printed program run"
+   ]
+  },
+  "209": {
+   "cases": [
+    "209-packed"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [
+    "soundness_outside_iso_c"
+   ],
+   "reach": "default",
+   "shown_by": []
+  },
+  "210": {
+   "cases": [
+    "210-logic"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "printer-diff: the printed program run"
    ]
   },
   "211": {
@@ -3603,6 +4811,30 @@
    "evidence": "cli",
    "impact": "soundness",
    "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
+  },
+  "440": {
+   "cases": [
+    "440-i2f-f"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run"
+   ]
+  },
+  "7": {
+   "cases": [
+    "7-isotropic"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "default",
    "shown_by": [
     "run-violates: a clean run"
    ]
@@ -6779,5 +8011,5 @@
    "tree": "f796548e0a74aec2045eb1582a29f2e70ee4aea6"
   }
  },
- "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases. The exit codes of package 194 were copied from the rc files of its runs (repro-stock.rc: 1, repro-patched.rc: 0), and the stock exit code of package 80 from the last line of its log (exit=1), by the assembly script. Case 125-usespec was added later the same day and run alone by package_runs.py (stage, then run --parts cases with cases.json reduced to that case) on the same image; its folder and the hash of its driver were copied into this run directory."
+ "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases. The exit codes of package 194 were copied from the rc files of its runs (repro-stock.rc: 1, repro-patched.rc: 0), and the stock exit code of package 80 from the last line of its log (exit=1), by the assembly script. Case 125-usespec was added later the same day and run alone by package_runs.py (stage, then run --parts cases with cases.json reduced to that case) on the same image; its folder and the hash of its driver were copied into this run directory. The 17 cases added on 2026-12-14 (2-crem to 191-exists) were run the same way, together, by package_runs.py (stage, then run --parts cases with cases.json reduced to them) on the same image; their folders and the hashes of their staged files were copied into this run directory."
 }

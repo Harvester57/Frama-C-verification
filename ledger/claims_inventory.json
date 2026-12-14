@@ -1337,7 +1337,7 @@
    "formula": "hand-written catalog rows that quote no ledger row and cite one issue that ledger rows carry",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 106
+   "value": 107
   },
   "catalog.rows_quoting_a_ledger_row": {
    "formula": "hand-written catalog rows that quote the identifier of a row of the defect ledger",
@@ -1349,7 +1349,7 @@
    "formula": "hand-written catalog rows whose matched ledger rows all carry the same computed classification",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 37
+   "value": 48
   },
   "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
    "formula": "field `pillars.compcert_cert.fc_certc_passed`",
@@ -2711,20 +2711,20 @@
    "formula": "issues of the snapshot named by a row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 428
+   "value": 431
   },
   "defects.issues_reached_by_no_row": {
    "formula": "issues of the snapshot named by no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 16
+   "value": 13
   },
   "defects.issues_reached_by_no_row.numbers": {
    "formula": "numbers of the issues of the snapshot that no row names",
    "kind": "computed",
    "source": "ledger/summary.json",
    "value": {
-    "numbers": "1 2 3 5 6 7 23 180 181 298 420 421 440 441 442 444"
+    "numbers": "1 3 5 6 23 180 181 298 420 421 441 442 444"
    }
   },
   "defects.record.both": {
@@ -2749,7 +2749,7 @@
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 202
+   "value": 203
   },
   "defects.record.stage_script": {
    "formula": "rows with that record",
@@ -2761,7 +2761,7 @@
    "formula": "rows of the defect ledger: the rows of the stages' differential reports and the rows written from a package case",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 490
+   "value": 491
   },
   "defects.rows.acsl-typing-verified": {
    "formula": "identifier, label and issue of each row of the stage, as the ledger read them from its report",
@@ -2948,9 +2948,9 @@
    "kind": "computed",
    "source": "ledger/defects/fval-verified.json",
    "value": {
-    "identifiers": "bug_fval_backward_add bug_fval_backward_cast bug_fval_backward_sub",
-    "issues": "4",
-    "labels": "  "
+    "identifiers": "bug_fval_backward_add bug_fval_backward_cast bug_fval_backward_sub package-440-i2f-f",
+    "issues": "4 440",
+    "labels": "   "
    }
   },
   "defects.rows.gauges-verified": {
@@ -2999,7 +2999,7 @@
    "source": "ledger/defects/ival-verified.json",
    "value": {
     "identifiers": "bug_backward_mult_int_left bug_c_rem bug_complement_under",
-    "issues": "",
+    "issues": "2",
     "labels": "  "
    }
   },
@@ -3119,7 +3119,7 @@
    "source": "ledger/defects/offsetmap-verified.json",
    "value": {
     "identifiers": "bug_paste_slice_bottom bug_update_itv_isotropic bug_update_under_overlap bug_v_or_uninit_widen",
-    "issues": "",
+    "issues": "7",
     "labels": "   "
    }
   },
@@ -3257,13 +3257,13 @@
    "formula": "rows whose impact and reachability come from the package runs of their issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 42
+   "value": 57
   },
   "defects.rows_from_a_case": {
    "formula": "rows written from a case of ledger/package_cases.toml, for an issue that no stage report lists",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 1
+   "value": 2
   },
   "defects.rows_under_a_replay_record": {
    "formula": "rows of stages whose script passed a recorded replay of its current inputs and wrote the report in the tree",
@@ -3275,13 +3275,13 @@
    "formula": "rows whose issue comes from their report, a reviewed adapter entry, the single catalog row or the single issue body that names them, or the case they were written from",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 456
+   "value": 459
   },
   "defects.rows_without_an_issue": {
    "formula": "rows with no issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 34
+   "value": 32
   },
   "defects.run_dates": {
    "formula": "days of the runs",
@@ -3548,11 +3548,11 @@
    "value": {
     "call_of_the_stage_script": 0,
     "cli": 0,
-    "none": 0,
+    "none": 1,
     "probe": 3,
-    "rows": 3,
+    "rows": 4,
     "run_by_the_ledger": 0,
-    "with_an_issue": 1
+    "with_an_issue": 2
    }
   },
   "defects.stage.gauges-verified": {
@@ -3622,7 +3622,7 @@
     "probe": 3,
     "rows": 3,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 1
    }
   },
   "defects.stage.kernel-spec-verified": {
@@ -3790,7 +3790,7 @@
     "probe": 4,
     "rows": 4,
     "run_by_the_ledger": 0,
-    "with_an_issue": 0
+    "with_an_issue": 1
    }
   },
   "defects.stage.parser-verified": {
@@ -4029,7 +4029,7 @@
    "formula": "rows with no tier",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 363
+   "value": 364
   },
   "defects.tier.probe": {
    "formula": "rows under a replay of their stage's script that computes their mark",

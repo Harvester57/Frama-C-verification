@@ -747,7 +747,7 @@ def test_a_row_written_from_a_case_is_not_confirmed_and_is_not_run_by_the_runner
     summary = built["summary"]["package_runs"]
     assert summary["issues_classified_with_no_row"] == []
     rows = [r for f in built["files"].values() for r in f["defects"] if r["issue_source"] == "package-case"]
-    assert [f"{r['stage']}:{r['id']}" for r in rows] == summary["rows_written_from_a_case"]
+    assert sorted(f"{r['stage']}:{r['id']}" for r in rows) == summary["rows_written_from_a_case"]
     for row in rows:
         assert row["source"]["path"] == defects.PACKAGE_RUNS and row["classification"] is not None
         assert row["confirmed"] is None and row["evidence_tier"] is None and row["executed_run"] is None
