@@ -36,6 +36,19 @@ All three extracted cores are audited in their stage directories for zero `Admit
 | **Total** | **5 pairwise disjoint sub-patches** | **80** | **`+1,624/-389`** | **`200` distinct Rocq symbols + 12 C runtime theorem correspondences** |
 <!-- END GENERATED: hooks-1 -->
 
+### 2.1 Issue Rows of `./patches/eacsl_ocaml.patch` (`#182`, `#260`--`#262`)
+
+Each row names the upstream functions the patch changes for one issue, as a reading of the patch's hunks finds them. `../../tools/ledger/ablation_tier2.py` locates an issue's hunks from these rows; a function the patch adds is marked new.
+
+<!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
+| Issue | Upstream File & Function | Extracted Rocq Symbol(s) |
+| :--- | :--- | :--- |
+| `#182` | `plugins/e-acsl/src/code_generator/translate_terms.ml` (`constant_to_exp_old`, new helper `verified_kfloat`), `plugins/e-acsl/src/interlang/interlang_trans.ml` (`compile_context_insensitive`) | `Eacsl_core_rocq.api_emit_literal`, `Eacsl_core_rocq.api_c_feq` |
+| `#260` | `plugins/e-acsl/src/code_generator/logic_functions.ml` (`Gen_functions` and its `Params_and_ret_ty` key, `function_to_exp`, `app_to_exp`) | `Eacsl_ext_core_rocq.select_body_ty`, `Eacsl_ext_core_rocq.logic_fn_body_ty_verified`, `Eacsl_ext_core_rocq.c_arith_ty_eqb` |
+| `#261` | `plugins/e-acsl/src/analyses/inductive.ml` (`solve` in `mk_var_subst`) | `Eacsl_ext_core_rocq.mode_invert_complete_verified` |
+| `#262` | `plugins/e-acsl/src/analyses/inductive.ml` (`flush_conds` in `extract_ctor`, its new `eqs_first` order) | `Eacsl_ext_core_rocq.eval_ctor_verified` |
+<!-- END GENERATED: hooks-2 -->
+
 ## 3. Syntactic Plumbing & Candid TCB Boundaries
 
 Everything outside the three extracted Rocq modules remains in the unverified TCB and is explicitly audited below:

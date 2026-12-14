@@ -51,7 +51,7 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#144` | `utils/eval_typ.ml` (`range_lower_bound`, `range_upper_bound`, `compatible_functions`) | `range_lower_bound`, `range_upper_bound`, `compatible_functions_is_fun` | `Eva_infra_core_rocq.range_lower_bound`, `range_upper_bound`, `compatible_functions` (real bitfield width/signedness and callee `Cil_types.typ`) |
 | `#145` | `utils/widen.ml` (`dynamic_bases_of_lval`) | `dynamic_bases_is_empty_on_top` | `Eva_infra_core_rocq.dynamic_bases_of_lval` (handles `Abstract_interp.Error_Top` soundly without crashing) |
 | `#146` | `utils/eva_annotations.ml` (`Split.export`, `Split.import`) | `export_split_is_cases`, `import_split_is_cases` | `Eva_infra_core_rocq.export_split`, `import_split` (disambiguates `ConditionalCases` from literal `"\\cases"` via empty `Ext_terms []`) |
-| `#147` | `domains/cvalue/cvalue_queries.ml` (`backward_eval_lval`) | `should_reinterpret_lval` | `Eva_infra_core_rocq.eval_lval_aggregate` (real `Cil_types.typ` aggregate/scalar classification) |
+| `#147` | `domains/cvalue/cvalue_queries.ml` (`Queries.backward_location`) | `backward_is_aggregate` | `Eva_infra_core_rocq.eval_lval_aggregate` (real `Cil_types.typ` aggregate/scalar classification) |
 | `#148` | `utils/eva_results.ml` (`get_results`) | `preserve_reachable_status` | `Eva_infra_core_rocq.get_results_filter` (preserves `Property.IPReachable` across `get_results`/`set_results` roundtrip) |
 | `#149` | `utils/results.ml` (`Response.consolidated`, `is_bottom`, `is_empty`, `by_callstack`, `callee`) | `consolidated_is_top`, `is_bottom_eval`, `is_empty_cvalue`, `by_callstack_cvalue_empty`, `callee_compatible` | `Eva_infra_core_rocq.consolidate_state`, `results_is_bottom`, `results_is_empty`, `results_by_callstack`, `callee_compatible` |
 | `#150` | `utils/red_statuses.ml` (`is_red`), `legacy/eval_annots.ml` (`mark_green_and_red`) | `red_is_red_query` | `Eva_infra_core_rocq.is_red` (real entry statement ID, query `kinstr` including `Kglobal`, and recorded red property table) |
@@ -67,9 +67,9 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | :--- | :--- | :--- | :--- |
 | `#198` | `domains/equality/equality_domain.ml` (`coop_eval`) | `eq_coop_alarmset_is_all` | `Eva_glue_core_rocq.api_eq_coop_eval_fixed` (real lvalue/expression equality lookup; uses `Alarmset.all` instead of `Alarmset.none` so `Domain_product.Alarmset.inter` never drops or silences cvalue alarms) |
 | `#216` | `parameters.ml` (`Precision.set`) | `precision_option_step` | `Eva_glue_core_rocq.api_prec_step_fixed` (real user-set flag, precision-ownership flag, and reset-to-default flag across `-then` stages) |
-| `#217` | `alarmset.ml` (`emit_alarm_shift`) | `lhs_shift_alarm_message` | `Eva_glue_core_rocq.api_lhs_shift_msg_fixed` (real shift kind `Left`/`Right` for negative LHS diagnostic text) |
+| `#217` | `alarmset.ml` (`emit_alarm` on `Invalid_shift`) | `lhs_shift_alarm_message` | `Eva_glue_core_rocq.api_lhs_shift_msg_fixed` (real shift kind `Left`/`Right` for negative LHS diagnostic text) |
 | `#218` | `parameters.ml` (`EqualityCallFunction.help`) | `equality_call_help_option` | `Eva_glue_core_rocq.api_help_opt_fixed` (returns canonical `-eva-equality-through-calls` option name) |
-| `bug_alarmset_combine_noncanonical` | `alarmset.ml` (`combine`) | `combine_canonical_keep` | `Engine_core_rocq.api_as_combine`, `api_as_is_empty` (real combined alarm status and closed-set flag; guarantees `Alarmset.combine` returns canonical `Alarmset.none` whenever all entries collapse to `True`) |
+| `bug_alarmset_combine_noncanonical` | `alarmset.ml` (`merge`) | `combine_canonical_keep` | `Engine_core_rocq.api_as_combine`, `api_as_is_empty` (real combined alarm status and closed-set flag; guarantees `Alarmset.combine` returns canonical `Alarmset.none` whenever all entries collapse to `True`) |
 <!-- END GENERATED: hooks-2 -->
 
 ### 3.3 `EvalTransfer_core` (`3` Issues: `#111`--`#113`), `SubdividedEval_core` (`#42`), & `MemExec_core` (`#32`, `#34`, Cache Guard) via `Eva_v7_eval_subdiv_memexec`
@@ -101,11 +101,11 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 <!-- BEGIN GENERATED: hooks-5 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#118` | `domains/apron/apron_domain.ml` (`expr_of_exp` on `CastE`) | `cast_needs_operand_coerce` | `Apron_glue_core_rocq.api_cast_fixed` (real warn-overflow flags and source integer bit-width/signedness) |
+| `#118` | `domains/apron/apron_domain.ml` (`translate_expr` on `CastE`) | `cast_needs_operand_coerce` | `Apron_glue_core_rocq.api_cast_fixed` (real warn-overflow flags and source integer bit-width/signedness) |
 | `#119` | `domains/apron/apron_domain.ml` (`start_call`) | `start_call_needs_coerce` | `Apron_glue_core_rocq.api_start_call_fixed` (real warn-overflow flags and formal parameter bit-width/signedness) |
 | `#120` | `domains/apron/apron_domain.ml` (`truncate_interval`) | `overflow_forbidden` | `Apron_glue_core_rocq.api_truncate_fixed` (real warn-overflow flags and integer bit-width/signedness, fixing inverted overflow guard) |
 | `#121` | `domains/apron/apron_domain.ml` (`reduce_apron_itv`) | `ival_is_bottom_for_apron`, `reduce_apron_itv_is_bottom` | `Apron_glue_core_rocq.api_reduce_itv_fixed` (real `Ival` emptiness and Apron/Cvalue interval bounds, preventing `Abstract_interp.Error_Bottom` crash) |
-| `#122` | `domains/apron/apron_domain.ml` (`env_union`, `remove_vars`) | `env_filter_new_vars` | `Apron_glue_core_rocq.api_env_union_fixed` (real existing and candidate Apron variable IDs) |
+| `#122` | `domains/apron/apron_domain.ml` (`reduce`, `Make.D.compare`, `Make.is_included`, `Make.join`, `Make.widen`, `Make.narrow`, `Make.enter_scope`, new `Make.reconcile`) | `env_filter_new_vars` | `Apron_glue_core_rocq.api_env_union_fixed` (real existing and candidate Apron variable IDs) |
 <!-- END GENERATED: hooks-5 -->
 
 ## 4. Apron Optional Opam Dependency & Verification Boundary

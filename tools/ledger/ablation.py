@@ -86,7 +86,8 @@ A case is a result log pair (<stem>.res.log, <stem>.err.log) of a result directo
   `precision_diffs`, the others' top-level keys. first(k) is the set of keys of layer k's file that no
   earlier layer's file holds. For each patch layer, delta(k) is compared with first(k), and the file as a
   whole with cumulative(k); each difference is listed with where the key was changed or credited
-  instead. Nothing is edited to fit.
+  instead. Nothing is edited to fit. The issue numbers an entry names (#N in its text, the rule
+  ablation_tier2 credits by) are kept: file_issues per layer, credited_issues per key of `final`.
 - A generated output is a file of an oracle directory of the base tree other than the logs' oracles
   (gen_*.c, *.dot, *.csv, ...; not the `dune` files ptests writes there); the result file of the same
   name is kept, or listed as absent when the run did not write it. Its key is <suite>/<file>, or
@@ -408,12 +409,30 @@ def key_of(member: str) -> tuple[str, str, str, str, str]:
     return key, suite, suffix, stem, kind
 
 
-def classification_keys(data: dict[str, Any]) -> set[str]:
+ISSUE_REF = re.compile(r"#(\d{1,4})\b")
+
+
+def classification_entries(data: dict[str, Any]) -> list[tuple[str, str]]:
+    """(case key, entry text) of a classification file at the source commit, read as written."""
     if "classified_diffs" in data:
-        return {key_of(e["log"])[0] for e in data["classified_diffs"]}
+        return [(key_of(e["log"])[0], json.dumps(e)) for e in data["classified_diffs"]]
     if "soundness_fixes" in data or "precision_diffs" in data:
-        return set(data.get("soundness_fixes", {})) | set(data.get("precision_diffs", {}))
-    return set(data)
+        return [
+            (k, json.dumps(v)) for sec in ("soundness_fixes", "precision_diffs") for k, v in data.get(sec, {}).items()
+        ]
+    return [(k, json.dumps(v)) for k, v in data.items()]
+
+
+def classification_keys(data: dict[str, Any]) -> set[str]:
+    return {k for k, _ in classification_entries(data)}
+
+
+def classification_issues(data: dict[str, Any]) -> dict[str, list[int]]:
+    """case key -> the issue numbers (#N) its entry's text names."""
+    out: dict[str, set[int]] = {}
+    for k, text in classification_entries(data):
+        out.setdefault(k, set()).update(int(n) for n in ISSUE_REF.findall(text))
+    return {k: sorted(v) for k, v in out.items()}
 
 
 def member_bytes(tf: tarfile.TarFile, m: tarfile.TarInfo) -> bytes:
@@ -659,7 +678,7 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
                 "computed_not_reported": sorted(computed - said),
             }
 
-    def file_of(layer: str) -> set[str] | None:
+    def file_of(layer: str) -> dict[str, list[int]] | None:
         p = subprocess.run(
             [
                 "git",
@@ -672,14 +691,19 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
             text=True,
             encoding="utf-8",
         )
-        return classification_keys(json.loads(p.stdout)) if p.returncode == 0 else None
+        return classification_issues(json.loads(p.stdout)) if p.returncode == 0 else None
 
     patch_layers = [s["name"] for s in steps_json["steps"] if s["name"] != "eva_domains"]
-    files = {n: file_of(n) for n in patch_layers + ["unified_patch"]}
+    issues_in = {n: file_of(n) for n in patch_layers + ["unified_patch"]}
+    files = {n: (set(v) if v is not None else None) for n, v in issues_in.items()}
     credited_in: dict[str, list[str]] = {}
     for n in patch_layers:
         for x in sorted(files[n] or ()):
             credited_in.setdefault(x, []).append(n)
+
+    def credited_issues(x: str) -> dict[str, list[int]]:
+        return {n: (issues_in[n] or {})[x] for n in credited_in.get(x, [])}
+
     layers: list[dict[str, Any]] = []
     seen: set[str] = set()
     for s in steps_json["steps"]:
@@ -723,7 +747,11 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
         layers.append(entry)
     last = ran_steps[-1] if len(ran_steps) > 1 else None
     final = {
-        x: {"changed_at": [names[j] for j in changed_at.get(x, [])], "credited_in": credited_in.get(x, [])}
+        x: {
+            "changed_at": [names[j] for j in changed_at.get(x, [])],
+            "credited_in": credited_in.get(x, []),
+            "credited_issues": credited_issues(x),
+        }
         for x in (cumulative[last] if last else [])
     }
     gfinal: dict[str, dict[str, Any]] = {}
@@ -737,9 +765,14 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
                 "case": case if is_case else None,
                 "case_logs_changed": case in final if is_case else None,
                 "credited_in": credited_in.get(case, []) if is_case else [],
+                "credited_issues": credited_issues(case) if is_case else {},
             }
     cfinal = {
-        x: {"changed_at": [names[j] for j in cchanged_at.get(x, [])], "credited_in": credited_in.get(x, [])}
+        x: {
+            "changed_at": [names[j] for j in cchanged_at.get(x, [])],
+            "credited_in": credited_in.get(x, []),
+            "credited_issues": credited_issues(x),
+        }
         for x in (ccumulative[last] if last else [])
     }
     promoted = {}
@@ -797,6 +830,8 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
         "case_set_changes": case_sets,
         "layers": layers,
         "unified_patch_keys": sorted(files["unified_patch"] or ()),
+        "unified_patch_issues": issues_in["unified_patch"] or {},
+        "file_issues": {n: issues_in[n] for n in patch_layers if issues_in[n] is not None},
         "final": {
             "step": names[last] if last else None,
             "keys": len(final),

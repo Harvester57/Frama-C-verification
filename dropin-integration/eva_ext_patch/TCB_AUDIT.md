@@ -75,7 +75,7 @@ To maintain strict TCB transparency, this audit separates:
 | `#125` | `engine/transfer_logic.ml` (`check_fct_preconditions_of_behaviors`, `check_fct_postconditions_of_behaviors`) | `behavior_clause_status` | `Logic_eval_ext_core_rocq.api_behavior_clause` (real `assumes` and clause statuses) |
 | `#126` | `engine/transfer_logic.ml` (`interp_annot`) | `for_behavior_status` | `Logic_eval_ext_core_rocq.api_for_behavior` (real behavior status and annotation status) |
 | `#127` | `legacy/eval_terms.ml` (`Pfreeable`) | `eval_freeable` | `Logic_eval_ext_core_rocq.api_freeable` (real base kind, dynamic/weak/alive metadata, offsets) |
-| `#128` | `legacy/eval_terms.ml` (`eval_extremum`) | `extremum_range_nonempty` | `Logic_eval_ext_core_rocq.api_extremum` (real `[min, max]` integer range) |
+| `#128` | `legacy/eval_terms.ml` (`eval_quantifier_extremum`) | `extremum_range_nonempty` | `Logic_eval_ext_core_rocq.api_extremum` (real `[min, max]` integer range) |
 | `#129` | `legacy/eval_op.ml` (`find_offsm_under`) | `offsm_under_binding_ok` | `Logic_eval_ext_core_rocq.api_under` (real binding start/stop/vsize/voffset and access interval/modu/size) |
 <!-- END GENERATED: hooks-2 -->
 

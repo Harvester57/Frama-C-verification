@@ -58,8 +58,9 @@ Fixed before the run, from ledger/ablation.json and the inputs of its Tier 1 run
 - Result per credited case, over its outputs (its logs and the generated outputs whose case it is, as
   ablation.COMPARE_RULES defines them): back (all equal the base's, Tier 1 step 0), kept (all equal the
   last step's) or other. Collateral: the other outputs of the suites run that differ from the last
-  step's; collateral_cram: the cram tests (ablation.COMPARE_RULES) whose output differs from the
-  control's.
+  step's; collateral_back: those of them that equal the base's (added to the comparison after the run of
+  2026-12-14 that it was first applied to; it reads the same outputs); collateral_cram: the cram tests
+  (ablation.COMPARE_RULES) whose output differs from the control's.
 - Archives are unpacked with their members' times set to the time of unpacking, as in Tier 1.
   plugins_lost and plugins_added compare a variant's installed plug-ins with the control's."""
 
@@ -69,13 +70,7 @@ Fixed before the run, from ledger/ablation.json and the inputs of its Tier 1 run
 
 def entries(data: dict[str, Any]) -> list[tuple[str, str]]:
     """(case key, entry text) of a classification file, read as written (see ablation.COMPARE_RULES)."""
-    if "classified_diffs" in data:
-        return [(ablation.key_of(e["log"])[0], json.dumps(e)) for e in data["classified_diffs"]]
-    if "soundness_fixes" in data or "precision_diffs" in data:
-        return [
-            (k, json.dumps(v)) for sec in ("soundness_fixes", "precision_diffs") for k, v in data.get(sec, {}).items()
-        ]
-    return [(k, json.dumps(v)) for k, v in data.items()]
+    return ablation.classification_entries(data)
 
 
 def credits(dropin: Path) -> dict[int, dict[str, list[str]]]:
@@ -453,6 +448,7 @@ def compare(tier1: Path, out: Path) -> dict[str, Any]:
                 r["kept"] = sum(x == "kept" for x in verdict.values())
                 r["other"] = sum(x == "other" for x in verdict.values())
                 r["collateral"] = sorted(k for k in h if k not in mine and h[k] != final.get(k))
+                r["collateral_back"] = [k for k in r["collateral"] if h[k] == base.get(k)]
                 mine_cram = cram(v)
                 r["collateral_cram"] = sorted(
                     k for k in mine_cram.keys() | control_cram.keys() if mine_cram.get(k) != control_cram.get(k)

@@ -127,6 +127,29 @@
    "align": [
     ":---",
     ":---",
+    ":---"
+   ],
+   "columns": [
+    "Issue",
+    "Upstream File & Function",
+    "Extracted Rocq Symbol(s)"
+   ],
+   "document": "dropin-integration/engine_patch/TCB_AUDIT.md",
+   "id": "hooks-1",
+   "layer": "engine_patch",
+   "section": "Issue Rows of `./verified-engine.patch` (`#48`)",
+   "rows": [
+    [
+     "`#48`",
+     "`plugins/eva/src/partitioning/trace_partitioning.ml` (`join`, new `taint_assumes`, `merge_at_closed_taint_scope`), `plugins/eva/src/partitioning/partition.ml` (new `Flow.join_all`), `plugins/eva/src/partitioning/partition.mli` (`Flow.join_all`), `plugins/eva/src/domains/taint_domain.ml` (`register_assume_probe` call), added `plugins/eva/src/utils/engine_taint_hooks.ml` (`must_merge`)",
+     "`Taint_core_rocq.api_partitions_must_merge`"
+    ]
+   ]
+  },
+  {
+   "align": [
+    ":---",
+    ":---",
     ":---",
     ":---"
    ],
@@ -184,8 +207,8 @@
     ],
     [
      "`#147`",
-     "`domains/cvalue/cvalue_queries.ml` (`backward_eval_lval`)",
-     "`should_reinterpret_lval`",
+     "`domains/cvalue/cvalue_queries.ml` (`Queries.backward_location`)",
+     "`backward_is_aggregate`",
      "`Eva_infra_core_rocq.eval_lval_aggregate` (real `Cil_types.typ` aggregate/scalar classification)"
     ],
     [
@@ -258,7 +281,7 @@
     ],
     [
      "`#217`",
-     "`alarmset.ml` (`emit_alarm_shift`)",
+     "`alarmset.ml` (`emit_alarm` on `Invalid_shift`)",
      "`lhs_shift_alarm_message`",
      "`Eva_glue_core_rocq.api_lhs_shift_msg_fixed` (real shift kind `Left`/`Right` for negative LHS diagnostic text)"
     ],
@@ -270,7 +293,7 @@
     ],
     [
      "`bug_alarmset_combine_noncanonical`",
-     "`alarmset.ml` (`combine`)",
+     "`alarmset.ml` (`merge`)",
      "`combine_canonical_keep`",
      "`Engine_core_rocq.api_as_combine`, `api_as_is_empty` (real combined alarm status and closed-set flag; guarantees `Alarmset.combine` returns canonical `Alarmset.none` whenever all entries collapse to `True`)"
     ]
@@ -396,7 +419,7 @@
    "rows": [
     [
      "`#118`",
-     "`domains/apron/apron_domain.ml` (`expr_of_exp` on `CastE`)",
+     "`domains/apron/apron_domain.ml` (`translate_expr` on `CastE`)",
      "`cast_needs_operand_coerce`",
      "`Apron_glue_core_rocq.api_cast_fixed` (real warn-overflow flags and source integer bit-width/signedness)"
     ],
@@ -420,7 +443,7 @@
     ],
     [
      "`#122`",
-     "`domains/apron/apron_domain.ml` (`env_union`, `remove_vars`)",
+     "`domains/apron/apron_domain.ml` (`reduce`, `Make.D.compare`, `Make.is_included`, `Make.join`, `Make.widen`, `Make.narrow`, `Make.enter_scope`, new `Make.reconcile`)",
      "`env_filter_new_vars`",
      "`Apron_glue_core_rocq.api_env_union_fixed` (real existing and candidate Apron variable IDs)"
     ]
@@ -610,7 +633,7 @@
     ],
     [
      "`#128`",
-     "`legacy/eval_terms.ml` (`eval_extremum`)",
+     "`legacy/eval_terms.ml` (`eval_quantifier_extremum`)",
      "`extremum_range_nonempty`",
      "`Logic_eval_ext_core_rocq.api_extremum` (real `[min, max]` integer range)"
     ],
@@ -1019,7 +1042,7 @@
     [
      "`EG-5`",
      "`#434`",
-     "`plugins/eva/share/eva/{mthread.h,mthread_pthread.c}`, `plugins/eva/src/mthread/{mt_analysis_hooks,mt_main,mt_analysis_fixpoint}.ml` (`hook_trylock_mutex`, `hook_thread_join`, `post_thread_analysis`)",
+     "`plugins/eva/share/eva/mthread.h` (new `Frama_C_mutex_trylock`, `Frama_C_thread_join`), `plugins/eva/share/eva/mthread_pthread.c` (`pthread_mutex_trylock`, `pthread_join`), `plugins/eva/src/mthread/mt_analysis_hooks.ml` (new `hook_trylock_mutex`, `hook_thread_join`; `is_mthread_builtin`), `plugins/eva/src/mthread/mt_analysis_hooks.mli`, `plugins/eva/src/mthread/mt_main.ml` (`register_hooks`, `register_no_hooks`, `make_analysis_state`, new `wrap_multi_builtin`), `plugins/eva/src/mthread/mt_analysis_fixpoint.ml` (`post_thread_analysis`)",
      "`Eva_gap_core_rocq.api_pthread_mutex_trylock` (live concurrency flag and `mutex_state` yielding `0`/`EBUSY=16`/`EINVAL=22` branches), `Eva_gap_core_rocq.api_pthread_join_ret` (live `Cvalue.V.t` thread return value round-tripped through `cval` preserving base pointers)"
     ],
     [
@@ -1177,7 +1200,7 @@
     ],
     [
      "`#101`",
-     "`plugins/eva/src/engine/transfer_stmt.ml` (`compute_call_ref`)",
+     "`plugins/eva/src/engine/transfer_stmt.ml` (`Make.call`, its local `process_one_function`)",
      "`Eva_gap_core_rocq.api_glue_fix_101` (live state index list and `Frama_C_mutex_unlock` sync-point flag)"
     ],
     [
@@ -1585,6 +1608,34 @@
    "align": [
     ":---",
     ":---",
+    ":---"
+   ],
+   "columns": [
+    "Issue",
+    "Upstream File & Function",
+    "Extracted Rocq Symbol(s)"
+   ],
+   "document": "dropin-integration/v4_patch/TCB_AUDIT.md",
+   "id": "hooks-2",
+   "layer": "v4_patch",
+   "section": "2.1 Issue Rows of `From_pdg_slicing_core_rocq` (`#312`, `#314`)",
+   "rows": [
+    [
+     "`#312`",
+     "`plugins/from/src/from_compute.ml` (`compute_using_prototype_for_state`, new helper `rocq_proto_is_sure`)",
+     "`From_pdg_slicing_core_rocq.api_from_prototype`"
+    ],
+    [
+     "`#314`",
+     "`plugins/from/src/from_compute.ml` (`bind_locals`, `lval_to_precise_loc_with_deps`, new helpers `base_is_volatile`, `zone_has_volatile`, `zone_remove_volatile`, `rocq_eff_exact`), `plugins/pdg/src/build.ml` (`get_lval_infos`, new helper `rocq_pdg_eff_exact`); Sparecode is not changed",
+     "`From_pdg_slicing_core_rocq.api_from_bind`, `From_pdg_slicing_core_rocq.pdg_state_write_one`"
+    ]
+   ]
+  },
+  {
+   "align": [
+    ":---",
+    ":---",
     "---:",
     ":---",
     ":---"
@@ -1644,6 +1695,44 @@
     ]
    ],
    "section": "2. Pairwise File-Disjoint Sub-Patches & Footprint"
+  },
+  {
+   "align": [
+    ":---",
+    ":---",
+    ":---"
+   ],
+   "columns": [
+    "Issue",
+    "Upstream File & Function",
+    "Extracted Rocq Symbol(s)"
+   ],
+   "document": "dropin-integration/v5_patch/TCB_AUDIT.md",
+   "id": "hooks-2",
+   "layer": "v5_patch",
+   "section": "2.1 Issue Rows of `./patches/eacsl_ocaml.patch` (`#182`, `#260`--`#262`)",
+   "rows": [
+    [
+     "`#182`",
+     "`plugins/e-acsl/src/code_generator/translate_terms.ml` (`constant_to_exp_old`, new helper `verified_kfloat`), `plugins/e-acsl/src/interlang/interlang_trans.ml` (`compile_context_insensitive`)",
+     "`Eacsl_core_rocq.api_emit_literal`, `Eacsl_core_rocq.api_c_feq`"
+    ],
+    [
+     "`#260`",
+     "`plugins/e-acsl/src/code_generator/logic_functions.ml` (`Gen_functions` and its `Params_and_ret_ty` key, `function_to_exp`, `app_to_exp`)",
+     "`Eacsl_ext_core_rocq.select_body_ty`, `Eacsl_ext_core_rocq.logic_fn_body_ty_verified`, `Eacsl_ext_core_rocq.c_arith_ty_eqb`"
+    ],
+    [
+     "`#261`",
+     "`plugins/e-acsl/src/analyses/inductive.ml` (`solve` in `mk_var_subst`)",
+     "`Eacsl_ext_core_rocq.mode_invert_complete_verified`"
+    ],
+    [
+     "`#262`",
+     "`plugins/e-acsl/src/analyses/inductive.ml` (`flush_conds` in `extract_ctor`, its new `eqs_first` order)",
+     "`Eacsl_ext_core_rocq.eval_ctor_verified`"
+    ]
+   ]
   },
   {
    "align": [
@@ -1731,42 +1820,42 @@
     [
      "`#410`",
      "`KSA_VAR_01`",
-     "`format_typer.ml` (`scanf_arg_dir`) & `standard.ml` (`scanf_spec_of_format`)",
+     "`format_typer.ml` (`type_s_format`, new `ksa_lm_of`, `ksa_s_conv_of`; the f64 conversion) & `standard.ml` (`infer_format_from_args`, new `ksa_vctype_of`)",
      "`api_var_scanf_arg_dir`, `api_var_infer_scanf_spec`",
      "`refute_buggy_ksa_var_01_scanf_assigns` / `fixed_ksa_var_01_scanf_assigns_satisfies_spec`"
     ],
     [
      "`#411`",
      "`KSA_VAR_02`",
-     "`standard.ml` (`static_string_of_exp`)",
+     "`standard.ml` (`static_string`)",
      "`api_var_static_string`",
      "`refute_buggy_ksa_var_02_static_string` / `fixed_ksa_var_02_static_string_satisfies_spec`"
     ],
     [
      "`#412`",
      "`KSA_VAR_03`",
-     "`format_parser.ml` (`parse_precision`); symbolic ACSL realization in `standard.ml` (`%.*s`/`%.Ns`, `scanf` return-guarded `\\initialized` with C99 7.19.6.2p12 `%n` exclusion)",
+     "`format_parser.ml` (`parse_precision`); symbolic ACSL realization in `standard.ml` (`build_specialized_fun`, `format_fun_call`: %.*s and %.Ns, scanf return-guarded \\initialized with the C99 7.19.6.2p12 %n exclusion)",
      "`api_var_parse_precision_literal` (plus audited symbolic ACSL realization of `printf_s_precond` / `scanf_ensures_init_b`; see Section 5)",
      "`refute_buggy_ksa_var_03_neg_prec_scanf_init` / `fixed_ksa_var_03_neg_prec_scanf_init_satisfies_spec`"
     ],
     [
      "`#413`",
      "`KSA_VAR_04`",
-     "`format_parser.ml` (`Buffer.get`, `parse_scanset`) & `standard.ml` (`format_of_ikind`)",
+     "`format_parser.ml` (`parse_brackets_interior`, new `to_bstring_from`, `advance_by`) & `standard.ml` (`format_of_ikind`)",
      "`api_var_buffer_get`, `api_var_parse_scanset`, `api_var_format_of_ikind`",
      "`refute_buggy_ksa_var_04_buffer_scanset_int128` / `fixed_ksa_var_04_buffer_scanset_int128_satisfies_spec`"
     ],
     [
      "`#414`",
      "`KSA_VAR_05`",
-     "`generic.ml` (`va_start` non-ghost parameter resolution, collision-free `vPAR_ID` / negative indices and direct index unpacking from returned `va_formal`)",
+     "`generic.ml` (`translate_va_builtin`: va_start non-ghost parameter resolution, collision-free vPAR_ID negative indices and direct index unpacking)",
      "`api_var_va_start_find_vpar`, `vPAR_ID`",
      "`refute_buggy_ksa_var_05_va_start_ghost` / `fixed_ksa_var_05_va_start_ghost_satisfies_spec`"
     ],
     [
      "`#415`",
      "`KSA_VAR_06`",
-     "`format_typer.ml` (`type_int_specifier` signedness driven directly from returned `c_int_kind`) & `translate.ml` (`vexpr` variadic function pointer check)",
+     "`format_typer.ml` (`type_int_specifier`: signedness from the returned integer kind) & `variadic/translate.ml` (`translate_variadics`: variadic function pointer check)",
      "`api_var_type_int_lm`, `api_var_funptr_compat`",
      "`refute_buggy_ksa_var_06_lm_sign_funptr` / `fixed_ksa_var_06_lm_sign_funptr_satisfies_spec`"
     ]
@@ -1802,7 +1891,7 @@
     [
      "`#391`",
      "`KSA_ANA_02`",
-     "`undefined_sequence.ml` (`may_overlap_lval`, `FAddrOf` / lval overlap)",
+     "`undefined_sequence.ml` (`check_sequences`, its local `may_overlap_lval`; field `faddrof` / lval overlap)",
      "`api_ana_may_overlap_lval`",
      "`refute_buggy_ksa_ana_02_undef_seq_faddrof` / `fixed_ksa_ana_02_undef_seq_faddrof_satisfies_spec`"
     ],
@@ -1830,7 +1919,7 @@
     [
      "`#395`",
      "`KSA_ANA_06`",
-     "`logic_deps.ml` (`resolve_contract_label`, `Tapp` deps, loop annot target)",
+     "`logic_deps.ml` (`populate_zone`: `change_label_to_post`, `change_label_to_pre`, `vpredicate_node`, `vterm` `Tapp` deps; new `loop_annot_target` used by `get_from_stmt_annots`, `from_ki_annot`)",
      "`api_ana_resolve_contract_label`, `api_ana_logic_deps_pred`, `api_ana_loop_annot_target`",
      "`refute_buggy_ksa_ana_06_logic_deps_tapp_valid` / `fixed_ksa_ana_06_logic_deps_tapp_valid_satisfies_spec`"
     ]
@@ -2080,22 +2169,22 @@
    "rows": [
     [
      "`#154`",
-     "`src/lib/qed/term.ml` (`e_eq` / `is_eq` on `Acst`/`Aset`)",
+     "`src/lib/qed/term.ml` (`eq_symb` / `neq_symb` on `Acst`/`Aset`)",
      "`Wp_qed_core_rocq.api_qed_eq_acst_aset` (real `QAAcst`/`QAAset`/`QAVar` array terms)"
     ],
     [
      "`#155`",
-     "`src/lib/qed/term.ml` (`consequence` on `Or`/`Imply`)",
+     "`src/lib/qed/term.ml` (`consequence_aux` on `Or`/`Imply`)",
      "`Wp_qed_core_rocq.api_qed_consequence` (real `QBOr`/`QBImply`/`QBAnd`/`QBNot` boolean ASTs)"
     ],
     [
      "`#156`",
-     "`src/lib/qed/term.ml` (`lc_subst` / `e_subst` on `Acst`)",
+     "`src/lib/qed/term.ml` (`lc_alpha` / `rebuild` on `Acst`)",
      "`Wp_qed_core_rocq.api_qed_subst_arr` (real variable binding ID and `Acst` body)"
     ],
     [
      "`#157`",
-     "`plugins/wp/src/Cmath.ml` (`smp_pow`)",
+     "`plugins/wp/src/Cmath.ml` (`builtin_pow`)",
      "`Wp_qed_core_rocq.api_cmath_pow_simp` (real base positivity flag and exponent `QIKint`/`QIVar`)"
     ],
     [
@@ -2115,17 +2204,17 @@
     ],
     [
      "`#161`",
-     "`plugins/wp/src/Cint.ml` (`smp_lsl`, `smp_lsr`)",
+     "`plugins/wp/src/Cint.ml` (`smp_shift`; `bi_lsl`/`bi_lsr` in the builtin registration; `shift_cap` guard in `smp_bitk_positive`)",
      "`Wp_qed_core_rocq.api_smp_shift_lsl`, `api_smp_shift_lsr`, `shift_cap` (real `Z.t` operand and shift width, preventing `Z.Overflow`)"
     ],
     [
      "`#163`",
-     "`plugins/wp/src/Cfloat.ml` (`flt_rnd` / `round_of_real`)",
+     "`plugins/wp/src/Cfloat.ml` (`round`; new helper `f32_bits_of_float`)",
      "`Wp_qed_core_rocq.api_f32_round_of_real` (real `is_finite` provenance and IEEE-754 float kind)"
     ],
     [
      "`#166`",
-     "`plugins/wp/share/why3/frama_c_wp/cfloat.mlw` (`round_float`, `round_double`, `to_f32_*_infinity`, `to_f64_*_infinity`)",
+     "`plugins/wp/share/why3/frama_c_wp/cfloat.mlw` (`round_float`, `round_double`, `to_f32_minus_infinity`, `to_f32_plus_infinity`, `to_f64_minus_infinity`, `to_f64_plus_infinity`)",
      "Clamps directed-mode (`RTZ`/`RTN`/`RTP`) overflows to `+/-max_real` matching `Wp_qed_core_rocq.cfloat_of_Z_mode`, and completes `#164` by guarding `to_f32_*_infinity`/`to_f64_*_infinity` on `F32.round RNE x` / `F64.round RNE x` so Z3 cannot derive `False` in the `(max_real, max_real + 0.5 ulp)` gap"
     ],
     [
@@ -2145,7 +2234,7 @@
     ],
     [
      "`#170`",
-     "`plugins/wp/src/MemTyped.ml` (`Chunk.rank`, `Chunk.compare`, `opaque_comp`)",
+     "`plugins/wp/src/MemTyped.ml` (`Chunk.rank`, new `Chunk.to_rocq_chunk` replacing `Chunk.int_rank`, `all_value_chunks`)",
      "`Wp_qed_core_rocq.api_chunk_rank` (collision-free ranks for `CM_S128`/`CM_U128` vs. `CM_F32`/`CM_F64`)"
     ],
     [
@@ -2238,7 +2327,7 @@
     ],
     [
      "`#230`",
-     "`plugins/wp/src/TacCongruence.ml` (`select` on `cdiv`/`qdiv`)",
+     "`plugins/wp/src/TacCongruence.ml` (`compare` on `IDIV_K`/`Ival`, `compare_ratio` on `QDIV`, `equal` on `IDIV_K`; `compare_div` and `EQ` removed)",
      "`Wp_vc_core_rocq.api_tac_congruence` (guards division congruence rules with non-zero divisor and exact divisibility)"
     ],
     [
@@ -2306,7 +2395,7 @@
     ],
     [
      "`#291`",
-     "`plugins/wp/src/MemZeroAlias.ml` (`obj_path`)",
+     "`plugins/wp/src/MemZeroAlias.ml` (`object_of_rpath`)",
      "`Wp_region_why3_core_rocq.api_obj_path` (handles pointer-dereference array indexing `p[0]` without crashing)"
     ],
     [
@@ -2316,7 +2405,7 @@
     ],
     [
      "`#293`",
-     "`plugins/alias/src/abstract_state.ml` (`assignment`, `local_init`)",
+     "`plugins/alias/src/abstract_state.ml` (`assignment`; new helpers `ptr_field_offsets`, `add_field_path`)",
      "`Wp_region_why3_core_rocq.api_may_alias` with `WR.SCopy` (propagates field pointer aliasing across struct copy and initialization)"
     ],
     [
@@ -2326,7 +2415,7 @@
     ],
     [
      "`#295`",
-     "`plugins/alias/src/abstract_state.ml` (`instantiate_summary`)",
+     "`plugins/alias/src/abstract_state.ml` (`call`)",
      "`Wp_region_why3_core_rocq.api_alias_inst_summary` (preserves global vertex identity across callee summary instantiation)"
     ],
     [
@@ -2409,7 +2498,7 @@
     ],
     [
      "`#288`",
-     "`plugins/wp/src/RefUsage.{ml,mli}` (`compute_usage`, `get_verified`), `Factory.ml` (`refusage_param`), `MemVar.ml` (`cvar`)",
+     "`plugins/wp/src/RefUsage.ml` (`E.cup_differ`, `compute_usage`, new `get_verified`), `plugins/wp/src/RefUsage.mli` (`get_verified`), `Factory.ml` (`refusage_param`), `MemVar.ml` (`Make.cvar`)",
      "`Wp_gap_core_rocq.refusage_fixed`, `tu_global_addrof`, `ra_cup`, `place_of_access` (live translation-unit `fn_usage_info list` built from `Globals.Vars`/`Globals.Functions` and `cfun`)",
      "Fixes the upstream `RefUsage.compute_usage` fixpoint (`fixpoint state_fp.redo` + structural `Xmap.equal (=)` in `E.cup_differ` preventing recursion loops), promotes TU-wide address-taken globals to `ByAddr`/`VP_HEAP` under `Typed` (and callee-reachable `&x` under `Caveat`), and dispatches `MemVar.cvar` placement via `place_of_access`."
     ]

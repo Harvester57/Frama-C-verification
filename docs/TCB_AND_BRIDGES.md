@@ -142,11 +142,11 @@ Scripts that did not pass:
 <!-- BEGIN GENERATED: hook-tables (python tools/ledger/render_docs.py) -->
 ### Hook tables of the drop-in layers
 
-The audit document of a drop-in layer lists, row by row, which upstream function is routed to which extracted function. Those tables are now data: [`../ledger/hooks.json`](../ledger/hooks.json) holds their cells, and `12` layer documents render them from it. The rows were written by hand when each layer was built. They say what the author of the patch intended, not what runs: whether a named function is called on live data is measured by the coverage run and the wiring audit of Phase 2, and no class is derived from these tables. Their wording and figures stay counted as hand-written in the claims inventory.
+The audit document of a drop-in layer lists, row by row, which upstream function is routed to which extracted function. Those tables are now data: [`../ledger/hooks.json`](../ledger/hooks.json) holds their cells, and `13` layer documents render them from it. The rows were written by hand when each layer was built. They say what the author of the patch intended, not what runs: whether a named function is called on live data is measured by the coverage run and the wiring audit of Phase 2, and no class is derived from these tables. Their wording and figures stay counted as hand-written in the claims inventory.
 
 | Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | Declared by several, attributed to none | Not declared | Stages with an attributed function |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `29` | `307` | `242` | `368` | `340` | `0` | `28` | `30` |
+| `32` | `314` | `249` | `379` | `351` | `0` | `28` | `34` |
 
 Names that no extracted interface of this repository declares (a table that no longer matches the code, a name of hand-written code, or a module extracted elsewhere):
 

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "taken_on": "2026-12-14",
- "rules": "Fixed before the run, from ledger/ablation.json and the inputs of its Tier 1 run:\n- Credit: a classification entry (at the source commit) credits issue N when its text contains #N. An\n  issue is selected when it is credited in the entries of at least 5 cases with an output (a log, or a\n  generated output whose case it is) that differs from the upstream base at the last Tier 1 step.\n- Location: the hook rows of ledger/hooks.json whose issue cell names #N. A code span of a row's upstream\n  file cell that names a file is a file; the spans after it, up to the next file, are its functions\n  (identifier before any parenthesis, after the last dot). A file is the changed path (base to last step)\n  that ends with the span; no match or more than one is recorded. A hunk of `git diff -U0` from the base\n  to the last step, in an upstream file of the issue, is the issue's when the issue names no function for\n  that file, or when the hunk's header or changed lines contain one of the names. Files the layers add\n  are not reverted.\n- Entangled: a hunk of the issue that another issue's row also claims (by the same rule). The issue is\n  then recorded as layer-attributed (entangled hunks), with the other issues, and not run. An issue with\n  no hook row, or no hunk found, is recorded as such and not run.\n- Run: the issue's hunks are reverted in the last step's tree (checked by tree hash), built, and the\n  suites of its credited cases are run. A control run of the last step's tree on the union of those suites\n  is compared with the Tier 1 logs of the last step.\n- Result per credited case, over its outputs (its logs and the generated outputs whose case it is, as\n  ablation.COMPARE_RULES defines them): back (all equal the base's, Tier 1 step 0), kept (all equal the\n  last step's) or other. Collateral: the other outputs of the suites run that differ from the last\n  step's; collateral_cram: the cram tests (ablation.COMPARE_RULES) whose output differs from the\n  control's.\n- Archives are unpacked with their members' times set to the time of unpacking, as in Tier 1.\n  plugins_lost and plugins_added compare a variant's installed plug-ins with the control's.",
+ "rules": "Fixed before the run, from ledger/ablation.json and the inputs of its Tier 1 run:\n- Credit: a classification entry (at the source commit) credits issue N when its text contains #N. An\n  issue is selected when it is credited in the entries of at least 5 cases with an output (a log, or a\n  generated output whose case it is) that differs from the upstream base at the last Tier 1 step.\n- Location: the hook rows of ledger/hooks.json whose issue cell names #N. A code span of a row's upstream\n  file cell that names a file is a file; the spans after it, up to the next file, are its functions\n  (identifier before any parenthesis, after the last dot). A file is the changed path (base to last step)\n  that ends with the span; no match or more than one is recorded. A hunk of `git diff -U0` from the base\n  to the last step, in an upstream file of the issue, is the issue's when the issue names no function for\n  that file, or when the hunk's header or changed lines contain one of the names. Files the layers add\n  are not reverted.\n- Entangled: a hunk of the issue that another issue's row also claims (by the same rule). The issue is\n  then recorded as layer-attributed (entangled hunks), with the other issues, and not run. An issue with\n  no hook row, or no hunk found, is recorded as such and not run.\n- Run: the issue's hunks are reverted in the last step's tree (checked by tree hash), built, and the\n  suites of its credited cases are run. A control run of the last step's tree on the union of those suites\n  is compared with the Tier 1 logs of the last step.\n- Result per credited case, over its outputs (its logs and the generated outputs whose case it is, as\n  ablation.COMPARE_RULES defines them): back (all equal the base's, Tier 1 step 0), kept (all equal the\n  last step's) or other. Collateral: the other outputs of the suites run that differ from the last\n  step's; collateral_back: those of them that equal the base's (added to the comparison after the run of\n  2026-12-14 that it was first applied to; it reads the same outputs); collateral_cram: the cram tests\n  (ablation.COMPARE_RULES) whose output differs from the control's.\n- Archives are unpacked with their members' times set to the time of unpacking, as in Tier 1.\n  plugins_lost and plugins_added compare a variant's installed plug-ins with the control's.",
  "threshold": 5,
  "image": {
   "name": "framac-dropin-src:local",
@@ -17,7 +17,7 @@
  "control": {
   "status": "ran",
   "installed_plugins": 36,
-  "outputs": 266,
+  "outputs": 1025,
   "differ_from_tier1_last_step": [],
   "missing": []
  },
@@ -253,10 +253,16 @@
    },
    "status": "layer-attributed (entangled hunks)",
    "entangled_with": [
+    410,
+    411,
     413
    ],
    "shared_hunks": {
     "src/kernel/services/ast_transformations/variadic/standard.ml": [
+     [
+      393,
+      40
+     ],
      [
       722,
       59
@@ -264,6 +270,10 @@
      [
       794,
       1
+     ],
+     [
+      851,
+      17
      ]
     ],
     "src/kernel/services/ast_transformations/variadic/format_parser.ml": []
@@ -1628,9 +1638,9 @@
    "run": {
     "status": "ran",
     "tree": "50cc6dec92ac84c5519ab4241fb29cdc34697937",
-    "build_seconds": 9.5,
+    "build_seconds": 9.6,
     "ptests_exit": 1,
-    "ptests_seconds": 10.4,
+    "ptests_seconds": 10.5,
     "result_dirs": 2,
     "plugins_lost": [],
     "plugins_added": []
@@ -1649,6 +1659,7 @@
    "kept": 1,
    "other": 0,
    "collateral": [],
+   "collateral_back": [],
    "collateral_cram": []
   },
   {
@@ -1741,7 +1752,60 @@
     "plugins/e-acsl/tests/inductive/sorted.0",
     "plugins/e-acsl/tests/inductive/vacid_0_union_find.0"
    ],
-   "status": "not located: no hook row"
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "plugins/e-acsl/src/analyses/inductive.ml": [
+     [
+      536,
+      5
+     ],
+     [
+      542,
+      13
+     ]
+    ]
+   },
+   "status": "run",
+   "variant": 2,
+   "run": {
+    "status": "ran",
+    "tree": "5737371b02d558f1b3ffb49508719e016fad1095",
+    "build_seconds": 9.8,
+    "ptests_exit": 1,
+    "ptests_seconds": 44.2,
+    "result_dirs": 1,
+    "plugins_lost": [],
+    "plugins_added": []
+   },
+   "cases": {
+    "plugins/e-acsl/tests/inductive/count.0": "other",
+    "plugins/e-acsl/tests/inductive/ghosts_for_lists.0": "back",
+    "plugins/e-acsl/tests/inductive/nfm_2019.0": "back",
+    "plugins/e-acsl/tests/inductive/pkcs1.0": "back",
+    "plugins/e-acsl/tests/inductive/reachable.0": "back",
+    "plugins/e-acsl/tests/inductive/sorted.0": "back",
+    "plugins/e-acsl/tests/inductive/vacid_0_union_find.0": "back"
+   },
+   "back": 6,
+   "kept": 0,
+   "other": 1,
+   "collateral": [
+    "plugins/e-acsl/tests/inductive/gen_add.0.c",
+    "plugins/e-acsl/tests/inductive/gen_contrived.0.c",
+    "plugins/e-acsl/tests/inductive/gen_even.0.c",
+    "plugins/e-acsl/tests/inductive/gen_fibo.0.c",
+    "plugins/e-acsl/tests/inductive/gen_gcd.0.c",
+    "plugins/e-acsl/tests/inductive/gen_iFM_esys.0.c",
+    "plugins/e-acsl/tests/inductive/gen_sign.0.c",
+    "plugins/e-acsl/tests/inductive/gen_sum.0.c"
+   ],
+   "collateral_back": [
+    "plugins/e-acsl/tests/inductive/gen_add.0.c",
+    "plugins/e-acsl/tests/inductive/gen_even.0.c",
+    "plugins/e-acsl/tests/inductive/gen_iFM_esys.0.c"
+   ],
+   "collateral_cram": []
   },
   {
    "issue": 48,
@@ -1756,8 +1820,61 @@
    "added_files_not_reverted": [
     "plugins/eva/src/utils/engine_taint_hooks.ml"
    ],
-   "hunks": {},
-   "status": "not located: the rows name only files the layers add"
+   "hunks": {
+    "plugins/eva/src/partitioning/trace_partitioning.ml": [
+     [
+      239,
+      23
+     ],
+     [
+      276,
+      1
+     ]
+    ],
+    "plugins/eva/src/partitioning/partition.ml": [
+     [
+      816,
+      9
+     ]
+    ],
+    "plugins/eva/src/partitioning/partition.mli": [
+     [
+      240,
+      3
+     ]
+    ],
+    "plugins/eva/src/domains/taint_domain.ml": [
+     [
+      860,
+      10
+     ]
+    ]
+   },
+   "status": "run",
+   "variant": 3,
+   "run": {
+    "status": "ran",
+    "tree": "feb0c24aa8560066fd0ecb7aff536cc216537446",
+    "build_seconds": 20.9,
+    "ptests_exit": 1,
+    "ptests_seconds": 20.1,
+    "result_dirs": 2,
+    "plugins_lost": [],
+    "plugins_added": []
+   },
+   "cases": {
+    "plugins/eva/tests/secure_flow/loop3.0": "back",
+    "plugins/eva/tests/secure_flow/loop4.0": "back",
+    "plugins/eva/tests/secure_flow/loop5.0": "back",
+    "plugins/eva/tests/secure_flow/malloc3.0": "back",
+    "plugins/eva/tests/value/taint.0": "other"
+   },
+   "back": 4,
+   "kept": 0,
+   "other": 1,
+   "collateral": [],
+   "collateral_back": [],
+   "collateral_cram": []
   },
   {
    "issue": 100,
@@ -1917,7 +2034,55 @@
     "plugins/e-acsl/tests/bts/issue-eacsl-172.0",
     "plugins/e-acsl/tests/constructs/let.0"
    ],
-   "status": "not located: no hook row"
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "plugins/e-acsl/src/code_generator/translate_terms.ml": [
+     [
+      77,
+      22
+     ],
+     [
+      124,
+      1
+     ],
+     [
+      149,
+      1
+     ]
+    ],
+    "plugins/e-acsl/src/interlang/interlang_trans.ml": [
+     [
+      203,
+      19
+     ]
+    ]
+   },
+   "status": "run",
+   "variant": 4,
+   "run": {
+    "status": "ran",
+    "tree": "2624ecdf3aed330ad4a86c116298a1cdf95efa3f",
+    "build_seconds": 21.4,
+    "ptests_exit": 1,
+    "ptests_seconds": 84.4,
+    "result_dirs": 4,
+    "plugins_lost": [],
+    "plugins_added": []
+   },
+   "cases": {
+    "plugins/e-acsl/tests/acsl-rte/rte.0": "kept",
+    "plugins/e-acsl/tests/arith/let.0": "kept",
+    "plugins/e-acsl/tests/arith/rationals.0": "kept",
+    "plugins/e-acsl/tests/bts/issue-eacsl-172.0": "kept",
+    "plugins/e-acsl/tests/constructs/let.0": "kept"
+   },
+   "back": 0,
+   "kept": 5,
+   "other": 0,
+   "collateral": [],
+   "collateral_back": [],
+   "collateral_cram": []
   },
   {
    "issue": 260,
@@ -1928,7 +2093,79 @@
     "plugins/e-acsl/tests/inductive/gcd.0",
     "plugins/e-acsl/tests/inductive/sum.0"
    ],
-   "status": "not located: no hook row"
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "plugins/e-acsl/src/code_generator/logic_functions.ml": [
+     [
+      288,
+      2
+     ],
+     [
+      291,
+      1
+     ],
+     [
+      296,
+      1
+     ],
+     [
+      300,
+      1
+     ],
+     [
+      308,
+      4
+     ],
+     [
+      314,
+      2
+     ],
+     [
+      431,
+      18
+     ],
+     [
+      453,
+      1
+     ],
+     [
+      615,
+      1
+     ]
+    ]
+   },
+   "status": "run",
+   "variant": 5,
+   "run": {
+    "status": "ran",
+    "tree": "2fe746b99f773c375b571832476489ad29a1cf75",
+    "build_seconds": 9.2,
+    "ptests_exit": 1,
+    "ptests_seconds": 91.8,
+    "result_dirs": 3,
+    "plugins_lost": [],
+    "plugins_added": []
+   },
+   "cases": {
+    "plugins/e-acsl/tests/bts/issue69.0": "kept",
+    "plugins/e-acsl/tests/constructs/functions.0": "other",
+    "plugins/e-acsl/tests/inductive/count.0": "other",
+    "plugins/e-acsl/tests/inductive/gcd.0": "other",
+    "plugins/e-acsl/tests/inductive/sum.0": "other"
+   },
+   "back": 0,
+   "kept": 1,
+   "other": 4,
+   "collateral": [
+    "plugins/e-acsl/tests/constructs/gen_functions.1.c",
+    "plugins/e-acsl/tests/inductive/gen_contrived.0.c",
+    "plugins/e-acsl/tests/inductive/gen_fibo.0.c",
+    "plugins/e-acsl/tests/inductive/gen_power.0.c",
+    "plugins/e-acsl/tests/inductive/gen_sign.0.c"
+   ],
+   "collateral_back": [],
+   "collateral_cram": []
   },
   {
    "issue": 314,
@@ -1939,7 +2176,67 @@
     "plugins/eva/tests/value/volatilestruct.1",
     "plugins/eva/tests/value/volatilestruct.3"
    ],
-   "status": "not located: no hook row"
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "plugins/from/src/from_compute.ml": [
+     [
+      12,
+      37
+     ],
+     [
+      123,
+      60
+     ],
+     [
+      289,
+      6
+     ],
+     [
+      642,
+      5
+     ],
+     [
+      654,
+      9
+     ]
+    ],
+    "plugins/pdg/src/build.ml": [
+     [
+      22,
+      20
+     ],
+     [
+      624,
+      4
+     ],
+     [
+      629,
+      1
+     ],
+     [
+      893,
+      18
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    312
+   ],
+   "shared_hunks": {
+    "plugins/from/src/from_compute.ml": [
+     [
+      12,
+      37
+     ],
+     [
+      123,
+      60
+     ]
+    ],
+    "plugins/pdg/src/build.ml": []
+   }
   },
   {
    "issue": 387,
@@ -1993,13 +2290,13 @@
     ]
    },
    "status": "run",
-   "variant": 2,
+   "variant": 6,
    "run": {
     "status": "ran",
     "tree": "44e66699ac412c1376e29a7e0eafcc1e238102b6",
-    "build_seconds": 9.4,
+    "build_seconds": 9.2,
     "ptests_exit": 1,
-    "ptests_seconds": 17.2,
+    "ptests_seconds": 17.4,
     "result_dirs": 1,
     "plugins_lost": [],
     "plugins_added": []
@@ -2015,6 +2312,7 @@
    "kept": 0,
    "other": 0,
    "collateral": [],
+   "collateral_back": [],
    "collateral_cram": []
   },
   {
@@ -2029,10 +2327,51 @@
    "unresolved_spans": [],
    "added_files_not_reverted": [],
    "hunks": {
-    "src/kernel/services/ast_transformations/variadic/format_typer.ml": [],
-    "src/kernel/services/ast_transformations/variadic/standard.ml": []
+    "src/kernel/services/ast_transformations/variadic/format_typer.ml": [
+     [
+      29,
+      101
+     ],
+     [
+      189,
+      14
+     ]
+    ],
+    "src/kernel/services/ast_transformations/variadic/standard.ml": [
+     [
+      722,
+      59
+     ],
+     [
+      851,
+      17
+     ]
+    ]
    },
-   "status": "not located: no hunk names the row's functions"
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    412,
+    413,
+    415
+   ],
+   "shared_hunks": {
+    "src/kernel/services/ast_transformations/variadic/format_typer.ml": [
+     [
+      29,
+      101
+     ]
+    ],
+    "src/kernel/services/ast_transformations/variadic/standard.ml": [
+     [
+      722,
+      59
+     ],
+     [
+      851,
+      17
+     ]
+    ]
+   }
   }
  ]
 }

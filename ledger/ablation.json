@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "taken_on": "2026-12-14",
- "rules": "A case is a result log pair (<stem>.res.log, <stem>.err.log) of a result directory; its key is\n<suite>/<stem>, or <suite>/<config>/<stem> for result_<config>. Fixed before the run:\n- Step 0 (the upstream base) is checked against that commit's oracles in both directions: every log\n  against its oracle (<stem>.res.oracle, or a file named as the log as wp_tip keeps them; an absent\n  oracle reads as empty, as ptests reads it), and every oracle of a result directory the run produced\n  against a log.\n- The case set must be the same at every step that ran; any key added or lost is listed.\n- delta(k): the keys whose logs differ between step k and the last step before it that ran (named when\n  it is not k-1). cumulative(k): the keys whose logs differ between step k and step 0.\n- A classification file (dropin-integration/<layer>/ptests_classification.json at the source commit)\n  is read as written: kernel_v11's `classified_diffs[].log`, the WP files' `soundness_fixes` and\n  `precision_diffs`, the others' top-level keys. first(k) is the set of keys of layer k's file that no\n  earlier layer's file holds. For each patch layer, delta(k) is compared with first(k), and the file as a\n  whole with cumulative(k); each difference is listed with where the key was changed or credited\n  instead. Nothing is edited to fit.\n- A generated output is a file of an oracle directory of the base tree other than the logs' oracles\n  (gen_*.c, *.dot, *.csv, ...; not the `dune` files ptests writes there); the result file of the same\n  name is kept, or listed as absent when the run did not write it. Its key is <suite>/<file>, or\n  <suite>/<config>/<file>. Step 0's are checked against the base's oracles; between steps they are\n  compared as the logs are (generated_delta, generated_cumulative). Its case is its name without gen_, up\n  to the configuration number, when that is a case of the run; it is credited through that case only.\n  An output whose name gives no case of the run is listed under no_case and is neither credited nor\n  uncredited.\n- ptests' own report is read from each step's log: a `File \"<path>\"` line names an oracle that differs\n  (a log's, keyed as its case; a generated output's; or a cram test, <dir>/<name>.t or\n  <dir>/<name>.t/run.t, whose expected output is in the test file), and a `return code` line names a\n  case whose command failed. A cram test is keyed by its .t path; its output at a step is the text ptests\n  prints for it (none when it passes), compared between steps as the logs are (cram_delta,\n  cram_cumulative). At each step the keys ptests reports are set against cumulative, generated_cumulative\n  and cram_cumulative together; each difference is listed (reported_not_computed, computed_not_reported).\n- files_written_by_the_build lists, per step, the source files that `git status --porcelain` shows with\n  a work-tree mark after that step's build and tests: files the build changed or created. The overlay\n  and the layer files are staged before the build and are not listed. They are restored before the\n  next step is applied.\n- The archives are unpacked with their members' times set to the time of unpacking (tar --touch).\n  git archive gives every member the second the archive was written, so two steps can carry the same\n  time, and dune, which keeps a directory's listing while the directory's time is unchanged, did not\n  see a directory a step added. installed_plugins counts the plug-ins dune installed at a step;\n  plugins_lost and plugins_added are against step 0.\n- build_seconds and ptests_seconds are the wall times of this one run. The steps share one dune build\n  directory, so a test whose inputs a step leaves unchanged is not run again; they do not measure a\n  layer.",
+ "rules": "A case is a result log pair (<stem>.res.log, <stem>.err.log) of a result directory; its key is\n<suite>/<stem>, or <suite>/<config>/<stem> for result_<config>. Fixed before the run:\n- Step 0 (the upstream base) is checked against that commit's oracles in both directions: every log\n  against its oracle (<stem>.res.oracle, or a file named as the log as wp_tip keeps them; an absent\n  oracle reads as empty, as ptests reads it), and every oracle of a result directory the run produced\n  against a log.\n- The case set must be the same at every step that ran; any key added or lost is listed.\n- delta(k): the keys whose logs differ between step k and the last step before it that ran (named when\n  it is not k-1). cumulative(k): the keys whose logs differ between step k and step 0.\n- A classification file (dropin-integration/<layer>/ptests_classification.json at the source commit)\n  is read as written: kernel_v11's `classified_diffs[].log`, the WP files' `soundness_fixes` and\n  `precision_diffs`, the others' top-level keys. first(k) is the set of keys of layer k's file that no\n  earlier layer's file holds. For each patch layer, delta(k) is compared with first(k), and the file as a\n  whole with cumulative(k); each difference is listed with where the key was changed or credited\n  instead. Nothing is edited to fit. The issue numbers an entry names (#N in its text, the rule\n  ablation_tier2 credits by) are kept: file_issues per layer, credited_issues per key of `final`.\n- A generated output is a file of an oracle directory of the base tree other than the logs' oracles\n  (gen_*.c, *.dot, *.csv, ...; not the `dune` files ptests writes there); the result file of the same\n  name is kept, or listed as absent when the run did not write it. Its key is <suite>/<file>, or\n  <suite>/<config>/<file>. Step 0's are checked against the base's oracles; between steps they are\n  compared as the logs are (generated_delta, generated_cumulative). Its case is its name without gen_, up\n  to the configuration number, when that is a case of the run; it is credited through that case only.\n  An output whose name gives no case of the run is listed under no_case and is neither credited nor\n  uncredited.\n- ptests' own report is read from each step's log: a `File \"<path>\"` line names an oracle that differs\n  (a log's, keyed as its case; a generated output's; or a cram test, <dir>/<name>.t or\n  <dir>/<name>.t/run.t, whose expected output is in the test file), and a `return code` line names a\n  case whose command failed. A cram test is keyed by its .t path; its output at a step is the text ptests\n  prints for it (none when it passes), compared between steps as the logs are (cram_delta,\n  cram_cumulative). At each step the keys ptests reports are set against cumulative, generated_cumulative\n  and cram_cumulative together; each difference is listed (reported_not_computed, computed_not_reported).\n- files_written_by_the_build lists, per step, the source files that `git status --porcelain` shows with\n  a work-tree mark after that step's build and tests: files the build changed or created. The overlay\n  and the layer files are staged before the build and are not listed. They are restored before the\n  next step is applied.\n- The archives are unpacked with their members' times set to the time of unpacking (tar --touch).\n  git archive gives every member the second the archive was written, so two steps can carry the same\n  time, and dune, which keeps a directory's listing while the directory's time is unchanged, did not\n  see a directory a step added. installed_plugins counts the plug-ins dune installed at a step;\n  plugins_lost and plugins_added are against step 0.\n- build_seconds and ptests_seconds are the wall times of this one run. The steps share one dune build\n  directory, so a test whose inputs a step leaves unchanged is not run again; they do not measure a\n  layer.",
  "image": {
   "name": "framac-dropin-src:local",
   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2309,6 +2309,2094 @@
   "plugins/eva/tests/value/ptr_relation.2",
   "plugins/eva/tests/value/small_conditionals.0"
  ],
+ "unified_patch_issues": {
+  "plugins/eva/tests/value/overflow_cast_float_int.0": [
+   194
+  ],
+  "plugins/eva/tests/builtins/memchr.0": [
+   243
+  ],
+  "plugins/eva/tests/builtins/memset.0": [
+   243
+  ],
+  "plugins/eva/tests/builtins/strchr.0": [
+   243
+  ],
+  "plugins/eva/tests/builtins/strlen.0": [
+   243
+  ],
+  "plugins/eva/tests/builtins/strnlen2.0": [
+   243
+  ],
+  "plugins/eva/tests/builtins/wcslen.0": [
+   243
+  ],
+  "plugins/eva/tests/float/const.0": [
+   243
+  ],
+  "plugins/eva/tests/float/conv.0": [
+   243
+  ],
+  "plugins/eva/tests/float/div.0": [
+   243
+  ],
+  "plugins/eva/tests/value/alias.5": [
+   243
+  ],
+  "plugins/eva/tests/value/cast.0": [
+   243
+  ],
+  "plugins/eva/tests/value/deep_conditionals.0": [
+   243
+  ],
+  "plugins/eva/tests/value/local.0": [
+   243
+  ],
+  "plugins/eva/tests/value/ptr_relation.1": [
+   243
+  ],
+  "plugins/eva/tests/value/ptr_relation.2": [
+   243
+  ],
+  "plugins/eva/tests/value/small_conditionals.0": [
+   243
+  ]
+ },
+ "file_issues": {
+  "kernel_patch": {
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.2": [
+    7
+   ]
+  },
+  "non_eva_patch": {
+   "plugins/rte/tests/basic/addsub.0": [
+    199
+   ],
+   "plugins/rte/tests/basic/addsub_typedef.0": [
+    199
+   ],
+   "plugins/rte/tests/basic/minus.0": [
+    199
+   ],
+   "plugins/rte/tests/basic/float_to_int.0": [
+    194
+   ],
+   "plugins/rte/tests/manual/float.0": [
+    194
+   ],
+   "plugins/wp/tests/wp_tip/split.0": [
+    232
+   ]
+  },
+  "v4_patch": {
+   "tests/spec/abrupt.0": [
+    245
+   ],
+   "tests/spec/bts0283.0": [
+    243
+   ],
+   "tests/spec/assigns_array.0": [
+    340
+   ],
+   "tests/spec/precedence.0": [
+    341
+   ],
+   "tests/syntax/line_number.0": [
+    336
+   ],
+   "tests/syntax/ghost_else_bad.2": [
+    336
+   ],
+   "plugins/eva/tests/builtins/memcpy.0": [
+    315
+   ],
+   "plugins/eva/tests/secure_flow/branch7.0": [
+    329
+   ],
+   "plugins/eva/tests/value/absolute_addresses.0": [
+    314
+   ],
+   "plugins/eva/tests/value/recursion.0": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.1": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.2": [
+    313
+   ],
+   "plugins/eva/tests/value/video_detect.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.1": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.3": [
+    314
+   ],
+   "plugins/report/tests/report/hyp.0": [
+    212,
+    215
+   ],
+   "plugins/report/tests/report/hyp.1": [
+    212,
+    215
+   ],
+   "plugins/sparecode/tests/sparecode/bts334.2": [
+    315
+   ],
+   "plugins/pdg/tests/pdg/bts1194.0": [
+    315
+   ],
+   "plugins/pdg/tests/pdg/multiple_calls.0": [
+    318
+   ],
+   "plugins/pdg/tests/pdg/multiple_calls.1": [
+    318
+   ],
+   "plugins/impact/tests/impact/depend4.0": [
+    327
+   ],
+   "plugins/impact/tests/impact/loop2.0": [
+    326
+   ],
+   "plugins/impact/tests/impact/variadic.0": [
+    326
+   ],
+   "plugins/slicing/tests/slicing/bts1248.0": [
+    325
+   ],
+   "plugins/slicing/tests/slicing/adpcm.1": [
+    325
+   ],
+   "plugins/slicing/tests/slicing/bts283.0": [
+    325
+   ],
+   "plugins/slicing/tests/slicing/bts344.0": [
+    325
+   ]
+  },
+  "v5_patch": {
+   "plugins/aorai/tests/ya/metavariables-right.0": [
+    348
+   ],
+   "plugins/aorai/tests/ya/stack.0": [
+    348
+   ],
+   "plugins/aorai/tests/ya/test_factorial.0": [
+    209
+   ],
+   "plugins/callgraph/tests/callgraph/function_pointer.0": [
+    364
+   ],
+   "plugins/callgraph/tests/callgraph/function_pointer.1": [
+    364
+   ],
+   "plugins/e-acsl/tests/acsl-rte/rte.0": [
+    182,
+    269
+   ],
+   "plugins/e-acsl/tests/arith/array.0": [
+    269
+   ],
+   "plugins/e-acsl/tests/arith/let.0": [
+    182,
+    186
+   ],
+   "plugins/e-acsl/tests/arith/neg_rte_int.0": [
+    189
+   ],
+   "plugins/e-acsl/tests/arith/rationals.0": [
+    182
+   ],
+   "plugins/e-acsl/tests/bts/bts1307.0": [
+    184
+   ],
+   "plugins/e-acsl/tests/bts/bts1390.0": [],
+   "plugins/e-acsl/tests/bts/issue-eacsl-172.0": [
+    182,
+    184
+   ],
+   "plugins/e-acsl/tests/bts/issue69.0": [
+    260
+   ],
+   "plugins/e-acsl/tests/constructs/functions.0": [
+    260
+   ],
+   "plugins/e-acsl/tests/constructs/let.0": [
+    182,
+    184
+   ],
+   "plugins/e-acsl/tests/inductive/count.0": [
+    260,
+    262
+   ],
+   "plugins/e-acsl/tests/inductive/gcd.0": [
+    260
+   ],
+   "plugins/e-acsl/tests/inductive/ghosts_for_lists.0": [
+    262
+   ],
+   "plugins/e-acsl/tests/inductive/nfm_2019.0": [
+    262
+   ],
+   "plugins/e-acsl/tests/inductive/pkcs1.0": [
+    261,
+    262
+   ],
+   "plugins/e-acsl/tests/inductive/power.0": [
+    261
+   ],
+   "plugins/e-acsl/tests/inductive/reachable.0": [
+    262
+   ],
+   "plugins/e-acsl/tests/inductive/sorted.0": [
+    262
+   ],
+   "plugins/e-acsl/tests/inductive/sum.0": [
+    260
+   ],
+   "plugins/e-acsl/tests/inductive/vacid_0_union_find.0": [
+    262
+   ],
+   "plugins/e-acsl/tests/memory/ranges_in_builtins.0": [
+    185,
+    186
+   ],
+   "plugins/e-acsl/tests/temporal/t_fptr.0": [
+    272
+   ],
+   "plugins/instantiate/tests/stdlib/calloc.0": [
+    354
+   ],
+   "plugins/instantiate/tests/stdlib/no_fc_stdlib.0": [
+    354
+   ],
+   "plugins/instantiate/tests/string/memmove.0": [
+    351
+   ],
+   "plugins/instantiate/tests/string/memset_0.0": [
+    352
+   ],
+   "plugins/instantiate/tests/string/memset_FF.0": [
+    352
+   ],
+   "plugins/instantiate/tests/string/memset_value.0": [
+    352
+   ],
+   "plugins/loop_analysis/tests/loop_analysis/ne.0": [
+    367
+   ],
+   "plugins/loop_analysis/tests/loop_analysis/with_value.0": [
+    367
+   ],
+   "plugins/nonterm/tests/nonterm/n5.0": [
+    370
+   ],
+   "plugins/nonterm/tests/nonterm/n8.0": [
+    369
+   ],
+   "plugins/nonterm/tests/nonterm/n8.1": [
+    369
+   ]
+  },
+  "hptmap_kernel_patch": {},
+  "v6_patch": {
+   "plugins/e-acsl/tests/format/fprintf.0": [
+    399
+   ],
+   "plugins/e-acsl/tests/format/printf.0": [
+    398,
+    401
+   ],
+   "plugins/e-acsl/tests/libc/file.0": [
+    398
+   ],
+   "plugins/e-acsl/tests/libc/str.0": [
+    398,
+    401
+   ],
+   "plugins/eva/tests/builtins/linked_list.0": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.1": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.2": [
+    399
+   ],
+   "plugins/eva/tests/builtins/memchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/memcpy.0": [
+    315
+   ],
+   "plugins/eva/tests/builtins/memset.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strlen.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strnlen2.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/wcslen.0": [
+    243
+   ],
+   "plugins/eva/tests/float/alarms.0": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.1": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.2": [
+    402
+   ],
+   "plugins/eva/tests/float/const.0": [
+    243
+   ],
+   "plugins/eva/tests/float/conv.0": [
+    243
+   ],
+   "plugins/eva/tests/float/div.0": [
+    243
+   ],
+   "plugins/eva/tests/float/math_builtins.0": [
+    380,
+    381
+   ],
+   "plugins/eva/tests/float/parse.0": [
+    402
+   ],
+   "plugins/eva/tests/float/sqrt.0": [
+    380
+   ],
+   "plugins/eva/tests/float/sqrt.1": [
+    380
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.0": [
+    399
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.1": [
+    399
+   ],
+   "tests/libc/fc_libc.4": [
+    388
+   ],
+   "tests/libc/float_gcc_builtins.3": [
+    402
+   ],
+   "tests/libc/float_gcc_builtins.4": [
+    402
+   ],
+   "tests/libc/getopt_h.0": [
+    387
+   ],
+   "tests/libc/inttypes_h.0": [
+    412
+   ],
+   "tests/libc/inttypes_h.1": [
+    412
+   ],
+   "tests/libc/inttypes_h.2": [
+    412
+   ],
+   "tests/libc/inttypes_h.3": [
+    412
+   ],
+   "tests/libc/inttypes_h.4": [
+    412
+   ],
+   "tests/libc/inttypes_h.5": [
+    412
+   ],
+   "tests/libc/inttypes_h.6": [
+    412
+   ],
+   "tests/libc/inttypes_h.7": [
+    412
+   ],
+   "tests/libc/inttypes_h2.0": [
+    399
+   ],
+   "tests/libc/memchr_off.0": [
+    396
+   ],
+   "tests/libc/netdb_c.0": [
+    386
+   ],
+   "tests/libc/poll.0": [
+    407
+   ],
+   "tests/libc/pwd_c.0": [
+    401
+   ],
+   "tests/libc/search_h.0": [
+    401
+   ],
+   "tests/libc/socket.0": [
+    386
+   ],
+   "tests/libc/socket.1": [
+    386
+   ],
+   "tests/libc/socket_h.0": [
+    386
+   ],
+   "tests/libc/spawn_h.0": [
+    387,
+    407
+   ],
+   "tests/libc/stdatomic_c.0": [
+    384
+   ],
+   "tests/libc/stdio_h.0": [
+    397
+   ],
+   "tests/libc/stdlib_c_env.0": [
+    398,
+    401
+   ],
+   "tests/libc/stdlib_h.0": [
+    399
+   ],
+   "tests/libc/stdlib_h.1": [
+    399
+   ],
+   "tests/libc/string_c.0": [
+    401
+   ],
+   "tests/libc/string_c_generic.0": [
+    401
+   ],
+   "tests/libc/string_h.0": [
+    401
+   ],
+   "tests/libc/sys_sem_h.0": [
+    407
+   ],
+   "tests/libc/sys_sendfile_h.0": [
+    389
+   ],
+   "tests/libc/sys_wait_h.0": [
+    389
+   ],
+   "tests/libc/unistd_c.0": [
+    387
+   ],
+   "tests/libc/unistd_c.1": [
+    387
+   ],
+   "tests/libc/unistd_c.2": [
+    387
+   ],
+   "tests/libc/utmp_h.0": [
+    401
+   ],
+   "tests/libc/vscanf.0": [
+    405
+   ],
+   "tests/libc/vwscanf.0": [
+    405
+   ],
+   "tests/pretty_printing/annotations.0": [
+    222
+   ],
+   "tests/pretty_printing/binary_logic_op.0": [
+    402
+   ],
+   "tests/spec/abrupt.0": [
+    245
+   ],
+   "tests/spec/assigns_array.0": [
+    340
+   ],
+   "tests/spec/bts0283.0": [
+    243
+   ],
+   "tests/spec/conversion.0": [
+    402
+   ],
+   "tests/spec/float-acsl.0": [
+    402
+   ],
+   "tests/spec/precedence.0": [
+    341
+   ],
+   "tests/spec/statement_behavior.0": [
+    361
+   ],
+   "tests/spec/update_acsl.0": [
+    409
+   ],
+   "tests/spec/updater.0": [
+    409
+   ],
+   "tests/syntax/ghost_else_bad.2": [
+    336
+   ],
+   "tests/syntax/line_number.0": [
+    336
+   ],
+   "tests/variadic/erroneous/printf.0": [
+    397
+   ],
+   "tests/variadic/known/printf.0": [
+    415
+   ],
+   "tests/variadic/known/printf_garbled_mix.0": [
+    397
+   ],
+   "tests/variadic/known/printf_redefined.0": [
+    415
+   ],
+   "tests/variadic/known/printf_wrong_arity.0": [
+    397
+   ],
+   "tests/variadic/known/printf_wrong_pointers.0": [
+    397
+   ],
+   "tests/variadic/known/printf_wrong_types.0": [
+    397
+   ],
+   "tests/variadic/known/scanf.0": [
+    410,
+    412
+   ],
+   "tests/variadic/known/scanf.1": [
+    410,
+    412
+   ],
+   "tests/variadic/known/scanf_loop.0": [
+    412
+   ],
+   "tests/variadic/known/scanf_wrong.0": [
+    410,
+    412
+   ],
+   "tests/variadic/known/snprintf.0": [
+    397
+   ],
+   "tests/variadic/known/stdio_print.0": [
+    397
+   ],
+   "tests/variadic/known/stdio_scan.0": [
+    410,
+    412
+   ],
+   "tests/variadic/known/swprintf.0": [
+    397,
+    403
+   ],
+   "tests/variadic/known/wchar.0": [
+    410,
+    412
+   ]
+  },
+  "eva_ext_patch": {
+   "plugins/eva/tests/builtins/allocated.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.1": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc_multiple.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/memchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/memcpy.0": [
+    315
+   ],
+   "plugins/eva/tests/builtins/memset.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/realloc.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc2.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc_imprecise.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/strchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strlen.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strnlen2.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/wcslen.0": [
+    243
+   ],
+   "plugins/eva/tests/float/const.0": [
+    243
+   ],
+   "plugins/eva/tests/float/conv.0": [
+    243
+   ],
+   "plugins/eva/tests/float/div.0": [
+    243
+   ],
+   "plugins/eva/tests/mthread/ccfg.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.1": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.2": [
+    97
+   ],
+   "plugins/eva/tests/mthread/memcpy.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/one_var_multiple_threads.0": [
+    97
+   ],
+   "plugins/eva/tests/mthread/philo.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/sharedarray.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/utf8_names.0": [
+    100
+   ],
+   "plugins/eva/tests/numerors/numerors.0": [
+    130,
+    136,
+    138
+   ],
+   "plugins/eva/tests/secure_flow/branch7.0": [
+    329
+   ],
+   "plugins/eva/tests/secure_flow/loop3.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop4.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop5.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/malloc3.0": [
+    48,
+    127
+   ],
+   "plugins/eva/tests/traces/test4.0": [
+    74
+   ],
+   "plugins/eva/tests/traces/test5.0": [
+    74
+   ],
+   "plugins/eva/tests/value/absolute_addresses.0": [
+    314
+   ],
+   "plugins/eva/tests/value/alias.5": [
+    243
+   ],
+   "plugins/eva/tests/value/annot_valid.0": [
+    92
+   ],
+   "plugins/eva/tests/value/assigns_from.0": [
+    123
+   ],
+   "plugins/eva/tests/value/behaviors1.0": [
+    93,
+    125
+   ],
+   "plugins/eva/tests/value/cast.0": [
+    243
+   ],
+   "plugins/eva/tests/value/deep_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/hierarchical_convergence.0": [
+    68
+   ],
+   "plugins/eva/tests/value/local.0": [
+    243
+   ],
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.2": [
+    7
+   ],
+   "plugins/eva/tests/value/overflow_cast_float_int.0": [
+    194
+   ],
+   "plugins/eva/tests/value/postcond_leaf.0": [
+    124
+   ],
+   "plugins/eva/tests/value/ptr_relation.1": [
+    243
+   ],
+   "plugins/eva/tests/value/ptr_relation.2": [
+    243
+   ],
+   "plugins/eva/tests/value/recursion.0": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.1": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.2": [
+    313
+   ],
+   "plugins/eva/tests/value/small_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/taint.0": [
+    48
+   ],
+   "plugins/eva/tests/value/video_detect.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.1": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.3": [
+    314
+   ]
+  },
+  "eva_core_v7_patch": {
+   "plugins/eva/tests/builtins/allocated.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/linked_list.0": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.1": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.2": [
+    399
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.1": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc_multiple.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/memchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/memcpy.0": [
+    315
+   ],
+   "plugins/eva/tests/builtins/memset.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/realloc.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc2.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc_imprecise.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/strchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strlen.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strnlen2.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/wcslen.0": [
+    243
+   ],
+   "plugins/eva/tests/float/alarms.0": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.1": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.2": [
+    402
+   ],
+   "plugins/eva/tests/float/backward_cast_infinity.0": [
+    140
+   ],
+   "plugins/eva/tests/float/const.0": [
+    243
+   ],
+   "plugins/eva/tests/float/conv.0": [
+    243
+   ],
+   "plugins/eva/tests/float/div.0": [
+    243
+   ],
+   "plugins/eva/tests/float/math_builtins.0": [
+    380,
+    381
+   ],
+   "plugins/eva/tests/float/parse.0": [
+    402
+   ],
+   "plugins/eva/tests/float/special_floats.0": [
+    140
+   ],
+   "plugins/eva/tests/float/sqrt.0": [
+    380
+   ],
+   "plugins/eva/tests/float/sqrt.1": [
+    380
+   ],
+   "plugins/eva/tests/mthread/ccfg.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.1": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.2": [
+    97
+   ],
+   "plugins/eva/tests/mthread/memcpy.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/one_var_multiple_threads.0": [
+    97
+   ],
+   "plugins/eva/tests/mthread/philo.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/sharedarray.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/utf8_names.0": [
+    100
+   ],
+   "plugins/eva/tests/numerors/numerors.0": [
+    130,
+    136,
+    138
+   ],
+   "plugins/eva/tests/secure_flow/branch7.0": [
+    329
+   ],
+   "plugins/eva/tests/secure_flow/loop3.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop4.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop5.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/malloc3.0": [
+    48,
+    127
+   ],
+   "plugins/eva/tests/traces/test4.0": [
+    74
+   ],
+   "plugins/eva/tests/traces/test5.0": [
+    74
+   ],
+   "plugins/eva/tests/value/absolute_addresses.0": [
+    314
+   ],
+   "plugins/eva/tests/value/alias.5": [
+    243
+   ],
+   "plugins/eva/tests/value/annot_valid.0": [
+    92
+   ],
+   "plugins/eva/tests/value/assigns_from.0": [
+    123
+   ],
+   "plugins/eva/tests/value/behaviors1.0": [
+    93,
+    125
+   ],
+   "plugins/eva/tests/value/cast.0": [
+    243
+   ],
+   "plugins/eva/tests/value/deep_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/equality.0": [
+    198
+   ],
+   "plugins/eva/tests/value/gauges.0": [
+    402
+   ],
+   "plugins/eva/tests/value/hierarchical_convergence.0": [
+    68
+   ],
+   "plugins/eva/tests/value/local.0": [
+    243
+   ],
+   "plugins/eva/tests/value/loopfun.0": [
+    149
+   ],
+   "plugins/eva/tests/value/multi_taint.0": [
+    104,
+    198
+   ],
+   "plugins/eva/tests/value/no_results.0": [
+    149
+   ],
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.2": [
+    7
+   ],
+   "plugins/eva/tests/value/overflow_cast_float_int.0": [
+    194
+   ],
+   "plugins/eva/tests/value/postcond_leaf.0": [
+    124
+   ],
+   "plugins/eva/tests/value/ptr_relation.1": [
+    243
+   ],
+   "plugins/eva/tests/value/ptr_relation.2": [
+    243
+   ],
+   "plugins/eva/tests/value/recursion.0": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.1": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.2": [
+    313
+   ],
+   "plugins/eva/tests/value/shift_neg.1": [
+    217
+   ],
+   "plugins/eva/tests/value/small_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/summary.3": [
+    402
+   ],
+   "plugins/eva/tests/value/taint.0": [
+    48
+   ],
+   "plugins/eva/tests/value/video_detect.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.1": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.3": [
+    314
+   ]
+  },
+  "wp_full_v8_patch": {
+   "plugins/alias/tests/basic/loop.0": [
+    296
+   ],
+   "plugins/alias/tests/real_world/example1.0": [
+    296
+   ],
+   "plugins/alias/tests/real_world/example2.0": [
+    296
+   ],
+   "plugins/region/tests/code/assigns.0": [
+    284,
+    288
+   ],
+   "plugins/region/tests/code/garbled.0": [
+    284
+   ],
+   "plugins/region/tests/guards/separated.0": [
+    284
+   ],
+   "plugins/wp/tests/wp_acsl/opaque_struct.0": [
+    170
+   ],
+   "plugins/wp/tests/wp_hoare/dispatch_var2.0": [
+    174
+   ],
+   "plugins/wp/tests/wp_plugin/compound_assigns.1": [
+    283,
+    287,
+    420
+   ],
+   "plugins/wp/tests/wp_plugin/compound_assigns.4": [
+    283,
+    287,
+    420
+   ],
+   "plugins/wp/tests/wp_tip/split.0": [
+    227,
+    299
+   ],
+   "plugins/wp/tests/wp_typed/bug_9.0": [
+    177
+   ],
+   "plugins/wp/tests/wp_typed/bug_9.1": [
+    177
+   ],
+   "plugins/wp/tests/wp_typed/cast_fits.0": [
+    177,
+    421
+   ],
+   "plugins/wp/tests/wp_typed/cast_fits.1": [
+    177,
+    421
+   ],
+   "plugins/wp/tests/wp_typed/loader.0": [
+    168,
+    169
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.0": [],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.1": []
+  },
+  "cil_acsl_full_v8_patch": {
+   "plugins/eva/tests/value/absolute_addresses.0": [
+    314
+   ],
+   "plugins/eva/tests/value/alias.5": [
+    243
+   ],
+   "plugins/eva/tests/value/annot_valid.0": [
+    92
+   ],
+   "plugins/eva/tests/value/assigns_from.0": [
+    123
+   ],
+   "plugins/eva/tests/value/behaviors1.0": [
+    93,
+    125
+   ],
+   "plugins/eva/tests/value/cast.0": [
+    243
+   ],
+   "plugins/eva/tests/value/deep_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/equality.0": [
+    198
+   ],
+   "plugins/eva/tests/value/gauges.0": [
+    402
+   ],
+   "plugins/eva/tests/value/hierarchical_convergence.0": [
+    68
+   ],
+   "plugins/eva/tests/value/local.0": [
+    243
+   ],
+   "plugins/eva/tests/value/loopfun.0": [
+    149
+   ],
+   "plugins/eva/tests/value/multi_taint.0": [
+    104,
+    198
+   ],
+   "plugins/eva/tests/value/no_results.0": [
+    149
+   ],
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.2": [
+    7
+   ],
+   "plugins/eva/tests/value/overflow_cast_float_int.0": [
+    194
+   ],
+   "plugins/eva/tests/value/postcond_leaf.0": [
+    124
+   ],
+   "plugins/eva/tests/value/ptr_relation.1": [
+    243
+   ],
+   "plugins/eva/tests/value/ptr_relation.2": [
+    243
+   ],
+   "plugins/eva/tests/value/recursion.0": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.1": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.2": [
+    313
+   ],
+   "plugins/eva/tests/value/shift_neg.1": [
+    217
+   ],
+   "plugins/eva/tests/value/small_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/summary.3": [
+    402
+   ],
+   "plugins/eva/tests/value/taint.0": [
+    48
+   ],
+   "plugins/eva/tests/value/video_detect.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.1": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.3": [
+    314
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.0": [
+    399
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.1": [
+    399
+   ],
+   "tests/misc/booleans.0": [
+    402
+   ],
+   "tests/misc/help-messages.8": [],
+   "tests/pretty_printing/annotations.0": [
+    222
+   ],
+   "tests/pretty_printing/binary_logic_op.0": [
+    402
+   ],
+   "tests/spec/abrupt.0": [
+    245
+   ],
+   "tests/spec/assigns_array.0": [
+    340
+   ],
+   "tests/spec/behavior_assert.0": [
+    93,
+    125
+   ],
+   "tests/spec/bts0283.0": [
+    243
+   ],
+   "tests/spec/conversion.0": [
+    402
+   ],
+   "tests/spec/float-acsl.0": [
+    402
+   ],
+   "tests/spec/loop_labels_unroll.0": [
+    246,
+    250
+   ],
+   "tests/spec/precedence.0": [
+    341
+   ],
+   "tests/spec/statement_behavior.0": [
+    361
+   ],
+   "tests/spec/update_acsl.0": [
+    409
+   ],
+   "tests/spec/updater.0": [
+    409
+   ],
+   "tests/syntax/built.0": [
+    208
+   ],
+   "tests/syntax/ghost_else_bad.2": [
+    336
+   ],
+   "tests/syntax/line_number.0": [
+    336
+   ]
+  },
+  "wp_gap_v9_patch": {
+   "plugins/region/tests/code/assigns.0": [
+    284,
+    288
+   ],
+   "plugins/region/tests/code/garbled.0": [
+    284
+   ],
+   "plugins/region/tests/guards/separated.0": [
+    284
+   ],
+   "plugins/wp/tests/wp_acsl/opaque_struct.0": [
+    170
+   ],
+   "plugins/wp/tests/wp_acsl/pointer_comparable.0": [
+    424
+   ],
+   "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.0": [
+    288
+   ],
+   "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.1": [
+    288
+   ],
+   "plugins/wp/tests/wp_hoare/dispatch_var2.0": [
+    174
+   ],
+   "plugins/wp/tests/wp_hoare/memory_hypotheses_checking.0": [
+    288
+   ],
+   "plugins/wp/tests/wp_plugin/compound_assigns.1": [
+    283,
+    287,
+    420
+   ],
+   "plugins/wp/tests/wp_plugin/compound_assigns.4": [
+    283,
+    287,
+    420
+   ],
+   "plugins/wp/tests/wp_plugin/nullable.0": [
+    422
+   ],
+   "plugins/wp/tests/wp_plugin/nullable_ext.0": [
+    422
+   ],
+   "plugins/wp/tests/wp_tip/split.0": [
+    227,
+    299
+   ],
+   "plugins/wp/tests/wp_typed/bug_9.0": [
+    177
+   ],
+   "plugins/wp/tests/wp_typed/bug_9.1": [
+    177
+   ],
+   "plugins/wp/tests/wp_typed/cast_fits.0": [
+    177,
+    421
+   ],
+   "plugins/wp/tests/wp_typed/cast_fits.1": [
+    177,
+    421
+   ],
+   "plugins/wp/tests/wp_typed/loader.0": [
+    168,
+    169
+   ],
+   "plugins/wp/tests/wp_typed/user_init.0": [
+    288
+   ],
+   "plugins/wp/tests/wp_typed/user_init.1": [
+    288
+   ],
+   "plugins/wp/tests/wp_usage/code_spec.0": [
+    427
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.0": [],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.1": [],
+   "plugins/wp/tests/wp_typed/array_initialized.1": [
+    288
+   ],
+   "plugins/wp/tests/wp_typed/unit_string.0": [
+    288
+   ]
+  },
+  "eva_gap_v9_patch": {
+   "plugins/eva/tests/builtins/allocated.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/linked_list.0": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.1": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.2": [
+    399
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.1": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc_multiple.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/memchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/memcpy.0": [
+    315
+   ],
+   "plugins/eva/tests/builtins/memset.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/realloc.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc2.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc_imprecise.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/strchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strlen.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strnlen2.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/wcslen.0": [
+    243
+   ],
+   "plugins/eva/tests/float/alarms.0": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.1": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.2": [
+    402
+   ],
+   "plugins/eva/tests/float/const.0": [
+    243
+   ],
+   "plugins/eva/tests/float/conv.0": [
+    243
+   ],
+   "plugins/eva/tests/float/div.0": [
+    243
+   ],
+   "plugins/eva/tests/float/math_builtins.0": [
+    380,
+    381
+   ],
+   "plugins/eva/tests/float/parse.0": [
+    402
+   ],
+   "plugins/eva/tests/float/special_floats.0": [
+    140
+   ],
+   "plugins/eva/tests/float/sqrt.0": [
+    380
+   ],
+   "plugins/eva/tests/float/sqrt.1": [
+    380
+   ],
+   "plugins/eva/tests/mthread/ccfg.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.1": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.2": [
+    97
+   ],
+   "plugins/eva/tests/mthread/memcpy.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/one_var_multiple_threads.0": [
+    97
+   ],
+   "plugins/eva/tests/mthread/philo.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/sharedarray.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/utf8_names.0": [
+    100
+   ],
+   "plugins/eva/tests/numerors/numerors.0": [
+    130,
+    136,
+    138
+   ],
+   "plugins/eva/tests/secure_flow/branch7.0": [
+    329
+   ],
+   "plugins/eva/tests/secure_flow/loop3.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop4.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop5.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/malloc3.0": [
+    48,
+    127
+   ],
+   "plugins/eva/tests/traces/test4.0": [
+    74
+   ],
+   "plugins/eva/tests/traces/test5.0": [
+    74
+   ],
+   "plugins/eva/tests/value/absolute_addresses.0": [
+    314
+   ],
+   "plugins/eva/tests/value/absolute_addresses.1": [
+    432
+   ],
+   "plugins/eva/tests/value/absolute_addresses.2": [
+    432
+   ],
+   "plugins/eva/tests/value/alias.5": [
+    243
+   ],
+   "plugins/eva/tests/value/annot_valid.0": [
+    92
+   ],
+   "plugins/eva/tests/value/assigns_from.0": [
+    123
+   ],
+   "plugins/eva/tests/value/behaviors1.0": [
+    93,
+    125
+   ],
+   "plugins/eva/tests/value/cast.0": [
+    243
+   ],
+   "plugins/eva/tests/value/deep_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/equality.0": [
+    198
+   ],
+   "plugins/eva/tests/value/gauges.0": [
+    402
+   ],
+   "plugins/eva/tests/value/hierarchical_convergence.0": [
+    68
+   ],
+   "plugins/eva/tests/value/local.0": [
+    243
+   ],
+   "plugins/eva/tests/value/loopfun.0": [
+    149
+   ],
+   "plugins/eva/tests/value/multi_taint.0": [
+    104,
+    198
+   ],
+   "plugins/eva/tests/value/no_results.0": [
+    149
+   ],
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.2": [
+    7
+   ],
+   "plugins/eva/tests/value/overflow_cast_float_int.0": [
+    194
+   ],
+   "plugins/eva/tests/value/postcond_leaf.0": [
+    124
+   ],
+   "plugins/eva/tests/value/ptr_relation.1": [
+    243
+   ],
+   "plugins/eva/tests/value/ptr_relation.2": [
+    243
+   ],
+   "plugins/eva/tests/value/recursion.0": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.1": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.2": [
+    313
+   ],
+   "plugins/eva/tests/value/shift_neg.1": [
+    217
+   ],
+   "plugins/eva/tests/value/small_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/summary.3": [
+    402
+   ],
+   "plugins/eva/tests/value/taint.0": [
+    48
+   ],
+   "plugins/eva/tests/value/video_detect.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.1": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.3": [
+    314
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.0": [
+    399
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.1": [
+    399
+   ],
+   "tests/misc/booleans.0": [
+    402
+   ],
+   "tests/misc/help-messages.8": [],
+   "tests/pretty_printing/annotations.0": [
+    222
+   ],
+   "tests/pretty_printing/binary_logic_op.0": [
+    402
+   ],
+   "tests/spec/abrupt.0": [
+    245
+   ],
+   "tests/spec/assigns_array.0": [
+    340
+   ],
+   "tests/spec/behavior_assert.0": [
+    93,
+    125
+   ],
+   "tests/spec/bts0283.0": [
+    243
+   ],
+   "tests/spec/conversion.0": [
+    402
+   ],
+   "tests/spec/float-acsl.0": [
+    402
+   ],
+   "tests/spec/loop_labels_unroll.0": [
+    246,
+    250
+   ],
+   "tests/spec/precedence.0": [
+    341
+   ],
+   "tests/spec/statement_behavior.0": [
+    361
+   ],
+   "tests/spec/update_acsl.0": [
+    409
+   ],
+   "tests/spec/updater.0": [
+    409
+   ],
+   "tests/syntax/built.0": [
+    208
+   ],
+   "tests/syntax/ghost_else_bad.2": [
+    336
+   ],
+   "tests/syntax/line_number.0": [
+    336
+   ]
+  },
+  "eva_tail_v10_patch": {
+   "plugins/eva/tests/builtins/allocated.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/linked_list.0": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.1": [
+    399
+   ],
+   "plugins/eva/tests/builtins/linked_list.2": [
+    399
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc-size-zero.1": [
+    127
+   ],
+   "plugins/eva/tests/builtins/malloc_multiple.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/memchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/memcpy.0": [
+    315
+   ],
+   "plugins/eva/tests/builtins/memset.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/realloc.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc2.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/realloc_imprecise.0": [
+    127
+   ],
+   "plugins/eva/tests/builtins/strchr.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strlen.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/strnlen2.0": [
+    243
+   ],
+   "plugins/eva/tests/builtins/wcslen.0": [
+    243
+   ],
+   "plugins/eva/tests/float/alarms.0": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.1": [
+    402
+   ],
+   "plugins/eva/tests/float/alarms.2": [
+    402
+   ],
+   "plugins/eva/tests/float/const.0": [
+    243
+   ],
+   "plugins/eva/tests/float/conv.0": [
+    243
+   ],
+   "plugins/eva/tests/float/div.0": [
+    243
+   ],
+   "plugins/eva/tests/float/math_builtins.0": [
+    380,
+    381
+   ],
+   "plugins/eva/tests/float/parse.0": [
+    402
+   ],
+   "plugins/eva/tests/float/special_floats.0": [
+    140
+   ],
+   "plugins/eva/tests/float/sqrt.0": [
+    380
+   ],
+   "plugins/eva/tests/float/sqrt.1": [
+    380
+   ],
+   "plugins/eva/tests/mthread/ccfg.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.1": [
+    100
+   ],
+   "plugins/eva/tests/mthread/interferences.2": [
+    97
+   ],
+   "plugins/eva/tests/mthread/memcpy.0": [
+    100
+   ],
+   "plugins/eva/tests/mthread/one_var_multiple_threads.0": [
+    97
+   ],
+   "plugins/eva/tests/mthread/philo.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/sharedarray.0": [
+    99
+   ],
+   "plugins/eva/tests/mthread/utf8_names.0": [
+    100
+   ],
+   "plugins/eva/tests/numerors/numerors.0": [
+    130,
+    136,
+    138
+   ],
+   "plugins/eva/tests/secure_flow/branch7.0": [
+    329
+   ],
+   "plugins/eva/tests/secure_flow/loop3.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop4.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop5.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/malloc3.0": [
+    48,
+    127
+   ],
+   "plugins/eva/tests/traces/test4.0": [
+    74
+   ],
+   "plugins/eva/tests/traces/test5.0": [
+    74
+   ],
+   "plugins/eva/tests/value/absolute_addresses.0": [
+    314
+   ],
+   "plugins/eva/tests/value/absolute_addresses.1": [
+    432
+   ],
+   "plugins/eva/tests/value/absolute_addresses.2": [
+    432
+   ],
+   "plugins/eva/tests/value/alias.5": [
+    243
+   ],
+   "plugins/eva/tests/value/annot_valid.0": [
+    92
+   ],
+   "plugins/eva/tests/value/assigns_from.0": [
+    123
+   ],
+   "plugins/eva/tests/value/behaviors1.0": [
+    93,
+    125
+   ],
+   "plugins/eva/tests/value/cast.0": [
+    243
+   ],
+   "plugins/eva/tests/value/deep_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/equality.0": [
+    198
+   ],
+   "plugins/eva/tests/value/gauges.0": [
+    402
+   ],
+   "plugins/eva/tests/value/hierarchical_convergence.0": [
+    68
+   ],
+   "plugins/eva/tests/value/local.0": [
+    243
+   ],
+   "plugins/eva/tests/value/loopfun.0": [
+    149
+   ],
+   "plugins/eva/tests/value/multi_taint.0": [
+    104,
+    198
+   ],
+   "plugins/eva/tests/value/no_results.0": [
+    149
+   ],
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.2": [
+    7
+   ],
+   "plugins/eva/tests/value/overflow_cast_float_int.0": [
+    194
+   ],
+   "plugins/eva/tests/value/postcond_leaf.0": [
+    124
+   ],
+   "plugins/eva/tests/value/ptr_relation.1": [
+    243
+   ],
+   "plugins/eva/tests/value/ptr_relation.2": [
+    243
+   ],
+   "plugins/eva/tests/value/recursion.0": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.1": [
+    313
+   ],
+   "plugins/eva/tests/value/recursion.2": [
+    313
+   ],
+   "plugins/eva/tests/value/shift_neg.1": [
+    217
+   ],
+   "plugins/eva/tests/value/small_conditionals.0": [
+    243
+   ],
+   "plugins/eva/tests/value/summary.3": [
+    402
+   ],
+   "plugins/eva/tests/value/taint.0": [
+    48
+   ],
+   "plugins/eva/tests/value/video_detect.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.0": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.1": [
+    314
+   ],
+   "plugins/eva/tests/value/volatilestruct.3": [
+    314
+   ]
+  },
+  "glue_v10_patch": {
+   "plugins/eva/tests/secure_flow/branch7.0": [
+    329
+   ],
+   "plugins/eva/tests/secure_flow/loop3.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop4.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/loop5.0": [
+    48
+   ],
+   "plugins/eva/tests/secure_flow/malloc3.0": [
+    48,
+    127
+   ],
+   "plugins/pdg/tests/pdg/bts1194.0": [
+    315
+   ],
+   "plugins/pdg/tests/pdg/multiple_calls.0": [
+    318
+   ],
+   "plugins/pdg/tests/pdg/multiple_calls.1": [
+    318
+   ],
+   "plugins/pdg/tests/pdg/top_pdg_input.0": [
+    115,
+    436
+   ],
+   "plugins/report/tests/report/hyp.0": [
+    212,
+    215
+   ],
+   "plugins/report/tests/report/hyp.1": [
+    212,
+    215
+   ],
+   "plugins/rte/tests/basic/addsub.0": [
+    199
+   ],
+   "plugins/rte/tests/basic/addsub_typedef.0": [
+    199
+   ],
+   "plugins/rte/tests/basic/float_to_int.0": [
+    194
+   ],
+   "plugins/rte/tests/basic/minus.0": [
+    199
+   ],
+   "plugins/rte/tests/basic/precond.0": [
+    194,
+    402
+   ],
+   "plugins/rte/tests/manual/float.0": [
+    194
+   ],
+   "plugins/wp/tests/wp_acsl/opaque_struct.0": [
+    170
+   ],
+   "plugins/wp/tests/wp_acsl/pointer_comparable.0": [
+    424
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.0": [
+    399
+   ],
+   "plugins/wp/tests/wp_acsl/terminates_call_options.1": [
+    399
+   ],
+   "plugins/wp/tests/wp_tip/split.0": [
+    232
+   ],
+   "plugins/wp/tests/wp_typed/array_initialized.1": [
+    288
+   ],
+   "plugins/wp/tests/wp_typed/bug_9.0": [
+    177
+   ],
+   "plugins/wp/tests/wp_typed/bug_9.1": [
+    177
+   ],
+   "plugins/wp/tests/wp_typed/cast_fits.0": [
+    177,
+    421
+   ],
+   "plugins/wp/tests/wp_typed/cast_fits.1": [
+    177,
+    421
+   ],
+   "plugins/wp/tests/wp_typed/loader.0": [
+    168,
+    169
+   ],
+   "plugins/wp/tests/wp_typed/unit_string.0": [
+    288
+   ],
+   "plugins/wp/tests/wp_typed/user_init.0": [
+    288
+   ],
+   "plugins/wp/tests/wp_typed/user_init.1": [
+    288
+   ],
+   "tests/spec/abrupt.0": [
+    245
+   ],
+   "tests/spec/assigns_array.0": [
+    340
+   ],
+   "tests/spec/behavior_assert.0": [
+    93,
+    125
+   ],
+   "tests/spec/bts0283.0": [
+    243
+   ],
+   "tests/spec/conversion.0": [
+    402
+   ],
+   "tests/spec/float-acsl.0": [
+    402
+   ],
+   "tests/spec/loop_labels_unroll.0": [
+    246,
+    250
+   ],
+   "tests/spec/precedence.0": [
+    341
+   ],
+   "tests/spec/statement_behavior.0": [
+    361
+   ],
+   "tests/spec/update_acsl.0": [
+    409
+   ],
+   "tests/spec/updater.0": [
+    409
+   ],
+   "tests/syntax/built.0": [
+    208
+   ],
+   "tests/syntax/ghost_else_bad.2": [
+    336
+   ],
+   "tests/syntax/line_number.0": [
+    336
+   ],
+   "tests/variadic/erroneous/printf.0": [
+    397
+   ],
+   "tests/variadic/known/printf.0": [
+    415
+   ],
+   "tests/variadic/known/printf_garbled_mix.0": [
+    397
+   ],
+   "tests/variadic/known/printf_redefined.0": [
+    415
+   ],
+   "tests/variadic/known/printf_wrong_arity.0": [
+    397
+   ],
+   "tests/variadic/known/printf_wrong_pointers.0": [
+    397
+   ],
+   "tests/variadic/known/printf_wrong_types.0": [
+    397
+   ],
+   "tests/variadic/known/scanf.0": [
+    410,
+    412
+   ],
+   "tests/variadic/known/scanf.1": [
+    410,
+    412
+   ],
+   "tests/variadic/known/scanf_loop.0": [
+    412
+   ],
+   "tests/variadic/known/scanf_wrong.0": [
+    410,
+    412
+   ],
+   "tests/variadic/known/snprintf.0": [
+    397
+   ],
+   "tests/variadic/known/stdio_print.0": [
+    397
+   ],
+   "tests/variadic/known/stdio_scan.0": [
+    410,
+    412
+   ],
+   "tests/variadic/known/swprintf.0": [
+    397,
+    403
+   ],
+   "tests/variadic/known/wchar.0": [
+    410,
+    412
+   ]
+  },
+  "kernel_v11_patch": {
+   "plugins/eva/tests/value/offsetmap.0": [
+    7
+   ],
+   "plugins/eva/tests/value/offsetmap.1": [],
+   "plugins/eva/tests/value/offsetmap.2": [],
+   "plugins/eva/tests/float/nonlin.1": [],
+   "plugins/eva/tests/float/nonlin.2": []
+  }
+ },
  "final": {
   "step": "eva_domains",
   "keys": 272,
@@ -2349,25 +4437,29 @@
     "changed_at": [
      "cil_acsl_full_v8_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/acsl-importer/tests/basic/unroll_loops.7": {
     "changed_at": [
      "cil_acsl_full_v8_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/acsl-importer/tests/basic/unroll_loops.8": {
     "changed_at": [
      "cil_acsl_full_v8_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/acsl-importer/tests/basic/unroll_loops.9": {
     "changed_at": [
      "cil_acsl_full_v8_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/alias/tests/basic/loop.0": {
     "changed_at": [
@@ -2375,7 +4467,12 @@
     ],
     "credited_in": [
      "wp_full_v8_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      296
+     ]
+    }
    },
    "plugins/alias/tests/real_world/example1.0": {
     "changed_at": [
@@ -2383,7 +4480,12 @@
     ],
     "credited_in": [
      "wp_full_v8_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      296
+     ]
+    }
    },
    "plugins/alias/tests/real_world/example2.0": {
     "changed_at": [
@@ -2391,7 +4493,12 @@
     ],
     "credited_in": [
      "wp_full_v8_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      296
+     ]
+    }
    },
    "plugins/aorai/tests/ya/metavariables-right.0": {
     "changed_at": [
@@ -2399,7 +4506,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      348
+     ]
+    }
    },
    "plugins/aorai/tests/ya/stack.0": {
     "changed_at": [
@@ -2407,7 +4519,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      348
+     ]
+    }
    },
    "plugins/aorai/tests/ya/test_factorial.0": {
     "changed_at": [
@@ -2415,7 +4532,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      209
+     ]
+    }
    },
    "plugins/callgraph/tests/callgraph/function_pointer.0": {
     "changed_at": [
@@ -2423,7 +4545,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      364
+     ]
+    }
    },
    "plugins/callgraph/tests/callgraph/function_pointer.1": {
     "changed_at": [
@@ -2431,13 +4558,19 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      364
+     ]
+    }
    },
    "plugins/constant_propagation/tests/constant_propagation/const_globals.0": {
     "changed_at": [
      "cil_acsl_full_v8_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/acsl-rte/rte.0": {
     "changed_at": [
@@ -2445,7 +4578,13 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      182,
+      269
+     ]
+    }
    },
    "plugins/e-acsl/tests/arith/array.0": {
     "changed_at": [
@@ -2453,7 +4592,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      269
+     ]
+    }
    },
    "plugins/e-acsl/tests/arith/let.0": {
     "changed_at": [
@@ -2461,7 +4605,13 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      182,
+      186
+     ]
+    }
    },
    "plugins/e-acsl/tests/arith/neg_rte_int.0": {
     "changed_at": [
@@ -2469,7 +4619,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      189
+     ]
+    }
    },
    "plugins/e-acsl/tests/arith/rationals.0": {
     "changed_at": [
@@ -2477,7 +4632,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      182
+     ]
+    }
    },
    "plugins/e-acsl/tests/bts/bts1307.0": {
     "changed_at": [
@@ -2485,25 +4645,33 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      184
+     ]
+    }
    },
    "plugins/e-acsl/tests/bts/bts2192.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/bts/bts2252.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/bts/bts2386.0": {
     "changed_at": [
      "cil_acsl_full_v8_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/bts/issue-eacsl-172.0": {
     "changed_at": [
@@ -2511,13 +4679,20 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      182,
+      184
+     ]
+    }
    },
    "plugins/e-acsl/tests/bts/issue-eacsl-40.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/bts/issue69.0": {
     "changed_at": [
@@ -2525,55 +4700,68 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      260
+     ]
+    }
    },
    "plugins/e-acsl/tests/builtin/strcat.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/builtin/strcmp.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/builtin/strcpy.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/builtin/strlen.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/concurrency/parallel_threads.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/concurrency/sequential_threads.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/concurrency/threads_debug.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/concurrency/threads_safe_locations.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/constructs/functions.0": {
     "changed_at": [
@@ -2581,7 +4769,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      260
+     ]
+    }
    },
    "plugins/e-acsl/tests/constructs/let.0": {
     "changed_at": [
@@ -2589,13 +4782,20 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      182,
+      184
+     ]
+    }
    },
    "plugins/e-acsl/tests/constructs/quantif.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/format/fprintf.0": {
     "changed_at": [
@@ -2603,7 +4803,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ]
+    }
    },
    "plugins/e-acsl/tests/format/printf.0": {
     "changed_at": [
@@ -2612,7 +4817,13 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      398,
+      401
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/count.0": {
     "changed_at": [
@@ -2620,7 +4831,13 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      260,
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/gcd.0": {
     "changed_at": [
@@ -2628,7 +4845,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      260
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/ghosts_for_lists.0": {
     "changed_at": [
@@ -2636,7 +4858,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/nfm_2019.0": {
     "changed_at": [
@@ -2644,7 +4871,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/pkcs1.0": {
     "changed_at": [
@@ -2652,7 +4884,13 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      261,
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/power.0": {
     "changed_at": [
@@ -2660,7 +4898,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      261
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/reachable.0": {
     "changed_at": [
@@ -2668,7 +4911,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/sorted.0": {
     "changed_at": [
@@ -2676,7 +4924,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/sum.0": {
     "changed_at": [
@@ -2684,7 +4937,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      260
+     ]
+    }
    },
    "plugins/e-acsl/tests/inductive/vacid_0_union_find.0": {
     "changed_at": [
@@ -2692,7 +4950,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      262
+     ]
+    }
    },
    "plugins/e-acsl/tests/libc/file.0": {
     "changed_at": [
@@ -2700,7 +4963,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      398
+     ]
+    }
    },
    "plugins/e-acsl/tests/libc/str.0": {
     "changed_at": [
@@ -2708,25 +4976,34 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      398,
+      401
+     ]
+    }
    },
    "plugins/e-acsl/tests/memory/hidden_malloc.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/memory/mainargs.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/memory/memalign.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/memory/ranges_in_builtins.0": {
     "changed_at": [
@@ -2734,13 +5011,20 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      185,
+      186
+     ]
+    }
    },
    "plugins/e-acsl/tests/temporal/t_dpointer.0": {
     "changed_at": [
      "eva_ext_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/temporal/t_fptr.0": {
     "changed_at": [
@@ -2748,19 +5032,26 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      272
+     ]
+    }
    },
    "plugins/e-acsl/tests/temporal/t_fun_lib.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/e-acsl/tests/temporal/t_getenv.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/eva/tests/builtins/allocated.0": {
     "changed_at": [
@@ -2771,7 +5062,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/linked_list.0": {
     "changed_at": [
@@ -2782,7 +5087,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ],
+     "eva_core_v7_patch": [
+      399
+     ],
+     "eva_gap_v9_patch": [
+      399
+     ],
+     "eva_tail_v10_patch": [
+      399
+     ]
+    }
    },
    "plugins/eva/tests/builtins/linked_list.1": {
     "changed_at": [
@@ -2793,7 +5112,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ],
+     "eva_core_v7_patch": [
+      399
+     ],
+     "eva_gap_v9_patch": [
+      399
+     ],
+     "eva_tail_v10_patch": [
+      399
+     ]
+    }
    },
    "plugins/eva/tests/builtins/linked_list.2": {
     "changed_at": [
@@ -2804,7 +5137,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ],
+     "eva_core_v7_patch": [
+      399
+     ],
+     "eva_gap_v9_patch": [
+      399
+     ],
+     "eva_tail_v10_patch": [
+      399
+     ]
+    }
    },
    "plugins/eva/tests/builtins/malloc-size-zero.0": {
     "changed_at": [
@@ -2815,7 +5162,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/malloc-size-zero.1": {
     "changed_at": [
@@ -2826,7 +5187,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/malloc_multiple.0": {
     "changed_at": [
@@ -2837,7 +5212,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/memchr.0": {
     "changed_at": [
@@ -2849,7 +5238,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/builtins/memcpy.0": {
     "changed_at": [
@@ -2862,7 +5268,27 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      315
+     ],
+     "v6_patch": [
+      315
+     ],
+     "eva_ext_patch": [
+      315
+     ],
+     "eva_core_v7_patch": [
+      315
+     ],
+     "eva_gap_v9_patch": [
+      315
+     ],
+     "eva_tail_v10_patch": [
+      315
+     ]
+    }
    },
    "plugins/eva/tests/builtins/memset.0": {
     "changed_at": [
@@ -2874,7 +5300,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/builtins/realloc.0": {
     "changed_at": [
@@ -2885,7 +5328,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/realloc2.0": {
     "changed_at": [
@@ -2896,7 +5353,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/realloc_imprecise.0": {
     "changed_at": [
@@ -2907,7 +5378,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      127
+     ],
+     "eva_core_v7_patch": [
+      127
+     ],
+     "eva_gap_v9_patch": [
+      127
+     ],
+     "eva_tail_v10_patch": [
+      127
+     ]
+    }
    },
    "plugins/eva/tests/builtins/strchr.0": {
     "changed_at": [
@@ -2920,7 +5405,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/builtins/strlen.0": {
     "changed_at": [
@@ -2932,7 +5434,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/builtins/strnlen2.0": {
     "changed_at": [
@@ -2944,7 +5463,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/builtins/wcslen.0": {
     "changed_at": [
@@ -2956,7 +5492,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/float/alarms.0": {
     "changed_at": [
@@ -2967,7 +5520,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "eva_core_v7_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "eva_tail_v10_patch": [
+      402
+     ]
+    }
    },
    "plugins/eva/tests/float/alarms.1": {
     "changed_at": [
@@ -2978,7 +5545,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "eva_core_v7_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "eva_tail_v10_patch": [
+      402
+     ]
+    }
    },
    "plugins/eva/tests/float/alarms.2": {
     "changed_at": [
@@ -2989,7 +5570,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "eva_core_v7_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "eva_tail_v10_patch": [
+      402
+     ]
+    }
    },
    "plugins/eva/tests/float/const.0": {
     "changed_at": [
@@ -3001,7 +5596,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/float/conv.0": {
     "changed_at": [
@@ -3013,7 +5625,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/float/div.0": {
     "changed_at": [
@@ -3025,7 +5654,24 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      243
+     ],
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/float/math_builtins.0": {
     "changed_at": [
@@ -3036,7 +5682,25 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      380,
+      381
+     ],
+     "eva_core_v7_patch": [
+      380,
+      381
+     ],
+     "eva_gap_v9_patch": [
+      380,
+      381
+     ],
+     "eva_tail_v10_patch": [
+      380,
+      381
+     ]
+    }
    },
    "plugins/eva/tests/float/nonlin.1": {
     "changed_at": [
@@ -3044,7 +5708,10 @@
     ],
     "credited_in": [
      "kernel_v11_patch"
-    ]
+    ],
+    "credited_issues": {
+     "kernel_v11_patch": []
+    }
    },
    "plugins/eva/tests/float/nonlin.2": {
     "changed_at": [
@@ -3052,7 +5719,10 @@
     ],
     "credited_in": [
      "kernel_v11_patch"
-    ]
+    ],
+    "credited_issues": {
+     "kernel_v11_patch": []
+    }
    },
    "plugins/eva/tests/float/parse.0": {
     "changed_at": [
@@ -3063,7 +5733,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "eva_core_v7_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "eva_tail_v10_patch": [
+      402
+     ]
+    }
    },
    "plugins/eva/tests/float/special_floats.0": {
     "changed_at": [
@@ -3073,7 +5757,18 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      140
+     ],
+     "eva_gap_v9_patch": [
+      140
+     ],
+     "eva_tail_v10_patch": [
+      140
+     ]
+    }
    },
    "plugins/eva/tests/float/sqrt.0": {
     "changed_at": [
@@ -3084,7 +5779,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      380
+     ],
+     "eva_core_v7_patch": [
+      380
+     ],
+     "eva_gap_v9_patch": [
+      380
+     ],
+     "eva_tail_v10_patch": [
+      380
+     ]
+    }
    },
    "plugins/eva/tests/float/sqrt.1": {
     "changed_at": [
@@ -3095,7 +5804,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      380
+     ],
+     "eva_core_v7_patch": [
+      380
+     ],
+     "eva_gap_v9_patch": [
+      380
+     ],
+     "eva_tail_v10_patch": [
+      380
+     ]
+    }
    },
    "plugins/eva/tests/mthread/ccfg.0": {
     "changed_at": [
@@ -3106,7 +5829,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      100
+     ],
+     "eva_core_v7_patch": [
+      100
+     ],
+     "eva_gap_v9_patch": [
+      100
+     ],
+     "eva_tail_v10_patch": [
+      100
+     ]
+    }
    },
    "plugins/eva/tests/mthread/interferences.0": {
     "changed_at": [
@@ -3117,7 +5854,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      100
+     ],
+     "eva_core_v7_patch": [
+      100
+     ],
+     "eva_gap_v9_patch": [
+      100
+     ],
+     "eva_tail_v10_patch": [
+      100
+     ]
+    }
    },
    "plugins/eva/tests/mthread/interferences.1": {
     "changed_at": [
@@ -3128,7 +5879,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      100
+     ],
+     "eva_core_v7_patch": [
+      100
+     ],
+     "eva_gap_v9_patch": [
+      100
+     ],
+     "eva_tail_v10_patch": [
+      100
+     ]
+    }
    },
    "plugins/eva/tests/mthread/interferences.2": {
     "changed_at": [
@@ -3139,7 +5904,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      97
+     ],
+     "eva_core_v7_patch": [
+      97
+     ],
+     "eva_gap_v9_patch": [
+      97
+     ],
+     "eva_tail_v10_patch": [
+      97
+     ]
+    }
    },
    "plugins/eva/tests/mthread/memcpy.0": {
     "changed_at": [
@@ -3150,7 +5929,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      100
+     ],
+     "eva_core_v7_patch": [
+      100
+     ],
+     "eva_gap_v9_patch": [
+      100
+     ],
+     "eva_tail_v10_patch": [
+      100
+     ]
+    }
    },
    "plugins/eva/tests/mthread/one_var_multiple_threads.0": {
     "changed_at": [
@@ -3161,7 +5954,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      97
+     ],
+     "eva_core_v7_patch": [
+      97
+     ],
+     "eva_gap_v9_patch": [
+      97
+     ],
+     "eva_tail_v10_patch": [
+      97
+     ]
+    }
    },
    "plugins/eva/tests/mthread/philo.0": {
     "changed_at": [
@@ -3172,7 +5979,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      99
+     ],
+     "eva_core_v7_patch": [
+      99
+     ],
+     "eva_gap_v9_patch": [
+      99
+     ],
+     "eva_tail_v10_patch": [
+      99
+     ]
+    }
    },
    "plugins/eva/tests/mthread/sharedarray.0": {
     "changed_at": [
@@ -3183,7 +6004,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      99
+     ],
+     "eva_core_v7_patch": [
+      99
+     ],
+     "eva_gap_v9_patch": [
+      99
+     ],
+     "eva_tail_v10_patch": [
+      99
+     ]
+    }
    },
    "plugins/eva/tests/mthread/utf8_names.0": {
     "changed_at": [
@@ -3195,7 +6030,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      100
+     ],
+     "eva_core_v7_patch": [
+      100
+     ],
+     "eva_gap_v9_patch": [
+      100
+     ],
+     "eva_tail_v10_patch": [
+      100
+     ]
+    }
    },
    "plugins/eva/tests/numerors/numerors.0": {
     "changed_at": [
@@ -3208,7 +6057,29 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      130,
+      136,
+      138
+     ],
+     "eva_core_v7_patch": [
+      130,
+      136,
+      138
+     ],
+     "eva_gap_v9_patch": [
+      130,
+      136,
+      138
+     ],
+     "eva_tail_v10_patch": [
+      130,
+      136,
+      138
+     ]
+    }
    },
    "plugins/eva/tests/secure_flow/branch7.0": {
     "changed_at": [
@@ -3221,7 +6092,27 @@
      "eva_gap_v9_patch",
      "eva_tail_v10_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      329
+     ],
+     "eva_ext_patch": [
+      329
+     ],
+     "eva_core_v7_patch": [
+      329
+     ],
+     "eva_gap_v9_patch": [
+      329
+     ],
+     "eva_tail_v10_patch": [
+      329
+     ],
+     "glue_v10_patch": [
+      329
+     ]
+    }
    },
    "plugins/eva/tests/secure_flow/loop3.0": {
     "changed_at": [
@@ -3233,7 +6124,24 @@
      "eva_gap_v9_patch",
      "eva_tail_v10_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      48
+     ],
+     "eva_core_v7_patch": [
+      48
+     ],
+     "eva_gap_v9_patch": [
+      48
+     ],
+     "eva_tail_v10_patch": [
+      48
+     ],
+     "glue_v10_patch": [
+      48
+     ]
+    }
    },
    "plugins/eva/tests/secure_flow/loop4.0": {
     "changed_at": [
@@ -3245,7 +6153,24 @@
      "eva_gap_v9_patch",
      "eva_tail_v10_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      48
+     ],
+     "eva_core_v7_patch": [
+      48
+     ],
+     "eva_gap_v9_patch": [
+      48
+     ],
+     "eva_tail_v10_patch": [
+      48
+     ],
+     "glue_v10_patch": [
+      48
+     ]
+    }
    },
    "plugins/eva/tests/secure_flow/loop5.0": {
     "changed_at": [
@@ -3257,7 +6182,24 @@
      "eva_gap_v9_patch",
      "eva_tail_v10_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      48
+     ],
+     "eva_core_v7_patch": [
+      48
+     ],
+     "eva_gap_v9_patch": [
+      48
+     ],
+     "eva_tail_v10_patch": [
+      48
+     ],
+     "glue_v10_patch": [
+      48
+     ]
+    }
    },
    "plugins/eva/tests/secure_flow/malloc3.0": {
     "changed_at": [
@@ -3269,7 +6211,29 @@
      "eva_gap_v9_patch",
      "eva_tail_v10_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      48,
+      127
+     ],
+     "eva_core_v7_patch": [
+      48,
+      127
+     ],
+     "eva_gap_v9_patch": [
+      48,
+      127
+     ],
+     "eva_tail_v10_patch": [
+      48,
+      127
+     ],
+     "glue_v10_patch": [
+      48,
+      127
+     ]
+    }
    },
    "plugins/eva/tests/traces/test4.0": {
     "changed_at": [
@@ -3280,7 +6244,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      74
+     ],
+     "eva_core_v7_patch": [
+      74
+     ],
+     "eva_gap_v9_patch": [
+      74
+     ],
+     "eva_tail_v10_patch": [
+      74
+     ]
+    }
    },
    "plugins/eva/tests/traces/test5.0": {
     "changed_at": [
@@ -3291,7 +6269,21 @@
      "eva_core_v7_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      74
+     ],
+     "eva_core_v7_patch": [
+      74
+     ],
+     "eva_gap_v9_patch": [
+      74
+     ],
+     "eva_tail_v10_patch": [
+      74
+     ]
+    }
    },
    "plugins/eva/tests/value/absolute_addresses.0": {
     "changed_at": [
@@ -3305,7 +6297,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      314
+     ],
+     "eva_ext_patch": [
+      314
+     ],
+     "eva_core_v7_patch": [
+      314
+     ],
+     "cil_acsl_full_v8_patch": [
+      314
+     ],
+     "eva_gap_v9_patch": [
+      314
+     ],
+     "eva_tail_v10_patch": [
+      314
+     ]
+    }
    },
    "plugins/eva/tests/value/absolute_addresses.1": {
     "changed_at": [
@@ -3314,7 +6326,15 @@
     "credited_in": [
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_gap_v9_patch": [
+      432
+     ],
+     "eva_tail_v10_patch": [
+      432
+     ]
+    }
    },
    "plugins/eva/tests/value/absolute_addresses.2": {
     "changed_at": [
@@ -3323,7 +6343,15 @@
     "credited_in": [
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_gap_v9_patch": [
+      432
+     ],
+     "eva_tail_v10_patch": [
+      432
+     ]
+    }
    },
    "plugins/eva/tests/value/alias.5": {
     "changed_at": [
@@ -3336,7 +6364,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/annot_valid.0": {
     "changed_at": [
@@ -3348,7 +6393,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      92
+     ],
+     "eva_core_v7_patch": [
+      92
+     ],
+     "cil_acsl_full_v8_patch": [
+      92
+     ],
+     "eva_gap_v9_patch": [
+      92
+     ],
+     "eva_tail_v10_patch": [
+      92
+     ]
+    }
    },
    "plugins/eva/tests/value/assigns_from.0": {
     "changed_at": [
@@ -3360,7 +6422,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      123
+     ],
+     "eva_core_v7_patch": [
+      123
+     ],
+     "cil_acsl_full_v8_patch": [
+      123
+     ],
+     "eva_gap_v9_patch": [
+      123
+     ],
+     "eva_tail_v10_patch": [
+      123
+     ]
+    }
    },
    "plugins/eva/tests/value/behaviors1.0": {
     "changed_at": [
@@ -3372,7 +6451,29 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      93,
+      125
+     ],
+     "eva_core_v7_patch": [
+      93,
+      125
+     ],
+     "cil_acsl_full_v8_patch": [
+      93,
+      125
+     ],
+     "eva_gap_v9_patch": [
+      93,
+      125
+     ],
+     "eva_tail_v10_patch": [
+      93,
+      125
+     ]
+    }
    },
    "plugins/eva/tests/value/cast.0": {
     "changed_at": [
@@ -3384,7 +6485,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/deep_conditionals.0": {
     "changed_at": [
@@ -3396,7 +6514,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/equality.0": {
     "changed_at": [
@@ -3408,7 +6543,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      198
+     ],
+     "cil_acsl_full_v8_patch": [
+      198
+     ],
+     "eva_gap_v9_patch": [
+      198
+     ],
+     "eva_tail_v10_patch": [
+      198
+     ]
+    }
    },
    "plugins/eva/tests/value/gauges.0": {
     "changed_at": [
@@ -3419,7 +6568,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      402
+     ],
+     "cil_acsl_full_v8_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "eva_tail_v10_patch": [
+      402
+     ]
+    }
    },
    "plugins/eva/tests/value/hierarchical_convergence.0": {
     "changed_at": [
@@ -3431,7 +6594,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      68
+     ],
+     "eva_core_v7_patch": [
+      68
+     ],
+     "cil_acsl_full_v8_patch": [
+      68
+     ],
+     "eva_gap_v9_patch": [
+      68
+     ],
+     "eva_tail_v10_patch": [
+      68
+     ]
+    }
    },
    "plugins/eva/tests/value/local.0": {
     "changed_at": [
@@ -3443,7 +6623,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/loopfun.0": {
     "changed_at": [
@@ -3454,7 +6651,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      149
+     ],
+     "cil_acsl_full_v8_patch": [
+      149
+     ],
+     "eva_gap_v9_patch": [
+      149
+     ],
+     "eva_tail_v10_patch": [
+      149
+     ]
+    }
    },
    "plugins/eva/tests/value/multi_taint.0": {
     "changed_at": [
@@ -3465,7 +6676,25 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      104,
+      198
+     ],
+     "cil_acsl_full_v8_patch": [
+      104,
+      198
+     ],
+     "eva_gap_v9_patch": [
+      104,
+      198
+     ],
+     "eva_tail_v10_patch": [
+      104,
+      198
+     ]
+    }
    },
    "plugins/eva/tests/value/no_results.0": {
     "changed_at": [
@@ -3476,7 +6705,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      149
+     ],
+     "cil_acsl_full_v8_patch": [
+      149
+     ],
+     "eva_gap_v9_patch": [
+      149
+     ],
+     "eva_tail_v10_patch": [
+      149
+     ]
+    }
    },
    "plugins/eva/tests/value/overflow_cast_float_int.0": {
     "changed_at": [
@@ -3489,7 +6732,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      194
+     ],
+     "eva_core_v7_patch": [
+      194
+     ],
+     "cil_acsl_full_v8_patch": [
+      194
+     ],
+     "eva_gap_v9_patch": [
+      194
+     ],
+     "eva_tail_v10_patch": [
+      194
+     ]
+    }
    },
    "plugins/eva/tests/value/postcond_leaf.0": {
     "changed_at": [
@@ -3501,7 +6761,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      124
+     ],
+     "eva_core_v7_patch": [
+      124
+     ],
+     "cil_acsl_full_v8_patch": [
+      124
+     ],
+     "eva_gap_v9_patch": [
+      124
+     ],
+     "eva_tail_v10_patch": [
+      124
+     ]
+    }
    },
    "plugins/eva/tests/value/ptr_relation.1": {
     "changed_at": [
@@ -3513,7 +6790,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/ptr_relation.2": {
     "changed_at": [
@@ -3525,7 +6819,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/recursion.0": {
     "changed_at": [
@@ -3538,7 +6849,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      313
+     ],
+     "eva_ext_patch": [
+      313
+     ],
+     "eva_core_v7_patch": [
+      313
+     ],
+     "cil_acsl_full_v8_patch": [
+      313
+     ],
+     "eva_gap_v9_patch": [
+      313
+     ],
+     "eva_tail_v10_patch": [
+      313
+     ]
+    }
    },
    "plugins/eva/tests/value/recursion.1": {
     "changed_at": [
@@ -3551,7 +6882,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      313
+     ],
+     "eva_ext_patch": [
+      313
+     ],
+     "eva_core_v7_patch": [
+      313
+     ],
+     "cil_acsl_full_v8_patch": [
+      313
+     ],
+     "eva_gap_v9_patch": [
+      313
+     ],
+     "eva_tail_v10_patch": [
+      313
+     ]
+    }
    },
    "plugins/eva/tests/value/recursion.2": {
     "changed_at": [
@@ -3564,7 +6915,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      313
+     ],
+     "eva_ext_patch": [
+      313
+     ],
+     "eva_core_v7_patch": [
+      313
+     ],
+     "cil_acsl_full_v8_patch": [
+      313
+     ],
+     "eva_gap_v9_patch": [
+      313
+     ],
+     "eva_tail_v10_patch": [
+      313
+     ]
+    }
    },
    "plugins/eva/tests/value/shift_neg.1": {
     "changed_at": [
@@ -3575,7 +6946,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      217
+     ],
+     "cil_acsl_full_v8_patch": [
+      217
+     ],
+     "eva_gap_v9_patch": [
+      217
+     ],
+     "eva_tail_v10_patch": [
+      217
+     ]
+    }
    },
    "plugins/eva/tests/value/small_conditionals.0": {
     "changed_at": [
@@ -3587,7 +6972,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      243
+     ],
+     "eva_core_v7_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "eva_tail_v10_patch": [
+      243
+     ]
+    }
    },
    "plugins/eva/tests/value/summary.3": {
     "changed_at": [
@@ -3598,7 +7000,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      402
+     ],
+     "cil_acsl_full_v8_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "eva_tail_v10_patch": [
+      402
+     ]
+    }
    },
    "plugins/eva/tests/value/taint.0": {
     "changed_at": [
@@ -3610,7 +7026,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "eva_ext_patch": [
+      48
+     ],
+     "eva_core_v7_patch": [
+      48
+     ],
+     "cil_acsl_full_v8_patch": [
+      48
+     ],
+     "eva_gap_v9_patch": [
+      48
+     ],
+     "eva_tail_v10_patch": [
+      48
+     ]
+    }
    },
    "plugins/eva/tests/value/video_detect.0": {
     "changed_at": [
@@ -3623,7 +7056,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      314
+     ],
+     "eva_ext_patch": [
+      314
+     ],
+     "eva_core_v7_patch": [
+      314
+     ],
+     "cil_acsl_full_v8_patch": [
+      314
+     ],
+     "eva_gap_v9_patch": [
+      314
+     ],
+     "eva_tail_v10_patch": [
+      314
+     ]
+    }
    },
    "plugins/eva/tests/value/volatilestruct.0": {
     "changed_at": [
@@ -3636,7 +7089,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      314
+     ],
+     "eva_ext_patch": [
+      314
+     ],
+     "eva_core_v7_patch": [
+      314
+     ],
+     "cil_acsl_full_v8_patch": [
+      314
+     ],
+     "eva_gap_v9_patch": [
+      314
+     ],
+     "eva_tail_v10_patch": [
+      314
+     ]
+    }
    },
    "plugins/eva/tests/value/volatilestruct.1": {
     "changed_at": [
@@ -3649,7 +7122,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      314
+     ],
+     "eva_ext_patch": [
+      314
+     ],
+     "eva_core_v7_patch": [
+      314
+     ],
+     "cil_acsl_full_v8_patch": [
+      314
+     ],
+     "eva_gap_v9_patch": [
+      314
+     ],
+     "eva_tail_v10_patch": [
+      314
+     ]
+    }
    },
    "plugins/eva/tests/value/volatilestruct.3": {
     "changed_at": [
@@ -3662,7 +7155,27 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "eva_tail_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      314
+     ],
+     "eva_ext_patch": [
+      314
+     ],
+     "eva_core_v7_patch": [
+      314
+     ],
+     "cil_acsl_full_v8_patch": [
+      314
+     ],
+     "eva_gap_v9_patch": [
+      314
+     ],
+     "eva_tail_v10_patch": [
+      314
+     ]
+    }
    },
    "plugins/impact/tests/impact/depend4.0": {
     "changed_at": [
@@ -3670,7 +7183,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      327
+     ]
+    }
    },
    "plugins/impact/tests/impact/loop2.0": {
     "changed_at": [
@@ -3679,7 +7197,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      326
+     ]
+    }
    },
    "plugins/impact/tests/impact/variadic.0": {
     "changed_at": [
@@ -3687,7 +7210,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      326
+     ]
+    }
    },
    "plugins/instantiate/tests/stdlib/calloc.0": {
     "changed_at": [
@@ -3695,7 +7223,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      354
+     ]
+    }
    },
    "plugins/instantiate/tests/stdlib/no_fc_stdlib.0": {
     "changed_at": [
@@ -3703,7 +7236,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      354
+     ]
+    }
    },
    "plugins/instantiate/tests/string/memmove.0": {
     "changed_at": [
@@ -3711,7 +7249,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      351
+     ]
+    }
    },
    "plugins/instantiate/tests/string/memset_0.0": {
     "changed_at": [
@@ -3719,7 +7262,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      352
+     ]
+    }
    },
    "plugins/instantiate/tests/string/memset_FF.0": {
     "changed_at": [
@@ -3727,7 +7275,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      352
+     ]
+    }
    },
    "plugins/instantiate/tests/string/memset_value.0": {
     "changed_at": [
@@ -3735,7 +7288,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      352
+     ]
+    }
    },
    "plugins/loop_analysis/tests/loop_analysis/ne.0": {
     "changed_at": [
@@ -3743,7 +7301,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      367
+     ]
+    }
    },
    "plugins/loop_analysis/tests/loop_analysis/with_value.0": {
     "changed_at": [
@@ -3751,7 +7314,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      367
+     ]
+    }
    },
    "plugins/nonterm/tests/nonterm/n5.0": {
     "changed_at": [
@@ -3759,7 +7327,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      370
+     ]
+    }
    },
    "plugins/nonterm/tests/nonterm/n8.0": {
     "changed_at": [
@@ -3767,7 +7340,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      369
+     ]
+    }
    },
    "plugins/nonterm/tests/nonterm/n8.1": {
     "changed_at": [
@@ -3775,7 +7353,12 @@
     ],
     "credited_in": [
      "v5_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v5_patch": [
+      369
+     ]
+    }
    },
    "plugins/pdg/tests/pdg/bts1194.0": {
     "changed_at": [
@@ -3784,7 +7367,15 @@
     "credited_in": [
      "v4_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      315
+     ],
+     "glue_v10_patch": [
+      315
+     ]
+    }
    },
    "plugins/pdg/tests/pdg/multiple_calls.0": {
     "changed_at": [
@@ -3793,7 +7384,15 @@
     "credited_in": [
      "v4_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      318
+     ],
+     "glue_v10_patch": [
+      318
+     ]
+    }
    },
    "plugins/pdg/tests/pdg/multiple_calls.1": {
     "changed_at": [
@@ -3802,7 +7401,15 @@
     "credited_in": [
      "v4_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      318
+     ],
+     "glue_v10_patch": [
+      318
+     ]
+    }
    },
    "plugins/pdg/tests/pdg/top_pdg_input.0": {
     "changed_at": [
@@ -3810,7 +7417,13 @@
     ],
     "credited_in": [
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "glue_v10_patch": [
+      115,
+      436
+     ]
+    }
    },
    "plugins/region/tests/code/assigns.0": {
     "changed_at": [
@@ -3819,7 +7432,17 @@
     "credited_in": [
      "wp_full_v8_patch",
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      284,
+      288
+     ],
+     "wp_gap_v9_patch": [
+      284,
+      288
+     ]
+    }
    },
    "plugins/region/tests/code/garbled.0": {
     "changed_at": [
@@ -3828,7 +7451,15 @@
     "credited_in": [
      "wp_full_v8_patch",
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      284
+     ],
+     "wp_gap_v9_patch": [
+      284
+     ]
+    }
    },
    "plugins/region/tests/guards/separated.0": {
     "changed_at": [
@@ -3837,7 +7468,15 @@
     "credited_in": [
      "wp_full_v8_patch",
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      284
+     ],
+     "wp_gap_v9_patch": [
+      284
+     ]
+    }
    },
    "plugins/report/tests/report/hyp.0": {
     "changed_at": [
@@ -3846,7 +7485,17 @@
     "credited_in": [
      "v4_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      212,
+      215
+     ],
+     "glue_v10_patch": [
+      212,
+      215
+     ]
+    }
    },
    "plugins/report/tests/report/hyp.1": {
     "changed_at": [
@@ -3855,7 +7504,17 @@
     "credited_in": [
      "v4_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      212,
+      215
+     ],
+     "glue_v10_patch": [
+      212,
+      215
+     ]
+    }
    },
    "plugins/rte/tests/basic/addsub.0": {
     "changed_at": [
@@ -3864,7 +7523,15 @@
     "credited_in": [
      "non_eva_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "non_eva_patch": [
+      199
+     ],
+     "glue_v10_patch": [
+      199
+     ]
+    }
    },
    "plugins/rte/tests/basic/addsub_typedef.0": {
     "changed_at": [
@@ -3873,7 +7540,15 @@
     "credited_in": [
      "non_eva_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "non_eva_patch": [
+      199
+     ],
+     "glue_v10_patch": [
+      199
+     ]
+    }
    },
    "plugins/rte/tests/basic/float_to_int.0": {
     "changed_at": [
@@ -3884,7 +7559,15 @@
     "credited_in": [
      "non_eva_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "non_eva_patch": [
+      194
+     ],
+     "glue_v10_patch": [
+      194
+     ]
+    }
    },
    "plugins/rte/tests/basic/minus.0": {
     "changed_at": [
@@ -3893,7 +7576,15 @@
     "credited_in": [
      "non_eva_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "non_eva_patch": [
+      199
+     ],
+     "glue_v10_patch": [
+      199
+     ]
+    }
    },
    "plugins/rte/tests/basic/precond.0": {
     "changed_at": [
@@ -3901,7 +7592,13 @@
     ],
     "credited_in": [
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "glue_v10_patch": [
+      194,
+      402
+     ]
+    }
    },
    "plugins/rte/tests/manual/float.0": {
     "changed_at": [
@@ -3911,7 +7608,15 @@
     "credited_in": [
      "non_eva_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "non_eva_patch": [
+      194
+     ],
+     "glue_v10_patch": [
+      194
+     ]
+    }
    },
    "plugins/slicing/tests/slicing/adpcm.1": {
     "changed_at": [
@@ -3919,7 +7624,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      325
+     ]
+    }
    },
    "plugins/slicing/tests/slicing/bts1248.0": {
     "changed_at": [
@@ -3927,7 +7637,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      325
+     ]
+    }
    },
    "plugins/slicing/tests/slicing/bts283.0": {
     "changed_at": [
@@ -3935,7 +7650,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      325
+     ]
+    }
    },
    "plugins/slicing/tests/slicing/bts344.0": {
     "changed_at": [
@@ -3943,37 +7663,47 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      325
+     ]
+    }
    },
    "plugins/slicing/tests/slicing/unravel-variance.0": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/slicing/tests/slicing/unravel-variance.1": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/slicing/tests/slicing/unravel-variance.2": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/slicing/tests/slicing/unravel-variance.3": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/slicing/tests/slicing/unravel-variance.4": {
     "changed_at": [
      "v6_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "plugins/sparecode/tests/sparecode/bts334.2": {
     "changed_at": [
@@ -3981,7 +7711,12 @@
     ],
     "credited_in": [
      "v4_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      315
+     ]
+    }
    },
    "plugins/wp/tests/wp_acsl/opaque_struct.0": {
     "changed_at": [
@@ -3991,7 +7726,18 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      170
+     ],
+     "wp_gap_v9_patch": [
+      170
+     ],
+     "glue_v10_patch": [
+      170
+     ]
+    }
    },
    "plugins/wp/tests/wp_acsl/pointer_comparable.0": {
     "changed_at": [
@@ -4000,7 +7746,15 @@
     "credited_in": [
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      424
+     ],
+     "glue_v10_patch": [
+      424
+     ]
+    }
    },
    "plugins/wp/tests/wp_acsl/terminates_call_options.0": {
     "changed_at": [
@@ -4013,7 +7767,23 @@
      "wp_gap_v9_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ],
+     "wp_full_v8_patch": [],
+     "cil_acsl_full_v8_patch": [
+      399
+     ],
+     "wp_gap_v9_patch": [],
+     "eva_gap_v9_patch": [
+      399
+     ],
+     "glue_v10_patch": [
+      399
+     ]
+    }
    },
    "plugins/wp/tests/wp_acsl/terminates_call_options.1": {
     "changed_at": [
@@ -4026,7 +7796,23 @@
      "wp_gap_v9_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ],
+     "wp_full_v8_patch": [],
+     "cil_acsl_full_v8_patch": [
+      399
+     ],
+     "wp_gap_v9_patch": [],
+     "eva_gap_v9_patch": [
+      399
+     ],
+     "glue_v10_patch": [
+      399
+     ]
+    }
    },
    "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.0": {
     "changed_at": [
@@ -4034,7 +7820,12 @@
     ],
     "credited_in": [
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.1": {
     "changed_at": [
@@ -4042,7 +7833,12 @@
     ],
     "credited_in": [
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_hoare/dispatch_var2.0": {
     "changed_at": [
@@ -4051,7 +7847,15 @@
     "credited_in": [
      "wp_full_v8_patch",
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      174
+     ],
+     "wp_gap_v9_patch": [
+      174
+     ]
+    }
    },
    "plugins/wp/tests/wp_hoare/memory_hypotheses_checking.0": {
     "changed_at": [
@@ -4059,7 +7863,12 @@
     ],
     "credited_in": [
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_plugin/compound_assigns.1": {
     "changed_at": [
@@ -4068,7 +7877,19 @@
     "credited_in": [
      "wp_full_v8_patch",
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      283,
+      287,
+      420
+     ],
+     "wp_gap_v9_patch": [
+      283,
+      287,
+      420
+     ]
+    }
    },
    "plugins/wp/tests/wp_plugin/compound_assigns.4": {
     "changed_at": [
@@ -4077,7 +7898,19 @@
     "credited_in": [
      "wp_full_v8_patch",
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      283,
+      287,
+      420
+     ],
+     "wp_gap_v9_patch": [
+      283,
+      287,
+      420
+     ]
+    }
    },
    "plugins/wp/tests/wp_plugin/nullable.0": {
     "changed_at": [
@@ -4085,7 +7918,12 @@
     ],
     "credited_in": [
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      422
+     ]
+    }
    },
    "plugins/wp/tests/wp_plugin/nullable_ext.0": {
     "changed_at": [
@@ -4093,7 +7931,12 @@
     ],
     "credited_in": [
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      422
+     ]
+    }
    },
    "plugins/wp/tests/wp_tip/split.0": {
     "changed_at": [
@@ -4105,7 +7948,23 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "non_eva_patch": [
+      232
+     ],
+     "wp_full_v8_patch": [
+      227,
+      299
+     ],
+     "wp_gap_v9_patch": [
+      227,
+      299
+     ],
+     "glue_v10_patch": [
+      232
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/array_initialized.1": {
     "changed_at": [
@@ -4114,7 +7973,15 @@
     "credited_in": [
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ],
+     "glue_v10_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/bug_9.0": {
     "changed_at": [
@@ -4124,7 +7991,18 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      177
+     ],
+     "wp_gap_v9_patch": [
+      177
+     ],
+     "glue_v10_patch": [
+      177
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/bug_9.1": {
     "changed_at": [
@@ -4134,7 +8012,18 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      177
+     ],
+     "wp_gap_v9_patch": [
+      177
+     ],
+     "glue_v10_patch": [
+      177
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/cast_fits.0": {
     "changed_at": [
@@ -4144,7 +8033,21 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      177,
+      421
+     ],
+     "wp_gap_v9_patch": [
+      177,
+      421
+     ],
+     "glue_v10_patch": [
+      177,
+      421
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/cast_fits.1": {
     "changed_at": [
@@ -4154,7 +8057,21 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      177,
+      421
+     ],
+     "wp_gap_v9_patch": [
+      177,
+      421
+     ],
+     "glue_v10_patch": [
+      177,
+      421
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/loader.0": {
     "changed_at": [
@@ -4164,7 +8081,21 @@
      "wp_full_v8_patch",
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_full_v8_patch": [
+      168,
+      169
+     ],
+     "wp_gap_v9_patch": [
+      168,
+      169
+     ],
+     "glue_v10_patch": [
+      168,
+      169
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/unit_string.0": {
     "changed_at": [
@@ -4173,7 +8104,15 @@
     "credited_in": [
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ],
+     "glue_v10_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/user_init.0": {
     "changed_at": [
@@ -4182,7 +8121,15 @@
     "credited_in": [
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ],
+     "glue_v10_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_typed/user_init.1": {
     "changed_at": [
@@ -4191,7 +8138,15 @@
     "credited_in": [
      "wp_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      288
+     ],
+     "glue_v10_patch": [
+      288
+     ]
+    }
    },
    "plugins/wp/tests/wp_usage/code_spec.0": {
     "changed_at": [
@@ -4199,7 +8154,12 @@
     ],
     "credited_in": [
      "wp_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "wp_gap_v9_patch": [
+      427
+     ]
+    }
    },
    "tests/libc/fc_libc.4": {
     "changed_at": [
@@ -4207,7 +8167,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      388
+     ]
+    }
    },
    "tests/libc/float_gcc_builtins.3": {
     "changed_at": [
@@ -4216,7 +8181,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ]
+    }
    },
    "tests/libc/float_gcc_builtins.4": {
     "changed_at": [
@@ -4225,7 +8195,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ]
+    }
    },
    "tests/libc/getopt_h.0": {
     "changed_at": [
@@ -4233,7 +8208,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      387
+     ]
+    }
    },
    "tests/libc/inttypes_h.0": {
     "changed_at": [
@@ -4241,7 +8221,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.1": {
     "changed_at": [
@@ -4249,7 +8234,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.2": {
     "changed_at": [
@@ -4257,7 +8247,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.3": {
     "changed_at": [
@@ -4265,7 +8260,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.4": {
     "changed_at": [
@@ -4273,7 +8273,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.5": {
     "changed_at": [
@@ -4281,7 +8286,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.6": {
     "changed_at": [
@@ -4289,7 +8299,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h.7": {
     "changed_at": [
@@ -4297,7 +8312,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ]
+    }
    },
    "tests/libc/inttypes_h2.0": {
     "changed_at": [
@@ -4305,7 +8325,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ]
+    }
    },
    "tests/libc/memchr_off.0": {
     "changed_at": [
@@ -4313,7 +8338,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      396
+     ]
+    }
    },
    "tests/libc/netdb_c.0": {
     "changed_at": [
@@ -4321,7 +8351,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      386
+     ]
+    }
    },
    "tests/libc/poll.0": {
     "changed_at": [
@@ -4329,7 +8364,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      407
+     ]
+    }
    },
    "tests/libc/pwd_c.0": {
     "changed_at": [
@@ -4337,7 +8377,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      401
+     ]
+    }
    },
    "tests/libc/search_h.0": {
     "changed_at": [
@@ -4345,7 +8390,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      401
+     ]
+    }
    },
    "tests/libc/socket.0": {
     "changed_at": [
@@ -4353,7 +8403,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      386
+     ]
+    }
    },
    "tests/libc/socket.1": {
     "changed_at": [
@@ -4361,7 +8416,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      386
+     ]
+    }
    },
    "tests/libc/socket_h.0": {
     "changed_at": [
@@ -4369,7 +8429,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      386
+     ]
+    }
    },
    "tests/libc/spawn_h.0": {
     "changed_at": [
@@ -4377,7 +8442,13 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      387,
+      407
+     ]
+    }
    },
    "tests/libc/stdatomic_c.0": {
     "changed_at": [
@@ -4385,13 +8456,19 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      384
+     ]
+    }
    },
    "tests/libc/stdio_c.0": {
     "changed_at": [
      "eva_ext_patch"
     ],
-    "credited_in": []
+    "credited_in": [],
+    "credited_issues": {}
    },
    "tests/libc/stdio_h.0": {
     "changed_at": [
@@ -4399,7 +8476,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ]
+    }
    },
    "tests/libc/stdlib_c_env.0": {
     "changed_at": [
@@ -4407,7 +8489,13 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      398,
+      401
+     ]
+    }
    },
    "tests/libc/stdlib_h.0": {
     "changed_at": [
@@ -4415,7 +8503,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ]
+    }
    },
    "tests/libc/stdlib_h.1": {
     "changed_at": [
@@ -4423,7 +8516,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      399
+     ]
+    }
    },
    "tests/libc/string_c.0": {
     "changed_at": [
@@ -4432,7 +8530,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      401
+     ]
+    }
    },
    "tests/libc/string_c_generic.0": {
     "changed_at": [
@@ -4440,7 +8543,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      401
+     ]
+    }
    },
    "tests/libc/string_h.0": {
     "changed_at": [
@@ -4448,7 +8556,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      401
+     ]
+    }
    },
    "tests/libc/sys_sem_h.0": {
     "changed_at": [
@@ -4456,7 +8569,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      407
+     ]
+    }
    },
    "tests/libc/sys_sendfile_h.0": {
     "changed_at": [
@@ -4464,7 +8582,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      389
+     ]
+    }
    },
    "tests/libc/sys_wait_h.0": {
     "changed_at": [
@@ -4472,7 +8595,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      389
+     ]
+    }
    },
    "tests/libc/unistd_c.0": {
     "changed_at": [
@@ -4480,7 +8608,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      387
+     ]
+    }
    },
    "tests/libc/unistd_c.1": {
     "changed_at": [
@@ -4488,7 +8621,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      387
+     ]
+    }
    },
    "tests/libc/unistd_c.2": {
     "changed_at": [
@@ -4496,7 +8634,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      387
+     ]
+    }
    },
    "tests/libc/utmp_h.0": {
     "changed_at": [
@@ -4504,7 +8647,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      401
+     ]
+    }
    },
    "tests/libc/vscanf.0": {
     "changed_at": [
@@ -4512,7 +8660,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      405
+     ]
+    }
    },
    "tests/libc/vwscanf.0": {
     "changed_at": [
@@ -4520,7 +8673,12 @@
     ],
     "credited_in": [
      "v6_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      405
+     ]
+    }
    },
    "tests/misc/booleans.0": {
     "changed_at": [
@@ -4529,7 +8687,15 @@
     "credited_in": [
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "cil_acsl_full_v8_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ]
+    }
    },
    "tests/misc/help-messages.8": {
     "changed_at": [
@@ -4538,7 +8704,11 @@
     "credited_in": [
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "cil_acsl_full_v8_patch": [],
+     "eva_gap_v9_patch": []
+    }
    },
    "tests/pretty_printing/annotations.0": {
     "changed_at": [
@@ -4548,7 +8718,18 @@
      "v6_patch",
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      222
+     ],
+     "cil_acsl_full_v8_patch": [
+      222
+     ],
+     "eva_gap_v9_patch": [
+      222
+     ]
+    }
    },
    "tests/pretty_printing/binary_logic_op.0": {
     "changed_at": [
@@ -4558,7 +8739,18 @@
      "v6_patch",
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "cil_acsl_full_v8_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ]
+    }
    },
    "tests/spec/abrupt.0": {
     "changed_at": [
@@ -4570,7 +8762,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      245
+     ],
+     "v6_patch": [
+      245
+     ],
+     "cil_acsl_full_v8_patch": [
+      245
+     ],
+     "eva_gap_v9_patch": [
+      245
+     ],
+     "glue_v10_patch": [
+      245
+     ]
+    }
    },
    "tests/spec/assigns_array.0": {
     "changed_at": [
@@ -4582,7 +8791,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      340
+     ],
+     "v6_patch": [
+      340
+     ],
+     "cil_acsl_full_v8_patch": [
+      340
+     ],
+     "eva_gap_v9_patch": [
+      340
+     ],
+     "glue_v10_patch": [
+      340
+     ]
+    }
    },
    "tests/spec/behavior_assert.0": {
     "changed_at": [
@@ -4592,7 +8818,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "cil_acsl_full_v8_patch": [
+      93,
+      125
+     ],
+     "eva_gap_v9_patch": [
+      93,
+      125
+     ],
+     "glue_v10_patch": [
+      93,
+      125
+     ]
+    }
    },
    "tests/spec/bts0283.0": {
     "changed_at": [
@@ -4604,7 +8844,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      243
+     ],
+     "v6_patch": [
+      243
+     ],
+     "cil_acsl_full_v8_patch": [
+      243
+     ],
+     "eva_gap_v9_patch": [
+      243
+     ],
+     "glue_v10_patch": [
+      243
+     ]
+    }
    },
    "tests/spec/conversion.0": {
     "changed_at": [
@@ -4615,7 +8872,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "cil_acsl_full_v8_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "glue_v10_patch": [
+      402
+     ]
+    }
    },
    "tests/spec/float-acsl.0": {
     "changed_at": [
@@ -4626,7 +8897,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      402
+     ],
+     "cil_acsl_full_v8_patch": [
+      402
+     ],
+     "eva_gap_v9_patch": [
+      402
+     ],
+     "glue_v10_patch": [
+      402
+     ]
+    }
    },
    "tests/spec/loop_labels_unroll.0": {
     "changed_at": [
@@ -4636,7 +8921,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "cil_acsl_full_v8_patch": [
+      246,
+      250
+     ],
+     "eva_gap_v9_patch": [
+      246,
+      250
+     ],
+     "glue_v10_patch": [
+      246,
+      250
+     ]
+    }
    },
    "tests/spec/precedence.0": {
     "changed_at": [
@@ -4648,7 +8947,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      341
+     ],
+     "v6_patch": [
+      341
+     ],
+     "cil_acsl_full_v8_patch": [
+      341
+     ],
+     "eva_gap_v9_patch": [
+      341
+     ],
+     "glue_v10_patch": [
+      341
+     ]
+    }
    },
    "tests/spec/statement_behavior.0": {
     "changed_at": [
@@ -4659,7 +8975,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      361
+     ],
+     "cil_acsl_full_v8_patch": [
+      361
+     ],
+     "eva_gap_v9_patch": [
+      361
+     ],
+     "glue_v10_patch": [
+      361
+     ]
+    }
    },
    "tests/spec/update_acsl.0": {
     "changed_at": [
@@ -4670,7 +9000,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      409
+     ],
+     "cil_acsl_full_v8_patch": [
+      409
+     ],
+     "eva_gap_v9_patch": [
+      409
+     ],
+     "glue_v10_patch": [
+      409
+     ]
+    }
    },
    "tests/spec/updater.0": {
     "changed_at": [
@@ -4681,7 +9025,21 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      409
+     ],
+     "cil_acsl_full_v8_patch": [
+      409
+     ],
+     "eva_gap_v9_patch": [
+      409
+     ],
+     "glue_v10_patch": [
+      409
+     ]
+    }
    },
    "tests/syntax/built.0": {
     "changed_at": [
@@ -4691,7 +9049,18 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "cil_acsl_full_v8_patch": [
+      208
+     ],
+     "eva_gap_v9_patch": [
+      208
+     ],
+     "glue_v10_patch": [
+      208
+     ]
+    }
    },
    "tests/syntax/ghost_else_bad.2": {
     "changed_at": [
@@ -4703,7 +9072,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      336
+     ],
+     "v6_patch": [
+      336
+     ],
+     "cil_acsl_full_v8_patch": [
+      336
+     ],
+     "eva_gap_v9_patch": [
+      336
+     ],
+     "glue_v10_patch": [
+      336
+     ]
+    }
    },
    "tests/syntax/line_number.0": {
     "changed_at": [
@@ -4715,7 +9101,24 @@
      "cil_acsl_full_v8_patch",
      "eva_gap_v9_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v4_patch": [
+      336
+     ],
+     "v6_patch": [
+      336
+     ],
+     "cil_acsl_full_v8_patch": [
+      336
+     ],
+     "eva_gap_v9_patch": [
+      336
+     ],
+     "glue_v10_patch": [
+      336
+     ]
+    }
    },
    "tests/variadic/erroneous/printf.0": {
     "changed_at": [
@@ -4724,7 +9127,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/printf.0": {
     "changed_at": [
@@ -4733,7 +9144,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      415
+     ],
+     "glue_v10_patch": [
+      415
+     ]
+    }
    },
    "tests/variadic/known/printf_garbled_mix.0": {
     "changed_at": [
@@ -4742,7 +9161,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/printf_redefined.0": {
     "changed_at": [
@@ -4751,7 +9178,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      415
+     ],
+     "glue_v10_patch": [
+      415
+     ]
+    }
    },
    "tests/variadic/known/printf_wrong_arity.0": {
     "changed_at": [
@@ -4760,7 +9195,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/printf_wrong_pointers.0": {
     "changed_at": [
@@ -4769,7 +9212,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/printf_wrong_types.0": {
     "changed_at": [
@@ -4778,7 +9229,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/scanf.0": {
     "changed_at": [
@@ -4787,7 +9246,17 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      410,
+      412
+     ],
+     "glue_v10_patch": [
+      410,
+      412
+     ]
+    }
    },
    "tests/variadic/known/scanf.1": {
     "changed_at": [
@@ -4796,7 +9265,17 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      410,
+      412
+     ],
+     "glue_v10_patch": [
+      410,
+      412
+     ]
+    }
    },
    "tests/variadic/known/scanf_loop.0": {
     "changed_at": [
@@ -4805,7 +9284,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      412
+     ],
+     "glue_v10_patch": [
+      412
+     ]
+    }
    },
    "tests/variadic/known/scanf_wrong.0": {
     "changed_at": [
@@ -4814,7 +9301,17 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      410,
+      412
+     ],
+     "glue_v10_patch": [
+      410,
+      412
+     ]
+    }
    },
    "tests/variadic/known/snprintf.0": {
     "changed_at": [
@@ -4823,7 +9320,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/stdio_print.0": {
     "changed_at": [
@@ -4832,7 +9337,15 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397
+     ],
+     "glue_v10_patch": [
+      397
+     ]
+    }
    },
    "tests/variadic/known/stdio_scan.0": {
     "changed_at": [
@@ -4841,7 +9354,17 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      410,
+      412
+     ],
+     "glue_v10_patch": [
+      410,
+      412
+     ]
+    }
    },
    "tests/variadic/known/swprintf.0": {
     "changed_at": [
@@ -4850,7 +9373,17 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      397,
+      403
+     ],
+     "glue_v10_patch": [
+      397,
+      403
+     ]
+    }
    },
    "tests/variadic/known/wchar.0": {
     "changed_at": [
@@ -4859,7 +9392,17 @@
     "credited_in": [
      "v6_patch",
      "glue_v10_patch"
-    ]
+    ],
+    "credited_issues": {
+     "v6_patch": [
+      410,
+      412
+     ],
+     "glue_v10_patch": [
+      410,
+      412
+     ]
+    }
    }
   },
   "generated": {
@@ -4980,7 +9523,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       182,
+       269
+      ]
+     }
     },
     "plugins/e-acsl/tests/arith/gen_arith.0.c": {
      "changed_at": [
@@ -4990,7 +9539,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/arith.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_arith.1.c": {
      "changed_at": [
@@ -5000,7 +9550,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/arith.1",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_array.0.c": {
      "changed_at": [
@@ -5011,7 +9562,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       269
+      ]
+     }
     },
     "plugins/e-acsl/tests/arith/gen_bitwise.0.c": {
      "changed_at": [
@@ -5020,7 +9576,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/bitwise.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_cast.0.c": {
      "changed_at": [
@@ -5029,7 +9586,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/cast.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_comparison.0.c": {
      "changed_at": [
@@ -5038,7 +9596,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/comparison.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_comparison.1.c": {
      "changed_at": [
@@ -5047,7 +9606,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/comparison.1",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_extended_quantifiers.0.c": {
      "changed_at": [
@@ -5056,7 +9616,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/extended_quantifiers.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_extended_quantifiers.1.c": {
      "changed_at": [
@@ -5065,7 +9626,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/extended_quantifiers.1",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_let.0.c": {
      "changed_at": [
@@ -5076,7 +9638,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       182,
+       186
+      ]
+     }
     },
     "plugins/e-acsl/tests/arith/gen_let.1.c": {
      "changed_at": [
@@ -5085,7 +9653,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/let.1",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_longlong.0.c": {
      "changed_at": [
@@ -5094,7 +9663,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/arith/longlong.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c": {
      "changed_at": [
@@ -5106,7 +9676,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       189
+      ]
+     }
     },
     "plugins/e-acsl/tests/arith/gen_rationals.0.c": {
      "changed_at": [
@@ -5119,7 +9694,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       182
+      ]
+     }
     },
     "plugins/e-acsl/tests/bts/gen_bts1307.0.c": {
      "changed_at": [
@@ -5130,7 +9710,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       184
+      ]
+     }
     },
     "plugins/e-acsl/tests/bts/gen_bts1390.0.c": {
      "changed_at": [
@@ -5141,7 +9726,10 @@
      "case_logs_changed": false,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": []
+     }
     },
     "plugins/e-acsl/tests/bts/gen_bts2252.0.c": {
      "changed_at": [
@@ -5150,7 +9738,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/bts/bts2252.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/bts/gen_bts2386.0.c": {
      "changed_at": [
@@ -5159,7 +9748,8 @@
      "state": "absent",
      "case": "plugins/e-acsl/tests/bts/bts2386.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/bts/gen_issue-eacsl-172.0.c": {
      "changed_at": [
@@ -5171,7 +9761,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       182,
+       184
+      ]
+     }
     },
     "plugins/e-acsl/tests/bts/gen_issue-eacsl-177.0.c": {
      "changed_at": [
@@ -5180,7 +9776,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/bts/issue-eacsl-177.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/bts/gen_issue69.0.c": {
      "changed_at": [
@@ -5191,7 +9788,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       260
+      ]
+     }
     },
     "plugins/e-acsl/tests/builtin/gen_strcat.0.c": {
      "changed_at": [
@@ -5201,7 +9803,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/builtin/strcat.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/builtin/gen_strcmp.0.c": {
      "changed_at": [
@@ -5211,7 +9814,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/builtin/strcmp.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/builtin/gen_strcpy.0.c": {
      "changed_at": [
@@ -5220,7 +9824,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/builtin/strcpy.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/builtin/gen_strlen.0.c": {
      "changed_at": [
@@ -5229,7 +9834,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/builtin/strlen.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/concurrency/gen_parallel_threads.0.c": {
      "changed_at": [
@@ -5239,7 +9845,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/concurrency/parallel_threads.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/concurrency/gen_sequential_threads.0.c": {
      "changed_at": [
@@ -5249,7 +9856,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/concurrency/sequential_threads.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/concurrency/gen_threads_debug.0.c": {
      "changed_at": [
@@ -5259,7 +9867,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/concurrency/threads_debug.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/concurrency/gen_threads_safe_locations.0.c": {
      "changed_at": [
@@ -5268,7 +9877,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/concurrency/threads_safe_locations.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/constructs/gen_at.0.c": {
      "changed_at": [
@@ -5277,7 +9887,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/constructs/at.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/constructs/gen_functions.0.c": {
      "changed_at": [
@@ -5289,7 +9900,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       260
+      ]
+     }
     },
     "plugins/e-acsl/tests/constructs/gen_functions.1.c": {
      "changed_at": [
@@ -5299,7 +9915,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/constructs/functions.1",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/constructs/gen_let.0.c": {
      "changed_at": [
@@ -5311,7 +9928,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       182,
+       184
+      ]
+     }
     },
     "plugins/e-acsl/tests/constructs/gen_printed_data.0.c": {
      "changed_at": [
@@ -5320,7 +9943,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/constructs/printed_data.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/constructs/gen_quantif.0.c": {
      "changed_at": [
@@ -5330,7 +9954,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/constructs/quantif.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/format/gen_fprintf.0.c": {
      "changed_at": [
@@ -5341,7 +9966,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v6_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v6_patch": [
+       399
+      ]
+     }
     },
     "plugins/e-acsl/tests/format/gen_printf.0.c": {
      "changed_at": [
@@ -5353,7 +9983,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v6_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v6_patch": [
+       398,
+       401
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_add.0.c": {
      "changed_at": [
@@ -5362,7 +9998,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/inductive/add.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/inductive/gen_contrived.0.c": {
      "changed_at": [
@@ -5371,7 +10008,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/inductive/contrived.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/inductive/gen_count.0.c": {
      "changed_at": [
@@ -5382,7 +10020,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       260,
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_even.0.c": {
      "changed_at": [
@@ -5391,7 +10035,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/inductive/even.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/inductive/gen_fibo.0.c": {
      "changed_at": [
@@ -5400,7 +10045,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/inductive/fibo.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/inductive/gen_gcd.0.c": {
      "changed_at": [
@@ -5411,7 +10057,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       260
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_ghosts_for_lists.0.c": {
      "changed_at": [
@@ -5422,7 +10073,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_iFM_esys.0.c": {
      "changed_at": [
@@ -5431,7 +10087,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/inductive/iFM_esys.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/inductive/gen_nfm_2019.0.c": {
      "changed_at": [
@@ -5442,7 +10099,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_pkcs1.0.c": {
      "changed_at": [
@@ -5453,7 +10115,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       261,
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_power.0.c": {
      "changed_at": [
@@ -5464,7 +10132,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       261
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_reachable.0.c": {
      "changed_at": [
@@ -5475,7 +10148,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_sign.0.c": {
      "changed_at": [
@@ -5484,7 +10162,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/inductive/sign.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/inductive/gen_sorted.0.c": {
      "changed_at": [
@@ -5495,7 +10174,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_sum.0.c": {
      "changed_at": [
@@ -5506,7 +10190,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       260
+      ]
+     }
     },
     "plugins/e-acsl/tests/inductive/gen_vacid_0_union_find.0.c": {
      "changed_at": [
@@ -5517,7 +10206,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       262
+      ]
+     }
     },
     "plugins/e-acsl/tests/libc/gen_mem.0.c": {
      "changed_at": [
@@ -5526,7 +10220,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/libc/mem.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/libc/gen_str.0.c": {
      "changed_at": [
@@ -5538,7 +10233,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v6_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v6_patch": [
+       398,
+       401
+      ]
+     }
     },
     "plugins/e-acsl/tests/memory/gen_call.0.c": {
      "changed_at": [
@@ -5547,7 +10248,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/call.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_freeable.0.c": {
      "changed_at": [
@@ -5556,7 +10258,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/freeable.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_hidden_malloc.0.c": {
      "changed_at": [
@@ -5565,7 +10268,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/hidden_malloc.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_initialized.0.c": {
      "changed_at": [
@@ -5574,7 +10278,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/initialized.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_local_var.0.c": {
      "changed_at": [
@@ -5583,7 +10288,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/local_var.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_mainargs.0.c": {
      "changed_at": [
@@ -5592,7 +10298,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/mainargs.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_memalign.0.c": {
      "changed_at": [
@@ -5602,7 +10309,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/memalign.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_memsize.0.c": {
      "changed_at": [
@@ -5611,7 +10319,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/memsize.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_ptr_init.0.c": {
      "changed_at": [
@@ -5620,7 +10329,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/ptr_init.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_ranges_in_builtins.0.c": {
      "changed_at": [
@@ -5631,7 +10341,13 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       185,
+       186
+      ]
+     }
     },
     "plugins/e-acsl/tests/memory/gen_valid.0.c": {
      "changed_at": [
@@ -5640,7 +10356,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/valid.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_valid_alias.0.c": {
      "changed_at": [
@@ -5649,7 +10366,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/valid_alias.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/memory/gen_vector.0.c": {
      "changed_at": [
@@ -5658,7 +10376,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/memory/vector.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_dpointer.0.c": {
      "changed_at": [
@@ -5667,7 +10386,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_dpointer.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_fptr.0.c": {
      "changed_at": [
@@ -5678,7 +10398,12 @@
      "case_logs_changed": true,
      "credited_in": [
       "v5_patch"
-     ]
+     ],
+     "credited_issues": {
+      "v5_patch": [
+       272
+      ]
+     }
     },
     "plugins/e-acsl/tests/temporal/gen_t_fun_lib.0.c": {
      "changed_at": [
@@ -5688,7 +10413,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_fun_lib.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_fun_ptr.0.c": {
      "changed_at": [
@@ -5697,7 +10423,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_fun_ptr.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_getenv.0.c": {
      "changed_at": [
@@ -5706,7 +10433,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_getenv.0",
      "case_logs_changed": true,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_global_init.0.c": {
      "changed_at": [
@@ -5715,7 +10443,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_global_init.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_local_init.0.c": {
      "changed_at": [
@@ -5724,7 +10453,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_local_init.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_malloc-asan.0.c": {
      "changed_at": [
@@ -5733,7 +10463,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_malloc-asan.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_malloc.0.c": {
      "changed_at": [
@@ -5742,7 +10473,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_malloc.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_memcpy.0.c": {
      "changed_at": [
@@ -5751,7 +10483,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_memcpy.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/e-acsl/tests/temporal/gen_t_struct.0.c": {
      "changed_at": [
@@ -5760,7 +10493,8 @@
      "state": "changed",
      "case": "plugins/e-acsl/tests/temporal/t_struct.0",
      "case_logs_changed": false,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/eva/tests/mthread/ccfg_cfg.0.dot": {
      "changed_at": [
@@ -5770,7 +10504,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/eva/tests/mthread/one_var_multiple_threads_cfg.0.dot": {
      "changed_at": [
@@ -5780,7 +10515,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/eva/tests/mthread/philo_cfg.0.dot": {
      "changed_at": [
@@ -5791,7 +10527,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/eva/tests/mthread/simple_cfg.1.dot": {
      "changed_at": [
@@ -5801,7 +10538,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/eva/tests/mthread/utf8_names_cfg.0.dot": {
      "changed_at": [
@@ -5811,7 +10549,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/eva/tests/value/red_alarms.csv": {
      "changed_at": [
@@ -5820,7 +10559,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     },
     "plugins/report/tests/report/csv.csv": {
      "changed_at": [
@@ -5829,7 +10569,8 @@
      "state": "changed",
      "case": null,
      "case_logs_changed": null,
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     }
    }
   },
@@ -5843,7 +10584,8 @@
      "changed_at": [
       "v6_patch"
      ],
-     "credited_in": []
+     "credited_in": [],
+     "credited_issues": {}
     }
    }
   }

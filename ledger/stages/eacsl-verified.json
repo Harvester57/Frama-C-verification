@@ -13,8 +13,11 @@
   ]
  },
  "hook_tables": {
-  "functions_named": [],
-  "rows": 0
+  "functions_named": [
+   "Eacsl_core_rocq.api_c_feq",
+   "Eacsl_core_rocq.api_emit_literal"
+  ],
+  "rows": 1
  },
  "number": 33,
  "operations": {

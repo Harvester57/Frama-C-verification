@@ -44,6 +44,16 @@ The patch has 190 added lines and 1 removed line in 8 files of `plugins/eva/src`
   - The taint states are read through `Domain.get` on the key of every registered probe, so native `taint` and `verified-taint` are both seen. When no registered domain is part of the analysis, the hook is inert.
 - **`dune`.** Eva links `frama-c.verified_engine_cores`, built from `src/verified_engine_cores/` (the extracted `taint_core_rocq.ml(i)` and `zarith_shim.ml`, copied byte for byte by `apply_engine_patch.sh`).
 
+## Issue rows of `./verified-engine.patch` (`#48`)
+
+Each row names the upstream functions the patch changes for one issue, as a reading of the patch's hunks finds them. `../../tools/ledger/ablation_tier2.py` locates an issue's hunks from these rows; a function the patch adds is marked new.
+
+<!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
+| Issue | Upstream File & Function | Extracted Rocq Symbol(s) |
+| :--- | :--- | :--- |
+| `#48` | `plugins/eva/src/partitioning/trace_partitioning.ml` (`join`, new `taint_assumes`, `merge_at_closed_taint_scope`), `plugins/eva/src/partitioning/partition.ml` (new `Flow.join_all`), `plugins/eva/src/partitioning/partition.mli` (`Flow.join_all`), `plugins/eva/src/domains/taint_domain.ml` (`register_assume_probe` call), added `plugins/eva/src/utils/engine_taint_hooks.ml` (`must_merge`) | `Taint_core_rocq.api_partitions_must_merge` |
+<!-- END GENERATED: hooks-1 -->
+
 ## Assumptions and limits stated plainly
 
 1. **Cache-key side of #34 is not proved.** `mt_reuse_extended_sound` covers the output and frame side. The engine also adds the logic-written bases to the cache-key bases, which keeps a partial annotation such as `taint a[1]` sound when the caller's taint on the rest of `a` changes (`e34_partial_array.c`). Rocq does not model the match on the filtered input state.

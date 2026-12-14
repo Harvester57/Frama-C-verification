@@ -15,8 +15,10 @@
   ]
  },
  "hook_tables": {
-  "functions_named": [],
-  "rows": 0
+  "functions_named": [
+   "Taint_core_rocq.api_partitions_must_merge"
+  ],
+  "rows": 1
  },
  "number": 16,
  "operations": {
