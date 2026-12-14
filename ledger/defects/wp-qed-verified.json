@@ -122,6 +122,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -402,6 +403,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -581,6 +583,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -659,6 +662,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -838,6 +842,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -916,6 +921,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -994,6 +1000,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -1285,6 +1292,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -1419,6 +1427,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -1553,6 +1562,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -3925,6 +3935,7 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"

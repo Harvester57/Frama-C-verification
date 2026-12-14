@@ -104,7 +104,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -222,7 +223,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -339,7 +341,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -456,7 +459,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -589,7 +593,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -706,7 +711,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -823,7 +829,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -940,6 +947,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1056,6 +1065,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1172,7 +1183,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1289,7 +1301,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

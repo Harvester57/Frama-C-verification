@@ -130,7 +130,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -376,7 +377,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -619,6 +622,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1061,7 +1067,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "impact:soundness_outside_iso_c",
+     "reach:non-default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1320,7 +1328,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1479,7 +1489,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1834,7 +1845,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -2456,7 +2469,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -2599,6 +2614,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

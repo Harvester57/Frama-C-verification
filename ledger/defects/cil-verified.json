@@ -452,6 +452,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -1810,6 +1812,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -1946,6 +1950,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:proof",
+     "unconfirmed",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
