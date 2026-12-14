@@ -209,7 +209,7 @@
     "evidence_tier": {
      "cli": 7
     },
-    "impact_computed": 1,
+    "impact_computed": 3,
     "issue_taken_from": {
      "report": 7
     },
@@ -227,7 +227,7 @@
      "cli: cli": 7
     },
     "rows_claimed_reproduced_by_the_stage_script": 7,
-    "rows_classified_by_the_package_runs": 1,
+    "rows_classified_by_the_package_runs": 7,
     "rows_with_a_concrete_execution": 4,
     "rows_with_a_reproducer_entry": 7,
     "rows_with_a_reproducer_that_can_be_run_as_written": 7,
@@ -763,7 +763,7 @@
      "None": 3,
      "cli": 7
     },
-    "impact_computed": 1,
+    "impact_computed": 2,
     "issue_taken_from": {
      "report": 10
     },
@@ -784,7 +784,7 @@
      "cli: cli+probe": 1
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
-    "rows_classified_by_the_package_runs": 1,
+    "rows_classified_by_the_package_runs": 7,
     "rows_with_a_concrete_execution": 3,
     "rows_with_a_reproducer_entry": 10,
     "rows_with_a_reproducer_that_can_be_run_as_written": 7,
@@ -967,7 +967,7 @@
      "cli: cli": 14
     },
     "rows_claimed_reproduced_by_the_stage_script": 20,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 17,
     "rows_with_a_concrete_execution": 4,
     "rows_with_a_reproducer_entry": 20,
     "rows_with_a_reproducer_that_can_be_run_as_written": 17,
@@ -1305,7 +1305,7 @@
      "None": 7,
      "cli": 31
     },
-    "impact_computed": 0,
+    "impact_computed": 25,
     "issue_taken_from": {
      "report": 38
     },
@@ -1326,7 +1326,7 @@
      "cli: cli": 31
     },
     "rows_claimed_reproduced_by_the_stage_script": 38,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 34,
     "rows_with_a_concrete_execution": 38,
     "rows_with_a_reproducer_entry": 38,
     "rows_with_a_reproducer_that_can_be_run_as_written": 35,
@@ -1781,7 +1781,7 @@
     "evidence_tier": {
      "cli": 11
     },
-    "impact_computed": 0,
+    "impact_computed": 8,
     "issue_taken_from": {
      "report": 11
     },
@@ -1799,7 +1799,7 @@
      "cli: cli": 11
     },
     "rows_claimed_reproduced_by_the_stage_script": 11,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 11,
     "rows_with_a_concrete_execution": 9,
     "rows_with_a_reproducer_entry": 11,
     "rows_with_a_reproducer_that_can_be_run_as_written": 11,
@@ -2165,7 +2165,7 @@
      "None": 1,
      "cli": 11
     },
-    "impact_computed": 1,
+    "impact_computed": 6,
     "issue_taken_from": {
      "report": 12
     },
@@ -2185,7 +2185,7 @@
      "cli: cli": 11
     },
     "rows_claimed_reproduced_by_the_stage_script": 12,
-    "rows_classified_by_the_package_runs": 1,
+    "rows_classified_by_the_package_runs": 11,
     "rows_with_a_concrete_execution": 7,
     "rows_with_a_reproducer_entry": 12,
     "rows_with_a_reproducer_that_can_be_run_as_written": 11,
@@ -2214,7 +2214,7 @@
      "None": 1,
      "cli": 8
     },
-    "impact_computed": 0,
+    "impact_computed": 4,
     "issue_taken_from": {
      "report": 9
     },
@@ -2233,7 +2233,7 @@
      "cli: cli": 8
     },
     "rows_claimed_reproduced_by_the_stage_script": 9,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 9,
     "rows_with_a_concrete_execution": 5,
     "rows_with_a_reproducer_entry": 9,
     "rows_with_a_reproducer_that_can_be_run_as_written": 9,
@@ -2308,7 +2308,7 @@
     "evidence_tier": {
      "cli": 16
     },
-    "impact_computed": 0,
+    "impact_computed": 8,
     "issue_taken_from": {
      "report": 16
     },
@@ -2326,7 +2326,7 @@
      "cli: cli": 16
     },
     "rows_claimed_reproduced_by_the_stage_script": 16,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 16,
     "rows_with_a_concrete_execution": 13,
     "rows_with_a_reproducer_entry": 16,
     "rows_with_a_reproducer_that_can_be_run_as_written": 16,
@@ -2353,7 +2353,7 @@
     "evidence_tier": {
      "cli": 12
     },
-    "impact_computed": 1,
+    "impact_computed": 4,
     "issue_taken_from": {
      "report": 12
     },
@@ -2371,7 +2371,7 @@
      "cli: cli": 12
     },
     "rows_claimed_reproduced_by_the_stage_script": 12,
-    "rows_classified_by_the_package_runs": 1,
+    "rows_classified_by_the_package_runs": 12,
     "rows_with_a_concrete_execution": 4,
     "rows_with_a_reproducer_entry": 12,
     "rows_with_a_reproducer_that_can_be_run_as_written": 12,
@@ -2383,6 +2383,38 @@
      "True": 4
     }
    }
+  },
+  "issue_classes": {
+   "by_source": {
+    "None": 153,
+    "case": 171,
+    "proof": 120
+   },
+   "carrying_it_and_computed_soundness": 92,
+   "carrying_it_by_class": {
+    "no impact (case)": 43,
+    "no impact (no evidence)": 99,
+    "no impact (proof)": 88,
+    "soundness": 92,
+    "soundness_outside_iso_c": 3
+   },
+   "carrying_the_soundness_label": 325,
+   "computed_soundness_not_carrying_it": [],
+   "confirmed": 107,
+   "impact_soundness": 92,
+   "issues": 444,
+   "labels": {
+    "evidence:cli": 171,
+    "evidence:proof": 120,
+    "impact:api-invariant": 1,
+    "impact:crash": 3,
+    "impact:soundness": 92,
+    "impact:soundness_outside_iso_c": 5,
+    "impact:spec-disagreement": 7,
+    "reach:default": 99,
+    "reach:non-default": 72
+   },
+   "path": "ledger/issues.json"
   },
   "issues": {
    "in_the_snapshot": 444,
@@ -2439,10 +2471,10 @@
    ]
   },
   "package_runs": {
-   "issues_classified": 52,
+   "issues_classified": 171,
    "issues_classified_with_no_row": [],
    "path": "ledger/package_runs.json",
-   "rows_classified": 57,
+   "rows_classified": 177,
    "rows_of_a_classified_issue_its_cases_do_not_name": [
     "wp-qed-verified:mem_layout_fits_ptr_ptr"
    ],
@@ -2475,6 +2507,19 @@
    "stages_run": 13
   },
   "rows_marked_not_reproduced_by_the_stage_script": [],
+  "run_records": {
+   "rows_by_kind": {
+    "ledger-reproducer": 158,
+    "package-case": 57,
+    "row-case": 120,
+    "stage-replay": 489
+   },
+   "rows_whose_only_record_failed": [
+    "engine-verified:bug_alarmset_combine_noncanonical",
+    "engine-verified:bug_stale_status_after_tuning_revert"
+   ],
+   "rows_without_a_run_record_with_an_image": []
+  },
   "schema": "ledger/schema/defect.json",
   "stage_scripts": {
    "calls_given_to_a_row": 697,
@@ -2581,7 +2626,7 @@
     "cli": 117,
     "probe": 10
    },
-   "impact_computed": 56,
+   "impact_computed": 112,
    "issue_taken_from": {
     "None": 32,
     "adapter": 3,
@@ -2616,7 +2661,7 @@
     "probe: none": 10
    },
    "rows_claimed_reproduced_by_the_stage_script": 489,
-   "rows_classified_by_the_package_runs": 57,
+   "rows_classified_by_the_package_runs": 177,
    "rows_with_a_concrete_execution": 87,
    "rows_with_a_reproducer_entry": 311,
    "rows_with_a_reproducer_that_can_be_run_as_written": 154,
@@ -2656,7 +2701,15 @@
  "github_issues": {
   "by_label": {
    "bug": 444,
-   "soundness": 326,
+   "evidence:cli": 52,
+   "impact:api-invariant": 1,
+   "impact:crash": 2,
+   "impact:soundness": 41,
+   "impact:soundness_outside_iso_c": 2,
+   "impact:spec-disagreement": 7,
+   "reach:default": 31,
+   "reach:non-default": 21,
+   "soundness": 325,
    "upstream-drafted": 358,
    "upstream-filed": 86
   },
@@ -2667,7 +2720,7 @@
   "issues": 444,
   "path": "ledger/snapshots/github_issues.json",
   "present": true,
-  "snapshot_date": "2026-12-13"
+  "snapshot_date": "2026-12-14"
  },
  "hook_tables": {
   "documents": [

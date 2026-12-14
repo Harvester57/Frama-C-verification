@@ -12,7 +12,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-390-kernel-stdlib-aux-KSA_ANA_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -94,10 +104,10 @@
     "verified": null
    },
    "id": "KSA_ANA_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 390,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -188,6 +198,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-390-kernel-stdlib-aux-KSA_ANA_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -257,7 +294,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-391-kernel-stdlib-aux-KSA_ANA_02"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access",
    "evidence_state": "met-only-by-absence",
@@ -340,7 +385,7 @@
    "impact": null,
    "issue": 391,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -430,6 +475,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-391-kernel-stdlib-aux-KSA_ANA_02",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -499,7 +571,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-392-kernel-stdlib-aux-KSA_ANA_03"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -581,10 +663,10 @@
     "verified": null
    },
    "id": "KSA_ANA_03",
-   "impact": null,
+   "impact": "soundness",
    "issue": 392,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -675,6 +757,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-392-kernel-stdlib-aux-KSA_ANA_03",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -744,7 +853,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-393-kernel-stdlib-aux-KSA_ANA_04"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "crash"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -833,10 +952,10 @@
     "verified": null
    },
    "id": "KSA_ANA_04",
-   "impact": null,
+   "impact": "crash",
    "issue": 393,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -934,6 +1053,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-393-kernel-stdlib-aux-KSA_ANA_04",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1135,6 +1281,24 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1181,7 +1345,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-395-kernel-stdlib-aux-KSA_ANA_06"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -ev",
    "evidence_state": "met-only-by-absence",
@@ -1271,7 +1443,7 @@
    "impact": null,
    "issue": 395,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1376,6 +1548,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-395-kernel-stdlib-aux-KSA_ANA_06",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1445,7 +1644,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-384-kernel-stdlib-aux-KSA_ATOMIC_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1532,10 +1741,10 @@
     "verified": null
    },
    "id": "KSA_ATOMIC_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 384,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1630,6 +1839,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-384-kernel-stdlib-aux-KSA_ATOMIC_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1699,7 +1935,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-383-kernel-stdlib-aux-KSA_FENV_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1781,10 +2027,10 @@
     "verified": null
    },
    "id": "KSA_FENV_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 383,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1876,6 +2122,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-383-kernel-stdlib-aux-KSA_FENV_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1945,7 +2218,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-396-kernel-stdlib-aux-KSA_LIBC_CORE_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2027,10 +2310,10 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 396,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2129,6 +2412,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-396-kernel-stdlib-aux-KSA_LIBC_CORE_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2198,7 +2508,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-397-kernel-stdlib-aux-KSA_LIBC_CORE_02"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2280,10 +2600,10 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_02",
-   "impact": null,
+   "impact": "soundness",
    "issue": 397,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2374,6 +2694,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-397-kernel-stdlib-aux-KSA_LIBC_CORE_02",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2443,7 +2790,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-398-kernel-stdlib-aux-KSA_LIBC_CORE_03"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2525,10 +2882,10 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_03",
-   "impact": null,
+   "impact": "soundness",
    "issue": 398,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2627,6 +2984,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-398-kernel-stdlib-aux-KSA_LIBC_CORE_03",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2696,7 +3080,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-399-kernel-stdlib-aux-KSA_LIBC_CORE_04"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2778,10 +3172,10 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_04",
-   "impact": null,
+   "impact": "soundness",
    "issue": 399,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2873,6 +3267,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-399-kernel-stdlib-aux-KSA_LIBC_CORE_04",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2942,7 +3363,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-401-kernel-stdlib-aux-KSA_LIBC_CORE_05"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3024,10 +3455,10 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_05",
-   "impact": null,
+   "impact": "soundness",
    "issue": 401,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3118,6 +3549,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-401-kernel-stdlib-aux-KSA_LIBC_CORE_05",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -3187,7 +3645,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-403-kernel-stdlib-aux-KSA_LIBC_CORE_06"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3269,10 +3737,10 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_06",
-   "impact": null,
+   "impact": "soundness",
    "issue": 403,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3363,6 +3831,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-403-kernel-stdlib-aux-KSA_LIBC_CORE_06",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -3561,6 +4056,24 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -3607,7 +4120,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-407-kernel-stdlib-aux-KSA_LIBC_CORE_08"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3692,7 +4213,7 @@
    "impact": null,
    "issue": 407,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3783,6 +4304,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-407-kernel-stdlib-aux-KSA_LIBC_CORE_08",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -3852,7 +4400,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-378-kernel-stdlib-aux-KSA_MATH_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3934,10 +4492,10 @@
     "verified": null
    },
    "id": "KSA_MATH_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 378,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -4029,6 +4587,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-378-kernel-stdlib-aux-KSA_MATH_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -4098,7 +4683,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-379-kernel-stdlib-aux-KSA_MATH_02"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -4180,10 +4775,10 @@
     "verified": null
    },
    "id": "KSA_MATH_02",
-   "impact": null,
+   "impact": "soundness",
    "issue": 379,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -4287,6 +4882,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-379-kernel-stdlib-aux-KSA_MATH_02",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -4356,7 +4978,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-380-kernel-stdlib-aux-KSA_MATH_03"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -4438,10 +5070,10 @@
     "verified": null
    },
    "id": "KSA_MATH_03",
-   "impact": null,
+   "impact": "soundness",
    "issue": 380,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -4541,6 +5173,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-380-kernel-stdlib-aux-KSA_MATH_03",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -4610,7 +5269,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-381-kernel-stdlib-aux-KSA_MATH_04"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -4692,10 +5361,10 @@
     "verified": null
    },
    "id": "KSA_MATH_04",
-   "impact": null,
+   "impact": "soundness",
    "issue": 381,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -4787,6 +5456,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-381-kernel-stdlib-aux-KSA_MATH_04",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -4986,6 +5682,24 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -5032,7 +5746,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-385-kernel-stdlib-aux-KSA_POSIX_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -5114,10 +5838,10 @@
     "verified": null
    },
    "id": "KSA_POSIX_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 385,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -5216,6 +5940,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-385-kernel-stdlib-aux-KSA_POSIX_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -5285,7 +6036,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-386-kernel-stdlib-aux-KSA_POSIX_02"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -5367,10 +6128,10 @@
     "verified": null
    },
    "id": "KSA_POSIX_02",
-   "impact": null,
+   "impact": "soundness",
    "issue": 386,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -5461,6 +6222,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-386-kernel-stdlib-aux-KSA_POSIX_02",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -5530,7 +6318,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-387-kernel-stdlib-aux-KSA_POSIX_03"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -5612,10 +6410,10 @@
     "verified": null
    },
    "id": "KSA_POSIX_03",
-   "impact": null,
+   "impact": "soundness",
    "issue": 387,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -5714,6 +6512,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-387-kernel-stdlib-aux-KSA_POSIX_03",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -5783,7 +6608,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-388-kernel-stdlib-aux-KSA_POSIX_04"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -5870,10 +6705,10 @@
     "verified": null
    },
    "id": "KSA_POSIX_04",
-   "impact": null,
+   "impact": "soundness",
    "issue": 388,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -5969,6 +6804,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-388-kernel-stdlib-aux-KSA_POSIX_04",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -6038,7 +6900,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-389-kernel-stdlib-aux-KSA_POSIX_05"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -6120,10 +6992,10 @@
     "verified": null
    },
    "id": "KSA_POSIX_05",
-   "impact": null,
+   "impact": "soundness",
    "issue": 389,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -6214,6 +7086,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-389-kernel-stdlib-aux-KSA_POSIX_05",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -6283,7 +7182,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-400-kernel-stdlib-aux-KSA_PRINT_01"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -6383,7 +7290,7 @@
    "impact": null,
    "issue": 400,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -6484,6 +7391,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-400-kernel-stdlib-aux-KSA_PRINT_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -6553,7 +7487,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-402-kernel-stdlib-aux-KSA_PRINT_02"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -6637,7 +7579,7 @@
    "impact": null,
    "issue": 402,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -6730,6 +7672,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-402-kernel-stdlib-aux-KSA_PRINT_02",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -6799,7 +7768,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-404-kernel-stdlib-aux-KSA_PRINT_03"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_print03_if_goto_annot.c -no-unicode -print",
    "evidence_state": "met-only-by-absence",
@@ -6884,7 +7861,7 @@
    "impact": null,
    "issue": 404,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -6973,6 +7950,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-404-kernel-stdlib-aux-KSA_PRINT_03",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -7042,7 +8046,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-406-kernel-stdlib-aux-KSA_PRINT_04"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -7127,7 +8139,7 @@
    "impact": null,
    "issue": 406,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -7216,6 +8228,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-406-kernel-stdlib-aux-KSA_PRINT_04",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -7285,7 +8324,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-408-kernel-stdlib-aux-KSA_PRINT_05"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -7375,7 +8422,7 @@
    "impact": null,
    "issue": 408,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -7468,6 +8515,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-408-kernel-stdlib-aux-KSA_PRINT_05",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -7536,7 +8610,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-409-kernel-stdlib-aux-KSA_PRINT_06"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -7631,7 +8713,7 @@
    "impact": null,
    "issue": 409,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -7728,6 +8810,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-409-kernel-stdlib-aux-KSA_PRINT_06",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -7796,7 +8905,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-410-kernel-stdlib-aux-KSA_VAR_01"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -7878,10 +8997,10 @@
     "verified": null
    },
    "id": "KSA_VAR_01",
-   "impact": null,
+   "impact": "soundness",
    "issue": 410,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -7972,6 +9091,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-410-kernel-stdlib-aux-KSA_VAR_01",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -8041,7 +9187,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-411-kernel-stdlib-aux-KSA_VAR_02"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -8123,10 +9279,10 @@
     "verified": null
    },
    "id": "KSA_VAR_02",
-   "impact": null,
+   "impact": "soundness",
    "issue": 411,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -8217,6 +9373,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-411-kernel-stdlib-aux-KSA_VAR_02",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -8286,7 +9469,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-412-kernel-stdlib-aux-KSA_VAR_03"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -8389,10 +9582,10 @@
     "verified": null
    },
    "id": "KSA_VAR_03",
-   "impact": null,
+   "impact": "soundness",
    "issue": 412,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -8508,6 +9701,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-412-kernel-stdlib-aux-KSA_VAR_03",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -8758,6 +9978,24 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -8824,7 +10062,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-414-kernel-stdlib-aux-KSA_VAR_05"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -8906,10 +10154,10 @@
     "verified": null
    },
    "id": "KSA_VAR_05",
-   "impact": null,
+   "impact": "soundness",
    "issue": 414,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -9000,6 +10248,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-414-kernel-stdlib-aux-KSA_VAR_05",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -9069,7 +10344,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-415-kernel-stdlib-aux-KSA_VAR_06"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -9151,10 +10436,10 @@
     "verified": null
    },
    "id": "KSA_VAR_06",
-   "impact": null,
+   "impact": "soundness",
    "issue": 415,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -9253,6 +10538,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-415-kernel-stdlib-aux-KSA_VAR_06",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",

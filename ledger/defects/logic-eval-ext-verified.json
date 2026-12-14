@@ -67,6 +67,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -200,6 +210,25 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "case": "126-forannot",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -244,6 +273,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:spec-disagreement",
+     "reach:default",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -333,6 +365,25 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "case": "127-freeable",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -377,6 +428,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-filed"
     ],
@@ -467,6 +521,25 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "case": "123-from",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -511,6 +584,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
      "soundness",
      "upstream-filed"
     ],
@@ -601,6 +677,25 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "case": "129-subset",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -645,6 +740,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-filed"
     ],
@@ -736,6 +834,34 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "case": "125-perbhv",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "not-met"
+    },
+    {
+     "case": "125-usespec",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -780,6 +906,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:spec-disagreement",
+     "reach:default",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -869,6 +998,25 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "case": "124-usespec",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -902,6 +1050,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
      "soundness",
      "upstream-filed"
     ],
