@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The GitHub batch of Phase 3 step 8: labels, root-cause dedup and evidence blocks. Dry run by default.
 
-    python tools/ledger/issue_batch.py --out PLAN.json [--skip closures,unconfirmed,bodies]
-    python tools/ledger/issue_batch.py --apply --plan PLAN.json     # owner-approved batch only
+    python tools/ledger/issue_batch.py --out PLAN.json [--skip closures,unconfirmed,bodies] [--close 93,...]
+    python tools/ledger/issue_batch.py --apply --plan PLAN.json [--canary N]   # owner-approved batch only
 
 The plan is computed from the committed ledger and the issues as GitHub has them now (read with `gh`):
 
@@ -17,7 +17,9 @@ The plan is computed from the committed ledger and the issues as GitHub has them
 - bodies: the evidence block of `render_issue_evidence.py` is appended to, or replaces the block of, every
   issue the ledger covers.
 
-`--skip` leaves out whole kinds of action, so that an approval can exclude them. `--apply` computes the
+`--skip` leaves out whole kinds of action and `--close` keeps only the closures of the issues it names,
+so that an approval can exclude them; both are recorded in the plan. `--canary N` posts the actions of
+issue N only and reads that issue back, before the rest is posted. `--apply` computes the
 plan again from GitHub and runs only when every action left is one of PLAN.json (a run stopped half way
 resumes with the same PLAN.json); a write refused for its rate is retried after a pause. It then reads
 every issue back: the batch has succeeded when a new plan has no action left and the number of issues
@@ -120,7 +122,12 @@ def taxonomy() -> list[str]:
     return [f"{family}:{value}" for family, values in issue_classes.TAXONOMY.items() for value in values]
 
 
-def plan(data: dict[str, Any], live: dict[str, Any], skip: tuple[str, ...] = ()) -> dict[str, Any]:
+MAX_BODY = 65536
+
+
+def plan(
+    data: dict[str, Any], live: dict[str, Any], skip: tuple[str, ...] = (), close_only: list[int] | None = None
+) -> dict[str, Any]:
     """The actions that bring GitHub to the ledger. A pure function of the ledger and GitHub's state."""
     computed = data["issues"]
     dedup = data["dedup"]
@@ -159,7 +166,12 @@ def plan(data: dict[str, Any], live: dict[str, Any], skip: tuple[str, ...] = ())
                 action["body"] = "replace" if render_issue_evidence.BLOCK.search(issue["body"]) else "append"
                 action["body_text"] = body
         closure = closures.get(number)
-        if closure and issue["state"] == "OPEN" and "closures" not in skip:
+        if (
+            closure
+            and issue["state"] == "OPEN"
+            and "closures" not in skip
+            and (close_only is None or number in close_only)
+        ):
             lines = closure.get("lines") or {}
             refs = ", ".join(
                 f"#{n} lines {lo}-{hi}" for n, (lo, hi) in sorted(lines.items(), key=lambda kv: int(kv[0]))
@@ -183,11 +195,15 @@ def plan(data: dict[str, Any], live: dict[str, Any], skip: tuple[str, ...] = ())
         action = actions.get(str(issue["number"]), {})
         labels = (labels - set(action.get("remove", []))) | set(action.get("add", []))
         after[issue["number"]] = labels
+    for number, action in actions.items():
+        if len(action.get("body_text", "")) >= MAX_BODY:
+            raise SystemExit(f"#{number}: the new body is longer than GitHub accepts ({MAX_BODY} characters)")
     ledger_count = sum(1 for e in computed.values() if e["soundness"])
     carrying_after = sorted(n for n, labels in after.items() if "soundness" in labels)
     return {
         "repository": REPOSITORY,
         "skipped": sorted(skip),
+        "close_only": sorted(close_only) if close_only is not None else None,
         "create_labels": create,
         "actions": actions,
         "not_in_ledger": not_in_ledger,
@@ -202,6 +218,7 @@ def plan(data: dict[str, Any], live: dict[str, Any], skip: tuple[str, ...] = ())
             "bodies_appended": sum(a.get("body") == "append" for a in actions.values()),
             "bodies_replaced": sum(a.get("body") == "replace" for a in actions.values()),
             "closures": sum("close" in a for a in actions.values()),
+            "longest_body": max((len(a["body_text"]) for a in actions.values() if "body_text" in a), default=0),
             "carrying_soundness_before": sum(1 for i in live["issues"] if "soundness" in i["labels"]),
             "carrying_soundness_after": len(carrying_after),
             "ledger_impact_soundness": ledger_count,
@@ -229,7 +246,9 @@ def without_text(result: dict[str, Any]) -> dict[str, Any]:
 
 def within(fresh: dict[str, Any], approved: dict[str, Any]) -> bool:
     """Every action left in the fresh plan is one of the approved plan (both without the body texts)."""
-    if fresh["skipped"] != approved["skipped"] or not set(fresh["create_labels"]) <= set(approved["create_labels"]):
+    if fresh["skipped"] != approved["skipped"] or fresh.get("close_only") != approved.get("close_only"):
+        return False
+    if not set(fresh["create_labels"]) <= set(approved["create_labels"]):
         return False
     for number, action in fresh["actions"].items():
         mine = approved["actions"].get(number)
@@ -300,8 +319,10 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--out", type=Path, help="write the plan (with the new bodies) here")
     parser.add_argument("--skip", default="", help=f"comma-separated kinds of action to leave out: {', '.join(KINDS)}")
+    parser.add_argument("--close", default=None, help="comma-separated issues: keep only their closures")
     parser.add_argument("--apply", action="store_true", help="post the plan: owner-approved batch only")
     parser.add_argument("--plan", type=Path, help="with --apply: the approved dry run's plan")
+    parser.add_argument("--canary", type=int, help="with --apply: post the actions of this one issue only")
     args = parser.parse_args(argv)
     data = render_issue_evidence.load()
     if args.apply:
@@ -309,12 +330,14 @@ def main(argv: list[str]) -> int:
             parser.error("--apply needs --plan, the output of a dry run")
         approved = json.loads(args.plan.read_text(encoding="utf-8"))
         skip = tuple(approved["skipped"])
+        close_only = approved.get("close_only")
     else:
         skip = tuple(sorted(k for k in args.skip.split(",") if k))
         unknown = set(skip) - set(KINDS)
         if unknown:
             parser.error(f"unknown kinds to skip: {sorted(unknown)}")
-    result = plan(data, read_github(), skip)
+        close_only = sorted(int(n) for n in args.close.split(",") if n) if args.close is not None else None
+    result = plan(data, read_github(), skip, close_only)
     if not args.apply:
         if args.out:
             args.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -324,8 +347,17 @@ def main(argv: list[str]) -> int:
     if not within(without_text(result), without_text(approved)):
         print("GitHub or the ledger changed since the dry run: run it again and have the new plan approved.")
         return 1
+    if args.canary is not None:
+        mine = result["actions"].get(str(args.canary))
+        if mine is None:
+            print(f"#{args.canary} has no action left")
+            return 1
+        apply(result | {"actions": {str(args.canary): mine}})
+        left = plan(data, read_github(), skip, close_only)["actions"].get(str(args.canary))
+        print(f"canary #{args.canary}: " + ("no action left" if not left else f"left: {sorted(left)}"))
+        return 0 if not left else 1
     apply(result)
-    after = plan(data, read_github(), skip)
+    after = plan(data, read_github(), skip, close_only)
     print(summary(after))
     left = after["totals"]["issues_with_an_action"] or after["create_labels"]
     if left or not after["totals"]["counts_equal_after"]:

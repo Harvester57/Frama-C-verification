@@ -24,6 +24,7 @@ import argparse
 import json
 import re
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +49,10 @@ def load(root: Path = ledgerlib.REPO_ROOT) -> dict[str, Any]:
         for row in read(f"ledger/defects/{path.name}").get("defects", []):
             rows[f"{row['stage']}:{row['id']}"] = row
     dedup_path = root / "ledger" / "issue_dedup.json"
+    with (root / "ledger" / "package_cases.toml").open("rb") as handle:
+        generated = {c["id"]: c for c in tomllib.load(handle).get("case", []) if c.get("generated")}
     return {
+        "generated": generated,
         "issues": read("ledger/issues.json")["issues"],
         "runs": read("ledger/package_runs.json"),
         "rows": rows,
@@ -118,12 +122,39 @@ def _run_of(runs: dict[str, Any], case: dict[str, Any]) -> str:
     )
 
 
-def _case_line(case_id: str, case: dict[str, Any], runs: dict[str, Any]) -> str:
+CONTROLS = {
+    "package-patch": "the package's own patch",
+    "stage-control": "the stage's control command",
+}
+
+
+def _witnesses(case: dict[str, Any], spec: dict[str, Any] | None) -> str:
+    """The executions of a generated case, and whether they are the files Frama-C analysed."""
+    if not spec or not case.get("execs"):
+        return ""
+    analysed = {Path(f).name for r in spec.get("runs", []) if r["role"] == "reproducer" for f in r.get("files", [])}
+    witnesses = sorted(f for f, e in case["execs"].items() if not e.get("control"))
+    if not witnesses:
+        return ""
+    names = ", ".join(f"`{Path(f).name}`" for f in witnesses)
+    if all(Path(f).name in analysed for f in witnesses):
+        return f"; executions: {names}, the analysed file"
+    return (
+        f"; executions: {names}, a file other than the analysed one, committed by the stage as its concrete "
+        "witness (the ledger does not check that it transcribes the analysed program)"
+    )
+
+
+def _case_line(case_id: str, case: dict[str, Any], runs: dict[str, Any], spec: dict[str, Any] | None = None) -> str:
     origin = "generated from the stage's committed reproducer" if case.get("generated") else "hand-written driver"
     met = DECISIONS.get(case.get("decision") or "", "met" if case.get("met") else "not met")
     impact = f"impact `{case['impact']}`" if case.get("impact") else "no impact"
-    control = "control passed" if case.get("control_passed") else "control not passed"
-    return f"- `{case_id}` ({origin}), rule `{case['rule']}`: {met}; {impact}; {control}; {_run_of(runs, case)}."
+    kind = CONTROLS.get(case.get("control_kind") or "package-patch", "the control")
+    control = f"control ({kind}) passed" if case.get("control_passed") else f"control ({kind}) not passed"
+    return (
+        f"- `{case_id}` ({origin}), rule `{case['rule']}`: {met}; {impact}; {control}"
+        f"{_witnesses(case, spec)}; {_run_of(runs, case)}."
+    )
 
 
 def _row_line(name: str, row: dict[str, Any]) -> str:
@@ -154,13 +185,13 @@ def render(number: int, data: dict[str, Any]) -> str:
         lines.append("- Confirmed: no.")
     if entry["cases"]:
         lines += ["", "Cases of `ledger/package_cases.toml`, runs recorded in `ledger/package_runs.json`:"]
-        lines += [_case_line(c, every[c], runs) for c in entry["cases"] if c in every]
+        lines += [_case_line(c, every[c], runs, data["generated"].get(c)) for c in entry["cases"] if c in every]
     calibrating = sorted(
         c for c, case in runs.get("row_cases", {}).items() if case.get("calibrates") and case["issue"] == number
     )
     if calibrating:
         lines += ["", "Generated cases run to calibrate the hand-written ones (they give no class):"]
-        lines += [_case_line(c, runs["row_cases"][c], runs) for c in calibrating]
+        lines += [_case_line(c, runs["row_cases"][c], runs, data["generated"].get(c)) for c in calibrating]
     if entry["rows"]:
         lines += ["", "Rows of the defect ledger (`ledger/defects/`):"]
         lines += [_row_line(name, data["rows"][name]) for name in entry["rows"] if name in data["rows"]]

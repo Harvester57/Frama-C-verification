@@ -352,3 +352,23 @@ def test_the_generated_cases_were_run_on_the_committed_files() -> None:
             }
             digests[folder] = package_runs.sha256(json.dumps(staged, sort_keys=True).encode())
         assert case["inputs_sha256"] == digests[folder], case_id
+
+
+def test_the_batch_plan_keeps_only_the_closures_it_is_told_to() -> None:
+    live: dict[str, Any] = {
+        "issues": [{"number": 4, "state": "OPEN", "labels": ["bug", "unconfirmed"], "body": "Four."}],
+        "labels": ["bug", "unconfirmed"],
+    }
+    assert "close" in issue_batch.plan(_data(), live, ("bodies",), None)["actions"]["4"]
+    kept = issue_batch.plan(_data(), live, ("bodies",), [93])
+    assert kept["actions"] == {} and kept["close_only"] == [93]
+
+
+def test_the_snapshot_reads_no_name_from_the_generated_block() -> None:
+    import snapshot_issues
+
+    block = f"{render_issue_evidence.BEGIN}\nx\n{render_issue_evidence.END}"
+    assert snapshot_issues.GENERATED.sub("", block) == "" and render_issue_evidence.BLOCK.sub("", block) == ""
+    body = "See `bug_example_name`.\n\n" + render_issue_evidence.BEGIN + "\n`ledger/package_runs.json`\n"
+    body += render_issue_evidence.END + "\n"
+    assert snapshot_issues.named(body) == ["bug_example_name"]

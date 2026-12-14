@@ -27,6 +27,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import snapshot_issues
+
 REF = re.compile(r"`?((?:[\w.-]+/)*[\w.-]+\.(?:mli?|mll|mly|c|h|mlw|why)):~?(\d+)(?:\s*[-\u2013]\s*(\d+))?")
 HEADER = re.compile(r"^(\s*)(?:let|and)\s+(?:rec\s+)?(?:\(\s*)?([a-z_][\w']*)")
 BOUNDARY = re.compile(r"^\s*(?:module\b|struct\b|functor\b|end\b)|=\s*struct\s*$")
@@ -91,7 +93,7 @@ def sites(issues: list[dict[str, Any]], fork: Path, commit: str) -> dict[int, di
     cache: dict[str, list[str]] = {}
     out: dict[int, dict[str, Any]] = {}
     for issue in issues:
-        match = REF.search(issue.get("body") or "")
+        match = REF.search(snapshot_issues.GENERATED.sub("", issue.get("body") or ""))
         entry: dict[str, Any] = {"ref": None, "file": None, "function": None, "lines": None}
         if match:
             ref, line = match.group(1), int(match.group(2))
