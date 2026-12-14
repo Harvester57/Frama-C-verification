@@ -16,7 +16,15 @@
   "github_issues": {
    "by_label": {
     "bug": 444,
-    "soundness": 326,
+    "evidence:cli": 52,
+    "impact:api-invariant": 1,
+    "impact:crash": 2,
+    "impact:soundness": 41,
+    "impact:soundness_outside_iso_c": 2,
+    "impact:spec-disagreement": 7,
+    "reach:default": 31,
+    "reach:non-default": 21,
+    "soundness": 325,
     "upstream-drafted": 358,
     "upstream-filed": 86
    },
