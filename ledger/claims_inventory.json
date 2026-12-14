@@ -17,7 +17,7 @@
    "by_label": {
     "bug": 444,
     "evidence:cli": 171,
-    "evidence:proof": 212,
+    "evidence:proof": 211,
     "impact:api-invariant": 1,
     "impact:crash": 3,
     "impact:soundness": 92,
@@ -5875,7 +5875,7 @@
    "formula": "snapshot_date field",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": "2026-12-14"
+   "value": "2026-12-15"
   },
   "hooks.declared": {
    "formula": "names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them",

@@ -14,7 +14,7 @@
   "by_label": {
    "bug": 444,
    "evidence:cli": 171,
-   "evidence:proof": 212,
+   "evidence:proof": 211,
    "impact:api-invariant": 1,
    "impact:crash": 3,
    "impact:soundness": 92,
@@ -531,7 +531,7 @@
     "number": 124
    },
    {
-    "body_sha256": "45114ebb578c06bd",
+    "body_sha256": "bf11c5845e5ae54e",
     "number": 125
    },
    {

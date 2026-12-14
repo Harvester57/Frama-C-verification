@@ -2750,7 +2750,7 @@
   "by_label": {
    "bug": 444,
    "evidence:cli": 171,
-   "evidence:proof": 212,
+   "evidence:proof": 211,
    "impact:api-invariant": 1,
    "impact:crash": 3,
    "impact:soundness": 92,
@@ -2770,7 +2770,7 @@
   "issues": 444,
   "path": "ledger/snapshots/github_issues.json",
   "present": true,
-  "snapshot_date": "2026-12-14"
+  "snapshot_date": "2026-12-15"
  },
  "hook_tables": {
   "documents": [
