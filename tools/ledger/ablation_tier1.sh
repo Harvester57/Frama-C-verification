@@ -3,8 +3,13 @@
 # image: the image's tree is moved to the fork's upstream base (overlay.tar), then steps 0..N
 # (steps/stepNN.tar, built by `ablation.py stage`) are unpacked one after the other. Each step: tree
 # hash checked against steps.json, dune build @install, Frama-C's ptests on the suites of suites.txt,
-# and the result logs (.res.log, .err.log) kept. A line per step goes to /tmp/out/steps.jsonl as soon as
-# the step ends.
+# and the result logs (.res.log, .err.log) and generated outputs kept. A line per step goes to
+# /tmp/out/steps.jsonl as soon as the step ends.
+# Archives are unpacked with --touch. `git archive` stamps every member with the second the archive
+# was written, so two steps can carry the same time; unpacked with it, a directory keeps the time it
+# had, dune keeps its listing, and a directory the step adds is not seen (engine_patch's
+# src/verified_engine_cores/: Eva and the plug-ins that need it were dropped without an error).
+# The plug-ins dune installed are listed per step (plugins<k>.txt) so that such a drop shows.
 set -uo pipefail
 W=/tmp/work; OUT=/tmp/out; SRC=/home/opam/frama-c
 mkdir -p "$OUT"
@@ -30,6 +35,7 @@ run_step() {
     line "{\"step\": $k, \"name\": \"$name\", \"status\": \"build-failed\", \"tree\": \"$t\", \"build_rc\": $brc, \"build_seconds\": $bsec}"
     return 4
   fi
+  ls _build/install/default/lib/frama-c/plugins > "$OUT/plugins$k.txt" 2> /dev/null
   s=$(now); ./dev/test.sh -p "${SUITES[@]}" -- -j "$(nproc)" > "$OUT/ptests$k.log" 2>&1; prc=$?; e=$(now); psec=$(secs "$s" "$e")
   local dirs=()
   for su in "${SUITES[@]}"; do
@@ -37,10 +43,31 @@ run_step() {
       [ -d "$r" ] && dirs+=("$r")
     done
   done
-  find "${dirs[@]}" -maxdepth 1 -type f \( -name '*.res.log' -o -name '*.err.log' \) -print0 \
+  generated "$k"
+  { find "${dirs[@]}" -maxdepth 1 -type f \( -name '*.res.log' -o -name '*.err.log' \) -print0; cat "$OUT/generated$k.lst"; } \
     | tar czf "$OUT/logs$k.tgz" --null -T -
   line "{\"step\": $k, \"name\": \"$name\", \"status\": \"ran\", \"tree\": \"$t\", \"build_seconds\": $bsec, \"ptests_exit\": $prc, \"ptests_seconds\": $psec, \"result_dirs\": ${#dirs[@]}}"
   return 0
+}
+
+# Generated outputs: every file of an oracle directory (<suite>/oracle, <suite>/oracle_<config>) other
+# than the logs' oracles has a result file of the same name (gen_*.c, *.dot, *.csv, ...). Those present
+# go to the step's archive (generated<k>.lst); those absent are listed in absent<k>.txt.
+generated() {
+  local k=$1 su od rd f b
+  : > "$OUT/generated$k.lst"; : > "$OUT/absent$k.txt"
+  for su in "${SUITES[@]}"; do
+    for od in "$su"/oracle "$su"/oracle_*; do
+      [ -d "$od" ] || continue
+      rd="_build/default/$su/result${od##*/oracle}"
+      for f in "$od"/*; do
+        [ -f "$f" ] || continue
+        b=${f##*/}
+        case "$b" in *.res.oracle|*.err.oracle|*.res.log|*.err.log) continue ;; esac
+        if [ -f "$rd/$b" ]; then printf '%s\0' "$rd/$b" >> "$OUT/generated$k.lst"; else echo "$rd/$b" >> "$OUT/absent$k.txt"; fi
+      done
+    done
+  done
 }
 
 # Files the build or the tests wrote into the source tree after a step's check (dune `promote` rules,
@@ -59,12 +86,12 @@ restore_promoted() {
   git checkout -q -- . && git clean -q -f -- . > /dev/null
 }
 
-tar xf "$W/overlay.tar" -C "$SRC"
+tar xmf "$W/overlay.tar" -C "$SRC"
 run_step 0 "$(field "s['base_name']")" "$(field "s['base_tree']")" || { echo stopped-at-0 > "$OUT/status.txt"; exit 0; }
 n=$(field "len(s['steps'])")
 for k in $(seq 1 "$n"); do
   restore_promoted "$((k - 1))"
-  tar xf "$W/steps/step$(printf %02d "$k").tar" -C "$SRC"
+  tar xmf "$W/steps/step$(printf %02d "$k").tar" -C "$SRC"
   run_step "$k" "$(field "s['steps'][$k - 1]['name']")" "$(field "s['steps'][$k - 1]['tree']")"
   if [ "$?" = 3 ]; then echo "stopped-at-$k" > "$OUT/status.txt"; exit 0; fi
 done

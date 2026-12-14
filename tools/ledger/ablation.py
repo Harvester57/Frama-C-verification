@@ -37,6 +37,7 @@ import subprocess
 import sys
 import tarfile
 import time
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -86,10 +87,30 @@ A case is a result log pair (<stem>.res.log, <stem>.err.log) of a result directo
   earlier layer's file holds. For each patch layer, delta(k) is compared with first(k), and the file as a
   whole with cumulative(k); each difference is listed with where the key was changed or credited
   instead. Nothing is edited to fit.
+- A generated output is a file of an oracle directory of the base tree other than the logs' oracles
+  (gen_*.c, *.dot, *.csv, ...; not the `dune` files ptests writes there); the result file of the same
+  name is kept, or listed as absent when the run did not write it. Its key is <suite>/<file>, or
+  <suite>/<config>/<file>. Step 0's are checked against the base's oracles; between steps they are
+  compared as the logs are (generated_delta, generated_cumulative). Its case is its name without gen_, up
+  to the configuration number, when that is a case of the run; it is credited through that case only.
+  An output whose name gives no case of the run is listed under no_case and is neither credited nor
+  uncredited.
+- ptests' own report is read from each step's log: a `File "<path>"` line names an oracle that differs
+  (a log's, keyed as its case; a generated output's; or a cram test, <dir>/<name>.t or
+  <dir>/<name>.t/run.t, whose expected output is in the test file), and a `return code` line names a
+  case whose command failed. A cram test is keyed by its .t path; its output at a step is the text ptests
+  prints for it (none when it passes), compared between steps as the logs are (cram_delta,
+  cram_cumulative). At each step the keys ptests reports are set against cumulative, generated_cumulative
+  and cram_cumulative together; each difference is listed (reported_not_computed, computed_not_reported).
 - files_written_by_the_build lists, per step, the source files that `git status --porcelain` shows with
   a work-tree mark after that step's build and tests: files the build changed or created. The overlay
   and the layer files are staged before the build and are not listed. They are restored before the
   next step is applied.
+- The archives are unpacked with their members' times set to the time of unpacking (tar --touch).
+  git archive gives every member the second the archive was written, so two steps can carry the same
+  time, and dune, which keeps a directory's listing while the directory's time is unchanged, did not
+  see a directory a step added. installed_plugins counts the plug-ins dune installed at a step;
+  plugins_lost and plugins_added are against step 0.
 - build_seconds and ptests_seconds are the wall times of this one run. The steps share one dune build
   directory, so a test whose inputs a step leaves unchanged is not run again; they do not measure a
   layer."""
@@ -402,14 +423,112 @@ def member_bytes(tf: tarfile.TarFile, m: tarfile.TarInfo) -> bytes:
     return f.read()
 
 
+def is_log(member: str) -> bool:
+    return member.endswith((".res.log", ".err.log"))
+
+
+def generated_key(member: str) -> tuple[str, str, str, str]:
+    """(key, suite, suffix, file name) of a generated output `_build/default/<suite>/result<suffix>/<file>`."""
+    parts = member.split("/")
+    i = next(k for k, p in enumerate(parts) if p.startswith("result"))
+    suite, suffix, name = "/".join(parts[2:i]), parts[i][len("result") :], parts[-1]
+    key = f"{suite}/{name}" if not suffix else f"{suite}/{suffix.lstrip('_')}/{name}"
+    return key, suite, suffix, name
+
+
+def case_of_generated(key: str) -> str:
+    """The case a generated output's name points to: `gen_` dropped, up to the configuration number."""
+    head, name = key.rsplit("/", 1)
+    m = re.match(r"^(?:gen_)?(.+?\.\d+)\.", name)
+    return f"{head}/{m.group(1)}" if m else key
+
+
 def read_logs(path: Path) -> dict[str, dict[str, bytes]]:
     logs: dict[str, dict[str, bytes]] = {}
     with tarfile.open(path) as tf:
         for m in tf.getmembers():
-            if m.isfile():
+            if m.isfile() and is_log(m.name):
                 key, _, _, _, kind = key_of(m.name)
                 logs.setdefault(key, {})[kind] = member_bytes(tf, m)
     return logs
+
+
+ORACLE_DIR = re.compile(r"/oracle[^/]*/[^/]+$")
+
+
+def oracle_paths(tree_paths: Iterable[str]) -> set[str]:
+    """The files of a tree's oracle directories, also without a leading src/."""
+    return {q for p in tree_paths for q in ([p, p[4:]] if p.startswith("src/") else [p]) if ORACLE_DIR.search(q)}
+
+
+def read_generated(path: Path, absent: Path | None = None, oracles: set[str] | None = None) -> dict[str, str]:
+    """Digest of each generated output of a step's archive; `absent` for those listed as not produced.
+    With `oracles`, only the result files whose oracle is one of those paths (ptests writes a `dune` file
+    into each oracle directory; it is not an output)."""
+    out: dict[str, str] = {}
+
+    def kept(member: str) -> str | None:
+        key, suite, suffix, name = generated_key(member)
+        return key if oracles is None or f"{suite}/oracle{suffix}/{name}" in oracles else None
+
+    with tarfile.open(path) as tf:
+        for m in tf.getmembers():
+            if m.isfile() and not is_log(m.name) and (key := kept(m.name)):
+                out[key] = hashlib.sha256(member_bytes(tf, m)).hexdigest()
+    if absent is not None and absent.exists():
+        for ln in absent.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and (key := kept(ln.strip())):
+                out[key] = "absent"
+    return out
+
+
+PTESTS_FILE = re.compile(r'^File "([^"]+)", line \d+')
+PTESTS_RC = re.compile(r'^% dune build @"?([^"]+?)"?: return code')
+
+
+def ptests_report(text: str) -> dict[str, Any]:
+    """What ptests reports in a step's log. A `File "<path>"` line names an oracle that differs: a log's
+    (keyed as its case), a generated output's (keyed as the output), or a cram test (<dir>/<name>.t, or
+    <dir>/<name>.t/run.t; keyed by its .t path, with the digest of the text printed for it). A `return
+    code` line names the case whose command failed."""
+    lines = text.splitlines()
+    logs: set[str] = set()
+    generated: set[str] = set()
+    cram: dict[str, str] = {}
+    other: set[str] = set()
+    codes: set[str] = set()
+    for i, ln in enumerate(lines):
+        if m := PTESTS_RC.match(ln):
+            parts = m.group(1).split("/")
+            j = next((k for k, p in enumerate(parts) if p.startswith("result")), None)
+            s = re.match(r"^(.+?\.\d+)\.", parts[-1])
+            if j is None or s is None:
+                other.add(m.group(1))
+                continue
+            suite, suffix = "/".join(parts[:j]), parts[j][len("result") :]
+            codes.add(f"{suite}/{s.group(1)}" if not suffix else f"{suite}/{suffix.lstrip('_')}/{s.group(1)}")
+            continue
+        if not (m := PTESTS_FILE.match(ln)):
+            continue
+        p = m.group(1)
+        if o := re.match(r"^(.+)/oracle([^/]*)/([^/]+)$", p):
+            suite, suffix, name = o.groups()
+            head = suite if not suffix else f"{suite}/{suffix.lstrip('_')}"
+            if name.endswith((".res.oracle", ".err.oracle", ".res.log", ".err.log")):
+                logs.add(f"{head}/{name.rsplit('.', 2)[0]}")
+            else:
+                generated.add(f"{head}/{name}")
+        elif c := re.match(r"^(.+?\.t)(?:/.*)?$", p):
+            end = next((k for k in range(i + 1, len(lines)) if lines[k].startswith(('File "', "% "))), len(lines))
+            cram[c.group(1)] = hashlib.sha256("\n".join(lines[i:end]).encode("utf-8")).hexdigest()
+        else:
+            other.add(p)
+    return {"logs": logs, "generated": generated, "cram": cram, "return_codes": codes, "other": other}
+
+
+def reported(report: dict[str, Any]) -> set[str]:
+    """Every key a ptests report names."""
+    return report["logs"] | report["generated"] | set(report["cram"]) | report["return_codes"] | report["other"]
 
 
 def digest(entry: dict[str, bytes]) -> str:
@@ -423,6 +542,7 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
     ran = [json.loads(ln) for ln in (work_out / "steps.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     base = steps_json["base"]
     base_paths = set(git(fork, "ls-tree", "-r", "--name-only", base).split("\n"))
+    oracles = oracle_paths(base_paths)
 
     def oracle(path: str) -> bytes | None:
         for c in (path, "src/" + path):
@@ -432,17 +552,40 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
 
     hashes: dict[int, dict[str, str]] = {}
     keysets: dict[int, set[str]] = {}
+    gen: dict[int, dict[str, str]] = {}
+    reports: dict[int, dict[str, Any]] = {}
     for r in ran:
         if r["status"] == "ran":
             logs = read_logs(work_out / f"logs{r['step']}.tgz")
             hashes[r["step"]] = {k: digest(v) for k, v in logs.items()}
             keysets[r["step"]] = set(logs)
+            gen[r["step"]] = read_generated(
+                work_out / f"logs{r['step']}.tgz", work_out / f"absent{r['step']}.txt", oracles
+            )
+            log = work_out / f"ptests{r['step']}.log"
+            if log.exists():
+                reports[r["step"]] = ptests_report(log.read_text(encoding="utf-8", errors="replace"))
     control: dict[str, Any] = {"logs": 0, "differ": [], "oracles_without_log": []}
+    if 0 in reports:
+        control["ptests_reported"] = sorted(reported(reports[0]))
+    if 0 in gen:
+        control["generated"] = len(gen[0])
+        control["generated_absent"] = sorted(x for x, h in gen[0].items() if h == "absent")
+        control["generated_differ"] = []
+        with tarfile.open(work_out / "logs0.tgz") as tf:
+            for m in tf.getmembers():
+                if m.isfile() and not is_log(m.name):
+                    key, suite, suffix, name = generated_key(m.name)
+                    if key not in gen[0]:
+                        continue
+                    exp = oracle(f"{suite}/oracle{suffix}/{name}")
+                    if member_bytes(tf, m).replace(b"\r\n", b"\n") != (exp or b"").replace(b"\r\n", b"\n"):
+                        control["generated_differ"].append(key)
     if 0 in keysets:
         result_dirs = set()
         with tarfile.open(work_out / "logs0.tgz") as tf:
             for m in tf.getmembers():
-                if not m.isfile():
+                if not m.isfile() or not is_log(m.name):
                     continue
                 key, suite, suffix, stem, kind = key_of(m.name)
                 result_dirs.add((suite, suffix))
@@ -486,6 +629,35 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
     for k, keys in delta.items():
         for x in keys:
             changed_at.setdefault(x, []).append(k)
+    gdelta: dict[int, list[str]] = {}
+    gcumulative: dict[int, list[str]] = {}
+    gchanged_at: dict[str, list[int]] = {}
+    for prev, k in zip(ran_steps, ran_steps[1:], strict=False):
+        gk, gp, g0 = gen[k], gen[prev], gen[0]
+        gdelta[k] = sorted(x for x in gk.keys() | gp.keys() if gk.get(x) != gp.get(x))
+        gcumulative[k] = sorted(x for x in gk.keys() | g0.keys() if gk.get(x) != g0.get(x))
+        for x in gdelta[k]:
+            gchanged_at.setdefault(x, []).append(k)
+    cram = {k: reports[k]["cram"] if k in reports else {} for k in ran_steps}
+    cdelta: dict[int, list[str]] = {}
+    ccumulative: dict[int, list[str]] = {}
+    cchanged_at: dict[str, list[int]] = {}
+    reconciled: dict[int, dict[str, Any]] = {}
+    for prev, k in zip(ran_steps, ran_steps[1:], strict=False):
+        ck, cp, c0 = cram[k], cram[prev], cram[0]
+        cdelta[k] = sorted(x for x in ck.keys() | cp.keys() if ck.get(x) != cp.get(x))
+        ccumulative[k] = sorted(x for x in ck.keys() | c0.keys() if ck.get(x) != c0.get(x))
+        for x in cdelta[k]:
+            cchanged_at.setdefault(x, []).append(k)
+        if k in reports:
+            said = reported(reports[k])
+            computed = set(cumulative[k]) | set(gcumulative[k]) | set(ccumulative[k])
+            reconciled[k] = {
+                "ptests_reported": len(said),
+                "return_codes": sorted(reports[k]["return_codes"]),
+                "reported_not_computed": sorted(said - computed),
+                "computed_not_reported": sorted(computed - said),
+            }
 
     def file_of(layer: str) -> set[str] | None:
         p = subprocess.run(
@@ -525,7 +697,15 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
             )
         if k in delta:
             d = set(delta[k])
-            entry.update(delta_against=names[against[k]], delta=sorted(d), cumulative=len(cumulative[k]))
+            entry.update(
+                delta_against=names[against[k]],
+                delta=sorted(d),
+                cumulative=len(cumulative[k]),
+                generated_delta=gdelta[k],
+                generated_cumulative=len(gcumulative[k]),
+                cram_delta=cdelta[k],
+                cram_cumulative=len(ccumulative[k]),
+            )
             if f is not None:
                 c = set(cumulative[k])
                 entry.update(
@@ -546,6 +726,22 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
         x: {"changed_at": [names[j] for j in changed_at.get(x, [])], "credited_in": credited_in.get(x, [])}
         for x in (cumulative[last] if last else [])
     }
+    gfinal: dict[str, dict[str, Any]] = {}
+    if last is not None:
+        for x in gcumulative[last]:
+            case = case_of_generated(x)
+            is_case = 0 in keysets and case in keysets[0]
+            gfinal[x] = {
+                "changed_at": [names[j] for j in gchanged_at.get(x, [])],
+                "state": "absent" if gen[last].get(x) == "absent" else "changed",
+                "case": case if is_case else None,
+                "case_logs_changed": case in final if is_case else None,
+                "credited_in": credited_in.get(case, []) if is_case else [],
+            }
+    cfinal = {
+        x: {"changed_at": [names[j] for j in cchanged_at.get(x, [])], "credited_in": credited_in.get(x, [])}
+        for x in (ccumulative[last] if last else [])
+    }
     promoted = {}
     for k in range(len(names)):
         p = work_out / f"promoted{k}.txt"
@@ -554,6 +750,20 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
     run_meta = (
         json.loads((work_out / "run.json").read_text(encoding="utf-8")) if (work_out / "run.json").exists() else {}
     )
+    plugins = {
+        r["step"]: set((work_out / f"plugins{r['step']}.txt").read_text(encoding="utf-8").split())
+        for r in ran
+        if (work_out / f"plugins{r['step']}.txt").exists()
+    }
+
+    def plugin_fields(k: int) -> dict[str, Any]:
+        if k not in plugins:
+            return {}
+        fields: dict[str, Any] = {"installed_plugins": len(plugins[k])}
+        if k and 0 in plugins:
+            fields.update(plugins_lost=sorted(plugins[0] - plugins[k]), plugins_added=sorted(plugins[k] - plugins[0]))
+        return fields
+
     return {
         "schema": 1,
         "taken_on": run_meta.get("taken_on"),
@@ -577,6 +787,8 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
                     ),
                     {"status": "not reached"},
                 ),
+                **plugin_fields(s["step"]),
+                **reconciled.get(s["step"], {}),
             }
             for s in [{"step": 0, "name": steps_json["base_name"]}] + steps_json["steps"]
         ],
@@ -590,6 +802,18 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
             "keys": len(final),
             "credited_in_no_file": sorted(x for x, v in final.items() if not v["credited_in"]),
             "by_key": final,
+            "generated": {
+                "keys": len(gfinal),
+                "no_case": sorted(x for x, v in gfinal.items() if v["case"] is None),
+                "case_logs_unchanged": sorted(x for x, v in gfinal.items() if v["case_logs_changed"] is False),
+                "credited_in_no_file": sorted(x for x, v in gfinal.items() if v["case"] and not v["credited_in"]),
+                "by_key": gfinal,
+            },
+            "cram": {
+                "keys": len(cfinal),
+                "credited_in_no_file": sorted(x for x, v in cfinal.items() if not v["credited_in"]),
+                "by_key": cfinal,
+            },
         },
     }
 
