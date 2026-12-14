@@ -2,35 +2,37 @@
  "external_surfaces": {
   "fork_readme": {
    "branch": "verified-main",
-   "commit": "f3d8a328102edea6adf8d5bcee49f94d389aaf0f",
+   "commit": "275a244cb730b0002ce9b460fc56562486075449",
    "figures": 0,
    "file": "README.md",
    "flagged_wording": {},
    "lines": 216,
    "note": "its figures sit in blocks generated from the fork's manifest and assessment lists by `verified/scripts/render_readme.py`, which the fork CI checks; the text outside them carries no figure",
    "repository": "Harvester57/Frama-C-verified-fork",
-   "sha256": "814a49f50aa1a4d784f6909686a476c181b81b63c48e77fe8dd220692a7225eb",
+   "sha256": "98ec2a4ce40b86e386377c087d1acba43f0578298952ead3e68a7255b6923b5e",
    "status": "generated blocks only",
    "uncommitted_changes": false
   },
   "github_issues": {
    "by_label": {
     "bug": 444,
-    "evidence:cli": 52,
+    "evidence:cli": 171,
+    "evidence:proof": 212,
     "impact:api-invariant": 1,
-    "impact:crash": 2,
-    "impact:soundness": 41,
-    "impact:soundness_outside_iso_c": 2,
+    "impact:crash": 3,
+    "impact:soundness": 92,
+    "impact:soundness_outside_iso_c": 5,
     "impact:spec-disagreement": 7,
-    "reach:default": 31,
-    "reach:non-default": 21,
-    "soundness": 325,
+    "reach:default": 99,
+    "reach:non-default": 72,
+    "soundness": 92,
+    "unconfirmed": 336,
     "upstream-drafted": 358,
     "upstream-filed": 86
    },
    "by_state": {
-    "closed": 3,
-    "open": 441
+    "closed": 4,
+    "open": 440
    },
    "issues": 444,
    "note": "labels and bodies are written by hand when an issue is filed; no label is computed before Phase 3",
@@ -5849,7 +5851,7 @@
    "formula": "issues labelled `soundness`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 325
+   "value": 92
   },
   "github.label.upstream-drafted": {
    "formula": "issues labelled `upstream-drafted`",
@@ -5867,7 +5869,7 @@
    "formula": "issues whose state is open",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 441
+   "value": 440
   },
   "github.snapshot_date": {
    "formula": "snapshot_date field",

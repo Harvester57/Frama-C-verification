@@ -669,6 +669,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-drafted"
     ],
@@ -1122,7 +1125,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "impact:soundness_outside_iso_c",
+     "reach:default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1580,6 +1585,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-drafted"
     ],
@@ -1973,7 +1981,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "reach:default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -2508,6 +2518,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -2974,7 +2987,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "impact:soundness_outside_iso_c",
+     "reach:default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -3556,6 +3571,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-drafted"
     ],
@@ -4068,7 +4086,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "evidence:cli",
+     "reach:default",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -4678,6 +4698,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-drafted"
     ],
@@ -5079,6 +5102,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
      "soundness",
      "upstream-drafted"
     ],
@@ -5636,6 +5662,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
      "soundness",
      "upstream-drafted"
     ],

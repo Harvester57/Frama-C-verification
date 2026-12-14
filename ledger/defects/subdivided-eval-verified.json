@@ -104,7 +104,7 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "soundness",
+     "unconfirmed",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
