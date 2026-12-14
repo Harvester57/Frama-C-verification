@@ -128,7 +128,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
 | Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-12`, `2026-12-13` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Differential script (`diff/run_diff.sh`) | `50` | `48` | `2` | `0` | `0` | `2026-12-12`, `2026-12-13`, `2026-12-14` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -137,6 +137,7 @@ Scripts that did not pass:
 | Core | Script | Status | Last line of the log |
 | :--- | :--- | :--- | :--- |
 | `Engine_core` | differential | failed | `[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)` |
+| `WpQed_core` | differential | failed | `[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)` |
 <!-- END GENERATED: replay -->
 
 <!-- BEGIN GENERATED: hook-tables (python tools/ledger/render_docs.py) -->
@@ -212,7 +213,7 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 
 Of the class C operations, `2,418` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `2` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`, `WpQed_core`.
 
 What the classes do not say:
 

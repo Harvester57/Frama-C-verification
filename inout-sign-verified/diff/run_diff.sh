@@ -144,4 +144,6 @@ rc=0
 python3 diff_driver.py report "${BUILD_DIR}" "${OUT_FILE}" || rc=$?
 [[ -s "${OUT_FILE}" ]] || harness_failure "no report written"
 echo "[diff] Report written to ${OUT_FILE} (exit code ${rc})"
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
 exit "${rc}"

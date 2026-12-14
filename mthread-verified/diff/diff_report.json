@@ -167,5 +167,81 @@
         "verified_function_fixed": true
       }
     ]
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "live_weak_update_strong_lock_suspend",
+      "issue": 95,
+      "reproduced": true,
+      "reproducers": [
+        "repro_weak_update_strong_lock_suspend.c"
+      ]
+    },
+    {
+      "id": "live_unlock_error_keeps_locked",
+      "issue": 96,
+      "reproduced": true,
+      "reproducers": [
+        "repro_unlock_error_keeps_locked.c"
+      ]
+    },
+    {
+      "id": "live_self_replicated_thread_no_interference",
+      "issue": 97,
+      "reproduced": true,
+      "reproducers": [
+        "repro_self_replicated_thread_no_interference.c"
+      ]
+    },
+    {
+      "id": "live_interference_is_included_ignores_access",
+      "issue": 98,
+      "reproduced": true,
+      "reproducers": [
+        "repro_interference_is_included_ignores_access.c"
+      ]
+    },
+    {
+      "id": "live_write_only_shared_var_dropped",
+      "issue": 99,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "repro_write_only_shared_var_dropped.c"
+      ]
+    },
+    {
+      "id": "live_local_stack_ptr_shared_ignored",
+      "issue": 100,
+      "reproduced": true,
+      "reproducers": [
+        "repro_local_stack_ptr_shared_ignored.c"
+      ]
+    },
+    {
+      "id": "live_unlock_missing_domain_interference_injection",
+      "issue": 101,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "repro_unlock_missing_domain_interference_injection.c"
+      ]
+    },
+    {
+      "id": "live_cfg_context_state_after_hides_call_arg_race",
+      "issue": 102,
+      "reproduced": true,
+      "reproducers": [
+        "repro_cfg_context_state_after_hides_call_arg_race.c"
+      ]
+    },
+    {
+      "id": "live_imprecise_thread_create_start_ignored",
+      "issue": 103,
+      "reproduced": true,
+      "reproducers": [
+        "repro_imprecise_thread_create_start_ignored.c"
+      ]
+    }
+  ]
 }

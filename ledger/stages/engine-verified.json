@@ -532,7 +532,7 @@
    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
    "report_written_by_the_replay": null,
    "status": "failed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-14"
   },
   "proof": {
    "images": {

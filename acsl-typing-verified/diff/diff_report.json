@@ -563,5 +563,109 @@
     "extracted_checks": 104862,
     "mutants_caught": 10,
     "mutants_total": 10
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_numeric_coerce_inexact_literal",
+      "issue": 236,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_inexact_literal_div.c -then -report",
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_inexact_literal_ovf.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none ctl_numeric_coerce_inexact_literal_div.c -then -report",
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none ctl_numeric_coerce_inexact_literal_ovf.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_pxor_true",
+      "issue": 237,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -eva bug_pxor_true_eva.c -then -report",
+        ".: frama-c -no-unicode bug_pxor_true.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_pxor_true.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -eva ctl_pxor_true_eva.c -then -report",
+        ".: frama-c -no-unicode ctl_pxor_true.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_pxor_true.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_constfold_div_mod_euclid",
+      "issue": 238,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -eva -eva-auto-loop-unroll 0 bug_constfold_div_mod_euclid_mod.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 bug_constfold_div_mod_euclid_unroll.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 bug_constfold_div_mod_euclid_zero.c"
+      ],
+      "controls": [
+        ".: frama-c -eva -eva-auto-loop-unroll 0 ctl_constfold_div_mod_euclid_pos.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 ctl_constfold_div_mod_euclid_unroll.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 ctl_constfold_div_mod_euclid_zero.c"
+      ]
+    },
+    {
+      "id": "bug_same_behavior_allocation",
+      "issue": 239,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_same_behavior_allocation.c -print"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_same_behavior_allocation.c -print"
+      ]
+    },
+    {
+      "id": "bug_numeric_coerce_bool_cast",
+      "issue": 240,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_numeric_coerce_bool_cast.c -print",
+        ".: frama-c -no-unicode bug_numeric_coerce_bool_cast_255.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_bool_cast.c -then -report",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_bool_cast_255.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_numeric_coerce_bool_cast_256.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_numeric_coerce_bool_cast.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_inductive_positivity_ite_xor",
+      "issue": 241,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_inductive_positivity_ite_xor_concl.c -print",
+        ".: frama-c -no-unicode bug_inductive_positivity_ite_xor_ite.c -print",
+        ".: frama-c -no-unicode bug_inductive_positivity_ite_xor_xor.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo,z3 bug_inductive_positivity_ite_xor_wp.c"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_inductive_positivity_ite_xor_iff.c -print",
+        ".: frama-c -no-unicode ctl_inductive_positivity_ite_xor_neg.c -print"
+      ]
+    },
+    {
+      "id": "bug_ptr_minus_incompatible",
+      "issue": 242,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_ptr_minus_incompatible.c -print"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_ptr_minus_incompatible.c -print"
+      ]
+    }
+  ]
 }

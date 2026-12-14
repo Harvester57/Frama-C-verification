@@ -13,7 +13,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -80,9 +80,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -181,9 +182,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -260,9 +262,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -329,9 +332,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -407,9 +411,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -476,9 +481,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -544,9 +550,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -622,9 +629,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -691,9 +699,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -759,9 +768,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -827,9 +837,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -871,7 +882,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -938,9 +949,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -996,7 +1008,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1063,9 +1075,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1120,7 +1133,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1187,9 +1200,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1244,7 +1258,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1311,9 +1325,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1368,7 +1383,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1435,9 +1450,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1493,7 +1509,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1560,9 +1576,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1618,7 +1635,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1685,9 +1702,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1743,7 +1761,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1810,9 +1828,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1878,7 +1897,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1945,9 +1964,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2013,7 +2033,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2080,9 +2100,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2148,7 +2169,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2215,9 +2236,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2283,7 +2305,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2350,9 +2372,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2418,7 +2441,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2485,9 +2508,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2553,7 +2577,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2620,9 +2644,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2688,7 +2713,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2755,9 +2780,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2812,7 +2838,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -2879,9 +2905,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2947,7 +2974,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3014,9 +3041,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3082,7 +3110,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3149,9 +3177,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3207,7 +3236,7 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3274,9 +3303,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3341,7 +3371,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3408,9 +3438,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3476,7 +3507,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3543,9 +3574,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3611,7 +3643,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3678,9 +3710,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3746,7 +3779,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-13, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -3813,9 +3846,10 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": true,
-    "status": "passed",
-    "taken_on": "2026-12-13"
+    "last_line": "[diff] Report written to /tmp/work/wp-qed-verified/diff/diff_report.json (exit code 1)",
+    "report_written_by_the_replay": null,
+    "status": "failed",
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3878,9 +3912,9 @@
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": false,
-  "script_status": "passed",
+  "script_status": "failed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-13",
+  "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null
  }
 }

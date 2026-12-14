@@ -304,8 +304,9 @@ LIVE_SUMMARY_OUT="${LIVE_OUT}" bash "${LIVE_SH}" || live_rc=$?
 # Merge
 # ---------------------------------------------------------------------------
 mkdir -p "$(dirname "${OUT_FILE}")"
+rc=0
 python3 - "${BUILD_DIR}/probe_report.json" "${BUILD_DIR}/cli_report.json" "${LIVE_OUT}" "${OUT_FILE}" \
-  "${probe_rc}" "${cli_rc}" "${live_rc}" "${ORACLE_LINES}" << 'PYEOF'
+  "${probe_rc}" "${cli_rc}" "${live_rc}" "${ORACLE_LINES}" << 'PYEOF' || rc=$?
 import json, sys
 probe_p, cli_p, live_p, out_p = sys.argv[1:5]
 probe_rc, cli_rc, live_rc, oracle_lines = map(int, sys.argv[5:9])
@@ -333,3 +334,6 @@ with open(out_p, "w", encoding="utf-8") as fh:
 print(f"[diff] Report written to {out_p}: passed={passed}")
 sys.exit(0 if passed else 1)
 PYEOF
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
+exit "${rc}"

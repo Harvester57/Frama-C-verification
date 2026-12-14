@@ -3,13 +3,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -73,7 +73,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -86,7 +86,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -109,13 +109,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -180,7 +180,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -193,7 +193,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -216,13 +216,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -286,7 +286,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -299,7 +299,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -322,13 +322,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -392,7 +392,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -405,7 +405,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -428,13 +428,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -514,7 +514,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -527,7 +527,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -550,13 +550,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -620,7 +620,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -633,7 +633,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -656,13 +656,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -726,7 +726,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -739,7 +739,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -762,13 +762,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "printed code"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -832,7 +832,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -845,7 +845,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -867,13 +867,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "printed code"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -937,7 +937,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -950,7 +950,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -972,13 +972,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1042,7 +1042,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -1055,7 +1055,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1078,13 +1078,13 @@
   {
    "claimed": {
     "controls": {
-     "control_agrees": true
+     "control_passed": true
     },
     "labels": {
      "class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1148,7 +1148,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-transform-verified/diff/diff_report.json"
    },
    "stage": "cil-transform-verified",
@@ -1161,7 +1161,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": null,

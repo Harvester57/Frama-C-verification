@@ -3,11 +3,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -201,7 +201,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -213,7 +213,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -259,11 +259,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -578,7 +578,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -590,7 +590,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -658,11 +658,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -850,7 +850,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -862,7 +862,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -908,11 +908,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1073,7 +1073,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -1085,7 +1085,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1130,11 +1130,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1288,7 +1288,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -1300,7 +1300,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1345,11 +1345,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1503,7 +1503,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -1515,7 +1515,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1550,11 +1550,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1708,7 +1708,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -1720,7 +1720,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1755,11 +1755,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2200,7 +2200,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -2212,7 +2212,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2291,11 +2291,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2449,7 +2449,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -2461,7 +2461,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2496,11 +2496,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": {
@@ -2874,7 +2874,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -2886,7 +2886,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -2943,11 +2943,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -3103,7 +3103,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -3115,7 +3115,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3150,11 +3150,11 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {},
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -3308,7 +3308,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "wp-vc-verified/diff/diff_report.json"
    },
    "stage": "wp-vc-verified",
@@ -3320,7 +3320,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -3375,7 +3375,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-12",
+  "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null
  }
 }

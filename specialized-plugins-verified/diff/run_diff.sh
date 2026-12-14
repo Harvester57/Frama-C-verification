@@ -476,4 +476,6 @@ sys.exit(0 if (acde_ok if skip_partb else all_passed) else 1)
 PY
 [[ -s "${OUT_FILE}" ]] || harness_failure "run_diff.sh wrote no report (rc=${rc})"
 echo "[diff] Report written to ${OUT_FILE} (exit code ${rc})"
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
 exit "${rc}"

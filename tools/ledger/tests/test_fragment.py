@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import defects
@@ -62,3 +63,22 @@ def test_the_fragment_allows_only_names_the_ledger_reads() -> None:
 @pytest.mark.unit
 def test_every_fragment_in_the_tree_fits_its_schema() -> None:
     assert fragment.main([]) == 0
+
+
+@pytest.mark.unit
+def test_every_stage_with_a_fragment_step_wrote_its_fragment() -> None:
+    # A report written by a script whose step did not run would be read through the conventional lists,
+    # or not at all where a `lists` rule was dropped for the fragment.
+    # A replay that does not pass brings no report back, so the committed report of such a stage was not
+    # written by the edited script: it is read as before until a replay of the script passes.
+    root = defects.ledgerlib.REPO_ROOT
+    replayed = json.loads((root / "ledger/replay.json").read_text(encoding="utf-8"))["differential"]
+    steps = sorted(root.glob("*-verified/diff/ledger_defects.py"))
+    assert steps
+    for step in steps:
+        stage = step.parent.parent.name
+        assert "ledger_defects.py" in (step.parent / "run_diff.sh").read_text(encoding="utf-8"), step
+        if replayed.get(stage, {}).get("status") != "passed":
+            continue
+        report = json.loads((step.parent / "diff_report.json").read_text(encoding="utf-8"))
+        assert fragment.KEY in report, stage

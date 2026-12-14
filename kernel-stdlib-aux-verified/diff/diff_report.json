@@ -1684,5 +1684,502 @@
     "mutants_total": 24,
     "covered_api_ops": 203,
     "total_api_ops": 203
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "KSA_VAR_01",
+      "issue": 410,
+      "pillar": "variadic",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_var01_scanf_scanset.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var01_scanf_scanset.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_VAR_02",
+      "issue": 411,
+      "pillar": "variadic",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_var02_static_string_mut.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var02_static_string_mut.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_VAR_03",
+      "issue": 412,
+      "pillar": "variadic",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_var03_negprec_alarm.c -eva",
+        ".: frama-c bug_var03_negprec_uninit.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var03_negprec_uninit.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_VAR_04",
+      "issue": 413,
+      "pillar": "variadic",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_var04_wchar_hang.c -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_var04_wchar_hang.c -print"
+      ]
+    },
+    {
+      "id": "KSA_VAR_05",
+      "issue": 414,
+      "pillar": "variadic",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_var05_vastart_ghost.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var05_vastart_ghost.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_VAR_06",
+      "issue": 415,
+      "pillar": "variadic",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_var06_zd_funptr.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var06_zd_funptr.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ]
+    },
+    {
+      "id": "KSA_ANA_01",
+      "issue": 390,
+      "pillar": "analysis",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_ana01_destructor_switch.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana01_destructor_switch.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_ANA_02",
+      "issue": 391,
+      "pillar": "analysis",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana02_undef_seq_faddrof.c -unspecified-access -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_ANA_03",
+      "issue": 392,
+      "pillar": "analysis",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_ana03_bitutils_volatile.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana03_bitutils_volatile.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_ANA_04",
+      "issue": 393,
+      "pillar": "analysis",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_ana04_service_graph.c -cg-services -cg /tmp/ksa_ana04_bug.dot"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana04_service_graph.c -cg-services -cg /tmp/ksa_ana04_ctl.dot"
+      ]
+    },
+    {
+      "id": "KSA_ANA_05",
+      "issue": 394,
+      "pillar": "analysis",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: bash -c ocamlfind ocamlopt -package frama-c.kernel -shared exn_flow_probe.ml -o exn_flow_probe.cmxs && frama-c bug_ana05_exn_flow.c -no-unicode -load-module ./exn_flow_probe.cmxs"
+      ],
+      "controls": [
+        ".: bash -c ocamlfind ocamlopt -package frama-c.kernel -shared exn_flow_probe.ml -o exn_flow_probe.cmxs && frama-c ctl_ana05_exn_flow.c -no-unicode -load-module ./exn_flow_probe.cmxs"
+      ]
+    },
+    {
+      "id": "KSA_ANA_06",
+      "issue": 395,
+      "pillar": "analysis",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_PRINT_01",
+      "issue": 400,
+      "pillar": "printing",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_print01_dangling_else.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print01_dangling_else.c -no-unicode -print"
+      ]
+    },
+    {
+      "id": "KSA_PRINT_02",
+      "issue": 402,
+      "pillar": "printing",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_print02_tcast_coerce.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print02_tcast_coerce.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ]
+    },
+    {
+      "id": "KSA_PRINT_03",
+      "issue": 404,
+      "pillar": "printing",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_print03_if_goto_annot.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print03_if_goto_annot.c -no-unicode -print"
+      ]
+    },
+    {
+      "id": "KSA_PRINT_04",
+      "issue": 406,
+      "pillar": "printing",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_print04_asm_escape.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print04_asm_escape.c -no-unicode -print"
+      ]
+    },
+    {
+      "id": "KSA_PRINT_05",
+      "issue": 408,
+      "pillar": "printing",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_print05_ghost_seq.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print05_ghost_seq.c -no-unicode -print"
+      ]
+    },
+    {
+      "id": "KSA_PRINT_06",
+      "issue": 409,
+      "pillar": "printing",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_print06_acsl_roundtrip.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print06_acsl_roundtrip.c -no-unicode -print"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_01",
+      "issue": 396,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core01_memset_memchr.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core01_memset_memchr.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_02",
+      "issue": 397,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core02_stdio_ftell_ungetc.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core02_stdio_ftell_ungetc.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_03",
+      "issue": 398,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core03_stpncpy_strncat.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core03_stpncpy_strncat.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_04",
+      "issue": 399,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core04_strtod_strtol.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core04_strtod_strtol.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_05",
+      "issue": 401,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core05_stdlib_assigns.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core05_stdlib_assigns.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_06",
+      "issue": 403,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core06_wchar_argz.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core06_wchar_argz.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_07",
+      "issue": 405,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+      ],
+      "controls": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_LIBC_CORE_08",
+      "issue": 407,
+      "pillar": "libc-core",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_core08_imaxdiv_precond.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core08_imaxdiv_precond.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_MATH_01",
+      "issue": 378,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_math01_frexp_sign.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math01_frexp_sign.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_MATH_02",
+      "issue": 379,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_math02_fmod_overlap.c -wp -warn-special-float none -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math02_fmod_overlap.c -wp -warn-special-float none -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ]
+    },
+    {
+      "id": "KSA_MATH_03",
+      "issue": 380,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_math03_sqrt_exact_real.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math03_sqrt_exact_real.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ]
+    },
+    {
+      "id": "KSA_MATH_04",
+      "issue": 381,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_math04_atan2_expf_powf.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math04_atan2_expf_powf.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_MATH_05",
+      "issue": 382,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+      ],
+      "controls": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_FENV_01",
+      "issue": 383,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_fenv01_dfl_env.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_fenv01_dfl_env.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_ATOMIC_01",
+      "issue": 384,
+      "pillar": "libc-math",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_atomic01_stdatomic.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_atomic01_stdatomic.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_POSIX_01",
+      "issue": 385,
+      "pillar": "libc-posix",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_posix01_time_strftime.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix01_time_strftime.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ]
+    },
+    {
+      "id": "KSA_POSIX_02",
+      "issue": 386,
+      "pillar": "libc-posix",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_posix02_socket_recv.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix02_socket_recv.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_POSIX_03",
+      "issue": 387,
+      "pillar": "libc-posix",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_posix03_unistd_dup_getopt.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix03_unistd_dup_getopt.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ]
+    },
+    {
+      "id": "KSA_POSIX_04",
+      "issue": 388,
+      "pillar": "libc-posix",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_posix04_pthread.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix04_pthread.c -eva -then -report"
+      ]
+    },
+    {
+      "id": "KSA_POSIX_05",
+      "issue": 389,
+      "pillar": "libc-posix",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c bug_posix05_sys_msgrcv.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix05_sys_msgrcv.c -eva -then -report"
+      ]
+    }
+  ]
 }

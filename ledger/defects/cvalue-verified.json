@@ -7,7 +7,7 @@
      "category": "crash"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -36,7 +36,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -48,7 +48,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Cvalue_backward.backward_binop crashes with Assert_failure on type-punned Ival.Float res_value in Eq/Ne/Lt/Le (and PlusA/MinusA/Mod)",
@@ -71,7 +71,7 @@
      "category": "crash"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -100,7 +100,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -112,7 +112,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Cvalue.V.cast_int_to_float_inverse / Ival.cast_int_to_float_inverse crashes with Assert_failure on integer Ival.Set {5}",
@@ -135,7 +135,7 @@
      "category": "crash"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -164,7 +164,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -176,7 +176,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Cvalue.V.cast_int_to_int ~size:8 ~signed:false crashes with Assert_failure on an Ival.Float ({1.0})",
@@ -199,7 +199,7 @@
      "category": "soundness_alarm_defect"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -228,7 +228,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -240,7 +240,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Cvalue_forward.assume_pointer({1.0}) returns Unknown({0}), spuriously collapsing non-zero float 1.0 (0x3f800000) to NULL",
@@ -267,7 +267,7 @@
      "category": "crash"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -296,7 +296,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -308,7 +308,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Cvalue_forward.forward_binop_int crashes with Assert_failure on type-punned Ival.Float ({1.0}) in PlusA/MinusA/Div",
@@ -331,7 +331,7 @@
      "category": "crash"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -360,7 +360,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -372,7 +372,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Cvalue.V.merge_distinct_bits crashes with Assert_failure when merging an Ival.Float ({1.0}) with an integer",
@@ -395,7 +395,7 @@
      "category": "precision_defect"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -424,7 +424,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -436,7 +436,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Int_val.forward_comp checks intersects i2 i2 instead of intersects i1 i2, returning Unknown for Req/Rneq on disjoint congruences [0..20],0%2 and [1..21],1%2",
@@ -459,7 +459,7 @@
      "category": "soundness_lattice_violation"
     },
     "reproduced": {
-     "reproduced_and_fixed": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -488,7 +488,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "cvalue-verified/diff/diff_report.json"
    },
    "stage": "cvalue-verified",
@@ -500,7 +500,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "Ival.narrow {0} {-0.0} returns {-0.0} even though is_included {-0.0} {0} = false and +0.0 (0x00000000) vs -0.0 (0x80000000) are disjoint IEEE-754 bit patterns",
@@ -543,7 +543,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-12",
+  "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null
  }
 }

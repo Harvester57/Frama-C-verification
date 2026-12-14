@@ -156,4 +156,6 @@ if [[ ! -s "${OUT_FILE}" ]]; then
   tail -n 30 probe_stdout.log >&2 || true
   exit 2
 fi
+# The defect rows once more, in the names of the defect ledger (ledger_defects.py).
+python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2
 exit "${rc}"

@@ -798,5 +798,179 @@
     "mutants_total": 12,
     "covered_api_ops": 93,
     "total_api_ops": 93
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_clexer_comment_eat",
+      "issue": 331,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -eva bug_clexer_comment_eat.c -then -report",
+        ".: frama-c -eva bug_clexer_comment_eat_linedir.i -then -report",
+        ".: frama-c -no-unicode bug_clexer_comment_eat.c -print",
+        ".: frama-c -no-unicode bug_clexer_comment_eat_ghostelse.c -print"
+      ],
+      "controls": [
+        ".: frama-c -eva ctl_clexer_comment_eat.c -then -report",
+        ".: frama-c -eva ctl_clexer_comment_eat_linedir.i -then -report",
+        ".: frama-c -no-unicode ctl_clexer_comment_eat.c -print",
+        ".: frama-c -no-unicode ctl_clexer_comment_eat_ghostelse.c -print"
+      ]
+    },
+    {
+      "id": "bug_clexer_wide_hex_escape",
+      "issue": 332,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -eva bug_clexer_wide_hex_escape_hex.c -then -report",
+        ".: frama-c -eva bug_clexer_wide_hex_escape_utf8.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -eva ctl_clexer_wide_hex_escape_utf8.c -then -report",
+        ".: frama-c -no-unicode ctl_clexer_wide_hex_escape_overflow.c -print"
+      ]
+    },
+    {
+      "id": "bug_cparser_param_typedef",
+      "issue": 333,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_cparser_param_typedef.c -print",
+        ".: frama-c -no-unicode bug_cparser_param_typedef_c99.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_cparser_param_typedef.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_cparser_param_typedef.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_cparser_param_typedef.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_cparser_spec_drop_misattach",
+      "issue": 334,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_cparser_spec_drop_misattach_ghost.c -print",
+        ".: frama-c -no-unicode bug_cparser_spec_drop_misattach_typedef.c -print"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_cparser_spec_drop_misattach_ghost.c -print",
+        ".: frama-c -no-unicode ctl_cparser_spec_drop_misattach_var.c -print"
+      ]
+    },
+    {
+      "id": "bug_lexerhack_context_desync",
+      "issue": 335,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -eager-load-sources bug_lexerhack_context_desync_parseenv.i -print",
+        ".: frama-c -no-unicode bug_lexerhack_context_desync_block.c -print",
+        ".: frama-c -no-unicode bug_lexerhack_context_desync_for.c -print"
+      ],
+      "controls": [
+        ".: frama-c -eager-load-sources ctl_lexerhack_context_desync_parseenv.i -print",
+        ".: frama-c -no-unicode ctl_lexerhack_context_desync_block.c -print",
+        ".: frama-c -no-unicode ctl_lexerhack_context_desync_for.c -print"
+      ]
+    },
+    {
+      "id": "bug_logic_preprocess_oneline_inject",
+      "issue": 336,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -eva bug_logic_preprocess_oneline_inject.c -then -report",
+        ".: frama-c -no-unicode bug_logic_preprocess_oneline_inject.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_preprocess_oneline_inject.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -eva ctl_logic_preprocess_oneline_inject.i -then -report"
+      ]
+    },
+    {
+      "id": "bug_logic_preprocess_sentinels_linedrop",
+      "issue": 337,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -cpp-command gcc -E -C -P -o %2 %1 -wp -wp-prover alt-ergo -wp-cache none bug_logic_preprocess_sentinels_linedrop_p.c -then -report",
+        ".: frama-c -eva bug_logic_preprocess_sentinels_linedrop_sentinel.c -then -report",
+        ".: frama-c -no-unicode bug_logic_preprocess_sentinels_linedrop_crash.c -print"
+      ],
+      "controls": [
+        ".: frama-c -eva ctl_logic_preprocess_sentinels_linedrop_crash.i -then -report",
+        ".: frama-c -eva ctl_logic_preprocess_sentinels_linedrop_sentinel.i -then -report",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_preprocess_sentinels_linedrop_p.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_logic_lexer_hex_oct_ucn",
+      "issue": 338,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_logic_lexer_hex_oct_ucn_oct.c -print",
+        ".: frama-c -no-unicode bug_logic_lexer_hex_oct_ucn_ucn.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_lexer_hex_oct_ucn_hex.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_logic_lexer_hex_oct_ucn_ucn.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_logic_lexer_hex_oct_ucn_hex.c -then -report",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_logic_lexer_hex_oct_ucn_oct.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_logic_lexer_check_merge_stack",
+      "issue": 339,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_logic_lexer_check_merge_stack_leak.c -print",
+        ".: frama-c -no-unicode bug_logic_lexer_check_merge_stack_merge.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_lexer_check_merge_stack_merge.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_logic_lexer_check_merge_stack_leak.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_logic_lexer_check_merge_stack_merge.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_logic_parser_loop_ext_drop",
+      "issue": 340,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_logic_parser_loop_ext_drop_ext.c -print",
+        ".: frama-c -no-unicode bug_logic_parser_loop_ext_drop_loop.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_parser_loop_ext_drop_ext.c -then -report",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_parser_loop_ext_drop_loop.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_logic_parser_loop_ext_drop_loop.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_logic_parser_loop_ext_drop_ext.c -then -report",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_logic_parser_loop_ext_drop_loop.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_logic_parser_unary_plus",
+      "issue": 341,
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_logic_parser_unary_plus_inductive.c -print",
+        ".: frama-c -no-unicode bug_logic_parser_unary_plus_label.c -print",
+        ".: frama-c -no-unicode bug_logic_parser_unary_plus_sizeof.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_logic_parser_unary_plus_sizeof.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_logic_parser_unary_plus_inductive.c -print",
+        ".: frama-c -no-unicode ctl_logic_parser_unary_plus_label.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_logic_parser_unary_plus_sizeof.c -then -report"
+      ]
+    }
+  ]
 }

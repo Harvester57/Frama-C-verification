@@ -7,7 +7,7 @@
      "failure_class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -20,7 +20,7 @@
      {
       "checks": [],
       "exit_code": 0,
-      "inputs_sha256": "c70db3991e94094fff0dba5e6095a6ce2add37e29ee87407a17795b24ef751ad",
+      "inputs_sha256": "442b13d970e95b9a5fdb3abbbe233158285f9bdb0c322879098353541196a57c",
       "limit_seconds": 300,
       "output_sha256": "42f52d722c40ab9e52aa7ac84dff231ba1acfaa5cc6320841bf29b51ccefbc00",
       "role": "reproducer",
@@ -33,7 +33,7 @@
       "text": "frama-c -eva repro/bug_asm_written_formal.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-14",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -64,7 +64,7 @@
       "files": [
        "repro/bug_asm_written_formal.c"
       ],
-      "inputs_sha256": "c70db3991e94094fff0dba5e6095a6ce2add37e29ee87407a17795b24ef751ad",
+      "inputs_sha256": "442b13d970e95b9a5fdb3abbbe233158285f9bdb0c322879098353541196a57c",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -85,7 +85,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "eval-transfer-verified/diff/diff_report.json"
    },
    "stage": "eval-transfer-verified",
@@ -97,7 +97,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -136,7 +136,7 @@
      "failure_class": "soundness"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -149,7 +149,7 @@
      {
       "checks": [],
       "exit_code": 0,
-      "inputs_sha256": "e5cf0da4c3b5aacc5fc50dd12e6455d2c097ef3fa31e16c9ffe6b624e02ccf28",
+      "inputs_sha256": "9ca2f86ae2742f7b4448068e96bb932a5490cd9403cab64d40bd60fe0afb8766",
       "limit_seconds": 300,
       "output_sha256": "55344083a1ec47992237eee551e08443a150b3353cd7900fd04a72e3c9b67d45",
       "role": "reproducer",
@@ -162,7 +162,7 @@
       "text": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-14",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -195,7 +195,7 @@
       "files": [
        "repro/bug_eq_bitfield_trunc.c"
       ],
-      "inputs_sha256": "e5cf0da4c3b5aacc5fc50dd12e6455d2c097ef3fa31e16c9ffe6b624e02ccf28",
+      "inputs_sha256": "9ca2f86ae2742f7b4448068e96bb932a5490cd9403cab64d40bd60fe0afb8766",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -216,7 +216,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "eval-transfer-verified/diff/diff_report.json"
    },
    "stage": "eval-transfer-verified",
@@ -228,7 +228,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -267,7 +267,7 @@
      "failure_class": "crash"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -280,7 +280,7 @@
      {
       "checks": [],
       "exit_code": 125,
-      "inputs_sha256": "5f5146bd52ecb97c15e8db89f4488ed48a8538606d27e12665c8ea9011b40a36",
+      "inputs_sha256": "4d7397561e61920a1bb43c613f61f8eb2c2a6e17d75c219cfb0e56c9a76ba3ed",
       "limit_seconds": 300,
       "output_sha256": "e2a55a4f30ca2d72dcdc5314e1860f825f07e95ab045ae042da6f20eec12be58",
       "role": "reproducer",
@@ -293,7 +293,7 @@
       "text": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-14",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -326,7 +326,7 @@
       "files": [
        "repro/bug_f2u128_overflow.c"
       ],
-      "inputs_sha256": "5f5146bd52ecb97c15e8db89f4488ed48a8538606d27e12665c8ea9011b40a36",
+      "inputs_sha256": "4d7397561e61920a1bb43c613f61f8eb2c2a6e17d75c219cfb0e56c9a76ba3ed",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -347,7 +347,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "eval-transfer-verified/diff/diff_report.json"
    },
    "stage": "eval-transfer-verified",
@@ -359,7 +359,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -413,7 +413,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-12",
+  "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null
  }
 }

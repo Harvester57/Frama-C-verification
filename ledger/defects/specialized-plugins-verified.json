@@ -10,7 +10,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -41,7 +41,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -53,7 +53,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; S2 deleted from enum aorai_States",
@@ -83,7 +83,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -114,7 +114,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -126,7 +126,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; XNOR guard collapsed to unconditional S1->S2",
@@ -156,7 +156,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -187,7 +187,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -199,7 +199,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; valid other-branch state S3 deleted from AST",
@@ -229,7 +229,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -260,7 +260,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -272,7 +272,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; x < y inverted at init, pruning S1 to ensures \\false",
@@ -302,7 +302,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -333,7 +333,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -345,7 +345,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; join kept unsound 3 <= aorai_counter instead of 1 <=",
@@ -375,7 +375,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -406,7 +406,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -418,7 +418,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; nested loop early return corrupted main contract to requires \\false",
@@ -448,7 +448,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -479,7 +479,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -491,7 +491,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; f contract contradicts aorai_m == 0 with aorai_m == 1",
@@ -521,7 +521,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -552,7 +552,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -564,7 +564,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; action aorai_m = 42 silently dropped from other transition",
@@ -594,7 +594,7 @@
      "plugin": "aorai"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -625,7 +625,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -637,7 +637,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; -aorai-spec-off unconditionally sets aorai_CurStates = aorai_reject",
@@ -667,7 +667,7 @@
      "plugin": "instantiate"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -698,7 +698,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -710,7 +710,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "WP proved 6/6 (false assert a[2]==1), gcc runtime a[2]=2",
@@ -740,7 +740,7 @@
      "plugin": "instantiate"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -771,7 +771,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -783,7 +783,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "WP proved 5/5 (false assert a[1][0]==0), gcc runtime a[1][0]=1",
@@ -813,7 +813,7 @@
      "plugin": "instantiate"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -844,7 +844,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -856,7 +856,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "WP proved 6/6 (false memcmp(+0.0,-0.0)==0), gcc returned non-zero (rc=1)",
@@ -886,7 +886,7 @@
      "plugin": "instantiate"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -917,7 +917,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -929,7 +929,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; calloc quantifies 0 <= j0 < num and never_allocable uses &&",
@@ -959,7 +959,7 @@
      "plugin": "instantiate"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -990,7 +990,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1002,7 +1002,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "WP proved 7/7 (false my_flag==0 on hijacked memcpy), gcc returned 1",
@@ -1032,7 +1032,7 @@
      "plugin": "acsl-importer"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1063,7 +1063,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1075,7 +1075,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; unroll-loop-conditions caused NON TERMINATING FUNCTION, gcc returned 40",
@@ -1105,7 +1105,7 @@
      "plugin": "acsl-importer"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1136,7 +1136,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1148,7 +1148,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; \\at(x, Pre) bound shadowing local x_0",
@@ -1178,7 +1178,7 @@
      "plugin": "acsl-importer"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1209,7 +1209,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1221,7 +1221,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "cyclic include hung past 4s timeout",
@@ -1250,7 +1250,7 @@
      "plugin": "inout"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1281,7 +1281,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1293,7 +1293,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; main Operational inputs dropped g ('Operational inputs:\\n    c')",
@@ -1323,7 +1323,7 @@
      "plugin": "inout"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1354,7 +1354,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1366,7 +1366,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; scalar array init dropped g from Operational inputs on termination",
@@ -1396,7 +1396,7 @@
      "plugin": "inout"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1427,7 +1427,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1439,7 +1439,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; volatile write put v in Sure outputs and erased v from Operational inputs",
@@ -1469,7 +1469,7 @@
      "plugin": "inout"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1500,7 +1500,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1512,7 +1512,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; p->b deref misreported as s.a instead of s.b",
@@ -1542,7 +1542,7 @@
      "plugin": "callgraph"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1573,7 +1573,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1585,7 +1585,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; -cg-roots leaf emitted empty subgraph omitting leaf",
@@ -1615,7 +1615,7 @@
      "plugin": "callgraph"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1646,7 +1646,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1658,7 +1658,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; Cg.G.nb_edges=1 but Uses.nb_calls()=0 (divided by 2)",
@@ -1688,7 +1688,7 @@
      "plugin": "loop_analysis"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1719,7 +1719,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1731,7 +1731,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; while(1) if(i>10) break under-reported as 10 (actual 11)",
@@ -1761,7 +1761,7 @@
      "plugin": "loop_analysis"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1792,7 +1792,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1804,7 +1804,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; infinite loop with i=reset() falsely bounded at 10",
@@ -1834,7 +1834,7 @@
      "plugin": "loop_analysis"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1865,7 +1865,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1877,7 +1877,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; descending i+5>0 under-reported as 5 (actual 15)",
@@ -1907,7 +1907,7 @@
      "plugin": "loop_analysis"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -1938,7 +1938,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -1950,7 +1950,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "unreachable loop hung past 4s timeout",
@@ -1979,7 +1979,7 @@
      "plugin": "nonterm"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2010,7 +2010,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2022,7 +2022,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; goto infinite loop produced zero nonterm warnings",
@@ -2052,7 +2052,7 @@
      "plugin": "nonterm"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2083,7 +2083,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2095,7 +2095,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; terminates \\false spec produced zero nonterm warnings",
@@ -2125,7 +2125,7 @@
      "plugin": "volatile"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2156,7 +2156,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2168,7 +2168,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; *p hook wrongly injected onto pointer read &p",
@@ -2198,7 +2198,7 @@
      "plugin": "volatile"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2229,7 +2229,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2241,7 +2241,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; Local_init x = 42 left unhooked while x = 99 was hooked",
@@ -2271,7 +2271,7 @@
      "plugin": "security_slicing"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2302,7 +2302,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2314,7 +2314,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; get_forward_component=0 (missed arr[secret] leak) vs impact=3",
@@ -2344,7 +2344,7 @@
      "plugin": "security_slicing"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2375,7 +2375,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2387,7 +2387,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=125; impact_analysis crashed with uncaught Pdg.Top",
@@ -2417,7 +2417,7 @@
      "plugin": "constant_propagation"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2448,7 +2448,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2460,7 +2460,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; -scf folded volatile v * 0 to constant int x = 0",
@@ -2490,7 +2490,7 @@
      "plugin": "constant_propagation"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": {
@@ -2532,7 +2532,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2544,7 +2544,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; double 1.0/3.0 truncated to 0.333333333333, flipping gcc exit 1->0",
@@ -2574,7 +2574,7 @@
      "plugin": "constant_propagation"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -2605,7 +2605,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "specialized-plugins-verified/diff/diff_report.json"
    },
    "stage": "specialized-plugins-verified",
@@ -2617,7 +2617,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [],
    "title": "rc=0; -scf folded faulting 10 / x to constant int y = 10",
@@ -2660,7 +2660,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-12",
+  "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null
  }
 }

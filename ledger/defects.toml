@@ -1,8 +1,11 @@
 # Where each stage's differential report (`<stage>/diff/diff_report.json`) keeps its defect rows,
 # and where the stage commits the command lines it runs for them.
 #
-# The convention needs no entry: a top-level list `live_defects`, else `known_bugs`, whose rows carry
-# `id`, else `bug_id`, else `defect_id`. An entry below is needed only where a stage departs from it.
+# A report that holds `ledger_defects` (written by the stage's own differential script, in the names of
+# ledger/schema/defect_fragment.json) is read through that list alone, and its stage takes no `lists` or
+# `id` entry. Otherwise the convention needs no entry: a top-level list `live_defects`, else
+# `known_bugs`, whose rows carry `id`, else `bug_id`, else `defect_id`. An entry below is needed only
+# where a stage departs from it.
 #
 #   lists        paths of the lists that hold one row per defect (dots separate nested keys). A JSON
 #                object is read as a list whose keys are the ids.
@@ -61,25 +64,15 @@ function returns. `bug_paste_slice_bottom` records an exception raised by the ke
 `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test
 of the stage's own extracted core. The script passes only when the mark holds for every row."""
 
-[stages.bitwise-offsm-verified]
-lists = ["part_d_direct_ocaml_and_live_defects.live_defects"]
-id = "diff_report_id"
-
-[stages.builtins-mem-verified]
-lists = ["live_reproducers.defects"]
-
-[stages.numerors-verified]
-lists = ["part_b_live_reproducers.cases"]
-
-[stages.taint-verified]
-lists = ["part_d_live_defects.defects"]
-
+# wp-qed-verified: its script writes `ledger_defects`, but its replay of 2026-12-14 did not pass (one WP
+# goal timed out while other containers loaded the machine), so the committed report predates the step
+# and is read through its lists until a replay of the script passes.
 [stages.wp-qed-verified]
 lists = ["part_b_live_defects.live_defects", "part_d_upstream_ocaml_api.api_defects"]
 
-# rich-engine-verified needs no entry: it is read through its conventional `known_bugs` list, which is
-# empty. Its `defect_catalog` rows compare the alarm classes of two analysers on test programs; none is a
-# defect report, and they are not read.
+# rich-engine-verified needs no entry: its `ledger_defects` list is built from its `known_bugs` list,
+# which is empty. Its `defect_catalog` rows compare the alarm classes of two analysers on test programs;
+# none is a defect report, and they are not read.
 
 [stages.acsl-typing-verified]
 manifest = "diff/live/manifest.json"

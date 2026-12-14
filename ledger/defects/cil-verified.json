@@ -3,15 +3,14 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "volatile",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": {
@@ -26,7 +25,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -83,7 +82,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -95,7 +94,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -141,20 +140,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "values",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -211,7 +209,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -223,7 +221,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -269,20 +267,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "reject",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -339,7 +336,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -351,7 +348,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -396,15 +393,14 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "alarms",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": {
@@ -424,7 +420,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -481,7 +477,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -493,7 +489,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -539,20 +535,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "values",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -609,7 +604,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -621,7 +616,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -667,20 +662,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "values",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -737,7 +731,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -749,7 +743,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -795,15 +789,14 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "alarms",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": {
@@ -823,7 +816,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -880,7 +873,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -892,7 +885,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -938,20 +931,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "values",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1008,7 +1000,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -1020,7 +1012,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1066,15 +1058,14 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "values",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": {
@@ -1089,7 +1080,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1146,7 +1137,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -1158,7 +1149,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1204,20 +1195,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "values",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1274,7 +1264,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -1286,7 +1276,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1332,20 +1322,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "reject",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1402,7 +1391,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -1414,7 +1403,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1459,20 +1448,19 @@
   {
    "claimed": {
     "controls": {
-     "controls_ok": true
+     "control_passed": true
     },
     "labels": {
      "kind": "reject",
      "status": "confirmed_live"
     },
     "reproduced": {
-     "defect_shown": true,
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-12, name a source file that only this row names; the row commits no expected output",
+   "evidence_note": "4 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
@@ -1529,7 +1517,7 @@
    "root_cause_group": null,
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "live_defects",
+    "list": "ledger_defects",
     "path": "cil-verified/diff/diff_report.json"
    },
    "stage": "cil-verified",
@@ -1541,7 +1529,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-14"
    },
    "stage_script_calls": [
     {
@@ -1702,7 +1690,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-12",
+  "taken_on": "2026-12-14",
   "verdicts_computed_by_the_run": null
  }
 }

@@ -166,5 +166,39 @@
       "upstream_inout_model_misses_call_reads": true
     }
   },
-  "failures": []
+  "failures": [],
+  "ledger_defects": [
+    {
+      "id": "live_inout_call_args",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "repro_call_args.c"
+      ]
+    },
+    {
+      "id": "live_inout_recursive_copies",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "repro_recursive_copies.c"
+      ]
+    },
+    {
+      "id": "live_inout_entry_initializers",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "repro_entry_initializers.c"
+      ]
+    },
+    {
+      "id": "live_hcexprs_signed_zero",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "repro_signed_zero.c"
+      ]
+    }
+  ]
 }

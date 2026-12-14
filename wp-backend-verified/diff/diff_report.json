@@ -875,5 +875,172 @@
     "extracted_checks": 526928,
     "mutants_caught": 21,
     "api_ops_exercised": 47
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_tac_nested_step_global",
+      "issue": 299,
+      "summary": "Wp.rewrite / Wp.absurd / Wp.contrapose applied by a session script to a hypothesis nested in a branch use it globally: ensures proved although the run-time witness violates it",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_rewrite_right rw.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_rewrite_left rw.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_absurd ab.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_contrapose ab.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 rw.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ab.c"
+      ]
+    },
+    {
+      "id": "bug_tac_split_forall_if",
+      "issue": 300,
+      "summary": "Wp.split on forall x. (c ? p : q) re-binds x with exists: goals the provers prove become unprovable",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo,z3,cvc5 -wp-session s_n n.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo,z3,cvc5 -wp-session s_n2 n2.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n2.c"
+      ]
+    },
+    {
+      "id": "bug_logic_overload_collision",
+      "issue": 301,
+      "summary": "overloads f(integer), f(real) are exported as f_1_, f_2_ and collide with a user symbol f_1_: a false ensures and a false lemma are proved",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 overload.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 overload_lemma.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_overload.c"
+      ]
+    },
+    {
+      "id": "bug_why3_builtin_theory_clash",
+      "issue": 302,
+      "summary": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 minmax.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_minmax.c"
+      ]
+    },
+    {
+      "id": "bug_why3_trigger_set_typo",
+      "issue": 303,
+      "summary": "a trigger on an array update exports the Why3 symbol mapMap.set",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 trigger_set.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_trigger_set.c"
+      ]
+    },
+    {
+      "id": "bug_why3_trigger_unbound_var",
+      "issue": 304,
+      "summary": "a trigger on a variable removed by simplification: Why3 anomaly Unbound variable",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 trigger_unbound.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_trigger_unbound.c"
+      ]
+    },
+    {
+      "id": "bug_cfloat_hex_literal",
+      "issue": 305,
+      "summary": "-wp-model real parses 0x1.8p1f as 0: ensures \\result == 0.0 proved although g() returns 3",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-model real -wp-rte -wp-prover alt-ergo,z3 hexfloat.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-model real -wp-rte -wp-prover alt-ergo,z3 ctl_hexfloat.c"
+      ]
+    },
+    {
+      "id": "bug_multi_behavior_shared_proof",
+      "issue": 306,
+      "summary": "for A,B: assert / loop invariant reported Valid while the goal of behavior B is not proved",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo bhv.c -then -report",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo bhv_loop.c -then -report"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo ctl_bhv.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_session_script_json_crash",
+      "issue": 307,
+      "summary": "a malformed session script aborts Frama-C with an uncaught Fclib.Json.Error",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session S_bad s.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session S_ctl s.c"
+      ]
+    },
+    {
+      "id": "bug_cfg_asm_goto_edges",
+      "issue": 308,
+      "summary": "code reached only through asm goto is unreachable for WP: assert \\false proved Valid",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto.c -then -report",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto2.c -then -report"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_asmgoto.c -then -report"
+      ]
+    },
+    {
+      "id": "bug_cfg_goto_cycle_terminates",
+      "issue": 309,
+      "summary": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+      ],
+      "controls": [
+        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+      ]
+    },
+    {
+      "id": "bug_cfg_init_constructor",
+      "issue": 310,
+      "summary": "main assumes the initializer of a global a constructor overwrites: check proved, run-time value differs",
+      "reproduced": true,
+      "control_passed": true,
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctor.c -then -report"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_ctor.c -then -report"
+      ]
+    }
+  ]
 }

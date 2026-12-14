@@ -1403,5 +1403,175 @@
       280,
       281
     ]
-  }
+  },
+  "ledger_defects": [
+    {
+      "id": "bug_contract_partial_count",
+      "issue": 254,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_at_pred_struct_eq",
+      "issue": 255,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_at_multivar_transpose",
+      "issue": 256,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_at_gmp_memo_stale",
+      "issue": 257,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_continue_switch_leak",
+      "issue": 258,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_call_full_init_before",
+      "issue": 259,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_logic_fn_memo_ival",
+      "issue": 260,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_inductive_div_invert",
+      "issue": 261,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_inductive_hyp_order",
+      "issue": 262,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_logic_norm_skip_fun",
+      "issue": 263,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_logic_array_gmp_only",
+      "issue": 264,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_interlang_strip_coerce",
+      "issue": 265,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_mtracking_rec_memo",
+      "issue": 266,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_mtracking_main_contract",
+      "issue": 267,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_global_const_mark_ro",
+      "issue": 268,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_rte_array_cmp_skip",
+      "issue": 269,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_temporal_one_past_end",
+      "issue": 270,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_temporal_lifo_vla",
+      "issue": 271,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_temporal_fp_launder",
+      "issue": 272,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_freeable_safeloc",
+      "issue": 273,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_patricia_lookup_uninit",
+      "issue": 274,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_bittree_init_no_bounds",
+      "issue": 275,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_bittree_safeloc_missing",
+      "issue": 276,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_object_pointer_spec",
+      "issue": 277,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_libc_memcpy_init",
+      "issue": 278,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_libc_strncat_non_nul",
+      "issue": 279,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_stdio_zero_flag_argno",
+      "issue": 280,
+      "reproduced": true,
+      "control_passed": true
+    },
+    {
+      "id": "bug_string_memcmp_overlap",
+      "issue": 281,
+      "reproduced": true,
+      "control_passed": true
+    }
+  ]
 }
