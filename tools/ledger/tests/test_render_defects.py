@@ -19,7 +19,11 @@ import render_defects
 import render_docs
 from ledgerlib import REPO_ROOT
 
-ROW = re.compile(r"^\| `([^`|]+)` \| (none|\[#\d+\]\([^)]*\)) \| ([^|]*) \| (`cli`|`probe`|none) \| ([^|]+) \|$", re.M)
+ROW = re.compile(
+    r"^\| `([^`|]+)` \| (none|\[#\d+\]\([^)]*\)(?: \(cited as \[#\d+\]\([^)]*\), closed as a duplicate\))?) \| "
+    r"([^|]*) \| (`cli`|`probe`|none) \| ([^|]+) \|$",
+    re.M,
+)
 
 
 def _summary() -> dict[str, Any]:
@@ -43,6 +47,9 @@ def test_every_row_of_the_ledger_is_listed_once_with_its_tier_its_state_and_its_
             continue
         for row in _rows(stage["dir"]):
             issue = render_defects.issue_link(row["issue"]) if row["issue"] else "none"
+            if "issue_closed_as_duplicate" in row:
+                cited = render_defects.issue_link(row["issue_closed_as_duplicate"])
+                issue += f" (cited as {cited}, closed as a duplicate)"
             tier = f"`{row['evidence_tier']}`" if row["evidence_tier"] else "none"
             wanted.append((row["id"], issue, tier, render_defects.STATE_WORDING[row["evidence_state"]]))
     assert [(name, issue, tier, state) for name, issue, _label, tier, state in listed] == wanted

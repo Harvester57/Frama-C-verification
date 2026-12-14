@@ -550,17 +550,29 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "125-perbhv",
+     "125-usespec"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "spec-disagreement"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": null,
    "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
    "evidence_state": "run-by-the-stage-script",
    "evidence_tier": null,
    "executed_run": null,
    "id": "live_inactive_behavior_invalid",
-   "impact": null,
-   "issue": 93,
+   "impact": "spec-disagreement",
+   "issue": 125,
+   "issue_closed_as_duplicate": 93,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -592,6 +604,24 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "case": "125-perbhv",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "not-met"
+    },
+    {
+     "case": "125-usespec",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -634,11 +664,12 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:spec-disagreement",
+     "reach:default",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

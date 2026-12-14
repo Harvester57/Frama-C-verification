@@ -212,6 +212,51 @@ def test_the_dedup_plan_closes_only_overlapping_sites_of_one_function() -> None:
     assert held["closures"] == [] and held["held"][0]["issues"] == [1, 2]
 
 
+def test_a_pair_the_owner_declined_is_listed_and_not_closed() -> None:
+    def site(lo: int, hi: int) -> dict[str, Any]:
+        return {"ref": None, "file": "src/a.ml", "function": "f", "lines": [lo, hi]}
+
+    issues: list[dict[str, Any]] = [{"number": n, "labels": [], "state": "OPEN"} for n in (1, 2, 3, 4)]
+    resolved = {1: site(10, 20), 2: site(15, 18), 3: site(90, 95), 4: site(92, 93)}
+    ruling = {"date": "2026-12-14", "ruling": "left open"}
+    rulings = {
+        "closed": [{"issue": 7, "duplicate_of": 8, "file": "src/b.ml", "function": "g"} | ruling],
+        # The second pair is named with another function: it is not that pair, and stays planned.
+        "declined": [
+            {"issue": 2, "duplicate_of": 1, "file": "src/a.ml", "function": "f"} | ruling,
+            {"issue": 4, "duplicate_of": 3, "file": "src/a.ml", "function": "h"} | ruling,
+        ],
+    }
+    result = dedup_sites.plan(issues, resolved, rulings)
+    assert [(c["close"], c["duplicate_of"]) for c in result["closures"]] == [(4, 3)]
+    assert [(d["close"], d["duplicate_of"], d["ruling"]) for d in result["declined"]] == [(2, 1, "left open")]
+    assert result["closed"] == rulings["closed"]
+
+
+def test_the_committed_rulings_and_dedup_plan_agree() -> None:
+    rulings = dedup_sites.load_rulings()
+    dedup = json.loads(ledgerlib.read_text(ledgerlib.REPO_ROOT / "ledger" / "issue_dedup.json"))
+    declined = {r["issue"] for r in rulings["declined"]}
+    assert {d["close"] for d in dedup["declined"]} == declined
+    assert not declined & {c["close"] for c in dedup["closures"]}
+    assert dedup["closed"] == rulings["closed"]
+    assert dedup_sites.closed_duplicates() == {r["issue"]: r["duplicate_of"] for r in rulings["closed"]}
+
+
+def test_the_batch_refuses_to_close_an_issue_the_plan_does_not_close() -> None:
+    dedup = {
+        "closures": [{"close": 4, "duplicate_of": 2}],
+        "declined": [{"close": 5, "duplicate_of": 2}],
+        "closed": [{"issue": 6, "duplicate_of": 2}],
+    }
+    assert issue_batch.unplanned_closures(dedup, [4]) == []
+    assert issue_batch.unplanned_closures(dedup, [4, 5, 6, 7]) == [
+        "#5 (declined)",
+        "#6 (already closed)",
+        "#7 (not planned)",
+    ]
+
+
 def test_the_evidence_block_is_replaced_not_appended_again() -> None:
     block = f"{render_issue_evidence.BEGIN}\nnew\n{render_issue_evidence.END}"
     once = render_issue_evidence.apply_block("Body.\n", block)
