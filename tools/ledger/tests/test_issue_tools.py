@@ -304,3 +304,51 @@ def test_the_batch_plan_removes_soundness_only_where_the_ledger_does_not_compute
         body = action.get("body_text", issue["body"])
         after["issues"].append({"number": issue["number"], "state": state, "labels": sorted(labels), "body": body})
     assert issue_batch.plan(_data(), after)["actions"] == {}
+
+
+def test_the_batch_plan_leaves_out_the_kinds_it_is_told_to_skip() -> None:
+    live: dict[str, Any] = {
+        "issues": [
+            {"number": 2, "state": "OPEN", "labels": ["bug", "soundness"], "body": "Two."},
+            {"number": 4, "state": "OPEN", "labels": ["bug"], "body": "Four."},
+        ],
+        "labels": ["bug", "soundness", "unconfirmed"],
+    }
+    result = issue_batch.plan(_data(), live, ("bodies", "closures", "unconfirmed"))
+    assert result["actions"] == {"2": {"remove": ["soundness"]}}
+    assert result["skipped"] == ["bodies", "closures", "unconfirmed"]
+
+
+def test_an_apply_resumes_only_within_the_approved_plan() -> None:
+    approved = {
+        "skipped": [],
+        "create_labels": ["evidence:proof"],
+        "actions": {"2": {"add": ["unconfirmed"], "remove": ["soundness"], "body_sha256": "x"}},
+    }
+    assert issue_batch.within({"skipped": [], "create_labels": [], "actions": {}}, approved)
+    half = {"skipped": [], "create_labels": [], "actions": {"2": {"remove": ["soundness"]}}}
+    assert issue_batch.within(half, approved)
+    more = {"skipped": [], "create_labels": [], "actions": {"2": {"remove": ["soundness", "reach:default"]}}}
+    assert not issue_batch.within(more, approved)
+    other_body = {"skipped": [], "create_labels": [], "actions": {"2": {"body_sha256": "y"}}}
+    assert not issue_batch.within(other_body, approved)
+    other_issue = {"skipped": [], "create_labels": [], "actions": {"3": {"remove": ["soundness"]}}}
+    assert not issue_batch.within(other_issue, approved)
+
+
+def test_the_generated_cases_were_run_on_the_committed_files() -> None:
+    path = ledgerlib.REPO_ROOT / package_runs.RECORD
+    if not path.exists():
+        pytest.skip("no package record")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    spec = {c["id"]: c for c in package_runs.load_cases()["case"] if c.get("generated")}
+    digests: dict[str, str] = {}
+    for case_id, case in record.get("row_cases", {}).items():
+        folder = spec[case_id]["dir"]
+        if folder not in digests:
+            staged = {
+                f"rows/{rel}": package_runs.sha256((ledgerlib.REPO_ROOT / rel).read_bytes())
+                for rel in ledgerlib.tracked_files(ledgerlib.REPO_ROOT, f"{folder}/*")
+            }
+            digests[folder] = package_runs.sha256(json.dumps(staged, sort_keys=True).encode())
+        assert case["inputs_sha256"] == digests[folder], case_id

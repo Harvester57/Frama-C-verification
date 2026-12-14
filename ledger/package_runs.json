@@ -9886,6 +9886,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_guarded_assigns_havoc_asm.c": {
@@ -9958,6 +9959,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_indirect_call_dead_exit.c": {
@@ -10006,6 +10008,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10046,6 +10049,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_filter_branch_condition.c": {
@@ -10098,6 +10102,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10140,6 +10145,7 @@
    "calibrates": "229-tacovf",
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "tactics/tac_overflow_lower/ovc.c": {
@@ -10215,6 +10221,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10300,6 +10307,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10340,6 +10348,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10380,6 +10389,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10420,6 +10430,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10460,6 +10471,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10500,6 +10512,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_numeric_coerce_inexact_literal.c": {
@@ -10568,6 +10581,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_pxor_true.c": {
@@ -10657,6 +10671,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "exec_constfold_div_mod_euclid.c": {
@@ -10743,6 +10758,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10784,6 +10800,7 @@
    "calibrates": "240-bool",
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_numeric_coerce_bool_cast.c": {
@@ -10869,6 +10886,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10953,6 +10971,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -10995,6 +11014,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_bytes_memcpy_havoc_global.c": {
@@ -11066,6 +11086,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_region_field_addr.c": {
@@ -11118,6 +11139,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_region_formals.c": {
@@ -11171,6 +11193,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_region_global_init.c": {
@@ -11223,6 +11246,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_region_uintptr.c": {
@@ -11275,6 +11299,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_region_ptr_bytecopy.c": {
@@ -11345,6 +11370,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_wp_from_nothing_typed.c": {
@@ -11395,6 +11421,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_region_from_nothing.c": {
@@ -11447,6 +11474,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_eva_separated.c": {
@@ -11535,6 +11563,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -11615,6 +11644,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -11658,6 +11688,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -11751,6 +11782,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "bug_alias_a5.c": {
@@ -11824,6 +11856,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "bug_alias_a6.c": {
@@ -11878,6 +11911,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "bug_alias_a7.c": {
@@ -11932,6 +11966,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "bug_alias_a8.c": {
@@ -11986,6 +12021,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "bug_alias_a10.c": {
@@ -12041,6 +12077,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "tac_nested/exec_ab.c": {
@@ -12129,6 +12166,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12188,6 +12226,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "why3/exec_overload.c": {
@@ -12244,6 +12283,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12285,6 +12325,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12327,6 +12368,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12370,6 +12412,7 @@
    "calibrates": "305-real",
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "unsound-model",
    "evidence": "cli",
    "execs": {
     "why3/exec_hexfloat.c": {
@@ -12420,6 +12463,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "pipeline/exec_bhv.c": {
@@ -12478,6 +12522,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12520,6 +12565,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "cfg/asmgoto.c": {
@@ -12585,6 +12631,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "cfg/ctor.c": {
@@ -12633,6 +12680,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {
     "exec_fps01.c": {
@@ -12686,6 +12734,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12732,6 +12781,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12780,6 +12830,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12823,6 +12874,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -12871,6 +12923,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "exec_fps06.c": {
@@ -12925,6 +12978,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "exec_fps07.c": {
@@ -12978,6 +13032,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13023,6 +13078,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13071,6 +13127,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13117,6 +13174,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13163,6 +13221,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13210,6 +13269,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13253,6 +13313,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13300,6 +13361,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13347,6 +13409,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13394,6 +13457,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "exec_fps19.c": {
@@ -13463,6 +13527,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_clexer_comment_eat.c": {
@@ -13568,6 +13633,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "outside-iso-c",
    "evidence": "cli",
    "execs": {
     "exec_clexer_wide_hex_escape.c": {
@@ -13642,6 +13708,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_cparser_param_typedef.c": {
@@ -13717,6 +13784,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -13777,6 +13845,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_lexerhack_context_desync.c": {
@@ -13863,6 +13932,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_logic_preprocess_oneline_inject.c": {
@@ -13930,6 +14000,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_logic_preprocess_sentinels_linedrop.c": {
@@ -14018,6 +14089,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_logic_lexer_hex_oct_ucn.c": {
@@ -14106,6 +14178,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "outside-iso-c",
    "evidence": "cli",
    "execs": {
     "exec_logic_lexer_check_merge_stack.c": {
@@ -14184,6 +14257,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -14264,6 +14338,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_logic_parser_unary_plus.c": {
@@ -14358,6 +14433,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_math01_frexp_sign.c": {
@@ -14406,6 +14482,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_math02_fmod_overlap.c": {
@@ -14456,6 +14533,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_math03_sqrt_exact_real.c": {
@@ -14504,6 +14582,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_math04_atan2_expf_powf.c": {
@@ -14552,6 +14631,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_fenv01_dfl_env.c": {
@@ -14600,6 +14680,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_atomic01_stdatomic.c": {
@@ -14649,6 +14730,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_posix01_time_strftime.c": {
@@ -14697,6 +14779,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_posix02_socket_recv.c": {
@@ -14745,6 +14828,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_posix03_unistd_dup_getopt.c": {
@@ -14793,6 +14877,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_posix04_pthread.c": {
@@ -14842,6 +14927,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_posix05_sys_msgrcv.c": {
@@ -14890,6 +14976,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_ana01_destructor_switch.c": {
@@ -14938,6 +15025,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_ana02_undef_seq_faddrof.c": {
@@ -14988,6 +15076,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_ana03_bitutils_volatile.c": {
@@ -15036,6 +15125,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_ana04_service_graph.c": {
@@ -15089,6 +15179,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "exec_ana06_logic_deps_slice.c": {
@@ -15140,6 +15231,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_core01_memset_memchr.c": {
@@ -15188,6 +15280,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_core02_stdio_ftell_ungetc.c": {
@@ -15236,6 +15329,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_core03_stpncpy_strncat.c": {
@@ -15284,6 +15378,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_core04_strtod_strtol.c": {
@@ -15332,6 +15427,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_print01_dangling_else.c": {
@@ -15383,6 +15479,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_core05_stdlib_assigns.c": {
@@ -15431,6 +15528,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_print02_tcast_coerce.c": {
@@ -15479,6 +15577,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_core06_wchar_argz.c": {
@@ -15527,6 +15626,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_print03_if_goto_annot.c": {
@@ -15575,6 +15675,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_print04_asm_escape.c": {
@@ -15623,6 +15724,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "exec_core08_imaxdiv_precond.c": {
@@ -15671,6 +15773,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_print05_ghost_seq.c": {
@@ -15720,6 +15823,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-generated-rule",
    "evidence": "cli",
    "execs": {
     "exec_print06_acsl_roundtrip.c": {
@@ -15770,6 +15874,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_var01_scanf_scanset.c": {
@@ -15818,6 +15923,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_var02_static_string_mut.c": {
@@ -15866,6 +15972,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_var03_negprec_uninit.c": {
@@ -15922,6 +16029,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_var05_vastart_ghost.c": {
@@ -15970,6 +16078,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "exec_var06_zd_funptr.c": {
@@ -16018,6 +16127,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_caveat_nullable.c": {
@@ -16073,6 +16183,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16114,6 +16225,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "bug_ptr_comparable.c": {
@@ -16165,6 +16277,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "tactics/tac_bitrange/bug_bitrange_neg.c": {
@@ -16241,6 +16354,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {
     "bug_wprte_special_float.c": {
@@ -16304,6 +16418,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16345,6 +16460,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16388,6 +16504,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16432,6 +16549,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "outside-iso-c",
    "evidence": "cli",
    "execs": {
     "eg2_ctrl_inner.c": {
@@ -16518,6 +16636,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16563,6 +16682,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-witness",
    "evidence": "cli",
    "execs": {
     "eg5_ctrl_join.c": {
@@ -16629,6 +16749,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16675,6 +16796,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16721,6 +16843,7 @@
    "answered": true,
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "no-claim",
    "evidence": "cli",
    "execs": {},
    "generated": true,
@@ -16767,6 +16890,7 @@
    "calibrates": "439-numerors",
    "control_kind": "stage-control",
    "control_passed": true,
+   "decision": "met",
    "evidence": "cli",
    "execs": {
     "eg10_ctrl_dec_float.c": {

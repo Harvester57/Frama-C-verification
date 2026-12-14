@@ -628,8 +628,10 @@ def judge_row(case: dict[str, Any], folder: Path) -> dict[str, Any]:
         if not control:
             witnesses += 1
         by_file.setdefault(ex["file"], []).append((pi, ex))
+    has_pair = False
     for group in by_file.values():
         if len(group) >= 2 and len({tuple(ex["defines"]) for _, ex in group}) >= 2:
+            has_pair = True
             (p0, _), (p1, _) = group[0], group[1]
             same_file_differs = all(
                 (built.get(f"p{p0}.v0.{cfg}") or {}).get("stdout") != (built.get(f"p{p1}.v0.{cfg}") or {}).get("stdout")
@@ -671,6 +673,16 @@ def judge_row(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     obs.update(
         met=met,
         impact=impact,
+        decision=_decision(
+            met=met,
+            rule_holds=rule_holds,
+            answered=answered,
+            repro_ok=repro_ok,
+            unsound=bool(unsound),
+            rule=rule,
+            claim=claim,
+            witnessed=bool(case.get("execs")) and witnesses > 0 and (rule != "two-runs" or has_pair),
+        ),
         answered=answered,
         control_passed=bool(controls) and all(controls),
         why=(
@@ -683,6 +695,56 @@ def judge_row(case: dict[str, Any], folder: Path) -> dict[str, Any]:
         shown_by=SHOWN_BY.get(rule, rule) + " (generated from the stage's committed reproducer)" if met else None,
     )
     return obs
+
+
+# What a generated case decided. `met` and `witness-fails` are decided by the run; `outside-iso-c` is met
+# by a program outside ISO C; `reproducer-differs`: stock Frama-C no longer prints what the stage commits;
+# `not-answered`: Frama-C gave no answer; the others are cases a generated case cannot decide: the WP
+# model is one the manual calls unsound, the rule needs a printed program or a monitor (`no-generated-rule`),
+# the stage's checks state no claim a run can refute (`no-claim`), or the stage commits no execution
+# that could refute it (`no-witness`; for `two-runs`, no file run with two sets of defines).
+DECISIONS = (
+    "met",
+    "outside-iso-c",
+    "not-answered",
+    "reproducer-differs",
+    "unsound-model",
+    "no-generated-rule",
+    "no-claim",
+    "no-witness",
+    "witness-fails",
+)
+UNDECIDED = ("unsound-model", "no-generated-rule", "no-claim", "no-witness")
+
+
+def _decision(
+    *,
+    met: bool,
+    rule_holds: bool,
+    answered: bool,
+    repro_ok: bool,
+    unsound: bool,
+    rule: str,
+    claim: bool,
+    witnessed: bool,
+) -> str:
+    if met:
+        return "met"
+    if rule_holds:
+        return "outside-iso-c"
+    if not answered:
+        return "not-answered"
+    if not repro_ok:
+        return "reproducer-differs"
+    if unsound:
+        return "unsound-model"
+    if rule not in ("run-violates", "closed-false", "two-runs"):
+        return "no-generated-rule"
+    if not claim:
+        return "no-claim"
+    if not witnessed:
+        return "no-witness"
+    return "witness-fails"
 
 
 def reach_of_row(case: dict[str, Any]) -> tuple[str, list[str]]:

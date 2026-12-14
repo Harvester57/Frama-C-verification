@@ -2971,7 +2971,7 @@
    "formula": "hand-written catalog rows whose matched ledger rows all carry the same computed classification",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 167
+   "value": 103
   },
   "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
    "formula": "field `pillars.compcert_cert.fc_certc_passed`",
@@ -4879,7 +4879,7 @@
    "formula": "rows whose impact and reachability come from the package runs of their issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 177
+   "value": 113
   },
   "defects.rows_from_a_case": {
    "formula": "rows written from a case of ledger/package_cases.toml, for an issue that no stage report lists",

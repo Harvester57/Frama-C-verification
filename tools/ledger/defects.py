@@ -467,11 +467,16 @@ def body_citation(names_by_issue: dict[int, set[str]], names: set[str]) -> int |
     return hits[0] if len(hits) == 1 else None
 
 
-def statement_names(root: Path, stage: str) -> set[str]:
+def statement_names(root: Path, stage: str, qualified: bool = False) -> set[str]:
+    """The names of the stage's Rocq statements; with `qualified`, also as `<file>.<name>` (the way an
+    issue body names `NegativeWitnesses.refute_x` of `rocq/NegativeWitnesses.v`)."""
     names: set[str] = set()
     for rel in ledgerlib.tracked_files(root, f"{stage}/rocq/*.v"):
+        module = Path(rel).stem
         for statement in ledgerlib.scan_statements(ledgerlib.strip_comments(ledgerlib.read_text(root / rel))):
             names.add(statement["name"])
+            if qualified:
+                names.add(f"{module}.{statement['name']}")
     return names
 
 
@@ -1026,7 +1031,7 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
             committed = manifest_entries(rules, json.loads(ledgerlib.read_text(root / stage / rules["manifest"])))
         folders = Folders(root, stage)
         statements = statement_names(root, stage)
-        statements_by_stage[stage] = statements
+        statements_by_stage[stage] = statement_names(root, stage, qualified=True)
         stage_run = (replayed.get("by_stage", {}).get(stage, {}) or {}).get("differential")
         records = []
         for path, rows in lists:
@@ -1316,7 +1321,13 @@ def totals_of(records: list[dict[str, Any]]) -> dict[str, Any]:
         "rows_with_a_concrete_execution": len(with_exec),
         "ub_clean": dict(sorted(Counter(str(r["reproducer"]["ub_clean"]) for r in with_exec).items())),
         "impact_computed": sum(1 for r in records if r["impact"]),
-        "rows_classified_by_the_package_runs": sum(1 for r in records if r["classification"]),
+        # Rows whose issue's cases compute an impact; a case that ran and decided nothing computes none.
+        "rows_classified_by_the_package_runs": sum(
+            1 for r in records if r["classification"] and r["classification"]["impacts"]
+        ),
+        "rows_whose_cases_compute_no_impact": sum(
+            1 for r in records if r["classification"] and not r["classification"]["impacts"]
+        ),
         "rows_written_from_a_package_case": sum(1 for r in records if r["issue_source"] == "package-case"),
         "claimed_labels": dict(
             sorted(

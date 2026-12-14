@@ -157,7 +157,7 @@ The [defect catalog](./docs/DEFECT_CATALOG.md) has `461` rows; `411` cite a GitH
 
 The failure class is the label this project gave each row. `upstream-filed` records that a report was packaged or filed upstream and says nothing about its acceptance.
 
-The ledger grades the rows of the stages' differential reports, which are not the catalog rows, and the rows written from a case of the package runs for an issue that no report lists (`2`). A row is `cli` when the ledger itself ran its reproducer and its control on stock Frama-C and each met an output that the stage commits, one of them being something the output must show. A row is `probe` when its stage's script was replayed, gave no source file to `frama-c`, and computes the mark of the row in a file that was read. An impact (soundness, crash, precision) and a reachability are computed for `177` rows, from the runs of [`ledger/package_runs.json`](./ledger/package_runs.json) for their issue; no other row has one.
+The ledger grades the rows of the stages' differential reports, which are not the catalog rows, and the rows written from a case of the package runs for an issue that no report lists (`2`). A row is `cli` when the ledger itself ran its reproducer and its control on stock Frama-C and each met an output that the stage commits, one of them being something the output must show. A row is `probe` when its stage's script was replayed, gave no source file to `frama-c`, and computes the mark of the row in a file that was read. An impact (soundness, crash, precision) and a reachability are computed for `113` rows, from the runs of [`ledger/package_runs.json`](./ledger/package_runs.json) for their issue; no other row has one.
 
 | Evidence on record | Rows of the ledger |
 | :--- | ---: |

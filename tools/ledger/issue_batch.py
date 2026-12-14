@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """The GitHub batch of Phase 3 step 8: labels, root-cause dedup and evidence blocks. Dry run by default.
 
-    python tools/ledger/issue_batch.py --out PLAN.json            # read GitHub, write the plan, post nothing
-    python tools/ledger/issue_batch.py --apply --plan PLAN.json   # owner-approved batch only: post, then read back
+    python tools/ledger/issue_batch.py --out PLAN.json [--skip closures,unconfirmed,bodies]
+    python tools/ledger/issue_batch.py --apply --plan PLAN.json     # owner-approved batch only
 
 The plan is computed from the committed ledger and the issues as GitHub has them now (read with `gh`):
 
 - labels: every issue of `ledger/issues.json` gets exactly the `evidence:*`, `reach:*` and `impact:*`
   labels the ledger computes for it (`labels`), and loses any other label of those three families;
 - `soundness`: removed from every issue whose computed impact is not `soundness`. It is never added;
-- `unconfirmed`: added where `soundness` is removed and the ledger does not confirm the issue;
+- `unconfirmed`: an open issue carries it exactly when the ledger does not confirm the issue;
 - taxonomy: every label of the enums of `ledger/schema/defect.json` that the repository lacks is created,
   with `unconfirmed` when the plan uses it;
 - dedup: the closures of `ledger/issue_dedup.json` (`tools/ledger/dedup_sites.py`), each closed as a
@@ -17,9 +17,11 @@ The plan is computed from the committed ledger and the issues as GitHub has them
 - bodies: the evidence block of `render_issue_evidence.py` is appended to, or replaces the block of, every
   issue the ledger covers.
 
-`--apply` computes the plan again from GitHub, refuses to run when it differs from PLAN.json, posts it,
-and then reads every issue back: the batch has succeeded when a new plan has no action left and the
-number of issues carrying `soundness` equals the ledger's count of issues whose impact is `soundness`.
+`--skip` leaves out whole kinds of action, so that an approval can exclude them. `--apply` computes the
+plan again from GitHub and runs only when every action left is one of PLAN.json (a run stopped half way
+resumes with the same PLAN.json); a write refused for its rate is retried after a pause. It then reads
+every issue back: the batch has succeeded when a new plan has no action left and the number of issues
+carrying `soundness` equals the ledger's count of issues whose impact is `soundness`.
 """
 
 from __future__ import annotations
@@ -60,10 +62,26 @@ DESCRIPTIONS = {
 }
 COLORS = {"evidence:": "0E8A16", "reach:": "1D76DB", "impact:": "B60205", "unconfirmed": "D4C5F9"}
 PAUSE_SECONDS = 1.0
+KINDS = ("closures", "unconfirmed", "bodies")
+RATE = ("rate limit", "secondary rate", "HTTP 403", "HTTP 429", "submitted too quickly", "timeout", "HTTP 502")
 
 
 def gh(args: list[str]) -> str:
     return subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
+def gh_write(args: list[str], attempts: int = 6) -> None:
+    """One write, retried after a growing pause when GitHub refuses it for its rate."""
+    for attempt in range(attempts):
+        try:
+            gh(args)
+            time.sleep(PAUSE_SECONDS)
+            return
+        except subprocess.CalledProcessError as error:
+            text = (error.stderr or "") + (error.stdout or "")
+            if attempt + 1 == attempts or not any(mark in text for mark in RATE):
+                raise
+            time.sleep(min(60 * 2**attempt, 900))
 
 
 def read_github() -> dict[str, Any]:
@@ -102,7 +120,7 @@ def taxonomy() -> list[str]:
     return [f"{family}:{value}" for family, values in issue_classes.TAXONOMY.items() for value in values]
 
 
-def plan(data: dict[str, Any], live: dict[str, Any]) -> dict[str, Any]:
+def plan(data: dict[str, Any], live: dict[str, Any], skip: tuple[str, ...] = ()) -> dict[str, Any]:
     """The actions that bring GitHub to the ledger. A pure function of the ledger and GitHub's state."""
     computed = data["issues"]
     dedup = data["dedup"]
@@ -123,29 +141,36 @@ def plan(data: dict[str, Any], live: dict[str, Any]) -> dict[str, Any]:
         remove = sorted(have_family - want_family)
         if "soundness" in have and not entry["soundness"]:
             remove.append("soundness")
+        if "unconfirmed" not in skip and issue["state"] == "OPEN":
             if not entry["confirmed"] and "unconfirmed" not in have:
                 add.append("unconfirmed")
+            elif entry["confirmed"] and "unconfirmed" in have:
+                remove.append("unconfirmed")
         assert "soundness" not in add
         action: dict[str, Any] = {}
         if add:
             action["add"] = sorted(add)
         if remove:
             action["remove"] = sorted(remove)
-        if number in covered:
+        if number in covered and "bodies" not in skip:
             block = render_issue_evidence.render(number, data)
             body = render_issue_evidence.apply_block(issue["body"], block)
             if body != issue["body"]:
                 action["body"] = "replace" if render_issue_evidence.BLOCK.search(issue["body"]) else "append"
                 action["body_text"] = body
         closure = closures.get(number)
-        if closure and issue["state"] == "OPEN":
+        if closure and issue["state"] == "OPEN" and "closures" not in skip:
+            lines = closure.get("lines") or {}
+            refs = ", ".join(
+                f"#{n} lines {lo}-{hi}" for n, (lo, hi) in sorted(lines.items(), key=lambda kv: int(kv[0]))
+            )
             action["close"] = {
                 "duplicate_of": closure["duplicate_of"],
                 "comment": (
-                    f"Duplicate of #{closure['duplicate_of']}: both name the upstream site "
-                    f"`{closure['file']}`, `{closure['function']}` (upstream commit "
-                    f"{str(dedup.get('commit'))[:10]}), and AGENTS.md Section 1 keeps one issue per root cause. "
-                    "The rows of this issue stay in the ledger as symptoms of that site."
+                    f"Closed as a duplicate of #{closure['duplicate_of']}: the first upstream reference of both "
+                    f"bodies resolves to `{closure['file']}`, function `{closure['function']}`, at overlapping lines "
+                    f"({refs}; upstream commit {str(dedup.get('commit'))[:10]}), and AGENTS.md Section 1 keeps one "
+                    "issue per root cause. The rows of this issue stay in the ledger as symptoms of that site."
                 ),
             }
         if action:
@@ -162,6 +187,7 @@ def plan(data: dict[str, Any], live: dict[str, Any]) -> dict[str, Any]:
     carrying_after = sorted(n for n, labels in after.items() if "soundness" in labels)
     return {
         "repository": REPOSITORY,
+        "skipped": sorted(skip),
         "create_labels": create,
         "actions": actions,
         "not_in_ledger": not_in_ledger,
@@ -172,6 +198,7 @@ def plan(data: dict[str, Any], live: dict[str, Any]) -> dict[str, Any]:
             "label_removals": sum(len(a.get("remove", [])) for a in actions.values()),
             "soundness_removed": sum("soundness" in a.get("remove", []) for a in actions.values()),
             "unconfirmed_added": sum("unconfirmed" in a.get("add", []) for a in actions.values()),
+            "unconfirmed_removed": sum("unconfirmed" in a.get("remove", []) for a in actions.values()),
             "bodies_appended": sum(a.get("body") == "append" for a in actions.values()),
             "bodies_replaced": sum(a.get("body") == "replace" for a in actions.values()),
             "closures": sum("close" in a for a in actions.values()),
@@ -200,10 +227,29 @@ def without_text(result: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def within(fresh: dict[str, Any], approved: dict[str, Any]) -> bool:
+    """Every action left in the fresh plan is one of the approved plan (both without the body texts)."""
+    if fresh["skipped"] != approved["skipped"] or not set(fresh["create_labels"]) <= set(approved["create_labels"]):
+        return False
+    for number, action in fresh["actions"].items():
+        mine = approved["actions"].get(number)
+        if mine is None:
+            return False
+        if not set(action.get("add", [])) <= set(mine.get("add", [])):
+            return False
+        if not set(action.get("remove", [])) <= set(mine.get("remove", [])):
+            return False
+        if "body_sha256" in action and action["body_sha256"] != mine.get("body_sha256"):
+            return False
+        if "close" in action and action["close"] != mine.get("close"):
+            return False
+    return True
+
+
 def apply(result: dict[str, Any]) -> None:
     for name in result["create_labels"]:
         family = next((f for f in COLORS if name.startswith(f)), "unconfirmed")
-        gh(
+        gh_write(
             [
                 "label",
                 "create",
@@ -216,7 +262,6 @@ def apply(result: dict[str, Any]) -> None:
                 DESCRIPTIONS.get(name, "Computed by the ledger"),
             ]
         )
-        time.sleep(PAUSE_SECONDS)
     for number, action in sorted(result["actions"].items(), key=lambda kv: int(kv[0])):
         args = ["issue", "edit", number, "--repo", REPOSITORY]
         if action.get("add"):
@@ -229,14 +274,14 @@ def apply(result: dict[str, Any]) -> None:
                 handle.write(action["body_text"])
                 body_file = handle.name
             args += ["--body-file", body_file]
-        if len(args) > 5:
-            gh(args)
-            time.sleep(PAUSE_SECONDS)
-        if body_file:
-            Path(body_file).unlink()
+        try:
+            if len(args) > 5:
+                gh_write(args)
+        finally:
+            if body_file:
+                Path(body_file).unlink()
         if "close" in action:
-            gh(["issue", "comment", number, "--repo", REPOSITORY, "--body", action["close"]["comment"]])
-            gh(
+            gh_write(
                 [
                     "issue",
                     "close",
@@ -245,33 +290,42 @@ def apply(result: dict[str, Any]) -> None:
                     REPOSITORY,
                     "--duplicate-of",
                     str(action["close"]["duplicate_of"]),
+                    "--comment",
+                    action["close"]["comment"],
                 ]
             )
-            time.sleep(PAUSE_SECONDS)
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--out", type=Path, help="write the plan (with the new bodies) here")
+    parser.add_argument("--skip", default="", help=f"comma-separated kinds of action to leave out: {', '.join(KINDS)}")
     parser.add_argument("--apply", action="store_true", help="post the plan: owner-approved batch only")
-    parser.add_argument("--plan", type=Path, help="with --apply: the dry run's plan, which must still hold")
+    parser.add_argument("--plan", type=Path, help="with --apply: the approved dry run's plan")
     args = parser.parse_args(argv)
     data = render_issue_evidence.load()
-    result = plan(data, read_github())
+    if args.apply:
+        if not args.plan:
+            parser.error("--apply needs --plan, the output of a dry run")
+        approved = json.loads(args.plan.read_text(encoding="utf-8"))
+        skip = tuple(approved["skipped"])
+    else:
+        skip = tuple(sorted(k for k in args.skip.split(",") if k))
+        unknown = set(skip) - set(KINDS)
+        if unknown:
+            parser.error(f"unknown kinds to skip: {sorted(unknown)}")
+    result = plan(data, read_github(), skip)
     if not args.apply:
         if args.out:
             args.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         print(summary(result))
         print("dry run: nothing was posted")
         return 0
-    if not args.plan:
-        parser.error("--apply needs --plan, the output of a dry run")
-    approved = json.loads(args.plan.read_text(encoding="utf-8"))
-    if without_text(approved) != without_text(result):
+    if not within(without_text(result), without_text(approved)):
         print("GitHub or the ledger changed since the dry run: run it again and have the new plan approved.")
         return 1
     apply(result)
-    after = plan(data, read_github())
+    after = plan(data, read_github(), skip)
     print(summary(after))
     left = after["totals"]["issues_with_an_action"] or after["create_labels"]
     if left or not after["totals"]["counts_equal_after"]:
