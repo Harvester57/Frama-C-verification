@@ -54,7 +54,7 @@
 ## 5. Parallel Worktrees & Multi-Agent Handoffs
 
 - Develop every new domain or isolated stage on a dedicated branch (`feat/<domain>-verified`) inside a sibling git worktree (`../Frama-C-Verification-<slug>`) branched from `main`.
-- Maintain strict zero file overlap on feature worktree branches: do **not** edit any sibling `*-verified/` directory, root `README.md`, root `pyproject.toml`, or the defect cases of `ledger/` (`ledger/package_cases.toml`, `ledger/package_runs.json`, `tools/ledger/package_harness/`) on a feature branch; perform root integration only on `main` when merging. The only `ledger/` files a feature branch writes are those Section 3 names for its own stage (`stages.toml`, `scope.toml`, the extraction files, `replay.json`) and those `build_ledger.py` and `render_docs.py` regenerate.
+- Maintain strict zero file overlap on feature worktree branches: do **not** edit any sibling `*-verified/` directory, root `README.md`, root `pyproject.toml`, or the defect cases of `ledger/` (`ledger/package_cases.toml`, `ledger/package_runs.json`, `tools/ledger/package_harness/`) on a feature branch; perform root integration only on `main` when merging.
 - Alignment work ([`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md)) uses `align/<phase>` branches. They may make mechanical cross-stage edits, but only while no feature branch is open.
 - When drafting handoff prompts for **Claude/Opus**, do **not** use `/swarm` (unsupported by Opus); instruct it to create and work inside its own git worktree directly. Reserve `/swarm` for Antigravity sessions.
 
