@@ -14,6 +14,7 @@ A category is the ledger's computed impact of the issues named (`ledger/defects/
 
 The files are written by `python tools/ledger/render_docs.py`, which also renders the summary and the
 unattributed outputs into docs/TEST_ORACLE_ATTRIBUTION.md; `render_docs.py --check` fails when they are stale.
+The layer reports read the files, and only them, through dropin-integration/ptests_allowlist.py.
 """
 
 from __future__ import annotations
@@ -243,26 +244,3 @@ def classification_files(root: Path) -> dict[str, str]:
         for name, layer in data["layers"].items()
         if (root / "dropin-integration" / name).is_dir()
     }
-
-
-def allowlist(root: Path, layer: str) -> dict[str, dict[str, str]]:
-    """What the layer reports of dropin-integration used as their allowlist, rebuilt from the classification files:
-    every case with an attributed change at a Tier 1 step up to the end of the layer's stack, in the two buckets the
-    reports count. soundness_fix holds a change whose computed impact is soundness; precision holds every other
-    attributed change, most of them "not computed". A change that no former list credits is left out, so a report
-    counts it as unexpected."""
-    files = {
-        p.parent.name: json.loads(read_text(p))
-        for p in sorted((root / "dropin-integration").glob("*/ptests_classification.json"))
-    }
-    upto = files[files[layer]["tier1"]["stack_ends_at"]]["tier1"]["step"]
-    out: dict[str, dict[str, str]] = {}
-    for name, data in sorted(files.items(), key=lambda kv: kv[1]["tier1"]["step"] or 0):
-        step = data["tier1"]["step"]
-        if step is None or step > upto:
-            continue
-        for key, e in data["classifications"].items():
-            if e["attribution"] != "none":
-                bucket = "soundness_fix" if e["category"] == "soundness" else "precision"
-                out[key] = {"category": bucket, "reason": e["reason"], "layer": name}
-    return out

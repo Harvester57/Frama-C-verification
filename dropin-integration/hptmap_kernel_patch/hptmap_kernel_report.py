@@ -285,12 +285,10 @@ def _test_key_from_result_path(rel_path: str) -> str:
 def _compare_ptests(native_tgz: Path, patched_tgz: Path, cls_path: Path) -> dict[str, Any]:
     nat = _read_ptests_tar(native_tgz)
     pat = _read_ptests_tar(patched_tgz)
-    sys.path.insert(0, str(cls_path.resolve().parents[2] / "tools" / "ledger"))
-    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+    sys.path.insert(0, str(cls_path.resolve().parents[1]))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
 
-    classification: dict[str, dict[str, str]] = attribution.allowlist(
-        cls_path.resolve().parents[2], cls_path.parent.name
-    )
+    classification: dict[str, dict[str, str]] = ptests_allowlist.allowlist(cls_path.parent.name, cls_path.resolve().parents[1])
 
     # Compare per-test across all .res.log / .err.log files
     nat_by_test: dict[str, dict[str, bytes]] = {}

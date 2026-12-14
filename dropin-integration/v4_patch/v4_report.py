@@ -192,12 +192,10 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
     pat_replay = json.loads((pat / "v4_replay.json").read_text(encoding="utf-8"))
     v4_sum = summarize_v4_replay(nat_replay["cases"], pat_replay["cases"])
 
-    ne_cls_p = root / "dropin-integration" / "non_eva_patch" / "ptests_classification.json"
-    v4_cls_p = root / "dropin-integration" / "v4_patch" / "ptests_classification.json"
-    sys.path.insert(0, str(root / "tools" / "ledger"))
-    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+    sys.path.insert(0, str(root / "dropin-integration"))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
 
-    classification = attribution.allowlist(root, "v4_patch")
+    classification = ptests_allowlist.allowlist("v4_patch", root / "dropin-integration")
 
     fn = _read_tgz(nat / "native-results.tgz")
     fp = _read_tgz(pat / "patched-results.tgz")

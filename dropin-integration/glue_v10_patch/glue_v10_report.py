@@ -1132,11 +1132,11 @@ def compare_ptests(
 ) -> dict[str, Any]:
     nat = extract_tar_members(nat_tgz)
     pat = extract_tar_members(pat_tgz)
-    sys.path.insert(0, str(cls_path.resolve().parents[2] / "tools" / "ledger"))
-    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+    sys.path.insert(0, str(cls_path.resolve().parents[1]))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
 
     classifications: dict[str, dict[str, Any]] = dict(
-        attribution.allowlist(cls_path.resolve().parents[2], cls_path.parent.name)
+        ptests_allowlist.allowlist(cls_path.parent.name, cls_path.resolve().parents[1])
     )
 
     def test_key(member: str) -> str:

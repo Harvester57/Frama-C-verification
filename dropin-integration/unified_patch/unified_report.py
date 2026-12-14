@@ -738,10 +738,10 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
     comp = json.loads((run / "composition_check.json").read_text(encoding="utf-8"))
     k_expect = _load_kernel_expect(root)
     eng_expect = _load_engine_expect(root)
-    sys.path.insert(0, str(root / "tools" / "ledger"))
-    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+    sys.path.insert(0, str(root / "dropin-integration"))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
 
-    classification = {**eng_expect["ptests_classification"], **attribution.allowlist(root, "unified_patch")}
+    classification = {**eng_expect["ptests_classification"], **ptests_allowlist.allowlist("unified_patch", root / "dropin-integration")}
 
     domains_help = (uni / "domains_help.txt").read_text(encoding="utf-8")
     registered = sorted(d for d in EXPECTED_VERIFIED_DOMAINS if d in domains_help)

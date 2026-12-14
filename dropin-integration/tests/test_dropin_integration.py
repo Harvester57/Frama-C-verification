@@ -80,12 +80,11 @@ def load(path: Path) -> Any:
 
 
 def _allowlist(layer: str) -> dict[str, dict[str, str]]:
-    """The allowlist of a layer's stack, generated from the ablation records (tools/ledger/attribution.py)."""
-    root = Path(__file__).resolve().parents[2]
-    sys.path.insert(0, str(root / "tools" / "ledger"))
-    import attribution
+    """The allowlist of a layer's stack, read from the generated classification files (ptests_allowlist.py)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import ptests_allowlist
 
-    return attribution.allowlist(root, layer)
+    return ptests_allowlist.allowlist(layer)
 
 
 @pytest.mark.unit

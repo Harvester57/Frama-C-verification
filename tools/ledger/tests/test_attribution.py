@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -90,20 +89,3 @@ def test_the_classification_files_are_the_generated_ones() -> None:
     assert sorted(generated) == committed
     for path, text in generated.items():
         assert ledgerlib.read_text(ROOT / path) == text, f"{path}: run python tools/ledger/render_docs.py"
-
-
-@pytest.mark.unit
-def test_an_allowlist_holds_the_attributed_changes_of_its_stack() -> None:
-    files = {p.split("/")[1]: json.loads(t) for p, t in attribution.classification_files(ROOT).items()}
-    for layer, data in files.items():
-        upto = files[data["tier1"]["stack_ends_at"]]["tier1"]["step"]
-        expected = {
-            key
-            for other in files.values()
-            if other["tier1"]["step"] is not None and other["tier1"]["step"] <= upto
-            for key, entry in other["classifications"].items()
-            if entry["attribution"] != "none"
-        }
-        allow = attribution.allowlist(ROOT, layer)
-        assert set(allow) == expected, layer
-        assert {v["category"] for v in allow.values()} <= {"soundness_fix", "precision"}

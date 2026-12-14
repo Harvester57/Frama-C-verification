@@ -138,7 +138,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": " belong to a case that a former list names,   by none.   cases have result logs that differ from the upstream base;   cram test differs, named by   generated outputs differ:   of them are named by a former list and   to a case that none names, and   to no case.  cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch reproducers/expect.json unified_patch v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
+    "identifiers": "cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
    }
   },
   "attribution.identifiers.oracle-mismatch": {
@@ -146,7 +146,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": " name a case that changes at a step whose list also names it (a list that repeats earlier layers' entries), and  #140 cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch non_eva_patch plugins/aorai/tests/ya/test_factorial.0 plugins/e-acsl/tests/acsl-rte/gen_rte.0.c plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c plugins/e-acsl/tests/arith/gen_rationals.0.c plugins/e-acsl/tests/arith/neg_rte_int.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/gen_issue-eacsl-172.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/gen_functions.0.c plugins/e-acsl/tests/constructs/gen_let.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/format/gen_printf.0.c plugins/e-acsl/tests/format/printf.0 plugins/e-acsl/tests/libc/gen_str.0.c plugins/e-acsl/tests/libc/str.0 plugins/eva/tests/builtins/memchr.0 plugins/eva/tests/builtins/memset.0 plugins/eva/tests/builtins/strchr.0 plugins/eva/tests/builtins/strlen.0 plugins/eva/tests/builtins/strnlen2.0 plugins/eva/tests/builtins/wcslen.0 plugins/eva/tests/float/backward_cast_infinity.0 plugins/eva/tests/float/const.0 plugins/eva/tests/float/conv.0 plugins/eva/tests/float/div.0 plugins/eva/tests/numerors/numerors.0 plugins/eva/tests/secure_flow/loop3.0 plugins/eva/tests/secure_flow/loop4.0 plugins/eva/tests/secure_flow/loop5.0 plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/alias.5 plugins/eva/tests/value/cast.0 plugins/eva/tests/value/deep_conditionals.0 plugins/eva/tests/value/equality.0 plugins/eva/tests/value/gauges.0 plugins/eva/tests/value/local.0 plugins/eva/tests/value/multi_taint.0 plugins/eva/tests/value/overflow_cast_float_int.0 plugins/eva/tests/value/ptr_relation.1 plugins/eva/tests/value/ptr_relation.2 plugins/eva/tests/value/small_conditionals.0 plugins/eva/tests/value/summary.3 plugins/eva/tests/value/taint.0 plugins/impact/tests/impact/loop2.0 plugins/pdg/tests/pdg/top_pdg_input.0 plugins/rte/tests/basic/float_to_int.0 plugins/rte/tests/basic/precond.0 plugins/rte/tests/manual/float.0 plugins/wp/tests/wp_tip/split.0 tests/libc/float_gcc_builtins.3 tests/libc/float_gcc_builtins.4 tests/libc/string_c.0 tests/misc/booleans.0 tests/misc/help-messages.8 tests/pretty_printing/annotations.0 tests/spec/abrupt.0 tests/spec/behavior_assert.0 tests/spec/bts0283.0 tests/spec/statement_behavior.0 v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
+    "identifiers": "cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch non_eva_patch plugins/aorai/tests/ya/test_factorial.0 plugins/e-acsl/tests/acsl-rte/gen_rte.0.c plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c plugins/e-acsl/tests/arith/gen_rationals.0.c plugins/e-acsl/tests/arith/neg_rte_int.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/gen_issue-eacsl-172.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/gen_functions.0.c plugins/e-acsl/tests/constructs/gen_let.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/format/gen_printf.0.c plugins/e-acsl/tests/format/printf.0 plugins/e-acsl/tests/libc/gen_str.0.c plugins/e-acsl/tests/libc/str.0 plugins/eva/tests/builtins/memchr.0 plugins/eva/tests/builtins/memset.0 plugins/eva/tests/builtins/strchr.0 plugins/eva/tests/builtins/strlen.0 plugins/eva/tests/builtins/strnlen2.0 plugins/eva/tests/builtins/wcslen.0 plugins/eva/tests/float/backward_cast_infinity.0 plugins/eva/tests/float/const.0 plugins/eva/tests/float/conv.0 plugins/eva/tests/float/div.0 plugins/eva/tests/numerors/numerors.0 plugins/eva/tests/secure_flow/loop3.0 plugins/eva/tests/secure_flow/loop4.0 plugins/eva/tests/secure_flow/loop5.0 plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/alias.5 plugins/eva/tests/value/cast.0 plugins/eva/tests/value/deep_conditionals.0 plugins/eva/tests/value/equality.0 plugins/eva/tests/value/gauges.0 plugins/eva/tests/value/local.0 plugins/eva/tests/value/multi_taint.0 plugins/eva/tests/value/overflow_cast_float_int.0 plugins/eva/tests/value/ptr_relation.1 plugins/eva/tests/value/ptr_relation.2 plugins/eva/tests/value/small_conditionals.0 plugins/eva/tests/value/summary.3 plugins/eva/tests/value/taint.0 plugins/impact/tests/impact/loop2.0 plugins/pdg/tests/pdg/top_pdg_input.0 plugins/rte/tests/basic/float_to_int.0 plugins/rte/tests/basic/precond.0 plugins/rte/tests/manual/float.0 plugins/wp/tests/wp_tip/split.0 tests/libc/float_gcc_builtins.3 tests/libc/float_gcc_builtins.4 tests/libc/string_c.0 tests/misc/booleans.0 tests/misc/help-messages.8 tests/pretty_printing/annotations.0 tests/spec/abrupt.0 tests/spec/behavior_assert.0 tests/spec/bts0283.0 tests/spec/statement_behavior.0 v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
    }
   },
   "attribution.identifiers.oracle-run": {
@@ -154,7 +154,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": " differing (  differing, and   generated outputs,   in   result logs,   upstream test suites ran at every step. Left out:  438c6df4c2 9cc2d11373 bf6e752019 cil_acsl_full_v8_patch d3b2d077af engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch sha256:4df42b12398b upstream-9cc2d11373 v4_patch v5_patch v6_patch verified-main wp_full_v8_patch wp_gap_v9_patch"
+    "identifiers": "438c6df4c2 9cc2d11373 bf6e752019 cil_acsl_full_v8_patch d3b2d077af engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch upstream-9cc2d11373 v4_patch v5_patch v6_patch verified-main wp_full_v8_patch wp_gap_v9_patch"
    }
   },
   "attribution.identifiers.oracle-tier2": {
@@ -162,7 +162,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": " cases that differ at the last step. Its hunks are found through the rows of [  in the same image, on the last Tier 1 step (tree   of its   plug-ins;   | kept, added by a layer:   | layer-attributed (entangled hunks) |  |  |  |  |  | #97, #101; kept, added by a layer:   | run |  #100 #101 #127 #182 #205 #206 #207 #208 #243 #260 #262 #287 #288 #312 #314 #387 #396 #397 #398 #399 #401 #402 #403 #407 #409 #410 #411 #412 #413 #415 #48 #97 ). An issue is selected when its former entries credit it with at least "
+    "identifiers": "#100 #101 #127 #182 #205 #206 #207 #208 #243 #260 #262 #287 #288 #312 #314 #387 #396 #397 #398 #399 #401 #402 #403 #407 #409 #410 #411 #412 #413 #415 #48 #97"
    }
   },
   "attribution.identifiers.oracle-unattributed": {
@@ -12999,7 +12999,7 @@
    "recorded": "none"
   },
   "dropin-integration/**/*.md": {
-   "figures": 3658,
+   "figures": 3620,
    "files": 51,
    "flagged_wording": {
     "100%": 23,

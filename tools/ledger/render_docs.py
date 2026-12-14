@@ -1112,10 +1112,45 @@ def render_attribution(fig: Figures) -> dict[str, str]:
         "oracle-mismatch": "\n".join(mismatch),
         "oracle-follow-up": "\n".join(follow),
     }
-    # The digits of identifiers (case keys, outputs, issue numbers, commits) are not figures: register the
-    # identifiers each block copies from the records. A code span made of digits alone is not an identifier.
+    # The digits of identifiers (case keys, outputs, layer names, issue numbers, commits) are not figures. A code
+    # span or issue number of a block is registered only when the records hold it: a string of either record (a
+    # commit may be shortened), or an issue number of a former list or of a Tier 2 entry. Any other number in a
+    # block stays unregistered, and the inventory test rejects it.
+    record_strings: set[str] = set()
+    issue_refs: set[str] = set()
+
+    def walk(obj: Any, key: str = "") -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                record_strings.add(str(k))
+                walk(v, str(k))
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v, key)
+        elif isinstance(obj, str):
+            record_strings.add(obj)
+            issue_refs.update(re.findall(r"#\d+", obj))
+        elif (
+            isinstance(obj, int)
+            and not isinstance(obj, bool)
+            and key in ("issue", "entangled_with", "credited_issue_refs")
+        ):
+            issue_refs.add(f"#{obj}")
+
+    walk(t1)
+    walk(t2)
+    for per_layer in t1.get("file_issue_refs", {}).values():
+        issue_refs.update(f"#{n}" for ns in per_layer.values() for n in ns)
+    long = [x for x in record_strings if re.fullmatch(r"[0-9a-f]{12,}", x)]
+
+    def held(span: str) -> bool:
+        if span in record_strings or span in issue_refs:
+            return True
+        return bool(re.fullmatch(r"[0-9a-f]{7,}", span)) and any(x.startswith(span) for x in long)
+
     for block_id, text in blocks.items():
-        spans = set(re.findall(r"`([^`\n]*[A-Za-z_/:][^`\n]*)`", text)) | set(re.findall(r"#\d+", text))
+        found = set(re.findall(r"`([^`\n]*[A-Za-z_/:][^`\n]*)`", text)) | set(re.findall(r"#\d+", text))
+        spans = {x for x in found if held(x)}
         fig.record(
             f"attribution.identifiers.{block_id}",
             {"identifiers": " ".join(sorted(spans))},

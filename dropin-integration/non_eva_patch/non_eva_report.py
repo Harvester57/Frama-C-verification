@@ -1197,11 +1197,10 @@ def cmd_report(root: Path, run: Path, out_path: Path) -> int:
         )
 
     # Compare upstream ptests suites (RTE + WP)
-    cls_path = root / "dropin-integration" / "non_eva_patch" / "ptests_classification.json"
-    sys.path.insert(0, str(root / "tools" / "ledger"))
-    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+    sys.path.insert(0, str(root / "dropin-integration"))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
 
-    classification: dict[str, dict[str, str]] = attribution.allowlist(root, "non_eva_patch")
+    classification: dict[str, dict[str, str]] = ptests_allowlist.allowlist("non_eva_patch", root / "dropin-integration")
     nt, vt = _read_tgz(nat / "native-results.tgz"), _read_tgz(ver / "verified-results.tgz")
     by_case: dict[tuple[str, str], dict[str, bool]] = {}
     for k in set(nt) | set(vt):

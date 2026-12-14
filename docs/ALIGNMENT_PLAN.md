@@ -188,7 +188,7 @@ Everything not on the shortlist keeps its measured class. Its dummy-glue call si
 | S2 | Eight built-in Eva domains and their adapters under `dropin-integration/eva_plugins/` | Class `A2` (opt-in verified domains with zero native fallback), or `A1` if promoted to replace native domains; adapter work items fixed after the Phase 2 inventory |
 | S3 | `cil-clight-bridge` certificate checker (`feat/verified-clight-cfg-lowering` and `fix/cil-clight-glue-hardening` already merged) | end-to-end claim stated as a measured certification rate over ptests and the real-world corpus |
 
-Input for S1 from Phase 3 Step 7: in the Tier 1 ablation run of 2026-12-14 ([`./TEST_ORACLE_ATTRIBUTION.md`](./TEST_ORACLE_ATTRIBUTION.md)), the ptests wall time rises from about 95 s to about 330 s at `hptmap_kernel_patch`, a step that changes no test output, and stays there at most later steps. The cause is not investigated; S1 measures it before changing `Hptmap_core`.
+Input for S1 from Phase 3 Step 7: in the Tier 1 ablation run of 2026-12-14 ([`./TEST_ORACLE_ATTRIBUTION.md`](./TEST_ORACLE_ATTRIBUTION.md)), the ptests time rises at `hptmap_kernel_patch`, a step that changes no test output, and stays at that level at most later steps (the per-step times are in its Tier 1 table). The cause is not investigated; S1 measures it before changing `Hptmap_core`.
 
 Work per S1 core:
 

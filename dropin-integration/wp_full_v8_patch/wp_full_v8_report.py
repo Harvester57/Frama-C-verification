@@ -1318,10 +1318,10 @@ def compare_ptests(
 ) -> dict[str, Any]:
     nat = _extract_results_tar(native_tgz)
     pat = _extract_results_tar(patched_tgz)
-    sys.path.insert(0, str(cls_path.resolve().parents[2] / "tools" / "ledger"))
-    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+    sys.path.insert(0, str(cls_path.resolve().parents[1]))
+    import ptests_allowlist  # the allowlist of this layer's stack, read from the generated classification files
 
-    allow = attribution.allowlist(cls_path.resolve().parents[2], cls_path.parent.name)
+    allow = ptests_allowlist.allowlist(cls_path.parent.name, cls_path.resolve().parents[1])
     s_fixes_cfg: dict[str, str] = {k: v["reason"] for k, v in allow.items() if v["category"] == "soundness_fix"}
     p_diffs_cfg: dict[str, str] = {k: v["reason"] for k, v in allow.items() if v["category"] == "precision"}
 
