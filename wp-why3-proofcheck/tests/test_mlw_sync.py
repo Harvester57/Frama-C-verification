@@ -767,14 +767,16 @@ def test_unpromoted_membytes_and_host_drift_detection(tmp_path: Path) -> None:
     assert any(f.file == "membytes_le.mlw" and f.category == "sha256_drift" for f in report.findings)
     assert any(f.file == "membytes_be.mlw" and f.category == "sha256_drift" for f in report.findings)
 
-    # If the real live host repo exists on this machine, verify cfloat.mlw (#441) is synced clean
-    # and only un-promoted build-generated membytes_{le,be}.mlw (#282) remain flagged in source.
+    # If the real live host repo exists on this machine, verify it is synced clean: cfloat.mlw (#441)
+    # and, since frama-c-verified commit 5197cfaa1d promoted them into verified-main, the
+    # membytes_{le,be}.mlw (#282) as well.
     if DEFAULT_LIVE_HOST_MLW_DIR.is_dir():
         live_report = audit_live_host_mlw(DEFAULT_LIVE_HOST_MLW_DIR)
-        assert live_report.ok is False
-        live_files_with_errors = {f.file for f in live_report.findings}
-        assert "cfloat.mlw" not in live_files_with_errors
-        assert {"membytes_le.mlw", "membytes_be.mlw"} <= live_files_with_errors
+        assert not live_report.findings
+        assert live_report.ok is True
+        for fname in ("cfloat.mlw", "membytes_le.mlw", "membytes_be.mlw"):
+            assert live_report.per_file_summary[fname]["ok"] is True
+            assert live_report.per_file_summary[fname]["sha256_match"] is True
 
 
 @pytest.mark.unit
