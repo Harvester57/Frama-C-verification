@@ -1,0 +1,2038 @@
+{
+ "schema": 1,
+ "taken_on": "2026-12-14",
+ "rules": "Fixed before the run, from ledger/ablation.json and the inputs of its Tier 1 run:\n- Credit: a classification entry (at the source commit) credits issue N when its text contains #N. An\n  issue is selected when it is credited in the entries of at least 5 cases with an output (a log, or a\n  generated output whose case it is) that differs from the upstream base at the last Tier 1 step.\n- Location: the hook rows of ledger/hooks.json whose issue cell names #N. A code span of a row's upstream\n  file cell that names a file is a file; the spans after it, up to the next file, are its functions\n  (identifier before any parenthesis, after the last dot). A file is the changed path (base to last step)\n  that ends with the span; no match or more than one is recorded. A hunk of `git diff -U0` from the base\n  to the last step, in an upstream file of the issue, is the issue's when the issue names no function for\n  that file, or when the hunk's header or changed lines contain one of the names. Files the layers add\n  are not reverted.\n- Entangled: a hunk of the issue that another issue's row also claims (by the same rule). The issue is\n  then recorded as layer-attributed (entangled hunks), with the other issues, and not run. An issue with\n  no hook row, or no hunk found, is recorded as such and not run.\n- Run: the issue's hunks are reverted in the last step's tree (checked by tree hash), built, and the\n  suites of its credited cases are run. A control run of the last step's tree on the union of those suites\n  is compared with the Tier 1 logs of the last step.\n- Result per credited case, over its outputs (its logs and the generated outputs whose case it is, as\n  ablation.COMPARE_RULES defines them): back (all equal the base's, Tier 1 step 0), kept (all equal the\n  last step's) or other. Collateral: the other outputs of the suites run that differ from the last\n  step's; collateral_cram: the cram tests (ablation.COMPARE_RULES) whose output differs from the\n  control's.\n- Archives are unpacked with their members' times set to the time of unpacking, as in Tier 1.\n  plugins_lost and plugins_added compare a variant's installed plug-ins with the control's.",
+ "threshold": 5,
+ "image": {
+  "name": "framac-dropin-src:local",
+  "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+  "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a"
+ },
+ "target": "verified-main",
+ "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+ "base": "9cc2d1137356293066ac4a708266b283c1e7453f",
+ "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+ "base_tree": "e3dee16cc55a245228d74e9d40b046ed9e14c2ee",
+ "final_tree": "fd1a63b90c480a50a5e43f2a0b2e910ecc332ed2",
+ "control": {
+  "status": "ran",
+  "installed_plugins": 36,
+  "outputs": 266,
+  "differ_from_tier1_last_step": [],
+  "missing": []
+ },
+ "issues": [
+  {
+   "issue": 243,
+   "credited_cases": [
+    "plugins/eva/tests/builtins/memchr.0",
+    "plugins/eva/tests/builtins/memset.0",
+    "plugins/eva/tests/builtins/strchr.0",
+    "plugins/eva/tests/builtins/strlen.0",
+    "plugins/eva/tests/builtins/strnlen2.0",
+    "plugins/eva/tests/builtins/wcslen.0",
+    "plugins/eva/tests/float/const.0",
+    "plugins/eva/tests/float/conv.0",
+    "plugins/eva/tests/float/div.0",
+    "plugins/eva/tests/value/alias.5",
+    "plugins/eva/tests/value/cast.0",
+    "plugins/eva/tests/value/deep_conditionals.0",
+    "plugins/eva/tests/value/local.0",
+    "plugins/eva/tests/value/ptr_relation.1",
+    "plugins/eva/tests/value/ptr_relation.2",
+    "plugins/eva/tests/value/small_conditionals.0",
+    "tests/spec/bts0283.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "src/kernel/internals/typing/cabs2cil.ml": [
+     [
+      2809,
+      23
+     ],
+     [
+      2844,
+      2
+     ],
+     [
+      2850,
+      1
+     ],
+     [
+      2865,
+      2
+     ],
+     [
+      2882,
+      1
+     ],
+     [
+      2898,
+      29
+     ],
+     [
+      3428,
+      21
+     ],
+     [
+      5851,
+      76
+     ],
+     [
+      7490,
+      54
+     ],
+     [
+      7546,
+      2
+     ],
+     [
+      7882,
+      21
+     ],
+     [
+      7931,
+      14
+     ],
+     [
+      8457,
+      42
+     ],
+     [
+      8555,
+      54
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    205,
+    206,
+    207,
+    208
+   ],
+   "shared_hunks": {
+    "src/kernel/internals/typing/cabs2cil.ml": [
+     [
+      2809,
+      23
+     ],
+     [
+      2844,
+      2
+     ],
+     [
+      2850,
+      1
+     ],
+     [
+      2865,
+      2
+     ],
+     [
+      2882,
+      1
+     ],
+     [
+      2898,
+      29
+     ],
+     [
+      5851,
+      76
+     ],
+     [
+      7490,
+      54
+     ],
+     [
+      7546,
+      2
+     ],
+     [
+      7882,
+      21
+     ],
+     [
+      7931,
+      14
+     ],
+     [
+      8457,
+      42
+     ],
+     [
+      8555,
+      54
+     ]
+    ]
+   }
+  },
+  {
+   "issue": 412,
+   "credited_cases": [
+    "tests/libc/inttypes_h.0",
+    "tests/libc/inttypes_h.1",
+    "tests/libc/inttypes_h.2",
+    "tests/libc/inttypes_h.3",
+    "tests/libc/inttypes_h.4",
+    "tests/libc/inttypes_h.5",
+    "tests/libc/inttypes_h.6",
+    "tests/libc/inttypes_h.7",
+    "tests/variadic/known/scanf.0",
+    "tests/variadic/known/scanf.1",
+    "tests/variadic/known/scanf_loop.0",
+    "tests/variadic/known/scanf_wrong.0",
+    "tests/variadic/known/stdio_scan.0",
+    "tests/variadic/known/wchar.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "src/kernel/services/ast_transformations/variadic/standard.ml": [
+     [
+      12,
+      1
+     ],
+     [
+      393,
+      40
+     ],
+     [
+      493,
+      1
+     ],
+     [
+      552,
+      1
+     ],
+     [
+      564,
+      22
+     ],
+     [
+      587,
+      8
+     ],
+     [
+      596,
+      1
+     ],
+     [
+      600,
+      33
+     ],
+     [
+      722,
+      59
+     ],
+     [
+      794,
+      1
+     ],
+     [
+      851,
+      17
+     ],
+     [
+      908,
+      19
+     ],
+     [
+      928,
+      3
+     ]
+    ],
+    "src/kernel/services/ast_transformations/variadic/format_parser.ml": [
+     [
+      233,
+      8
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    413
+   ],
+   "shared_hunks": {
+    "src/kernel/services/ast_transformations/variadic/standard.ml": [
+     [
+      722,
+      59
+     ],
+     [
+      794,
+      1
+     ]
+    ],
+    "src/kernel/services/ast_transformations/variadic/format_parser.ml": []
+   }
+  },
+  {
+   "issue": 402,
+   "credited_cases": [
+    "plugins/eva/tests/float/alarms.0",
+    "plugins/eva/tests/float/alarms.1",
+    "plugins/eva/tests/float/alarms.2",
+    "plugins/eva/tests/float/parse.0",
+    "plugins/eva/tests/value/gauges.0",
+    "plugins/eva/tests/value/summary.3",
+    "plugins/rte/tests/basic/precond.0",
+    "tests/libc/float_gcc_builtins.3",
+    "tests/libc/float_gcc_builtins.4",
+    "tests/misc/booleans.0",
+    "tests/pretty_printing/binary_logic_op.0",
+    "tests/spec/conversion.0",
+    "tests/spec/float-acsl.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "src/kernel/services/ast_printing/cil_printer.ml": [
+     [
+      15,
+      58
+     ],
+     [
+      407,
+      3
+     ],
+     [
+      2600,
+      10
+     ],
+     [
+      2851,
+      1
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    409
+   ],
+   "shared_hunks": {
+    "src/kernel/services/ast_printing/cil_printer.ml": [
+     [
+      2600,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "issue": 397,
+   "credited_cases": [
+    "tests/libc/stdio_h.0",
+    "tests/variadic/erroneous/printf.0",
+    "tests/variadic/known/printf_garbled_mix.0",
+    "tests/variadic/known/printf_wrong_arity.0",
+    "tests/variadic/known/printf_wrong_pointers.0",
+    "tests/variadic/known/printf_wrong_types.0",
+    "tests/variadic/known/snprintf.0",
+    "tests/variadic/known/stdio_print.0",
+    "tests/variadic/known/swprintf.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "share/libc/stdio.h": [
+     [
+      89,
+      1
+     ],
+     [
+      106,
+      1
+     ],
+     [
+      375,
+      1
+     ],
+     [
+      402,
+      0
+     ],
+     [
+      405,
+      2
+     ],
+     [
+      415,
+      1
+     ],
+     [
+      417,
+      4
+     ],
+     [
+      428,
+      1
+     ],
+     [
+      430,
+      4
+     ],
+     [
+      444,
+      4
+     ],
+     [
+      451,
+      1
+     ],
+     [
+      453,
+      1
+     ],
+     [
+      455,
+      2
+     ],
+     [
+      460,
+      1
+     ],
+     [
+      462,
+      1
+     ],
+     [
+      464,
+      2
+     ],
+     [
+      518,
+      2
+     ],
+     [
+      705,
+      12
+     ],
+     [
+      727,
+      13
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    407
+   ],
+   "shared_hunks": {
+    "share/libc/stdio.h": [
+     [
+      89,
+      1
+     ],
+     [
+      106,
+      1
+     ],
+     [
+      375,
+      1
+     ],
+     [
+      402,
+      0
+     ],
+     [
+      405,
+      2
+     ],
+     [
+      415,
+      1
+     ],
+     [
+      417,
+      4
+     ],
+     [
+      428,
+      1
+     ],
+     [
+      430,
+      4
+     ],
+     [
+      444,
+      4
+     ],
+     [
+      451,
+      1
+     ],
+     [
+      453,
+      1
+     ],
+     [
+      455,
+      2
+     ],
+     [
+      460,
+      1
+     ],
+     [
+      462,
+      1
+     ],
+     [
+      464,
+      2
+     ],
+     [
+      518,
+      2
+     ],
+     [
+      705,
+      12
+     ],
+     [
+      727,
+      13
+     ]
+    ]
+   }
+  },
+  {
+   "issue": 399,
+   "credited_cases": [
+    "plugins/e-acsl/tests/format/fprintf.0",
+    "plugins/eva/tests/builtins/linked_list.0",
+    "plugins/eva/tests/builtins/linked_list.1",
+    "plugins/eva/tests/builtins/linked_list.2",
+    "plugins/wp/tests/wp_acsl/terminates_call_options.0",
+    "plugins/wp/tests/wp_acsl/terminates_call_options.1",
+    "tests/libc/inttypes_h2.0",
+    "tests/libc/stdlib_h.0",
+    "tests/libc/stdlib_h.1"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "share/libc/stdlib.h": [
+     [
+      89,
+      1
+     ],
+     [
+      93,
+      1
+     ],
+     [
+      100,
+      1
+     ],
+     [
+      116,
+      1
+     ],
+     [
+      120,
+      1
+     ],
+     [
+      126,
+      1
+     ],
+     [
+      142,
+      1
+     ],
+     [
+      146,
+      1
+     ],
+     [
+      153,
+      1
+     ],
+     [
+      174,
+      1
+     ],
+     [
+      177,
+      1
+     ],
+     [
+      180,
+      1
+     ],
+     [
+      182,
+      14
+     ],
+     [
+      255,
+      1
+     ],
+     [
+      258,
+      1
+     ],
+     [
+      261,
+      1
+     ],
+     [
+      263,
+      14
+     ],
+     [
+      336,
+      1
+     ],
+     [
+      339,
+      1
+     ],
+     [
+      342,
+      1
+     ],
+     [
+      344,
+      14
+     ],
+     [
+      417,
+      1
+     ],
+     [
+      420,
+      1
+     ],
+     [
+      423,
+      1
+     ],
+     [
+      425,
+      14
+     ],
+     [
+      555,
+      2
+     ],
+     [
+      572,
+      2
+     ],
+     [
+      589,
+      2
+     ],
+     [
+      892,
+      2
+     ],
+     [
+      1073,
+      2
+     ],
+     [
+      1079,
+      1
+     ],
+     [
+      1086,
+      2
+     ],
+     [
+      1109,
+      1
+     ],
+     [
+      1122,
+      1
+     ],
+     [
+      1135,
+      1
+     ],
+     [
+      1149,
+      1
+     ]
+    ],
+    "share/libc/inttypes.h": [
+     [
+      252,
+      1
+     ],
+     [
+      271,
+      1
+     ],
+     [
+      274,
+      1
+     ],
+     [
+      277,
+      12
+     ],
+     [
+      290,
+      3
+     ],
+     [
+      350,
+      1
+     ],
+     [
+      353,
+      1
+     ],
+     [
+      356,
+      12
+     ],
+     [
+      369,
+      3
+     ],
+     [
+      429,
+      1
+     ],
+     [
+      432,
+      1
+     ],
+     [
+      435,
+      12
+     ],
+     [
+      448,
+      3
+     ],
+     [
+      508,
+      1
+     ],
+     [
+      511,
+      1
+     ],
+     [
+      514,
+      12
+     ],
+     [
+      527,
+      3
+     ]
+    ],
+    "share/libc/wchar.h": [
+     [
+      305,
+      1
+     ],
+     [
+      308,
+      1
+     ],
+     [
+      311,
+      12
+     ],
+     [
+      324,
+      3
+     ],
+     [
+      384,
+      1
+     ],
+     [
+      387,
+      1
+     ],
+     [
+      390,
+      12
+     ],
+     [
+      403,
+      3
+     ],
+     [
+      463,
+      1
+     ],
+     [
+      466,
+      1
+     ],
+     [
+      469,
+      12
+     ],
+     [
+      482,
+      3
+     ],
+     [
+      542,
+      1
+     ],
+     [
+      545,
+      1
+     ],
+     [
+      548,
+      12
+     ],
+     [
+      561,
+      3
+     ],
+     [
+      659,
+      2
+     ],
+     [
+      666,
+      2
+     ],
+     [
+      790,
+      2
+     ],
+     [
+      797,
+      2
+     ],
+     [
+      807,
+      1
+     ],
+     [
+      815,
+      1
+     ],
+     [
+      837,
+      1
+     ],
+     [
+      849,
+      1
+     ],
+     [
+      854,
+      2
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    401,
+    403,
+    407
+   ],
+   "shared_hunks": {
+    "share/libc/stdlib.h": [
+     [
+      89,
+      1
+     ],
+     [
+      93,
+      1
+     ],
+     [
+      100,
+      1
+     ],
+     [
+      116,
+      1
+     ],
+     [
+      120,
+      1
+     ],
+     [
+      126,
+      1
+     ],
+     [
+      142,
+      1
+     ],
+     [
+      146,
+      1
+     ],
+     [
+      153,
+      1
+     ],
+     [
+      174,
+      1
+     ],
+     [
+      177,
+      1
+     ],
+     [
+      180,
+      1
+     ],
+     [
+      182,
+      14
+     ],
+     [
+      255,
+      1
+     ],
+     [
+      258,
+      1
+     ],
+     [
+      261,
+      1
+     ],
+     [
+      263,
+      14
+     ],
+     [
+      336,
+      1
+     ],
+     [
+      339,
+      1
+     ],
+     [
+      342,
+      1
+     ],
+     [
+      344,
+      14
+     ],
+     [
+      417,
+      1
+     ],
+     [
+      420,
+      1
+     ],
+     [
+      423,
+      1
+     ],
+     [
+      425,
+      14
+     ],
+     [
+      555,
+      2
+     ],
+     [
+      572,
+      2
+     ],
+     [
+      589,
+      2
+     ],
+     [
+      892,
+      2
+     ],
+     [
+      1073,
+      2
+     ],
+     [
+      1079,
+      1
+     ],
+     [
+      1086,
+      2
+     ],
+     [
+      1109,
+      1
+     ],
+     [
+      1122,
+      1
+     ],
+     [
+      1135,
+      1
+     ],
+     [
+      1149,
+      1
+     ]
+    ],
+    "share/libc/inttypes.h": [
+     [
+      252,
+      1
+     ],
+     [
+      271,
+      1
+     ],
+     [
+      274,
+      1
+     ],
+     [
+      277,
+      12
+     ],
+     [
+      290,
+      3
+     ],
+     [
+      350,
+      1
+     ],
+     [
+      353,
+      1
+     ],
+     [
+      356,
+      12
+     ],
+     [
+      369,
+      3
+     ],
+     [
+      429,
+      1
+     ],
+     [
+      432,
+      1
+     ],
+     [
+      435,
+      12
+     ],
+     [
+      448,
+      3
+     ],
+     [
+      508,
+      1
+     ],
+     [
+      511,
+      1
+     ],
+     [
+      514,
+      12
+     ],
+     [
+      527,
+      3
+     ]
+    ],
+    "share/libc/wchar.h": [
+     [
+      305,
+      1
+     ],
+     [
+      308,
+      1
+     ],
+     [
+      311,
+      12
+     ],
+     [
+      324,
+      3
+     ],
+     [
+      384,
+      1
+     ],
+     [
+      387,
+      1
+     ],
+     [
+      390,
+      12
+     ],
+     [
+      403,
+      3
+     ],
+     [
+      463,
+      1
+     ],
+     [
+      466,
+      1
+     ],
+     [
+      469,
+      12
+     ],
+     [
+      482,
+      3
+     ],
+     [
+      542,
+      1
+     ],
+     [
+      545,
+      1
+     ],
+     [
+      548,
+      12
+     ],
+     [
+      561,
+      3
+     ],
+     [
+      659,
+      2
+     ],
+     [
+      666,
+      2
+     ],
+     [
+      790,
+      2
+     ],
+     [
+      797,
+      2
+     ],
+     [
+      807,
+      1
+     ],
+     [
+      815,
+      1
+     ],
+     [
+      837,
+      1
+     ],
+     [
+      849,
+      1
+     ],
+     [
+      854,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "issue": 401,
+   "credited_cases": [
+    "plugins/e-acsl/tests/format/printf.0",
+    "plugins/e-acsl/tests/libc/str.0",
+    "tests/libc/pwd_c.0",
+    "tests/libc/search_h.0",
+    "tests/libc/stdlib_c_env.0",
+    "tests/libc/string_c.0",
+    "tests/libc/string_c_generic.0",
+    "tests/libc/string_h.0",
+    "tests/libc/utmp_h.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "share/libc/stdlib.h": [
+     [
+      89,
+      1
+     ],
+     [
+      93,
+      1
+     ],
+     [
+      100,
+      1
+     ],
+     [
+      116,
+      1
+     ],
+     [
+      120,
+      1
+     ],
+     [
+      126,
+      1
+     ],
+     [
+      142,
+      1
+     ],
+     [
+      146,
+      1
+     ],
+     [
+      153,
+      1
+     ],
+     [
+      174,
+      1
+     ],
+     [
+      177,
+      1
+     ],
+     [
+      180,
+      1
+     ],
+     [
+      182,
+      14
+     ],
+     [
+      255,
+      1
+     ],
+     [
+      258,
+      1
+     ],
+     [
+      261,
+      1
+     ],
+     [
+      263,
+      14
+     ],
+     [
+      336,
+      1
+     ],
+     [
+      339,
+      1
+     ],
+     [
+      342,
+      1
+     ],
+     [
+      344,
+      14
+     ],
+     [
+      417,
+      1
+     ],
+     [
+      420,
+      1
+     ],
+     [
+      423,
+      1
+     ],
+     [
+      425,
+      14
+     ],
+     [
+      555,
+      2
+     ],
+     [
+      572,
+      2
+     ],
+     [
+      589,
+      2
+     ],
+     [
+      892,
+      2
+     ],
+     [
+      1073,
+      2
+     ],
+     [
+      1079,
+      1
+     ],
+     [
+      1086,
+      2
+     ],
+     [
+      1109,
+      1
+     ],
+     [
+      1122,
+      1
+     ],
+     [
+      1135,
+      1
+     ],
+     [
+      1149,
+      1
+     ]
+    ],
+    "share/libc/string.h": [
+     [
+      81,
+      1
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      182,
+      1
+     ],
+     [
+      407,
+      3
+     ],
+     [
+      413,
+      1
+     ],
+     [
+      418,
+      1
+     ],
+     [
+      420,
+      4
+     ],
+     [
+      432,
+      2
+     ],
+     [
+      463,
+      1
+     ],
+     [
+      466,
+      1
+     ],
+     [
+      642,
+      1
+     ],
+     [
+      659,
+      2
+     ],
+     [
+      664,
+      1
+     ],
+     [
+      671,
+      1
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    396,
+    398,
+    399
+   ],
+   "shared_hunks": {
+    "share/libc/stdlib.h": [
+     [
+      89,
+      1
+     ],
+     [
+      93,
+      1
+     ],
+     [
+      100,
+      1
+     ],
+     [
+      116,
+      1
+     ],
+     [
+      120,
+      1
+     ],
+     [
+      126,
+      1
+     ],
+     [
+      142,
+      1
+     ],
+     [
+      146,
+      1
+     ],
+     [
+      153,
+      1
+     ],
+     [
+      174,
+      1
+     ],
+     [
+      177,
+      1
+     ],
+     [
+      180,
+      1
+     ],
+     [
+      182,
+      14
+     ],
+     [
+      255,
+      1
+     ],
+     [
+      258,
+      1
+     ],
+     [
+      261,
+      1
+     ],
+     [
+      263,
+      14
+     ],
+     [
+      336,
+      1
+     ],
+     [
+      339,
+      1
+     ],
+     [
+      342,
+      1
+     ],
+     [
+      344,
+      14
+     ],
+     [
+      417,
+      1
+     ],
+     [
+      420,
+      1
+     ],
+     [
+      423,
+      1
+     ],
+     [
+      425,
+      14
+     ],
+     [
+      555,
+      2
+     ],
+     [
+      572,
+      2
+     ],
+     [
+      589,
+      2
+     ],
+     [
+      892,
+      2
+     ],
+     [
+      1073,
+      2
+     ],
+     [
+      1079,
+      1
+     ],
+     [
+      1086,
+      2
+     ],
+     [
+      1109,
+      1
+     ],
+     [
+      1122,
+      1
+     ],
+     [
+      1135,
+      1
+     ],
+     [
+      1149,
+      1
+     ]
+    ],
+    "share/libc/string.h": [
+     [
+      81,
+      1
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      182,
+      1
+     ],
+     [
+      407,
+      3
+     ],
+     [
+      413,
+      1
+     ],
+     [
+      418,
+      1
+     ],
+     [
+      420,
+      4
+     ],
+     [
+      432,
+      2
+     ],
+     [
+      463,
+      1
+     ],
+     [
+      466,
+      1
+     ],
+     [
+      642,
+      1
+     ],
+     [
+      659,
+      2
+     ],
+     [
+      664,
+      1
+     ],
+     [
+      671,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "issue": 127,
+   "credited_cases": [
+    "plugins/eva/tests/builtins/allocated.0",
+    "plugins/eva/tests/builtins/malloc-size-zero.0",
+    "plugins/eva/tests/builtins/malloc-size-zero.1",
+    "plugins/eva/tests/builtins/malloc_multiple.0",
+    "plugins/eva/tests/builtins/realloc.0",
+    "plugins/eva/tests/builtins/realloc2.0",
+    "plugins/eva/tests/builtins/realloc_imprecise.0",
+    "plugins/eva/tests/secure_flow/malloc3.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "plugins/eva/src/legacy/eval_terms.ml": [
+     [
+      2851,
+      2
+     ],
+     [
+      2854,
+      4
+     ]
+    ]
+   },
+   "status": "run",
+   "variant": 1,
+   "run": {
+    "status": "ran",
+    "tree": "50cc6dec92ac84c5519ab4241fb29cdc34697937",
+    "build_seconds": 9.5,
+    "ptests_exit": 1,
+    "ptests_seconds": 10.4,
+    "result_dirs": 2,
+    "plugins_lost": [],
+    "plugins_added": []
+   },
+   "cases": {
+    "plugins/eva/tests/builtins/allocated.0": "back",
+    "plugins/eva/tests/builtins/malloc-size-zero.0": "back",
+    "plugins/eva/tests/builtins/malloc-size-zero.1": "back",
+    "plugins/eva/tests/builtins/malloc_multiple.0": "back",
+    "plugins/eva/tests/builtins/realloc.0": "back",
+    "plugins/eva/tests/builtins/realloc2.0": "back",
+    "plugins/eva/tests/builtins/realloc_imprecise.0": "back",
+    "plugins/eva/tests/secure_flow/malloc3.0": "kept"
+   },
+   "back": 7,
+   "kept": 1,
+   "other": 0,
+   "collateral": [],
+   "collateral_cram": []
+  },
+  {
+   "issue": 288,
+   "credited_cases": [
+    "plugins/region/tests/code/assigns.0",
+    "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.0",
+    "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.1",
+    "plugins/wp/tests/wp_hoare/memory_hypotheses_checking.0",
+    "plugins/wp/tests/wp_typed/array_initialized.1",
+    "plugins/wp/tests/wp_typed/unit_string.0",
+    "plugins/wp/tests/wp_typed/user_init.0",
+    "plugins/wp/tests/wp_typed/user_init.1"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "plugins/region/src/annot.ml": [
+     [
+      55,
+      21
+     ],
+     [
+      127,
+      28
+     ]
+    ],
+    "plugins/wp/src/RefUsage.ml": [
+     [
+      825,
+      1
+     ],
+     [
+      838,
+      1
+     ],
+     [
+      1037,
+      30
+     ]
+    ],
+    "plugins/wp/src/RefUsage.mli": [
+     [
+      25,
+      3
+     ]
+    ],
+    "plugins/wp/src/Factory.ml": [
+     [
+      140,
+      1
+     ]
+    ],
+    "plugins/wp/src/MemVar.ml": [
+     [
+      382,
+      5
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    287
+   ],
+   "shared_hunks": {
+    "plugins/region/src/annot.ml": [
+     [
+      55,
+      21
+     ],
+     [
+      127,
+      28
+     ]
+    ],
+    "plugins/wp/src/RefUsage.ml": [],
+    "plugins/wp/src/RefUsage.mli": [],
+    "plugins/wp/src/Factory.ml": [],
+    "plugins/wp/src/MemVar.ml": []
+   }
+  },
+  {
+   "issue": 262,
+   "credited_cases": [
+    "plugins/e-acsl/tests/inductive/count.0",
+    "plugins/e-acsl/tests/inductive/ghosts_for_lists.0",
+    "plugins/e-acsl/tests/inductive/nfm_2019.0",
+    "plugins/e-acsl/tests/inductive/pkcs1.0",
+    "plugins/e-acsl/tests/inductive/reachable.0",
+    "plugins/e-acsl/tests/inductive/sorted.0",
+    "plugins/e-acsl/tests/inductive/vacid_0_union_find.0"
+   ],
+   "status": "not located: no hook row"
+  },
+  {
+   "issue": 48,
+   "credited_cases": [
+    "plugins/eva/tests/secure_flow/loop3.0",
+    "plugins/eva/tests/secure_flow/loop4.0",
+    "plugins/eva/tests/secure_flow/loop5.0",
+    "plugins/eva/tests/secure_flow/malloc3.0",
+    "plugins/eva/tests/value/taint.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [
+    "plugins/eva/src/utils/engine_taint_hooks.ml"
+   ],
+   "hunks": {},
+   "status": "not located: the rows name only files the layers add"
+  },
+  {
+   "issue": 100,
+   "credited_cases": [
+    "plugins/eva/tests/mthread/ccfg.0",
+    "plugins/eva/tests/mthread/interferences.0",
+    "plugins/eva/tests/mthread/interferences.1",
+    "plugins/eva/tests/mthread/memcpy.0",
+    "plugins/eva/tests/mthread/utf8_names.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [
+    "plugins/eva/src/utils/eva_ext_mthread.ml"
+   ],
+   "hunks": {
+    "plugins/eva/src/engine/concurrency/interferences.ml": [
+     [
+      43,
+      1
+     ],
+     [
+      45,
+      3
+     ],
+     [
+      208,
+      2
+     ],
+     [
+      311,
+      0
+     ],
+     [
+      319,
+      7
+     ],
+     [
+      368,
+      3
+     ],
+     [
+      395,
+      6
+     ]
+    ],
+    "plugins/eva/src/mthread/mt_shared_vars.ml": [
+     [
+      46,
+      1
+     ],
+     [
+      48,
+      2
+     ],
+     [
+      76,
+      1
+     ],
+     [
+      561,
+      10
+     ],
+     [
+      597,
+      12
+     ],
+     [
+      610,
+      1
+     ]
+    ],
+    "plugins/eva/src/mthread/mt_interferences.ml": [
+     [
+      18,
+      2
+     ]
+    ],
+    "plugins/eva/src/mthread/mt_memory.ml": [
+     [
+      216,
+      2
+     ]
+    ]
+   },
+   "status": "layer-attributed (entangled hunks)",
+   "entangled_with": [
+    97,
+    101
+   ],
+   "shared_hunks": {
+    "plugins/eva/src/engine/concurrency/interferences.ml": [
+     [
+      43,
+      1
+     ],
+     [
+      45,
+      3
+     ],
+     [
+      208,
+      2
+     ],
+     [
+      311,
+      0
+     ],
+     [
+      319,
+      7
+     ],
+     [
+      368,
+      3
+     ],
+     [
+      395,
+      6
+     ]
+    ],
+    "plugins/eva/src/mthread/mt_shared_vars.ml": [
+     [
+      46,
+      1
+     ],
+     [
+      48,
+      2
+     ],
+     [
+      76,
+      1
+     ],
+     [
+      561,
+      10
+     ],
+     [
+      597,
+      12
+     ],
+     [
+      610,
+      1
+     ]
+    ],
+    "plugins/eva/src/mthread/mt_interferences.ml": [],
+    "plugins/eva/src/mthread/mt_memory.ml": []
+   }
+  },
+  {
+   "issue": 182,
+   "credited_cases": [
+    "plugins/e-acsl/tests/acsl-rte/rte.0",
+    "plugins/e-acsl/tests/arith/let.0",
+    "plugins/e-acsl/tests/arith/rationals.0",
+    "plugins/e-acsl/tests/bts/issue-eacsl-172.0",
+    "plugins/e-acsl/tests/constructs/let.0"
+   ],
+   "status": "not located: no hook row"
+  },
+  {
+   "issue": 260,
+   "credited_cases": [
+    "plugins/e-acsl/tests/bts/issue69.0",
+    "plugins/e-acsl/tests/constructs/functions.0",
+    "plugins/e-acsl/tests/inductive/count.0",
+    "plugins/e-acsl/tests/inductive/gcd.0",
+    "plugins/e-acsl/tests/inductive/sum.0"
+   ],
+   "status": "not located: no hook row"
+  },
+  {
+   "issue": 314,
+   "credited_cases": [
+    "plugins/eva/tests/value/absolute_addresses.0",
+    "plugins/eva/tests/value/video_detect.0",
+    "plugins/eva/tests/value/volatilestruct.0",
+    "plugins/eva/tests/value/volatilestruct.1",
+    "plugins/eva/tests/value/volatilestruct.3"
+   ],
+   "status": "not located: no hook row"
+  },
+  {
+   "issue": 387,
+   "credited_cases": [
+    "tests/libc/getopt_h.0",
+    "tests/libc/spawn_h.0",
+    "tests/libc/unistd_c.0",
+    "tests/libc/unistd_c.1",
+    "tests/libc/unistd_c.2"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "share/libc/unistd.h": [
+     [
+      820,
+      1
+     ],
+     [
+      823,
+      1
+     ],
+     [
+      954,
+      1
+     ],
+     [
+      1376,
+      3
+     ]
+    ],
+    "share/libc/unistd.c": [
+     [
+      77,
+      1
+     ]
+    ],
+    "share/libc/getopt.h": [
+     [
+      56,
+      3
+     ],
+     [
+      65,
+      1
+     ],
+     [
+      91,
+      3
+     ]
+    ]
+   },
+   "status": "run",
+   "variant": 2,
+   "run": {
+    "status": "ran",
+    "tree": "44e66699ac412c1376e29a7e0eafcc1e238102b6",
+    "build_seconds": 9.4,
+    "ptests_exit": 1,
+    "ptests_seconds": 17.2,
+    "result_dirs": 1,
+    "plugins_lost": [],
+    "plugins_added": []
+   },
+   "cases": {
+    "tests/libc/getopt_h.0": "back",
+    "tests/libc/spawn_h.0": "back",
+    "tests/libc/unistd_c.0": "back",
+    "tests/libc/unistd_c.1": "back",
+    "tests/libc/unistd_c.2": "back"
+   },
+   "back": 5,
+   "kept": 0,
+   "other": 0,
+   "collateral": [],
+   "collateral_cram": []
+  },
+  {
+   "issue": 410,
+   "credited_cases": [
+    "tests/variadic/known/scanf.0",
+    "tests/variadic/known/scanf.1",
+    "tests/variadic/known/scanf_wrong.0",
+    "tests/variadic/known/stdio_scan.0",
+    "tests/variadic/known/wchar.0"
+   ],
+   "unresolved_spans": [],
+   "added_files_not_reverted": [],
+   "hunks": {
+    "src/kernel/services/ast_transformations/variadic/format_typer.ml": [],
+    "src/kernel/services/ast_transformations/variadic/standard.ml": []
+   },
+   "status": "not located: no hunk names the row's functions"
+  }
+ ]
+}
