@@ -67,6 +67,8 @@ NEUTRAL = {
     "-eva": "runs Eva with its defaults",
     "-wp": "runs WP with its defaults",
     "-rte": "runs RTE with its defaults (-rte-float-to-int, -rte-div, -rte-shift and -rte-mem are on)",
+    "-e-acsl": "runs E-ACSL with its defaults (what e-acsl-gcc runs)",
+    "-then-last": "sequencing on the last project made",
     "-wp-prover": "chooses the provers",
     "-wp-timeout": "prover time limit",
     "-wp-cache": "prover cache mode",
@@ -104,6 +106,10 @@ RULES = {
     "printer-diff": "the program Frama-C prints and the source, both sanitizer-clean, print different outputs",
     "access-count": "the code Frama-C prints differs from the source in an access the native run cannot show, "
     "counted in the printed code and the compiled source",
+    "monitor-accepts": "an instrumented run that accepts a UB-free execution violating the annotation (E-ACSL row): "
+    "the E-ACSL monitor of the driver runs to its end without reporting the annotation, a control annotation "
+    "that is false is reported by the same monitor, and the driver built natively runs sanitizer-clean in all "
+    "three configurations and prints a value that makes the annotation false",
     "no-cli": "no command line reaches the code: never soundness",
 }
 
@@ -115,6 +121,7 @@ SHOWN_BY = {
     "missing-alarm": "missing-alarm: first sanitizer report at the operation",
     "printer-diff": "printer-diff: the printed program run",
     "access-count": "access-count: observable access counted in the assembly",
+    "monitor-accepts": "monitor-accepts: the instrumented run and a clean native run",
 }
 
 
@@ -381,6 +388,14 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
         cmd_ok = bool(counted) and all(all(c["checks"]) for c in counted)
         met = fc_ok and cmd_ok
         why = f"frama-c checks {fc_ok}, access counts {cmd_ok}"
+    elif rule == "monitor-accepts":
+        # The commands build and run the monitors: each one's checks say that the monitor of the annotation
+        # under test runs to its end and that the monitor of the control annotation reports it.
+        clean = all_built and all(r["clean"] for r in built)
+        counted = [c for c in obs.get("commands", []) if c["checks"]]
+        monitors = bool(counted) and all(all(c["checks"]) for c in counted)
+        met = fc_ok and monitors and clean and run_checks_ok()
+        why = f"frama-c checks {fc_ok}, monitor checks {monitors}, native runs clean {clean}, run checks {run_checks_ok()}"
     elif rule == "no-cli":
         why = "no command line reaches the code"
     if case.get("frama_c_2") and rule != "closed-false":
