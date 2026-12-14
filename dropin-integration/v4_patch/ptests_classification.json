@@ -1,118 +1,739 @@
 {
-  "tests/spec/abrupt.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #245 fix (cfg.ml simplify_cfg switch default): preserves switch/default semantics on abrupt control flow."
+ "classifications": {
+  "plugins/e-acsl/tests/arith/comparison.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "plugins/e-acsl/tests/arith/gen_comparison.0.c"
+   ],
+   "reason": "Tier 1: changes at v4_patch; no former list credits it.",
+   "tier2": {}
   },
-  "tests/spec/bts0283.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
-  },
-  "tests/spec/assigns_array.0": {
-    "category": "precision",
-    "reason": "Parser_core #340 fix (logic_parser.mly api_concat_loop_assigns_alloc): benign behavior-clause print order (for bar before for foo) with identical semantics."
-  },
-  "tests/spec/precedence.0": {
-    "category": "soundness_fix",
-    "reason": "Parser_core #341 fix (logic_parser.mly mk_unary_plus): preserves unary plus as (0 + x) instead of erasing it (fixing sizeof(+c))."
-  },
-  "tests/syntax/line_number.0": {
-    "category": "soundness_fix",
-    "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim instead of rewriting them to /*@ ... */ (exact line 6 syntax error preserved)."
-  },
-  "tests/syntax/ghost_else_bad.2": {
-    "category": "precision",
-    "reason": "Parser_core #336 fix (clexer.mll deferred one-line newline): same User Error syntax error before or at token else; diagnostic span covers lines 48-49 (showing both //@ ensures \\true ; and else) while preserving exact line 6 on line_number.0."
+  "plugins/e-acsl/tests/arith/comparison.1": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "plugins/e-acsl/tests/arith/gen_comparison.1.c"
+   ],
+   "reason": "Tier 1: changes at v4_patch; no former list credits it.",
+   "tier2": {}
   },
   "plugins/eva/tests/builtins/memcpy.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #315 fix (from/callwise.ml api_callwise_return): reports non-terminating main via per-callsite reachability."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#315": []
+   },
+   "issues": [
+    315
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#315).",
+   "tier2": {}
   },
   "plugins/eva/tests/secure_flow/branch7.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #329 fix (scope/datascope.ml register_modified_zones): unextended inline asm (__asm__ \"nop\") conservatively marks memory modified so -eva-remove-redundant-alarms does not drop an assertion across it."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#329": []
+   },
+   "issues": [
+    329
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#329).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/absolute_addresses.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency instead of strong-overwriting."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#314": []
+   },
+   "issues": [
+    314
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#314). Tier 2: #314 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#314": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/alias.5": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/value/recursion.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): under -eva-unroll-recursive-calls 0 where Eva does not reach recursive base cases, falls back soundly to FROMTOP via api_from_recursive rather than dropping recursive dependencies or falsely claiming NON TERMINATING."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#313": []
+   },
+   "issues": [
+    313
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#313).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/recursion.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint without premature cycle caching preserves all mutual-recursion writes (even_ptr/odd_ptr on a and b) and adds missed recursive dependencies in precond and binary_search."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#313": []
+   },
+   "issues": [
+    313
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#313).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/recursion.2": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#313": []
+   },
+   "issues": [
+    313
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#313).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/video_detect.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency and include volatile memory reads in \\result."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#314": []
+   },
+   "issues": [
+    314
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#314). Tier 2: #314 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#314": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/value/volatilestruct.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#314": []
+   },
+   "issues": [
+    314
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#314). Tier 2: #314 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#314": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/value/volatilestruct.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#314": []
+   },
+   "issues": [
+    314
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#314). Tier 2: #314 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#314": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/value/volatilestruct.3": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
-  },
-  "plugins/report/tests/report/hyp.0": {
-    "category": "soundness_fix",
-    "reason": "KernelSpec_core #212/#215 fix (property_status.ml Kernel_spec_core_rocq.hconj_v): dead hypotheses downgrade non-dead dependents from Valid to Partial."
-  },
-  "plugins/report/tests/report/hyp.1": {
-    "category": "soundness_fix",
-    "reason": "KernelSpec_core #212/#215 fix (property_status.ml Kernel_spec_core_rocq.hconj_v): dead hypotheses downgrade non-dead dependents from Valid to Partial."
-  },
-  "plugins/sparecode/tests/sparecode/bts334.2": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #315 fix (callwise.ml api_callwise_return): reports non-terminating function process via per-callsite reachability."
-  },
-  "plugins/pdg/tests/pdg/bts1194.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #315 fix (callwise.ml api_callwise_return): reports non-terminating function g via per-callsite reachability."
-  },
-  "plugins/pdg/tests/pdg/multiple_calls.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #318 fix (pdg/build.ml api_pdg_call_ctrl_edges): attaches missing DData/DAddr func_dpds/VarDecl edges onto indirect-call CallCtrl nodes."
-  },
-  "plugins/pdg/tests/pdg/multiple_calls.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #318 fix (pdg/build.ml api_pdg_call_ctrl_edges): attaches missing DData/DAddr func_dpds/VarDecl edges onto indirect-call CallCtrl nodes."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#314": []
+   },
+   "issues": [
+    314
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#314). Tier 2: #314 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#314": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/impact/tests/impact/depend4.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #327 fix (impact/compute_impact.ml api_impact_downward_inimpl): computes callee PDG during downward callsite scan with unchanged impacted statement set."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#327": []
+   },
+   "issues": [
+    327
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#327).",
+   "tier2": {}
   },
   "plugins/impact/tests/impact/loop2.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #326 fix (impact/compute_impact.ml api_impact_filter): propagates control-flow impact into conditionally called functions via InCtrl."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#326": []
+   },
+   "issues": [
+    326
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#326).",
+   "tier2": {}
   },
   "plugins/impact/tests/impact/variadic.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #326 fix (impact/compute_impact.ml api_impact_filter): propagates control-flow impact into conditionally called functions via InCtrl."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#326": []
+   },
+   "issues": [
+    326
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#326).",
+   "tier2": {}
   },
-  "plugins/slicing/tests/slicing/bts1248.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #325 fix (slicing/slicingCmds.ml api_slice_rd_zone): -slice-rd x now preserves Return expression int x = 0; return x (fixing upstream bts1248)."
+  "plugins/pdg/tests/pdg/bts1194.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#315": []
+   },
+   "issues": [
+    315
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#315).",
+   "tier2": {}
+  },
+  "plugins/pdg/tests/pdg/multiple_calls.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#318": []
+   },
+   "issues": [
+    318
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#318).",
+   "tier2": {}
+  },
+  "plugins/pdg/tests/pdg/multiple_calls.1": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#318": []
+   },
+   "issues": [
+    318
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#318).",
+   "tier2": {}
+  },
+  "plugins/report/tests/report/hyp.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#212": [],
+    "#215": []
+   },
+   "issues": [
+    212,
+    215
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#212, #215).",
+   "tier2": {}
+  },
+  "plugins/report/tests/report/hyp.1": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#212": [],
+    "#215": []
+   },
+   "issues": [
+    212,
+    215
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#212, #215).",
+   "tier2": {}
   },
   "plugins/slicing/tests/slicing/adpcm.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #325 fix (slicing/slicingTransform.ml api_postcond_visible): drops ensures postconditions whose data dependencies returned NoDataInfo."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#325": []
+   },
+   "issues": [
+    325
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#325).",
+   "tier2": {}
+  },
+  "plugins/slicing/tests/slicing/bts1248.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#325": []
+   },
+   "issues": [
+    325
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#325).",
+   "tier2": {}
   },
   "plugins/slicing/tests/slicing/bts283.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #325 fix (slicing/slicingTransform.ml api_postcond_visible): drops ensures postconditions whose data dependencies returned NoDataInfo."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#325": []
+   },
+   "issues": [
+    325
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#325).",
+   "tier2": {}
   },
   "plugins/slicing/tests/slicing/bts344.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #325 fix (slicing/slicingTransform.ml api_postcond_visible): drops ensures postconditions whose data dependencies returned NoDataInfo."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#325": []
+   },
+   "issues": [
+    325
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#325).",
+   "tier2": {}
+  },
+  "plugins/sparecode/tests/sparecode/bts334.2": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#315": []
+   },
+   "issues": [
+    315
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#315).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_tip/split.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "non_eva_patch",
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#227": [],
+    "#232": [],
+    "#299": []
+   },
+   "issues": [
+    227,
+    232,
+    299
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by non_eva_patch, wp_full_v8_patch, wp_gap_v9_patch, glue_v10_patch (#227, #232, #299).",
+   "tier2": {}
+  },
+  "tests/pretty_printing/annotations.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#222": []
+   },
+   "issues": [
+    222
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by v6_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch (#222).",
+   "tier2": {}
+  },
+  "tests/spec/assigns_array.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#340": []
+   },
+   "issues": [
+    340
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#340).",
+   "tier2": {}
+  },
+  "tests/spec/precedence.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#341": []
+   },
+   "issues": [
+    341
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#341).",
+   "tier2": {}
+  },
+  "tests/syntax/ghost_else_bad.2": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#336": []
+   },
+   "issues": [
+    336
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#336).",
+   "tier2": {}
+  },
+  "tests/syntax/line_number.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#336": []
+   },
+   "issues": [
+    336
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at v4_patch; credited by this layer's former list (#336).",
+   "tier2": {}
   }
+ },
+ "former_entries_without_a_change_here": {
+  "tests/spec/abrupt.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    245
+   ]
+  },
+  "tests/spec/bts0283.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  }
+ },
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "v4_patch",
+ "outputs_with_no_case": [],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": true,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "stack_ends_at": "v4_patch",
+  "step": 4,
+  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
 }

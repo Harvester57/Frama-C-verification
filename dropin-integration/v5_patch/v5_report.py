@@ -332,9 +332,10 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
     comp_check = json.loads((run_dir / "composition_check.json").read_text(encoding="utf-8"))
 
     v5_cls_p = root / "dropin-integration" / "v5_patch" / "ptests_classification.json"
-    classification: dict[str, dict[str, str]] = (
-        json.loads(v5_cls_p.read_text(encoding="utf-8")) if v5_cls_p.exists() else {}
-    )
+    sys.path.insert(0, str(root / "tools" / "ledger"))
+    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+
+    classification: dict[str, dict[str, str]] = attribution.allowlist(root, "v5_patch")
 
     fn = _read_tgz(nat / "native-results.tgz")
     fp = _read_tgz(pat / "patched-results.tgz")

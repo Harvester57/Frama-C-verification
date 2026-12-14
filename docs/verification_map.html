@@ -1891,12 +1891,12 @@
   },
   {
    "title": "Defect evidence",
-   "text": "Catalog rows and issue labels are this project's own classification. Whether each defect reproduces from a C file on stock Frama-C, and under which options it is reachable, is not recorded.",
+   "text": "Catalog rows and issue labels are this project's own classification. Whether each defect reproduces from a C file on stock Frama-C, and under which options it is reachable, is recorded only for the issues whose package cases have run (ledger/package_runs.json).",
    "plan": "Phase 3"
   },
   {
    "title": "Upstream regression suites",
-   "text": "No committed aggregate of the per-layer comparison reports exists, and the classification of changed test oracles comes from hand-written lists.",
+   "text": "The per-layer comparison reports are not aggregated. The step that changes each upstream test output is measured (docs/TEST_ORACLE_ATTRIBUTION.md); which issue explains a change is still the credit of the former hand-written lists, except for the cases of the issues whose hunks an issue-level run reverted.",
    "plan": "Phase 3"
   },
   {

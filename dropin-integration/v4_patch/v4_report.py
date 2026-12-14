@@ -194,9 +194,10 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
 
     ne_cls_p = root / "dropin-integration" / "non_eva_patch" / "ptests_classification.json"
     v4_cls_p = root / "dropin-integration" / "v4_patch" / "ptests_classification.json"
-    ne_cls = json.loads(ne_cls_p.read_text(encoding="utf-8")) if ne_cls_p.exists() else {}
-    v4_cls = json.loads(v4_cls_p.read_text(encoding="utf-8")) if v4_cls_p.exists() else {}
-    classification = {**ne_cls, **v4_cls}
+    sys.path.insert(0, str(root / "tools" / "ledger"))
+    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+
+    classification = attribution.allowlist(root, "v4_patch")
 
     fn = _read_tgz(nat / "native-results.tgz")
     fp = _read_tgz(pat / "patched-results.tgz")

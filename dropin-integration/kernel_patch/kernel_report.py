@@ -79,7 +79,10 @@ def floats(path: Path) -> list[float]:
 
 def main() -> int:
     run = Path(sys.argv[1])
-    classification = json.loads(Path(sys.argv[2]).read_text())
+    sys.path.insert(0, str(Path(sys.argv[2]).resolve().parents[2] / "tools" / "ledger"))
+    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+
+    classification = attribution.allowlist(Path(sys.argv[2]).resolve().parents[2], "kernel_patch")
     out_path = Path(sys.argv[3])
     expect = json.loads((HERE / "reproducers" / "expect.json").read_text())
     nat, ver = run / "native", run / "verified"

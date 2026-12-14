@@ -65,6 +65,1620 @@
   }
  },
  "generated_figures": {
+  "attribution.final.cram": {
+   "formula": "cram tests whose output differs at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.final.cram_credited": {
+   "formula": "cram tests a former list names",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.final.generated": {
+   "formula": "generated outputs that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 87
+  },
+  "attribution.final.generated_credited": {
+   "formula": "generated outputs whose case a former list names",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 26
+  },
+  "attribution.final.generated_no_case": {
+   "formula": "generated outputs whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 7
+  },
+  "attribution.final.generated_unattributed": {
+   "formula": "generated outputs whose case no former list names",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 54
+  },
+  "attribution.final.logs": {
+   "formula": "cases whose result logs differ from the upstream base at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 272
+  },
+  "attribution.final.logs_credited": {
+   "formula": "of those, named by at least one former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 242
+  },
+  "attribution.final.logs_unattributed": {
+   "formula": "of those, named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 30
+  },
+  "attribution.final.uncredited_back_under_revert": {
+   "formula": "outputs credited by no former list that a Tier 2 revert brings back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 3
+  },
+  "attribution.identifiers.oracle-follow-up": {
+   "formula": "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+   "kind": "computed",
+   "source": "ledger/ablation.json, ledger/ablation_tier2.json",
+   "value": {
+    "identifiers": "cil_acsl_full_v8_patch non_eva_patch plugins/e-acsl/tests/bts/bts2386.0 plugins/wp/share/why3/frama_c_wp/membytes_be.mlw plugins/wp/share/why3/frama_c_wp/membytes_le.mlw tests/misc/machdep.t tests/pretty_printing/annotations.0 v4_patch v6_patch"
+   }
+  },
+  "attribution.identifiers.oracle-layers": {
+   "formula": "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+   "kind": "computed",
+   "source": "ledger/ablation.json, ledger/ablation_tier2.json",
+   "value": {
+    "identifiers": " belong to a case that a former list names,   by none.   cases have result logs that differ from the upstream base;   cram test differs, named by   generated outputs differ:   of them are named by a former list and   to a case that none names, and   to no case.  cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch reproducers/expect.json unified_patch v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
+   }
+  },
+  "attribution.identifiers.oracle-mismatch": {
+   "formula": "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+   "kind": "computed",
+   "source": "ledger/ablation.json, ledger/ablation_tier2.json",
+   "value": {
+    "identifiers": " name a case that changes at a step whose list also names it (a list that repeats earlier layers' entries), and  #140 cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch non_eva_patch plugins/aorai/tests/ya/test_factorial.0 plugins/e-acsl/tests/acsl-rte/gen_rte.0.c plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c plugins/e-acsl/tests/arith/gen_rationals.0.c plugins/e-acsl/tests/arith/neg_rte_int.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/gen_issue-eacsl-172.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/gen_functions.0.c plugins/e-acsl/tests/constructs/gen_let.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/format/gen_printf.0.c plugins/e-acsl/tests/format/printf.0 plugins/e-acsl/tests/libc/gen_str.0.c plugins/e-acsl/tests/libc/str.0 plugins/eva/tests/builtins/memchr.0 plugins/eva/tests/builtins/memset.0 plugins/eva/tests/builtins/strchr.0 plugins/eva/tests/builtins/strlen.0 plugins/eva/tests/builtins/strnlen2.0 plugins/eva/tests/builtins/wcslen.0 plugins/eva/tests/float/backward_cast_infinity.0 plugins/eva/tests/float/const.0 plugins/eva/tests/float/conv.0 plugins/eva/tests/float/div.0 plugins/eva/tests/numerors/numerors.0 plugins/eva/tests/secure_flow/loop3.0 plugins/eva/tests/secure_flow/loop4.0 plugins/eva/tests/secure_flow/loop5.0 plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/alias.5 plugins/eva/tests/value/cast.0 plugins/eva/tests/value/deep_conditionals.0 plugins/eva/tests/value/equality.0 plugins/eva/tests/value/gauges.0 plugins/eva/tests/value/local.0 plugins/eva/tests/value/multi_taint.0 plugins/eva/tests/value/overflow_cast_float_int.0 plugins/eva/tests/value/ptr_relation.1 plugins/eva/tests/value/ptr_relation.2 plugins/eva/tests/value/small_conditionals.0 plugins/eva/tests/value/summary.3 plugins/eva/tests/value/taint.0 plugins/impact/tests/impact/loop2.0 plugins/pdg/tests/pdg/top_pdg_input.0 plugins/rte/tests/basic/float_to_int.0 plugins/rte/tests/basic/precond.0 plugins/rte/tests/manual/float.0 plugins/wp/tests/wp_tip/split.0 tests/libc/float_gcc_builtins.3 tests/libc/float_gcc_builtins.4 tests/libc/string_c.0 tests/misc/booleans.0 tests/misc/help-messages.8 tests/pretty_printing/annotations.0 tests/spec/abrupt.0 tests/spec/behavior_assert.0 tests/spec/bts0283.0 tests/spec/statement_behavior.0 v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
+   }
+  },
+  "attribution.identifiers.oracle-run": {
+   "formula": "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+   "kind": "computed",
+   "source": "ledger/ablation.json, ledger/ablation_tier2.json",
+   "value": {
+    "identifiers": " differing (  differing, and   generated outputs,   in   result logs,   upstream test suites ran at every step. Left out:  438c6df4c2 9cc2d11373 bf6e752019 cil_acsl_full_v8_patch d3b2d077af engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch sha256:4df42b12398b upstream-9cc2d11373 v4_patch v5_patch v6_patch verified-main wp_full_v8_patch wp_gap_v9_patch"
+   }
+  },
+  "attribution.identifiers.oracle-tier2": {
+   "formula": "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+   "kind": "computed",
+   "source": "ledger/ablation.json, ledger/ablation_tier2.json",
+   "value": {
+    "identifiers": " cases that differ at the last step. Its hunks are found through the rows of [  in the same image, on the last Tier 1 step (tree   of its   plug-ins;   | kept, added by a layer:   | layer-attributed (entangled hunks) |  |  |  |  |  | #97, #101; kept, added by a layer:   | run |  #100 #101 #127 #182 #205 #206 #207 #208 #243 #260 #262 #287 #288 #312 #314 #387 #396 #397 #398 #399 #401 #402 #403 #407 #409 #410 #411 #412 #413 #415 #48 #97 ). An issue is selected when its former entries credit it with at least "
+   }
+  },
+  "attribution.identifiers.oracle-unattributed": {
+   "formula": "identifiers the block copies from the records: case keys, outputs, layer names, issue numbers, commits",
+   "kind": "computed",
+   "source": "ledger/ablation.json, ledger/ablation_tier2.json",
+   "value": {
+    "identifiers": "#127 #182 #260 #262 #48 cil_acsl_full_v8_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch kernel_v11_patch plugins/acsl-importer/tests/basic/unroll_loops.12 plugins/acsl-importer/tests/basic/unroll_loops.7 plugins/acsl-importer/tests/basic/unroll_loops.8 plugins/acsl-importer/tests/basic/unroll_loops.9 plugins/constant_propagation/tests/constant_propagation/const_globals.0 plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/arith.0 plugins/e-acsl/tests/arith/arith.1 plugins/e-acsl/tests/arith/bitwise.0 plugins/e-acsl/tests/arith/cast.0 plugins/e-acsl/tests/arith/comparison.0 plugins/e-acsl/tests/arith/comparison.1 plugins/e-acsl/tests/arith/extended_quantifiers.0 plugins/e-acsl/tests/arith/extended_quantifiers.1 plugins/e-acsl/tests/arith/gen_arith.0.c plugins/e-acsl/tests/arith/gen_arith.1.c plugins/e-acsl/tests/arith/gen_bitwise.0.c plugins/e-acsl/tests/arith/gen_cast.0.c plugins/e-acsl/tests/arith/gen_comparison.0.c plugins/e-acsl/tests/arith/gen_comparison.1.c plugins/e-acsl/tests/arith/gen_extended_quantifiers.0.c plugins/e-acsl/tests/arith/gen_extended_quantifiers.1.c plugins/e-acsl/tests/arith/gen_let.1.c plugins/e-acsl/tests/arith/gen_longlong.0.c plugins/e-acsl/tests/arith/let.0 plugins/e-acsl/tests/arith/let.1 plugins/e-acsl/tests/arith/longlong.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/bts2192.0 plugins/e-acsl/tests/bts/bts2252.0 plugins/e-acsl/tests/bts/bts2386.0 plugins/e-acsl/tests/bts/gen_bts2252.0.c plugins/e-acsl/tests/bts/gen_bts2386.0.c plugins/e-acsl/tests/bts/gen_issue-eacsl-177.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/bts/issue-eacsl-177.0 plugins/e-acsl/tests/bts/issue-eacsl-40.0 plugins/e-acsl/tests/bts/issue69.0 plugins/e-acsl/tests/builtin/gen_strcat.0.c plugins/e-acsl/tests/builtin/gen_strcmp.0.c plugins/e-acsl/tests/builtin/gen_strcpy.0.c plugins/e-acsl/tests/builtin/gen_strlen.0.c plugins/e-acsl/tests/builtin/strcat.0 plugins/e-acsl/tests/builtin/strcmp.0 plugins/e-acsl/tests/builtin/strcpy.0 plugins/e-acsl/tests/builtin/strlen.0 plugins/e-acsl/tests/concurrency/gen_parallel_threads.0.c plugins/e-acsl/tests/concurrency/gen_sequential_threads.0.c plugins/e-acsl/tests/concurrency/gen_threads_debug.0.c plugins/e-acsl/tests/concurrency/gen_threads_safe_locations.0.c plugins/e-acsl/tests/concurrency/parallel_threads.0 plugins/e-acsl/tests/concurrency/sequential_threads.0 plugins/e-acsl/tests/concurrency/threads_debug.0 plugins/e-acsl/tests/concurrency/threads_safe_locations.0 plugins/e-acsl/tests/constructs/at.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/functions.1 plugins/e-acsl/tests/constructs/gen_at.0.c plugins/e-acsl/tests/constructs/gen_functions.1.c plugins/e-acsl/tests/constructs/gen_printed_data.0.c plugins/e-acsl/tests/constructs/gen_quantif.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/constructs/printed_data.0 plugins/e-acsl/tests/constructs/quantif.0 plugins/e-acsl/tests/inductive/contrived.0 plugins/e-acsl/tests/inductive/count.0 plugins/e-acsl/tests/inductive/fibo.0 plugins/e-acsl/tests/inductive/gcd.0 plugins/e-acsl/tests/inductive/gen_add.0.c plugins/e-acsl/tests/inductive/gen_contrived.0.c plugins/e-acsl/tests/inductive/gen_even.0.c plugins/e-acsl/tests/inductive/gen_fibo.0.c plugins/e-acsl/tests/inductive/gen_iFM_esys.0.c plugins/e-acsl/tests/inductive/gen_sign.0.c plugins/e-acsl/tests/inductive/sign.0 plugins/e-acsl/tests/inductive/sum.0 plugins/e-acsl/tests/libc/gen_mem.0.c plugins/e-acsl/tests/libc/mem.0 plugins/e-acsl/tests/memory/call.0 plugins/e-acsl/tests/memory/freeable.0 plugins/e-acsl/tests/memory/gen_call.0.c plugins/e-acsl/tests/memory/gen_freeable.0.c plugins/e-acsl/tests/memory/gen_hidden_malloc.0.c plugins/e-acsl/tests/memory/gen_initialized.0.c plugins/e-acsl/tests/memory/gen_local_var.0.c plugins/e-acsl/tests/memory/gen_mainargs.0.c plugins/e-acsl/tests/memory/gen_memalign.0.c plugins/e-acsl/tests/memory/gen_memsize.0.c plugins/e-acsl/tests/memory/gen_ptr_init.0.c plugins/e-acsl/tests/memory/gen_valid.0.c plugins/e-acsl/tests/memory/gen_valid_alias.0.c plugins/e-acsl/tests/memory/gen_vector.0.c plugins/e-acsl/tests/memory/hidden_malloc.0 plugins/e-acsl/tests/memory/initialized.0 plugins/e-acsl/tests/memory/local_var.0 plugins/e-acsl/tests/memory/mainargs.0 plugins/e-acsl/tests/memory/memalign.0 plugins/e-acsl/tests/memory/memsize.0 plugins/e-acsl/tests/memory/ptr_init.0 plugins/e-acsl/tests/memory/valid.0 plugins/e-acsl/tests/memory/valid_alias.0 plugins/e-acsl/tests/memory/vector.0 plugins/e-acsl/tests/temporal/gen_t_dpointer.0.c plugins/e-acsl/tests/temporal/gen_t_fun_lib.0.c plugins/e-acsl/tests/temporal/gen_t_fun_ptr.0.c plugins/e-acsl/tests/temporal/gen_t_getenv.0.c plugins/e-acsl/tests/temporal/gen_t_global_init.0.c plugins/e-acsl/tests/temporal/gen_t_local_init.0.c plugins/e-acsl/tests/temporal/gen_t_malloc-asan.0.c plugins/e-acsl/tests/temporal/gen_t_malloc.0.c plugins/e-acsl/tests/temporal/gen_t_memcpy.0.c plugins/e-acsl/tests/temporal/gen_t_struct.0.c plugins/e-acsl/tests/temporal/t_dpointer.0 plugins/e-acsl/tests/temporal/t_fun_lib.0 plugins/e-acsl/tests/temporal/t_fun_ptr.0 plugins/e-acsl/tests/temporal/t_getenv.0 plugins/e-acsl/tests/temporal/t_global_init.0 plugins/e-acsl/tests/temporal/t_local_init.0 plugins/e-acsl/tests/temporal/t_malloc-asan.0 plugins/e-acsl/tests/temporal/t_malloc.0 plugins/e-acsl/tests/temporal/t_memcpy.0 plugins/e-acsl/tests/temporal/t_struct.0 plugins/eva/tests/mthread/ccfg_cfg.0.dot plugins/eva/tests/mthread/one_var_multiple_threads_cfg.0.dot plugins/eva/tests/mthread/philo_cfg.0.dot plugins/eva/tests/mthread/simple_cfg.1.dot plugins/eva/tests/mthread/utf8_names_cfg.0.dot plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/red_alarms.csv plugins/eva/tests/value/taint.0 plugins/report/tests/report/csv.csv plugins/slicing/tests/slicing/unravel-variance.0 plugins/slicing/tests/slicing/unravel-variance.1 plugins/slicing/tests/slicing/unravel-variance.2 plugins/slicing/tests/slicing/unravel-variance.3 plugins/slicing/tests/slicing/unravel-variance.4 tests/libc/stdio_c.0 tests/misc/machdep.t v4_patch v5_patch v6_patch"
+   }
+  },
+  "attribution.mismatch.carried": {
+   "formula": "former entries with no change at their step whose case changes at a step whose list names it",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 285
+  },
+  "attribution.mismatch.wrong_step": {
+   "formula": "former entries with no change at their step whose case changes only at steps whose lists do not name it",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 161
+  },
+  "attribution.tier1.layer.cil_acsl_full_v8_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.layer.cil_acsl_full_v8_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 9
+  },
+  "attribution.tier1.layer.cil_acsl_full_v8_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 50
+  },
+  "attribution.tier1.layer.cil_acsl_full_v8_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.cil_acsl_full_v8_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 6
+  },
+  "attribution.tier1.layer.cil_acsl_full_v8_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.engine_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 5
+  },
+  "attribution.tier1.layer.engine_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 5
+  },
+  "attribution.tier1.layer.engine_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.engine_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.engine_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_core_v7_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.eva_core_v7_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 8
+  },
+  "attribution.tier1.layer.eva_core_v7_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 72
+  },
+  "attribution.tier1.layer.eva_core_v7_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.layer.eva_core_v7_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_core_v7_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 6
+  },
+  "attribution.tier1.layer.eva_domains.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_domains.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_domains.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_domains.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_domains.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_ext_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.layer.eva_ext_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 30
+  },
+  "attribution.tier1.layer.eva_ext_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 34
+  },
+  "attribution.tier1.layer.eva_ext_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.layer.eva_ext_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.eva_ext_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 25
+  },
+  "attribution.tier1.layer.eva_gap_v9_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_gap_v9_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 4
+  },
+  "attribution.tier1.layer.eva_gap_v9_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 95
+  },
+  "attribution.tier1.layer.eva_gap_v9_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 5
+  },
+  "attribution.tier1.layer.eva_gap_v9_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_gap_v9_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 4
+  },
+  "attribution.tier1.layer.eva_tail_v10_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_tail_v10_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_tail_v10_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 79
+  },
+  "attribution.tier1.layer.eva_tail_v10_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_tail_v10_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.eva_tail_v10_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.glue_v10_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.layer.glue_v10_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.glue_v10_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 60
+  },
+  "attribution.tier1.layer.glue_v10_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.glue_v10_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.glue_v10_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.layer.hptmap_kernel_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.hptmap_kernel_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.hptmap_kernel_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.hptmap_kernel_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.hptmap_kernel_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.hptmap_kernel_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.layer.kernel_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.layer.kernel_v11_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_v11_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 6
+  },
+  "attribution.tier1.layer.kernel_v11_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_v11_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.kernel_v11_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.layer.kernel_v11_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 5
+  },
+  "attribution.tier1.layer.non_eva_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 23
+  },
+  "attribution.tier1.layer.non_eva_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 34
+  },
+  "attribution.tier1.layer.non_eva_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.non_eva_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.non_eva_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 5
+  },
+  "attribution.tier1.layer.non_eva_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 6
+  },
+  "attribution.tier1.layer.unified_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 17
+  },
+  "attribution.tier1.layer.v4_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.layer.v4_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 32
+  },
+  "attribution.tier1.layer.v4_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.v4_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.v4_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.v4_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 27
+  },
+  "attribution.tier1.layer.v5_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.layer.v5_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 88
+  },
+  "attribution.tier1.layer.v5_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.layer.v5_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.v5_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 45
+  },
+  "attribution.tier1.layer.v5_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 37
+  },
+  "attribution.tier1.layer.v6_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 16
+  },
+  "attribution.tier1.layer.v6_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 120
+  },
+  "attribution.tier1.layer.v6_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 18
+  },
+  "attribution.tier1.layer.v6_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 6
+  },
+  "attribution.tier1.layer.v6_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 28
+  },
+  "attribution.tier1.layer.v6_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 76
+  },
+  "attribution.tier1.layer.wp_full_v8_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.wp_full_v8_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 15
+  },
+  "attribution.tier1.layer.wp_full_v8_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.layer.wp_full_v8_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.wp_full_v8_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.wp_full_v8_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 15
+  },
+  "attribution.tier1.layer.wp_gap_v9_patch.another_layer": {
+   "formula": "named only by other layers' former lists",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.wp_gap_v9_patch.changed": {
+   "formula": "cases or cram tests with an output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 11
+  },
+  "attribution.tier1.layer.wp_gap_v9_patch.former_without_change": {
+   "formula": "keys of the former list with no output that changes at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 15
+  },
+  "attribution.tier1.layer.wp_gap_v9_patch.no_case": {
+   "formula": "generated outputs changed at the step whose name gives no case",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.wp_gap_v9_patch.none": {
+   "formula": "named by no former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.layer.wp_gap_v9_patch.this_layer": {
+   "formula": "of those, named by this layer's former list",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 11
+  },
+  "attribution.tier1.step0.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2.1
+  },
+  "attribution.tier1.step0.generated": {
+   "formula": "generated outputs of step 0 compared",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 269
+  },
+  "attribution.tier1.step0.generated_absent": {
+   "formula": "oracle-directory files step 0 did not write",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 18
+  },
+  "attribution.tier1.step0.generated_differ": {
+   "formula": "step 0 generated outputs that differ",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step0.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step0.logs": {
+   "formula": "result logs of step 0",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 6624
+  },
+  "attribution.tier1.step0.logs_differ": {
+   "formula": "step 0 logs that differ from their oracles",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step0.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step0.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 97.9
+  },
+  "attribution.tier1.step0.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step1.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 39.7
+  },
+  "attribution.tier1.step1.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step1.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 3
+  },
+  "attribution.tier1.step1.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 93.6
+  },
+  "attribution.tier1.step1.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step10.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 11.9
+  },
+  "attribution.tier1.step10.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step10.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 338
+  },
+  "attribution.tier1.step10.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 33.5
+  },
+  "attribution.tier1.step10.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.step11.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 10.5
+  },
+  "attribution.tier1.step11.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step11.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 346
+  },
+  "attribution.tier1.step11.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 322.8
+  },
+  "attribution.tier1.step11.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step12.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 12.8
+  },
+  "attribution.tier1.step12.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step12.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 357
+  },
+  "attribution.tier1.step12.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 326.5
+  },
+  "attribution.tier1.step12.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step13.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 42.3
+  },
+  "attribution.tier1.step13.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step13.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 359
+  },
+  "attribution.tier1.step13.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 325.9
+  },
+  "attribution.tier1.step13.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step14.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 25.7
+  },
+  "attribution.tier1.step14.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step14.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 359
+  },
+  "attribution.tier1.step14.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 322.0
+  },
+  "attribution.tier1.step14.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step15.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 10.5
+  },
+  "attribution.tier1.step15.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step15.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 359
+  },
+  "attribution.tier1.step15.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 328.3
+  },
+  "attribution.tier1.step15.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step16.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 9.8
+  },
+  "attribution.tier1.step16.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step16.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 359
+  },
+  "attribution.tier1.step16.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 313.3
+  },
+  "attribution.tier1.step16.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step17.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 9.8
+  },
+  "attribution.tier1.step17.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 36
+  },
+  "attribution.tier1.step17.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 359
+  },
+  "attribution.tier1.step17.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 14.5
+  },
+  "attribution.tier1.step17.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 2
+  },
+  "attribution.tier1.step2.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 25.2
+  },
+  "attribution.tier1.step2.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step2.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 8
+  },
+  "attribution.tier1.step2.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 93.8
+  },
+  "attribution.tier1.step2.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step3.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 41.6
+  },
+  "attribution.tier1.step3.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step3.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 43
+  },
+  "attribution.tier1.step3.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 97.5
+  },
+  "attribution.tier1.step3.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 0
+  },
+  "attribution.tier1.step4.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 46.0
+  },
+  "attribution.tier1.step4.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step4.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 73
+  },
+  "attribution.tier1.step4.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 98.8
+  },
+  "attribution.tier1.step4.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.step5.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 42.9
+  },
+  "attribution.tier1.step5.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step5.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 172
+  },
+  "attribution.tier1.step5.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 99.0
+  },
+  "attribution.tier1.step5.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.step6.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 42.8
+  },
+  "attribution.tier1.step6.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step6.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 172
+  },
+  "attribution.tier1.step6.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 344.5
+  },
+  "attribution.tier1.step6.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.step7.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 41.6
+  },
+  "attribution.tier1.step7.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step7.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 290
+  },
+  "attribution.tier1.step7.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 328.9
+  },
+  "attribution.tier1.step7.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.step8.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 26.0
+  },
+  "attribution.tier1.step8.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step8.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 316
+  },
+  "attribution.tier1.step8.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 324.9
+  },
+  "attribution.tier1.step8.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.step9.build_seconds": {
+   "formula": "wall time of the build in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 26.1
+  },
+  "attribution.tier1.step9.installed_plugins": {
+   "formula": "plug-ins dune installed at the step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 35
+  },
+  "attribution.tier1.step9.ptests_reported": {
+   "formula": "oracles ptests reports as differing",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 323
+  },
+  "attribution.tier1.step9.ptests_seconds": {
+   "formula": "wall time of ptests in this run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 330.0
+  },
+  "attribution.tier1.step9.return_codes": {
+   "formula": "cases whose command ptests reports as failed",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 1
+  },
+  "attribution.tier1.suites": {
+   "formula": "upstream test suites run at every step",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": 72
+  },
+  "attribution.tier1.taken_on": {
+   "formula": "date of the Tier 1 run",
+   "kind": "computed",
+   "source": "ledger/ablation.json",
+   "value": "2026-12-14"
+  },
+  "attribution.tier2.100.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.127.back": {
+   "formula": "credited cases back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 7
+  },
+  "attribution.tier2.127.collateral": {
+   "formula": "other outputs of the suites run that change",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.127.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 8
+  },
+  "attribution.tier2.127.hunks": {
+   "formula": "hunks of the issue reverted",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 2
+  },
+  "attribution.tier2.127.kept": {
+   "formula": "credited cases that keep the last step output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 1
+  },
+  "attribution.tier2.127.other": {
+   "formula": "credited cases with another output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.182.back": {
+   "formula": "credited cases back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.182.collateral": {
+   "formula": "other outputs of the suites run that change",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.182.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.182.hunks": {
+   "formula": "hunks of the issue reverted",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 4
+  },
+  "attribution.tier2.182.kept": {
+   "formula": "credited cases that keep the last step output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.182.other": {
+   "formula": "credited cases with another output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.243.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 17
+  },
+  "attribution.tier2.260.back": {
+   "formula": "credited cases back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.260.collateral": {
+   "formula": "other outputs of the suites run that change",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.260.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.260.hunks": {
+   "formula": "hunks of the issue reverted",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 9
+  },
+  "attribution.tier2.260.kept": {
+   "formula": "credited cases that keep the last step output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 1
+  },
+  "attribution.tier2.260.other": {
+   "formula": "credited cases with another output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 4
+  },
+  "attribution.tier2.262.back": {
+   "formula": "credited cases back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 6
+  },
+  "attribution.tier2.262.collateral": {
+   "formula": "other outputs of the suites run that change",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 8
+  },
+  "attribution.tier2.262.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 7
+  },
+  "attribution.tier2.262.hunks": {
+   "formula": "hunks of the issue reverted",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 2
+  },
+  "attribution.tier2.262.kept": {
+   "formula": "credited cases that keep the last step output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.262.other": {
+   "formula": "credited cases with another output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 1
+  },
+  "attribution.tier2.288.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 8
+  },
+  "attribution.tier2.314.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.387.back": {
+   "formula": "credited cases back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.387.collateral": {
+   "formula": "other outputs of the suites run that change",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.387.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.387.hunks": {
+   "formula": "hunks of the issue reverted",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 8
+  },
+  "attribution.tier2.387.kept": {
+   "formula": "credited cases that keep the last step output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.387.other": {
+   "formula": "credited cases with another output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.397.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 9
+  },
+  "attribution.tier2.399.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 9
+  },
+  "attribution.tier2.401.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 9
+  },
+  "attribution.tier2.402.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 13
+  },
+  "attribution.tier2.410.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.412.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 14
+  },
+  "attribution.tier2.48.back": {
+   "formula": "credited cases back to the upstream output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 4
+  },
+  "attribution.tier2.48.collateral": {
+   "formula": "other outputs of the suites run that change",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.48.credited": {
+   "formula": "cases credited to the issue that differ at the last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.48.hunks": {
+   "formula": "hunks of the issue reverted",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
+  "attribution.tier2.48.kept": {
+   "formula": "credited cases that keep the last step output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.48.other": {
+   "formula": "credited cases with another output",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 1
+  },
+  "attribution.tier2.control.differ": {
+   "formula": "control outputs that differ from Tier 1 last step",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 0
+  },
+  "attribution.tier2.control.outputs": {
+   "formula": "outputs compared by the control run",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 1025
+  },
+  "attribution.tier2.control.plugins": {
+   "formula": "plug-ins installed by the control run",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 36
+  },
+  "attribution.tier2.taken_on": {
+   "formula": "date of the Tier 2 run",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": "2026-12-14"
+  },
+  "attribution.tier2.threshold": {
+   "formula": "credited cases needed to select an issue",
+   "kind": "computed",
+   "source": "ledger/ablation_tier2.json",
+   "value": 5
+  },
   "audit.acsl-typing-verified": {
    "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
    "kind": "relayed",
@@ -4257,7 +5871,7 @@
    "formula": "names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 340
+   "value": 351
   },
   "hooks.declared_by_several_modules": {
    "formula": "unqualified names that several extracted interfaces declare; the row does not say which one it means",
@@ -4269,7 +5883,7 @@
    "formula": "layer documents that have a hook table",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 12
+   "value": 13
   },
   "hooks.dropin-integration/cil_acsl_full_v8_patch/TCB_AUDIT.md.hooks-1": {
    "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
@@ -4278,6 +5892,15 @@
    "value": {
     "columns": 4,
     "rows": 17
+   }
+  },
+  "hooks.dropin-integration/engine_patch/TCB_AUDIT.md.hooks-1": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 1
    }
   },
   "hooks.dropin-integration/eva_core_v7_patch/TCB_AUDIT.md.hooks-1": {
@@ -4442,6 +6065,15 @@
     "rows": 6
    }
   },
+  "hooks.dropin-integration/v4_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 2
+   }
+  },
   "hooks.dropin-integration/v5_patch/TCB_AUDIT.md.hooks-1": {
    "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
    "kind": "recorded",
@@ -4449,6 +6081,15 @@
    "value": {
     "columns": 5,
     "rows": 6
+   }
+  },
+  "hooks.dropin-integration/v5_patch/TCB_AUDIT.md.hooks-2": {
+   "formula": "a hook table written by hand and rendered cell for cell; a row says what its author intended",
+   "kind": "recorded",
+   "source": "ledger/hooks.json",
+   "value": {
+    "columns": 3,
+    "rows": 4
    }
   },
   "hooks.dropin-integration/v6_patch/TCB_AUDIT.md.hooks-1": {
@@ -4536,7 +6177,7 @@
    "formula": "such names, counted once per row",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 368
+   "value": 379
   },
   "hooks.not_declared": {
    "formula": "names that no tracked extracted interface declares",
@@ -4716,25 +6357,25 @@
    "formula": "their rows",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 307
+   "value": 314
   },
   "hooks.rows_naming_a_function": {
    "formula": "rows whose symbol column names a lower-case OCaml value in code markup",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 242
+   "value": 249
   },
   "hooks.stages_named": {
    "formula": "stage directories to which at least one named function is attributed",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 30
+   "value": 34
   },
   "hooks.tables": {
    "formula": "tables of `ledger/hooks.json`",
    "kind": "computed",
    "source": "ledger/hooks.json",
-   "value": 29
+   "value": 32
   },
   "integration.patch_files": {
    "formula": "tracked .patch files",
@@ -11333,7 +12974,7 @@
    "recorded": "listed"
   },
   "docs/PLAN_*.md": {
-   "figures": 2132,
+   "figures": 2128,
    "files": 48,
    "flagged_wording": {
     "100%": 28,
@@ -11351,8 +12992,14 @@
    "note": "figures appear only inside the generated blocks",
    "recorded": "none"
   },
+  "docs/TEST_ORACLE_ATTRIBUTION.md": {
+   "figures": [],
+   "flagged_wording": [],
+   "note": "figures appear only inside the generated blocks",
+   "recorded": "none"
+  },
   "dropin-integration/**/*.md": {
-   "figures": 3656,
+   "figures": 3658,
    "files": 51,
    "flagged_wording": {
     "100%": 23,
@@ -11393,7 +13040,7 @@
    "recorded": "counted"
   },
   "wp-why3-proofcheck/**/*.md": {
-   "figures": 341,
+   "figures": 327,
    "files": 2,
    "flagged_wording": {
     "100%": 7,

@@ -228,10 +228,12 @@ def test_report_completeness_and_zero_regressions() -> None:
     assert pt["unexpected"] == []
     assert pt["identical"] + pt["soundness_fixes"] + pt["precision_diffs"] == pt["total"]
 
-    cls = json.loads(CLASS_PATH.read_text(encoding="utf-8"))
-    for k, v in cls.items():
-        assert v["category"] in ("soundness_fix", "precision"), f"invalid category for {k}: {v}"
-        assert len(v["reason"].strip()) >= 15, f"reason too short for {k}"
+    cls_data = json.loads(CLASS_PATH.read_text(encoding="utf-8"))
+    for key, val in cls_data["classifications"].items():
+        assert isinstance(key, str) and "/" in key
+        assert val["attribution"] in ("this layer", "another layer", "issue revert", "none"), (key, val)
+        assert (val["category"] == "unattributed") == (val["attribution"] == "none"), (key, val)
+        assert isinstance(val.get("reason"), str) and val["reason"].strip(), (key, val)
 
 
 @pytest.mark.unit

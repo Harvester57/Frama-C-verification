@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -93,6 +94,15 @@ def _public_name(dune_path: Path) -> str:
     return m.group(1)
 
 
+def _allowlist(layer: str) -> dict[str, dict[str, str]]:
+    """The allowlist of a layer's stack, generated from the ablation records (tools/ledger/attribution.py)."""
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / "tools" / "ledger"))
+    import attribution
+
+    return attribution.allowlist(root, layer)
+
+
 @pytest.mark.unit
 def test_non_eva_patch_disjoint_and_library_distinct() -> None:
     ne_files = _patch_files(NON_EVA / "verified-non-eva.patch")
@@ -166,9 +176,8 @@ def test_non_eva_upstream_ptests_and_classification() -> None:
     assert rep["summary"]["upstream_tests_soundness_fix"] == 6
     assert rep["summary"]["upstream_tests_precision"] == 0
 
-    cls = json.loads((NON_EVA / "ptests_classification.json").read_text(encoding="utf-8"))
     differing = {f"{s}/{c}" for s, v in suites.items() for c in v["differing"]}
-    assert differing == set(cls)
+    assert differing <= set(_allowlist("non_eva_patch"))
 
 
 @pytest.mark.unit

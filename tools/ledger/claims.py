@@ -27,7 +27,7 @@ _FENCE = re.compile(r"(?ms)^[ \t]*```.*?^[ \t]*```[ \t]*$")
 _LINK_TARGET = re.compile(r"\]\([^)]*\)")
 _NUMBERING = re.compile(r"(?m)^[ \t]*(?:#+[ \t]+)?\d+\.(?=[ \t])")
 _REFERENCE = re.compile(
-    r"\b(?:Sections?|Stages?|Phases?|Items?|Steps?|Parts?|Tracks?|Gates?)[ \t]+\d+(?:(?:[ \t]*(?:,|and|to|-)[ \t]*)\d+)*"
+    r"\b(?:Sections?|Stages?|Phases?|Items?|Steps?|Parts?|Tracks?|Gates?|Tiers?)[ \t]+\d+(?:(?:[ \t]*(?:,|and|to|-)[ \t]*)\d+)*"
 )
 _TOOLS = "Rocq|OCaml|CompCert|Flocq|Zarith|GCC|Clang|Python|Frama-C|Why3|Debian|Docker|Alt-Ergo|CVC5|Z3"
 _VERSION = re.compile(r"\b(?:" + _TOOLS + r")[ \t]+`?(?:>=)?[ \t]*\d[\w.~]*`?")
@@ -91,6 +91,7 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
     ("README.md", "none", "figures appear only inside the generated blocks"),
     ("docs/TCB_AND_BRIDGES.md", "none", "figures appear only inside the generated blocks"),
     ("docs/DOCKER_REPRODUCTION.md", "listed", "commands and their expected output; not replayed by the ledger"),
+    ("docs/TEST_ORACLE_ATTRIBUTION.md", "none", "figures appear only inside the generated blocks"),
     (
         "docs/DEFECT_CATALOG.md",
         "none",

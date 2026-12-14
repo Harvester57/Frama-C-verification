@@ -665,9 +665,12 @@ def compare_ptests(
 ) -> dict[str, Any]:
     nat = _extract_results_tar(native_tgz)
     pat = _extract_results_tar(patched_tgz)
-    cls_data: dict[str, Any] = json.loads(cls_path.read_text(encoding="utf-8")) if cls_path.exists() else {}
-    s_fixes_cfg: dict[str, str] = cls_data.get("soundness_fixes", {})
-    p_diffs_cfg: dict[str, str] = cls_data.get("precision_diffs", {})
+    sys.path.insert(0, str(cls_path.resolve().parents[2] / "tools" / "ledger"))
+    import attribution  # the allowlist of this layer's stack, generated from the ablation records (tools/ledger/attribution.py)
+
+    allow = attribution.allowlist(cls_path.resolve().parents[2], cls_path.parent.name)
+    s_fixes_cfg: dict[str, str] = {k: v["reason"] for k, v in allow.items() if v["category"] == "soundness_fix"}
+    p_diffs_cfg: dict[str, str] = {k: v["reason"] for k, v in allow.items() if v["category"] == "precision"}
 
     def test_key(member: str) -> str:
         m = member.lstrip("./")

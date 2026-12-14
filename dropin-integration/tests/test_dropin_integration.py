@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -76,6 +77,15 @@ def load(path: Path) -> Any:
 # ---------------------------------------------------------------------------
 # Text hygiene
 # ---------------------------------------------------------------------------
+
+
+def _allowlist(layer: str) -> dict[str, dict[str, str]]:
+    """The allowlist of a layer's stack, generated from the ablation records (tools/ledger/attribution.py)."""
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / "tools" / "ledger"))
+    import attribution
+
+    return attribution.allowlist(root, layer)
 
 
 @pytest.mark.unit
@@ -442,9 +452,8 @@ def test_readme_numbers_match_reports() -> None:
 @pytest.mark.unit
 def test_ptests_classification_matches_report() -> None:
     rep = load(KERNEL_REPORT)
-    cls = load(DI / "kernel_patch" / "ptests_classification.json")
     differing = {f"{s}/{c}" for s, v in rep["upstream_eva_tests"]["suites"].items() for c in v["differing"]}
-    assert differing == set(cls)
+    assert differing == set(_allowlist("kernel_patch"))
 
 
 # ---------------------------------------------------------------------------

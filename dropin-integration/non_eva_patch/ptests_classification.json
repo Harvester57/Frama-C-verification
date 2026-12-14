@@ -1,26 +1,773 @@
 {
+ "classifications": {
+  "plugins/aorai/tests/ya/declared_function.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "plugins/aorai/tests/ya/floats.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "plugins/aorai/tests/ya/logical_operators.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "plugins/aorai/tests/ya/serial.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "plugins/aorai/tests/ya/test_factorial.0": {
+   "attribution": "another layer",
+   "category": "soundness_outside_iso_c",
+   "credited_in": [
+    "v5_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#209": [
+     "soundness_outside_iso_c"
+    ]
+   },
+   "issues": [
+    209
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v5_patch (#209).",
+   "tier2": {}
+  },
+  "plugins/aorai/tests/ya/test_recursion5.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": false,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "plugins/e-acsl/tests/arith/neg_rte_int.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v5_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#189": []
+   },
+   "issues": [
+    189
+   ],
+   "outputs": [
+    "log",
+    "plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v5_patch (#189).",
+   "tier2": {}
+  },
+  "plugins/eva/tests/builtins/memchr.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/builtins/memset.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/builtins/strchr.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/builtins/strlen.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/builtins/strnlen2.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/builtins/wcslen.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/float/const.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/float/conv.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/float/div.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch, eva_ext_patch, eva_core_v7_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/alias.5": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/cast.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/deep_conditionals.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/local.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/overflow_cast_float_int.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#194": []
+   },
+   "issues": [
+    194
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#194).",
+   "tier2": {}
+  },
+  "plugins/eva/tests/value/ptr_relation.1": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/ptr_relation.2": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/eva/tests/value/small_conditionals.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by eva_ext_patch, eva_core_v7_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, eva_tail_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
+  },
   "plugins/rte/tests/basic/addsub.0": {
-    "category": "soundness_fix",
-    "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "non_eva_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#199": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    199
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by this layer's former list (#199).",
+   "tier2": {}
   },
   "plugins/rte/tests/basic/addsub_typedef.0": {
-    "category": "soundness_fix",
-    "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
-  },
-  "plugins/rte/tests/basic/minus.0": {
-    "category": "soundness_fix",
-    "reason": "Cil_core #199 fix (cil.ml constFold -INT_MIN signed overflow guard): unary negation of INT_MIN is no longer folded to INT_MIN, so RTE now emits the missing signed_overflow alarm."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "non_eva_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#199": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    199
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by this layer's former list (#199).",
+   "tier2": {}
   },
   "plugins/rte/tests/basic/float_to_int.0": {
-    "category": "soundness_fix",
-    "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "non_eva_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#194": []
+   },
+   "issues": [
+    194
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by this layer's former list (#194).",
+   "tier2": {}
+  },
+  "plugins/rte/tests/basic/minus.0": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "non_eva_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#199": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    199
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by this layer's former list (#199).",
+   "tier2": {}
   },
   "plugins/rte/tests/manual/float.0": {
-    "category": "soundness_fix",
-    "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "non_eva_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#194": []
+   },
+   "issues": [
+    194
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by this layer's former list (#194).",
+   "tier2": {}
   },
   "plugins/wp/tests/wp_tip/split.0": {
-    "category": "soundness_fix",
-    "reason": "WpVc_core #232 fix (TacSplit.ml XOR split): splitting an equality of booleans/XOR now emits the sound biconditional negation subgoals rather than unsound implication."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "non_eva_patch",
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#232": []
+   },
+   "issues": [
+    232
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by this layer's former list (#232).",
+   "tier2": {}
+  },
+  "tests/libc/float_gcc_builtins.3": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#402": []
+   },
+   "issues": [
+    402
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch (#402). Tier 2: #402 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#402": "layer-attributed (entangled hunks)"
+   }
+  },
+  "tests/libc/float_gcc_builtins.4": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#402": []
+   },
+   "issues": [
+    402
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v6_patch (#402). Tier 2: #402 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#402": "layer-attributed (entangled hunks)"
+   }
+  },
+  "tests/spec/abrupt.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#245": []
+   },
+   "issues": [
+    245
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v4_patch, v6_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, glue_v10_patch (#245).",
+   "tier2": {}
+  },
+  "tests/spec/bts0283.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v4_patch",
+    "v6_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at non_eva_patch; credited by v4_patch, v6_patch, cil_acsl_full_v8_patch, eva_gap_v9_patch, glue_v10_patch (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
   }
+ },
+ "former_entries_without_a_change_here": {},
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "non_eva_patch",
+ "outputs_with_no_case": [],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": true,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "stack_ends_at": "non_eva_patch",
+  "step": 3,
+  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
 }

@@ -1,238 +1,1011 @@
 {
+ "classifications": {
+  "plugins/e-acsl/tests/format/printf.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#398": [],
+    "#401": []
+   },
+   "issues": [
+    398,
+    401
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by v6_patch (#398, #401). Tier 2: #401 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#401": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/e-acsl/tests/temporal/t_dpointer.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; no former list credits it.",
+   "tier2": {}
+  },
   "plugins/eva/tests/builtins/allocated.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/malloc-size-zero.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/malloc-size-zero.1": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/malloc_multiple.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
-  },
-  "plugins/eva/tests/builtins/memchr.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/builtins/memcpy.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #315 fix (from/callwise.ml api_callwise_return): reports non-terminating main via per-callsite reachability."
-  },
-  "plugins/eva/tests/builtins/memset.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/realloc.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/realloc2.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/realloc_imprecise.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#127": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    127
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#127). Tier 2: #127 back.",
+   "tier2": {
+    "#127": "back"
+   }
   },
   "plugins/eva/tests/builtins/strchr.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/builtins/strlen.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/builtins/strnlen2.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/builtins/wcslen.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/float/const.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/float/conv.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/float/div.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch",
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#243": []
+   },
+   "issues": [
+    243
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#243). Tier 2: #243 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#243": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/mthread/ccfg.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (arr, job_f1, job_f2, event) passed across threads."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#100": []
+   },
+   "issues": [
+    100
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#100). Tier 2: #100 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#100": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/mthread/interferences.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (job1, job2, job3) passed to pthread_create."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#100": []
+   },
+   "issues": [
+    100
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#100). Tier 2: #100 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#100": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/mthread/interferences.1": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (jobptr1, jobptr2) passed to pthread_create."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#100": []
+   },
+   "issues": [
+    100
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#100). Tier 2: #100 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#100": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/mthread/interferences.2": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #97 fix (interferences.ml / mt_analysis_hooks.ml can_thread_interfere): self-replicated thread fjoblooped now includes self-interference on shared_b."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#97": []
+   },
+   "issues": [
+    97
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#97).",
+   "tier2": {}
   },
   "plugins/eva/tests/mthread/memcpy.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack local x in concurrent access analysis."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#100": []
+   },
+   "issues": [
+    100
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#100). Tier 2: #100 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#100": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/mthread/one_var_multiple_threads.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #97 fix (mt_mutexes.ml check_protection): self-replicated thread jobs now reports self read/write protection pairs."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#97": []
+   },
+   "issues": [
+    97
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#97).",
+   "tier2": {}
   },
   "plugins/eva/tests/mthread/philo.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #99 fix (mt_shared_vars.ml compute_shared_bases): imprecise concurrent accesses now detect end2 as shared and run fixpoint iteration 2."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#99": []
+   },
+   "issues": [
+    99
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#99).",
+   "tier2": {}
   },
   "plugins/eva/tests/mthread/sharedarray.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #99 fix (mt_shared_vars.ml compute_shared_bases): imprecise concurrent accesses now detect t[1..2] and tt[0..25] as shared and run fixpoint iteration 2."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#99": []
+   },
+   "issues": [
+    99
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#99).",
+   "tier2": {}
   },
   "plugins/eva/tests/mthread/utf8_names.0": {
-    "category": "soundness_fix",
-    "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): detects concurrent writes to address-taken stack buffer buf across threads."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#100": []
+   },
+   "issues": [
+    100
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#100). Tier 2: #100 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#100": "layer-attributed (entangled hunks)"
+   }
   },
   "plugins/eva/tests/numerors/numerors.0": {
-    "category": "soundness_fix",
-    "reason": "Numerors_core #130/#136/#138 fix (IEEE754.ml / numerors_value.ml): sound widening of rounding-error bounds prevents under-approximated absolute/relative errors."
-  },
-  "plugins/eva/tests/secure_flow/branch7.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #329 fix (scope/datascope.ml register_modified_zones): unextended inline asm (__asm__ \"nop\") conservatively marks memory modified so -eva-remove-redundant-alarms does not drop an assertion across it."
-  },
-  "plugins/eva/tests/secure_flow/loop3.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes so tainted loop assertions emit unknown instead of unsound valid."
-  },
-  "plugins/eva/tests/secure_flow/loop4.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
-  },
-  "plugins/eva/tests/secure_flow/loop5.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
-  },
-  "plugins/eva/tests/secure_flow/malloc3.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#130": [],
+    "#136": [],
+    "#138": []
+   },
+   "issues": [
+    130,
+    136,
+    138
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#130, #136, #138).",
+   "tier2": {}
   },
   "plugins/eva/tests/traces/test4.0": {
-    "category": "soundness_fix",
-    "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#74": []
+   },
+   "issues": [
+    74
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#74).",
+   "tier2": {}
   },
   "plugins/eva/tests/traces/test5.0": {
-    "category": "soundness_fix",
-    "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
-  },
-  "plugins/eva/tests/value/absolute_addresses.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency instead of strong-overwriting."
-  },
-  "plugins/eva/tests/value/alias.5": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#74": []
+   },
+   "issues": [
+    74
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#74).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/annot_valid.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEval_core #92 fix (eval_terms.ml eval_valid_at_label): \\valid(\\at(&x, L)) is now evaluated using the enclosing block scope at label L instead of unsoundly returning invalid."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#92": []
+   },
+   "issues": [
+    92
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#92).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/assigns_from.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #123 fix (function_calls.ml): soundly marks unvalidated \\from direct dependencies unknown when assigns is unknown."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#123": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    123
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#123).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/behaviors1.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEval_core #93 / LogicEvalExt_core #125 fix (eval_annots.ml): preconditions of possibly-inactive behaviors now emit unknown instead of unsound invalid."
-  },
-  "plugins/eva/tests/value/cast.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/value/deep_conditionals.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#125": [
+     "spec-disagreement"
+    ],
+    "#93": []
+   },
+   "issues": [
+    93,
+    125
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#93, #125).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/hierarchical_convergence.0": {
-    "category": "soundness_fix",
-    "reason": "Partitioning_core #68 fix (trace_partitioning.ml reset_store + iterator.ml empty-flow guard): resets store_index with store_partition and avoids wiping converged inner loop stores on empty incoming flow under -eva-hierarchical-convergence."
-  },
-  "plugins/eva/tests/value/local.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/value/offsetmap.0": {
-    "category": "soundness_fix",
-    "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
-  },
-  "plugins/eva/tests/value/offsetmap.1": {
-    "category": "soundness_fix",
-    "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
-  },
-  "plugins/eva/tests/value/offsetmap.2": {
-    "category": "soundness_fix",
-    "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
-  },
-  "plugins/eva/tests/value/overflow_cast_float_int.0": {
-    "category": "soundness_fix",
-    "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): Eva float_to_int alarm now preserves IEEE-754 floating-point negation (\\neg_double) instead of folding in exact real arithmetic."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#68": []
+   },
+   "issues": [
+    68
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#68).",
+   "tier2": {}
   },
   "plugins/eva/tests/value/postcond_leaf.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEvalExt_core #124 fix (eval_annots.ml): postconditions of possibly-inactive behaviors emit unknown and unreachable leaf functions do not emit spurious Alarm status."
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_ext_patch",
+    "eva_core_v7_patch",
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "eva_tail_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#124": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    124
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by this layer's former list (#124).",
+   "tier2": {}
+  },
+  "tests/libc/stdio_c.0": {
+   "attribution": "none",
+   "category": "unattributed",
+   "credited_in": [],
+   "differs_at_last_step": true,
+   "impacts": {},
+   "issues": [],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; no former list credits it.",
+   "tier2": {}
+  },
+  "tests/libc/string_c.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "v6_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#401": []
+   },
+   "issues": [
+    401
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by v6_patch (#401). Tier 2: #401 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#401": "layer-attributed (entangled hunks)"
+   }
+  },
+  "tests/spec/behavior_assert.0": {
+   "attribution": "another layer",
+   "category": "not computed",
+   "credited_in": [
+    "cil_acsl_full_v8_patch",
+    "eva_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#125": [
+     "spec-disagreement"
+    ],
+    "#93": []
+   },
+   "issues": [
+    93,
+    125
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_ext_patch; credited by cil_acsl_full_v8_patch, eva_gap_v9_patch, glue_v10_patch (#93, #125).",
+   "tier2": {}
+  }
+ },
+ "former_entries_without_a_change_here": {
+  "plugins/eva/tests/builtins/memchr.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/builtins/memcpy.0": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    315
+   ]
+  },
+  "plugins/eva/tests/builtins/memset.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/builtins/strlen.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/builtins/strnlen2.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/builtins/wcslen.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/float/const.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/float/conv.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/float/div.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/secure_flow/branch7.0": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    329
+   ]
+  },
+  "plugins/eva/tests/secure_flow/loop3.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
+  },
+  "plugins/eva/tests/secure_flow/loop4.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
+  },
+  "plugins/eva/tests/secure_flow/loop5.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
+  },
+  "plugins/eva/tests/secure_flow/malloc3.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48,
+    127
+   ]
+  },
+  "plugins/eva/tests/value/absolute_addresses.0": {
+   "changed_at": [
+    "v4_patch",
+    "eva_gap_v9_patch"
+   ],
+   "issues": [
+    314
+   ]
+  },
+  "plugins/eva/tests/value/alias.5": {
+   "changed_at": [
+    "non_eva_patch",
+    "v4_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/value/cast.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/value/deep_conditionals.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/value/local.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
+  },
+  "plugins/eva/tests/value/offsetmap.0": {
+   "changed_at": [
+    "kernel_patch",
+    "kernel_v11_patch"
+   ],
+   "issues": [
+    7
+   ]
+  },
+  "plugins/eva/tests/value/offsetmap.1": {
+   "changed_at": [
+    "kernel_patch",
+    "kernel_v11_patch"
+   ],
+   "issues": [
+    7
+   ]
+  },
+  "plugins/eva/tests/value/offsetmap.2": {
+   "changed_at": [
+    "kernel_patch",
+    "kernel_v11_patch"
+   ],
+   "issues": [
+    7
+   ]
+  },
+  "plugins/eva/tests/value/overflow_cast_float_int.0": {
+   "changed_at": [
+    "non_eva_patch",
+    "v6_patch"
+   ],
+   "issues": [
+    194
+   ]
   },
   "plugins/eva/tests/value/ptr_relation.1": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
   },
   "plugins/eva/tests/value/ptr_relation.2": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
   },
   "plugins/eva/tests/value/recursion.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): under -eva-unroll-recursive-calls 0 where Eva does not reach recursive base cases, falls back soundly to FROMTOP via api_from_recursive rather than dropping recursive dependencies or falsely claiming NON TERMINATING."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    313
+   ]
   },
   "plugins/eva/tests/value/recursion.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint without premature cycle caching preserves all mutual-recursion writes (even_ptr/odd_ptr on a and b) and adds missed recursive dependencies in precond and binary_search."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    313
+   ]
   },
   "plugins/eva/tests/value/recursion.2": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    313
+   ]
   },
   "plugins/eva/tests/value/small_conditionals.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
   },
   "plugins/eva/tests/value/taint.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes and avoids unsound memexec reuse."
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
   },
   "plugins/eva/tests/value/video_detect.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency and include volatile memory reads in \\result."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    314
+   ]
   },
   "plugins/eva/tests/value/volatilestruct.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    314
+   ]
   },
   "plugins/eva/tests/value/volatilestruct.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    314
+   ]
   },
   "plugins/eva/tests/value/volatilestruct.3": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    314
+   ]
   }
+ },
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "eva_ext_patch",
+ "outputs_with_no_case": [
+  "plugins/eva/tests/mthread/philo_cfg.0.dot"
+ ],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": true,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "stack_ends_at": "eva_ext_patch",
+  "step": 8,
+  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
 }

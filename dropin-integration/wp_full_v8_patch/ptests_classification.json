@@ -1,25 +1,386 @@
 {
-  "description": "Classification of all upstream WP, Region, and Alias ptests diffs under the 10-layer verified stack (46-core + wp_full_v8_patch) vs. vanilla Frama-C 35.0~~dev.",
-  "soundness_fixes": {
-    "plugins/alias/tests/basic/loop.0": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint converges soundly without spurious extra iteration.",
-    "plugins/alias/tests/real_world/example1.0": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint runs an additional iteration to reach the sound depth-2+ fixpoint.",
-    "plugins/alias/tests/real_world/example2.0": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint runs an additional iteration to reach the sound depth-2+ fixpoint.",
-    "plugins/region/tests/code/assigns.0": "Issues #284 and #288 (WpRegionWhy3_core): unseparated formal pointers may alias and assigns \\from \\nothing links address-taken globals.",
-    "plugins/region/tests/code/garbled.0": "Issue #284 (WpRegionWhy3_core): unseparated formal pointers p and q may alias.",
-    "plugins/region/tests/guards/separated.0": "Issue #284 (WpRegionWhy3_core): caller formals without \\separated precondition may alias, so Guards soundly emits the missing call-site \\separated checks.",
-    "plugins/wp/tests/wp_acsl/opaque_struct.0": "Issue #170 (WpQed_core): opaque struct footprint includes distinct sint128/uint128 chunks instead of colliding with f32/f64.",
-    "plugins/wp/tests/wp_hoare/dispatch_var2.0": "Issue #174 (WpQed_core): MemVar CREF pointees are no longer hardcoded always initialized (Init_q_0 -> Init_q_1).",
-    "plugins/wp/tests/wp_plugin/compound_assigns.1": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion.",
-    "plugins/wp/tests/wp_plugin/compound_assigns.4": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion.",
-    "plugins/wp/tests/wp_tip/split.0": "Issue #299 (WpBackend_core, v4_patch) and #227 (WpVc_core): sound quantifier/disjunction split and filtering preserves universal scope and complete goal cases.",
-    "plugins/wp/tests/wp_typed/bug_9.0": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**).",
-    "plugins/wp/tests/wp_typed/bug_9.1": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**).",
-    "plugins/wp/tests/wp_typed/cast_fits.0": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0).",
-    "plugins/wp/tests/wp_typed/cast_fits.1": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0).",
-    "plugins/wp/tests/wp_typed/loader.0": "Issues #168 and #169 (WpQed_core): MemLoader requires in-bounds guards before reducing Array_sint32(...)[k] and Array_sint32_d2(...)[i][j]."
+ "classifications": {
+  "plugins/alias/tests/basic/loop.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#296": []
+   },
+   "issues": [
+    296
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#296).",
+   "tier2": {}
   },
-  "precision_diffs": {
-    "plugins/wp/tests/wp_acsl/terminates_call_options.0": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div.",
-    "plugins/wp/tests/wp_acsl/terminates_call_options.1": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div."
+  "plugins/alias/tests/real_world/example1.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#296": []
+   },
+   "issues": [
+    296
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#296).",
+   "tier2": {}
+  },
+  "plugins/alias/tests/real_world/example2.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#296": []
+   },
+   "issues": [
+    296
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#296).",
+   "tier2": {}
+  },
+  "plugins/region/tests/code/assigns.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#284": [],
+    "#288": []
+   },
+   "issues": [
+    284,
+    288
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#284, #288). Tier 2: #288 layer-attributed (entangled hunks).",
+   "tier2": {
+    "#288": "layer-attributed (entangled hunks)"
+   }
+  },
+  "plugins/region/tests/code/garbled.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#284": []
+   },
+   "issues": [
+    284
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#284).",
+   "tier2": {}
+  },
+  "plugins/region/tests/guards/separated.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#284": []
+   },
+   "issues": [
+    284
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#284).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_acsl/opaque_struct.0": {
+   "attribution": "this layer",
+   "category": "crash",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#170": [
+     "crash"
+    ]
+   },
+   "issues": [
+    170
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#170).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_hoare/dispatch_var2.0": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#174": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    174
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#174).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_plugin/compound_assigns.1": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#283": [],
+    "#287": [],
+    "#420": []
+   },
+   "issues": [
+    283,
+    287,
+    420
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#283, #287, #420).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_plugin/compound_assigns.4": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#283": [],
+    "#287": [],
+    "#420": []
+   },
+   "issues": [
+    283,
+    287,
+    420
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#283, #287, #420).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_typed/bug_9.0": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#177": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    177
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#177).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_typed/bug_9.1": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#177": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    177
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#177).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_typed/cast_fits.0": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#177": [
+     "soundness"
+    ],
+    "#421": []
+   },
+   "issues": [
+    177,
+    421
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#177, #421).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_typed/cast_fits.1": {
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#177": [
+     "soundness"
+    ],
+    "#421": []
+   },
+   "issues": [
+    177,
+    421
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#177, #421).",
+   "tier2": {}
+  },
+  "plugins/wp/tests/wp_typed/loader.0": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "wp_full_v8_patch",
+    "wp_gap_v9_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#168": [
+     "soundness"
+    ],
+    "#169": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    168,
+    169
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at wp_full_v8_patch; credited by this layer's former list (#168, #169).",
+   "tier2": {}
   }
+ },
+ "former_entries_without_a_change_here": {
+  "plugins/wp/tests/wp_acsl/terminates_call_options.0": {
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": []
+  },
+  "plugins/wp/tests/wp_acsl/terminates_call_options.1": {
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": []
+  },
+  "plugins/wp/tests/wp_tip/split.0": {
+   "changed_at": [
+    "non_eva_patch",
+    "v4_patch"
+   ],
+   "issues": [
+    227,
+    299
+   ]
+  }
+ },
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "wp_full_v8_patch",
+ "outputs_with_no_case": [],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": true,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "stack_ends_at": "wp_full_v8_patch",
+  "step": 10,
+  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
 }

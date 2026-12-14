@@ -2672,6 +2672,7 @@
  "hook_tables": {
   "documents": [
    "dropin-integration/cil_acsl_full_v8_patch/TCB_AUDIT.md",
+   "dropin-integration/engine_patch/TCB_AUDIT.md",
    "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
    "dropin-integration/eva_ext_patch/TCB_AUDIT.md",
    "dropin-integration/eva_gap_v9_patch/TCB_AUDIT.md",
@@ -2936,14 +2937,14 @@
    }
   ],
   "path": "ledger/hooks.json",
-  "stages_named": 30,
+  "stages_named": 34,
   "totals": {
-   "declared": 340,
+   "declared": 351,
    "declared_by_several_modules": 0,
-   "functions_named": 368,
-   "rows": 307,
-   "rows_naming_a_function": 242,
-   "tables": 29
+   "functions_named": 379,
+   "rows": 314,
+   "rows_naming_a_function": 249,
+   "tables": 32
   }
  },
  "integration": {

@@ -1,246 +1,568 @@
 {
-  "plugins/eva/tests/secure_flow/branch7.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #329 fix (scope/datascope.ml register_modified_zones): unextended inline asm (__asm__ \"nop\") conservatively marks memory modified so -eva-remove-redundant-alarms does not drop an assertion across it."
-  },
-  "plugins/eva/tests/secure_flow/loop3.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes so tainted loop assertions emit unknown instead of unsound valid."
-  },
-  "plugins/eva/tests/secure_flow/loop4.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
-  },
-  "plugins/eva/tests/secure_flow/loop5.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
-  },
-  "plugins/eva/tests/secure_flow/malloc3.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
-  },
-  "plugins/pdg/tests/pdg/bts1194.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #315 fix (callwise.ml api_callwise_return): reports non-terminating function g via per-callsite reachability."
-  },
-  "plugins/pdg/tests/pdg/multiple_calls.0": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #318 fix (pdg/build.ml api_pdg_call_ctrl_edges): attaches missing DData/DAddr func_dpds/VarDecl edges onto indirect-call CallCtrl nodes."
-  },
-  "plugins/pdg/tests/pdg/multiple_calls.1": {
-    "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #318 fix (pdg/build.ml api_pdg_call_ctrl_edges): attaches missing DData/DAddr func_dpds/VarDecl edges onto indirect-call CallCtrl nodes."
-  },
-  "plugins/pdg/tests/pdg/top_pdg_input.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from eva_tail_v10_patch / eva_gap_v9_patch (InoutSign_core #115 / EvaGap_core #436): imprecise no_results function reports sound ANYTHING(origin:Unknown) Inout summary instead of empty Inputs/Out; PDG graph output is unchanged."
-  },
-  "plugins/report/tests/report/hyp.0": {
-    "category": "soundness_fix",
-    "reason": "KernelSpec_core #212/#215 fix (property_status.ml Kernel_spec_core_rocq.hconj_v): dead hypotheses downgrade non-dead dependents from Valid to Partial."
-  },
-  "plugins/report/tests/report/hyp.1": {
-    "category": "soundness_fix",
-    "reason": "KernelSpec_core #212/#215 fix (property_status.ml Kernel_spec_core_rocq.hconj_v): dead hypotheses downgrade non-dead dependents from Valid to Partial."
-  },
-  "plugins/rte/tests/basic/addsub.0": {
-    "category": "soundness_fix",
-    "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
-  },
-  "plugins/rte/tests/basic/addsub_typedef.0": {
-    "category": "soundness_fix",
-    "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+ "classifications": {
+  "plugins/e-acsl/tests/arith/rationals.0": {
+   "attribution": "another layer",
+   "category": "soundness",
+   "credited_in": [
+    "v5_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#182": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    182
+   ],
+   "outputs": [
+    "plugins/e-acsl/tests/arith/gen_rationals.0.c"
+   ],
+   "reason": "Tier 1: changes at glue_v10_patch; credited by v5_patch (#182). Tier 2: #182 kept.",
+   "tier2": {
+    "#182": "kept"
+   }
   },
   "plugins/rte/tests/basic/float_to_int.0": {
-    "category": "soundness_fix",
-    "reason": "Rte_core #194 + glue_v10 api_f2i fix: alarms.ml Float_to_int bounds the rounded IEEE-754 float expression and Rte_core_rocq.api_f2i exact Flocq ZofB tags out-of-range constants (e.g. 1.5e255) as guaranteed RTE."
+   "attribution": "this layer",
+   "category": "not computed",
+   "credited_in": [
+    "non_eva_patch",
+    "glue_v10_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#194": []
+   },
+   "issues": [
+    194
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at glue_v10_patch; credited by this layer's former list (#194).",
+   "tier2": {}
+  }
+ },
+ "former_entries_without_a_change_here": {
+  "plugins/eva/tests/secure_flow/branch7.0": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    329
+   ]
+  },
+  "plugins/eva/tests/secure_flow/loop3.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
+  },
+  "plugins/eva/tests/secure_flow/loop4.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
+  },
+  "plugins/eva/tests/secure_flow/loop5.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48
+   ]
+  },
+  "plugins/eva/tests/secure_flow/malloc3.0": {
+   "changed_at": [
+    "engine_patch"
+   ],
+   "issues": [
+    48,
+    127
+   ]
+  },
+  "plugins/pdg/tests/pdg/bts1194.0": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    315
+   ]
+  },
+  "plugins/pdg/tests/pdg/multiple_calls.0": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    318
+   ]
+  },
+  "plugins/pdg/tests/pdg/multiple_calls.1": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    318
+   ]
+  },
+  "plugins/pdg/tests/pdg/top_pdg_input.0": {
+   "changed_at": [
+    "eva_core_v7_patch"
+   ],
+   "issues": [
+    115,
+    436
+   ]
+  },
+  "plugins/report/tests/report/hyp.0": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    212,
+    215
+   ]
+  },
+  "plugins/report/tests/report/hyp.1": {
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    212,
+    215
+   ]
+  },
+  "plugins/rte/tests/basic/addsub.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    199
+   ]
+  },
+  "plugins/rte/tests/basic/addsub_typedef.0": {
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    199
+   ]
   },
   "plugins/rte/tests/basic/minus.0": {
-    "category": "soundness_fix",
-    "reason": "Cil_core #199 fix (cil.ml constFold -INT_MIN signed overflow guard): unary negation of INT_MIN is no longer folded to INT_MIN, so RTE now emits the missing signed_overflow alarm."
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    199
+   ]
   },
   "plugins/rte/tests/basic/precond.0": {
-    "category": "soundness_fix",
-    "reason": "Inherited from v6_patch (KernelStdlibAux_core #402 cil_printer.ml explicit TCast(true, Lreal, ...) printing) on Rte_core #194 Float_to_int assertions: emits explicit (R) coercion on Lreal-coerced integer bounds."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    194,
+    402
+   ]
   },
   "plugins/rte/tests/manual/float.0": {
-    "category": "soundness_fix",
-    "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+   "changed_at": [
+    "non_eva_patch",
+    "v6_patch"
+   ],
+   "issues": [
+    194
+   ]
   },
   "plugins/wp/tests/wp_acsl/opaque_struct.0": {
-    "category": "soundness_fix",
-    "reason": "Issue #170 (WpQed_core): opaque struct footprint includes distinct sint128/uint128 chunks instead of colliding with f32/f64."
+   "changed_at": [
+    "wp_full_v8_patch"
+   ],
+   "issues": [
+    170
+   ]
   },
   "plugins/wp/tests/wp_acsl/pointer_comparable.0": {
-    "category": "soundness_fix",
-    "reason": "Issue #424 (WpGap_core): LogicSemantics.Ppointer_comparable enforces valid_obj-or-null and null-or-same-base via Wp_gap_core_rocq.api_ptr_comparable instead of bare base(a)==base(b)."
+   "changed_at": [
+    "wp_gap_v9_patch"
+   ],
+   "issues": [
+    424
+   ]
   },
   "plugins/wp/tests/wp_acsl/terminates_call_options.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    399
+   ]
   },
   "plugins/wp/tests/wp_acsl/terminates_call_options.1": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    399
+   ]
   },
   "plugins/wp/tests/wp_tip/split.0": {
-    "category": "soundness_fix",
-    "reason": "WpVc_core #232 fix (TacSplit.ml XOR split): splitting an equality of booleans/XOR now emits the sound biconditional negation subgoals rather than unsound implication."
+   "changed_at": [
+    "non_eva_patch",
+    "v4_patch"
+   ],
+   "issues": [
+    232
+   ]
   },
   "plugins/wp/tests/wp_typed/array_initialized.1": {
-    "category": "precision",
-    "reason": "Issue #288 (WpGap_core): address-taken const global arrays h1/h2 are placed in HEAP (Mint_0), emitting their Init axioms alongside g."
+   "changed_at": [
+    "wp_gap_v9_patch"
+   ],
+   "issues": [
+    288
+   ]
   },
   "plugins/wp/tests/wp_typed/bug_9.0": {
-    "category": "soundness_fix",
-    "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+   "changed_at": [
+    "wp_full_v8_patch"
+   ],
+   "issues": [
+    177
+   ]
   },
   "plugins/wp/tests/wp_typed/bug_9.1": {
-    "category": "soundness_fix",
-    "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+   "changed_at": [
+    "wp_full_v8_patch"
+   ],
+   "issues": [
+    177
+   ]
   },
   "plugins/wp/tests/wp_typed/cast_fits.0": {
-    "category": "soundness_fix",
-    "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+   "changed_at": [
+    "wp_full_v8_patch"
+   ],
+   "issues": [
+    177,
+    421
+   ]
   },
   "plugins/wp/tests/wp_typed/cast_fits.1": {
-    "category": "soundness_fix",
-    "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+   "changed_at": [
+    "wp_full_v8_patch"
+   ],
+   "issues": [
+    177,
+    421
+   ]
   },
   "plugins/wp/tests/wp_typed/loader.0": {
-    "category": "soundness_fix",
-    "reason": "Issues #168 and #169 (WpQed_core): MemLoader requires in-bounds guards before reducing Array_sint32(...)[k] and Array_sint32_d2(...)[i][j]."
+   "changed_at": [
+    "wp_full_v8_patch"
+   ],
+   "issues": [
+    168,
+    169
+   ]
   },
   "plugins/wp/tests/wp_typed/unit_string.0": {
-    "category": "precision",
-    "reason": "Issue #288 (WpGap_core): address-taken string literal global K___fc_lit_string5 is placed in HEAP (Mchar_0), emitting its Init axioms."
+   "changed_at": [
+    "wp_gap_v9_patch"
+   ],
+   "issues": [
+    288
+   ]
   },
   "plugins/wp/tests/wp_typed/user_init.0": {
-    "category": "soundness_fix",
-    "reason": "Issue #288 (WpGap_core): address-taken global 2D array t2 is placed in HEAP (Mint_0) across all functions in the TU via Wp_gap_core_rocq.tu_global_addrof/place_of_access."
+   "changed_at": [
+    "wp_gap_v9_patch"
+   ],
+   "issues": [
+    288
+   ]
   },
   "plugins/wp/tests/wp_typed/user_init.1": {
-    "category": "soundness_fix",
-    "reason": "Issue #288 (WpGap_core): address-taken global 2D array t2 is placed in HEAP (Mint_0) across all functions in the TU via Wp_gap_core_rocq.tu_global_addrof/place_of_access."
+   "changed_at": [
+    "wp_gap_v9_patch"
+   ],
+   "issues": [
+    288
+   ]
   },
   "tests/spec/abrupt.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #245 fix (cfg.ml simplify_cfg switch default): preserves switch/default semantics on abrupt control flow."
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    245
+   ]
   },
   "tests/spec/assigns_array.0": {
-    "category": "precision",
-    "reason": "Parser_core #340 fix (logic_parser.mly api_concat_loop_assigns_alloc): benign behavior-clause print order with identical semantics."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    340
+   ]
   },
   "tests/spec/behavior_assert.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEval_core #93 / LogicEvalExt_core #125 fix (eva_ext_patch eval_annots.ml): assertions scoped to possibly-inactive behaviors report unknown instead of unsoundly reporting invalid."
+   "changed_at": [
+    "eva_ext_patch"
+   ],
+   "issues": [
+    93,
+    125
+   ]
   },
   "tests/spec/bts0283.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+   "changed_at": [
+    "non_eva_patch"
+   ],
+   "issues": [
+    243
+   ]
   },
   "tests/spec/conversion.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion casts on implicit integer-to-real conversions."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    402
+   ]
   },
   "tests/spec/float-acsl.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): parenthesizes unary negation of real coercion cast -((real)f)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    402
+   ]
   },
   "tests/spec/loop_labels_unroll.0": {
-    "category": "soundness_fix",
-    "reason": "CilTransform_core #246 and #250 fix (cil_acsl_full_v8_patch unfold_loops.ml): rebinds \\at(x, LoopEntry) in the residual loop to the pre-unroll entry label and emits checked loop-invariant assertions on each unrolled copy."
+   "changed_at": [
+    "cil_acsl_full_v8_patch"
+   ],
+   "issues": [
+    246,
+    250
+   ]
   },
   "tests/spec/precedence.0": {
-    "category": "soundness_fix",
-    "reason": "Parser_core #341 fix (logic_parser.mly mk_unary_plus): preserves unary plus as (0 + x) instead of erasing it (fixing sizeof(+c))."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    341
+   ]
   },
   "tests/spec/statement_behavior.0": {
-    "category": "soundness_fix",
-    "reason": "SpecializedPlugins_core #361 fix (v5_patch inout): accurately computes statement-contract operational inputs (x) and sure outputs (five_times)."
+   "changed_at": [
+    "v5_patch"
+   ],
+   "issues": [
+    361
+   ]
   },
   "tests/spec/update_acsl.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    409
+   ]
   },
   "tests/spec/updater.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    409
+   ]
   },
   "tests/syntax/built.0": {
-    "category": "precision",
-    "reason": "Cil_core #208 fix (cil_acsl_full_v8_patch cabs2cil.ml doCondExp via Cil_core_rocq.cond_const): folds constant logical negation !(!0) to 0 in integer constant array size expression."
+   "changed_at": [
+    "cil_acsl_full_v8_patch"
+   ],
+   "issues": [
+    208
+   ]
   },
   "tests/syntax/ghost_else_bad.2": {
-    "category": "precision",
-    "reason": "Parser_core #336 fix (clexer.mll deferred one-line newline): same syntax error before or at token else with diagnostic span covering lines 48-49."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    336
+   ]
   },
   "tests/syntax/line_number.0": {
-    "category": "soundness_fix",
-    "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim."
+   "changed_at": [
+    "v4_patch"
+   ],
+   "issues": [
+    336
+   ]
   },
   "tests/variadic/erroneous/printf.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/printf.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd/%zn expect signed ssize_t and %tu expects unsigned ptrdiff_t."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    415
+   ]
   },
   "tests/variadic/known/printf_garbled_mix.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/printf_redefined.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd now expects signed ssize_t (long), eliminating spurious size_t cast warning."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    415
+   ]
   },
   "tests/variadic/known/printf_wrong_arity.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/printf_wrong_pointers.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/printf_wrong_types.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/scanf.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    410,
+    412
+   ]
   },
   "tests/variadic/known/scanf.1": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    410,
+    412
+   ]
   },
   "tests/variadic/known/scanf_loop.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): exposes missing initialization alarm on unchecked scanf return value."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    412
+   ]
   },
   "tests/variadic/known/scanf_wrong.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    410,
+    412
+   ]
   },
   "tests/variadic/known/snprintf.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/stdio_print.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397
+   ]
   },
   "tests/variadic/known/stdio_scan.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf/fscanf/sscanf use full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    410,
+    412
+   ]
   },
   "tests/variadic/known/swprintf.0": {
-    "category": "precision",
-    "reason": "Line-number shift in FRAMAC_SHARE/libc/wchar.h and stdio.h variadic declaration logs (KernelStdlibAux_core #397, #403)."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    397,
+    403
+   ]
   },
   "tests/variadic/known/wchar.0": {
-    "category": "soundness_fix",
-    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): wscanf/swscanf use full buffer assigns and return-guarded \\initialized postconditions."
+   "changed_at": [
+    "v6_patch"
+   ],
+   "issues": [
+    410,
+    412
+   ]
   }
+ },
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "glue_v10_patch",
+ "outputs_with_no_case": [],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": true,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "stack_ends_at": "glue_v10_patch",
+  "step": 15,
+  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
+  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
 }
