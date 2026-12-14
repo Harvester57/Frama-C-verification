@@ -737,6 +737,20 @@ def test_the_report_then_the_adapter_then_the_catalog_then_a_body() -> None:
     assert (seen["issue"], seen["issue_source"]) == (11, "catalog")
 
 
+def test_a_row_citing_an_issue_closed_as_a_duplicate_takes_the_canonical_one() -> None:
+    folders = cast(defects.Folders, FakeFolders())
+    catalog = ["| `bug_x` | [#11](https://example.invalid/11) |"]
+
+    def seen(duplicates: dict[int, int]) -> Any:
+        return defects.record_of(
+            "s-verified", "live_defects", UNTRACKED, {}, folders, None, catalog, set(), {}, None, {}, {}, duplicates
+        )
+
+    moved = seen({11: 5})
+    assert (moved["issue"], moved["issue_source"], moved["issue_closed_as_duplicate"]) == (5, "catalog", 11)
+    assert "issue_closed_as_duplicate" not in seen({12: 5})
+
+
 def test_a_case_that_names_its_rows_classifies_only_those() -> None:
     issues = {
         "7": {"impact": "soundness", "reach": "default", "cases": ["c1"], "evidence": "cli", "control_passed": True}

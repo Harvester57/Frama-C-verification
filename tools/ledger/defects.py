@@ -26,7 +26,9 @@ What a record says and does not say:
 - `impact` and `reachability` stay null: nothing committed relates a run to the oracle that Phase 3,
   step 6 requires, and no tool fills them from a label.
 - `issue` is the number the row carries; failing that, the one issue cited by the single catalog row
-  that names the row's id; failing that, null.
+  that names the row's id; failing that, null. An issue the owner closed as a duplicate
+  (`ledger/issue_dedup_rulings.toml`) gives way to its canonical issue, and the row keeps the closed
+  one as `issue_closed_as_duplicate`.
 
 The checks are read one way for every stage, the strictest of the readings the stage scripts use,
 except that text is compared after white space is collapsed (`evaluate_check`).
@@ -44,12 +46,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import dedup_sites
 import fragment
 import issue_classes
 import ledgerlib
 import replays
 
 CONFIG = "ledger/defects.toml"
+DEDUP_RULINGS = "ledger/issue_dedup_rulings.toml"
 RUNS = "ledger/reproducer_runs.json"
 PACKAGE_RUNS = "ledger/package_runs.json"
 PACKAGE_CASES = "ledger/package_cases.toml"
@@ -714,6 +718,7 @@ def record_of(
     stage_run: dict[str, Any] | None,
     runs: dict[str, Any],
     names_by_issue: dict[int, set[str]] | None = None,
+    duplicates: dict[int, int] | None = None,
 ) -> dict[str, Any]:
     identifier = str(_first(row, (rules["id"],) if rules.get("id") else ID_FIELDS) or "")
     if not identifier:
@@ -738,6 +743,11 @@ def record_of(
         issue, issue_source = cited_issue, "catalog"
     elif names_by_issue and (named := body_citation(names_by_issue, row_names(identifier, commands, executions))):
         issue, issue_source = named, "issue-body"
+    # An issue the owner closed as a duplicate (`ledger/issue_dedup_rulings.toml`) gives way to its
+    # canonical issue: one issue per root cause, which every symptom row cites (AGENTS.md Section 1).
+    closed_as_duplicate = None
+    if issue and duplicates and issue in duplicates:
+        closed_as_duplicate, issue = issue, duplicates[issue]
     for command in commands:
         if command["source"] == "report" and is_runnable(command):
             where = locate(command, folders.present)
@@ -800,6 +810,8 @@ def record_of(
         "source": {"path": f"{stage}/diff/diff_report.json", "list": list_path},
         "issue": issue,
         "issue_source": issue_source,
+        # Present only on a row whose source names an issue the owner closed as a duplicate of `issue`.
+        **({"issue_closed_as_duplicate": closed_as_duplicate} if closed_as_duplicate else {}),
         "upstream_site": {
             "text": site if isinstance(site, str) else None,
             "file": None,
@@ -994,6 +1006,7 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
         for issue in snapshot_issues:
             labels_by_issue[issue["number"]] = sorted(issue.get("labels", []))
             names_by_issue[issue["number"]] = set(issue.get("named", []))
+    duplicates = dedup_sites.closed_duplicates(root / DEDUP_RULINGS)
     runs = load_runs(root)
     package_path = root / PACKAGE_RUNS
     package: dict[str, Any] = json.loads(ledgerlib.read_text(package_path)) if package_path.exists() else {}
@@ -1056,6 +1069,7 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                         stage_run,
                         runs,
                         names_by_issue,
+                        duplicates,
                     )
                 )
         for record in records:

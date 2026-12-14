@@ -820,7 +820,8 @@
    ],
    "reach": "default",
    "rows": [
-    "logic-eval-ext-verified:live_per_behavior_unknown_assumes_active"
+    "logic-eval-ext-verified:live_per_behavior_unknown_assumes_active",
+    "logic-eval-verified:live_inactive_behavior_invalid"
    ],
    "shown_by": [],
    "soundness": false,
@@ -12595,7 +12596,7 @@
   "93": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": null,
    "github_labels": [
     "bug",
     "evidence:proof",
@@ -12603,20 +12604,13 @@
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [
-    "evidence:proof"
-   ],
+   "labels": [],
    "reach": null,
-   "rows": [
-    "logic-eval-verified:live_inactive_behavior_invalid"
-   ],
+   "rows": [],
    "soundness": false,
-   "source": "proof",
+   "source": null,
    "state": "CLOSED",
-   "theorems": [
-    "fixed_inactive_behavior_invalid_satisfies_spec",
-    "refute_inactive_behavior_invalid"
-   ]
+   "theorems": []
   },
   "94": {
    "cases": [],
