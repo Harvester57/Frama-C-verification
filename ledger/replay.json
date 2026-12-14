@@ -732,7 +732,7 @@
    "inputs": "3de9cc4396ad2317a4d953ecb138888d6e2940780924e278c721cb21e2be3ca4",
    "script": "gauges-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-14"
   },
   "hptmap-verified": {
    "images": {

@@ -7651,7 +7651,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-14"
   },
   "scope.gauges-verified.rocq/GaugesTransfer.v.gexp": {
    "formula": "constructors of the declaration `gexp`",

@@ -1362,7 +1362,7 @@ frama_c = ['-no-unicode', '-constfold', '440-i2f-driver.c', '-print', '-ocode', 
 frama_c_checks = [{ kind = 'exit_zero' }]
 programs = ['440-i2f-driver.c', '201-i2f-constfold-printed.c']
 otherwise = 'precision'
-note = "Added after 201-i2f-q, whose witness needs an enumerator that is not an integer constant expression (a GNU extension), fell under requires_extension. #201's code site is Cil.constFold, reached under -constfold; on the strict ISO C driver of #440 (a global float initialised from a long long constant) the program -constfold prints sets the float to 18014398509481984 where the source gives 18014400656965632. First run as a drafting probe (probe-440-f-constfold), then written here unchanged except for its id and the name of the printed file. otherwise: a constant folded to a neighbouring float is a precision loss when no program shows it."
+note = "Added after 201-i2f-q, whose witness needs an enumerator that is not an integer constant expression (a GNU extension), fell under requires_extension. #201's code site is Cil.constFold, reached under -constfold; on the strict ISO C driver of #440 (a global float initialised from a long long constant) the program -constfold prints sets the float to 18014398509481984 where the source gives 18014400656965632. First run as a drafting probe (probe-440-f-constfold), then written here unchanged except for its id, its `case` (i2f-constfold, was i2f) and the name of the printed file. otherwise: a constant folded to a neighbouring float is a precision loss when no program shows it."
 
 # ---------------------------------------------------------------- package 193: issues #164 and #165
 
