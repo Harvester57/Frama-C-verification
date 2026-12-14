@@ -49,6 +49,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -144,6 +154,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -239,6 +259,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -334,6 +364,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -429,6 +469,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -524,6 +574,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -621,6 +681,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -716,6 +786,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -813,6 +893,16 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",

@@ -10,7 +10,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-308-wp-backend-bug_cfg_asm_goto_edges"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -136,10 +146,10 @@
     "verified": null
    },
    "id": "bug_cfg_asm_goto_edges",
-   "impact": null,
+   "impact": "soundness",
    "issue": 308,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -285,6 +295,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-308-wp-backend-bug_cfg_asm_goto_edges",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -481,6 +518,24 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -537,7 +592,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-310-wp-backend-bug_cfg_init_constructor"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -619,10 +684,10 @@
     "verified": null
    },
    "id": "bug_cfg_init_constructor",
-   "impact": null,
+   "impact": "soundness",
    "issue": 310,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -719,6 +784,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-310-wp-backend-bug_cfg_init_constructor",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -980,6 +1072,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "305-real",
+     "date": "2026-12-13",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "package-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1024,6 +1143,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "impact:spec-disagreement",
+     "reach:non-default",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -1046,7 +1168,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-301-wp-backend-bug_logic_overload_collision"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1146,10 +1278,10 @@
     "verified": null
    },
    "id": "bug_logic_overload_collision",
-   "impact": null,
+   "impact": "soundness",
    "issue": 301,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1274,6 +1406,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-301-wp-backend-bug_logic_overload_collision",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1352,7 +1511,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-306-wp-backend-bug_multi_behavior_shared_proof"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1463,10 +1632,10 @@
     "verified": null
    },
    "id": "bug_multi_behavior_shared_proof",
-   "impact": null,
+   "impact": "soundness",
    "issue": 306,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1606,6 +1775,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-306-wp-backend-bug_multi_behavior_shared_proof",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1684,7 +1880,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-307-wp-backend-bug_session_script_json_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1763,7 +1967,7 @@
    "impact": null,
    "issue": 307,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -1857,6 +2061,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-307-wp-backend-bug_session_script_json_crash",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -1913,7 +2144,17 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-299-wp-backend-bug_tac_nested_step_global"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "4 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2092,10 +2333,10 @@
     "verified": null
    },
    "id": "bug_tac_nested_step_global",
-   "impact": null,
+   "impact": "soundness",
    "issue": 299,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2327,6 +2568,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-299-wp-backend-bug_tac_nested_step_global",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2394,7 +2662,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-300-wp-backend-bug_tac_split_forall_if"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2517,7 +2793,7 @@
    "impact": null,
    "issue": 300,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2674,6 +2950,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-300-wp-backend-bug_tac_split_forall_if",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2740,7 +3043,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-302-wp-backend-bug_why3_builtin_theory_clash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -2813,7 +3124,7 @@
    "impact": null,
    "issue": 302,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -2898,6 +3209,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-302-wp-backend-bug_why3_builtin_theory_clash",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -2964,7 +3302,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-303-wp-backend-bug_why3_trigger_set_typo"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3043,7 +3389,7 @@
    "impact": null,
    "issue": 303,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3133,6 +3479,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-303-wp-backend-bug_why3_trigger_set_typo",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",
@@ -3199,7 +3572,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-304-wp-backend-bug_why3_trigger_unbound_var"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -3278,7 +3659,7 @@
    "impact": null,
    "issue": 304,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -3368,6 +3749,33 @@
     "refutation": []
    },
    "root_cause_group": null,
+   "run_records": [
+    {
+     "date": "2026-12-12",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-304-wp-backend-bug_why3_trigger_unbound_var",
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-14",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "stage-replay",
+     "status": "passed"
+    }
+   ],
    "runs_dropped_as_stale": 0,
    "source": {
     "list": "ledger_defects",

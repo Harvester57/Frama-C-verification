@@ -387,3 +387,36 @@ New end-to-end checks:
       generated assembly.
     - Rebasing E-ACSL packages 24 and 238 onto upstream `a810fbaa11` is deferred.
     - AGENTS.md Section 1 stays: no severity label is assigned by hand.
+11. **Phase 3 steps 4 to 8, closing pass of 2026-12-14 (`align/phase-3-close`).**
+    - **Generated row cases.** `tools/ledger/row_cases.py` writes into a generated block of
+      `ledger/package_cases.toml` one case for each ledger row that has an issue and a committed
+      `frama-c` command line with an output check. `package_runs.py` stages them from the tracked
+      files, runs them in one offline container (`framac-dropin-src:local`, the three sanitizer
+      configurations of the hand cases) and judges them with the rules of step 6 (`judge_row`); each
+      case records what it decided (`decision`). A generated case never meets `printer-diff` or
+      `monitor-accepts`, and decides nothing where its stage's checks state no claim a run can refute
+      or the stage commits no execution that could refute it: such an issue gets `evidence:cli` and
+      no impact. Where hand cases classify an issue, its generated cases only calibrate them and give
+      no class; all four calibration cases have the rule `run-violates`, so the other rules are not
+      calibrated by them.
+    - **Issue classes.** `ledger/issues.json` (`tools/ledger/issue_classes.py`, written by
+      `build_ledger.py`) computes the class of every issue of the snapshot: from its cases, from rows
+      that only a probe shows, or from a Rocq statement its body names (bare or as
+      `<file>.<statement>`) whose stage's proof replay passed.
+    - **Executed-run records.** Every defect row carries `run_records`: each run on record for it
+      (the ledger's reproducer runner, a hand or generated case, the replay of its stage) with the
+      image digest, date and outcome. Most rows hold only the replay of their stage.
+    - **Dedup.** `tools/ledger/dedup_sites.py` resolves the first upstream reference of each issue
+      body in the upstream tree at `438c6df4c2` and writes `ledger/issue_dedup.json`. It reads the
+      bodies with `gh`; the repository commits only their digests, so the plan is reproduced from a
+      fresh read, not from committed files. Issues of one function at lines apart are listed for
+      review and not closed; a group with two issues filed upstream is held.
+    - **Evidence blocks and the batch.** `tools/ledger/render_issue_evidence.py` renders the block of
+      step 8 from committed files; `tools/ledger/issue_batch.py` plans the GitHub batch (dry run,
+      with `--skip closures,unconfirmed,bodies` to leave a kind out) and posts an approved plan with
+      `--apply`, then reads every issue back.
+    - **Owner request of 2026-12-14, applied by the batch once approved.** `soundness` is removed from
+      every issue whose computed impact is not `soundness`, including the issues for which no impact
+      is computed; the computed `evidence:*` and `reach:*` labels also go on unconfirmed issues; an
+      open issue carries `unconfirmed` exactly when the ledger does not confirm it. AGENTS.md
+      Section 1 is amended to match.

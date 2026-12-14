@@ -568,9 +568,13 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#227": [],
+    "#227": [
+     "soundness"
+    ],
     "#232": [],
-    "#299": []
+    "#299": [
+     "soundness"
+    ]
    },
    "issues": [
     227,
@@ -629,7 +633,7 @@
   },
   "tests/spec/precedence.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v4_patch",
     "v6_patch",
@@ -639,7 +643,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#341": []
+    "#341": [
+     "soundness"
+    ]
    },
    "issues": [
     341
@@ -652,7 +658,7 @@
   },
   "tests/syntax/ghost_else_bad.2": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v4_patch",
     "v6_patch",
@@ -662,7 +668,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#336": []
+    "#336": [
+     "soundness"
+    ]
    },
    "issues": [
     336
@@ -675,7 +683,7 @@
   },
   "tests/syntax/line_number.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v4_patch",
     "v6_patch",
@@ -685,7 +693,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#336": []
+    "#336": [
+     "soundness"
+    ]
    },
    "issues": [
     336

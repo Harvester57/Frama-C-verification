@@ -158,6 +158,11 @@ def test_the_case_table_is_consistent() -> None:
     assert len(ids) == len(set(ids))
     for case in spec["case"]:
         assert case["rule"] in package_runs.RULES, case["id"]
+        if case.get("generated"):
+            # A case generated from a ledger row (row_cases.py) runs the stage's committed files.
+            assert case["generated"] == "row" and case["runs"] and case["row"].count(":") == 1, case["id"]
+            assert (ledgerlib.REPO_ROOT / case["dir"]).is_dir(), case["id"]
+            continue
         assert case["package"] in spec["packages"], case["id"]
         assert (package_runs.HARNESS / "cases" / case["driver"]).is_file(), case["id"]
         # A case says what it is when its rule is not met, except a proved statement whose falsity is shown:
@@ -173,11 +178,13 @@ def test_the_record_matches_the_case_table() -> None:
         pytest.skip("no package record")
     record = json.loads(path.read_text(encoding="utf-8"))
     spec = package_runs.load_cases()
-    assert sorted(record["cases"]) == sorted(c["id"] for c in spec["case"])
+    assert sorted(record["cases"]) == sorted(c["id"] for c in spec["case"] if not c.get("generated"))
+    assert sorted(record.get("row_cases", {})) == sorted(c["id"] for c in spec["case"] if c.get("generated"))
     assert sorted(record["packages"]) == sorted(f"{n:02d}" for n in spec["packages"])
     assert record["image"]["id"].startswith("sha256:")
+    every = dict(record["cases"]) | {k: v for k, v in record.get("row_cases", {}).items() if not v.get("calibrates")}
     for number, issue in record["issues"].items():
-        mine = [c for c in record["cases"].values() if str(c["issue"]) == number]
+        mine = [c for c in every.values() if str(c["issue"]) == number]
         assert (issue["impact"] == "soundness") == any(c["met"] for c in mine), number
     # The drivers the record was taken with are the committed ones.
     for case_id, case in record["cases"].items():

@@ -371,13 +371,15 @@
   },
   "plugins/e-acsl/tests/format/fprintf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -393,14 +395,18 @@
   },
   "plugins/e-acsl/tests/format/printf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#398": [],
-    "#401": []
+    "#398": [
+     "soundness"
+    ],
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     398,
@@ -417,13 +423,15 @@
   },
   "plugins/e-acsl/tests/libc/file.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#398": []
+    "#398": [
+     "soundness"
+    ]
    },
    "issues": [
     398
@@ -436,14 +444,18 @@
   },
   "plugins/e-acsl/tests/libc/str.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#398": [],
-    "#401": []
+    "#398": [
+     "soundness"
+    ],
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     398,
@@ -528,7 +540,7 @@
   },
   "plugins/eva/tests/builtins/linked_list.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_core_v7_patch",
@@ -537,7 +549,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -552,7 +566,7 @@
   },
   "plugins/eva/tests/builtins/linked_list.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_core_v7_patch",
@@ -561,7 +575,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -576,7 +592,7 @@
   },
   "plugins/eva/tests/builtins/linked_list.2": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_core_v7_patch",
@@ -585,7 +601,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -672,7 +690,7 @@
   },
   "plugins/eva/tests/float/math_builtins.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_core_v7_patch",
@@ -681,8 +699,12 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#380": [],
-    "#381": []
+    "#380": [
+     "soundness"
+    ],
+    "#381": [
+     "soundness"
+    ]
    },
    "issues": [
     380,
@@ -720,7 +742,7 @@
   },
   "plugins/eva/tests/float/sqrt.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_core_v7_patch",
@@ -729,7 +751,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#380": []
+    "#380": [
+     "soundness"
+    ]
    },
    "issues": [
     380
@@ -742,7 +766,7 @@
   },
   "plugins/eva/tests/float/sqrt.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_core_v7_patch",
@@ -751,7 +775,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#380": []
+    "#380": [
+     "soundness"
+    ]
    },
    "issues": [
     380
@@ -1035,7 +1061,7 @@
   },
   "plugins/wp/tests/wp_acsl/terminates_call_options.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "wp_full_v8_patch",
@@ -1046,7 +1072,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -1061,7 +1089,7 @@
   },
   "plugins/wp/tests/wp_acsl/terminates_call_options.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "wp_full_v8_patch",
@@ -1072,7 +1100,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -1087,13 +1117,15 @@
   },
   "tests/libc/fc_libc.4": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#388": []
+    "#388": [
+     "soundness"
+    ]
    },
    "issues": [
     388
@@ -1148,13 +1180,15 @@
   },
   "tests/libc/getopt_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#387": []
+    "#387": [
+     "soundness"
+    ]
    },
    "issues": [
     387
@@ -1169,13 +1203,15 @@
   },
   "tests/libc/inttypes_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1190,13 +1226,15 @@
   },
   "tests/libc/inttypes_h.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1211,13 +1249,15 @@
   },
   "tests/libc/inttypes_h.2": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1232,13 +1272,15 @@
   },
   "tests/libc/inttypes_h.3": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1253,13 +1295,15 @@
   },
   "tests/libc/inttypes_h.4": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1274,13 +1318,15 @@
   },
   "tests/libc/inttypes_h.5": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1295,13 +1341,15 @@
   },
   "tests/libc/inttypes_h.6": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1316,13 +1364,15 @@
   },
   "tests/libc/inttypes_h.7": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -1337,13 +1387,15 @@
   },
   "tests/libc/inttypes_h2.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -1358,13 +1410,15 @@
   },
   "tests/libc/memchr_off.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#396": []
+    "#396": [
+     "soundness"
+    ]
    },
    "issues": [
     396
@@ -1377,13 +1431,15 @@
   },
   "tests/libc/netdb_c.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#386": []
+    "#386": [
+     "soundness"
+    ]
    },
    "issues": [
     386
@@ -1415,13 +1471,15 @@
   },
   "tests/libc/pwd_c.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401
@@ -1436,13 +1494,15 @@
   },
   "tests/libc/search_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401
@@ -1457,13 +1517,15 @@
   },
   "tests/libc/socket.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#386": []
+    "#386": [
+     "soundness"
+    ]
    },
    "issues": [
     386
@@ -1476,13 +1538,15 @@
   },
   "tests/libc/socket.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#386": []
+    "#386": [
+     "soundness"
+    ]
    },
    "issues": [
     386
@@ -1495,13 +1559,15 @@
   },
   "tests/libc/socket_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#386": []
+    "#386": [
+     "soundness"
+    ]
    },
    "issues": [
     386
@@ -1520,7 +1586,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#387": [],
+    "#387": [
+     "soundness"
+    ],
     "#407": []
    },
    "issues": [
@@ -1537,13 +1605,15 @@
   },
   "tests/libc/stdatomic_c.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#384": []
+    "#384": [
+     "soundness"
+    ]
    },
    "issues": [
     384
@@ -1556,13 +1626,15 @@
   },
   "tests/libc/stdio_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -1577,14 +1649,18 @@
   },
   "tests/libc/stdlib_c_env.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#398": [],
-    "#401": []
+    "#398": [
+     "soundness"
+    ],
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     398,
@@ -1600,13 +1676,15 @@
   },
   "tests/libc/stdlib_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -1621,13 +1699,15 @@
   },
   "tests/libc/stdlib_h.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#399": []
+    "#399": [
+     "soundness"
+    ]
    },
    "issues": [
     399
@@ -1642,13 +1722,15 @@
   },
   "tests/libc/string_c.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401
@@ -1663,13 +1745,15 @@
   },
   "tests/libc/string_c_generic.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401
@@ -1684,13 +1768,15 @@
   },
   "tests/libc/string_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401
@@ -1724,13 +1810,15 @@
   },
   "tests/libc/sys_sendfile_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#389": []
+    "#389": [
+     "soundness"
+    ]
    },
    "issues": [
     389
@@ -1743,13 +1831,15 @@
   },
   "tests/libc/sys_wait_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#389": []
+    "#389": [
+     "soundness"
+    ]
    },
    "issues": [
     389
@@ -1762,13 +1852,15 @@
   },
   "tests/libc/unistd_c.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#387": []
+    "#387": [
+     "soundness"
+    ]
    },
    "issues": [
     387
@@ -1783,13 +1875,15 @@
   },
   "tests/libc/unistd_c.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#387": []
+    "#387": [
+     "soundness"
+    ]
    },
    "issues": [
     387
@@ -1804,13 +1898,15 @@
   },
   "tests/libc/unistd_c.2": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#387": []
+    "#387": [
+     "soundness"
+    ]
    },
    "issues": [
     387
@@ -1825,13 +1921,15 @@
   },
   "tests/libc/utmp_h.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401
@@ -2034,14 +2132,16 @@
   },
   "tests/variadic/erroneous/printf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2056,14 +2156,16 @@
   },
   "tests/variadic/known/printf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#415": []
+    "#415": [
+     "soundness"
+    ]
    },
    "issues": [
     415
@@ -2076,14 +2178,16 @@
   },
   "tests/variadic/known/printf_garbled_mix.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2098,14 +2202,16 @@
   },
   "tests/variadic/known/printf_redefined.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#415": []
+    "#415": [
+     "soundness"
+    ]
    },
    "issues": [
     415
@@ -2118,14 +2224,16 @@
   },
   "tests/variadic/known/printf_wrong_arity.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2140,14 +2248,16 @@
   },
   "tests/variadic/known/printf_wrong_pointers.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2162,14 +2272,16 @@
   },
   "tests/variadic/known/printf_wrong_types.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2184,15 +2296,19 @@
   },
   "tests/variadic/known/scanf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#410": [],
-    "#412": []
+    "#410": [
+     "soundness"
+    ],
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     410,
@@ -2209,15 +2325,19 @@
   },
   "tests/variadic/known/scanf.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#410": [],
-    "#412": []
+    "#410": [
+     "soundness"
+    ],
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     410,
@@ -2234,14 +2354,16 @@
   },
   "tests/variadic/known/scanf_loop.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#412": []
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     412
@@ -2256,15 +2378,19 @@
   },
   "tests/variadic/known/scanf_wrong.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#410": [],
-    "#412": []
+    "#410": [
+     "soundness"
+    ],
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     410,
@@ -2281,14 +2407,16 @@
   },
   "tests/variadic/known/snprintf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2303,14 +2431,16 @@
   },
   "tests/variadic/known/stdio_print.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": []
+    "#397": [
+     "soundness"
+    ]
    },
    "issues": [
     397
@@ -2325,15 +2455,19 @@
   },
   "tests/variadic/known/stdio_scan.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#410": [],
-    "#412": []
+    "#410": [
+     "soundness"
+    ],
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     410,
@@ -2350,15 +2484,19 @@
   },
   "tests/variadic/known/swprintf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#397": [],
-    "#403": []
+    "#397": [
+     "soundness"
+    ],
+    "#403": [
+     "soundness"
+    ]
    },
    "issues": [
     397,
@@ -2374,15 +2512,19 @@
   },
   "tests/variadic/known/wchar.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#410": [],
-    "#412": []
+    "#410": [
+     "soundness"
+    ],
+    "#412": [
+     "soundness"
+    ]
    },
    "issues": [
     410,

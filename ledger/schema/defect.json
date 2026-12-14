@@ -23,6 +23,7 @@
   "classification",
   "reproducer",
   "executed_run",
+  "run_records",
   "runs_dropped_as_stale",
   "stage_run",
   "stage_script_calls",
@@ -178,6 +179,22 @@
      }
     },
     "verified": {"type": "null"}
+   }
+  },
+  "run_records": {
+   "description": "Every recorded run that covers the row, with the digests of the images it ran on: the ledger's own run of its command lines, the runs of the cases that classify it (tools/ledger/package_runs.py) and the replay of its stage's differential script. A failed run is kept as failed.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["kind", "images", "date", "status"],
+    "properties": {
+     "kind": {"enum": ["ledger-reproducer", "package-case", "row-case", "stage-replay"]},
+     "case": {"type": "string"},
+     "images": {"type": "array", "items": {"type": "string", "pattern": "^sha256:"}},
+     "date": {"type": ["string", "null"]},
+     "status": {"enum": ["ran", "met", "not-met", "passed", "failed"]}
+    }
    }
   },
   "runs_dropped_as_stale": {"type": "integer", "minimum": 0},

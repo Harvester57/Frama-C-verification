@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Any
 
 import fragment
+import issue_classes
 import ledgerlib
 import replays
 
@@ -466,11 +467,16 @@ def body_citation(names_by_issue: dict[int, set[str]], names: set[str]) -> int |
     return hits[0] if len(hits) == 1 else None
 
 
-def statement_names(root: Path, stage: str) -> set[str]:
+def statement_names(root: Path, stage: str, qualified: bool = False) -> set[str]:
+    """The names of the stage's Rocq statements; with `qualified`, also as `<file>.<name>` (the way an
+    issue body names `NegativeWitnesses.refute_x` of `rocq/NegativeWitnesses.v`)."""
     names: set[str] = set()
     for rel in ledgerlib.tracked_files(root, f"{stage}/rocq/*.v"):
+        module = Path(rel).stem
         for statement in ledgerlib.scan_statements(ledgerlib.strip_comments(ledgerlib.read_text(root / rel))):
             names.add(statement["name"])
+            if qualified:
+                names.add(f"{module}.{statement['name']}")
     return names
 
 
@@ -815,6 +821,8 @@ def record_of(
         "classification": None,
         "reproducer": {"commands": commands, "exec": executions, "oracle": None, "ub_clean": ub_clean},
         "executed_run": executed,
+        # Filled by `build` once every row is read (`run_records`).
+        "run_records": [],
         "runs_dropped_as_stale": stale,
         "stage_run": stage_run,
         "stage_script_calls": [],
@@ -917,6 +925,7 @@ def package_record(
         # `executed_run` is a run of the ledger's own runner; the run of the case, with the image id,
         # is in the record that `classification` names.
         "executed_run": None,
+        "run_records": [],
         "runs_dropped_as_stale": 0,
         "stage_run": None,
         "stage_script_calls": [],
@@ -929,6 +938,46 @@ def package_record(
     }
 
 
+def run_records(record: dict[str, Any], package: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every recorded run that covers a row, each with the digests of the images it ran on: the ledger's own
+    run of its command lines, the runs of the cases that classify it (`package_runs.py`), and the replay of
+    its stage's differential script. A failed run is kept as failed."""
+    out: list[dict[str, Any]] = []
+    executed = record["executed_run"]
+    if executed:
+        out.append(
+            {"kind": "ledger-reproducer", "images": [executed["image"]], "date": executed["date"], "status": "ran"}
+        )
+    classification = record["classification"] or {}
+    every = dict(package.get("cases", {})) | dict(package.get("row_cases", {}))
+    for case_id in classification.get("cases", []):
+        case = every.get(case_id)
+        if not case:
+            continue
+        part = package.get("parts", {}).get("row_cases" if case.get("generated") else "cases", {}) or {}
+        image = (part.get("image") or {}).get("id") if case.get("generated") else package.get("image", {}).get("id")
+        out.append(
+            {
+                "kind": "row-case" if case.get("generated") else "package-case",
+                "case": case_id,
+                "images": [image] if image else [],
+                "date": part.get("date"),
+                "status": "met" if case.get("met") else "not-met",
+            }
+        )
+    run = record["stage_run"] or {}
+    if run.get("status"):
+        out.append(
+            {
+                "kind": "stage-replay",
+                "images": sorted(set((run.get("images") or {}).values())),
+                "date": run.get("taken_on"),
+                "status": run["status"],
+            }
+        )
+    return out
+
+
 def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, Any]:
     """Records per stage, the files to write, and the totals for the summary."""
     config = load_config(root)
@@ -939,15 +988,17 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
     snapshot_path = root / ledgerlib.SNAPSHOT_PATH.relative_to(ledgerlib.REPO_ROOT)
     labels_by_issue: dict[int, list[str]] = {}
     names_by_issue: dict[int, set[str]] = {}
+    snapshot_issues: list[dict[str, Any]] = []
     if snapshot_path.exists():
-        for issue in json.loads(ledgerlib.read_text(snapshot_path)).get("issues", []):
+        snapshot_issues = json.loads(ledgerlib.read_text(snapshot_path)).get("issues", [])
+        for issue in snapshot_issues:
             labels_by_issue[issue["number"]] = sorted(issue.get("labels", []))
             names_by_issue[issue["number"]] = set(issue.get("named", []))
     runs = load_runs(root)
     package_path = root / PACKAGE_RUNS
     package: dict[str, Any] = json.loads(ledgerlib.read_text(package_path)) if package_path.exists() else {}
     package_issues: dict[str, Any] = package.get("issues", {})
-    package_cases: dict[str, Any] = package.get("cases", {})
+    package_cases: dict[str, Any] = dict(package.get("cases", {})) | dict(package.get("row_cases", {}))
     spec_cases: dict[str, Any] = {}
     if (root / PACKAGE_CASES).exists():
         with (root / PACKAGE_CASES).open("rb") as handle:
@@ -958,6 +1009,7 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                 raise SystemExit(f"{CONFIG}: stages.{stage}.issues.{identifier} needs an `issue` and a `reading`")
     recorded_calls = replays.load_calls(root)
     scripts: dict[str, dict[str, Any]] = {}
+    statements_by_stage: dict[str, set[str]] = {}
     files: dict[str, dict[str, Any]] = {}
     by_stage: dict[str, dict[str, Any]] = {}
     skipped: dict[str, str] = {}
@@ -979,6 +1031,7 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
             committed = manifest_entries(rules, json.loads(ledgerlib.read_text(root / stage / rules["manifest"])))
         folders = Folders(root, stage)
         statements = statement_names(root, stage)
+        statements_by_stage[stage] = statement_names(root, stage, qualified=True)
         stage_run = (replayed.get("by_stage", {}).get(stage, {}) or {}).get("differential")
         records = []
         for path, rows in lists:
@@ -1068,12 +1121,22 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                 raise SystemExit(
                     f"{PACKAGE_CASES}: case {case_id} names row {name}, which is not a row of #{case['issue']}"
                 )
+    for record in every:
+        record["run_records"] = run_records(record, package)
+    proof_replays = {
+        stage: (entry.get("proof") or {}).get("status") == "passed"
+        and (entry.get("proof") or {}).get("inputs_unchanged_since") is True
+        for stage, entry in (replayed.get("by_stage") or {}).items()
+    }
+    classes = issue_classes.build(snapshot_issues, every, package, statements_by_stage, proof_replays)
     totals = totals_of(every)
     reached = {r["issue"] for r in every if r["issue"]}
     totals["distinct_issues"] = len(reached)
     taken = runs.get("stages", {})
     return {
         "files": files,
+        # Written by build_all next to the files of the stages; not one of them.
+        "issue_classes": {issue_classes.OUTPUT: classes},
         "by_stage": by_stage,
         "summary": {
             "path": OUTPUT_DIR,
@@ -1103,6 +1166,22 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                     f"{r['stage']}:{r['id']}"
                     for r in every
                     if r["issue"] and str(r["issue"]) in package_issues and not r["classification"]
+                ),
+            },
+            "issue_classes": issue_classes.totals(classes),
+            "run_records": {
+                "rows_by_kind": dict(
+                    sorted(
+                        Counter(kind for r in every for kind in sorted({x["kind"] for x in r["run_records"]})).items()
+                    )
+                ),
+                "rows_without_a_run_record_with_an_image": sorted(
+                    f"{r['stage']}:{r['id']}" for r in every if not any(x["images"] for x in r["run_records"])
+                ),
+                "rows_whose_only_record_failed": sorted(
+                    f"{r['stage']}:{r['id']}"
+                    for r in every
+                    if r["run_records"] and all(x["status"] == "failed" for x in r["run_records"])
                 ),
             },
             "rows_marked_not_reproduced_by_the_stage_script": sorted(
@@ -1242,7 +1321,13 @@ def totals_of(records: list[dict[str, Any]]) -> dict[str, Any]:
         "rows_with_a_concrete_execution": len(with_exec),
         "ub_clean": dict(sorted(Counter(str(r["reproducer"]["ub_clean"]) for r in with_exec).items())),
         "impact_computed": sum(1 for r in records if r["impact"]),
-        "rows_classified_by_the_package_runs": sum(1 for r in records if r["classification"]),
+        # Rows whose issue's cases compute an impact; a case that ran and decided nothing computes none.
+        "rows_classified_by_the_package_runs": sum(
+            1 for r in records if r["classification"] and r["classification"]["impacts"]
+        ),
+        "rows_whose_cases_compute_no_impact": sum(
+            1 for r in records if r["classification"] and not r["classification"]["impacts"]
+        ),
         "rows_written_from_a_package_case": sum(1 for r in records if r["issue_source"] == "package-case"),
         "claimed_labels": dict(
             sorted(

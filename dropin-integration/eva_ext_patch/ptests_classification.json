@@ -2,14 +2,18 @@
  "classifications": {
   "plugins/e-acsl/tests/format/printf.0": {
    "attribution": "another layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#398": [],
-    "#401": []
+    "#398": [
+     "soundness"
+    ],
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     398,
@@ -659,13 +663,15 @@
   },
   "tests/libc/string_c.0": {
    "attribution": "another layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#401": []
+    "#401": [
+     "soundness"
+    ]
    },
    "issues": [
     401

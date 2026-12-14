@@ -473,7 +473,7 @@ def catalog_rows(body: str, files: dict[str, dict[str, Any]], fig: Figures) -> t
                 matched = by_issue.get(cited[0], []) if len(cited) == 1 else []
             classes = {
                 (tuple(sorted(row["classification"]["impacts"])), row["reachability"])
-                if row["classification"]
+                if row["classification"] and row["classification"]["impacts"]
                 else None
                 for row in matched
             }

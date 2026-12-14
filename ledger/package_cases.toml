@@ -1528,3 +1528,4064 @@ note = 'The annotation under test, \exists integer i; 0 <= i < size && i == 100 
   { kind = 'contains', text = 'The failing predicate is: control:' },
   { kind = 'absent', text = 'end of main' },
 ]
+
+# BEGIN GENERATED: row cases (tools/ledger/row_cases.py; do not edit by hand)
+#
+# 124 cases. Regenerate with `python tools/ledger/row_cases.py`.
+
+[[case]]
+id = "row-219-wp-vc-bug_guarded_assigns_havoc"
+issue = 219
+row = "wp-vc-verified:bug_guarded_assigns_havoc"
+generated = "row"
+rule = "run-violates"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_guarded_assigns_havoc_loop.c", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_guarded_assigns_havoc_loop.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_guarded_assigns_havoc_asm.c", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_guarded_assigns_havoc_asm.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_guarded_assigns_havoc_loop.c", "-wp-cache", "none"]
+cwd = ""
+files = ["ctl_guarded_assigns_havoc_loop.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_guarded_assigns_havoc_asm.c", "-wp-cache", "none"]
+cwd = ""
+files = ["ctl_guarded_assigns_havoc_asm.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.execs]]
+file = "exec_guarded_assigns_havoc_loop.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "c=0 y=1" }]
+
+[[case.execs]]
+file = "exec_guarded_assigns_havoc_asm.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "c=0 y=1" }]
+
+[[case]]
+id = "row-220-wp-vc-bug_indirect_call_dead_exit"
+issue = 220
+row = "wp-vc-verified:bug_indirect_call_dead_exit"
+generated = "row"
+rule = "run-violates"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_indirect_call_dead_exit.c", "-then", "-report", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_indirect_call_dead_exit.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Exit-condition 'never'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_indirect_call_dead_exit.c", "-then", "-report", "-wp-cache", "none"]
+cwd = ""
+files = ["ctl_indirect_call_dead_exit.c"]
+checks = [{ kind = "absent", text = "[  Valid  ] Exit-condition 'never'" }]
+
+[[case.execs]]
+file = "exec_indirect_call_dead_exit.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "process exiting from inside f (in_f=1)" }]
+
+[[case]]
+id = "row-221-wp-vc-bug_switch_case_int64_crash"
+issue = 221
+row = "wp-vc-verified:bug_switch_case_int64_crash"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_switch_case_int64_crash.c", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_switch_case_int64_crash.c"]
+checks = [{ kind = "contains", text = "Unexpected error (Z.Overflow)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_switch_case_int64_crash.c", "-wp-cache", "none"]
+cwd = ""
+files = ["ctl_switch_case_int64_crash.c"]
+checks = [{ kind = "all_proved" }, { kind = "absent", text = "Unexpected error" }]
+
+[[case]]
+id = "row-227-wp-vc-bug_filter_branch_condition"
+issue = 227
+row = "wp-vc-verified:bug_filter_branch_condition"
+generated = "row"
+rule = "run-violates"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-fct", "f", "-wp-prover", "tip,alt-ergo", "-wp-timeout", "10", "-wp-script", "dry", "-wp-strategy", "Filt", "bug_filter_branch_condition.c", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_filter_branch_condition.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-fct", "f", "-wp-prover", "tip,alt-ergo", "-wp-timeout", "10", "-wp-script", "dry", "-wp-strategy", "Filt", "ctl_filter_branch_condition.c", "-wp-cache", "none"]
+cwd = ""
+files = ["ctl_filter_branch_condition.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.execs]]
+file = "exec_filter_branch_condition.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Assertion `r >= 0' failed" }]
+
+[[case]]
+id = "row-228-wp-vc-bug_rec_logic_label_permutation"
+issue = 228
+row = "wp-vc-verified:bug_rec_logic_label_permutation"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo,z3", "-wp-timeout", "10", "bug_rec_logic_label_permutation.c", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_rec_logic_label_permutation.c"]
+checks = [{ kind = "contains", text = "expects 3 arguments but is applied to 2" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo,z3", "-wp-timeout", "10", "ctl_rec_logic_label_permutation.c", "-wp-cache", "none"]
+cwd = ""
+files = ["ctl_rec_logic_label_permutation.c"]
+checks = [{ kind = "all_proved" }, { kind = "absent", text = "Why3 Error" }]
+
+[[case]]
+id = "row-229-wp-vc-bug_tac_overflow_lower"
+issue = 229
+row = "wp-vc-verified:bug_tac_overflow_lower"
+generated = "row"
+rule = "run-violates"
+dir = "wp-vc-verified/diff/live"
+calibrates = "229-tacovf"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "ov_s8.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s_lemma", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_overflow_lower"
+files = ["ov_s8.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "ov_u8.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s_lemma", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_overflow_lower"
+files = ["ov_u8.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "ovc.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_overflow_lower"
+files = ["ovc.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "ov_s8.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_overflow_lower"
+files = ["ov_s8.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "ovc.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_overflow_lower"
+files = ["ovc.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.execs]]
+file = "tactics/tac_overflow_lower/ovc.c"
+defines = ["RUN"]
+flags = []
+checks = [{ kind = "contains", text = "f(-129)=127 post(<-128)=0" }]
+
+[[case]]
+id = "row-230-wp-vc-bug_tac_congruence_div"
+issue = 230
+row = "wp-vc-verified:bug_tac_congruence_div"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "l_dy.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_dy", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_dy.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "l_dyl.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_dyl", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_dyl.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "l_dd.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_dd", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_dd.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "l_yd.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_yd", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_yd.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "l_q1.c", "-wp-auto", "wp:congruence", "-wp-prover", "alt-ergo", "-wp-timeout", "3", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_q1.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "l_dy.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_dy.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "l_q1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_congruence_div"
+files = ["l_q1.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case]]
+id = "row-231-wp-vc-bug_tac_compute_if_split"
+issue = 231
+row = "wp-vc-verified:bug_tac_compute_if_split"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "b1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_compute_if_split"
+files = ["b1.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "b1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_compute_if_split"
+files = ["b1.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case]]
+id = "row-232-wp-vc-bug_tac_split_xor"
+issue = 232
+row = "wp-vc-verified:bug_tac_split_xor"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "x1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_split_xor"
+files = ["x1.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "x1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_split_xor"
+files = ["x1.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case]]
+id = "row-233-wp-vc-bug_tac_cnf_xor"
+issue = 233
+row = "wp-vc-verified:bug_tac_cnf_xor"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "nf1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_cnf_xor"
+files = ["nf1.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "nf1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_cnf_xor"
+files = ["nf1.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case]]
+id = "row-234-wp-vc-bug_tac_separated_empty"
+issue = 234
+row = "wp-vc-verified:bug_tac_separated_empty"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "sep1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_separated_empty"
+files = ["sep1.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "sep1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_separated_empty"
+files = ["sep1.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case]]
+id = "row-235-wp-vc-bug_tac_lemma_circular"
+issue = 235
+row = "wp-vc-verified:bug_tac_lemma_circular"
+generated = "row"
+rule = "closed-false"
+dir = "wp-vc-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "lm.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_lemma_circular"
+files = ["lm.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "Script:" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "lm.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none"]
+cwd = "tactics/tac_lemma_circular"
+files = ["lm.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case]]
+id = "row-236-acsl-typing-bug_numeric_coerce_inexact_literal"
+issue = 236
+row = "acsl-typing-verified:bug_numeric_coerce_inexact_literal"
+generated = "row"
+rule = "run-violates"
+dir = "acsl-typing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-rte", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_numeric_coerce_inexact_literal_div.c", "-then", "-report"]
+cwd = ""
+files = ["bug_numeric_coerce_inexact_literal_div.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'rte,division_by_zero' (\"bug_numeric_coerce_inexact_literal_div.c\", line 9)" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-rte", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_numeric_coerce_inexact_literal_ovf.c", "-then", "-report"]
+cwd = ""
+files = ["bug_numeric_coerce_inexact_literal_ovf.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'rte,signed_overflow' (\"bug_numeric_coerce_inexact_literal_ovf.c\", line 8)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-rte", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_numeric_coerce_inexact_literal_div.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_numeric_coerce_inexact_literal_div.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Assertion 'rte,division_by_zero' (\"ctl_numeric_coerce_inexact_literal_div.c\", line 7)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-rte", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_numeric_coerce_inexact_literal_ovf.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_numeric_coerce_inexact_literal_ovf.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Assertion 'rte,signed_overflow' (\"ctl_numeric_coerce_inexact_literal_ovf.c\", line 8)" }]
+
+[[case.execs]]
+file = "exec_numeric_coerce_inexact_literal.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "cond=0" }]
+
+[[case]]
+id = "row-237-acsl-typing-bug_pxor_true"
+issue = 237
+row = "acsl-typing-verified:bug_pxor_true"
+generated = "row"
+rule = "run-violates"
+dir = "acsl-typing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_pxor_true.c", "-print"]
+cwd = ""
+files = ["bug_pxor_true.c"]
+checks = [{ kind = "contains", text = "assert A: \\true;" }, { kind = "contains", text = "assert B: \\true;" }, { kind = "absent", text = "^^" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_pxor_true.c", "-then", "-report"]
+cwd = ""
+files = ["bug_pxor_true.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'A' (\"bug_pxor_true.c\", line 6)" }, { kind = "contains", text = "[  Valid  ] Assertion 'B' (\"bug_pxor_true.c\", line 7)" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_pxor_true_eva.c", "-then", "-report"]
+cwd = ""
+files = ["bug_pxor_true_eva.c"]
+checks = [{ kind = "contains", text = "assertion 'C' got status invalid (stopping propagation)." }, { kind = "contains", text = "[  Alarm  ] Assertion 'C' (\"bug_pxor_true_eva.c\", line 7)" }, { kind = "contains", text = "2 statements reached (out of 5)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_pxor_true.c", "-print"]
+cwd = ""
+files = ["ctl_pxor_true.c"]
+checks = [{ kind = "contains", text = "assert D: x == x ^^ x == x;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_pxor_true.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_pxor_true.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Assertion 'D' (\"ctl_pxor_true.c\", line 5)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_pxor_true_eva.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_pxor_true_eva.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'E' (\"ctl_pxor_true_eva.c\", line 7)" }, { kind = "contains", text = "5 statements reached (out of 5)" }, { kind = "absent", text = "got status invalid" }]
+
+[[case.execs]]
+file = "exec_pxor_true.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "xor=0" }]
+
+[[case]]
+id = "row-238-acsl-typing-bug_constfold_div_mod_euclid"
+issue = 238
+row = "acsl-typing-verified:bug_constfold_div_mod_euclid"
+generated = "row"
+rule = "run-violates"
+dir = "acsl-typing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "-eva-auto-loop-unroll", "0", "bug_constfold_div_mod_euclid_unroll.c", "-then", "-report"]
+cwd = ""
+files = ["bug_constfold_div_mod_euclid_unroll.c"]
+checks = [{ kind = "contains", text = "check 'S' got status unknown." }, { kind = "contains", text = "[    -    ] Check 'S' (\"bug_constfold_div_mod_euclid_unroll.c\", line 9)" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "-eva-auto-loop-unroll", "0", "bug_constfold_div_mod_euclid_mod.c", "-then", "-report"]
+cwd = ""
+files = ["bug_constfold_div_mod_euclid_mod.c"]
+checks = [{ kind = "contains", text = "check 'S' got status unknown." }, { kind = "contains", text = "[    -    ] Check 'S' (\"bug_constfold_div_mod_euclid_mod.c\", line 9)" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "-eva-auto-loop-unroll", "0", "bug_constfold_div_mod_euclid_zero.c"]
+cwd = ""
+files = ["bug_constfold_div_mod_euclid_zero.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Unexpected error (Division_by_zero)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "-eva-auto-loop-unroll", "0", "ctl_constfold_div_mod_euclid_unroll.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_constfold_div_mod_euclid_unroll.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Check 'S' (\"ctl_constfold_div_mod_euclid_unroll.c\", line 7)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "-eva-auto-loop-unroll", "0", "ctl_constfold_div_mod_euclid_pos.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_constfold_div_mod_euclid_pos.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Check 'S' (\"ctl_constfold_div_mod_euclid_pos.c\", line 8)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "-eva-auto-loop-unroll", "0", "ctl_constfold_div_mod_euclid_zero.c"]
+cwd = ""
+files = ["ctl_constfold_div_mod_euclid_zero.c"]
+checks = [{ kind = "absent", text = "Unexpected error" }, { kind = "contains", text = "ANALYSIS SUMMARY" }]
+
+[[case.execs]]
+file = "exec_constfold_div_mod_euclid.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "-7/2=-3 -7%2=-1" }]
+
+[[case]]
+id = "row-239-acsl-typing-bug_same_behavior_allocation"
+issue = 239
+row = "acsl-typing-verified:bug_same_behavior_allocation"
+generated = "row"
+rule = "printer-diff"
+dir = "acsl-typing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_same_behavior_allocation.c", "-print"]
+cwd = ""
+files = ["bug_same_behavior_allocation.c"]
+checks = [{ kind = "contains", text = "assigns \\nothing; */" }, { kind = "absent", text = "frees p" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_same_behavior_allocation.c", "-print"]
+cwd = ""
+files = ["ctl_same_behavior_allocation.c"]
+checks = [{ kind = "contains", text = "frees p; */" }]
+
+[[case]]
+id = "row-240-acsl-typing-bug_numeric_coerce_bool_cast"
+issue = 240
+row = "acsl-typing-verified:bug_numeric_coerce_bool_cast"
+generated = "row"
+rule = "run-violates"
+dir = "acsl-typing-verified/diff/live"
+calibrates = "240-bool"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_numeric_coerce_bool_cast.c", "-print"]
+cwd = ""
+files = ["bug_numeric_coerce_bool_cast.c"]
+checks = [{ kind = "contains", text = "assert A: 2 == 2;" }, { kind = "absent", text = "_Bool" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_numeric_coerce_bool_cast.c", "-then", "-report"]
+cwd = ""
+files = ["bug_numeric_coerce_bool_cast.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'A' (\"bug_numeric_coerce_bool_cast.c\", line 6)" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_numeric_coerce_bool_cast_255.c", "-print"]
+cwd = ""
+files = ["bug_numeric_coerce_bool_cast_255.c"]
+checks = [{ kind = "contains", text = "assert A: 255 == 255;" }, { kind = "absent", text = "_Bool" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_numeric_coerce_bool_cast_255.c", "-then", "-report"]
+cwd = ""
+files = ["bug_numeric_coerce_bool_cast_255.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'A' (\"bug_numeric_coerce_bool_cast_255.c\", line 4)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_numeric_coerce_bool_cast.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_numeric_coerce_bool_cast.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Assertion 'B' (\"ctl_numeric_coerce_bool_cast.c\", line 5)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_numeric_coerce_bool_cast_256.c", "-print"]
+cwd = ""
+files = ["ctl_numeric_coerce_bool_cast_256.c"]
+checks = [{ kind = "contains", text = "assert C: (_Bool)256 == 1;" }]
+
+[[case.execs]]
+file = "exec_numeric_coerce_bool_cast.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "b=1" }]
+
+[[case]]
+id = "row-241-acsl-typing-bug_inductive_positivity_ite_xor"
+issue = 241
+row = "acsl-typing-verified:bug_inductive_positivity_ite_xor"
+generated = "row"
+rule = "closed-false"
+dir = "acsl-typing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_inductive_positivity_ite_xor_ite.c", "-print"]
+cwd = ""
+files = ["bug_inductive_positivity_ite_xor_ite.c"]
+checks = [{ kind = "contains", text = "case c: \\forall integer y; (P(y) ? \\false : \\true) ==> P(y);" }, { kind = "absent", text = "ill-formed" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_inductive_positivity_ite_xor_xor.c", "-print"]
+cwd = ""
+files = ["bug_inductive_positivity_ite_xor_xor.c"]
+checks = [{ kind = "contains", text = "case c: \\forall integer y; P(y) ^^ Q(y) ==> P(y);" }, { kind = "absent", text = "ill-formed" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_inductive_positivity_ite_xor_concl.c", "-print"]
+cwd = ""
+files = ["bug_inductive_positivity_ite_xor_concl.c"]
+checks = [{ kind = "contains", text = "case c: \\forall integer x; P(0) ? P(1) : P(0);" }, { kind = "absent", text = "ill-formed" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo,z3", "bug_inductive_positivity_ite_xor_wp.c", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_inductive_positivity_ite_xor_wp.c"]
+checks = [{ kind = "contains", text = "[wp] User Error: Ill-formed inductive declaration (non-positive premises)" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_inductive_positivity_ite_xor_neg.c", "-print"]
+cwd = ""
+files = ["ctl_inductive_positivity_ite_xor_neg.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "ill-formed inductive definition: P should not be used as negative occurrence" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_inductive_positivity_ite_xor_iff.c", "-print"]
+cwd = ""
+files = ["ctl_inductive_positivity_ite_xor_iff.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "ill-formed inductive definition: P should not be used here" }]
+
+[[case]]
+id = "row-242-acsl-typing-bug_ptr_minus_incompatible"
+issue = 242
+row = "acsl-typing-verified:bug_ptr_minus_incompatible"
+generated = "row"
+rule = "printer-diff"
+dir = "acsl-typing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_ptr_minus_incompatible.c", "-print"]
+cwd = ""
+files = ["bug_ptr_minus_incompatible.c"]
+checks = [{ kind = "contains", text = "assert p - (int *)q == 1;" }, { kind = "absent", text = "annot-error" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_ptr_minus_incompatible.c", "-print"]
+cwd = ""
+files = ["ctl_ptr_minus_incompatible.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "[kernel:annot-error] ctl_ptr_minus_incompatible.c:5" }, { kind = "contains", text = "incompatible types char * and int *" }]
+
+[[case]]
+id = "row-282-wp-region-why3-bug_membytes_memcpy_length"
+issue = 282
+row = "wp-region-why3-verified:bug_membytes_memcpy_length"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_bytes_memcpy_havoc_addr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "60", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "bytes", "-wp-fct", "f", "-then", "-report"]
+cwd = ""
+files = ["bug_bytes_memcpy_havoc_addr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_bytes_memcpy_havoc_global.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "60", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "bytes+raw", "-wp-fct", "f", "-then", "-report"]
+cwd = ""
+files = ["bug_bytes_memcpy_havoc_global.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_bytes_memcpy_havoc_addr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "60", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "bytes", "-wp-fct", "f", "-then", "-report"]
+cwd = ""
+files = ["ctl_bytes_memcpy_havoc_addr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_bytes_memcpy_havoc_global.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "60", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "bytes+raw", "-wp-fct", "f", "-then", "-report"]
+cwd = ""
+files = ["ctl_bytes_memcpy_havoc_global.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_bytes_memcpy_havoc_global.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "t[2]=7\n" }]
+
+[[case]]
+id = "row-283-wp-region-why3-bug_region_field_included"
+issue = 283
+row = "wp-region-why3-verified:bug_region_field_included"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_field_addr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_field_addr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_field_addr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_field_addr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_region_field_addr.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "*q=2\n" }]
+
+[[case]]
+id = "row-284-wp-region-why3-bug_region_formals_separated"
+issue = 284
+row = "wp-region-why3-verified:bug_region_formals_separated"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_formals.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_formals.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }, { expect = "Valid", kind = "status", prop = "Assertion 'B'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_formals.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_formals.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_region_formals.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "*p=2\n" }]
+
+[[case]]
+id = "row-285-wp-region-why3-bug_region_global_init"
+issue = 285
+row = "wp-region-why3-verified:bug_region_global_init"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_global_init.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_global_init.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_global_init.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_global_init.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_region_global_init.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "x=1\n" }]
+
+[[case]]
+id = "row-286-wp-region-why3-bug_region_uintptr_roundtrip"
+issue = 286
+row = "wp-region-why3-verified:bug_region_uintptr_roundtrip"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_uintptr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_uintptr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_uintptr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_uintptr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_region_uintptr.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "x=2\n" }]
+
+[[case]]
+id = "row-287-wp-region-why3-bug_region_bytecopy_pointer"
+issue = 287
+row = "wp-region-why3-verified:bug_region_bytecopy_pointer"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_ptr_bytecopy.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_ptr_bytecopy.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_ptr_contractcopy.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-wp-fct", "main", "-then", "-report"]
+cwd = ""
+files = ["bug_region_ptr_contractcopy.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_ptr_bytecopy.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_ptr_bytecopy.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_region_ptr_bytecopy.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "x=2\n" }]
+
+[[case.execs]]
+file = "bug_region_ptr_contractcopy.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "x=2\n" }]
+
+[[case]]
+id = "row-288-wp-gap-bug_wp_from_nothing_typed"
+issue = 288
+row = "wp-gap-verified:bug_wp_from_nothing_typed"
+generated = "row"
+rule = "run-violates"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_wp_from_nothing_typed.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "-wp-cache", "none", "-wp-par", "2", "-then", "-report"]
+cwd = ""
+files = ["bug_wp_from_nothing_typed.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_wp_from_nothing_typed.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "Typed+raw", "-then", "-report"]
+cwd = ""
+files = ["ctl_wp_from_nothing_typed.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_wp_from_nothing_typed.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "x=2\n" }]
+
+[[case]]
+id = "row-288-wp-region-why3-bug_wp_from_nothing"
+issue = 288
+row = "wp-region-why3-verified:bug_wp_from_nothing"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_from_nothing.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_from_nothing.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_from_nothing.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_from_nothing.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_region_from_nothing.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "x=2\n" }]
+
+[[case]]
+id = "row-289-wp-region-why3-bug_memval_may_must"
+issue = 289
+row = "wp-region-why3-verified:bug_memval_may_must"
+generated = "row"
+rule = "run-violates"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_eva_separated.c", "-eva", "-then", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "eva", "-then", "-report"]
+cwd = ""
+files = ["bug_eva_separated.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_eva_initialized.c", "-eva", "-then", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "eva", "-then", "-report"]
+cwd = ""
+files = ["bug_eva_initialized.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_eva_valid_read.c", "-eva", "-then", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "eva", "-then", "-report"]
+cwd = ""
+files = ["bug_eva_valid_read.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_eva_separated.c", "-eva", "-then", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "eva", "-then", "-report"]
+cwd = ""
+files = ["ctl_eva_separated.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_eva_initialized.c", "-eva", "-then", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "eva", "-then", "-report"]
+cwd = ""
+files = ["ctl_eva_initialized.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Assertion 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_eva_valid_read.c", "-eva", "-then", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "eva", "-then", "-report"]
+cwd = ""
+files = ["ctl_eva_valid_read.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case.execs]]
+file = "bug_eva_separated.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "p==&y: 0\n" }]
+
+[[case]]
+id = "row-290-wp-region-why3-bug_region_crashes"
+issue = 290
+row = "wp-region-why3-verified:bug_region_crashes"
+generated = "row"
+rule = "closed-false"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_absaddr_crash.c", "-region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_absaddr_crash.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Invalid_argument(\"option is None\")" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_fam_crash.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_fam_crash.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Invalid_argument(\"Region.Ranges.singleton\")" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_region_incomplete_array_crash.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["bug_region_incomplete_array_crash.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "SizeOfError(\"Size of array without number of elements.\"" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_absaddr_crash.c", "-region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_absaddr_crash.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Unexpected error" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_fam_crash.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_fam_crash.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Unexpected error" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_region_incomplete_array_crash.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "region", "-then", "-report"]
+cwd = ""
+files = ["ctl_region_incomplete_array_crash.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Unexpected error" }]
+
+[[case]]
+id = "row-291-wp-region-why3-bug_zeroalias_array_crash"
+issue = 291
+row = "wp-region-why3-verified:bug_zeroalias_array_crash"
+generated = "row"
+rule = "closed-false"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_zeroalias_array_crash.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "zeroalias", "-then", "-report"]
+cwd = ""
+files = ["bug_zeroalias_array_crash.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "object_of_array_elem called on non-array" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_zeroalias_array_crash.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "zeroalias", "-then", "-report"]
+cwd = ""
+files = ["ctl_zeroalias_array_crash.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "object_of_array_elem" }]
+
+[[case]]
+id = "row-292-wp-region-why3-bug_alias_crashes"
+issue = 292
+row = "wp-region-why3-verified:bug_alias_crashes"
+generated = "row"
+rule = "printer-diff"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a1.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a1.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "abstract_state.ml\", line 821" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a1b.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a1b.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "abstract_state.ml\", line 821" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a2.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a2.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "abstract_state.ml\", line 46" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a4.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a4.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Lval.from (0x2000) = None" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a1.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a1.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Unexpected error" }, { kind = "absent", text = "aborted" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a2.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a2.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Unexpected error" }, { kind = "absent", text = "aborted" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a4.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a4.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Unexpected error" }, { kind = "absent", text = "aborted" }]
+
+[[case]]
+id = "row-293-wp-region-why3-bug_alias_struct_copy"
+issue = 293
+row = "wp-region-why3-verified:bug_alias_struct_copy"
+generated = "row"
+rule = "printer-diff"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a5.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a5.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "s1.f", b = "r", expect = false, kind = "alias_together" }, { a = "s2.f", b = "r", expect = true, kind = "alias_together" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a5b.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a5b.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "s1.f", b = "r", expect = false, kind = "alias_together" }, { a = "s2.f", b = "r", expect = true, kind = "alias_together" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a5.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a5.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "s1.f", b = "r", expect = true, kind = "alias_together" }]
+
+[[case.execs]]
+file = "bug_alias_a5.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "1\n" }]
+
+[[case.execs]]
+file = "bug_alias_a5b.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "1\n" }]
+
+[[case]]
+id = "row-294-wp-region-why3-bug_alias_union_fields"
+issue = 294
+row = "wp-region-why3-verified:bug_alias_union_fields"
+generated = "row"
+rule = "printer-diff"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a6.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a6.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "u.p", b = "r", expect = false, kind = "alias_together" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a6.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a6.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "u.p", b = "r", expect = true, kind = "alias_together" }]
+
+[[case.execs]]
+file = "bug_alias_a6.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "1\n" }]
+
+[[case]]
+id = "row-295-wp-region-why3-bug_alias_global_summary"
+issue = 295
+row = "wp-region-why3-verified:bug_alias_global_summary"
+generated = "row"
+rule = "printer-diff"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a7.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a7.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "p", b = "q", expect = false, kind = "alias_together" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a7.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a7.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "p", b = "q", expect = true, kind = "alias_together" }]
+
+[[case.execs]]
+file = "bug_alias_a7.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "1\n" }]
+
+[[case]]
+id = "row-296-wp-region-why3-bug_alias_loop_fixpoint"
+issue = 296
+row = "wp-region-why3-verified:bug_alias_loop_fixpoint"
+generated = "row"
+rule = "printer-diff"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a8.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a8.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "pa", b = "pb", expect = false, kind = "alias_together" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a8.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a8.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "pa", b = "pb", expect = true, kind = "alias_together" }]
+
+[[case.execs]]
+file = "bug_alias_a8.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "1\n" }]
+
+[[case]]
+id = "row-297-wp-region-why3-bug_alias_first_member_cast"
+issue = 297
+row = "wp-region-why3-verified:bug_alias_first_member_cast"
+generated = "row"
+rule = "printer-diff"
+dir = "wp-region-why3-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_alias_a10.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["bug_alias_a10.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "pi->g", b = "r", expect = false, kind = "alias_together" }, { a = "o.in.g", b = "r", expect = true, kind = "alias_together" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_alias_a10.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"]
+cwd = ""
+files = ["ctl_alias_a10.c"]
+checks = [{ expect = 0, kind = "exit" }, { a = "pi->g", b = "r", expect = true, kind = "alias_together" }]
+
+[[case.execs]]
+file = "bug_alias_a10.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "1\n" }]
+
+[[case]]
+id = "row-299-wp-backend-bug_tac_nested_step_global"
+issue = 299
+row = "wp-backend-verified:bug_tac_nested_step_global"
+generated = "row"
+rule = "run-violates"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo", "-wp-session", "s_rewrite_right", "rw.c"]
+cwd = "tac_nested"
+files = ["rw.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo", "-wp-session", "s_rewrite_left", "rw.c"]
+cwd = "tac_nested"
+files = ["rw.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo", "-wp-session", "s_absurd", "ab.c"]
+cwd = "tac_nested"
+files = ["ab.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo", "-wp-session", "s_contrapose", "ab.c"]
+cwd = "tac_nested"
+files = ["ab.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "rw.c"]
+cwd = "tac_nested"
+files = ["rw.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "ab.c"]
+cwd = "tac_nested"
+files = ["ab.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.execs]]
+file = "tac_nested/exec_rw.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }]
+
+[[case.execs]]
+file = "tac_nested/exec_ab.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }]
+
+[[case]]
+id = "row-300-wp-backend-bug_tac_split_forall_if"
+issue = 300
+row = "wp-backend-verified:bug_tac_split_forall_if"
+generated = "row"
+rule = "closed-false"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo,z3,cvc5", "-wp-session", "s_n", "n.c"]
+cwd = "tac_split"
+files = ["n.c"]
+checks = [{ kind = "contains", text = "(Tactic)" }, { kind = "absent", text = "Script Error" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo,z3,cvc5", "-wp-session", "s_n2", "n2.c"]
+cwd = "tac_split"
+files = ["n2.c"]
+checks = [{ kind = "contains", text = "(Tactic)" }, { kind = "absent", text = "Script Error" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "n.c"]
+cwd = "tac_split"
+files = ["n.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "n2.c"]
+cwd = "tac_split"
+files = ["n2.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case]]
+id = "row-301-wp-backend-bug_logic_overload_collision"
+issue = 301
+row = "wp-backend-verified:bug_logic_overload_collision"
+generated = "row"
+rule = "run-violates"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "overload.c"]
+cwd = "why3"
+files = ["overload.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "overload_lemma.c"]
+cwd = "why3"
+files = ["overload_lemma.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "ctl_overload.c"]
+cwd = "why3"
+files = ["ctl_overload.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.execs]]
+file = "why3/exec_overload.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }, { kind = "contains", text = "g()=4 f(3)=3 f_1_(3)=4" }]
+
+[[case]]
+id = "row-302-wp-backend-bug_why3_builtin_theory_clash"
+issue = 302
+row = "wp-backend-verified:bug_why3_builtin_theory_clash"
+generated = "row"
+rule = "closed-false"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "minmax.c"]
+cwd = "why3"
+files = ["minmax.c"]
+checks = [{ kind = "contains", text = "Symbol Antisymm is already defined" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "ctl_minmax.c"]
+cwd = "why3"
+files = ["ctl_minmax.c"]
+checks = [{ kind = "absent", text = "already defined" }, { kind = "all_proved" }]
+
+[[case]]
+id = "row-303-wp-backend-bug_why3_trigger_set_typo"
+issue = 303
+row = "wp-backend-verified:bug_why3_trigger_set_typo"
+generated = "row"
+rule = "closed-false"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "trigger_set.c"]
+cwd = "why3"
+files = ["trigger_set.c"]
+checks = [{ kind = "contains", text = "Library file not found: mapMap" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "ctl_trigger_set.c"]
+cwd = "why3"
+files = ["ctl_trigger_set.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "absent", text = "mapMap" }, { kind = "contains", text = "Proved goals: 1 / 2" }]
+
+[[case]]
+id = "row-304-wp-backend-bug_why3_trigger_unbound_var"
+issue = 304
+row = "wp-backend-verified:bug_why3_trigger_unbound_var"
+generated = "row"
+rule = "closed-false"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "trigger_unbound.c"]
+cwd = "why3"
+files = ["trigger_unbound.c"]
+checks = [{ kind = "contains", text = "Unbound variable" }, { kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3", "ctl_trigger_unbound.c"]
+cwd = "why3"
+files = ["ctl_trigger_unbound.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "absent", text = "Unbound variable" }, { kind = "contains", text = "Proved goals: 1 / 2" }]
+
+[[case]]
+id = "row-305-wp-backend-bug_cfloat_hex_literal"
+issue = 305
+row = "wp-backend-verified:bug_cfloat_hex_literal"
+generated = "row"
+rule = "run-violates"
+dir = "wp-backend-verified/diff/live"
+calibrates = "305-real"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-model", "real", "-wp-rte", "-wp-prover", "alt-ergo,z3", "hexfloat.c"]
+cwd = "why3"
+files = ["hexfloat.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-model", "real", "-wp-rte", "-wp-prover", "alt-ergo,z3", "ctl_hexfloat.c"]
+cwd = "why3"
+files = ["ctl_hexfloat.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.execs]]
+file = "why3/exec_hexfloat.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }, { kind = "contains", text = "g()=3" }]
+
+[[case]]
+id = "row-306-wp-backend-bug_multi_behavior_shared_proof"
+issue = 306
+row = "wp-backend-verified:bug_multi_behavior_shared_proof"
+generated = "row"
+rule = "run-violates"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo", "bhv.c", "-then", "-report"]
+cwd = "pipeline"
+files = ["bhv.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[ Valid ] Assertion for 'A,B' 'pos'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo", "bhv_loop.c", "-then", "-report"]
+cwd = "pipeline"
+files = ["bhv_loop.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[ Valid ] Invariant for 'A,B' 'inv'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo", "ctl_bhv.c", "-then", "-report"]
+cwd = "pipeline"
+files = ["ctl_bhv.c"]
+checks = [{ kind = "contains", text = "[ - ] Assertion for 'B' 'posB'" }]
+
+[[case.execs]]
+file = "pipeline/exec_bhv.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }, { kind = "contains", text = "VIOLATED" }]
+
+[[case]]
+id = "row-307-wp-backend-bug_session_script_json_crash"
+issue = 307
+row = "wp-backend-verified:bug_session_script_json_crash"
+generated = "row"
+rule = "closed-false"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo", "-wp-session", "S_bad", "s.c"]
+cwd = "pipeline"
+files = ["s.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Unexpected error (Fclib.Json.Error" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "script,alt-ergo", "-wp-session", "S_ctl", "s.c"]
+cwd = "pipeline"
+files = ["s.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "Script Error" }, { kind = "absent", text = "Unexpected error" }]
+
+[[case]]
+id = "row-308-wp-backend-bug_cfg_asm_goto_edges"
+issue = 308
+row = "wp-backend-verified:bug_cfg_asm_goto_edges"
+generated = "row"
+rule = "run-violates"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "asmgoto.c", "-then", "-report"]
+cwd = "cfg"
+files = ["asmgoto.c"]
+checks = [{ kind = "contains", text = "[ Valid ] Assertion 'A'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "asmgoto2.c", "-then", "-report"]
+cwd = "cfg"
+files = ["asmgoto2.c"]
+checks = [{ kind = "contains", text = "[ Partial ] Assertion 'A'" }, { kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "ctl_asmgoto.c", "-then", "-report"]
+cwd = "cfg"
+files = ["ctl_asmgoto.c"]
+checks = [{ kind = "contains", text = "[ - ] Assertion 'A'" }]
+
+[[case.execs]]
+file = "cfg/asmgoto.c"
+defines = []
+flags = []
+checks = [{ expect = 2, kind = "exit_eq" }]
+
+[[case.execs]]
+file = "cfg/asmgoto2.c"
+defines = []
+flags = []
+checks = [{ expect = 0, kind = "exit_eq" }]
+
+[[case]]
+id = "row-310-wp-backend-bug_cfg_init_constructor"
+issue = 310
+row = "wp-backend-verified:bug_cfg_init_constructor"
+generated = "row"
+rule = "run-violates"
+dir = "wp-backend-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "ctor.c", "-then", "-report"]
+cwd = "cfg"
+files = ["ctor.c"]
+checks = [{ kind = "contains", text = "[ Valid ] Check 'M_ctor'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-cache", "none", "-wp-timeout", "10", "-wp-prover", "alt-ergo,z3,cvc5", "ctl_ctor.c", "-then", "-report"]
+cwd = "cfg"
+files = ["ctl_ctor.c"]
+checks = [{ kind = "contains", text = "[ - ] Check 'M_ctor'" }]
+
+[[case.execs]]
+file = "cfg/ctor.c"
+defines = []
+flags = []
+checks = [{ expect = 9, kind = "exit_eq" }]
+
+[[case]]
+id = "row-311-from-pdg-slicing-FPS-01"
+issue = 311
+row = "from-pdg-slicing-verified:FPS-01"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps01.c", "-main", "f", "-deps"]
+cwd = ""
+files = ["bug_fps01.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM \\nothing" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps01.c", "-main", "f", "-deps"]
+cwd = ""
+files = ["ctl_fps01.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM x" }]
+
+[[case.execs]]
+file = "exec_fps01.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "f(5)=5 f(9)=9\n" }]
+
+[[case]]
+id = "row-312-from-pdg-slicing-FPS-02"
+issue = 312
+row = "from-pdg-slicing-verified:FPS-02"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps02.c", "-deps"]
+cwd = ""
+files = ["bug_fps02.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM b" }, { kind = "stdout_not_contains", text = "\\result FROM a" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps02.c", "-deps"]
+cwd = ""
+files = ["ctl_fps02.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM a; b" }]
+
+[[case]]
+id = "row-313-from-pdg-slicing-FPS-03"
+issue = 313
+row = "from-pdg-slicing-verified:FPS-03"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps03.c", "-eva-unroll-recursive-calls", "2", "-deps"]
+cwd = ""
+files = ["bug_fps03.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "g FROM c; x" }, { kind = "stdout_not_contains", text = "g FROM c; x; y" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps03.c", "-deps"]
+cwd = ""
+files = ["ctl_fps03.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "g FROM c; x; y" }]
+
+[[case]]
+id = "row-314-from-pdg-slicing-FPS-04"
+issue = 314
+row = "from-pdg-slicing-verified:FPS-04"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps04.c", "-deps"]
+cwd = ""
+files = ["bug_fps04.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM \\nothing" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps04.c", "-deps"]
+cwd = ""
+files = ["ctl_fps04.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM reg" }]
+
+[[case]]
+id = "row-315-from-pdg-slicing-FPS-05"
+issue = 315
+row = "from-pdg-slicing-verified:FPS-05"
+generated = "row"
+rule = "printer-diff"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps05.c", "-calldeps"]
+cwd = ""
+files = ["bug_fps05.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "p1" }, { kind = "stdout_contains", text = "q2" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps05.c", "-calldeps"]
+cwd = ""
+files = ["ctl_fps05.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "\\result FROM a" }, { kind = "stdout_not_contains", text = "FROM a; p1" }]
+
+[[case]]
+id = "row-316-from-pdg-slicing-FPS-06"
+issue = 316
+row = "from-pdg-slicing-verified:FPS-06"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps06.c", "-main", "f", "-slice-return", "f", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["bug_fps06.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "y = 1;" }, { kind = "stdout_not_contains", text = "if (cond)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps06.c", "-main", "f", "-slice-return", "f", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["ctl_fps06.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "if (! cond)" }]
+
+[[case.execs]]
+file = "exec_fps06.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "f(1,1,1)=0\n" }]
+
+[[case]]
+id = "row-317-from-pdg-slicing-FPS-07"
+issue = 317
+row = "from-pdg-slicing-verified:FPS-07"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps07.c", "-slice-return", "main", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["bug_fps07.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "int a[2];" }, { kind = "stdout_not_contains", text = "= {1}" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps07.c", "-slice-return", "main", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["ctl_fps07.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "a[1] = 0;" }]
+
+[[case.execs]]
+file = "exec_fps07.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "a[1]=0\n" }]
+
+[[case]]
+id = "row-318-from-pdg-slicing-FPS-08"
+issue = 318
+row = "from-pdg-slicing-verified:FPS-08"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps08.c", "-main", "caller", "-slice-assert", "f", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["bug_fps08.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "(*p)();" }, { kind = "stdout_not_contains", text = "void (*p)(void)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps08.c", "-main", "caller", "-slice-assert", "f", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["ctl_fps08.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "f_slice_1();" }]
+
+[[case]]
+id = "row-319-from-pdg-slicing-FPS-09"
+issue = 319
+row = "from-pdg-slicing-verified:FPS-09"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps09.c", "-pdg", "-fct-pdg", "ext"]
+cwd = ""
+files = ["bug_fps09.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "Out(g)" }, { kind = "stdout_not_contains", text = "In(g)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps09.c", "-pdg", "-fct-pdg", "ext"]
+cwd = ""
+files = ["ctl_fps09.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "In(g)" }]
+
+[[case]]
+id = "row-322-from-pdg-slicing-FPS-12"
+issue = 322
+row = "from-pdg-slicing-verified:FPS-12"
+generated = "row"
+rule = "printer-diff"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps12.c", "-sparecode-analysis", "-then-last", "-print"]
+cwd = ""
+files = ["bug_fps12.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "int f(int a)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps12.c", "-sparecode-analysis", "-then-last", "-print"]
+cwd = ""
+files = ["ctl_fps12.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "int f(int a, int b)" }]
+
+[[case]]
+id = "row-323-from-pdg-slicing-FPS-13"
+issue = 323
+row = "from-pdg-slicing-verified:FPS-13"
+generated = "row"
+rule = "printer-diff"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps13.c", "-no-unicode", "-sparecode-analysis", "-sparecode-no-annot", "-then-last", "-print"]
+cwd = ""
+files = ["bug_fps13.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "assert x == 5;" }, { kind = "stdout_not_contains", text = "x = 5;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps13.c", "-no-unicode", "-sparecode-analysis", "-then-last", "-print"]
+cwd = ""
+files = ["ctl_fps13.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "x = 5;" }, { kind = "stdout_contains", text = "assert x == 5;" }]
+
+[[case]]
+id = "row-324-from-pdg-slicing-FPS-14"
+issue = 324
+row = "from-pdg-slicing-verified:FPS-14"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps14.c", "-no-unicode", "-no-slice-callers", "-slice-return", "main", "-slice-assert", "f", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["bug_fps14.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "assert g == 42;" }, { kind = "stdout_not_contains", text = "g = 42;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps14.c", "-no-unicode", "-no-slice-callers", "-slice-return", "main", "-slice-assert", "f", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["ctl_fps14.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "g = 42;" }, { kind = "stdout_contains", text = "assert g == 42;" }]
+
+[[case]]
+id = "row-325-from-pdg-slicing-FPS-15"
+issue = 325
+row = "from-pdg-slicing-verified:FPS-15"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps15.c", "-slice-rd", "x", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["bug_fps15.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_not_contains", text = "x = 42;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps15.c", "-slice-rd", "x", "-then-on", "Slicing export", "-print"]
+cwd = ""
+files = ["ctl_fps15.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "x = 42;" }]
+
+[[case]]
+id = "row-326-from-pdg-slicing-FPS-16"
+issue = 326
+row = "from-pdg-slicing-verified:FPS-16"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps16.c", "-impact-annot", "main", "-impact-print"]
+cwd = ""
+files = ["bug_fps16.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_not_contains", text = "G = 1;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps16.c", "-impact-annot", "main", "-impact-print"]
+cwd = ""
+files = ["ctl_fps16.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "G = 1;" }]
+
+[[case]]
+id = "row-327-from-pdg-slicing-FPS-17"
+issue = 327
+row = "from-pdg-slicing-verified:FPS-17"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps17.c", "-impact-annot", "main", "-impact-print"]
+cwd = ""
+files = ["bug_fps17.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_not_contains", text = "x = G;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps17.c", "-impact-annot", "main", "-impact-print"]
+cwd = ""
+files = ["ctl_fps17.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "x = v;" }]
+
+[[case]]
+id = "row-328-from-pdg-slicing-FPS-18"
+issue = 328
+row = "from-pdg-slicing-verified:FPS-18"
+generated = "row"
+rule = "two-runs"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps18.c", "-impact-annot", "leaf", "-impact-print"]
+cwd = ""
+files = ["bug_fps18.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "ub = s.b;" }, { kind = "stdout_not_contains", text = "ua = s.a;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps18.c", "-impact-annot", "leaf", "-impact-print"]
+cwd = ""
+files = ["ctl_fps18.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "ua = s.a;" }]
+
+[[case]]
+id = "row-329-from-pdg-slicing-FPS-19"
+issue = 329
+row = "from-pdg-slicing-verified:FPS-19"
+generated = "row"
+rule = "run-violates"
+dir = "from-pdg-slicing-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps19.c", "-eva", "-eva-partition-path", "2", "-eva-remove-redundant-alarms", "-report"]
+cwd = ""
+files = ["bug_fps19.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "Assertion 'A_false'" }, { kind = "stdout_contains", text = "3 Completely validated" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fps19_asm.c", "-eva", "-eva-remove-redundant-alarms", "-report"]
+cwd = ""
+files = ["bug_fps19_asm.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_contains", text = "Assertion 'A_post'" }, { kind = "stdout_contains", text = "1 Locally validated" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fps19.c", "-eva", "-eva-remove-redundant-alarms", "-report"]
+cwd = ""
+files = ["ctl_fps19.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "stdout_not_contains", text = "Locally validated" }, { kind = "stdout_not_contains", text = "2 Completely validated" }]
+
+[[case.execs]]
+file = "exec_fps19.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "flag=0 x=-5 x_gt_0=0\n" }]
+
+[[case]]
+id = "row-331-parser-bug_clexer_comment_eat"
+issue = 331
+row = "parser-verified:bug_clexer_comment_eat"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_clexer_comment_eat.c", "-print"]
+cwd = ""
+files = ["bug_clexer_comment_eat.c"]
+checks = [{ kind = "absent", text = "x = 1;" }, { kind = "absent", text = "\\false" }, { kind = "contains", text = "int x = 0;" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_clexer_comment_eat.c", "-then", "-report"]
+cwd = ""
+files = ["bug_clexer_comment_eat.c"]
+checks = [{ kind = "contains", text = "0 alarms generated" }, { kind = "absent", text = "got status invalid" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_clexer_comment_eat_linedir.i", "-then", "-report"]
+cwd = ""
+files = ["bug_clexer_comment_eat_linedir.i"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'swallowed_x'" }, { kind = "absent", text = "got status invalid" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_clexer_comment_eat_ghostelse.c", "-print"]
+cwd = ""
+files = ["bug_clexer_comment_eat_ghostelse.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Invalid_argument(\"index out of bounds\")" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_clexer_comment_eat.c", "-print"]
+cwd = ""
+files = ["ctl_clexer_comment_eat.c"]
+checks = [{ kind = "contains", text = "x = 1;" }, { kind = "contains", text = "assert \\false;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_clexer_comment_eat.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_clexer_comment_eat.c"]
+checks = [{ kind = "contains", text = "got status invalid" }, { kind = "contains", text = "[  Alarm  ]" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_clexer_comment_eat_linedir.i", "-then", "-report"]
+cwd = ""
+files = ["ctl_clexer_comment_eat_linedir.i"]
+checks = [{ kind = "contains", text = "assertion 'swallowed_x' got status invalid" }, { kind = "contains", text = "[  Alarm  ] Assertion 'swallowed_x'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_clexer_comment_eat_ghostelse.c", "-print"]
+cwd = ""
+files = ["ctl_clexer_comment_eat_ghostelse.c"]
+checks = [{ kind = "contains", text = "assert lbl: \\true;" }, { kind = "absent", text = "Unexpected error" }]
+
+[[case.execs]]
+file = "exec_clexer_comment_eat.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "x=1" }]
+
+[[case]]
+id = "row-332-parser-bug_clexer_wide_hex_escape"
+issue = 332
+row = "parser-verified:bug_clexer_wide_hex_escape"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_clexer_wide_hex_escape_utf8.c", "-then", "-report"]
+cwd = ""
+files = ["bug_clexer_wide_hex_escape_utf8.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'wrong_len'" }, { kind = "contains", text = "[  Valid  ] Assertion 'wrong_c0'" }, { kind = "contains", text = "[  Valid  ] Assertion 'wrong_wc'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_clexer_wide_hex_escape_hex.c", "-then", "-report"]
+cwd = ""
+files = ["bug_clexer_wide_hex_escape_hex.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'upper_x_is_A'" }, { kind = "contains", text = "[  Valid  ] Assertion 'wrap_str_is_A'" }, { kind = "contains", text = "[  Valid  ] Assertion 'wrap_chr_is_0'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_clexer_wide_hex_escape_utf8.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_clexer_wide_hex_escape_utf8.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ascii_len'" }, { kind = "contains", text = "[  Valid  ] Assertion 'ascii_c0'" }, { kind = "contains", text = "[  Valid  ] Assertion 'ascii_wc'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_clexer_wide_hex_escape_overflow.c", "-print"]
+cwd = ""
+files = ["ctl_clexer_wide_hex_escape_overflow.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "too big" }]
+
+[[case.execs]]
+file = "exec_clexer_wide_hex_escape.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "len=2 c0=233 wc=233" }]
+
+[[case]]
+id = "row-333-parser-bug_cparser_param_typedef"
+issue = 333
+row = "parser-verified:bug_cparser_param_typedef"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_cparser_param_typedef.c", "-print"]
+cwd = ""
+files = ["bug_cparser_param_typedef.c"]
+checks = [{ kind = "contains", text = "int x = 2;" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_cparser_param_typedef.c", "-then", "-report"]
+cwd = ""
+files = ["bug_cparser_param_typedef.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'wrong_match'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_cparser_param_typedef_c99.c", "-print"]
+cwd = ""
+files = ["bug_cparser_param_typedef_c99.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "does not match previous declaration" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_cparser_param_typedef.c", "-print"]
+cwd = ""
+files = ["ctl_cparser_param_typedef.c"]
+checks = [{ kind = "contains", text = "int x = 1;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_cparser_param_typedef.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_cparser_param_typedef.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'right_match'" }]
+
+[[case.execs]]
+file = "exec_cparser_param_typedef.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "apply=5" }]
+
+[[case]]
+id = "row-334-parser-bug_cparser_spec_drop_misattach"
+issue = 334
+row = "parser-verified:bug_cparser_spec_drop_misattach"
+generated = "row"
+rule = "printer-diff"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_cparser_spec_drop_misattach_typedef.c", "-print"]
+cwd = ""
+files = ["bug_cparser_spec_drop_misattach_typedef.c"]
+checks = [{ kind = "absent", text = "requires" }, { kind = "absent", text = "annot-error" }, { kind = "contains", text = "int main(void)" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_cparser_spec_drop_misattach_ghost.c", "-print"]
+cwd = ""
+files = ["bug_cparser_spec_drop_misattach_ghost.c"]
+checks = [{ kind = "contains", text = "    g = 1; */" }, { kind = "contains", text = "/*@ ghost g = 2; */" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_cparser_spec_drop_misattach_var.c", "-print"]
+cwd = ""
+files = ["ctl_cparser_spec_drop_misattach_var.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "is not a function" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_cparser_spec_drop_misattach_ghost.c", "-print"]
+cwd = ""
+files = ["ctl_cparser_spec_drop_misattach_ghost.c"]
+checks = [{ kind = "absent", text = "/*@ ghost g = 2; */" }, { kind = "contains", text = "      g = 1;\n      g = 2;\n    } */" }]
+
+[[case]]
+id = "row-335-parser-bug_lexerhack_context_desync"
+issue = 335
+row = "parser-verified:bug_lexerhack_context_desync"
+generated = "row"
+rule = "printer-diff"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_lexerhack_context_desync_block.c", "-print"]
+cwd = ""
+files = ["bug_lexerhack_context_desync_block.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Cannot find type T" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_lexerhack_context_desync_for.c", "-print"]
+cwd = ""
+files = ["bug_lexerhack_context_desync_for.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "syntax error" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eager-load-sources", "bug_lexerhack_context_desync_parseenv.i", "-print"]
+cwd = ""
+files = ["bug_lexerhack_context_desync_parseenv.i"]
+checks = [{ kind = "absent", text = "Cannot find referenced file missing_noflag.h" }, { kind = "absent", text = "Cannot find referenced file missing_twoflags.h" }, { kind = "contains", text = "int main(void)" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_lexerhack_context_desync_block.c", "-print"]
+cwd = ""
+files = ["ctl_lexerhack_context_desync_block.c"]
+checks = [{ kind = "contains", text = "int y = T - x;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_lexerhack_context_desync_for.c", "-print"]
+cwd = ""
+files = ["ctl_lexerhack_context_desync_for.c"]
+checks = [{ kind = "contains", text = "T x = 42;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eager-load-sources", "ctl_lexerhack_context_desync_parseenv.i", "-print"]
+cwd = ""
+files = ["ctl_lexerhack_context_desync_parseenv.i"]
+checks = [{ kind = "contains", text = "Cannot find referenced file missing_oneflag.h" }]
+
+[[case.execs]]
+file = "exec_lexerhack_context_desync.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "block=-8 for=42" }]
+
+[[case]]
+id = "row-336-parser-bug_logic_preprocess_oneline_inject"
+issue = 336
+row = "parser-verified:bug_logic_preprocess_oneline_inject"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_preprocess_oneline_inject.c", "-print"]
+cwd = ""
+files = ["bug_logic_preprocess_oneline_inject.c"]
+checks = [{ kind = "contains", text = "x = 1;" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_logic_preprocess_oneline_inject.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_preprocess_oneline_inject.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'injected'" }, { kind = "absent", text = "got status invalid" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_preprocess_oneline_inject.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_preprocess_oneline_inject.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'injected'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_logic_preprocess_oneline_inject.i", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_preprocess_oneline_inject.i"]
+checks = [{ kind = "contains", text = "assertion 'injected' got status invalid" }, { kind = "contains", text = "[  Alarm  ] Assertion 'injected'" }]
+
+[[case.execs]]
+file = "exec_logic_preprocess_oneline_inject.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "x=0" }]
+
+[[case]]
+id = "row-337-parser-bug_logic_preprocess_sentinels_linedrop"
+issue = 337
+row = "parser-verified:bug_logic_preprocess_sentinels_linedrop"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-eva", "bug_logic_preprocess_sentinels_linedrop_sentinel.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_preprocess_sentinels_linedrop_sentinel.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'sentinel_hit'" }, { kind = "absent", text = "got status invalid" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-cpp-command", "gcc -E -C -P -o %2 %1", "-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_preprocess_sentinels_linedrop_p.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_preprocess_sentinels_linedrop_p.c"]
+checks = [{ kind = "all_proved" }, { kind = "absent", text = "Post-condition" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_preprocess_sentinels_linedrop_crash.c", "-print"]
+cwd = ""
+files = ["bug_logic_preprocess_sentinels_linedrop_crash.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Invalid_argument(\"Char.chr\")" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_logic_preprocess_sentinels_linedrop_sentinel.i", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_preprocess_sentinels_linedrop_sentinel.i"]
+checks = [{ kind = "contains", text = "assertion 'sentinel_hit' got status invalid" }, { kind = "contains", text = "[  Alarm  ] Assertion 'sentinel_hit'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_preprocess_sentinels_linedrop_p.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_preprocess_sentinels_linedrop_p.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Post-condition" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-eva", "ctl_logic_preprocess_sentinels_linedrop_crash.i", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_preprocess_sentinels_linedrop_crash.i"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion" }, { kind = "absent", text = "Invalid_argument" }]
+
+[[case.execs]]
+file = "exec_logic_preprocess_sentinels_linedrop.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "A=1 sym=0" }]
+
+[[case]]
+id = "row-338-parser-bug_logic_lexer_hex_oct_ucn"
+issue = 338
+row = "parser-verified:bug_logic_lexer_hex_oct_ucn"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_lexer_hex_oct_ucn_hex.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_lexer_hex_oct_ucn_hex.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Post-condition" }, { kind = "contains", text = "[  Valid  ] Assertion 'hex_041'" }, { kind = "contains", text = "[  Valid  ] Assertion 'wide_1234'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_lexer_hex_oct_ucn_oct.c", "-print"]
+cwd = ""
+files = ["bug_logic_lexer_hex_oct_ucn_oct.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Invalid_argument(\"Char.chr\")" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_lexer_hex_oct_ucn_ucn.c", "-print"]
+cwd = ""
+files = ["bug_logic_lexer_hex_oct_ucn_ucn.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "D800 is not a Unicode scalar value" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_logic_lexer_hex_oct_ucn_hex.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_lexer_hex_oct_ucn_hex.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Post-condition" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_logic_lexer_hex_oct_ucn_oct.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_lexer_hex_oct_ucn_oct.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'oct_377'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_logic_lexer_hex_oct_ucn_ucn.c", "-print"]
+cwd = ""
+files = ["ctl_logic_lexer_hex_oct_ucn_ucn.c"]
+checks = [{ kind = "contains", text = "\\forall integer x; x == x;" }, { kind = "absent", text = "Invalid_argument" }]
+
+[[case.execs]]
+file = "exec_logic_lexer_hex_oct_ucn.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "c=65 w=4660" }]
+
+[[case]]
+id = "row-339-parser-bug_logic_lexer_check_merge_stack"
+issue = 339
+row = "parser-verified:bug_logic_lexer_check_merge_stack"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_lexer_check_merge_stack_merge.c", "-print"]
+cwd = ""
+files = ["bug_logic_lexer_check_merge_stack_merge.c"]
+checks = [{ kind = "contains", text = "check requires -x < 0;" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_lexer_check_merge_stack_merge.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_lexer_check_merge_stack_merge.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_lexer_check_merge_stack_leak.c", "-print"]
+cwd = ""
+files = ["bug_logic_lexer_check_merge_stack_leak.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "unexpected token ':'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_logic_lexer_check_merge_stack_merge.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_lexer_check_merge_stack_merge.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Check" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_logic_lexer_check_merge_stack_leak.c", "-print"]
+cwd = ""
+files = ["ctl_logic_lexer_check_merge_stack_leak.c"]
+checks = [{ kind = "contains", text = "assert lbl: 1 == 1;" }, { kind = "absent", text = "unexpected token" }]
+
+[[case.execs]]
+file = "exec_logic_lexer_check_merge_stack.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "cond=0" }]
+
+[[case]]
+id = "row-340-parser-bug_logic_parser_loop_ext_drop"
+issue = 340
+row = "parser-verified:bug_logic_parser_loop_ext_drop"
+generated = "row"
+rule = "closed-false"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_parser_loop_ext_drop_loop.c", "-print"]
+cwd = ""
+files = ["bug_logic_parser_loop_ext_drop_loop.c"]
+checks = [{ kind = "absent", text = "loop assigns" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_parser_loop_ext_drop_loop.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_parser_loop_ext_drop_loop.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_parser_loop_ext_drop_ext.c", "-print"]
+cwd = ""
+files = ["bug_logic_parser_loop_ext_drop_ext.c"]
+checks = [{ kind = "absent", text = "ensures \\false" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_parser_loop_ext_drop_ext.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_parser_loop_ext_drop_ext.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_logic_parser_loop_ext_drop_loop.c", "-print"]
+cwd = ""
+files = ["ctl_logic_parser_loop_ext_drop_loop.c"]
+checks = [{ kind = "contains", text = "loop assigns \\nothing;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_logic_parser_loop_ext_drop_loop.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_parser_loop_ext_drop_loop.c"]
+checks = [{ kind = "not_all_proved" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_logic_parser_loop_ext_drop_ext.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_parser_loop_ext_drop_ext.c"]
+checks = [{ kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Post-condition" }]
+
+[[case]]
+id = "row-341-parser-bug_logic_parser_unary_plus"
+issue = 341
+row = "parser-verified:bug_logic_parser_unary_plus"
+generated = "row"
+rule = "run-violates"
+dir = "parser-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_parser_unary_plus_sizeof.c", "-print"]
+cwd = ""
+files = ["bug_logic_parser_unary_plus_sizeof.c"]
+checks = [{ kind = "contains", text = "assert acsl_says_1: sizeof(c) == 1;" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "bug_logic_parser_unary_plus_sizeof.c", "-then", "-report"]
+cwd = ""
+files = ["bug_logic_parser_unary_plus_sizeof.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'acsl_says_1'" }, { kind = "contains", text = "[  Valid  ] Assertion 'c_says_4'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_parser_unary_plus_label.c", "-print"]
+cwd = ""
+files = ["bug_logic_parser_unary_plus_label.c"]
+checks = [{ kind = "contains", text = "\"it\\3s\"" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "bug_logic_parser_unary_plus_inductive.c", "-print"]
+cwd = ""
+files = ["bug_logic_parser_unary_plus_inductive.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "unexpected token 'a'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "alt-ergo", "-wp-cache", "none", "ctl_logic_parser_unary_plus_sizeof.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_logic_parser_unary_plus_sizeof.c"]
+checks = [{ kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'both_1'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_logic_parser_unary_plus_label.c", "-print"]
+cwd = ""
+files = ["ctl_logic_parser_unary_plus_label.c"]
+checks = [{ kind = "contains", text = "assert its: x == x;" }, { kind = "absent", text = "\\3" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "ctl_logic_parser_unary_plus_inductive.c", "-print"]
+cwd = ""
+files = ["ctl_logic_parser_unary_plus_inductive.c"]
+checks = [{ kind = "contains", text = "inductive foo<a>" }, { kind = "absent", text = "unexpected token" }]
+
+[[case.execs]]
+file = "exec_logic_parser_unary_plus.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "sizeof_c=1 sizeof_plus_c=4 sizeof_int=4" }]
+
+[[case]]
+id = "row-378-kernel-stdlib-aux-KSA_MATH_01"
+issue = 378
+row = "kernel-stdlib-aux-verified:KSA_MATH_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_math01_frexp_sign.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_math01_frexp_sign.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_frexp_ge_half'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_math01_frexp_sign.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_math01_frexp_sign.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_frexp_pos'" }]
+
+[[case.execs]]
+file = "exec_math01_frexp_sign.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-lm"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_MATH_01" }]
+
+[[case]]
+id = "row-379-kernel-stdlib-aux-KSA_MATH_02"
+issue = 379
+row = "kernel-stdlib-aux-verified:KSA_MATH_02"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_math02_fmod_overlap.c", "-wp", "-warn-special-float", "none", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_math02_fmod_overlap.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_fmod_false'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_math02_fmod_overlap.c", "-wp", "-warn-special-float", "none", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_math02_fmod_overlap.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_fmod_normal'" }]
+
+[[case.execs]]
+file = "exec_math02_fmod_overlap.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-lm"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_MATH_02" }]
+
+[[case]]
+id = "row-380-kernel-stdlib-aux-KSA_MATH_03"
+issue = 380
+row = "kernel-stdlib-aux-verified:KSA_MATH_03"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_math03_sqrt_exact_real.c", "-wp", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_math03_sqrt_exact_real.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_sqrtf2_false'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_math03_sqrt_exact_real.c", "-wp", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_math03_sqrt_exact_real.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_sqrt4_exact'" }]
+
+[[case.execs]]
+file = "exec_math03_sqrt_exact_real.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-lm"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_MATH_03" }]
+
+[[case]]
+id = "row-381-kernel-stdlib-aux-KSA_MATH_04"
+issue = 381
+row = "kernel-stdlib-aux-verified:KSA_MATH_04"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_math04_atan2_expf_powf.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_math04_atan2_expf_powf.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_atan2_errno_zero'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_math04_atan2_expf_powf.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_math04_atan2_expf_powf.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_math_normal'" }]
+
+[[case.execs]]
+file = "exec_math04_atan2_expf_powf.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-lm"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_MATH_04" }]
+
+[[case]]
+id = "row-383-kernel-stdlib-aux-KSA_FENV_01"
+issue = 383
+row = "kernel-stdlib-aux-verified:KSA_FENV_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_fenv01_dfl_env.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_fenv01_dfl_env.c"]
+checks = [{ kind = "contains", text = "NON TERMINATING FUNCTION" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_fenv01_dfl_env.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_fenv01_dfl_env.c"]
+checks = [{ kind = "contains", text = "0 alarms generated" }]
+
+[[case.execs]]
+file = "exec_fenv01_dfl_env.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-lm"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_FENV_01" }]
+
+[[case]]
+id = "row-384-kernel-stdlib-aux-KSA_ATOMIC_01"
+issue = 384
+row = "kernel-stdlib-aux-verified:KSA_ATOMIC_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_atomic01_stdatomic.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_atomic01_stdatomic.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_signed_load_nonneg'" }, { kind = "contains", text = "[  Valid  ] Assertion 'bug_store_double_inc'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_atomic01_stdatomic.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_atomic01_stdatomic.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_unsigned_load'" }]
+
+[[case.execs]]
+file = "exec_atomic01_stdatomic.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_ATOMIC_01" }]
+
+[[case]]
+id = "row-385-kernel-stdlib-aux-KSA_POSIX_01"
+issue = 385
+row = "kernel-stdlib-aux-verified:KSA_POSIX_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_posix01_time_strftime.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_posix01_time_strftime.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_strftime_false'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_posix01_time_strftime.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_posix01_time_strftime.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_strftime_bounded'" }]
+
+[[case.execs]]
+file = "exec_posix01_time_strftime.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_POSIX_01" }]
+
+[[case]]
+id = "row-386-kernel-stdlib-aux-KSA_POSIX_02"
+issue = 386
+row = "kernel-stdlib-aux-verified:KSA_POSIX_02"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_posix02_socket_recv.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_posix02_socket_recv.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_recv_trunc_le4'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_posix02_socket_recv.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_posix02_socket_recv.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_recv_normal'" }]
+
+[[case.execs]]
+file = "exec_posix02_socket_recv.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_POSIX_02" }]
+
+[[case]]
+id = "row-387-kernel-stdlib-aux-KSA_POSIX_03"
+issue = 387
+row = "kernel-stdlib-aux-verified:KSA_POSIX_03"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_posix03_unistd_dup_getopt.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_posix03_unistd_dup_getopt.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_dup_ge_high'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_posix03_unistd_dup_getopt.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_posix03_unistd_dup_getopt.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_dup_nonneg'" }]
+
+[[case.execs]]
+file = "exec_posix03_unistd_dup_getopt.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_POSIX_03" }]
+
+[[case]]
+id = "row-388-kernel-stdlib-aux-KSA_POSIX_04"
+issue = 388
+row = "kernel-stdlib-aux-verified:KSA_POSIX_04"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_posix04_pthread.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_posix04_pthread.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_cond_wait_zero'" }, { kind = "contains", text = "[  Valid  ] Assertion 'bug_once_unchanged'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_posix04_pthread.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_posix04_pthread.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_mutex_init_ok'" }]
+
+[[case.execs]]
+file = "exec_posix04_pthread.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-pthread"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_POSIX_04" }]
+
+[[case]]
+id = "row-389-kernel-stdlib-aux-KSA_POSIX_05"
+issue = 389
+row = "kernel-stdlib-aux-verified:KSA_POSIX_05"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_posix05_sys_msgrcv.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_posix05_sys_msgrcv.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_msgrcv_unchanged'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_posix05_sys_msgrcv.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_posix05_sys_msgrcv.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_msgrcv_ret'" }]
+
+[[case.execs]]
+file = "exec_posix05_sys_msgrcv.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_POSIX_05" }]
+
+[[case]]
+id = "row-390-kernel-stdlib-aux-KSA_ANA_01"
+issue = 390
+row = "kernel-stdlib-aux-verified:KSA_ANA_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_ana01_destructor_switch.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_ana01_destructor_switch.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_skipped_default'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_ana01_destructor_switch.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_ana01_destructor_switch.c"]
+checks = [{ kind = "contains", text = "[  Alarm  ] Assertion 'ctl_false_eq_1'" }]
+
+[[case.execs]]
+file = "exec_ana01_destructor_switch.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_ANA_01" }]
+
+[[case]]
+id = "row-391-kernel-stdlib-aux-KSA_ANA_02"
+issue = 391
+row = "kernel-stdlib-aux-verified:KSA_ANA_02"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_ana02_undef_seq_faddrof.c", "-unspecified-access"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_ana02_undef_seq_faddrof.c"]
+checks = [{ kind = "absent", text = "Unspecified sequence" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_ana02_undef_seq_faddrof.c", "-unspecified-access", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_ana02_undef_seq_faddrof.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_seq'" }]
+
+[[case.execs]]
+file = "exec_ana02_undef_seq_faddrof.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_ANA_02" }]
+
+[[case]]
+id = "row-392-kernel-stdlib-aux-KSA_ANA_03"
+issue = 392
+row = "kernel-stdlib-aux-verified:KSA_ANA_03"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_ana03_bitutils_volatile.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_ana03_bitutils_volatile.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_vol_zero'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_ana03_bitutils_volatile.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_ana03_bitutils_volatile.c"]
+checks = [{ kind = "contains", text = "[eva:volatile]" }]
+
+[[case.execs]]
+file = "exec_ana03_bitutils_volatile.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_ANA_03" }]
+
+[[case]]
+id = "row-393-kernel-stdlib-aux-KSA_ANA_04"
+issue = 393
+row = "kernel-stdlib-aux-verified:KSA_ANA_04"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_ana04_service_graph.c", "-cg-services", "-cg", "/tmp/ksa_ana04_bug.dot"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_ana04_service_graph.c"]
+checks = [{ code = 4, kind = "exit_code" }, { kind = "contains", text = "Correctness bug when computing services" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_ana04_service_graph.c", "-cg-services", "-cg", "/tmp/ksa_ana04_ctl.dot"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_ana04_service_graph.c"]
+checks = [{ kind = "absent", text = "Correctness bug" }, { kind = "exit_zero" }]
+
+[[case.execs]]
+file = "exec_ana04_service_graph.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_ANA_04" }]
+
+[[case]]
+id = "row-395-kernel-stdlib-aux-KSA_ANA_06"
+issue = 395
+row = "kernel-stdlib-aux-verified:KSA_ANA_06"
+generated = "row"
+rule = "two-runs"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_ana06_logic_deps_slice.c", "-slice-assert", "main", "-then-on", "Slicing export", "-print", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_ana06_logic_deps_slice.c"]
+checks = [{ kind = "absent", text = "g = 42;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_ana06_logic_deps_slice.c", "-slice-assert", "main", "-then-on", "Slicing export", "-print", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_ana06_logic_deps_slice.c"]
+checks = [{ kind = "contains", text = "g = 42;" }, { kind = "contains", text = "[  Valid  ] Assertion 'ctl_direct_g'" }]
+
+[[case.execs]]
+file = "exec_ana06_logic_deps_slice.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_ANA_06" }]
+
+[[case]]
+id = "row-396-kernel-stdlib-aux-KSA_LIBC_CORE_01"
+issue = 396
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core01_memset_memchr.c", "-wp", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core01_memset_memchr.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Check 'bug_false_proved'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core01_memset_memchr.c", "-wp", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core01_memset_memchr.c"]
+checks = [{ kind = "contains", text = "[    -    ] Check 'ctl_false_unproved'" }]
+
+[[case.execs]]
+file = "exec_core01_memset_memchr.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_01" }]
+
+[[case]]
+id = "row-397-kernel-stdlib-aux-KSA_LIBC_CORE_02"
+issue = 397
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_02"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core02_stdio_ftell_ungetc.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core02_stdio_ftell_ungetc.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_ungetc_uncast'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core02_stdio_ftell_ungetc.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core02_stdio_ftell_ungetc.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_ungetc_ascii'" }]
+
+[[case.execs]]
+file = "exec_core02_stdio_ftell_ungetc.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_02" }]
+
+[[case]]
+id = "row-398-kernel-stdlib-aux-KSA_LIBC_CORE_03"
+issue = 398
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_03"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core03_stpncpy_strncat.c", "-wp", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core03_stpncpy_strncat.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_stpncpy_false'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core03_stpncpy_strncat.c", "-wp", "-wp-cache", "none", "-wp-prover", "alt-ergo,z3", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core03_stpncpy_strncat.c"]
+checks = [{ kind = "contains", text = "[    -    ] Check 'ctl_false_unproved'" }]
+
+[[case.execs]]
+file = "exec_core03_stpncpy_strncat.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_03" }]
+
+[[case]]
+id = "row-399-kernel-stdlib-aux-KSA_LIBC_CORE_04"
+issue = 399
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_04"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core04_strtod_strtol.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core04_strtod_strtol.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_strtod_errno_zero'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core04_strtod_strtol.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core04_strtod_strtol.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_strtol_ok'" }]
+
+[[case.execs]]
+file = "exec_core04_strtod_strtol.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-lm"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_04" }]
+
+[[case]]
+id = "row-400-kernel-stdlib-aux-KSA_PRINT_01"
+issue = 400
+row = "kernel-stdlib-aux-verified:KSA_PRINT_01"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_print01_dangling_else.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_print01_dangling_else.c"]
+checks = [{ kind = "contains", text = "while (n > 0)" }, { kind = "contains", text = "if (d) break;" }, { kind = "absent", text = "if (a) {" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_print01_dangling_else.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_print01_dangling_else.c"]
+checks = [{ kind = "contains", text = "n --;" }, { kind = "contains", text = "else x = 2;" }]
+
+[[case.execs]]
+file = "exec_print01_dangling_else.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_PRINT_01" }]
+
+[[case]]
+id = "row-401-kernel-stdlib-aux-KSA_LIBC_CORE_05"
+issue = 401
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_05"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core05_stdlib_assigns.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core05_stdlib_assigns.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_nrand48_unchanged'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core05_stdlib_assigns.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core05_stdlib_assigns.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_seed_init'" }]
+
+[[case.execs]]
+file = "exec_core05_stdlib_assigns.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_05" }]
+
+[[case]]
+id = "row-402-kernel-stdlib-aux-KSA_PRINT_02"
+issue = 402
+row = "kernel-stdlib-aux-verified:KSA_PRINT_02"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_print02_tcast_coerce.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_print02_tcast_coerce.c"]
+checks = [{ kind = "contains", text = "ensures \\old(a) / \\old(b) == 1.0;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_print02_tcast_coerce.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_print02_tcast_coerce.c"]
+checks = [{ kind = "all_proved" }]
+
+[[case.execs]]
+file = "exec_print02_tcast_coerce.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_PRINT_02" }]
+
+[[case]]
+id = "row-403-kernel-stdlib-aux-KSA_LIBC_CORE_06"
+issue = 403
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_06"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core06_wchar_argz.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core06_wchar_argz.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_wcsxfrm_unchanged'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core06_wchar_argz.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core06_wchar_argz.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_wcscpy_ok'" }]
+
+[[case.execs]]
+file = "exec_core06_wchar_argz.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_06" }]
+
+[[case]]
+id = "row-404-kernel-stdlib-aux-KSA_PRINT_03"
+issue = 404
+row = "kernel-stdlib-aux-verified:KSA_PRINT_03"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_print03_if_goto_annot.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_print03_if_goto_annot.c"]
+checks = [{ kind = "absent", text = "requires \\false;" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_print03_if_goto_annot.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_print03_if_goto_annot.c"]
+checks = [{ kind = "contains", text = "requires \\false;" }]
+
+[[case.execs]]
+file = "exec_print03_if_goto_annot.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_PRINT_03" }]
+
+[[case]]
+id = "row-406-kernel-stdlib-aux-KSA_PRINT_04"
+issue = 406
+row = "kernel-stdlib-aux-verified:KSA_PRINT_04"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_print04_asm_escape.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_print04_asm_escape.c"]
+checks = [{ kind = "contains", text = "\\011\\027" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_print04_asm_escape.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_print04_asm_escape.c"]
+checks = [{ kind = "contains", text = "\\007\\t" }]
+
+[[case.execs]]
+file = "exec_print04_asm_escape.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_PRINT_04" }]
+
+[[case]]
+id = "row-407-kernel-stdlib-aux-KSA_LIBC_CORE_08"
+issue = 407
+row = "kernel-stdlib-aux-verified:KSA_LIBC_CORE_08"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_core08_imaxdiv_precond.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_core08_imaxdiv_precond.c"]
+checks = [{ kind = "contains", text = "got status invalid" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_core08_imaxdiv_precond.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_core08_imaxdiv_precond.c"]
+checks = [{ kind = "contains", text = "0 alarms generated" }]
+
+[[case.execs]]
+file = "exec_core08_imaxdiv_precond.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_LIBC_CORE_08" }]
+
+[[case]]
+id = "row-408-kernel-stdlib-aux-KSA_PRINT_05"
+issue = 408
+row = "kernel-stdlib-aux-verified:KSA_PRINT_05"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_print05_ghost_seq.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_print05_ghost_seq.c"]
+checks = [{ kind = "contains", text = "{ /* sequence */" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_print05_ghost_seq.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_print05_ghost_seq.c"]
+checks = [{ kind = "absent", text = "/* sequence */" }, { kind = "contains", text = "gh(y)" }]
+
+[[case.execs]]
+file = "exec_print05_ghost_seq.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_PRINT_05" }]
+
+[[case]]
+id = "row-409-kernel-stdlib-aux-KSA_PRINT_06"
+issue = 409
+row = "kernel-stdlib-aux-verified:KSA_PRINT_06"
+generated = "row"
+rule = "printer-diff"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_print06_acsl_roundtrip.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_print06_acsl_roundtrip.c"]
+checks = [{ kind = "contains", text = "{a | b}" }, { kind = "contains", text = "123: x == x" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_print06_acsl_roundtrip.c", "-no-unicode", "-print"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_print06_acsl_roundtrip.c"]
+checks = [{ kind = "contains", text = "{a + b}" }, { kind = "contains", text = "\"a b\": x == x" }]
+
+[[case.execs]]
+file = "exec_print06_acsl_roundtrip.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_PRINT_06" }]
+
+[[case]]
+id = "row-410-kernel-stdlib-aux-KSA_VAR_01"
+issue = 410
+row = "kernel-stdlib-aux-verified:KSA_VAR_01"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_var01_scanf_scanset.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_var01_scanf_scanset.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_scanset'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_var01_scanf_scanset.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_var01_scanf_scanset.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_single_c'" }]
+
+[[case.execs]]
+file = "exec_var01_scanf_scanset.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_VAR_01" }]
+
+[[case]]
+id = "row-411-kernel-stdlib-aux-KSA_VAR_02"
+issue = 411
+row = "kernel-stdlib-aux-verified:KSA_VAR_02"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_var02_static_string_mut.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_var02_static_string_mut.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_mut_x'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_var02_static_string_mut.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_var02_static_string_mut.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_const_x'" }]
+
+[[case.execs]]
+file = "exec_var02_static_string_mut.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_VAR_02" }]
+
+[[case]]
+id = "row-412-kernel-stdlib-aux-KSA_VAR_03"
+issue = 412
+row = "kernel-stdlib-aux-verified:KSA_VAR_03"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_var03_negprec_uninit.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_var03_negprec_uninit.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_uninit_x'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_var03_negprec_alarm.c", "-eva"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_var03_negprec_alarm.c"]
+checks = [{ kind = "contains", text = "0 alarms generated by the analysis." }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_var03_negprec_uninit.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_var03_negprec_uninit.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_init_x'" }]
+
+[[case.execs]]
+file = "exec_var03_negprec_uninit.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_VAR_03" }]
+
+[[case]]
+id = "row-414-kernel-stdlib-aux-KSA_VAR_05"
+issue = 414
+row = "kernel-stdlib-aux-verified:KSA_VAR_05"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_var05_vastart_ghost.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_var05_vastart_ghost.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_ghost_decoy'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_var05_vastart_ghost.c", "-eva", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_var05_vastart_ghost.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'ctl_real_arg'" }]
+
+[[case.execs]]
+file = "exec_var05_vastart_ghost.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_VAR_05" }]
+
+[[case]]
+id = "row-415-kernel-stdlib-aux-KSA_VAR_06"
+issue = 415
+row = "kernel-stdlib-aux-verified:KSA_VAR_06"
+generated = "row"
+rule = "run-violates"
+dir = "kernel-stdlib-aux-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_var06_zd_funptr.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["bug_var06_zd_funptr.c"]
+checks = [{ kind = "contains", text = "[  Valid  ] Assertion 'bug_stale_ss'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_var06_zd_funptr.c", "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-then", "-report"]
+cwd = ""
+limit_seconds = 120
+files = ["ctl_var06_zd_funptr.c"]
+checks = [{ kind = "contains", text = "[    -    ] Assertion 'ctl_stale_sz'" }]
+
+[[case.execs]]
+file = "exec_var06_zd_funptr.c"
+defines = []
+flags = ["-std=c99", "-Wall", "-Wextra", "-Werror"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "EXEC_OK KSA_VAR_06" }]
+
+[[case]]
+id = "row-422-wp-gap-bug_caveat_nullable_missing_sep"
+issue = 422
+row = "wp-gap-verified:bug_caveat_nullable_missing_sep"
+generated = "row"
+rule = "run-violates"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "Caveat", "-wp-no-rte", "-wp-check-memory-model", "bug_caveat_nullable.c", "-then", "-report"]
+cwd = ""
+files = ["bug_caveat_nullable.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'A'" }, { kind = "contains", text = "20 Completely validated" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-model", "Caveat", "-wp-no-rte", "-wp-check-memory-model", "ctl_caveat_nullable.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_caveat_nullable.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "contains", text = "Unknown" }]
+
+[[case.execs]]
+file = "bug_caveat_nullable.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "g=1\n" }]
+
+[[case]]
+id = "row-423-wp-gap-bug_wp_subset_union"
+issue = 423
+row = "wp-gap-verified:bug_wp_subset_union"
+generated = "row"
+rule = "closed-false"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "bug_subset_union.c", "-then", "-report"]
+cwd = ""
+files = ["bug_subset_union.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'F'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "ctl_subset_union.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_subset_union.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Post-condition 'F'" }]
+
+[[case]]
+id = "row-424-wp-gap-bug_wp_pointer_comparable"
+issue = 424
+row = "wp-gap-verified:bug_wp_pointer_comparable"
+generated = "row"
+rule = "run-violates"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "bug_ptr_comparable.c", "-then", "-report"]
+cwd = ""
+files = ["bug_ptr_comparable.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'F'" }, { expect = "Valid", kind = "status", prop = "Post-condition 'OOB'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "ctl_ptr_comparable.c", "-then", "-report"]
+cwd = ""
+files = ["ctl_ptr_comparable.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Post-condition 'F'" }]
+
+[[case.execs]]
+file = "bug_ptr_comparable.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "eq=0\n" }]
+
+[[case]]
+id = "row-425-wp-gap-bug_tac_bitrange_land_any"
+issue = 425
+row = "wp-gap-verified:bug_tac_bitrange_land_any"
+generated = "row"
+rule = "run-violates"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "bug_bitrange_zero.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"]
+cwd = "tactics/tac_bitrange"
+files = ["bug_bitrange_zero.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'A'" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-wp", "bug_bitrange_neg.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"]
+cwd = "tactics/tac_bitrange"
+files = ["bug_bitrange_neg.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'B'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "ctl_bitrange_zero.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"]
+cwd = "tactics/tac_bitrange"
+files = ["ctl_bitrange_zero.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Post-condition 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-wp", "ctl_bitrange_neg.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"]
+cwd = "tactics/tac_bitrange"
+files = ["ctl_bitrange_neg.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Post-condition 'B'" }]
+
+[[case.execs]]
+file = "tactics/tac_bitrange/bug_bitrange_zero.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "r=1 le=0\n" }]
+
+[[case.execs]]
+file = "tactics/tac_bitrange/bug_bitrange_neg.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "r=0 le=0\n" }]
+
+[[case]]
+id = "row-426-wp-gap-bug_wprte_special_float_status"
+issue = 426
+row = "wp-gap-verified:bug_wprte_special_float_status"
+generated = "row"
+rule = "run-violates"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_wprte_special_float.c", "-warn-special-float", "none", "-rte", "-rte-float-to-int", "-then", "-no-rte", "-warn-special-float", "non-finite", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-rte", "-then", "-print"]
+cwd = ""
+files = ["bug_wprte_special_float.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "is_nan_or_infinite" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_wprte_special_float.c", "-warn-special-float", "none", "-rte", "-rte-float-to-int", "-then", "-no-rte", "-warn-special-float", "non-finite", "-wp", "-wp-prover", "qed", "-wp-cache", "none"]
+cwd = ""
+files = ["bug_wprte_special_float.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "absent", text = "Missing RTE guards" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_wprte_special_float.c", "-warn-special-float", "non-finite", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-rte", "-then", "-print"]
+cwd = ""
+files = ["ctl_wprte_special_float.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "contains", text = "is_nan_or_infinite" }]
+
+[[case.execs]]
+file = "bug_wprte_special_float.c"
+defines = []
+flags = []
+checks = [{ kind = "stdout_eq", text = "finite=0\n" }]
+
+[[case]]
+id = "row-427-wp-gap-bug_refusage_param_byaddr"
+issue = 427
+row = "wp-gap-verified:bug_refusage_param_byaddr"
+generated = "row"
+rule = "closed-false"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_refusage_param_byaddr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "-wp-cache", "none", "-wp-par", "2"]
+cwd = ""
+files = ["bug_refusage_param_byaddr.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Address of logic value" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_refusage_param_byaddr.c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "-wp-cache", "none", "-wp-par", "2", "-then", "-report"]
+cwd = ""
+files = ["ctl_refusage_param_byaddr.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status_not", prop = "Assertion 'A'" }]
+
+[[case]]
+id = "row-428-wp-gap-bug_why3import_recursive_ddata"
+issue = 428
+row = "wp-gap-verified:bug_why3import_recursive_ddata"
+generated = "row"
+rule = "closed-false"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_why3import_rec.c", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-library", "."]
+cwd = ""
+files = ["bug_why3import_rec.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "already defined" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_why3import.c", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-library", ".", "-then", "-report"]
+cwd = ""
+files = ["ctl_why3import.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'A'" }]
+
+[[case]]
+id = "row-429-wp-gap-bug_driver_boolean_kind"
+issue = 429
+row = "wp-gap-verified:bug_driver_boolean_kind"
+generated = "row"
+rule = "closed-false"
+dir = "wp-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["bug_drv.c", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-driver", "bug_drv.driver", "-then", "-report"]
+cwd = ""
+files = ["bug_drv.c"]
+checks = [{ expect = 0, kind = "exit" }, { kind = "contains", text = "Builtin my_not undefined with signature (bool)" }, { expect = "Valid", kind = "status_not", prop = "Post-condition 'A'" }]
+
+[[case.runs]]
+role = "control"
+argv = ["ctl_drv.c", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2", "-wp-driver", "ctl_drv.driver", "-then", "-report"]
+cwd = ""
+files = ["ctl_drv.c"]
+checks = [{ expect = 0, kind = "exit" }, { expect = "Valid", kind = "status", prop = "Post-condition 'A'" }]
+
+[[case]]
+id = "row-431-eva-gap-bug_final_empty_struct_nested_and_union"
+issue = 431
+row = "eva-gap-verified:bug_final_empty_struct_nested_and_union"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-machdep", "gcc_x86_64", "-eva", "eg2_nested_empty.c"]
+cwd = ""
+files = ["eg2_nested_empty.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "out of bounds read" }, { kind = "contains", text = "NON TERMINATING FUNCTION" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-machdep", "gcc_x86_64", "-eva", "eg2_union_empty.c"]
+cwd = ""
+files = ["eg2_union_empty.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "0 alarms generated by the analysis" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-machdep", "gcc_x86_64", "-eva", "eg2_ctrl_inner.c"]
+cwd = ""
+files = ["eg2_ctrl_inner.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "0 alarms generated by the analysis" }, { kind = "absent", text = "NON TERMINATING FUNCTION" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-machdep", "gcc_x86_64", "-eva", "eg2_ctrl_union_order.c"]
+cwd = ""
+files = ["eg2_ctrl_union_order.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "out of bounds read" }]
+
+[[case.execs]]
+file = "eg2_nested_empty.c"
+defines = []
+flags = []
+checks = [{ expect = 0, kind = "exit_eq" }]
+
+[[case.execs]]
+file = "eg2_ctrl_inner.c"
+defines = []
+flags = []
+checks = [{ expect = 0, kind = "exit_eq" }]
+
+[[case]]
+id = "row-432-eva-gap-bug_convert_abs_adjacent_oob"
+issue = 432
+row = "eva-gap-verified:bug_convert_abs_adjacent_oob"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-absolute-valid-range", "0x1000-0x100F,0x1010-0x101F", "eg3_abs_adjacent.c"]
+cwd = ""
+files = ["eg3_abs_adjacent.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "out of bounds write" }, { kind = "contains", text = "got final status invalid" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-absolute-valid-range", "0x1000-0x100E,0x1010-0x101F", "eg3_abs_adjacent.c"]
+cwd = ""
+files = ["eg3_abs_adjacent.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "0 alarms generated by the analysis" }]
+
+[[case]]
+id = "row-434-eva-gap-bug_mthread_trylock_and_join"
+issue = 434
+row = "eva-gap-verified:bug_mthread_trylock_and_join"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-mthread", "-mt-threads-lib", "pthreads", "-eva-slevel", "15", "-report", "eg5_trylock.c"]
+cwd = ""
+files = ["eg5_trylock.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "[ Valid ] Check" }]
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-mthread", "-mt-threads-lib", "pthreads", "-eva-slevel", "15", "eg5_join.c"]
+cwd = ""
+files = ["eg5_join.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "out of bounds read" }, { kind = "contains", text = "got final status invalid" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-report", "eg5_ctrl_join.c"]
+cwd = ""
+files = ["eg5_ctrl_join.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "0 alarms generated by the analysis" }, { kind = "contains", text = "[ Valid ] Check" }]
+
+[[case.execs]]
+file = "eg5_ctrl_join.c"
+defines = []
+flags = []
+checks = [{ expect = 42, kind = "exit_eq" }]
+
+[[case]]
+id = "row-435-eva-gap-bug_recursion_check_spec_skips_unknown_requires"
+issue = 435
+row = "eva-gap-verified:bug_recursion_check_spec_skips_unknown_requires"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-unroll-recursive-calls", "1", "-eva-warn-key", "assigns:missing=active", "-report", "eg6_rec_no_assigns.c"]
+cwd = ""
+files = ["eg6_rec_no_assigns.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "Preconditions 2 valid 0 unknown 0 invalid 2 total" }, { kind = "contains", text = "3 Completely validated" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-unroll-recursive-calls", "1", "-report", "eg6_ctrl_assigns.c"]
+cwd = ""
+files = ["eg6_ctrl_assigns.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "Preconditions 1 valid 1 unknown 0 invalid 2 total" }]
+
+[[case]]
+id = "row-436-eva-gap-bug_inout_domain_volatile_and_overwrite"
+issue = 436
+row = "eva-gap-verified:bug_inout_domain_volatile_and_overwrite"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-domains", "inout", "-eva-msg-key", "d-inout", "eg7_inout_volatile.c"]
+cwd = ""
+files = ["eg7_inout_volatile.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "Sure outputs: v; r" }, { kind = "contains", text = "Operational inputs: \\nothing" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-domains", "inout", "-eva-msg-key", "d-inout", "eg7_ctrl_no_write.c"]
+cwd = ""
+files = ["eg7_ctrl_no_write.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "Sure outputs: r" }, { kind = "contains", text = "Operational inputs: v" }]
+
+[[case]]
+id = "row-438-eva-gap-bug_domain_mode_missing_pretty_crash"
+issue = 438
+row = "eva-gap-verified:bug_domain_mode_missing_pretty_crash"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-domains", "inout", "-eva-domains-function", "inout:main", "-eva-msg-key", "d-inout", "eg9_domain_mode_dump.c"]
+cwd = ""
+files = ["eg9_domain_mode_dump.c"]
+checks = [{ expect = 125, kind = "exit_eq" }, { kind = "contains", text = "Assertion failed" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-domains", "inout", "-eva-msg-key", "d-inout", "eg9_domain_mode_dump.c"]
+cwd = ""
+files = ["eg9_domain_mode_dump.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "# inout:" }]
+
+[[case]]
+id = "row-439-eva-gap-bug_rational_of_string_hex_and_zero_exp"
+issue = 439
+row = "eva-gap-verified:bug_rational_of_string_hex_and_zero_exp"
+generated = "row"
+rule = "run-violates"
+dir = "eva-gap-verified/diff/live"
+calibrates = "439-numerors"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-domains", "numerors", "eg10_hex_float.c"]
+cwd = ""
+files = ["eg10_hex_float.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "NON TERMINATING FUNCTION" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-kernel-verbose", "0", "-eva", "-eva-domains", "numerors", "eg10_ctrl_dec_float.c"]
+cwd = ""
+files = ["eg10_ctrl_dec_float.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "__retres IN {1}" }]
+
+[[case.execs]]
+file = "eg10_hex_float.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }]
+
+[[case.execs]]
+file = "eg10_ctrl_dec_float.c"
+defines = []
+flags = []
+checks = [{ expect = 1, kind = "exit_eq" }]
+
+# END GENERATED: row cases

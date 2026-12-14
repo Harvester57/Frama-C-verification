@@ -2,14 +2,16 @@
  "classifications": {
   "plugins/wp/tests/wp_acsl/pointer_comparable.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#424": []
+    "#424": [
+     "soundness"
+    ]
    },
    "issues": [
     424
@@ -22,13 +24,15 @@
   },
   "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288
@@ -43,13 +47,15 @@
   },
   "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288
@@ -64,13 +70,15 @@
   },
   "plugins/wp/tests/wp_hoare/memory_hypotheses_checking.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288
@@ -85,13 +93,15 @@
   },
   "plugins/wp/tests/wp_plugin/nullable.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#422": []
+    "#422": [
+     "soundness"
+    ]
    },
    "issues": [
     422
@@ -104,13 +114,15 @@
   },
   "plugins/wp/tests/wp_plugin/nullable_ext.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#422": []
+    "#422": [
+     "soundness"
+    ]
    },
    "issues": [
     422
@@ -123,14 +135,16 @@
   },
   "plugins/wp/tests/wp_typed/array_initialized.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288
@@ -145,14 +159,16 @@
   },
   "plugins/wp/tests/wp_typed/unit_string.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288
@@ -167,14 +183,16 @@
   },
   "plugins/wp/tests/wp_typed/user_init.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288
@@ -189,14 +207,16 @@
   },
   "plugins/wp/tests/wp_typed/user_init.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "wp_gap_v9_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#288": []
+    "#288": [
+     "soundness"
+    ]
    },
    "issues": [
     288

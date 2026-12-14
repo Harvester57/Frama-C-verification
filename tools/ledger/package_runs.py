@@ -35,6 +35,7 @@ command at default reach, and `UNSOUND_MODELS` the WP models the WP manual docum
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import re
@@ -153,9 +154,46 @@ def load_cases(root: Path = ledgerlib.REPO_ROOT) -> dict[str, Any]:
 # ----------------------------------------------------------------------------- stage and run
 
 
-def stage(packages: Path, out: Path, branches: dict[int, str]) -> None:
+def stage_rows(w: Path, spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """Stage the generated cases: the tracked files of each stage folder they name, under w/rows/."""
+    cases = []
+    staged: set[str] = set()
+    for case in spec["case"]:
+        if not case.get("generated"):
+            continue
+        if case["dir"] not in staged:
+            for rel in ledgerlib.tracked_files(ledgerlib.REPO_ROOT, f"{case['dir']}/*"):
+                dest = w / "rows" / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes((ledgerlib.REPO_ROOT / rel).read_bytes())
+            staged.add(case["dir"])
+        cases.append(
+            {k: v for k, v in case.items() if k in ("id", "generated", "runs", "execs", "limit_seconds")}
+            | {"dir": f"rows/{case['dir']}"}
+        )
+    return cases
+
+
+def stage(packages: Path | None, out: Path, branches: dict[int, str], rows_only: bool = False) -> None:
     spec = load_cases()
     w = out / "w"
+    if rows_only:
+        cases = stage_rows(w, spec)
+        for f in HARNESS.rglob("*"):
+            if f.is_file() and f.parent == HARNESS:
+                (w / f.name).write_bytes(f.read_bytes())
+        (w / "cases.json").write_text(json.dumps(cases, indent=1) + "\n", encoding="utf-8", newline="\n")
+        inputs = {
+            p.relative_to(w).as_posix(): sha256(p.read_bytes())
+            for p in sorted(w.rglob("*"))
+            if p.is_file() and p.name != "inputs.json"
+        }
+        (w / "inputs.json").write_text(
+            json.dumps(inputs, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
+        print(f"staged {len(cases)} generated row cases, {len(inputs)} files in {w}")
+        return
+    assert packages is not None
     for sub in ("repro", "patches", "cases"):
         (w / sub).mkdir(parents=True, exist_ok=True)
     for n in spec["packages"]:
@@ -193,8 +231,10 @@ def stage(packages: Path, out: Path, branches: dict[int, str]) -> None:
             dest = w / f.relative_to(HARNESS)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(f.read_bytes())
-    cases = []
+    cases = stage_rows(w, spec)
     for case in spec["case"]:
+        if case.get("generated"):
+            continue
         driver = Path(case["driver"])
         cases.append(
             {
@@ -218,14 +258,16 @@ SCRIPTS = {
     "stock": "W=/tmp/x JOBS=6 bash /tmp/x/run_stock.sh stock {packages}",
     "sanitizers": "W=/tmp/x python3 /tmp/x/ub_check.py /tmp/x/out/ub.json",
     "cases": "W=/tmp/x python3 /tmp/x/run_cases.py /tmp/x/cases.json",
+    "row_cases": "W=/tmp/x JOBS={jobs} python3 /tmp/x/run_cases.py /tmp/x/cases.json",
     "patched": "W=/tmp/x bash /tmp/x/run_patched.sh patched {packages}",
     "upstream": "W=/tmp/x bash /tmp/x/run_upstream.sh {packages}",
 }
 
 
-def run(out: Path, image: str, parts: list[str]) -> int:
+def run(out: Path, image: str, parts: list[str], jobs: int = 1) -> int:
     spec = load_cases()
     packages = " ".join(f"{n:02d}" for n in spec["packages"])
+    today = datetime.date.today().isoformat()
     image_id = subprocess.run(
         ["docker", "image", "inspect", image, "--format", "{{.Id}}"], capture_output=True, text=True, check=True
     ).stdout.strip()
@@ -234,7 +276,8 @@ def run(out: Path, image: str, parts: list[str]) -> int:
     meta.update(image=image, image_id=image_id)
     (out / "out").mkdir(parents=True, exist_ok=True)
     for part in parts:
-        script = SCRIPTS[part].format(packages=packages)
+        script = SCRIPTS[part].format(packages=packages, jobs=jobs)
+        meta.setdefault("dates", {})[part] = today
         cmd = f"rm -rf /tmp/x && cp -r /tmp/w /tmp/x && mkdir -p /tmp/x/out && {script}"
         cid = subprocess.run(
             ["docker", "create", "--network=none", image, "bash", "-c", cmd], capture_output=True, text=True, check=True
@@ -473,6 +516,332 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     return obs
 
 
+# ----------------------------------------------------------------------------- generated row cases
+
+# A check of a reproducer that states something Frama-C claims about every execution, which one concrete
+# execution can refute: a goal or property Valid, all goals proved, a point unreachable or dead, a function
+# that never terminates, a value or dependency set, no alarm at all. A check that an alarm or an Invalid
+# status is printed states no such claim.
+CLAIM_TEXT = re.compile(
+    r"\[\s*Valid\s*\]|status valid|\bValid\b|[Uu]nreachable|\[\s*Dead\s*\]|NON TERMINATING|∈|\bIN\s*[{\[]|"
+    r"\bFROM\b|\b0 alarms? generated|Proved goals"
+)
+# What Frama-C prints when it stops on an exception of its own, an internal error.
+INTERNAL_ERROR = re.compile(r"Frama-C aborted: internal error|Uncaught exception|Fatal error: exception|Stack overflow")
+USER_ERROR = re.compile(r"Frama-C aborted: invalid user input|\[kernel\] User Error")
+CONTROL_NAME = re.compile(r"(?:^|[_/.-])(?:ctl|ctrl|control)(?:[_.-]|$)")
+NOT_ANSWERED = (126, 127, 137)
+
+
+def is_claim(check: dict[str, Any]) -> bool:
+    kind = check.get("kind")
+    if kind == "all_proved":
+        return True
+    if kind == "status":
+        return str(check.get("expect", "")).strip() == "Valid"
+    if kind in ("contains", "stdout_contains", "regex"):
+        return bool(CLAIM_TEXT.search(str(check.get("text") or check.get("pattern") or "")))
+    return False
+
+
+def _run_outputs(folder: Path, index: int) -> tuple[int | None, str | None, str]:
+    return _rc(folder / f"run{index}.rc"), _read(folder / f"run{index}.out"), _read(folder / f"run{index}.stdout") or ""
+
+
+def judge_row(case: dict[str, Any], folder: Path) -> dict[str, Any]:
+    """Apply the rule of a generated case (`row_cases.py`) to its outputs.
+
+    The case holds the row's reproducer and control command lines and the stage's concrete executions,
+    with the checks the stage commits for each. The rule is met when every reproducer gave an answer and
+    met its checks, one of those checks states a claim a concrete execution can refute (`is_claim`), no
+    command uses a WP model the WP manual calls unsound, and the rule's executions hold:
+    - `run-violates`, `closed-false`: one execution or more whose file is not named as a control's
+      (`CONTROL_NAME`: `ctl`, `ctrl` or `control` as a word of the name) and every execution, built in all three configurations, ran
+      without a sanitizer report and met the checks the stage commits for it;
+    - `two-runs`: in addition, two executions of the same file with different defines print different
+      outputs in every configuration;
+    - `printer-diff`, `monitor-accepts`: never met by a generated case, which holds no printed program
+      and no monitor build.
+    Every C file the command lines and executions name is compiled as GNU C and as ISO C
+    (`-std=c11 -pedantic-errors`): a file that is GNU C and not ISO C keeps the rule from being met and
+    makes the class `soundness_outside_iso_c` (owner, 2026-12-13, #195).
+
+    When the rule is not met, the class is read from what the run shows, or left empty: `crash` when a
+    reproducer met its checks and Frama-C stopped on an internal error; `hang` when a reproducer's
+    committed `timeout` check was met; `rejects-valid-code` when a reproducer met its checks, Frama-C
+    stopped on invalid user input, and the same file, built as an execution, ran clean.
+    """
+    rule = case["rule"]
+    runs = case.get("runs") or []
+    obs: dict[str, Any] = {"rule": rule, "runs": [], "execs": {}}
+    repro_ok, claim, answered = True, False, False
+    controls: list[bool] = []
+    crash = hang = rejected = False
+    for i, entry in enumerate(runs):
+        rc, out, stdout = _run_outputs(folder, i)
+        checks = [
+            evaluate_check(c, rc, out, stdout) if out is not None and rc is not None else False for c in entry["checks"]
+        ]
+        ok = rc is not None and rc not in NOT_ANSWERED and bool(checks) and all(c is True for c in checks)
+        obs["runs"].append(
+            {
+                "role": entry["role"],
+                "exit_code": rc,
+                "output_sha256": sha256(out.encode()) if out else None,
+                "checks": checks,
+            }
+        )
+        if entry["role"] == "control":
+            controls.append(ok)
+            continue
+        answered = answered or (rc is not None and rc not in NOT_ANSWERED)
+        repro_ok = repro_ok and ok
+        if ok and any(is_claim(c) for c in entry["checks"]):
+            claim = True
+        if ok and out and INTERNAL_ERROR.search(out):
+            crash = True
+        if ok and rc == 124 and any(c.get("kind") == "timeout" for c in entry["checks"]):
+            hang = True
+        if ok and out and rc not in (0, None) and USER_ERROR.search(out):
+            rejected = True
+    reproducer_files = {Path(f).name for e in runs if e["role"] == "reproducer" for f in e.get("files", [])}
+    built = program_runs(folder)
+    execs_ok, witnesses, same_file_differs = True, 0, False
+    by_file: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+    for pi, ex in enumerate(case.get("execs") or []):
+        ok_cfg = {}
+        for cfg in CONFIGS:
+            r = built.get(f"p{pi}.v0.{cfg}")
+            good = r is not None and r["build_rc"] == 0 and bool(r["clean"])
+            if r is not None and good:
+                stdout = r.get("stdout", "")
+                stderr = _read(folder / f"p{pi}.v0.{cfg}.stderr") or ""
+                good = all(
+                    evaluate_check(c, r.get("run_rc") or 0, stdout + "\n" + stderr, stdout) is True
+                    for c in ex["checks"]
+                )
+            ok_cfg[cfg] = good
+        name = Path(ex["file"]).name
+        control = bool(CONTROL_NAME.search(name))
+        obs["execs"][ex["file"]] = {"control": control, "configs": ok_cfg}
+        execs_ok = execs_ok and all(ok_cfg.values())
+        if not control:
+            witnesses += 1
+        by_file.setdefault(ex["file"], []).append((pi, ex))
+    has_pair = False
+    for group in by_file.values():
+        if len(group) >= 2 and len({tuple(ex["defines"]) for _, ex in group}) >= 2:
+            has_pair = True
+            (p0, _), (p1, _) = group[0], group[1]
+            same_file_differs = all(
+                (built.get(f"p{p0}.v0.{cfg}") or {}).get("stdout") != (built.get(f"p{p1}.v0.{cfg}") or {}).get("stdout")
+                for cfg in CONFIGS
+            )
+    iso = json.loads(_read(folder / "iso.json") or "[]")
+    not_iso = sorted({entry["file"] for entry in iso if entry.get("gnu_rc") == 0 and entry.get("iso_rc") != 0})
+    obs["not_iso_c"] = not_iso
+    models = [
+        part.lower()
+        for e in runs
+        if e["role"] == "reproducer"
+        for part in (_option_value(e["argv"], "-wp-model") or "").split("+")
+    ]
+    unsound = sorted({m for m in models if m in UNSOUND_MODELS})
+    executions = bool(case.get("execs")) and execs_ok and witnesses > 0
+    if rule in ("run-violates", "closed-false"):
+        shown = executions
+    elif rule == "two-runs":
+        shown = executions and same_file_differs
+    else:
+        shown = False
+    rule_holds = repro_ok and claim and not unsound and shown
+    met = rule_holds and not not_iso
+    if met:
+        impact: str | None = "soundness"
+    elif rule_holds and not_iso:
+        impact = "soundness_outside_iso_c"
+    elif crash:
+        impact = "crash"
+    elif hang:
+        impact = "hang"
+    elif rejected and any(
+        Path(f).name in reproducer_files and all(v["configs"].values()) for f, v in obs["execs"].items()
+    ):
+        impact = "rejects-valid-code"
+    else:
+        impact = None
+    obs.update(
+        met=met,
+        impact=impact,
+        decision=_decision(
+            met=met,
+            rule_holds=rule_holds,
+            answered=answered,
+            repro_ok=repro_ok,
+            unsound=bool(unsound),
+            rule=rule,
+            claim=claim,
+            witnessed=bool(case.get("execs")) and witnesses > 0 and (rule != "two-runs" or has_pair),
+        ),
+        answered=answered,
+        control_passed=bool(controls) and all(controls),
+        why=(
+            f"reproducers met {repro_ok}, a claim a run can refute {claim}, unsound WP model {unsound or 'none'}, "
+            f"executions shown {shown} ({witnesses} not of a control, all clean and met {execs_ok}"
+            + (f", same file with other defines differs {same_file_differs}" if rule == "two-runs" else "")
+            + f"), not ISO C {not_iso or 'none'}"
+            + ("" if rule in ("run-violates", "closed-false", "two-runs") else "; a generated case has no " + rule)
+        ),
+        shown_by=SHOWN_BY.get(rule, rule) + " (generated from the stage's committed reproducer)" if met else None,
+    )
+    return obs
+
+
+# What a generated case decided. `met` and `witness-fails` are decided by the run; `outside-iso-c` is met
+# by a program outside ISO C; `reproducer-differs`: stock Frama-C no longer prints what the stage commits;
+# `not-answered`: Frama-C gave no answer; the others are cases a generated case cannot decide: the WP
+# model is one the manual calls unsound, the rule needs a printed program or a monitor (`no-generated-rule`),
+# the stage's checks state no claim a run can refute (`no-claim`), or the stage commits no execution
+# that could refute it (`no-witness`; for `two-runs`, no file run with two sets of defines).
+DECISIONS = (
+    "met",
+    "outside-iso-c",
+    "not-answered",
+    "reproducer-differs",
+    "unsound-model",
+    "no-generated-rule",
+    "no-claim",
+    "no-witness",
+    "witness-fails",
+)
+UNDECIDED = ("unsound-model", "no-generated-rule", "no-claim", "no-witness")
+
+
+def _decision(
+    *,
+    met: bool,
+    rule_holds: bool,
+    answered: bool,
+    repro_ok: bool,
+    unsound: bool,
+    rule: str,
+    claim: bool,
+    witnessed: bool,
+) -> str:
+    if met:
+        return "met"
+    if rule_holds:
+        return "outside-iso-c"
+    if not answered:
+        return "not-answered"
+    if not repro_ok:
+        return "reproducer-differs"
+    if unsound:
+        return "unsound-model"
+    if rule not in ("run-violates", "closed-false", "two-runs"):
+        return "no-generated-rule"
+    if not claim:
+        return "no-claim"
+    if not witnessed:
+        return "no-witness"
+    return "witness-fails"
+
+
+def reach_of_row(case: dict[str, Any]) -> tuple[str, list[str]]:
+    """The reach of a generated case: `default` only when no reproducer command line has an option that
+    `reach_of` counts as opt-in."""
+    opt_in: set[str] = set()
+    for entry in case.get("runs") or []:
+        if entry["role"] == "reproducer":
+            opt_in |= set(reach_of({"rule": case["rule"], "frama_c": entry["argv"]})[1])
+    return ("non-default" if opt_in else "default"), sorted(opt_in)
+
+
+def import_rows(run_dir: Path, record: dict[str, Any]) -> dict[str, Any]:
+    """Merge a run of the generated cases into the record, leaving the hand cases' runs as they are."""
+    spec = load_cases()
+    meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
+    inputs = json.loads((run_dir / "w" / "inputs.json").read_text(encoding="utf-8"))
+    cases_dir = run_dir / "out" / "row_cases" / "cases"
+    versions = cases_dir / "versions.json"
+    record["parts"]["row_cases"] = (json.loads(versions.read_text(encoding="utf-8")) if versions.exists() else {}) | {
+        "date": meta.get("dates", {}).get("row_cases"),
+        "image": {"name": meta["image"], "id": meta["image_id"]},
+        "how": "package_runs.py stage --rows-only, then run --parts row_cases (one offline container, "
+        "--network=none, inputs and outputs moved by docker cp), then --import-rows",
+    }
+    rows: dict[str, Any] = {}
+    calibration: list[dict[str, Any]] = []
+    for case in spec["case"]:
+        if not case.get("generated"):
+            continue
+        folder = cases_dir / case["id"]
+        if folder.exists():
+            obs = judge_row(case, folder)
+        else:
+            obs = {"rule": case["rule"], "met": False, "impact": None, "answered": False, "control_passed": False}
+            obs["why"] = "not run"
+        reach, opt_in = reach_of_row(case)
+        staged = {k: v for k, v in inputs.items() if k.startswith(f"rows/{case['dir']}/")}
+        rows[case["id"]] = (
+            {
+                "issue": case["issue"],
+                "rows": [case["row"]],
+                "generated": True,
+                "inputs_sha256": sha256(json.dumps(staged, sort_keys=True).encode()),
+                "reach": reach,
+                "opt_in": opt_in,
+                "evidence": "cli" if obs.get("answered") else None,
+                "control_kind": "stage-control",
+            }
+            | ({"calibrates": case["calibrates"]} if case.get("calibrates") else {})
+            | obs
+        )
+    record["row_cases"] = rows
+    for case_id, case in rows.items():
+        if not case.get("calibrates"):
+            continue
+        hand = record["issues"].get(str(case["issue"]), {})
+        hand_sound = hand.get("impact") == "soundness"
+        calibration.append(
+            {
+                "case": case_id,
+                "hand_cases": case["calibrates"].split(","),
+                "hand_impact": hand.get("impact"),
+                "generated_met": case["met"],
+                "generated_impact": case["impact"],
+                "agrees": case["met"] == hand_sound,
+            }
+        )
+    record["calibration"] = calibration
+    aggregate(record)
+    return record
+
+
+def aggregate(record: dict[str, Any]) -> None:
+    """The class of each issue from its hand cases and its generated cases (not the calibrating ones)."""
+    issues: dict[str, Any] = {}
+    every = dict(record["cases"]) | {
+        k: v for k, v in (record.get("row_cases") or {}).items() if not v.get("calibrates")
+    }
+    for case_id, case in every.items():
+        issues.setdefault(str(case["issue"]), {"cases": []})["cases"].append(case_id)
+    for issue in issues.values():
+        mine = [every[c] for c in issue["cases"]]
+        sound = [c for c in mine if c["met"]]
+        chosen = sound or mine
+        issue["impact"] = "soundness" if sound else sorted({c["impact"] for c in mine if c["impact"]})
+        reaches = {c["reach"] for c in chosen}
+        issue["reach"] = (
+            next(r for r in ("default", "non-default", "api-only", "dead-code") if r in reaches) if reaches else None
+        )
+        issue["evidence"] = "cli" if any(c["evidence"] == "cli" for c in chosen) else None
+        issue["control_passed"] = bool(sound) and all(c["control_passed"] for c in sound)
+        issue["control_kind"] = sorted({c.get("control_kind", "package-patch") for c in (sound or mine)})
+        issue["shown_by"] = sorted({c["shown_by"] for c in sound if c.get("shown_by")})
+    record["issues"] = dict(sorted(issues.items(), key=lambda kv: int(kv[0])))
+
+
 def _option_value(argv: list[str], option: str) -> str | None:
     for i, word in enumerate(argv):
         if word == option and i + 1 < len(argv):
@@ -585,6 +954,8 @@ def import_run(run_dir: Path) -> dict[str, Any]:
             "date": meta.get("dates", {}).get("cases")
         }
     for case in spec["case"]:
+        if case.get("generated"):
+            continue
         folder = cases_dir / case["id"]
         driver = "cases/" + case["driver"]
         obs = judge(case, folder) if folder.exists() else {"rule": case["rule"], "met": False, "why": "not run"}
@@ -607,21 +978,7 @@ def import_run(run_dir: Path) -> dict[str, Any]:
             | {k: case[k] for k in ("rows", "stage") if k in case}
             | obs
         )
-    for case_id, case in record["cases"].items():
-        issue = record["issues"].setdefault(str(case["issue"]), {"cases": []})
-        issue["cases"].append(case_id)
-    for number, issue in record["issues"].items():
-        mine = [c for c in record["cases"].values() if str(c["issue"]) == number]
-        sound = [c for c in mine if c["met"]]
-        chosen = sound or mine
-        issue["impact"] = "soundness" if sound else sorted({c["impact"] for c in mine if c["impact"]})
-        reaches = {c["reach"] for c in chosen}
-        issue["reach"] = (
-            next(r for r in ("default", "non-default", "api-only", "dead-code") if r in reaches) if reaches else None
-        )
-        issue["evidence"] = "cli" if any(c["evidence"] == "cli" for c in chosen) else None
-        issue["control_passed"] = bool(sound) and all(c["control_passed"] for c in sound)
-        issue["shown_by"] = sorted({c["shown_by"] for c in sound if c.get("shown_by")})
+    aggregate(record)
     return record
 
 
@@ -647,15 +1004,41 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--parts", default="stock,sanitizers,cases")
     parser.add_argument("--branch", action="append", default=[], help="NN=BRANCH of the packages repository")
     parser.add_argument("--import", dest="import_dir", type=Path)
+    parser.add_argument(
+        "--import-rows", dest="import_rows", type=Path, help="merge a run of the generated row cases (part row_cases)"
+    )
+    parser.add_argument("--rows-only", action="store_true", help="stage only the generated row cases")
+    parser.add_argument("--jobs", type=int, default=1, help="cases run at once in part row_cases")
     parser.add_argument("--labels", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "stage":
-        stage(args.packages, args.out, {int(b.split("=")[0]): b.split("=", 1)[1] for b in args.branch})
+        branches = {int(b.split("=")[0]): b.split("=", 1)[1] for b in args.branch}
+        stage(args.packages, args.out, branches, rows_only=args.rows_only)
         return 0
     if args.command == "run":
-        return run(args.out, args.image, args.parts.split(","))
+        return run(args.out, args.image, args.parts.split(","), jobs=args.jobs)
+    if args.import_rows:
+        path = ledgerlib.REPO_ROOT / RECORD
+        record = import_rows(args.import_rows, json.loads(path.read_text(encoding="utf-8")))
+        ledgerlib.write_text(path, ledgerlib.dump_json(record))
+        agree = sum(1 for c in record["calibration"] if c["agrees"])
+        print(
+            f"wrote {RECORD}: {len(record['row_cases'])} generated cases, calibration {agree}/"
+            f"{len(record['calibration'])} agree with the hand cases, {len(record['issues'])} issues"
+        )
+        return 0
     if args.import_dir:
         record = import_run(args.import_dir)
+        previous = ledgerlib.REPO_ROOT / RECORD
+        if previous.exists():
+            # A run of the hand cases keeps the generated cases' run, which is a part of its own.
+            old = json.loads(previous.read_text(encoding="utf-8"))
+            for key in ("row_cases", "calibration"):
+                if key in old:
+                    record[key] = old[key]
+            if "row_cases" in old.get("parts", {}):
+                record["parts"]["row_cases"] = old["parts"]["row_cases"]
+            aggregate(record)
         ledgerlib.write_text(ledgerlib.REPO_ROOT / RECORD, ledgerlib.dump_json(record))
         print(
             f"wrote {RECORD}: {len(record['packages'])} packages, {len(record['cases'])} cases, "

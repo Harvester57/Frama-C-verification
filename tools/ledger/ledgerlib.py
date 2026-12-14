@@ -809,6 +809,7 @@ def build_all(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
 
     reported = defects.build(root, [s["dir"] for s in registry], replayed)
     files.update(reported["files"])
+    files.update(reported["issue_classes"])
     summary["defects"] = {**reported["summary"], "by_stage": reported["by_stage"]}
     summary["hook_tables"] = {
         "path": hooked["source"],
