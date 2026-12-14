@@ -707,7 +707,9 @@ UNTRACKED = {k: v for k, v in ROW.items() if k != "github_issue"}
 
 def linked(row: dict[str, Any], rules: dict[str, Any], names: dict[int, set[str]], catalog: list[str]) -> Any:
     folders = cast(defects.Folders, FakeFolders())
-    return defects.record_of("s-verified", "live_defects", row, rules, folders, None, catalog, set(), {}, None, {}, names)
+    return defects.record_of(
+        "s-verified", "live_defects", row, rules, folders, None, catalog, set(), {}, None, {}, names
+    )
 
 
 def test_a_row_takes_the_issue_of_the_single_body_that_names_its_file() -> None:
@@ -734,13 +736,15 @@ def test_the_report_then_the_adapter_then_the_catalog_then_a_body() -> None:
 
 
 def test_a_case_that_names_its_rows_classifies_only_those() -> None:
-    issues = {"7": {"impact": "soundness", "reach": "default", "cases": ["c1"], "evidence": "cli",
-                    "control_passed": True}}
+    issues = {
+        "7": {"impact": "soundness", "reach": "default", "cases": ["c1"], "evidence": "cli", "control_passed": True}
+    }
     row = record(ROW)
     defects.classify(row, issues, {"c1": {"rows": ["s-verified:other"]}})
     assert row["classification"] is None and row["impact"] is None
     defects.classify(row, issues, {"c1": {"rows": ["s-verified:bug_x"]}})
-    assert row["impact"] == "soundness" and row["classification"]["cases"] == ["c1"]
+    classification: Any = row.get("classification")
+    assert row["impact"] == "soundness" and classification["cases"] == ["c1"]
 
 
 def test_a_row_written_from_a_case_is_not_confirmed_and_is_not_run_by_the_runner(built: dict[str, Any]) -> None:

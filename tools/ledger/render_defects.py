@@ -56,7 +56,9 @@ def _registered(totals: dict[str, Any], fig: Figures) -> tuple[str, str, str, st
     """The row count and the three tier counts, registered once under the same keys wherever they are printed."""
     cli, probe, none = _tiers(totals)
     rows = fig.add(
-        "defects.rows", totals["rows"], DEFECTS,
+        "defects.rows",
+        totals["rows"],
+        DEFECTS,
         "rows of the defect ledger: the rows of the stages' differential reports and the rows written from a package case",
     )
     confirmed = fig.add(
@@ -410,12 +412,16 @@ def _escape_code_pipes(line: str) -> str:
     out: list[str] = []
     at = 0
     while (opening := _TICKS.search(line, at)) is not None:
-        closing = next((m for m in _TICKS.finditer(line, opening.end()) if len(m.group()) == len(opening.group())), None)
+        closing = next(
+            (m for m in _TICKS.finditer(line, opening.end()) if len(m.group()) == len(opening.group())), None
+        )
         if closing is None:
             out.append(line[at : opening.end()])
             at = opening.end()
             continue
-        out.append(line[at : opening.end()] + _CELL.sub(r"\\|", line[opening.end() : closing.start()]) + closing.group())
+        out.append(
+            line[at : opening.end()] + _CELL.sub(r"\\|", line[opening.end() : closing.start()]) + closing.group()
+        )
         at = closing.end()
     return "".join(out) + line[at:]
 
@@ -449,12 +455,16 @@ def catalog_rows(body: str, files: dict[str, dict[str, Any]], fig: Figures) -> t
         following = lines[index + 1] if index + 1 < len(lines) else ""
         if line.startswith("|") and _SEPARATOR.match(following):
             width = _cells(line)
-            out.append(line.replace("| Failure Class |", "| Class written by hand |", 1) + " Ledger rows | Computed class |")
+            out.append(
+                line.replace("| Failure Class |", "| Class written by hand |", 1) + " Ledger rows | Computed class |"
+            )
         elif width and _SEPARATOR.match(line):
             out.append(line + " :--- | :--- |")
         elif width and line.startswith("| "):
             if _cells(line) != width:
-                raise SystemExit(f"ledger/catalog_rows.md: a row has {_cells(line)} cells, its table {width}: {raw[:80]}")
+                raise SystemExit(
+                    f"ledger/catalog_rows.md: a row has {_cells(line)} cells, its table {width}: {raw[:80]}"
+                )
             quoted = sorted({name for name in re.findall(r"`([A-Za-z_][\w'.-]*)`", line) if name in by_id})
             cited = sorted({int(n) for n in re.findall(r"#(\d+)", line)})
             if quoted:
@@ -462,7 +472,9 @@ def catalog_rows(body: str, files: dict[str, dict[str, Any]], fig: Figures) -> t
             else:
                 matched = by_issue.get(cited[0], []) if len(cited) == 1 else []
             classes = {
-                (tuple(sorted(row["classification"]["impacts"])), row["reachability"]) if row["classification"] else None
+                (tuple(sorted(row["classification"]["impacts"])), row["reachability"])
+                if row["classification"]
+                else None
                 for row in matched
             }
             only = next(iter(classes)) if len(classes) == 1 else None
@@ -481,15 +493,21 @@ def catalog_rows(body: str, files: dict[str, dict[str, Any]], fig: Figures) -> t
     return (
         "\n".join(out),
         fig.add(
-            "catalog.rows_quoting_a_ledger_row", quoting, "ledger/catalog_rows.md",
+            "catalog.rows_quoting_a_ledger_row",
+            quoting,
+            "ledger/catalog_rows.md",
             "hand-written catalog rows that quote the identifier of a row of the defect ledger",
         ),
         fig.add(
-            "catalog.rows_matched_through_their_issue", through_issue, "ledger/catalog_rows.md",
+            "catalog.rows_matched_through_their_issue",
+            through_issue,
+            "ledger/catalog_rows.md",
             "hand-written catalog rows that quote no ledger row and cite one issue that ledger rows carry",
         ),
         fig.add(
-            "catalog.rows_with_a_computed_class", computed, "ledger/catalog_rows.md",
+            "catalog.rows_with_a_computed_class",
+            computed,
+            "ledger/catalog_rows.md",
             "hand-written catalog rows whose matched ledger rows all carry the same computed classification",
         ),
     )

@@ -11,6 +11,7 @@ only hashes, check results and short tails.
 
     python3 run_cases.py cases.json     (cases.json is written by package_runs.py stage)
 """
+
 import json
 import os
 import shutil
@@ -27,16 +28,26 @@ CONFIGS = {
 # The image has no llvm-symbolizer; the sanitizer runtimes accept addr2line, so that clang's reports
 # carry the file and line of each frame (gcc's runtime symbolizes on its own).
 SYMBOLIZER = "external_symbolizer_path=/usr/bin/addr2line"
-ENV = dict(os.environ,
-           ASAN_OPTIONS="detect_leaks=0:halt_on_error=1:abort_on_error=0:" + SYMBOLIZER,
-           UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1:" + SYMBOLIZER,
-           MSAN_OPTIONS="halt_on_error=1:" + SYMBOLIZER)
+ENV = dict(
+    os.environ,
+    ASAN_OPTIONS="detect_leaks=0:halt_on_error=1:abort_on_error=0:" + SYMBOLIZER,
+    UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1:" + SYMBOLIZER,
+    MSAN_OPTIONS="halt_on_error=1:" + SYMBOLIZER,
+)
 
 
 def run(cmd, cwd, timeout):
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=ENV,
-                           stdin=subprocess.DEVNULL, timeout=timeout, errors="replace")
+        p = subprocess.run(
+            cmd,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            env=ENV,
+            stdin=subprocess.DEVNULL,
+            timeout=timeout,
+            errors="replace",
+        )
         return p.returncode, (p.stdout or ""), (p.stderr or "")
     except subprocess.TimeoutExpired:
         return 124, "", "timeout"
@@ -90,8 +101,10 @@ def main(spec_path):
     for case in cases:
         one(case, root)
         print("case", case["id"], "done", flush=True)
-    versions = {t: subprocess.run([t, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
-                for t in ("gcc", "clang")}
+    versions = {
+        t: subprocess.run([t, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+        for t in ("gcc", "clang")
+    }
     versions["frama-c"] = subprocess.run(["frama-c", "-version"], capture_output=True, text=True).stdout.strip()
     write(os.path.join(root, "versions.json"), json.dumps(versions, indent=1, sort_keys=True) + "\n")
 

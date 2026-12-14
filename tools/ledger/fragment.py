@@ -38,7 +38,8 @@ def violations(value: Any, schema: dict[str, Any], where: str = "$") -> list[str
     if kinds is not None:
         allowed = [kinds] if isinstance(kinds, str) else kinds
         if not any(
-            isinstance(value, _TYPES[k]) and not (k in ("integer", "number") and isinstance(value, bool)) for k in allowed
+            isinstance(value, _TYPES[k]) and not (k in ("integer", "number") and isinstance(value, bool))
+            for k in allowed
         ):
             return [f"{where}: {type(value).__name__} is not {allowed}"]
     found: list[str] = []

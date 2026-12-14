@@ -82,15 +82,31 @@ NEUTRAL = {
     "-cpp-extra-args": "preprocessor arguments",
 }
 # Options that take an argument (the next word is not an option of its own).
-TAKES_ARGUMENT = {"-ocode", "-wp-prover", "-wp-timeout", "-wp-cache", "-machdep", "-eva-msg-key",
-                  "-wp-msg-key", "-kernel-msg-key", "-cpp-extra-args", "-wp-model", "-eva-domains",
-                  "-eva-builtin", "-eva-slevel", "-eva-precision", "-then-on", "-wp-par", "-wp-session",
-                  "-warn-special-float"}
+TAKES_ARGUMENT = {
+    "-ocode",
+    "-wp-prover",
+    "-wp-timeout",
+    "-wp-cache",
+    "-machdep",
+    "-eva-msg-key",
+    "-wp-msg-key",
+    "-kernel-msg-key",
+    "-cpp-extra-args",
+    "-wp-model",
+    "-eva-domains",
+    "-eva-builtin",
+    "-eva-slevel",
+    "-eva-precision",
+    "-then-on",
+    "-wp-par",
+    "-wp-session",
+    "-warn-special-float",
+}
 # WP models the WP manual documents as unsound (section 2.4.3 of the local copy,
 # ../frama-c/docs/references/wp/frama-c-wp-manual.md).
 UNSOUND_MODELS = {
-    "cast": "\"Select Typed memory model with unlimited casts (unsound).\"",
-    "real": "\"Real Model: floating-point operations are transformed on reals, with no rounding. This is completely unsound with respect to C and IEEE semantics.\"",
+    "cast": '"Select Typed memory model with unlimited casts (unsound)."',
+    "real": '"Real Model: floating-point operations are transformed on reals, with no rounding. This is completely unsound with respect to C and IEEE semantics."',
 }
 
 RULES = {
@@ -146,13 +162,26 @@ def stage(packages: Path, out: Path, branches: dict[int, str]) -> None:
         pkg = f"{n:02d}"
         if n in branches:
             repo = packages.parents[2]
-            names = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", branches[n],
-                                    "docs/upstream/frama-c/repro/", "docs/upstream/frama-c/patches/"],
-                                   capture_output=True, text=True, check=True).stdout.split()
+            names = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "ls-tree",
+                    "--name-only",
+                    branches[n],
+                    "docs/upstream/frama-c/repro/",
+                    "docs/upstream/frama-c/patches/",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.split()
             for path in names:
                 if Path(path).name.startswith(pkg + "-"):
-                    blob = subprocess.run(["git", "-C", str(repo), "show", f"{branches[n]}:{path}"],
-                                          capture_output=True, check=True).stdout
+                    blob = subprocess.run(
+                        ["git", "-C", str(repo), "show", f"{branches[n]}:{path}"], capture_output=True, check=True
+                    ).stdout
                     sub = "patches" if "/patches/" in path else "repro"
                     (w / sub / Path(path).name).write_bytes(blob)
             continue
@@ -167,14 +196,21 @@ def stage(packages: Path, out: Path, branches: dict[int, str]) -> None:
     cases = []
     for case in spec["case"]:
         driver = Path(case["driver"])
-        cases.append({k: v for k, v in case.items() if k in ("id", "frama_c", "frama_c_2", "commands",
-                                                              "programs", "variants", "limit_seconds")}
-                     | {"dir": str(Path("cases") / driver.parent).replace("\\", "/"), "driver": driver.name})
+        cases.append(
+            {
+                k: v
+                for k, v in case.items()
+                if k in ("id", "frama_c", "frama_c_2", "commands", "programs", "variants", "limit_seconds")
+            }
+            | {"dir": str(Path("cases") / driver.parent).replace("\\", "/"), "driver": driver.name}
+        )
     (w / "cases.json").write_text(json.dumps(cases, indent=1) + "\n", encoding="utf-8", newline="\n")
-    inputs = {p.relative_to(w).as_posix(): sha256(p.read_bytes()) for p in sorted(w.rglob("*"))
-              if p.is_file() and p.name != "inputs.json"}
-    (w / "inputs.json").write_text(json.dumps(inputs, indent=1, sort_keys=True) + "\n", encoding="utf-8",
-                                   newline="\n")
+    inputs = {
+        p.relative_to(w).as_posix(): sha256(p.read_bytes())
+        for p in sorted(w.rglob("*"))
+        if p.is_file() and p.name != "inputs.json"
+    }
+    (w / "inputs.json").write_text(json.dumps(inputs, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"staged {len(spec['packages'])} packages, {len(cases)} cases, {len(inputs)} files in {w}")
 
 
@@ -190,8 +226,9 @@ SCRIPTS = {
 def run(out: Path, image: str, parts: list[str]) -> int:
     spec = load_cases()
     packages = " ".join(f"{n:02d}" for n in spec["packages"])
-    image_id = subprocess.run(["docker", "image", "inspect", image, "--format", "{{.Id}}"],
-                              capture_output=True, text=True, check=True).stdout.strip()
+    image_id = subprocess.run(
+        ["docker", "image", "inspect", image, "--format", "{{.Id}}"], capture_output=True, text=True, check=True
+    ).stdout.strip()
     meta_path = out / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     meta.update(image=image, image_id=image_id)
@@ -199,8 +236,9 @@ def run(out: Path, image: str, parts: list[str]) -> int:
     for part in parts:
         script = SCRIPTS[part].format(packages=packages)
         cmd = f"rm -rf /tmp/x && cp -r /tmp/w /tmp/x && mkdir -p /tmp/x/out && {script}"
-        cid = subprocess.run(["docker", "create", "--network=none", image, "bash", "-c", cmd],
-                             capture_output=True, text=True, check=True).stdout.strip()
+        cid = subprocess.run(
+            ["docker", "create", "--network=none", image, "bash", "-c", cmd], capture_output=True, text=True, check=True
+        ).stdout.strip()
         try:
             subprocess.run(["docker", "cp", str(out / "w") + "/.", f"{cid}:/tmp/w"], check=True)
             started = subprocess.run(["docker", "start", "-a", cid], capture_output=True, text=True)
@@ -286,10 +324,13 @@ def program_runs(folder: Path) -> dict[str, dict[str, Any]]:
         if rec["build_rc"] == 0:
             stdout = _read(folder / f"{tag}.stdout") or ""
             stderr = _read(folder / f"{tag}.stderr") or ""
-            rec.update(run_rc=_rc(folder / f"{tag}.run_rc"), stdout=stdout,
-                       clean=not any(m in stdout + stderr for m in SANITIZER_MARKS + (MSAN_MARK,))
-                       and _rc(folder / f"{tag}.run_rc") != 124,
-                       first_report=first_sanitizer_report(stderr + stdout))
+            rec.update(
+                run_rc=_rc(folder / f"{tag}.run_rc"),
+                stdout=stdout,
+                clean=not any(m in stdout + stderr for m in SANITIZER_MARKS + (MSAN_MARK,))
+                and _rc(folder / f"{tag}.run_rc") != 124,
+                first_report=first_sanitizer_report(stderr + stdout),
+            )
         runs[tag] = rec
     return runs
 
@@ -305,15 +346,19 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     rule = case["rule"]
     obs: dict[str, Any] = {"rule": rule}
     fc_out, fc_rc = _read(folder / "frama_c.out"), _rc(folder / "frama_c.rc")
-    obs["frama_c"] = {"exit_code": fc_rc, "output_sha256": sha256(fc_out.encode()) if fc_out else None,
-                      "checks": _checks(case.get("frama_c_checks", []), fc_rc, fc_out)}
+    obs["frama_c"] = {
+        "exit_code": fc_rc,
+        "output_sha256": sha256(fc_out.encode()) if fc_out else None,
+        "checks": _checks(case.get("frama_c_checks", []), fc_rc, fc_out),
+    }
     if case.get("frama_c_2"):
         out2, rc2 = _read(folder / "frama_c_2.out"), _rc(folder / "frama_c_2.rc")
         obs["frama_c_2"] = {"exit_code": rc2, "checks": _checks(case.get("frama_c_2_checks", []), rc2, out2)}
     for ci, _ in enumerate(case.get("commands") or []):
         out_c, rc_c = _read(folder / f"cmd{ci}.out"), _rc(folder / f"cmd{ci}.rc")
         obs.setdefault("commands", []).append(
-            {"exit_code": rc_c, "checks": _checks(case.get("command_checks", {}).get(str(ci), []), rc_c, out_c)})
+            {"exit_code": rc_c, "checks": _checks(case.get("command_checks", {}).get(str(ci), []), rc_c, out_c)}
+        )
     runs = program_runs(folder)
     obs["programs"] = {
         tag: {k: v for k, v in r.items() if k != "stdout"}
@@ -327,8 +372,11 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     def run_checks_ok(variant: int | None = None) -> bool:
         checks = case.get("run_checks", [])
         sel = [r for t, r in runs.items() if variant is None or f".v{variant}." in t]
-        return bool(sel) and all(all(evaluate_check(c, r.get("run_rc") or 0, r.get("stdout", "")) for c in checks)
-                                 for r in sel if r["build_rc"] == 0)
+        return bool(sel) and all(
+            all(evaluate_check(c, r.get("run_rc") or 0, r.get("stdout", "")) for c in checks)
+            for r in sel
+            if r["build_rc"] == 0
+        )
 
     met = False
     why = ""
@@ -339,8 +387,7 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
     elif rule == "two-runs":
         clean = all_built and all(r["clean"] for r in built)
         differ = all(
-            runs.get(f"p0.v0.{cfg}", {}).get("stdout") != runs.get(f"p0.v1.{cfg}", {}).get("stdout")
-            for cfg in CONFIGS
+            runs.get(f"p0.v0.{cfg}", {}).get("stdout") != runs.get(f"p0.v1.{cfg}", {}).get("stdout") for cfg in CONFIGS
         )
         met = fc_ok and clean and differ and run_checks_ok()
         why = f"frama-c checks {fc_ok}, clean {clean}, outputs differ {differ}"
@@ -373,14 +420,22 @@ def judge(case: dict[str, Any], folder: Path) -> dict[str, Any]:
         if met:
             # How the falsity was shown. A case may say that its run only prints the facts an argument
             # from the ACSL definitions uses, rather than a violation it observes.
-            shown = ("argument" if case.get("falsity") == "argument" else "second proof" if second and all(second)
-                     else "run" if bool(runs) and by_run else "command")
+            shown = (
+                "argument"
+                if case.get("falsity") == "argument"
+                else "second proof"
+                if second and all(second)
+                else "run"
+                if bool(runs) and by_run
+                else "command"
+            )
             obs["shown_by"] = f"closed-false: {shown}"
         why = f"frama-c checks {fc_ok}, model {model or 'Typed'} unsound {unsound}, falsity shown {falsity}"
     elif rule == "printer-diff":
         clean = all_built and all(r["clean"] for r in built)
-        differ = all(runs.get(f"p0.v0.{cfg}", {}).get("stdout") != runs.get(f"p1.v0.{cfg}", {}).get("stdout")
-                     for cfg in CONFIGS)
+        differ = all(
+            runs.get(f"p0.v0.{cfg}", {}).get("stdout") != runs.get(f"p1.v0.{cfg}", {}).get("stdout") for cfg in CONFIGS
+        )
         met = fc_ok and clean and differ
         why = f"frama-c checks {fc_ok}, clean {clean}, outputs differ {differ}"
     elif rule == "access-count":
@@ -476,13 +531,22 @@ def import_run(run_dir: Path) -> dict[str, Any]:
             folder = out / part
         if folder.exists():
             env = _env(folder)
-            record["parts"][part] = {"date": env.get("date") or meta.get("dates", {}).get(part),
-                                     "tree": (env.get("tree") or "").split(" ")[0] or meta.get("trees", {}).get(part),
-                                     "frama_c": env.get("frama-c"), "gcc": env.get("gcc"), "clang": env.get("clang")}
+            record["parts"][part] = {
+                "date": env.get("date") or meta.get("dates", {}).get(part),
+                "tree": (env.get("tree") or "").split(" ")[0] or meta.get("trees", {}).get(part),
+                "frama_c": env.get("frama-c"),
+                "gcc": env.get("gcc"),
+                "clang": env.get("clang"),
+            }
     for n in spec["packages"]:
         pkg = f"{n:02d}"
-        rec: dict[str, Any] = {"inputs": {k: v for k, v in inputs.items()
-                                          if k.split("/")[-1].startswith(pkg + "-") and k.split("/")[0] in ("repro", "patches")}}
+        rec: dict[str, Any] = {
+            "inputs": {
+                k: v
+                for k, v in inputs.items()
+                if k.split("/")[-1].startswith(pkg + "-") and k.split("/")[0] in ("repro", "patches")
+            }
+        }
         for part in ("stock", "patched", "upstream"):
             folder = out / part / part if (out / part / part).exists() else out / part
             got = package_part(folder, n) if folder.exists() else None
@@ -493,9 +557,12 @@ def import_run(run_dir: Path) -> dict[str, Any]:
         ub_path = out / "ub.json"
     if ub_path.exists():
         ub = json.loads(ub_path.read_text(encoding="utf-8"))
-        record["parts"]["sanitizers"] = {"versions": ub.get("versions", {}),
-                                         "controls": [{"file": c["file"], "config": c["config"],
-                                                       "flagged": bool(c.get("sanitizer"))} for c in ub["controls"]]}
+        record["parts"]["sanitizers"] = {
+            "versions": ub.get("versions", {}),
+            "controls": [
+                {"file": c["file"], "config": c["config"], "flagged": bool(c.get("sanitizer"))} for c in ub["controls"]
+            ],
+        }
         for f in ub["files"]:
             pkg = f["file"].split("-")[0]
             if pkg not in record["packages"] or f"repro/{f['file']}" not in inputs:
@@ -504,14 +571,19 @@ def import_run(run_dir: Path) -> dict[str, Any]:
             if "skipped" in f:
                 entry["skipped"] = f["skipped"]
             else:
-                entry.update(build_rc=f["build_rc"], run_rc=f.get("run_rc"), clean=f.get("clean"),
-                             first_report=(f.get("sanitizer") or [None])[0])
+                entry.update(
+                    build_rc=f["build_rc"],
+                    run_rc=f.get("run_rc"),
+                    clean=f.get("clean"),
+                    first_report=(f.get("sanitizer") or [None])[0],
+                )
             record["packages"][pkg].setdefault("sanitizer", []).append(entry)
     cases_dir = out / "cases" / "cases" if (out / "cases" / "cases").exists() else out / "cases"
     versions = cases_dir / "versions.json"
     if versions.exists():
         record["parts"]["cases"] = json.loads(versions.read_text(encoding="utf-8")) | {
-            "date": meta.get("dates", {}).get("cases")}
+            "date": meta.get("dates", {}).get("cases")
+        }
     for case in spec["case"]:
         folder = cases_dir / case["id"]
         driver = "cases/" + case["driver"]
@@ -520,12 +592,21 @@ def import_run(run_dir: Path) -> dict[str, Any]:
         package = record["packages"].get(f"{case['package']:02d}", {})
         evidence = "cli" if obs.get("frama_c", {}).get("exit_code") is not None else None
         control = package.get("patched", {}).get("exit_code") == 0
-        record["cases"][case["id"]] = {
-            "issue": case["issue"], "package": case["package"], "case": case["case"],
-            "driver_sha256": inputs.get(driver), "reach": reach, "opt_in": opt_in,
-            "evidence": evidence, "control_passed": control,
-            "impact": "soundness" if obs["met"] else case.get("otherwise"),
-        } | {k: case[k] for k in ("rows", "stage") if k in case} | obs
+        record["cases"][case["id"]] = (
+            {
+                "issue": case["issue"],
+                "package": case["package"],
+                "case": case["case"],
+                "driver_sha256": inputs.get(driver),
+                "reach": reach,
+                "opt_in": opt_in,
+                "evidence": evidence,
+                "control_passed": control,
+                "impact": "soundness" if obs["met"] else case.get("otherwise"),
+            }
+            | {k: case[k] for k in ("rows", "stage") if k in case}
+            | obs
+        )
     for case_id, case in record["cases"].items():
         issue = record["issues"].setdefault(str(case["issue"]), {"cases": []})
         issue["cases"].append(case_id)
@@ -535,8 +616,9 @@ def import_run(run_dir: Path) -> dict[str, Any]:
         chosen = sound or mine
         issue["impact"] = "soundness" if sound else sorted({c["impact"] for c in mine if c["impact"]})
         reaches = {c["reach"] for c in chosen}
-        issue["reach"] = next(r for r in ("default", "non-default", "api-only", "dead-code") if r in reaches) \
-            if reaches else None
+        issue["reach"] = (
+            next(r for r in ("default", "non-default", "api-only", "dead-code") if r in reaches) if reaches else None
+        )
         issue["evidence"] = "cli" if any(c["evidence"] == "cli" for c in chosen) else None
         issue["control_passed"] = bool(sound) and all(c["control_passed"] for c in sound)
         issue["shown_by"] = sorted({c["shown_by"] for c in sound if c.get("shown_by")})
@@ -548,8 +630,11 @@ def labels(record: dict[str, Any]) -> dict[str, list[str]]:
     for number, issue in sorted(record["issues"].items(), key=lambda kv: int(kv[0])):
         impact = issue["impact"]
         impacts = [impact] if isinstance(impact, str) else impact
-        out[number] = ([f"evidence:{issue['evidence']}"] if issue["evidence"] else []) + \
-                      ([f"reach:{issue['reach']}"] if issue["reach"] else []) + [f"impact:{i}" for i in impacts]
+        out[number] = (
+            ([f"evidence:{issue['evidence']}"] if issue["evidence"] else [])
+            + ([f"reach:{issue['reach']}"] if issue["reach"] else [])
+            + [f"impact:{i}" for i in impacts]
+        )
     return out
 
 
@@ -572,8 +657,10 @@ def main(argv: list[str]) -> int:
     if args.import_dir:
         record = import_run(args.import_dir)
         ledgerlib.write_text(ledgerlib.REPO_ROOT / RECORD, ledgerlib.dump_json(record))
-        print(f"wrote {RECORD}: {len(record['packages'])} packages, {len(record['cases'])} cases, "
-              f"{len(record['issues'])} issues")
+        print(
+            f"wrote {RECORD}: {len(record['packages'])} packages, {len(record['cases'])} cases, "
+            f"{len(record['issues'])} issues"
+        )
         return 0
     if args.labels:
         record = json.loads((ledgerlib.REPO_ROOT / RECORD).read_text(encoding="utf-8"))

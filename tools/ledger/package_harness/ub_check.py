@@ -8,6 +8,7 @@ Each file is built once per CASE_* macro it tests (and once without when it has 
 Known-dirty controls in ub_controls/ run through the identical commands first.
 Output: JSON on stdout path given as argv[1].
 """
+
 import glob
 import json
 import os
@@ -23,11 +24,15 @@ CONFIGS = {
     "clang-ub-asan": ["clang", "-fsanitize=undefined,address", "-fno-sanitize-recover=all"],
     "clang-msan": ["clang", "-fsanitize=memory", "-fsanitize-memory-track-origins", "-fno-sanitize-recover=all"],
 }
-ENV = dict(os.environ,
-           ASAN_OPTIONS="detect_leaks=0:halt_on_error=1:abort_on_error=0",
-           UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1",
-           MSAN_OPTIONS="halt_on_error=1")
-SAN_RE = re.compile(r"(runtime error:.*|ERROR: AddressSanitizer: [^\n]*|WARNING: MemorySanitizer: [^\n]*|SUMMARY: [A-Za-z]+Sanitizer: [^\n]*)")
+ENV = dict(
+    os.environ,
+    ASAN_OPTIONS="detect_leaks=0:halt_on_error=1:abort_on_error=0",
+    UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1",
+    MSAN_OPTIONS="halt_on_error=1",
+)
+SAN_RE = re.compile(
+    r"(runtime error:.*|ERROR: AddressSanitizer: [^\n]*|WARNING: MemorySanitizer: [^\n]*|SUMMARY: [A-Za-z]+Sanitizer: [^\n]*)"
+)
 
 
 def variants(src):
@@ -44,12 +49,13 @@ def run_one(src, defines, cfg):
         b = subprocess.run(cmd, cwd=os.path.dirname(src), capture_output=True, text=True, env=ENV)
         rec = {"cmd": " ".join(cmd), "build_rc": b.returncode}
         if b.returncode != 0:
-            errs = [l for l in (b.stderr or "").splitlines() if "error" in l][:4]
+            errs = [ln for ln in (b.stderr or "").splitlines() if "error" in ln][:4]
             rec["build_errors"] = errs
             return rec
         try:
-            r = subprocess.run([exe], cwd=td, capture_output=True, text=True, env=ENV,
-                               stdin=subprocess.DEVNULL, timeout=30)
+            r = subprocess.run(
+                [exe], cwd=td, capture_output=True, text=True, env=ENV, stdin=subprocess.DEVNULL, timeout=30
+            )
             rec["run_rc"] = r.returncode
             out = (r.stdout or "") + (r.stderr or "")
         except subprocess.TimeoutExpired as e:
@@ -57,13 +63,13 @@ def run_one(src, defines, cfg):
             out = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         hits = SAN_RE.findall(out)
         rec["sanitizer"] = hits[:3]
-        rec["stdout_head"] = [l for l in (r.stdout or "").splitlines()][:12] if rec["run_rc"] != "timeout" else []
+        rec["stdout_head"] = (r.stdout or "").splitlines()[:12] if rec["run_rc"] != "timeout" else []
         rec["clean"] = (not hits) and rec["run_rc"] != "timeout"
         return rec
 
 
 def main(out_path):
-    res = {"versions": {}, "controls": [], "files": []}
+    res: dict = {"versions": {}, "controls": [], "files": []}
     for t in ("gcc", "clang"):
         res["versions"][t] = subprocess.run([t, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
     for src in sorted(glob.glob(os.path.join(W, "ub_controls", "*.c"))):
@@ -84,7 +90,16 @@ def main(out_path):
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)
     for c in res["controls"]:
-        print("CONTROL", c["file"], c["config"], "build", c["build_rc"], "run", c.get("run_rc"), c.get("sanitizer", [])[:1])
+        print(
+            "CONTROL",
+            c["file"],
+            c["config"],
+            "build",
+            c["build_rc"],
+            "run",
+            c.get("run_rc"),
+            c.get("sanitizer", [])[:1],
+        )
     print("files records:", len(res["files"]))
 
 

@@ -91,7 +91,11 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
     ("README.md", "none", "figures appear only inside the generated blocks"),
     ("docs/TCB_AND_BRIDGES.md", "none", "figures appear only inside the generated blocks"),
     ("docs/DOCKER_REPRODUCTION.md", "listed", "commands and their expected output; not replayed by the ledger"),
-    ("docs/DEFECT_CATALOG.md", "none", "the whole document is generated; its hand-written rows come from ledger/catalog_rows.md"),
+    (
+        "docs/DEFECT_CATALOG.md",
+        "none",
+        "the whole document is generated; its hand-written rows come from ledger/catalog_rows.md",
+    ),
     (
         "ledger/catalog_rows.md",
         "prose",

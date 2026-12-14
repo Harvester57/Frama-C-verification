@@ -858,7 +858,11 @@ def classify(
 
 
 def package_record(
-    stage: str, case_id: str, case: dict[str, Any], run: dict[str, Any], package: dict[str, Any],
+    stage: str,
+    case_id: str,
+    case: dict[str, Any],
+    run: dict[str, Any],
+    package: dict[str, Any],
     labels_by_issue: dict[int, list[str]],
 ) -> dict[str, Any]:
     """A row for an issue that no stage report lists, written from its case of `ledger/package_cases.toml`
@@ -871,7 +875,10 @@ def package_record(
             argv = ["frama-c", *case[key]]
             command = _command("reproducer", "package-case", argv, " ".join(argv))
             command.update(
-                kind="cli", cwd=folder, copy_root=folder, files=[case["driver"].rsplit("/", 1)[-1]],
+                kind="cli",
+                cwd=folder,
+                copy_root=folder,
+                files=[case["driver"].rsplit("/", 1)[-1]],
                 checks=list(case.get(f"{key}_checks", [])),
                 not_runnable="run by tools/ledger/package_runs.py in its own container",
             )
@@ -984,7 +991,17 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                     entry = committed[identifier]
                 records.append(
                     record_of(
-                        stage, path, row, rules, folders, entry, catalog, statements, labels_by_issue, stage_run, runs,
+                        stage,
+                        path,
+                        row,
+                        rules,
+                        folders,
+                        entry,
+                        catalog,
+                        statements,
+                        labels_by_issue,
+                        stage_run,
+                        runs,
                         names_by_issue,
                     )
                 )
@@ -1048,7 +1065,9 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
     for case_id, case in sorted(spec_cases.items()):
         for name in case.get("rows", []):
             if name not in known or known[name]["issue"] != case["issue"]:
-                raise SystemExit(f"{PACKAGE_CASES}: case {case_id} names row {name}, which is not a row of #{case['issue']}")
+                raise SystemExit(
+                    f"{PACKAGE_CASES}: case {case_id} names row {name}, which is not a row of #{case['issue']}"
+                )
     totals = totals_of(every)
     reached = {r["issue"] for r in every if r["issue"]}
     totals["distinct_issues"] = len(reached)
@@ -1077,7 +1096,9 @@ def build(root: Path, stages: list[str], replayed: dict[str, Any]) -> dict[str, 
                 "issues_classified": len(package_issues),
                 "rows_classified": sum(1 for r in every if r["classification"]),
                 "issues_classified_with_no_row": sorted(int(i) for i in package_issues if int(i) not in reached),
-                "rows_written_from_a_case": sorted(f"{r['stage']}:{r['id']}" for r in every if r["issue_source"] == "package-case"),
+                "rows_written_from_a_case": sorted(
+                    f"{r['stage']}:{r['id']}" for r in every if r["issue_source"] == "package-case"
+                ),
                 "rows_of_a_classified_issue_its_cases_do_not_name": sorted(
                     f"{r['stage']}:{r['id']}"
                     for r in every

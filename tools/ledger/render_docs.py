@@ -1264,9 +1264,9 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             "([`../dropin-integration/`](../dropin-integration/README.md)) and `wp-why3-proofcheck` ([`../wp-why3-proofcheck/`](../wp-why3-proofcheck/README.md)).",
             "",
             "Every column of the tables but the last two is written by hand, in [`../ledger/catalog_rows.md`](../ledger/catalog_rows.md); its "
-            "\"Class written by hand\" is this project's own label, not a computed class. The last two columns are computed. \"Ledger rows\" names the "
+            '"Class written by hand" is this project\'s own label, not a computed class. The last two columns are computed. "Ledger rows" names the '
             f"rows of the defect ledger whose identifier the hand row quotes ({rows_quoting} rows quote one) or, when it quotes none, the rows that "
-            f"carry the one issue it cites ({rows_by_issue} more rows). \"Computed class\" is the impact, with its reachability, that those ledger "
+            f'carry the one issue it cites ({rows_by_issue} more rows). "Computed class" is the impact, with its reachability, that those ledger '
             "rows carry when all of them carry the same; the package runs ([`../ledger/package_runs.json`](../ledger/package_runs.json)) compute it "
             f"({rows_classed} rows have one). Every other row shows none. What the ledger has on record for its own rows is in "
             "[Evidence on record](#evidence-on-record).",

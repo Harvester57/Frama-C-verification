@@ -55,7 +55,9 @@ def test_the_fragment_allows_only_names_the_ledger_reads() -> None:
         *defects.LABEL_FIELDS, *defects.REPRODUCER_FIELDS, *defects.CONTROL_FIELDS,
     }  # fmt: skip
     unread = {
-        name for name in allowed if name not in read and not (defects.REPRODUCED.match(name) or defects.CONTROLS.match(name))
+        name
+        for name in allowed
+        if name not in read and not (defects.REPRODUCED.match(name) or defects.CONTROLS.match(name))
     }
     assert unread == set()
 

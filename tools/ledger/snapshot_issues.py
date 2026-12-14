@@ -33,8 +33,19 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     raw = subprocess.run(
-        ["gh", "issue", "list", "--repo", REPO, "--state", "all", "--limit", "5000", "--json",
-         "number,state,labels,body"],
+        [
+            "gh",
+            "issue",
+            "list",
+            "--repo",
+            REPO,
+            "--state",
+            "all",
+            "--limit",
+            "5000",
+            "--json",
+            "number,state,labels,body",
+        ],
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8")
