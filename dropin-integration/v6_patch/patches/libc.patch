@@ -762,7 +762,7 @@ index 0773ba4..ffefbc4 100644
    assigns \result \from indirect:how, indirect:set, indirect:oldset;
    assigns *oldset \from indirect:how, indirect:oldset;
 -  ensures result_ok_or_error: \result == 0 || \result == -1;
-+  ensures result_ok_or_error: \result == 0 || \result == EINVAL || \result == EFAULT;
++  ensures result_ok_or_error: \result == 0 || \result == EINVAL;
    ensures initialization:oldset_initialized:
      oldset != \null && \result == 0 ==> \initialized(oldset);
  */

@@ -25,6 +25,10 @@ Print Assumptions GhostNonInterference.ghost_check_sound.
 Print Assumptions GhostNonInterference.ghost_terminates.
 Print Assumptions GhostNonInterference.ghost_erasure_sound.
 Print Assumptions GhostNonInterference.ghost_check_refines_upstream.
+Print Assumptions GhostNonInterference.ghost_term_frame.
+Print Assumptions GhostNonInterference.ghost_term_terminates.
+Print Assumptions GhostNonInterference.ghost_erasure_term_sound.
+Print Assumptions GhostNonInterference.ghost_check_implies_term.
 Print Assumptions SpecPopulate.inferred_assigns_sound.
 Print Assumptions SpecPopulate.populate_assigns_sound.
 Print Assumptions SpecPopulate.allocates_sound.
@@ -56,6 +60,8 @@ Print Assumptions NegativeWitnesses.companion_ghost_builtin_write_rejected.
 Print Assumptions NegativeWitnesses.refute_buggy_ghost_nonterm_call.
 Print Assumptions NegativeWitnesses.fixed_ghost_nonterm_call_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_ghost_nonterm_call_rejected.
+Print Assumptions NegativeWitnesses.companion_ghost_nonterm_call_term_checker.
+Print Assumptions NegativeWitnesses.companion_ghost_nonterm_call_verker_erasure.
 Print Assumptions NegativeWitnesses.refute_buggy_reduc_nan_false.
 Print Assumptions NegativeWitnesses.fixed_reduc_nan_false_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_reduc_nan_false_values.
@@ -233,7 +239,7 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Constant Flocq.IEEE754.Binary.BSN2B' =>
   "(fun prec emax x -> bSN2B prec emax (B754_nan0 (false, Zarith_shim.z_one)) x)".
 
-(* KERNEL_SPEC_CORE: 34 operations. *)
+(* KERNEL_SPEC_CORE: 35 operations. *)
 Extraction "kernel_spec_core_rocq.ml"
   KernelSpecApi.api_local_status
   KernelSpecApi.api_reduce
@@ -249,6 +255,7 @@ Extraction "kernel_spec_core_rocq.ml"
   KernelSpecApi.api_proxy_upstream
   KernelSpecApi.api_ghost_check
   KernelSpecApi.api_ghost_check_upstream
+  KernelSpecApi.api_ghost_check_term
   KernelSpecApi.api_ghost_exec
   KernelSpecApi.api_ghost_erase
   KernelSpecApi.api_ghost_eval

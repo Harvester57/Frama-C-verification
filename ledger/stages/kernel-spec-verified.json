@@ -23,17 +23,14 @@
    "kernel-spec-verified/rocq/extracted/kernel_spec_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [
-    "hconj_up",
-    "hconj_v"
-   ],
+   "called_not_exported": [],
    "classes": {
     "A1": 0,
     "A2": 0,
-    "B": 8,
-    "C": 16,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "unmeasured": 0
+    "unmeasured": 25
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -41,7 +38,7 @@
    "modules": [
     {
      "directory": "src/verified_v4_cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 152,
      "functions_called": 10,
      "instrumented": true,
@@ -52,162 +49,136 @@
    ],
    "operations": {
     "api_asm_assigns": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_asm_covers": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_classify": {
-     "calls": {
-      "analysis_default": 37
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_consolidate": {
-     "calls": {
-      "analysis_default": 79
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_covers": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_dump": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eval_pred": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ext_bits": {
-     "calls": {
-      "analysis_default": 4
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_agree_on": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_check": {
-     "calls": {
-      "analysis_default": 21,
-      "analysis_test_module": 180
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "api_ghost_check_term": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_erase": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_eval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_exec": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_in_gamma": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_infer_assigns": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_local_status": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_merge": {
-     "calls": {
-      "analysis_test_module": 39
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_populate_allocates": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_populate_assigns": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_proxy": {
-     "calls": {
-      "analysis_default": 2394,
-      "analysis_test_module": 3166,
-      "analysis_verified_domain": 105
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_q12": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_reduce": {
-     "calls": {
-      "analysis_default": 6692,
-      "analysis_test_module": 804,
-      "analysis_verified_domain": 6621
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_rsev": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_value2acsl": {
-     "calls": {
-      "analysis_default": 126
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "3 of 3 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
-   "single_input": 2,
-   "stale": false,
+   "single_input": 0,
+   "stale": true,
    "upstream_models_called": []
   },
-  "roots": 34,
+  "roots": 35,
   "roots_not_in_interface": [],
   "source": [
    "kernel-spec-verified/rocq/Extract.v"
@@ -222,6 +193,7 @@
    "api_rsev",
    "api_proxy",
    "api_ghost_check",
+   "api_ghost_check_term",
    "api_ghost_exec",
    "api_ghost_erase",
    "api_ghost_eval",
@@ -262,17 +234,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 73,
+  "audited": 79,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 47,
+  "closed": 53,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "kernel-spec-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 2,
   "stdlib_reals_only": 24,
-  "theorems_reported": 73,
+  "theorems_reported": 79,
   "unexpected": 0
  },
  "replay": {
@@ -284,7 +256,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "proof": {
    "images": {
@@ -292,7 +264,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   }
  },
  "scope": {
@@ -310,19 +282,25 @@
     "text": "Ghost-language expressions are constants, variables, a dereference of a variable and addition, over a memory that maps each location to an integer."
    },
    {
+    "at": "term_obligations",
+    "file": "rocq/GhostNonInterference.v",
+    "line": 968,
+    "text": "The termination-aware ghost check records only that a loop variant or a decreases clause is present; its termination and erasure theorems take the proof obligations of those annotations (a variant non-negative and decreasing at each iteration, a decreases measure decreasing at each recursive call) as premises, which the model does not discharge."
+   },
+   {
     "at": "cty",
     "file": "rocq/KernelSpecTypes.v",
-    "line": 182,
+    "line": 204,
     "text": "Prototype parameter types are int, char, void, pointer and struct, a struct being described only by whether it has a pointer field."
    },
    {
     "at": "ival",
     "file": "rocq/KernelSpecTypes.v",
-    "line": 257,
+    "line": 279,
     "text": "Abstract values are small integer sets, integer intervals with congruence and float intervals; pointer values are not constructors."
    }
   ],
-  "model": "A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term.",
+  "model": "A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check, a termination-aware ghost check over ghost functions that records their loop-variant and decreases annotations, and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term.",
   "types": [
    {
     "count": 11,
@@ -332,7 +310,7 @@
     "name": "cstatus"
    },
    {
-    "count": 6,
+    "count": 7,
     "file": "rocq/KernelSpecTypes.v",
     "kind": "inductive",
     "line": 159,
@@ -342,29 +320,29 @@
     "count": 7,
     "file": "rocq/KernelSpecTypes.v",
     "kind": "inductive",
-    "line": 207,
+    "line": 229,
     "name": "aloc"
    },
    {
     "count": 3,
     "file": "rocq/KernelSpecTypes.v",
     "kind": "inductive",
-    "line": 257,
+    "line": 279,
     "name": "ival"
    }
   ]
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 47,
-  "exported_operations_count": 34,
-  "lemma_count": 62,
+  "closed_under_global_context_count": 53,
+  "exported_operations_count": 35,
+  "lemma_count": 92,
   "path": "kernel-spec-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 2,
   "stdlib_reals_only_count": 24,
-  "theorem_count": 73,
+  "theorem_count": 79,
   "upstream_operations_count": 10,
-  "verified_operations_count": 24
+  "verified_operations_count": 25
  },
  "shims": [
   {
@@ -381,20 +359,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 62,
-   "Theorem": 73
+   "Lemma": 92,
+   "Theorem": 79
   },
   "ended_by": {
-   "Qed": 135
+   "Qed": 171
   },
   "files": 9,
-  "lines": 3114,
-  "no_quantifier_or_binder": 36,
+  "lines": 4107,
+  "no_quantifier_or_binder": 38,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 4,
-   "Variable": 12
+   "Variable": 14
   },
-  "total": 135
+  "total": 171
  }
 }

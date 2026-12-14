@@ -270,22 +270,22 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "7c9af8aa1fd84ada4f5aa31284bf6792c4bc7b3eb72cd72a9ed948465c823f57",
-   "report": "024835a89775cb2ecc63e879444f2e9d7aa32bec8c8471fe41398ead77215e4a",
+   "inputs": "ac313d012d1ec7465d1f9adf489cfb88eb5b62457509487847d6356a7ee5dc83",
+   "report": "6577af8be10e1c56a305ea9869095c02076f5b29ade6285e1c6ce643389e1cb4",
    "script": "kernel-spec-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "kernel-stdlib-aux-verified": {
    "frama_c": "35.0~~dev (Bromine)",
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "a71ea6fc9c512c53cbf9e70f8b46419d3c8fd0e0159e737481f00a1f9aecd746",
-   "report": "3c26ec5f3237573058144191fd194e62601d5eb67430669e0179a6af42d64b52",
+   "inputs": "e1968dcec22c288cd0c17e85f7dc4d785e2b99e0670bbedb3c172e153d0a4f6e",
+   "report": "ccc31d6d522a4b20cb40ca0a8efcc82a09f011fb8555523622096198c0387ba2",
    "script": "kernel-stdlib-aux-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "logic-eval-ext-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -775,19 +775,19 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "e7aac1ad7c1bc18b4d6f2f4dc27076f2757e2957a6acee95b6bd12384d4b3ac6",
+   "inputs": "5af284d5dc97afedf981dce8002da2bde553cf2d47bb99bbeb3ec8b08160a395",
    "script": "kernel-spec-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   },
   "kernel-stdlib-aux-verified": {
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "861ea2aff728c9a50c0be928734bcf127262a51501b9ef467468bd999559b418",
+   "inputs": "6025d62d81a536b71227e6675b7e887b73f5c87865517c8ce938b12fa4816df1",
    "script": "kernel-stdlib-aux-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   },
   "logic-eval-ext-verified": {
    "images": {

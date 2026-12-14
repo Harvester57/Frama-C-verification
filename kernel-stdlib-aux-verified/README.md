@@ -12,9 +12,9 @@
 > - The well-typedness model has void, integer and pointer types, expressions with constant, variable, addition and dereference forms, and statements with assignment, sequence and return forms. (`fc_typ` in [`KsaAnalysis.v`](./rocq/KsaAnalysis.v))
 > - Variadic argument types are integer, floating-point, pointer and void. (`var_ctype` in [`KsaVariadic.v`](./rocq/KsaVariadic.v))
 >
-> **Operations:** `116` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `87` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `5` class A1, `21` class B, `88` class C; `2` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `4` of the operations that analyses call received the same arguments in every counted call. Analyses also call `1` function of the extracted module that the `Extraction` command does not name.
+> **Operations:** `116` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `87` more that model upstream logic (their names contain `upstream` or `buggy`). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -40,9 +40,9 @@ differential suite.
 
 ## Results
 
-- **Proofs:** 412 Theorems and 104 Lemmas (516 proved statements across 13 Rocq
-  files, 14,651 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
-  custom axioms. 386 theorems are strictly closed under the global context; 24
+- **Proofs:** 413 Theorems and 104 Lemmas (517 proved statements across 13 Rocq
+  files, 14,674 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
+  custom axioms. 387 theorems are strictly closed under the global context; 24
   theorems (11 in [KsaLibcMath.v](./rocq/KsaLibcMath.v) and 13 in
   [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v)) depend only on
   `Stdlib.Reals` axioms imported via Flocq `B2R`/`Rsqrt`/`exp` and CompCert
@@ -103,12 +103,12 @@ differential suite.
 | [KsaPrinting.v](./rocq/KsaPrinting.v) | `cil_printer.ml` (`Asm` escapes, ghost seq, ACSL/attr round-trip) | 18 | 13 | 1,251 |
 | [KsaLibcCore.v](./rocq/KsaLibcCore.v) | `share/libc/` (`string`, `stdio`, `stdlib`, `wchar`, `inttypes`, `ctype`, `argz`) | 20 | 18 | 1,402 |
 | [KsaLibcMath.v](./rocq/KsaLibcMath.v) | `share/libc/` (`math`, `float`, `fenv`, `stdatomic`, `__fc_gcc_builtins`) | 52 | 12 | 1,493 |
-| [KsaLibcPosix.v](./rocq/KsaLibcPosix.v) | `share/libc/` (`time`, `socket`, `netdb`, `unistd`, `getopt`, `pthread`, `signal`, `sys/*`) | 69 | 8 | 1,319 |
+| [KsaLibcPosix.v](./rocq/KsaLibcPosix.v) | `share/libc/` (`time`, `socket`, `netdb`, `unistd`, `getopt`, `pthread`, `signal`, `sys/*`) | 70 | 8 | 1,341 |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Closed refutation and fix proofs for all 38 defects (#378-#415) | 76 | 0 | 1,487 |
 | [KsaApi.v](./rocq/KsaApi.v) | Unified 203-operation extracted API (116 verified + 87 `_upstream`) | 26 | 0 | 992 |
 | [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) | CompCert 3.18 (`Integers`, `Floats`, `Memory`, `Ctypes`, `Cop`, `Clight`) & Flocq 4.2.2 | 29 | 7 | 1,125 |
-| [Extract.v](./rocq/Extract.v) | 412 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 800 |
-| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **412** | **104** | **14,651** |
+| [Extract.v](./rocq/Extract.v) | 413 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 801 |
+| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **413** | **104** | **14,674** |
 
 ## Confirmed Live Defects
 

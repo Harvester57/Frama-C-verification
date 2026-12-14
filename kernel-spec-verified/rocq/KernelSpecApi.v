@@ -32,6 +32,8 @@ Definition api_proxy_upstream (sites : list callsite) : cstatus := proxy_up site
 Definition api_ghost_check (gi : ginfo) (fe : gfenv) (s : gstmt) : bool := ghost_check gi fe s.
 Definition api_ghost_check_upstream (gi : ginfo) (fe : gfenv) (s : gstmt) : bool :=
   ghost_check_upstream gi fe s.
+Definition api_ghost_check_term (gi : ginfo) (tfe : gtfenv) (s : gstmt) : bool :=
+  ghost_check_term gi tfe s.
 Definition api_ghost_exec (fe : gfenv) (fuel : nat) (s : gstmt) (m : gmem) : option gmem := gexec fe fuel s m.
 Definition api_ghost_erase (s : gstmt) : gstmt := erase s.
 Definition api_ghost_eval (m : gmem) (e : gexpr) : Z := geval m e.

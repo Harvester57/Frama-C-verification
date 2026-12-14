@@ -242,6 +242,74 @@ Theorem companion_ghost_nonterm_call_rejected :
   ghost_check_upstream gi_x fe_spin (SGhost (SWhile (GConst 1) SSkip)) = false.
 Proof. vm_compute; repeat split. Qed.
 
+(** Termination-aware ghost checker: still rejects unannotated loops,
+    unannotated direct/mutual recursion, and [terminates \false], while
+    accepting variant-annotated ghost loops and [decreases]-annotated
+    recursive ghost lemma functions (and non-recursive callers). *)
+Definition tfe_spin : gtfenv := [mkGFT 7 spin_body false true].
+Definition tfe_unann_rec : gtfenv := [mkGFT 8 (SInstr (ICall 8)) false true].
+Definition tfe_unann_mutual : gtfenv :=
+  [mkGFT 8 (SInstr (ICall 9)) true true; mkGFT 9 (SInstr (ICall 8)) false true].
+Definition tfe_term_false : gtfenv :=
+  [mkGFT 10 (SWhileVar 1 (GVar 2) (SInstr (ISet (LVar 2) (GConst 0)))) false false].
+
+Definition verker_loop_body : gstmt :=
+  SWhileVar 1 (GVar 2) (SInstr (ISet (LVar 2) (GConst 0))).
+Definition verker_rec_body : gstmt :=
+  SIf (GVar 2) (SSeq (SInstr (ISet (LVar 2) (GConst 0))) (SInstr (ICall 11))) SSkip.
+Definition verker_wrap_body : gstmt :=
+  SSeq (SInstr (ICall 10)) (SInstr (ICall 11)).
+Definition tfe_verker : gtfenv :=
+  [ mkGFT 10 verker_loop_body false true;
+    mkGFT 11 verker_rec_body true true;
+    mkGFT 12 verker_wrap_body false true ].
+Definition prog_verker : gstmt := SGhost (SInstr (ICall 12)).
+
+Theorem companion_ghost_nonterm_call_term_checker :
+  ghost_check_term gi_x tfe_spin prog_spin = false /\
+  ghost_check_term gi_x tfe_unann_rec (SGhost (SInstr (ICall 8))) = false /\
+  ghost_check_term gi_x tfe_unann_mutual (SGhost (SInstr (ICall 8))) = false /\
+  ghost_check_term gi_x tfe_term_false (SGhost (SInstr (ICall 10))) = false /\
+  ghost_check_term gi_x tfe_verker (SGhost (SInstr (ICall 10))) = true /\
+  ghost_check_term gi_x tfe_verker (SGhost (SInstr (ICall 11))) = true /\
+  ghost_check_term gi_x tfe_verker prog_verker = true.
+Proof. vm_compute; repeat split. Qed.
+
+Definition verker_measure (_ : Z) (m : gmem) : Z :=
+  if Z.eqb (m 2) 0 then 0 else 1.
+
+Theorem companion_ghost_nonterm_call_verker_erasure :
+  erasure_spec gi_x (gtf_to_gfenv tfe_verker) prog_verker.
+Proof.
+  eapply (ghost_erasure_term_sound gi_x tfe_verker verker_measure verker_measure prog_verker).
+  - vm_compute; reflexivity.
+  - split.
+    + split.
+      * intros vid e b Hs; unfold prog_verker in Hs;
+          repeat match goal with H : sub_gstmt _ _ |- _ => inversion H; clear H; subst end.
+      * intros g fg vid e b _ Ef _ Hs.
+        unfold tfe_verker in Ef; cbn [gtf_find gft_id] in Ef.
+        destruct (Z.eqb 10 g); [inversion Ef; subst; simpl in Hs; unfold verker_loop_body in Hs|].
+        { inversion Hs; subst; [|match goal with H : sub_gstmt _ _ |- _ => inversion H end].
+          intros m f m' _ Hcond Exec.
+          destruct f as [|f]; [discriminate|]; simpl in Exec; inversion Exec; subst.
+          unfold verker_measure, upd; simpl in Hcond; rewrite Hcond; simpl; split; [discriminate | reflexivity]. }
+        destruct (Z.eqb 11 g); [inversion Ef; subst; simpl in Hs; unfold verker_rec_body in Hs|].
+        { repeat match goal with H : sub_gstmt _ _ |- _ => inversion H; clear H; subst end. }
+        destruct (Z.eqb 12 g); [inversion Ef; subst; simpl in Hs; unfold verker_wrap_body in Hs | discriminate].
+        { repeat match goal with H : sub_gstmt _ _ |- _ => inversion H; clear H; subst end. }
+    + intros f fg g gg m0 m Eff Efg Hdf Hdg _ _ _ _ Hrc.
+      unfold tfe_verker in Eff; cbn [gtf_find gft_id] in Eff.
+      destruct (Z.eqb 10 f); [inversion Eff; subst; discriminate|].
+      destruct (Z.eqb 11 f); [inversion Eff; subst; simpl in Hrc; unfold verker_rec_body in Hrc|].
+      * simpl in Hrc; inversion Hrc as [| | | |? ? ? ? ? ? Hcond H1|? ? ? ? ? ? _ H1| | | |]; subst;
+          [|inversion H1].
+        inversion H1 as [| |? ? ? ? ? H2|? ? ? f0 m1 ? ? Exec H2| | | | | |]; subst; [inversion H2|].
+        destruct f0 as [|f0]; [discriminate|]; simpl in Exec; inversion Exec; subst.
+        inversion H2; subst; unfold verker_measure, upd; simpl in Hcond; rewrite Hcond; simpl; split; [discriminate | reflexivity].
+      * destruct (Z.eqb 12 f); [inversion Eff; subst; discriminate | discriminate].
+Qed.
+
 (* ========================================================================= *)
 (* Reduc                                                                     *)
 (* ========================================================================= *)

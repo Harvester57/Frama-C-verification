@@ -295,6 +295,7 @@ Print Assumptions KsaLibcPosix.pthread_once_verified_frame_sound.
 Print Assumptions KsaLibcPosix.pthread_sigmask_upstream_unsound_einval.
 Print Assumptions KsaLibcPosix.pthread_sigmask_verified_nonneg.
 Print Assumptions KsaLibcPosix.pthread_sigmask_verified_sound.
+Print Assumptions KsaLibcPosix.pthread_sigmask_verified_posix_only.
 Print Assumptions KsaLibcPosix.msgrcv_upstream_unsound_mtext_offset.
 Print Assumptions KsaLibcPosix.msgrcv_verified_covers_mtype_and_mtext.
 Print Assumptions KsaLibcPosix.msgrcv_verified_frame_sound.

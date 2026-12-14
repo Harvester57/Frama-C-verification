@@ -162,7 +162,8 @@ Inductive gstmt : Type :=
   | SGhost (s : gstmt)
   | SSeq (s1 s2 : gstmt)
   | SIf (e : gexpr) (s1 s2 : gstmt)
-  | SWhile (e : gexpr) (s : gstmt).
+  | SWhile (e : gexpr) (s : gstmt)
+  | SWhileVar (vid : Z) (e : gexpr) (s : gstmt).
 
 (** Ghost functions: identifier and body. *)
 Definition gfenv := list (Z * gstmt).
@@ -172,6 +173,27 @@ Fixpoint gf_find (fe : gfenv) (f : Z) : option gstmt :=
   | [] => None
   | (g, b) :: r => if Z.eqb g f then Some b else gf_find r f
   end.
+
+(** Termination-annotated ghost function entry: identifier, body, whether
+    an ACSL [decreases] clause is present, and whether the [terminates]
+    clause is compatible with unconditional termination (omitted or
+    trivially [\true], and not [noreturn]). *)
+Record gfun_term : Type := mkGFT {
+  gft_id : Z;
+  gft_body : gstmt;
+  gft_has_decreases : bool;
+  gft_terminates_ok : bool
+}.
+Definition gtfenv := list gfun_term.
+
+Fixpoint gtf_find (tfe : gtfenv) (f : Z) : option gfun_term :=
+  match tfe with
+  | [] => None
+  | e :: r => if Z.eqb (gft_id e) f then Some e else gtf_find r f
+  end.
+
+Definition gtf_to_gfenv (tfe : gtfenv) : gfenv :=
+  map (fun e => (gft_id e, gft_body e)) tfe.
 
 (* ========================================================================= *)
 (* 3. Prototypes, assigns locations, inline asm                              *)

@@ -1367,7 +1367,7 @@ def part_e(probe_e: Path) -> dict[str, Any]:
     passed = (
         bool(data)
         and not data.get("failures")
-        and data.get("ops_exercised") == data.get("ops_declared") == 34
+        and data.get("ops_exercised") == data.get("ops_declared") == 35
         and data.get("oracle_records_checked", 0) >= 500
         and len(mutants) >= 8
         and all(m.get("caught") for m in mutants)
