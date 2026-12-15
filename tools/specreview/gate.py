@@ -3,7 +3,10 @@
 
     python tools/specreview/gate.py            print the table
     python tools/specreview/gate.py --json     the same, as JSON
-    python tools/specreview/gate.py --check    the survivor reviews name survivors of the committed reports
+    python tools/specreview/gate.py --check    the survivor reviews name survivors of the committed reports,
+                                               the mutation and positive reports and the digests are whole,
+                                               and each one that is stale is listed in
+                                               ledger/review/stale.toml
 
 Each row of the table is computed from files under ledger/review/; nothing in it is typed by hand:
 
@@ -19,6 +22,16 @@ survivors.toml says the mutant changes nothing the statements admit (`equivalent
 kept for negative witnesses (`upstream_model`). A survivor read as `spec_gap` has a follow-up in
 ledger/review/followups.toml and stays on the open side of the gate, as does one read as `undecided` and
 one not read at all.
+
+A mutation or positive report is stale when the stage's sources, the tool's files or the stage's rules
+differ from those it records (`mutate.py --check` and `positive.py --check` say which), and a SPEC_DIGEST.md
+when a citation of this tree falls outside its file. A run takes hours, so a change to a stage does not wait
+for it: the change lists the reports and digests it makes stale in ledger/review/stale.toml. On `main` and
+`align/*` branches (tools/ledger/testing.py, `enforced_here`) `--check` fails on a stale record that is not
+listed and on a listed one that is current; on a feature branch it prints them. Whatever the branch, it
+fails on a record that is not whole: a partial run, totals that do not follow from its rows, a control that
+failed, a survivor that refutes a proved statement, a digest out of its format or apart from its review.
+The table counts a stale record as one to make again, never as met.
 """
 
 from __future__ import annotations
@@ -36,6 +49,8 @@ sys.path.insert(0, str(HERE))
 import digest  # noqa: E402
 import ledgerlib  # noqa: E402
 import mutate  # noqa: E402
+import positive  # noqa: E402
+import testing  # noqa: E402
 
 S1 = digest.SHORTLIST["S1"]
 # The sample of the other stages (alignment plan, Phase 5, step 2: "a 10% sample elsewhere"): the 50
@@ -69,6 +84,8 @@ MUTATION_DIR = "ledger/review/mutation"
 POSITIVE_DIR = "ledger/review/positive"
 SURVIVORS = "ledger/review/survivors.toml"
 FOLLOWUPS = "ledger/review/followups.toml"
+STALE = "ledger/review/stale.toml"
+STALE_FIELDS = ("report", "logged", "why", "until")
 EXPLAINED = ("equivalent", "equivalent_on_the_domain", "precision_only", "upstream_model")
 OPEN = ("spec_gap", "undecided")
 
@@ -101,6 +118,143 @@ def readings(root: Path) -> list[dict[str, Any]]:
     return list(tomllib.loads(ledgerlib.read_text(path)).get("survivor", [])) if path.exists() else []
 
 
+def mutation_report_state(root: Path, rel: str, config: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Why a committed mutation report is stale, and what is wrong with it whatever the sources: the
+    checks of `mutate.py --check`, split in two. Its coverage follows from the sources, and is compared
+    only when the report is current."""
+    report = json.loads(ledgerlib.read_text(root / rel))
+    stage = mutate.Stage(root, report["stage"], config)
+    plan = stage.plan()
+    stale = [
+        f"{key} differs from the tracked sources"
+        for key in ("source_digest", "plan_digest", "selection_digest")
+        if report.get(key) != plan[key]
+    ]
+    if report.get("tool") != mutate.tool_digests(root, stage):
+        stale.append("made with other versions of the tool's files or of the stage's rules")
+    broken = []
+    if report.get("partial"):
+        broken.append("a partial run")
+    totals = mutate.totals_of(report["mutants"])
+    if report.get("totals") != totals:
+        broken.append("totals do not follow from the mutants")
+    if not stale and report.get("coverage") != stage.coverage(
+        {r["id"] for r in report["mutants"]}, mutate.counted_ids(report["mutants"])
+    ):
+        broken.append("the coverage it states does not follow from its mutants and the sources")
+    if (report["controls"].get("classification", "grid") == "grid") != ("grid_module" in stage.rules):
+        broken.append("the stage's rules and the report disagree on whether it has a grid")
+    broken += [f"control: {p}" for p in mutate.control_problems(report, False)]
+    if totals["survivors_refuting_an_audited_statement_on_the_grid"]:
+        broken.append("survivors refute a statement that was proved: the search is wrong")
+    return stale, broken
+
+
+def positive_report_state(root: Path, rel: str, config: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """The same split of the checks of `positive.py --check`. Which statements are top-level follows from
+    the sources, and is compared only when the report is current."""
+    report = json.loads(ledgerlib.read_text(root / rel))
+    stage = report["stage"]
+    rules = config.get("stages", {}).get(stage)
+    if rules is None:
+        return [], [f"the stage has no rules in {positive.CONFIG}"]
+    stale = []
+    if report.get("source_digest") != positive.source_digest(root, stage):
+        stale.append("the sources of the stage changed")
+    if report.get("tool") != positive.tool_digests(root, stage, dict(rules)):
+        stale.append("made with other versions of the tool's files or of the stage's rules")
+    broken = []
+    if report.get("partial"):
+        broken.append("a partial run")
+    if report.get("totals") != positive.totals_of(report["statements"]):
+        broken.append("totals do not follow from the statements")
+    if not stale:
+        _, audited = positive.extract_header_and_names(root, stage)
+        top_level = [n for n in audited if positive.is_top_level(n, dict(rules))]
+        if [r["statement"] for r in report["statements"]] != top_level:
+            broken.append("its statements are not the top-level statements of the stage")
+    return stale, broken
+
+
+def digest_state(root: Path, stage: str) -> tuple[list[str], list[str]]:
+    """The same split for a SPEC_DIGEST.md and its review: its format and the pairing with the review are
+    whole or not whatever the sources; a citation of this tree that a later change has moved out of its file
+    makes it stale. Upstream citations stay with `digest.py --check`, which reads them where the fork is."""
+    broken, claims, upstream = digest.check_digest(root, stage, fork_present=False, tree_citations=False)
+    if claims:
+        broken += digest.check_review(root, stage, claims)
+    stale = digest.citation_problems(root, stage, claims, upstream, fork_present=False)
+    return stale, broken
+
+
+def report_states(root: Path) -> dict[str, tuple[list[str], list[str]]]:
+    """Every committed mutation and positive report, and every SPEC_DIGEST.md, by path: (why it is stale,
+    what is wrong with it)."""
+    states: dict[str, tuple[list[str], list[str]]] = {}
+    mutation_config = mutate.load_config(root)
+    for path in sorted((root / MUTATION_DIR).glob("*.json")):
+        rel = f"{MUTATION_DIR}/{path.name}"
+        states[rel] = mutation_report_state(root, rel, mutation_config)
+    positive_config = positive.load_config(root)
+    for path in sorted((root / POSITIVE_DIR).glob("*.json")):
+        rel = f"{POSITIVE_DIR}/{path.name}"
+        states[rel] = positive_report_state(root, rel, positive_config)
+    for stage in digest.stages():
+        states[f"{stage}/{digest.DIGEST}"] = digest_state(root, stage)
+    return states
+
+
+def stale_entries(root: Path) -> list[dict[str, Any]]:
+    path = root / STALE
+    return list(tomllib.loads(ledgerlib.read_text(path)).get("stale", [])) if path.exists() else []
+
+
+def check_reports(
+    root: Path, enforce: bool, states: dict[str, tuple[list[str], list[str]]] | None = None
+) -> tuple[list[str], list[str]]:
+    """(problems, notes). A report that is not whole is a problem on every branch, as is a malformed
+    entry of stale.toml. Where `enforce` holds, a stale report that stale.toml does not list, and a listed
+    report that is current, are problems too; elsewhere they are notes."""
+    states = report_states(root) if states is None else states
+    problems: list[str] = []
+    notes: list[str] = []
+    for rel, (_, broken) in states.items():
+        problems += [f"{rel}: {b}" for b in broken]
+    listed: dict[str, int] = {}
+    for entry in stale_entries(root):
+        rel = entry.get("report", "")
+        missing = [f for f in STALE_FIELDS if not str(entry.get(f, "")).strip()]
+        if missing:
+            problems.append(f"{STALE}: the entry for {rel or '?'} has no {', '.join(missing)}")
+        if rel not in states:
+            problems.append(f"{STALE}: {rel or '?'} is not a committed report or digest of the review")
+        listed[rel] = listed.get(rel, 0) + 1
+    problems += [f"{STALE}: {rel} is listed {n} times" for rel, n in listed.items() if n > 1]
+    drift = []
+    for rel, (stale, _) in states.items():
+        if stale and rel not in listed:
+            drift.append(f"{rel}: stale ({'; '.join(stale)}) and not listed in {STALE}: make it again, or list it")
+        if not stale and rel in listed:
+            drift.append(f"{rel}: listed in {STALE} but current: remove the entry")
+    if enforce:
+        problems += drift
+    else:
+        notes += drift
+    return problems, notes
+
+
+def stale_reports(states: dict[str, tuple[list[str], list[str]]], directory: str) -> list[str]:
+    """The stages whose committed report in `directory` is stale."""
+    return sorted(Path(rel).stem for rel, (stale, _) in states.items() if stale and rel.startswith(directory + "/"))
+
+
+def stale_digests(states: dict[str, tuple[list[str], list[str]]]) -> list[str]:
+    """The stages whose SPEC_DIGEST.md is stale."""
+    return sorted(
+        rel.split("/")[0] for rel, (stale, _) in states.items() if stale and rel.endswith("/" + digest.DIGEST)
+    )
+
+
 def scan_row(root: Path) -> dict[str, Any]:
     totals = load_json(root, SCAN)["totals"]
     unclassified = sum(totals["undecided"].values())
@@ -116,7 +270,8 @@ def scan_row(root: Path) -> dict[str, Any]:
     }
 
 
-def mutation_rows(root: Path) -> list[dict[str, Any]]:
+def mutation_rows(root: Path, states: dict[str, tuple[list[str], list[str]]]) -> list[dict[str, Any]]:
+    stale = [s for s in stale_reports(states, MUTATION_DIR) if s in S1]
     read = {(r["stage"], r["id"]): r for r in readings(root)}
     per_stage: dict[str, Any] = {}
     missing = []
@@ -156,17 +311,20 @@ def mutation_rows(root: Path) -> list[dict[str, Any]]:
             "survivors_the_run_left_without_an_explanation": len(survivors_to_read(report)),
             "partial": bool(report.get("partial")),
         }  # fmt: skip
+    to_run = f", {len(stale)} to run again ({', '.join(stale)})" if stale else ""
     return [
         {
             "item": "Mutation: a report for every S1 stage, coverage stated",
-            "value": f"{len(S1) - len(missing)} of {len(S1)}",
-            "met": not missing,
-            "detail": {"missing": missing, "stages": per_stage},
+            "value": f"{len(S1) - len(missing)} of {len(S1)}{to_run}",
+            "met": not missing and not stale,
+            "detail": {"missing": missing, "stale": stale, "stages": per_stage},
         },
         {
             "item": "Mutation: S1 survivors without an explanation (not read, spec_gap or undecided)",
-            "value": f"{open_total} open" + (f", {len(missing)} stages without a report" if missing else ""),
-            "met": not missing and open_total == 0,
+            "value": f"{open_total} open"
+            + (f", {len(missing)} stages without a report" if missing else "")
+            + (f", {len(stale)} of the reports to run again" if stale else ""),
+            "met": not missing and not stale and open_total == 0,
             "detail": {s: per_stage[s]["their_readings"] for s in per_stage},
         },
         {
@@ -178,7 +336,8 @@ def mutation_rows(root: Path) -> list[dict[str, Any]]:
     ]
 
 
-def positive_row(root: Path) -> dict[str, Any]:
+def positive_row(root: Path, states: dict[str, tuple[list[str], list[str]]]) -> dict[str, Any]:
+    stale = [s for s in stale_reports(states, POSITIVE_DIR) if s in S1]
     per_stage = {}
     missing = []
     open_total = 0
@@ -198,20 +357,22 @@ def positive_row(root: Path) -> dict[str, Any]:
         }
     return {
         "item": "Positive witnesses: S1 top-level statements with premises and no witness",
-        "value": f"{open_total} without a witness" + (f", {len(missing)} stages without a report" if missing else ""),
-        "met": not missing and open_total == 0,
-        "detail": {"missing": missing, "stages": per_stage},
+        "value": f"{open_total} without a witness"
+        + (f", {len(missing)} stages without a report" if missing else "")
+        + (f", {len(stale)} reports to run again ({', '.join(stale)})" if stale else ""),
+        "met": not missing and not stale and open_total == 0,
+        "detail": {"missing": missing, "stale": stale, "stages": per_stage},
     }
 
 
-def digest_row(root: Path) -> dict[str, Any]:
-    fork_present = (root / digest.FORK / ".git").exists()
+def digest_row(root: Path, states: dict[str, tuple[list[str], list[str]]]) -> dict[str, Any]:
+    stale = stale_digests(states)
     per_stage = {}
     incomplete = []
     for stage in digest.stages():
-        problems, claims, _ = digest.check_digest(root, stage, fork_present)
-        if claims:
-            problems += digest.check_review(root, stage, claims)
+        _, claims, _ = digest.check_digest(root, stage, fork_present=False, tree_citations=False)
+        stale_reasons, problems = states.get(f"{stage}/{digest.DIGEST}", ([], ["not checked"]))
+        problems = problems + stale_reasons
         review = load_json(root, f"{digest.REVIEW_DIR}/{stage}.json")
         if problems or review is None:
             incomplete.append(stage)
@@ -224,14 +385,16 @@ def digest_row(root: Path) -> dict[str, Any]:
         }
     return {
         "item": "SPEC_DIGEST.md reviews of the shortlist (S1, S2, S3)",
-        "value": f"{len(per_stage) - len(incomplete)} of {len(per_stage)}",
+        "value": f"{len(per_stage) - len(incomplete)} of {len(per_stage)}"
+        + (f", {len(stale)} to review again ({', '.join(stale)})" if stale else ""),
         "met": not incomplete,
-        "detail": {"incomplete": incomplete, "stages": per_stage},
+        "detail": {"incomplete": incomplete, "stale": stale, "stages": per_stage},
     }
 
 
 def table(root: Path) -> list[dict[str, Any]]:
-    return [scan_row(root), *mutation_rows(root), positive_row(root), digest_row(root)]
+    states = report_states(root)
+    return [scan_row(root), *mutation_rows(root, states), positive_row(root, states), digest_row(root, states)]
 
 
 def check(root: Path) -> list[str]:
@@ -283,12 +446,21 @@ def main() -> int:
     args = parser.parse_args()
     root = ledgerlib.REPO_ROOT
     if args.check:
-        problems = check(root)
+        states = report_states(root)
+        enforce = testing.enforced_here()
+        report_problems, notes = check_reports(root, enforce, states)
+        problems = check(root) + report_problems
+        for line in notes:
+            print(f"not enforced on this branch: {line}")
         for problem in problems:
             print(problem)
         if problems:
             return 1
-        print(f"survivor readings name current survivors: {len(readings(root))}")
+        listed = len(stale_entries(root))
+        print(
+            f"survivor readings name current survivors: {len(readings(root))}; reports whole: {len(states)}, "
+            f"stale and listed in {STALE}: {listed}" + ("" if enforce else " (staleness not enforced on this branch)")
+        )
         return 0
     rows = table(root)
     print(ledgerlib.dump_json(rows) if args.json else render(rows))

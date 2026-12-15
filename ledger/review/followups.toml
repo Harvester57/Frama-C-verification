@@ -6400,6 +6400,9 @@ survivor a9d59319d12f, whose body returns ITop IvalSpec.top, is classed precisio
 explained, while a top result breaks an under-approximation (iv_link_sound restated over the wrapper
 fails on it); and the ISet nil mutant, a sound under-approximation, is classed soundness-breaking.
 No statement names api_iv_link (cvalue-apiext readings of its three other survivors).
+Declared on 2026-12-15: `iv_link = "IntValExt.iv_link_sound"` in the `under` rules of cvalue-verified in
+tools/specreview/mutation.toml, which the wrapper takes its direction from. The committed report
+was made under the earlier rules; it is listed in ledger/review/stale.toml until the run is made again.
 """
 closes_when = """
 iv_link and api_iv_link are declared under-approximating in tools/specreview/mutation.toml and the
@@ -6422,6 +6425,9 @@ tools/specreview/mutation.toml. So the run classes the survivor 713a6665beb4, wh
 ZTop BSTop 0, as precision and counts it as explained, while a top result breaks an
 under-approximation: the same mutant of z_link (e084ee1d7378) is killed by z_link_under. No statement
 names api_z_link (ModelApi.v:59, Extract.v:580).
+Declared on 2026-12-15: `z_link = "MemoryZone.z_link_under"` in the `under` rules of model-verified in
+tools/specreview/mutation.toml, which the wrapper takes its direction from. The committed report
+was made under the earlier rules; it is listed in ledger/review/stale.toml until the run is made again.
 """
 closes_when = """
 z_link and api_z_link are declared under-approximating in tools/specreview/mutation.toml and the mutation
@@ -6434,31 +6440,6 @@ api_z_link (z_link_under restated over it) kills it.
 # scan no longer reports the statement, the decision then matches no finding and the scan fails until both
 # are removed. tools/specreview/tests/test_followups.py checks the pairing.
 
-[[source_fix]]
-id = "eacsl-ext-at-flat-index-roundtrip"
-logged = 2026-12-15
-phase = "5"
-stage = "eacsl-ext-verified"
-file = "rocq/EacslExtContract.v"
-statement = "at_flat_index_roundtrip"
-scan_kind = "tautology"
-what = """
-`at_flat_index_roundtrip : forall m n i j, at_flat_index m n i j = at_flat_index m n i j` restates
-its left side: `reflexivity` proves it whatever `at_flat_index` computes. It is audited in Extract.v and
-cited by the catalog row of #257 (ledger/catalog_rows.md, rendered into docs/DEFECT_CATALOG.md), where
-`at_flat_index_in_bounds` and `at_flat_index_injective` are the statements about the index.
-"""
-change = """
-Commit c826131 of align/phase-3-5 makes it: it removes the theorem and its `Print Assumptions` line,
-points the catalog row at the two statements above, replays the stage (`VERIFY PASSED: 6/6 gates`) and
-refreshes the stage README, TCB audit, test, rocq_report.json, ledger/replay.json and the generated
-documents. Those files are outside this branch; the commit is to be carried over on main or an align/
-branch, with a fresh replay there.
-"""
-closes_when = """
-The statement is gone from eacsl-ext-verified/rocq/EacslExtContract.v and Extract.v. The scan then
-reports no tautology, and this entry and its decision are removed in the same change.
-"""
 # Statements that the positive-witness search found no witness for (tools/specreview/positive.py), each
 # with what keeps its premises from holding together. One [[no_witness]] names statements of
 # `top_level_with_premises_and_no_witness` in the stage's committed report; every statement listed there

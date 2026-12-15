@@ -11,7 +11,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ledger"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import digest  # noqa: E402
+import gate  # noqa: E402
 import ledgerlib  # noqa: E402
+import testing  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -41,14 +43,14 @@ def test_the_template_has_the_six_sections_in_order() -> None:
 
 
 def test_every_committed_digest_and_review_keeps_the_format() -> None:
-    # The upstream citations are checked by `digest.py --check` where ../frama-c-verified is present;
-    # here only the citations of this tree are.
+    # The upstream citations are checked by `digest.py --check` where ../frama-c-verified is present, and
+    # those of this tree, which a change to a stage can move, by the next test.
     root = ledgerlib.REPO_ROOT
     reviewed = 0
     for stage in digest.stages():
         if not (root / stage / digest.DIGEST).exists():
             continue
-        problems, claims, upstream = digest.check_digest(root, stage, fork_present=False)
+        problems, claims, upstream = digest.check_digest(root, stage, fork_present=False, tree_citations=False)
         assert problems == [], problems
         assert upstream is not None
         if (root / digest.REVIEW_DIR / f"{stage}.json").exists():
@@ -64,3 +66,20 @@ def test_every_review_belongs_to_a_digest_of_the_shortlist() -> None:
             review = json.loads(ledgerlib.read_text(path))
             assert review["stage"] == path.stem and path.stem in digest.stages()
             assert (root / path.stem / digest.DIGEST).exists()
+
+
+def test_the_citations_of_this_tree_fall_inside_their_files_or_the_digest_is_listed_stale() -> None:
+    """A change to a stage can move a cited line out of its file: the digest is then stale, and is listed in
+    ledger/review/stale.toml where staleness is enforced (tools/specreview/gate.py)."""
+    problems, _ = gate.check_reports(ledgerlib.REPO_ROOT, testing.enforced_here())
+    assert [p for p in problems if digest.DIGEST in p] == []
+
+
+def test_a_citation_past_the_end_of_its_file_is_found_and_can_be_left_to_the_gate(tmp_path: Path) -> None:
+    source = tmp_path / "x-cite-verified" / "rocq" / "A.v"
+    source.parent.mkdir(parents=True)
+    source.write_text("one\ntwo\nthree\n", encoding="utf-8")
+    claims = {"C1": "in range `x-cite-verified/rocq/A.v:2-3`", "C2": "past the end `x-cite-verified/rocq/A.v:3-9`"}
+    found = digest.citation_problems(tmp_path, "x-cite-verified", claims, None, fork_present=False)
+    assert found == ["x-cite-verified C2: x-cite-verified/rocq/A.v:3 is outside the file (4 lines)"]
+    assert digest.citation_problems(tmp_path, "x-cite-verified", claims, None, fork_present=False, tree=False) == []

@@ -1272,15 +1272,3 @@ pattern = "_, EQPosInf"
 resolution = "no_issue"
 read = "definition"
 reason = "An order fact: every value that is not NaN is below plus infinity."
-
-# --- Tautologies -----------------------------------------------------------------------------------------
-
-[[decision]]
-stage = "eacsl-ext-verified"
-kind = "tautology"
-file = "rocq/EacslExtContract.v"
-name = "at_flat_index_roundtrip"
-resolution = "fix_pending"
-read = "definition_and_use"
-reason = "The statement is `at_flat_index m n i j = at_flat_index m n i j`, proved by `reflexivity`: it holds of any definition and says nothing of the index. `Print Assumptions` is run on it in `Extract.v`, and a catalog row cites it. The statements about the index are `at_flat_index_in_bounds` and `at_flat_index_injective`. The theorem is to be removed (follow-up below); this branch does not edit stage sources."
-followup = "eacsl-ext-at-flat-index-roundtrip"

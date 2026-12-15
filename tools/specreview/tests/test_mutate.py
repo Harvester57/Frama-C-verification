@@ -12,8 +12,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ledger"))
+import gate  # noqa: E402
 import ledgerlib  # noqa: E402
 import mutate  # noqa: E402
+import testing  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -702,5 +704,9 @@ def test_a_generated_file_runs_under_a_memory_limit_of_its_own() -> None:
     assert "timeout 20 (" in grid
 
 
-def test_committed_reports_are_current() -> None:
-    assert mutate.check(ledgerlib.REPO_ROOT, strict=False) == 0
+def test_committed_reports_are_whole_and_each_stale_one_is_listed() -> None:
+    """`mutate.py --check` fails on every stale report; the gate (tools/specreview/gate.py) splits its checks:
+    a report that is not whole fails on every branch, a stale one must be listed in ledger/review/stale.toml
+    where staleness is enforced (main and align/* branches)."""
+    problems, _ = gate.check_reports(ledgerlib.REPO_ROOT, testing.enforced_here())
+    assert [p for p in problems if gate.MUTATION_DIR in p] == []
