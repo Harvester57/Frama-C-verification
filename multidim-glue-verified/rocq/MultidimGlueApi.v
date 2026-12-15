@@ -267,12 +267,12 @@ Definition api_glue_cm_narrow_fast_hc (hc : cm_hc) (eq : cm_state -> cm_state ->
 
 (** [api_glue_cexp_cloc_of_mem_raw] for a pointer whose bases may be unknown:
     [None] (no location) when they are. *)
-Definition api_glue_cexp_cloc_of_mem_opt (env : comp_env) (btf : base_id -> option mtyp)
+Definition api_glue_cexp_cloc_of_mem_opt (cenv : comp_env) (btf : base_id -> option mtyp)
     (o : oracle) (ty : mtyp) (idx : option mbound) (off : md_raw_offset)
     (entries : option (list (base_id * option IvalSpec.itv))) : option cloc :=
   match entries with
   | None => None
-  | Some es => md_cexp_cloc_of_mem_raw env btf o ty idx off es
+  | Some es => md_cexp_cloc_of_mem_raw cenv btf o ty idx off es
   end.
 
 Theorem api_glue_cm_join_fast_hc_sound_l : forall hc eq e c bo st1 st2 cs,

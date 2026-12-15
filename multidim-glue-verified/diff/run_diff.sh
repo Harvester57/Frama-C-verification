@@ -35,8 +35,11 @@ JOBS="${DIFF_JOBS:-$(nproc)}"
 if [[ "${JOBS}" -gt 16 ]]; then JOBS=16; fi
 
 ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
+# The harness links multidim_glue_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (multidim_glue_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the same
+# directives.
 for required in "${DIFF_PROBE_ML}" "${C99_ORACLE_C}" "${ZARITH_SHIM_ML}" \
-  "${ROCQ_EXTRACTED_DIR}/multidim_glue_rocq.ml" "${ROCQ_EXTRACTED_DIR}/multidim_glue_rocq.mli"; do
+  "${ROCQ_EXTRACTED_DIR}/multidim_glue_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/multidim_glue_diff_rocq.mli"; do
   if [[ ! -f "${required}" ]]; then
     echo "ERROR: required file missing: ${required}" >&2
     exit 2
@@ -84,7 +87,7 @@ echo "[diff] C99 oracle: sanitizer run clean, same output."
 
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 cp "${C99_ORACLE_C}" "${BUILD_DIR}/c99_multidim_glue_oracle.c"
-cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/multidim_glue_rocq.ml" "${ROCQ_EXTRACTED_DIR}/multidim_glue_rocq.mli" "${BUILD_DIR}/"
+cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/multidim_glue_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/multidim_glue_diff_rocq.mli" "${BUILD_DIR}/"
 cp "${LIVE_DIR}"/*.c "${BUILD_DIR}/" || harness_failure "no reproducers under ${LIVE_DIR}"
 
 cd "${BUILD_DIR}"
@@ -93,10 +96,10 @@ export DIFF_ORACLE_C="c99_multidim_glue_oracle.c"
 echo "[diff] Compiling extracted MultidimGlue_core and diff_probe.ml against OCaml $(ocamlopt -version)..."
 PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml || harness_failure "zarith_shim.ml compile failed"
-ocamlfind ocamlopt -package zarith -c multidim_glue_rocq.mli || harness_failure "multidim_glue_rocq.mli compile failed"
-ocamlfind ocamlopt -package zarith -c multidim_glue_rocq.ml || harness_failure "multidim_glue_rocq.ml compile failed"
+ocamlfind ocamlopt -package zarith -c multidim_glue_diff_rocq.mli || harness_failure "multidim_glue_diff_rocq.mli compile failed"
+ocamlfind ocamlopt -package zarith -c multidim_glue_diff_rocq.ml || harness_failure "multidim_glue_diff_rocq.ml compile failed"
 ocamlfind ocamlopt -package "${PKGS}" -c diff_probe.ml || harness_failure "diff_probe.ml compile failed"
-ocamlfind ocamlopt -shared -package "${PKGS}" zarith_shim.cmx multidim_glue_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
+ocamlfind ocamlopt -shared -package "${PKGS}" zarith_shim.cmx multidim_glue_diff_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
   || harness_failure "diff_probe.cmxs link failed"
 
 echo "[diff] Stage 1: generating Eva oracle harness and run manifest..."

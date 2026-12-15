@@ -14,8 +14,8 @@ From MultidimGlueVerified Require Import
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of MultidimGlueVerified.      *)
 (** BoundExp (6), CellLocation (8), CellMemory (83), MultidimDomain (31),     *)
-(** MultidimGlueApi (5), MultidimGlueCompCertBridge (10),                     *)
-(** NegativeWitnesses (18) = 161 theorems.                                    *)
+(** MultidimGlueCexp (18), MultidimGlueApi (5),                               *)
+(** MultidimGlueCompCertBridge (10), NegativeWitnesses (18) = 179 theorems.   *)
 (** ========================================================================= *)
 
 (* BoundExp (6 theorems) *)
@@ -363,107 +363,37 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* MULTIDIM_GLUE_CORE: standard + parametric hash-consing (_hc) glue operations. *)
+(* MULTIDIM_GLUE_CORE: the 35 values of the extracted module that a Frama-C file names
+   (dropin-integration/eva_plugins/verified_multidim/verified_multidim.ml): 34 operations,
+   MultidimApi.api_mk_cfg, MultidimApi.api_mv_to_bit and 32 MultidimGlueApi operations
+   (standard and parametric hash-consing _hc), and IvalSpec.top, the unknown interval the
+   adapter passes as an oracle answer, which the extraction of all operations emits as a
+   dependency. The differential harness links multidim_glue_diff_rocq.ml, extracted by
+   ExtractDiff.v under the same directives, which names every root of this file and adds
+   the 78 operations no Frama-C file names (113 roots). *)
 Extraction "multidim_glue_rocq.ml"
+  IvalSpec.top
   MultidimApi.api_mk_cfg
-  MultidimApi.api_mv_top
-  MultidimApi.api_mv_of_int
-  MultidimApi.api_mv_of_itv
-  MultidimApi.api_mv_of_bit
   MultidimApi.api_mv_to_bit
-  MultidimApi.api_mv_to_integer
-  MultidimApi.api_mv_is_initialized
-  MultidimApi.api_mv_join
-  MultidimApi.api_mv_narrow
-  MultidimGlueApi.api_glue_ityp_eval
-  MultidimGlueApi.api_glue_be_eval
-  MultidimGlueApi.api_glue_be_vars
-  MultidimGlueApi.api_glue_be_linearity
   MultidimGlueApi.api_glue_co_eval_exp
-  MultidimGlueApi.api_glue_guard_no_wrap
   MultidimGlueApi.api_glue_bound_of_exp_guarded
-  MultidimGlueApi.api_glue_incr_of_exp_guarded
-  MultidimGlueApi.api_glue_ao_in_bounds
-  MultidimGlueApi.api_glue_add_index_checked
-  MultidimGlueApi.api_glue_cloc_empty
-  MultidimGlueApi.api_glue_cloc_singleton
   MultidimGlueApi.api_glue_cloc_of_var
-  MultidimGlueApi.api_glue_cloc_bases
-  MultidimGlueApi.api_glue_cloc_to_singleton
-  MultidimGlueApi.api_glue_cloc_is_singleton
-  MultidimGlueApi.api_glue_cloc_to_singleton_var
-  MultidimGlueApi.api_glue_cloc_references
-  MultidimGlueApi.api_glue_cloc_append_offset_checked
-  MultidimGlueApi.api_glue_cloc_of_lval_var
-  MultidimGlueApi.api_glue_cloc_of_lval_mem
   MultidimGlueApi.api_glue_mk_cm_hc
   MultidimGlueApi.api_glue_ps_empty
   MultidimGlueApi.api_glue_ps_add_hc
-  MultidimGlueApi.api_glue_mem_vars
   MultidimGlueApi.api_glue_cm_top
   MultidimGlueApi.api_glue_cm_is_empty
   MultidimGlueApi.api_glue_cm_cardinal
-  MultidimGlueApi.api_glue_cm_find_mem
-  MultidimGlueApi.api_glue_cm_find_refs
-  MultidimGlueApi.api_glue_cm_add_references
-  MultidimGlueApi.api_glue_cm_add_references_hc
-  MultidimGlueApi.api_glue_cm_write_base
-  MultidimGlueApi.api_glue_cm_write_base_hc
-  MultidimGlueApi.api_glue_cm_update_var_references
-  MultidimGlueApi.api_glue_cm_update_var_references_hc
-  MultidimGlueApi.api_glue_cm_update_references
-  MultidimGlueApi.api_glue_cm_update_references_hc
   MultidimGlueApi.api_glue_cm_get
-  MultidimGlueApi.api_glue_cm_extract
-  MultidimGlueApi.api_glue_cm_set
-  MultidimGlueApi.api_glue_cm_set_hc
-  MultidimGlueApi.api_glue_cm_replace
-  MultidimGlueApi.api_glue_cm_replace_hc
-  MultidimGlueApi.api_glue_cm_erase
-  MultidimGlueApi.api_glue_cm_erase_hc
-  MultidimGlueApi.api_glue_cm_reinforce
-  MultidimGlueApi.api_glue_cm_reinforce_hc
-  MultidimGlueApi.api_glue_cm_segmentation_hint
-  MultidimGlueApi.api_glue_cm_segmentation_hint_hc
-  MultidimGlueApi.api_glue_cm_remove
-  MultidimGlueApi.api_glue_cm_remove_hc
-  MultidimGlueApi.api_glue_cm_set_tracking
-  MultidimGlueApi.api_glue_cm_set_tracking_hc
   MultidimGlueApi.api_glue_cm_filter_ps_hc
-  MultidimGlueApi.api_glue_cm_is_included
   MultidimGlueApi.api_glue_cm_is_included_hc
-  MultidimGlueApi.api_glue_cm_join
   MultidimGlueApi.api_glue_cm_join_hc
-  MultidimGlueApi.api_glue_cm_widen
-  MultidimGlueApi.api_glue_cm_widen_hc
-  MultidimGlueApi.api_glue_cm_narrow
-  MultidimGlueApi.api_glue_cm_narrow_hc
-  MultidimGlueApi.api_glue_cm_overwrite
-  MultidimGlueApi.api_glue_cm_overwrite_hc
   MultidimGlueApi.api_glue_cm_overwrite_ps_hc
-  MultidimGlueApi.api_glue_dom_assign
-  MultidimGlueApi.api_glue_dom_assign_hc
-  MultidimGlueApi.api_glue_dom_assume
-  MultidimGlueApi.api_glue_dom_assume_hc
-  MultidimGlueApi.api_glue_dom_start_call
-  MultidimGlueApi.api_glue_dom_start_call_hc
-  MultidimGlueApi.api_glue_dom_finalize_call
-  MultidimGlueApi.api_glue_dom_finalize_call_hc
-  MultidimGlueApi.api_glue_dom_enter_scope
   MultidimGlueApi.api_glue_dom_enter_scope_hc
-  MultidimGlueApi.api_glue_dom_leave_scope
   MultidimGlueApi.api_glue_dom_leave_scope_hc
-  MultidimGlueApi.api_glue_dom_array_partition
   MultidimGlueApi.api_glue_dom_array_partition_hc
-  MultidimGlueApi.api_glue_dom_eva_domain_scope
   MultidimGlueApi.api_glue_dom_eva_domain_scope_hc
-  MultidimGlueApi.api_glue_dom_memexec_reuse
-  MultidimGlueApi.api_glue_dom_memexec_reuse_hc
-  MultidimGlueApi.api_glue_cexp_bound_bounds
-  MultidimGlueApi.api_glue_cexp_aoffset_of_raw
-  MultidimGlueApi.api_glue_cexp_bits_pts
   MultidimGlueApi.api_glue_cexp_cloc_of_var_raw
-  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw
   MultidimGlueApi.api_glue_cexp_cloc_of_bases
   MultidimGlueApi.api_glue_cexp_extract_lval
   MultidimGlueApi.api_glue_cexp_assume_step_hc
