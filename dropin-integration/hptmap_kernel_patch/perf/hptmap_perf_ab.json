@@ -1,0 +1,290 @@
+{
+ "what": "Time and memory of the patched Hptmap before and after the per-call frame resolver of this patch, against native Hptmap, on the ptests suites of the Step 7 ablation.",
+ "image": "framac-dropin-src:local sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+ "network": "none",
+ "suites": "suites.txt (72 ptests suite directories)",
+ "jobs": 4,
+ "trees": {
+  "native": "step 5 of the Step 7 ablation: upstream 438c6df4c2 with the kernel, engine, non_eva, v4 and v5 layers; Hptmap and Hptset are upstream's",
+  "step6": "step 5 plus hptmap_kernel.patch as of main d80a504 (reverse table CoreLookupTbl)",
+  "fixed": "step 6 with src/lib/utils/hptmap.ml from patches/hptmap_kernel.patch of this branch and hptmap_core_rocq.{ml,mli} from hptmap-verified/rocq/extracted/ of this branch"
+ },
+ "how": {
+  "ptests": "ptests_ab.sh, then compare_traces.py on the two dune traces; CPU is user + system seconds of the wtests.exe process of each test, which waits for the frama-c process it runs",
+  "single_tests": "single_test_ab.sh on the native and fixed trees; maxrss_kb is GNU time on the frama-c process",
+  "load": "other containers ran on the host during these runs (load average 5 to 15 on 32 logical CPUs); wall seconds depend on it more than CPU seconds and GC counters do"
+ },
+ "ptests": {
+  "native_vs_step6": {
+   "a": "native",
+   "b": "step6",
+   "taken_on": "2026-12-15",
+   "tests": {
+    "a": 3337,
+    "b": 3337,
+    "common": 3337
+   },
+   "cpu_seconds": {
+    "a": 696.8,
+    "b": 1273.8,
+    "ratio": 1.828
+   },
+   "watched_tests_cpu_seconds": {
+    "plugins/e-acsl/tests/constructs/result quantif.0": {
+     "a": 3.77,
+     "b": 64.73,
+     "ratio": 17.15
+    },
+    "plugins/e-acsl/tests/format/result printf.0": {
+     "a": 24.11,
+     "b": 446.41,
+     "ratio": 18.51
+    },
+    "plugins/e-acsl/tests/inductive/result fibo.0": {
+     "a": 10.67,
+     "b": 40.02,
+     "ratio": 3.75
+    }
+   },
+   "largest_ratios_among_tests_of_1s_or_more": [
+    {
+     "test": "plugins/e-acsl/tests/format/result printf.0",
+     "a": 24.11,
+     "b": 446.41,
+     "ratio": 18.51
+    },
+    {
+     "test": "plugins/e-acsl/tests/constructs/result quantif.0",
+     "a": 3.77,
+     "b": 64.73,
+     "ratio": 17.15
+    },
+    {
+     "test": "plugins/e-acsl/tests/inductive/result fibo.0",
+     "a": 10.67,
+     "b": 40.02,
+     "ratio": 3.75
+    },
+    {
+     "test": "plugins/e-acsl/tests/inductive/result contrived.0",
+     "a": 3.64,
+     "b": 10.96,
+     "ratio": 3.01
+    },
+    {
+     "test": "plugins/e-acsl/tests/constructs/result functions.0",
+     "a": 6.03,
+     "b": 14.3,
+     "ratio": 2.37
+    }
+   ],
+   "failing": null,
+   "wall_seconds": {
+    "a": 201.8,
+    "b": 615.7,
+    "ratio": 3.051
+   }
+  },
+  "native_vs_fixed": {
+   "a": "native",
+   "b": "fixed",
+   "taken_on": "2026-12-15",
+   "tests": {
+    "a": 3337,
+    "b": 3337,
+    "common": 3337
+   },
+   "cpu_seconds": {
+    "a": 873.7,
+    "b": 865.9,
+    "ratio": 0.991
+   },
+   "watched_tests_cpu_seconds": {
+    "plugins/e-acsl/tests/constructs/result quantif.0": {
+     "a": 5.11,
+     "b": 4.25,
+     "ratio": 0.83
+    },
+    "plugins/e-acsl/tests/format/result printf.0": {
+     "a": 31.63,
+     "b": 32.34,
+     "ratio": 1.02
+    },
+    "plugins/e-acsl/tests/inductive/result fibo.0": {
+     "a": 14.24,
+     "b": 15.85,
+     "ratio": 1.11
+    }
+   },
+   "largest_ratios_among_tests_of_1s_or_more": [
+    {
+     "test": "tests/libc/result string_c_strchr.0",
+     "a": 1.02,
+     "b": 1.34,
+     "ratio": 1.31
+    },
+    {
+     "test": "plugins/e-acsl/tests/constructs/result functions.0",
+     "a": 7.47,
+     "b": 9.16,
+     "ratio": 1.23
+    },
+    {
+     "test": "plugins/e-acsl/tests/inductive/result contrived.0",
+     "a": 4.34,
+     "b": 5.19,
+     "ratio": 1.2
+    },
+    {
+     "test": "plugins/aorai/tests/ya/result serial.0",
+     "a": 1.33,
+     "b": 1.59,
+     "ratio": 1.19
+    },
+    {
+     "test": "plugins/eva/tests/mthread/result manysharedvars.1",
+     "a": 1.28,
+     "b": 1.44,
+     "ratio": 1.13
+    }
+   ],
+   "failing": {
+    "a": [
+     "tests/pretty_printing/result/annotations.0.exec.wtests"
+    ],
+    "b": [
+     "tests/pretty_printing/result/annotations.0.exec.wtests"
+    ],
+    "identical": true
+   },
+   "wall_seconds": {
+    "a": 252.0,
+    "b": 250.6,
+    "ratio": 0.994
+   }
+  }
+ },
+ "single_tests": {
+  "taken_on": "2026-12-15",
+  "runs": [
+   {
+    "tree": "native",
+    "test": "quantif",
+    "wall_seconds": 4.01,
+    "cpu_seconds": 4.0,
+    "maxrss_kb": 149792,
+    "minor_words": 593299903,
+    "major_words": 26889059,
+    "top_heap_words": 12181304,
+    "outputs_md5": "2d5b9901 21a43128"
+   },
+   {
+    "tree": "fixed",
+    "test": "quantif",
+    "wall_seconds": 4.3,
+    "cpu_seconds": 4.29,
+    "maxrss_kb": 159256,
+    "minor_words": 666288976,
+    "major_words": 30085790,
+    "top_heap_words": 13435411,
+    "outputs_md5": "2d5b9901 21a43128"
+   },
+   {
+    "tree": "native",
+    "test": "fibo",
+    "wall_seconds": 11.38,
+    "cpu_seconds": 11.36,
+    "maxrss_kb": 141540,
+    "minor_words": 1392913764,
+    "major_words": 25850725,
+    "top_heap_words": 11147726,
+    "outputs_md5": "70a3d4b6 6770574e"
+   },
+   {
+    "tree": "fixed",
+    "test": "fibo",
+    "wall_seconds": 14.99,
+    "cpu_seconds": 14.97,
+    "maxrss_kb": 142016,
+    "minor_words": 1914243413,
+    "major_words": 28047372,
+    "top_heap_words": 11291283,
+    "outputs_md5": "70a3d4b6 6770574e"
+   },
+   {
+    "tree": "native",
+    "test": "printf",
+    "wall_seconds": 27.02,
+    "cpu_seconds": 26.98,
+    "maxrss_kb": 203992,
+    "minor_words": 3812999101,
+    "major_words": 61815178,
+    "top_heap_words": 17291975,
+    "outputs_md5": "4363f683 1fd21bc6"
+   },
+   {
+    "tree": "fixed",
+    "test": "printf",
+    "wall_seconds": 28.4,
+    "cpu_seconds": 28.39,
+    "maxrss_kb": 211212,
+    "minor_words": 4626004664,
+    "major_words": 69072900,
+    "top_heap_words": 18265568,
+    "outputs_md5": "4363f683 1fd21bc6"
+   }
+  ],
+  "other_runs_of_printf": {
+   "note": "measured through dune exec, whose own memory hid that of frama-c; CPU seconds of runs one after the other, in this order",
+   "cpu_seconds": [
+    {
+     "tree": "native",
+     "cpu": 26.6
+    },
+    {
+     "tree": "fixed",
+     "cpu": 65.81
+    },
+    {
+     "tree": "fixed",
+     "cpu": 64.38
+    },
+    {
+     "tree": "native",
+     "cpu": 31.29
+    },
+    {
+     "tree": "fixed",
+     "cpu": 33.71
+    },
+    {
+     "tree": "fixed",
+     "cpu": 32.88
+    },
+    {
+     "tree": "native",
+     "cpu": 28.22
+    },
+    {
+     "tree": "fixed",
+     "cpu": 32.44
+    },
+    {
+     "tree": "native",
+     "cpu": 26.28
+    },
+    {
+     "tree": "fixed",
+     "cpu": 33.95
+    }
+   ],
+   "minor_words_of_the_last_five": [
+    4626154676,
+    3812902230,
+    4625325292,
+    3813490042,
+    4626383981
+   ]
+  }
+ }
+}
