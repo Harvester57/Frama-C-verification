@@ -458,128 +458,45 @@ Extract Inlined Constant IvalUnified.flt_floor_to_Z =>
 Extract Inlined Constant IvalUnified.flt_ceil_to_Z =>
   "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_ceil x))".
 
-(* SYMBOLIC_LOCS_CORE: 121 operations. *)
+(* SYMBOLIC_LOCS_CORE: the 34 values of the extracted module that a Frama-C file names
+   (dropin-integration/eva_plugins/verified_symbolic_locs/verified_symbolic_locs.ml):
+   29 SymLocApi operations and the SymLocTypes functions sym_expr_hash, aval_eqb,
+   zone_eqb, klist_eqb and bkt_eqb, which the adapter's hash-consing tables call. The
+   differential harness links symbolic_locs_diff_rocq.ml, extracted by ExtractDiff.v under
+   the same directives, which names every root of this file and adds the
+   97 operations no Frama-C file names (131 roots): the expression constructors and
+   accessors, the concrete semantics, the abstract values and zones, the lattice and
+   transfer functions without hash-consing, the _hc operations the adapter does not call,
+   and the _upstream variants. *)
 Extraction "symbolic_locs_core_rocq.ml"
-  SymLocApi.api_ty_int
-  SymLocApi.api_ty_float
-  SymLocApi.api_ty_ptr
-  SymLocApi.api_econst_int
-  SymLocApi.api_econst_float
-  SymLocApi.api_elvar
-  SymLocApi.api_elmem
-  SymLocApi.api_eaddrof
-  SymLocApi.api_eunop
-  SymLocApi.api_ebinop
-  SymLocApi.api_ecast
-  SymLocApi.api_is_lval
-  SymLocApi.api_expr_ty
-  SymLocApi.api_expr_is_volatile
-  SymLocApi.api_sym_expr_cmp
+  SymLocTypes.sym_expr_hash
+  SymLocTypes.aval_eqb
+  SymLocTypes.zone_eqb
+  SymLocTypes.klist_eqb
+  SymLocTypes.bkt_eqb
   SymLocApi.api_sym_expr_eqb
-  SymLocApi.api_sym_expr_hash
-  SymLocApi.api_key_vars
-  SymLocApi.api_conc_int
-  SymLocApi.api_conc_ptr
-  SymLocApi.api_conc_float
-  SymLocApi.api_conc_view
-  SymLocApi.api_wrap_int
-  SymLocApi.api_eval_unop
-  SymLocApi.api_eval_binop
-  SymLocApi.api_eval_cast
-  SymLocApi.api_conc_eq
-  SymLocApi.api_mem_make
-  SymLocApi.api_mem_write
-  SymLocApi.api_mem_kill
-  SymLocApi.api_mem_cell
-  SymLocApi.api_raw_eval
-  SymLocApi.api_eval_addr
-  SymLocApi.api_aval_int
-  SymLocApi.api_aval_ints
-  SymLocApi.api_aval_ptr
-  SymLocApi.api_aval_join
-  SymLocApi.api_aval_is_included
-  SymLocApi.api_aval_bases
   SymLocApi.api_zone_bottom
-  SymLocApi.api_zone_base
-  SymLocApi.api_zone_range
-  SymLocApi.api_zone_join
-  SymLocApi.api_zone_intersects
-  SymLocApi.api_zone_bases
   SymLocApi.api_top
   SymLocApi.api_empty
-  SymLocApi.api_find
-  SymLocApi.api_find_zone
-  SymLocApi.api_keys
-  SymLocApi.api_cardinal
-  SymLocApi.api_deps_of
-  SymLocApi.api_syn_of
-  SymLocApi.api_add_key
-  SymLocApi.api_remove_key
-  SymLocApi.api_kill
-  SymLocApi.api_remove_bases
-  SymLocApi.api_prune
-  SymLocApi.api_join
-  SymLocApi.api_widen
   SymLocApi.api_narrow
-  SymLocApi.api_is_included
   SymLocApi.api_entry
   SymLocApi.api_interesting_exp
-  SymLocApi.api_update
-  SymLocApi.api_assume
-  SymLocApi.api_extract
-  SymLocApi.api_store_value
-  SymLocApi.api_store_indeterminate
-  SymLocApi.api_assign
-  SymLocApi.api_logic_assign
-  SymLocApi.api_enter_scope
-  SymLocApi.api_leave_scope
-  SymLocApi.api_free
-  SymLocApi.api_overwrite
-  SymLocApi.api_start_call
-  SymLocApi.api_finalize_call
-  SymLocApi.api_filter
-  SymLocApi.api_rebuild
-  SymLocApi.api_reuse
-  SymLocApi.api_leave_scope_upstream
-  SymLocApi.api_free_upstream
-  SymLocApi.api_start_call_upstream
-  SymLocApi.api_finalize_call_upstream
-  SymLocApi.api_reuse_upstream
-  SymLocApi.api_widen_upstream
-  SymLocApi.api_hc_default
-  SymLocApi.api_add_key_hc
-  SymLocApi.api_remove_key_hc
-  SymLocApi.api_kill_hc
-  SymLocApi.api_remove_bases_hc
-  SymLocApi.api_prune_hc
-  SymLocApi.api_join_hc
-  SymLocApi.api_widen_hc
   SymLocApi.api_is_included_hc
   SymLocApi.api_update_hc
   SymLocApi.api_assume_hc
-  SymLocApi.api_store_value_hc
-  SymLocApi.api_store_indeterminate_hc
-  SymLocApi.api_assign_hc
   SymLocApi.api_assign_lval_hc
-  SymLocApi.api_logic_assign_hc
   SymLocApi.api_logic_assign_dispatch_hc
   SymLocApi.api_enter_scope_hc
   SymLocApi.api_leave_scope_hc
-  SymLocApi.api_free_hc
   SymLocApi.api_overwrite_hc
   SymLocApi.api_start_call_hc
   SymLocApi.api_finalize_call_hc
   SymLocApi.api_filter_hc
-  SymLocApi.api_rebuild_hc
   SymLocApi.api_reuse_hc
   SymLocApi.api_lower_cexp_tagged
   SymLocApi.api_lower_cexp
-  SymLocApi.api_lower_clval_tagged
   SymLocApi.api_lower_clval
   SymLocApi.api_zone_of_bit_entries
-  SymLocApi.api_state_cmp
-  SymLocApi.api_state_eqb
-  SymLocApi.api_state_hash
   SymLocApi.api_values_sorted
   SymLocApi.api_join_fast_hc
   SymLocApi.api_widen_fast_hc
