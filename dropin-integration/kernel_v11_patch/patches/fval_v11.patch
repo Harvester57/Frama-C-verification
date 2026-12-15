@@ -112,7 +112,7 @@ diff --git a/src/kernel/services/abstract_interp/float_interval.ml b/src/kernel/
  
    let abs prec a =
      with_prec prec ~native:(fun () -> Fc_native.abs prec a)
-@@ -1346,10 +1399,38 @@
+@@ -1346,11 +1399,39 @@
           | C.Bottom -> `Bottom
           | C.Value (l, r) -> `Value (of_c l, of_c r))
  
@@ -131,7 +131,7 @@ diff --git a/src/kernel/services/abstract_interp/float_interval.ml b/src/kernel/
      match prec_c src, prec_c dst with
      | Some s, Some d -> of_c_bottom (C.backward_cast s d (to_c a))
      | _ -> Fc_native.backward_cast ~src ~dst a
-+
+ 
 +  (* Exact single-rounding integer-to-float conversion (fixes #440 double
 +     rounding on Single precision). *)
 +  let cast_int_to_float prec min max =
@@ -141,16 +141,17 @@ diff --git a/src/kernel/services/abstract_interp/float_interval.ml b/src/kernel/
 +  let bits_of_float32_list a = C.bits_of_float32_list (to_c a)
 +  let bits_of_float64_list a = C.bits_of_float64_list (to_c a)
 +
++  (* Subdivision is defined on binary32/binary64 only, as in Fc_native
++     (see Value/Value#105): there is no native fallback to reach. *)
 +  let subdivide prec a =
-+    assert (prec = Float_sig.Single || prec = Float_sig.Double);
-+    with_prec prec ~native:(fun () -> Fc_native.subdivide prec a)
-+      (fun p ->
-+         match C.subdivide p (to_c a) with
-+         | None -> raise Abstract_interp.Can_not_subdiv
-+         | Some (i1, i2) -> of_c i1, of_c i2)
- 
++    let p = match prec_c prec with Some p -> p | None -> assert false in
++    match C.subdivide p (to_c a) with
++    | None -> raise Abstract_interp.Can_not_subdiv
++    | Some (i1, i2) -> of_c i1, of_c i2
++
    (* BuiltinsFloat_core: binary64 only. The C library function is an
       argument of the verified transformer; the host libm (OCaml's Float
+      functions are the C ones) is passed, as in builtins-float-verified. *)
 diff --git a/src/kernel/services/abstract_interp/fval.ml b/src/kernel/services/abstract_interp/fval.ml
 --- a/src/kernel/services/abstract_interp/fval.ml
 +++ b/src/kernel/services/abstract_interp/fval.ml
