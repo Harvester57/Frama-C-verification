@@ -61,7 +61,7 @@ index 925a996..1989306 100644
      begin
        add_write env lv tgt ;
 diff --git a/plugins/region/src/code.ml b/plugins/region/src/code.ml
-index eb4c31e..78ff219 100644
+index eb4c31e..34bf3e7 100644
 --- a/plugins/region/src/code.ml
 +++ b/plugins/region/src/code.ml
 @@ -53,7 +53,14 @@ and add_exp (m: map) (s:stmt) (e:exp) : value =
@@ -99,13 +99,12 @@ index eb4c31e..78ff219 100644
  
    | CastE(t,p) ->
      begin
-@@ -261,12 +274,115 @@ and add_block ~map ~kf ~result b =
+@@ -261,12 +274,114 @@ and add_block ~map ~kf ~result b =
  (* --- Function                                                           --- *)
  (* -------------------------------------------------------------------------- *)
  
-+(* Verified drop-in (WpRegionWhy3_core, issues #284 & #285):
-+   - #285: seed Region analysis with global pointer/compound initializers
-+     verified via Wp_region_why3_core_rocq.api_region_may_alias.
++(* fix informed by a verified model (WpRegionWhy3_core, #284 & #285):
++   - #285: seed Region analysis with global pointer/compound initializers.
 +   - #284: unify pointee regions of pointer formal parameters unless an
 +     explicit \separated precondition forbids aliasing. *)
 +let rec init_has_addr = function
@@ -215,7 +214,7 @@ index eb4c31e..78ff219 100644
    begin
      try
        let spec = Annotations.funspec kf in
-@@ -279,6 +395,7 @@ let compute kf =
+@@ -279,6 +394,7 @@ let compute kf =
        add_block ~map ~kf ~result decl.sbody ;
      with Kernel_function.No_Definition -> ()
    end ;

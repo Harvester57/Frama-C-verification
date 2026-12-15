@@ -652,7 +652,7 @@ index 3fd492c77f..a98a071646 100644
      in
      e, adata, env
 diff --git a/plugins/e-acsl/src/code_generator/loops.ml b/plugins/e-acsl/src/code_generator/loops.ml
-index 89b8522e5e..df02a8264a 100644
+index 89b8522e5e..e6ec9527d8 100644
 --- a/plugins/e-acsl/src/code_generator/loops.ml
 +++ b/plugins/e-acsl/src/code_generator/loops.ml
 @@ -327,18 +327,36 @@ let rec mk_nested_loops ~loc mk_innermost_block kf env lscope_vars =
@@ -663,7 +663,7 @@ index 89b8522e5e..df02a8264a 100644
 -    let guard =
 +       to avoid the extra addition (relevant when computing with GMP).
 +       Deep-copy the bound and coerce both guard operands to counter [ctx]
-+       as verified by Frama_c_verified_v5_cores.Eacsl_core_rocq.quantif_guard_types. *)
++       (fix informed by a verified model (Eacsl_core, #186)). *)
 +    let rec deep_copy_preserving_at t =
 +      match t.term_node with
 +      | Tat _ -> t

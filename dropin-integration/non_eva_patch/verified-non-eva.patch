@@ -224,15 +224,15 @@ index c3e940c10d..88006edbe7 100644
      let q = F.p_not p in
      fd#set_title "Compute (split)" ;
 diff --git a/plugins/wp/src/TacLemma.ml b/plugins/wp/src/TacLemma.ml
-index 7d0ee89e98..073777e178 100644
+index 7d0ee89e98..59560c0f28 100644
 --- a/plugins/wp/src/TacLemma.ml
 +++ b/plugins/wp/src/TacLemma.ml
 @@ -68,6 +68,10 @@ type env = {
  
  type lemma = Definitions.dlemma Tactical.named
  
-+(* Verified drop-in (WpVc_core, issue #235): track current lemma goal to block
-+   circular self-application via Wp_vc_core_rocq.api_tac_lemma. *)
++(* fix informed by a verified model (WpVc_core, #235): track current lemma
++   goal to block circular self-application. *)
 +let current_goal_lemma : string option ref = ref None
 +
  let find thm = named (Definitions.find_name thm)
