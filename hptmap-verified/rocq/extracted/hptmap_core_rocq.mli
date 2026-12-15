@@ -107,14 +107,9 @@ val pt_map : ('a1 -> 'a2) -> 'a1 ptree -> 'a2 ptree
 
 val pt_fold : (Zarith_shim.z -> 'a1 -> 'a2 -> 'a2) -> 'a1 ptree -> 'a2 -> 'a2
 
-val pt_fold_rev :
-  (Zarith_shim.z -> 'a1 -> 'a2 -> 'a2) -> 'a1 ptree -> 'a2 -> 'a2
-
 val pt_cardinal : 'a1 ptree -> int
 
 val pt_min_binding : 'a1 ptree -> (Zarith_shim.z * 'a1) option
-
-val pt_max_binding : 'a1 ptree -> (Zarith_shim.z * 'a1) option
 
 val pt_of_list_hc :
   ('a1 ptree -> 'a1 ptree) -> (Zarith_shim.z * 'a1) list -> 'a1 ptree

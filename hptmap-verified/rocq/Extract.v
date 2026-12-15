@@ -298,14 +298,12 @@ Extraction "hptmap_core_rocq.ml"
   HptTree.pt_remove_hc
   HptTree.pt_replace_hc
   HptTreeOps.pt_min_binding
-  HptTreeOps.pt_max_binding
   HptTreeOps.pt_filter_hc
   HptTreeOps.pt_filter_map_hc
   HptTreeOps.pt_map
   HptTreeOps.pt_map_hc
   HptTreeOps.pt_mapi
   HptTreeOps.pt_fold
-  HptTreeOps.pt_fold_rev
   HptTreeOps.pt_cardinal
   HptTreeOps.pt_of_list_hc
   HptCombine.pt_merge_hc

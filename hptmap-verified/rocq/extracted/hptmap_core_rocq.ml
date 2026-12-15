@@ -332,15 +332,6 @@ let rec pt_fold f t acc =
   | Leaf (k, v) -> f k v acc
   | Branch (_, _, l, r) -> pt_fold f r (pt_fold f l acc)
 
-(** val pt_fold_rev :
-    (Zarith_shim.z -> 'a1 -> 'a2 -> 'a2) -> 'a1 ptree -> 'a2 -> 'a2 **)
-
-let rec pt_fold_rev f t acc =
-  match t with
-  | Empty -> acc
-  | Leaf (k, v) -> f k v acc
-  | Branch (_, _, l, r) -> pt_fold_rev f l (pt_fold_rev f r acc)
-
 (** val pt_cardinal : 'a1 ptree -> int **)
 
 let rec pt_cardinal = function
@@ -354,13 +345,6 @@ let rec pt_min_binding = function
 | Empty -> None
 | Leaf (k, v) -> Some (k, v)
 | Branch (_, _, l, _) -> pt_min_binding l
-
-(** val pt_max_binding : 'a1 ptree -> (Zarith_shim.z * 'a1) option **)
-
-let rec pt_max_binding = function
-| Empty -> None
-| Leaf (k, v) -> Some (k, v)
-| Branch (_, _, _, r) -> pt_max_binding r
 
 (** val pt_of_list_hc :
     ('a1 ptree -> 'a1 ptree) -> (Zarith_shim.z * 'a1) list -> 'a1 ptree **)

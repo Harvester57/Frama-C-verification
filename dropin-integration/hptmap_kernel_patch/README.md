@@ -2,7 +2,7 @@
 
 Routes Frama-C `35.0~~dev` (`framac-dropin-src:local`, commit `438c6df4c2`) kernel Patricia maps and sets (`src/lib/utils/hptmap.ml` and `src/lib/utils/hptset.ml`) through the Rocq-verified `Hptmap_core` ([`../../hptmap-verified/`](../../hptmap-verified/README.md)) using canonical node trees (`TEmpty | TLeaf | TBranch`), per-project `State_builder.Hashconsing_tbl` (`PatriciaHashconsTbl`), and per-call frames in which `intern_core` resolves the children of every node an extracted `*_hc` function builds, without hashing raw trees.
 
-Trusted computing base boundaries, symbol routing (`52` `Hptmap_core_rocq` symbols), `Obj.repr` reduction (`5` checks / `10` calls -> `2` checks / `4` calls via explicit typed `Has_comp` and typed `symmetric_binary_predicate` dispatch), and `rehash_ref` / adapter assumptions are documented in [`./TCB_AUDIT.md`](./TCB_AUDIT.md).
+Trusted computing base boundaries, symbol routing (`50` `Hptmap_core_rocq` symbols), `Obj.repr` reduction (`5` checks / `10` calls -> `2` checks / `4` calls via explicit typed `Has_comp` and typed `symmetric_binary_predicate` dispatch), and `rehash_ref` / adapter assumptions are documented in [`./TCB_AUDIT.md`](./TCB_AUDIT.md).
 
 ## Summary Metrics
 
@@ -10,15 +10,15 @@ All results below were produced offline (`--network=none`) inside `framac-dropin
 
 | Gate / Metric | Result | Evidence |
 | :--- | :--- | :--- |
-| Upstream patch surface | `src/lib/utils/hptmap.ml` (`+1,043/-1,138`; `0` `Obj.magic`, `0` `assert false`, `2` `Obj.repr` checks / `4` calls), `src/lib/utils/hptset.ml` (`+3/-2`), `src/lib/dune` (`+1/-1`) | [`./patches/hptmap_kernel.patch`](./patches/hptmap_kernel.patch) |
+| Upstream patch surface | `src/lib/utils/hptmap.ml` (`+1,053/-1,137`; `0` `Obj.magic`, `0` `assert false`, `2` `Obj.repr` checks / `4` calls), `src/lib/utils/hptset.ml` (`+3/-2`), `src/lib/dune` (`+1/-1`) | [`./patches/hptmap_kernel.patch`](./patches/hptmap_kernel.patch) |
 | Verified OCaml library | `frama-c.verified_hptmap_kernel` (`0` collisions with `kernel`/`non_eva`/`v4`/`v5`) | [`./verified_hptmap_kernel.dune`](./verified_hptmap_kernel.dune) |
-| Composition (standalone) | Clean apply, build (`76.5s` at `-j 4`), `dune runtest src/lib`, `0` cross-layer overlaps outside `src/lib/dune` | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
+| Composition (standalone) | Clean apply, build (`74.6s` at `-j 4`), `dune runtest src/lib`, `0` cross-layer overlaps outside `src/lib/dune` | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
 | Composition (Unified v5), previous adapter | Clean apply, build (`74.1s` v5+hptmap), `dune runtest src/lib`, defects `4/4`, controls `4/4`, stresses `5/5` | [`./hptmap_kernel_report.json`](./hptmap_kernel_report.json) |
 | Live Frama-C defects fixed | `4/4` (`HPT-01`..`HPT-04`, GitHub `#416`--`#419`) reproduced on vanilla, fixed standalone | [`./reproducers/hptmap_kernel_suite.ml`](./reproducers/hptmap_kernel_suite.ml) |
 | Paired controls | `4/4` passing on vanilla and standalone patched (`0` regressions) | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
-| Runtime, canonical-subtree & GC stress suites | `5/5` passing (`Project.copy`/marshalling/`rehash`/cross-project isolation, `Datatype` laws, OR+XOR 25k-tree GC stress `delta=-1,530 w`, canonical `fold2`/`binary_predicate` subtrees & `O(log N)` comp scaling `1.045x`, callbacks) | [`./reproducers/hptmap_kernel_suite.ml`](./reproducers/hptmap_kernel_suite.ml) |
-| Upstream `ptests` (11 kernel/Eva/WP suites) | `1888 / 1888` byte-for-byte identical, `0` unexpected regressions (`exit 0`, `87.5s` patched vs `99.2s` native at `-j 4`) | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json), [`./ptests_classification.json`](./ptests_classification.json) |
-| Real upstream Eva workloads (8 benchmarks, 5 reps) | Geomean **`0.910x`** wall median / **`0.909x`** CPU median / **`0.951x`** wall min (`<= 1.10x` target), `0` alarm mismatches; previous adapter **`1.033x`** CPU | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
+| Runtime, canonical-subtree & GC stress suites | `5/5` passing (`Project.copy`/marshalling/`rehash`/cross-project isolation, `Datatype` laws, OR+XOR 25k-tree GC stress `delta=-1,530 w`, canonical `fold2`/`binary_predicate` subtrees & `O(log N)` comp scaling `1.024x`, callbacks) | [`./reproducers/hptmap_kernel_suite.ml`](./reproducers/hptmap_kernel_suite.ml) |
+| Upstream `ptests` (11 kernel/Eva/WP suites) | `1888 / 1888` byte-for-byte identical, `0` unexpected regressions (`exit 0`, `93.1s` patched vs `87.1s` native at `-j 4`) | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json), [`./ptests_classification.json`](./ptests_classification.json) |
+| Real upstream Eva workloads (8 benchmarks, 5 reps) | Geomean **`1.128x`** wall median / **`1.128x`** CPU median / **`1.137x`** wall min (`<= 1.10x` target: **report status `failed`**), `0` alarm mismatches; previous adapter **`1.033x`** CPU | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
 | `ptests` CPU against native Hptmap (`72` suites incl. E-ACSL, `3,337` tests, `-j 4`) | `0.991x` (`865.9s` / `873.7s`), wall `0.994x`; previous adapter `1.828x` CPU, `3.051x` wall | [`./perf/hptmap_perf_ab.json`](./perf/hptmap_perf_ab.json) |
 
 ## Live Defects Eliminated (`4/4`) & Paired Controls (`4/4`)
@@ -74,20 +74,22 @@ Run directly ([`./perf/single_test_ab.sh`](./perf/single_test_ab.sh)), the three
 
 Upstream benchmarks run 5 timed iterations after 1 warmup; synthetic stress benchmarks run 3 timed iterations after 1 warmup. Alarm line counts and exit codes are compared for all 10 workloads.
 
+The run recorded below ended with report status `failed`: its upstream geomeans exceed the `<= 1.10x` gate. The native and patched workloads run one after the other, not interleaved, and other containers shared the host during this run.
+
 | Workload | Kind | Vanilla Med (s) | Patched Med (s) | Wall Ratio | Wall Min Ratio | CPU Ratio | Alarms (Van / Pat) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `CruiseControl` | upstream | `0.9607` | `0.9901` | `1.031x` | `1.024x` | `1.029x` | `17 / 17` |
-| `recursion` | upstream | `0.3576` | `0.3207` | `0.897x` | `0.931x` | `0.896x` | `50 / 50` |
-| `octagons_domains` | upstream | `0.4194` | `0.3421` | `0.816x` | `0.926x` | `0.816x` | `24 / 24` |
-| `auto_loop_unroll` | upstream | `0.7089` | `0.6529` | `0.921x` | `1.006x` | `0.920x` | `36 / 36` |
-| `logic` | upstream | `0.3884` | `0.3073` | `0.791x` | `0.829x` | `0.790x` | `79 / 79` |
-| `taint` | upstream | `0.3009` | `0.2897` | `0.963x` | `1.005x` | `0.962x` | `23 / 23` |
-| `gauges` | upstream | `0.4542` | `0.4039` | `0.889x` | `0.890x` | `0.891x` | `37 / 37` |
-| `behaviors2` | upstream | `0.3083` | `0.3079` | `0.999x` | `1.019x` | `0.998x` | `7 / 7` |
-| `eva_workload_bench_slevel40` | synthetic stress | `3.8841` | `4.3646` | `1.124x` | `1.161x` | `1.122x` | `7 / 7` |
-| `eva_workload_bench_p3` | synthetic stress | `11.6492` | `12.7726` | `1.096x` | `1.124x` | `1.096x` | `2 / 2` |
-| **Upstream Geomean (8 real Eva workloads)** | **upstream** | -- | -- | **`0.910x`** | **`0.951x`** | **`0.909x`** | **`0` mismatches** |
-| **All-10 Geomean** | **all** | -- | -- | **`0.947x`** | -- | **`0.946x`** | **`0` mismatches** |
+| `CruiseControl` | upstream | `0.8089` | `0.9356` | `1.157x` | `1.152x` | `1.156x` | `17 / 17` |
+| `recursion` | upstream | `0.3092` | `0.3111` | `1.006x` | `1.018x` | `1.006x` | `50 / 50` |
+| `octagons_domains` | upstream | `0.3112` | `0.3484` | `1.120x` | `1.190x` | `1.120x` | `24 / 24` |
+| `auto_loop_unroll` | upstream | `0.5248` | `0.6234` | `1.188x` | `1.206x` | `1.188x` | `36 / 36` |
+| `logic` | upstream | `0.2615` | `0.3001` | `1.148x` | `1.141x` | `1.150x` | `79 / 79` |
+| `taint` | upstream | `0.2449` | `0.2685` | `1.096x` | `1.097x` | `1.092x` | `23 / 23` |
+| `gauges` | upstream | `0.3439` | `0.3946` | `1.147x` | `1.166x` | `1.147x` | `37 / 37` |
+| `behaviors2` | upstream | `0.2578` | `0.3027` | `1.174x` | `1.137x` | `1.174x` | `7 / 7` |
+| `eva_workload_bench_slevel40` | synthetic stress | `3.0954` | `4.2616` | `1.377x` | `1.389x` | `1.377x` | `7 / 7` |
+| `eva_workload_bench_p3` | synthetic stress | `8.0787` | `16.3976` | `2.030x` | `1.746x` | `2.027x` | `2 / 2` |
+| **Upstream Geomean (8 real Eva workloads)** | **upstream** | -- | -- | **`1.128x`** | **`1.137x`** | **`1.128x`** | **`0` mismatches** |
+| **All-10 Geomean** | **all** | -- | -- | **`1.220x`** | -- | **`1.220x`** | **`0` mismatches** |
 
 With the previous adapter, [`./hptmap_kernel_report.json`](./hptmap_kernel_report.json) gave upstream geomeans of `1.033x` wall, `1.060x` wall min and `1.033x` CPU.
 
@@ -97,10 +99,10 @@ Per-operation times of the suite's microbenchmark, vanilla against patched in th
 
 | `N` (mutated) | `join_nocache` (van / pat, ratio) | `join_cached` (van / pat, ratio) | `find_16` (van / pat, ratio) | `add` (van / pat, ratio) | `add_comp_false` (van / pat, ratio) | `set_union` (van / pat, ratio) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `64` (`1`) | `0.309 / 1.014 us` (`3.282x`) | `0.018 / 0.017 us` (`0.944x`) | `0.228 / 1.966 us` (`8.623x`) | `0.431 / 1.113 us` (`2.582x`) | `0.271 / 1.168 us` (`4.310x`) | `0.017 / 0.017 us` (`1.000x`) |
-| `256` (`2`) | `0.731 / 2.491 us` (`3.408x`) | `0.019 / 0.016 us` (`0.842x`) | `0.246 / 2.703 us` (`10.988x`) | `0.335 / 1.498 us` (`4.472x`) | `0.348 / 1.540 us` (`4.425x`) | `0.019 / 0.017 us` (`0.895x`) |
-| `1024` (`10`) | `3.749 / 13.241 us` (`3.532x`) | `0.019 / 0.016 us` (`0.842x`) | `0.284 / 3.154 us` (`11.106x`) | `0.429 / 1.849 us` (`4.310x`) | `0.493 / 1.895 us` (`3.844x`) | `0.019 / 0.017 us` (`0.895x`) |
-| `4096` (`40`) | `20.049 / 58.366 us` (`2.911x`) | `0.017 / 0.017 us` (`1.000x`) | `0.311 / 3.800 us` (`12.219x`) | `0.533 / 2.467 us` (`4.629x`) | `0.533 / 2.157 us` (`4.047x`) | `0.018 / 0.015 us` (`0.833x`) |
+| `64` (`1`) | `0.309 / 1.015 us` (`3.285x`) | `0.017 / 0.017 us` (`1.000x`) | `0.213 / 1.932 us` (`9.070x`) | `0.274 / 1.122 us` (`4.095x`) | `0.282 / 1.176 us` (`4.170x`) | `0.019 / 0.016 us` (`0.842x`) |
+| `256` (`2`) | `0.728 / 2.456 us` (`3.374x`) | `0.019 / 0.019 us` (`1.000x`) | `0.237 / 2.505 us` (`10.570x`) | `0.333 / 1.430 us` (`4.294x`) | `0.345 / 1.485 us` (`4.304x`) | `0.018 / 0.018 us` (`1.000x`) |
+| `1024` (`10`) | `3.752 / 12.914 us` (`3.442x`) | `0.017 / 0.016 us` (`0.941x`) | `0.274 / 3.142 us` (`11.467x`) | `0.407 / 1.796 us` (`4.413x`) | `0.411 / 1.855 us` (`4.513x`) | `0.018 / 0.017 us` (`0.944x`) |
+| `4096` (`40`) | `18.206 / 57.131 us` (`3.138x`) | `0.017 / 0.017 us` (`1.000x`) | `0.307 / 3.653 us` (`11.899x`) | `0.534 / 2.124 us` (`3.978x`) | `0.520 / 2.186 us` (`4.204x`) | `0.018 / 0.030 us` (`1.667x`) |
 
 ## Usage & Offline Reproduction
 

@@ -1,5 +1,5 @@
 diff --git a/src/lib/utils/hptmap.ml b/src/lib/utils/hptmap.ml
-index 138d44d813..3e3a2a3237 100644
+index 138d44d813..0d4fafa690 100644
 --- a/src/lib/utils/hptmap.ml
 +++ b/src/lib/utils/hptmap.ml
 @@ -11,6 +11,24 @@
@@ -339,7 +339,7 @@ index 138d44d813..3e3a2a3237 100644
  
    let compare =
      if Key.compare == Datatype.undefined
-@@ -189,209 +238,138 @@ module Shape(Key: Id_Datatype) = struct
+@@ -189,209 +238,149 @@ module Shape(Key: Id_Datatype) = struct
        ~format:"@[<v 3>{[ %t ]}@]" ~sep:"@ " ~item:"%a -> @[%a@]"
        Key.pretty pretty_value fmt (to_seq tree)
  
@@ -465,26 +465,30 @@ index 138d44d813..3e3a2a3237 100644
 -    in
 -    find htr
 +    H.pt_mem (key_z key) (core_of htr)
++
++  let min_binding t =
++    match H.pt_min_binding (core_of t) with
++    | Some (_, ld) -> (ld.lk, ld.lv)
++    | None -> raise Not_found
  
 -  let rec min_binding t =
 -    match t with
 -    | Empty -> raise Not_found
 -    | Branch (_,_,left,_,_) -> min_binding left
 -    | Leaf (key, data, _) -> key, data
-+  let min_binding t =
-+    match H.pt_min_binding (core_of t) with
-+    | Some (_, ld) -> (ld.lk, ld.lv)
-+    | None -> raise Not_found
++  (* No Frama-C module calls max_binding: it stays a native traversal and
++     pt_max_binding is extracted by ExtractDiff.v only. *)
++  let rec max_binding_raw = function
++    | H.Empty -> raise Not_found
++    | H.Leaf (_, ld) -> (ld.lk, ld.lv)
++    | H.Branch (_, _, _, tree1) -> max_binding_raw tree1
  
 -  let rec max_binding t =
 -    match t with
 -    | Empty -> raise Not_found
 -    | Branch (_,_,_,right,_) -> max_binding right
 -    | Leaf (key, data, _) -> key, data
-+  let max_binding t =
-+    match H.pt_max_binding (core_of t) with
-+    | Some (_, ld) -> (ld.lk, ld.lv)
-+    | None -> raise Not_found
++  let max_binding t = max_binding_raw (core_of t)
  
    let iter = iter
  
@@ -515,15 +519,6 @@ index 138d44d813..3e3a2a3237 100644
 -      fold f tree1 (fold f tree0 accu)
 -
 -  let rec fold_rev f m accu =
--    match m with
--    | Empty ->
--      accu
--    | Leaf (key, data, _) ->
--      f key data accu
--    | Branch (_, _, tree0, tree1, _) ->
--      fold_rev f tree0 (fold_rev f tree1 accu)
--
--  let rec to_seq m () =
 +  let rec exists_raw f = function
 +    | H.Empty -> false
 +    | H.Leaf (_, ld) -> f ld.lk ld.lv
@@ -534,8 +529,23 @@ index 138d44d813..3e3a2a3237 100644
 +  let fold f m accu =
 +    H.pt_fold (fun _ ld acc -> f ld.lk ld.lv acc) (core_of m) accu
 +
-+  let fold_rev f m accu =
-+    H.pt_fold_rev (fun _ ld acc -> f ld.lk ld.lv acc) (core_of m) accu
++  (* No Frama-C module calls fold_rev: it stays a native traversal and
++     pt_fold_rev is extracted by ExtractDiff.v only. *)
++  let rec fold_rev_raw f m accu =
+     match m with
+-    | Empty ->
+-      accu
+-    | Leaf (key, data, _) ->
+-      f key data accu
+-    | Branch (_, _, tree0, tree1, _) ->
+-      fold_rev f tree0 (fold_rev f tree1 accu)
+-
+-  let rec to_seq m () =
++    | H.Empty -> accu
++    | H.Leaf (_, ld) -> f ld.lk ld.lv accu
++    | H.Branch (_, _, tree0, tree1) -> fold_rev_raw f tree0 (fold_rev_raw f tree1 accu)
++
++  let fold_rev f m accu = fold_rev_raw f (core_of m) accu
 +
 +  let rec to_seq_core m () =
      match m with
@@ -573,12 +583,12 @@ index 138d44d813..3e3a2a3237 100644
 -    | _ -> false
 +    | PersistentCache _ -> true
 +    | TemporaryCache _ | NoCache -> false
-+
+ 
+-  let make_unary_cache (type v result) empty name cache =
 +  let get_cache_name = function
 +    | PersistentCache name | TemporaryCache name -> name
 +    | NoCache -> ""
- 
--  let make_unary_cache (type v result) empty name cache =
++
 +  let clear_caches_list = ref []
 +  let register_clear_cache f = clear_caches_list := f :: !clear_caches_list
 +  let clear_caches () = List.iter (fun f -> f ()) !clear_caches_list
@@ -653,7 +663,7 @@ index 138d44d813..3e3a2a3237 100644
        end in
        let clear_cache, merge_cache =
          match kind with
-@@ -414,190 +392,230 @@ module Shape(Key: Id_Datatype) = struct
+@@ -414,190 +403,230 @@ module Shape(Key: Id_Datatype) = struct
    let cached_fold ~cache ~f ~joiner ~empty =
      let cache_merge = make_unary_cache empty "cached_fold" cache in
      let rec compute t = cache_merge traverse t
@@ -859,7 +869,8 @@ index 138d44d813..3e3a2a3237 100644
 +      | H.Branch (_, _, l, r) ->
 +        if is_univ then eval_left_plain l && eval_left_plain r
 +        else eval_left_plain l || eval_left_plain r
-+    in
+     in
+-    aux'
 +    let eval_top =
 +      match fast_mode with
 +      | FC_Inclusion dfc ->
@@ -910,8 +921,7 @@ index 138d44d813..3e3a2a3237 100644
 +          in
 +          H.pt_binary_predicate mode decide_fast_core decide_both_core
 +            eval_left eval_right (core_of s) (core_of t)
-     in
--    aux'
++    in
 +    (* [H.pt_binary_predicate] consults [decide_fast] on the roots first. *)
 +    fun s t -> top_cache eval_top s t
  
@@ -1009,7 +1019,7 @@ index 138d44d813..3e3a2a3237 100644
      (Info: Info with type key := Key.t
                   and type v := V.t)
  =
-@@ -605,24 +623,41 @@ struct
+@@ -605,24 +634,41 @@ struct
  
    include Shape (Key)
    type v = V.t
@@ -1025,15 +1035,15 @@ index 138d44d813..3e3a2a3237 100644
 +  let has_compositional_bool = Has_comp.has_compositional_bool
 +
 +  let empty = if empty_comp then empty_tree_true else empty_tree_false
-+
-+  let mk_leaf_val k v =
-+    let b = if has_compositional_bool then Compositional_bool.leaf k v else false in
-+    let lt = Tag_comp.encode (alloc_tag ()) b empty_comp in
-+    leaf_val k v lt (H.encode_key (key_z k))
  
 -  let rec pretty_debug fmt = function
 -    | Empty -> Format.fprintf fmt "Empty"
 -    | Leaf (k, v, comp) as t ->
++  let mk_leaf_val k v =
++    let b = if has_compositional_bool then Compositional_bool.leaf k v else false in
++    let lt = Tag_comp.encode (alloc_tag ()) b empty_comp in
++    leaf_val k v lt (H.encode_key (key_z k))
++
 +  let compositional_bool (t : t) : bool = Tag_comp.get_comp (tag_of t)
 +
 +  let rec pretty_debug_raw fmt = function
@@ -1062,7 +1072,7 @@ index 138d44d813..3e3a2a3237 100644
  
    let compare =
      if V.compare == Datatype.undefined
-@@ -635,37 +670,84 @@ struct
+@@ -635,37 +681,84 @@ struct
  
    let pretty = pretty V.pretty
  
@@ -1082,6 +1092,13 @@ index 138d44d813..3e3a2a3237 100644
 -      let tag = !current_tag in
 -      incr current_tag;
 -      Tag_comp.encode tag b
+-    in
+-    (* If required, add the empty map to the initial values, as it is always
+-       exported by the functor at Caml link-time. *)
+-    let initial_values =
+-      if List.mem [] Info.initial_values
+-      then Info.initial_values
+-      else [] :: Info.initial_values
 +  let hash_leaf_val (ld : (Key.t, V.t) leaf_val) : int =
 +    Key.id ld.lk + 547 * V.hash ld.lv
 +
@@ -1104,13 +1121,6 @@ index 138d44d813..3e3a2a3237 100644
 +          (Tag_comp.get_comp (tag_of tr))
 +      else false
      in
--    (* If required, add the empty map to the initial values, as it is always
--       exported by the functor at Caml link-time. *)
--    let initial_values =
--      if List.mem [] Info.initial_values
--      then Info.initial_values
--      else [] :: Info.initial_values
--    in
 -    List.map
 -      (function [k,v] -> Leaf (k, v, tc k v)
 -              | [] -> Empty
@@ -1176,7 +1186,7 @@ index 138d44d813..3e3a2a3237 100644
  
    module D =
      Datatype.Make_with_collections
-@@ -673,22 +755,37 @@ struct
+@@ -673,22 +766,37 @@ struct
          type t = hptmap
          let name = "(" ^ Key.datatype_name ^ ", " ^ V.datatype_name ^ ") ptmap"
          open Structural_descr
@@ -1223,7 +1233,7 @@ index 138d44d813..3e3a2a3237 100644
          let compare = compare
          let hash = hash_generic
          let rehash =
-@@ -707,29 +804,10 @@ struct
+@@ -707,29 +815,10 @@ struct
      State_builder.Hashconsing_tbl
        (struct
          include D
@@ -1257,7 +1267,7 @@ index 138d44d813..3e3a2a3237 100644
        end)
        (struct
          let name = Type.name ty ^ " hashconsing table"
-@@ -739,705 +817,532 @@ struct
+@@ -739,705 +828,532 @@ struct
  
    let self = PatriciaHashconsTbl.self
  
@@ -1573,18 +1583,7 @@ index 138d44d813..3e3a2a3237 100644
 -    let replace_empty () = match f None with
 -      | None -> raise Unchanged
 -      | Some d -> wrap_Leaf k d
-+    let f' = function
-+      | None ->
-+        (match f None with
-+         | None -> None
-+         | Some v -> Some (mk_leaf_val k v))
-+      | Some ld ->
-+        (match f (Some ld.lv) with
-+         | None -> None
-+         | Some v ->
-+           if v == ld.lv then Some ld
-+           else Some (mk_leaf_val ld.lk v))
-     in
+-    in
 -    let rec add t =
 -      match t with
 -      | Empty -> replace_empty ()
@@ -1607,7 +1606,18 @@ index 138d44d813..3e3a2a3237 100644
 -        else
 -          let new_leaf = replace_empty () in
 -          join id new_leaf p t
--    in
++    let f' = function
++      | None ->
++        (match f None with
++         | None -> None
++         | Some v -> Some (mk_leaf_val k v))
++      | Some ld ->
++        (match f (Some ld.lv) with
++         | None -> None
++         | Some v ->
++           if v == ld.lv then Some ld
++           else Some (mk_leaf_val ld.lk v))
+     in
 -    try add m
 -    with Unchanged -> m
 -
@@ -1817,13 +1827,7 @@ index 138d44d813..3e3a2a3237 100644
 -        fun p m u orig_u v orig_v orig_tree ->
 -          if u == Empty then v else if v == Empty then u
 -          else rewrap p m u orig_u v orig_v orig_tree
-+    let compute =
-+      run1
-+        (H.pt_map_hc intern_core
-+           (fun ld ->
-+              let v' = f ld.lk ld.lv in
-+              if v' == ld.lv then ld else mk_leaf_val ld.lk v'))
-     in
+-    in
 -    (* Join two distinct branches. If the merge is increasing, we don't need to
 -       test their emptiness. *)
 -    let rejoin =
@@ -1832,7 +1836,13 @@ index 138d44d813..3e3a2a3237 100644
 -        fun p u q v ->
 -          if u == Empty then v else if v == Empty then u
 -          else join p u q v
--    in
++    let compute =
++      run1
++        (H.pt_map_hc intern_core
++           (fun ld ->
++              let v' = f ld.lk ld.lv in
++              if v' == ld.lv then ld else mk_leaf_val ld.lk v'))
+     in
 -    (* Called when one of the trees is a leaf [leaf] binding [key] to [data];
 -       the other side is [tree].
 -       [right] is true if the leaf come from the right tree. *)
