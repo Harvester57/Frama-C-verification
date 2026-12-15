@@ -25,7 +25,7 @@ Registered as `verified-equality` with `Eva.Domain.register_functor`, priority 9
 - **Weak hash-consing & O(1) Datatype (`Make_hc`, `Sym_hc`, `Zone_hc`, `Make_ptree_hc`, `Eqs_hc`, `Dep_hc`, `Rev_hc`, `equal_state`, `cmp_state`, `hash_state`, `rehash_state`):** `HptmapVerified` Patricia nodes (`eds_eqs`, `eds_deps`, `eds_rev`) and pure Zarith-only leaves (`sym_expr`, `zone`) are hash-consed via `Weak.Make` with lazy `Ephemeron.K1` unique integer tags and allocation-free O(1) `node_hash`. `equal_state`, `cmp_state`, and `hash_state` operate in O(1) directly on the canonical tags of `(eds_eqs, eds_deps, eds_modified)`, deliberately ignoring the derived `eds_rev` index so harmless stale index entries never affect Datatype consistency. `Sym_hc` compares IEEE-754 float bit patterns via `api_sym_expr_eqb`, strictly keeping `-0.0 <> +0.0` (`#117`). `Internal` sets `copy = Datatype.identity` and `rehash = rehash_state` (bottom-up `intern_rec` across `eds_eqs`, `eds_deps`, `eds_modified`, and `eds_rev`) so `Project.copy` and `Project.save`/`Project.load` preserve canonical sharing (verified in [`../test_multiproject.ml`](../test_multiproject.ml)).
 - **Project-scoped reverse expression table (`Reverse_tbl`):** `State_builder.Hashtbl (Sym_key.Hashtbl) (Eva_exp_data)` with `dependencies = [ Ast.self ]` and `Ast.add_monotonic_state` maps each `sym_expr` key (keyed structurally by `hash_sym` / `sym_fast_eq` with `rehash = Datatype.identity`) back to the first `Eva_ast.exp` translated to it, preventing cross-project leakage in `coop_eval`/`reduce_further` and preserving reverse bindings across `Project.copy`/`Project.save`/`Project.load`.
 - **Eva-side preconditions & `#198` alarms:** keeps native valuation checks (aggregate destination, indeterminate copy, volatile accesses, singleton heuristic, `Cvalue_forward.are_comparable`) and returns `Alarmset.all` in `coop_eval`, `extract_expr`, and `extract_lval` (`#198`, proved in `eva-glue-verified`, theorem `fixed_eq_coop_eval_preserves_alarms`).
-- **Fast path:** unconditional physical equality `( == )` is passed to `api_mk_eq_hc_hooks` as the verified `fast_eq` / `val_eq` callbacks and used for `a == b` short-circuits in `Internal.{is_included,join,widen,narrow}` (proved sound in Rocq via `wf_hc_hooks`, no `DROPIN_FAST_PATH` environment gate needed). Zero `Obj.magic`, zero `assert false`.
+- **Fast path:** unconditional physical equality `( == )` is passed to `api_mk_eq_hc_hooks` as the verified `fast_eq` / `val_eq` callbacks and to `api_eqd_{join,widen,narrow}_fast_hc` and `api_eqd_{enter,leave}_scope_fast_hc`, which return the first state when the two are physically equal (theorems `api_eqd_*_fast_*` in `EqApi.v`); `is_included` keeps an `a == b` short-circuit (see (d)). Zero `Obj.magic`, zero `assert false`.
 
 ## (b) Live Defects Eliminated
 
@@ -43,3 +43,16 @@ Replayed against Frama-C 35.0~~dev (`14/14` cases pass, `0` control regressions,
 - Caller locals across a recursive call (`formals`/`none` modes) are invalidated conservatively when the callee modifies them (price of fixing `#22` and `#181`).
 - Native `replace` on `Modified` kills is not modelled (terms depending on written lvalues are dropped).
 - Expressions with `&&`, `||`, pointer differences, `long double`, bitfields, character constants, or `CTopInt` are untranslated (soundly ignored).
+
+## (d) Results not computed by the core
+
+The wiring audit (`tools/ledger/wiring_audit.ml`) follows every result of a value of the adapter back to a call of the extracted core, through named converters. The values below have at least one result that it does not follow to the core; each is listed with what that result is.
+
+- `hash_sym`, `equal` (equality of a hash-consing table), `pretty_state`, `show_expr`: hash, table equality and printers.
+- `zone_of_uncached`, `encode_exp`, `encode_lval`, `formals_of`: input builders from Eva's zones, expressions and call arguments; an expression the core cannot encode gives `None`.
+- `coop_eval`, `extract_expr`, `extract_lval`, `reduce_further`: queries; with an empty partition or an expression the core cannot encode they return top or no reduction.
+- `assume`: only equality and disequality conditions on comparable, non-volatile scalars reach the core; any other condition leaves the state unchanged.
+- `start_call`: a callee whose initial state mode is `CallISEmpty` starts from the empty state.
+- The core's concretisation says nothing about bases with a negative id; the adapter passes `Base.id` (see [`../../../equality-verified/TCB_AUDIT.md`](../../../equality-verified/TCB_AUDIT.md)).
+- `is_included` answers true without calling the core when the two states are equal (`a == b`): inclusion is reflexive.
+- The equality callbacks the adapter passes to the core (`( == )` in the hash-consing hooks and in the `*_fast` operations) are assumed to imply structural equality at run time; the theorems of the `*_fast` operations take `forall a b, eq a b = true -> a = b` as a premise.
