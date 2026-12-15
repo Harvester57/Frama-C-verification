@@ -57,6 +57,7 @@ Two extraction commands share one set of directives:
 - `Int_val` operations do not reach these operations: the verified tail of `int_val.ml` sends every `Int_val` operation to `Cvalue_core_rocq` (`cvalue-verified`). The `Int_interval` functions that call `Ival_core_rocq` (`add`, `mul`, `join`, `cast`, ...) remain the interface of `int_interval.ml`, called by the reproducer probes of `dropin-integration/kernel_patch` and `dropin-integration/kernel_v11_patch`; the native `Int_val` bodies that the tail shadowed are deleted.
 - `Ival.backward_mult_int_left` calls the core, but its Eva caller (`_backward_mult` in `cvalue_backward.ml`) is unused upstream, so no analysis reaches it.
 - `Int_interval.make` and `check` stop with `Kernel.fatal` on an ill-formed interval, as upstream does; that branch computes no value.
+- Some results are built by Frama-C code beside the core's: `Int_interval.widen` returns its second argument when both arguments are equal, before calling the core; `Ival.backward_mult_int_left` answers `` `Value None `` (no reduction) when `right` has no bound, without calling the core; and the core's `Bottom` and `Value` are rewrapped as Frama-C's `` `Bottom `` and `` `Value ``.
 - Small sets keep Frama-C's `Int_set.t` representation: `int_val.ml` reads them with the native accessors of `int_set.ml` (`min`, `max`, `cardinal`, `fold`, the constants), and the operations on them go through `Cvalue_core_rocq`.
 
 ---
