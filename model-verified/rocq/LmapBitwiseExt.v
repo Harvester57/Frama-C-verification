@@ -595,3 +595,54 @@ Proof.
     try contradiction; try discriminate; try exact I.
   exact (Hi m1 m2 H s G).
 Qed.
+
+Theorem lmb_top_bot_is_bottom_spec : forall M (st : lmap_state M),
+  lmb_top_bot_is_bottom st = true <-> st = LMBottom.
+Proof. intros M st; exact (lm_is_bottom_spec M st). Qed.
+
+Theorem lmb_top_bot_is_empty_spec : forall M (m_is_empty : M -> bool) (st : lmap_state M),
+  lmb_top_bot_is_empty m_is_empty st = true <->
+  exists m, st = LMMap m /\ m_is_empty m = true.
+Proof. intros M m_is_empty st; exact (lm_is_empty_map_spec M m_is_empty st). Qed.
+
+Theorem lmb_top_bot_add_base_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_add_base : M -> M) (f_conc : S -> S) (st : lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_add_base m) (f_conc x)) ->
+  gamma_lmap_state gamma_m st s ->
+  gamma_lmap_state gamma_m (lmb_top_bot_add_base m_add_base st) (f_conc s).
+Proof.
+  intros M S gamma_m m_add_base f_conc [| | m] s Hadd Hs; simpl in *;
+    try contradiction; try exact I.
+  exact (Hadd m s Hs).
+Qed.
+
+Theorem lmb_top_bot_remove_base_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_remove_base : M -> M) (f_conc : S -> S) (st : lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_remove_base m) (f_conc x)) ->
+  gamma_lmap_state gamma_m st s ->
+  gamma_lmap_state gamma_m (lmb_top_bot_remove_base m_remove_base st) (f_conc s).
+Proof.
+  intros M S gamma_m m_remove_base f_conc st s Hrem Hs.
+  exact (lm_remove_base_step_sound M S gamma_m m_remove_base f_conc st s Hrem Hs).
+Qed.
+
+Theorem lmb_top_bot_filter_base_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_filter_base : M -> M) (f_conc : S -> S) (st : lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_filter_base m) (f_conc x)) ->
+  gamma_lmap_state gamma_m st s ->
+  gamma_lmap_state gamma_m (lmb_top_bot_filter_base m_filter_base st) (f_conc s).
+Proof.
+  intros M S gamma_m m_filter_base f_conc st s Hflt Hs.
+  exact (lm_filter_base_step_sound M S gamma_m m_filter_base f_conc st s Hflt Hs).
+Qed.
+
+Theorem lmb_top_bot_map_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_map : M -> M) (f_conc : S -> S) (st : lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_map m) (f_conc x)) ->
+  gamma_lmap_state gamma_m st s ->
+  gamma_lmap_state gamma_m (lmb_top_bot_map m_map st) (f_conc s).
+Proof.
+  intros M S gamma_m m_map f_conc [| | m] s Hmap Hs; simpl in *;
+    try contradiction; try exact I.
+  exact (Hmap m s Hs).
+Qed.

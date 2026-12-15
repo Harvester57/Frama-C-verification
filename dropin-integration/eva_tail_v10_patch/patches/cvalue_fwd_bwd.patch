@@ -1,140 +1,8 @@
-diff --git a/plugins/eva/src/values/cvalue_forward.ml b/plugins/eva/src/values/cvalue_forward.ml
-index 2b2c56a..c39c264 100644
---- a/plugins/eva/src/values/cvalue_forward.ml
-+++ b/plugins/eva/src/values/cvalue_forward.ml
-@@ -244,23 +244,73 @@ let nearly_valid_bits = function
-   | Base.Known (min, max) | Base.Unknown (min, _, max) -> min, Z.succ max
-   | Base.Variable variable -> Z.zero, Z.succ variable.Base.max_alloc
- 
-+let ival_to_cv_fwd (iv : Ival.t) =
-+  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
-+  if Ival.is_bottom iv then CV.api_iv_bottom
-+  else if Ival.is_int iv then
-+    match Ival.project_small_set iv with
-+    | Some zs -> CV.ISet (List.sort_uniq Z.compare zs)
-+    | None ->
-+      let min, max, rem, modu = Ival.min_max_r_mod iv in
-+      CV.ITop { CV.min; max; rem; modu }
-+  else
-+    match Ival.min_and_max_float iv with
-+    | None, _ -> CV.IFloat64 CV.FNaN
-+    | Some (lo, hi), has_nan ->
-+      CV.IFloat64
-+        (CV.FItv (Fval.F.to_float lo, Fval.F.to_float hi, has_nan))
-+
-+let ival_of_cv_fwd iv =
-+  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
-+  match iv with
-+  | CV.ISet [] -> Ival.bottom
-+  | CV.ISet zs ->
-+    List.fold_left
-+      (fun acc z -> Ival.join acc (Ival.inject_singleton z))
-+      Ival.bottom zs
-+  | CV.ITop t ->
-+    Ival.inject_interval ~min:t.CV.min ~max:t.CV.max ~rem:t.CV.rem ~modu:t.CV.modu
-+  | CV.IFloat32 fv | CV.IFloat64 fv ->
-+    let fval =
-+      match fv with
-+      | CV.FNaN -> Fval.nan
-+      | CV.FItv (lo, hi, has_nan) ->
-+        Fval.inject ~nan:has_nan Fval.Real (Fval.F.of_float lo) (Fval.F.of_float hi)
-+    in
-+    Ival.inject_float fval
-+
-+let assume_pointer_null_via_core ival =
-+  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
-+  match CV.api_assume_pointer (CV.CVMap [ (CV.base_null, ival_to_cv_fwd ival) ]) with
-+  | CV.TTrue -> ival, true
-+  | CV.TFalse -> Ival.bottom, false
-+  | CV.TUnknown (CV.CVMap m) ->
-+    (match CV.map_lookup CV.base_null m with
-+     | Some iv' -> ival_of_cv_fwd iv', false
-+     | None -> Ival.bottom, false)
-+  | CV.TUnknown (CV.CVTop _) -> ival, false
-+
- (* Reduces [ival] to nearly valid offsets (pointing in or one past the object),
-    expressed in bits, for [base]. Also returns a boolean which is [true] if
-    [ival] only contains nearly valid offsets. *)
- let reduce_to_nearly_valid_bit_offset base ival =
--  let min, max = nearly_valid_bits (Base.validity base) in
--  let nearly_valid_ival = Ival.inject_range (Some min) (Some max) in
--  let new_ival = Ival.narrow ival nearly_valid_ival in
--  if Base.is_null base && Ival.contains_zero ival
--  then Ival.(join zero new_ival), Ival.is_zero ival
--  else new_ival, Ival.equal ival new_ival
-+  match Base.validity base with
-+  | Base.Empty | Base.Invalid when Base.is_null base ->
-+    assume_pointer_null_via_core ival
-+  | _ ->
-+    let min, max = nearly_valid_bits (Base.validity base) in
-+    let nearly_valid_ival = Ival.inject_range (Some min) (Some max) in
-+    let new_ival = Ival.narrow ival nearly_valid_ival in
-+    if Base.is_null base && Ival.contains_zero ival
-+    then Ival.(join zero new_ival), Ival.is_zero ival
-+    else new_ival, Ival.equal ival new_ival
- 
- let assume_pointer value =
--  try
-+  let reduce_bits v =
-     (* Convert pointer value from Addresses.Bytes into Addresses.Bits to
-        convert integers into offsets of absolute bases, so that they are
-        properly reduced according to their base validity. *)
--    let loc = Addresses.Bits.of_bytes value in
-+    let loc = Addresses.Bits.of_bytes v in
-     let aux base ival (acc_v, acc_ok) =
-       let new_ival, ok = reduce_to_nearly_valid_bit_offset base ival in
-       Addresses.Bits.add base new_ival acc_v, acc_ok && ok
-@@ -268,9 +318,42 @@ let assume_pointer value =
-     (* Reduce [loc] to nearly valid locations. *)
-     let loc, ok = Addresses.Bits.(fold_topset_ok aux loc (bottom, true)) in
-     (* Convert Addresses.Bits back into a Cvalue.V value, expressed in bytes. *)
--    let value = Addresses.Bits.to_bytes loc in
--    if Cvalue.V.is_bottom value then `False else
--    if ok then `True else `Unknown value
-+    Addresses.Bits.to_bytes loc, ok
-+  in
-+  try
-+    match value with
-+    | V.Map _ ->
-+      let null_ival, ptr_part = Cvalue.V.split Base.null value in
-+      if not (Ival.is_bottom null_ival)
-+         && not (Ival.is_int null_ival)
-+         && Ival.is_float null_ival
-+      then
-+        (* Cvalue_core (bug_assume_pointer_float_null): validate floating-point
-+           Base.null values through verified api_assume_pointer before
-+           Addresses.Bits.of_bytes widens floats into Ival.top. *)
-+        let null_iv', null_ok = assume_pointer_null_via_core null_ival in
-+        let null_res =
-+          if Ival.is_bottom null_iv' then Cvalue.V.bottom
-+          else Cvalue.V.inject Base.null null_iv'
-+        in
-+        let ptr_res, ptr_ok =
-+          if Cvalue.V.is_bottom ptr_part then Cvalue.V.bottom, true
-+          else reduce_bits ptr_part
-+        in
-+        let res = Cvalue.V.join null_res ptr_res in
-+        if Cvalue.V.is_bottom res then `False
-+        else if null_ok && ptr_ok then `True
-+        else `Unknown res
-+      else
-+        let res, ok = reduce_bits value in
-+        if Cvalue.V.is_bottom res then `False
-+        else if ok then `True
-+        else `Unknown res
-+    | V.Top _ ->
-+      let res, ok = reduce_bits value in
-+      if Cvalue.V.is_bottom res then `False
-+      else if ok then `True
-+      else `Unknown res
-   with Abstract_interp.Error_Top -> `Unknown value
- 
- let assume_aligned modulo loc =
 diff --git a/plugins/eva/src/values/cvalue_backward.ml b/plugins/eva/src/values/cvalue_backward.ml
-index 3986be5..644d3d4 100644
+index 3986be5..f916e48 100644
 --- a/plugins/eva/src/values/cvalue_backward.ml
 +++ b/plugins/eva/src/values/cvalue_backward.ml
-@@ -242,11 +242,189 @@ let backward_lor ~v1 ~v2 ~res =
+@@ -242,11 +242,191 @@ let backward_lor ~v1 ~v2 ~res =
      | true, false -> Some (v1, V.diff v2 V.singleton_zero)
      | false, true -> Some (V.diff v1 V.singleton_zero, v2)
  
@@ -290,10 +158,14 @@ index 3986be5..644d3d4 100644
 +(* Cvalue_core (cvalue_backward.ml:351): delegate type-punned Ival.Float and
 +   disjoint-from-{0;1} backward_binop cases to verified api_backward_binop
 +   instead of crashing with Assert_failure. *)
++let decode_bwd_binop_res tbl = function
++  | None -> Some (V.bottom, V.bottom)
++  | Some (r1, r2) -> Some (cval_to_fc_bwd tbl r1, cval_to_fc_bwd tbl r2)
++
 +let backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value =
 +  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
 +  match binop_to_cv_bwd binop with
-+  | None -> None
++  | None -> assert false
 +  | Some cv_op ->
 +    let cv_ty =
 +      match binop with
@@ -304,9 +176,7 @@ index 3986be5..644d3d4 100644
 +    let cv1, tbl = cval_of_fc_bwd ~fprec [] v1 in
 +    let cv2, tbl = cval_of_fc_bwd ~fprec tbl v2 in
 +    let cvr, tbl = cval_of_fc_bwd ~fprec tbl res_value in
-+    match CV.api_backward_binop cv_op cv_ty cv1 cv2 cvr with
-+    | None -> Some (V.bottom, V.bottom)
-+    | Some (r1, r2) -> Some (cval_to_fc_bwd tbl r1, cval_to_fc_bwd tbl r2)
++    decode_bwd_binop_res tbl (CV.api_backward_binop cv_op cv_ty cv1 cv2 cvr)
 +
  let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
    let typ = Ast_types.C.unroll typ_res in
@@ -326,7 +196,7 @@ index 3986be5..644d3d4 100644
  
    | PlusA, TFloat fk ->  backward_add_float (Fval.kind fk) ~res_value ~v1 ~v2 `Add
    | MinusA, TFloat fk -> backward_add_float (Fval.kind fk) ~res_value ~v1 ~v2 `Sub
-@@ -262,7 +440,7 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
+@@ -262,7 +442,7 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
  
    (* comparison operators *)
    | (Eq | Ne | Le | Lt | Ge | Gt), _ -> begin
@@ -335,7 +205,7 @@ index 3986be5..644d3d4 100644
        match V.is_included V.singleton_zero res_value,
              V.is_included V.singleton_one  res_value with
        | true, true  ->
-@@ -270,12 +448,12 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
+@@ -270,12 +450,12 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
          None
        | false, true ->
          (* comparison relation holds *)
@@ -352,7 +222,7 @@ index 3986be5..644d3d4 100644
      end
  
    | (Shiftrt | Shiftlt), TFloat _ -> None
-@@ -283,30 +461,33 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
+@@ -283,30 +463,33 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
    | Shiftlt, _ -> None
  
    | Mod, TInt _ ->
@@ -410,3 +280,140 @@ index 3986be5..644d3d4 100644
  
  (*
    | Mult, TInt _ -> Some (backward_mult typ v1 v2 res_value)
+diff --git a/plugins/eva/src/values/cvalue_forward.ml b/plugins/eva/src/values/cvalue_forward.ml
+index 2b2c56a..306b258 100644
+--- a/plugins/eva/src/values/cvalue_forward.ml
++++ b/plugins/eva/src/values/cvalue_forward.ml
+@@ -244,23 +244,78 @@ let nearly_valid_bits = function
+   | Base.Known (min, max) | Base.Unknown (min, _, max) -> min, Z.succ max
+   | Base.Variable variable -> Z.zero, Z.succ variable.Base.max_alloc
+ 
++let ival_to_cv_fwd (iv : Ival.t) =
++  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
++  if Ival.is_bottom iv then CV.api_iv_bottom
++  else if Ival.is_int iv then
++    match Ival.project_small_set iv with
++    | Some zs -> CV.ISet (List.sort_uniq Z.compare zs)
++    | None ->
++      let min, max, rem, modu = Ival.min_max_r_mod iv in
++      CV.ITop { CV.min; max; rem; modu }
++  else
++    match Ival.min_and_max_float iv with
++    | None, _ -> CV.IFloat64 CV.FNaN
++    | Some (lo, hi), has_nan ->
++      CV.IFloat64
++        (CV.FItv (Fval.F.to_float lo, Fval.F.to_float hi, has_nan))
++
++let ival_of_cv_fwd iv =
++  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
++  match iv with
++  | CV.ISet [] -> Ival.bottom
++  | CV.ISet zs ->
++    List.fold_left
++      (fun acc z -> Ival.join acc (Ival.inject_singleton z))
++      Ival.bottom zs
++  | CV.ITop t ->
++    Ival.inject_interval ~min:t.CV.min ~max:t.CV.max ~rem:t.CV.rem ~modu:t.CV.modu
++  | CV.IFloat32 fv | CV.IFloat64 fv ->
++    let fval =
++      match fv with
++      | CV.FNaN -> Fval.nan
++      | CV.FItv (lo, hi, has_nan) ->
++        Fval.inject ~nan:has_nan Fval.Real (Fval.F.of_float lo) (Fval.F.of_float hi)
++    in
++    Ival.inject_float fval
++
++let decode_assume_pointer_null ival =
++  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
++  function
++  | CV.TTrue -> ival, true
++  | CV.TFalse -> Ival.bottom, false
++  | CV.TUnknown (CV.CVMap m) ->
++    (match CV.map_lookup CV.base_null m with
++     | Some iv' -> ival_of_cv_fwd iv', false
++     | None -> Ival.bottom, false)
++  | CV.TUnknown (CV.CVTop _) -> ival, false
++
++let assume_pointer_null_via_core ival =
++  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
++  decode_assume_pointer_null ival
++    (CV.api_assume_pointer (CV.CVMap [ (CV.base_null, ival_to_cv_fwd ival) ]))
++
+ (* Reduces [ival] to nearly valid offsets (pointing in or one past the object),
+    expressed in bits, for [base]. Also returns a boolean which is [true] if
+    [ival] only contains nearly valid offsets. *)
+ let reduce_to_nearly_valid_bit_offset base ival =
+-  let min, max = nearly_valid_bits (Base.validity base) in
+-  let nearly_valid_ival = Ival.inject_range (Some min) (Some max) in
+-  let new_ival = Ival.narrow ival nearly_valid_ival in
+-  if Base.is_null base && Ival.contains_zero ival
+-  then Ival.(join zero new_ival), Ival.is_zero ival
+-  else new_ival, Ival.equal ival new_ival
++  match Base.validity base with
++  | Base.Empty | Base.Invalid when Base.is_null base ->
++    assume_pointer_null_via_core ival
++  | _ ->
++    let min, max = nearly_valid_bits (Base.validity base) in
++    let nearly_valid_ival = Ival.inject_range (Some min) (Some max) in
++    let new_ival = Ival.narrow ival nearly_valid_ival in
++    if Base.is_null base && Ival.contains_zero ival
++    then Ival.(join zero new_ival), Ival.is_zero ival
++    else new_ival, Ival.equal ival new_ival
+ 
+ let assume_pointer value =
+-  try
++  let reduce_bits v =
+     (* Convert pointer value from Addresses.Bytes into Addresses.Bits to
+        convert integers into offsets of absolute bases, so that they are
+        properly reduced according to their base validity. *)
+-    let loc = Addresses.Bits.of_bytes value in
++    let loc = Addresses.Bits.of_bytes v in
+     let aux base ival (acc_v, acc_ok) =
+       let new_ival, ok = reduce_to_nearly_valid_bit_offset base ival in
+       Addresses.Bits.add base new_ival acc_v, acc_ok && ok
+@@ -268,9 +323,42 @@ let assume_pointer value =
+     (* Reduce [loc] to nearly valid locations. *)
+     let loc, ok = Addresses.Bits.(fold_topset_ok aux loc (bottom, true)) in
+     (* Convert Addresses.Bits back into a Cvalue.V value, expressed in bytes. *)
+-    let value = Addresses.Bits.to_bytes loc in
+-    if Cvalue.V.is_bottom value then `False else
+-    if ok then `True else `Unknown value
++    Addresses.Bits.to_bytes loc, ok
++  in
++  try
++    match value with
++    | V.Map _ ->
++      let null_ival, ptr_part = Cvalue.V.split Base.null value in
++      if not (Ival.is_bottom null_ival)
++         && not (Ival.is_int null_ival)
++         && Ival.is_float null_ival
++      then
++        (* Cvalue_core (bug_assume_pointer_float_null): validate floating-point
++           Base.null values through verified api_assume_pointer before
++           Addresses.Bits.of_bytes widens floats into Ival.top. *)
++        let null_iv', null_ok = assume_pointer_null_via_core null_ival in
++        let null_res =
++          if Ival.is_bottom null_iv' then Cvalue.V.bottom
++          else Cvalue.V.inject Base.null null_iv'
++        in
++        let ptr_res, ptr_ok =
++          if Cvalue.V.is_bottom ptr_part then Cvalue.V.bottom, true
++          else reduce_bits ptr_part
++        in
++        let res = Cvalue.V.join null_res ptr_res in
++        if Cvalue.V.is_bottom res then `False
++        else if null_ok && ptr_ok then `True
++        else `Unknown res
++      else
++        let res, ok = reduce_bits value in
++        if Cvalue.V.is_bottom res then `False
++        else if ok then `True
++        else `Unknown res
++    | V.Top _ ->
++      let res, ok = reduce_bits value in
++      if Cvalue.V.is_bottom res then `False
++      else if ok then `True
++      else `Unknown res
+   with Abstract_interp.Error_Top -> `Unknown value
+ 
+ let assume_aligned modulo loc =

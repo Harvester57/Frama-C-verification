@@ -35,6 +35,7 @@ ROCQ_FILES=(
   CvalApiExt.v
   NegativeWitnesses.v
   Extract.v
+  ExtractDiff.v
 )
 
 echo "[1/6] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture, Variable)..."
@@ -83,8 +84,9 @@ BUILD_DIR="$(mktemp -d)"
 BUILD_LOG="$(mktemp)"
 TMP_COMPILE="$(mktemp -d)"
 ASSUMP_JSON="$(mktemp)"
+PARITY_JSON="$(mktemp)"
 cleanup() {
-  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON"
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON" "$PARITY_JSON"
 }
 trap cleanup EXIT
 
@@ -98,7 +100,7 @@ copy_theory_no_extract() {
   for f in "$src"/*.v; do
     local base
     base="$(basename "$f")"
-    if [ "$base" != "Extract.v" ]; then
+    if [ "$base" != "Extract.v" ] && [ "$base" != "ExtractDiff.v" ]; then
       cp -f "$f" "$dst/$base"
     fi
   done
@@ -244,6 +246,7 @@ ALLOWED_REALS_THMS = {
     "IvalExt.ival_extract_bits_v2_sound_f32",
     "IvalExt.ival_extract_bits_v2_sound_f64",
     "IvalExt.ival_subdivide_spec",
+    "CvalApiExt.api_ival_subdivide_spec",
 }
 
 blocks = []
@@ -323,18 +326,18 @@ print(
 )
 PY
 
-echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / assert false / == / mutable refs..."
+echo "[4/6] Copying extracted OCaml files, checking zero Obj.magic / assert false / == / mutable refs and Extract.v/ExtractDiff.v parity..."
 EXTRACTED_DIR="$BUILD_DIR/default"
 if [ -f "$BUILD_DIR/default/cvalue/cvalue_core_rocq.ml" ]; then
   EXTRACTED_DIR="$BUILD_DIR/default/cvalue"
 fi
-python3 - "$EXTRACTED_DIR/cvalue_core_rocq.ml" "$EXTRACTED_DIR/cvalue_core_rocq.mli" <<'PY'
+python3 - "$EXTRACTED_DIR" <<'PY'
 import pathlib, re, sys
 
-for src_s, dst_s in [
-    (sys.argv[1], "extracted/cvalue_core_rocq.ml"),
-    (sys.argv[2], "extracted/cvalue_core_rocq.mli"),
-]:
+for name in ("cvalue_core_rocq.ml", "cvalue_core_rocq.mli", "cvalue_diff_rocq.ml", "cvalue_diff_rocq.mli"):
+    src_s, dst_s = f"{sys.argv[1]}/{name}", f"extracted/{name}"
+    if not pathlib.Path(src_s).is_file():
+        sys.exit(f"ERROR: extraction did not produce {name}")
     text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
     pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
     if "Obj.magic" in text:
@@ -346,15 +349,131 @@ for src_s, dst_s in [
             sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
         if re.search(r"\bref\b|:=|\bmutable\b", text):
             sys.exit(f"ERROR: Found mutable state in {dst_s}")
-print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/cvalue_core_rocq.{ml,mli} (LF).")
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/cvalue_{core,diff}_rocq.{ml,mli} (LF).")
 PY
+EXTRA_EXTRACTED="$(ls extracted | grep -Ev '^cvalue_(core|diff)_rocq\.mli?$' || true)"
+if [ -n "$EXTRA_EXTRACTED" ]; then
+  echo "ERROR: unexpected files in extracted/: $EXTRA_EXTRACTED" >&2
+  exit 1
+fi
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
 
-echo "[5/6] Compiling C99 shim + Zarith/Float shims + extracted OCaml + 165-op CVALUE_CORE signature & smoke tests..."
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def directives(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    text = pathlib.Path(name).read_text(encoding="utf-8")
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", text, re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", pathlib.Path("ExtractDiff.v").read_text(encoding="utf-8"), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+OCAML_KEYWORDS = set("""and as assert begin class constraint do done downto else end exception external false for
+fun function functor if in include inherit initializer lazy let match method module mutable new nonrec object of
+open or private rec sig struct then to true try type val virtual when while with""".split())
+TOKEN = re.compile(r"[A-Z][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+|[A-Za-z_][A-Za-z0-9_']*|\d[\d_]*|\(\*\*.*?\*\*\)|\"(?:[^\"\\]|\\.)*\"|\S", re.S)
+
+def split_blocks(text):
+    lines = []
+    for line in text.split("\n"):
+        if re.match(r"^\s*(module \w+ [=:]|struct|sig|end)\s*$", line):
+            lines += ["", line, ""]
+        else:
+            lines.append(line)
+    return [b.strip("\n") for b in "\n".join(lines).split("\n\n") if b.strip()]
+
+def globals_of(text):
+    names = set(re.findall(r"^\s*(?:let(?: rec)?|and|type(?: '\w+| \([^)]*\))?)\s+([a-z_][\w']*)", text, re.M))
+    names |= set(re.findall(r"[{;]\s*([a-z_][\w']*)\s*:", text))
+    return names
+
+def alpha_equivalent(core_block, diff_block, core_globals, diff_globals):
+    a, b = TOKEN.findall(core_block), TOKEN.findall(diff_block)
+    if len(a) != len(b):
+        return False
+    fwd, bwd = {}, {}
+    for x, y in zip(a, b):
+        if x == y and not re.match(r"[a-z_]", x):
+            continue
+        if not (re.fullmatch(r"[a-z_][\w']*", x) and re.fullmatch(r"[a-z_][\w']*", y)):
+            return False
+        if x in OCAML_KEYWORDS or y in OCAML_KEYWORDS:
+            if x != y:
+                return False
+            continue
+        if x != y and (x in core_globals or y in diff_globals):
+            return False
+        if fwd.setdefault(x, y) != y or bwd.setdefault(y, x) != x:
+            return False
+    return True
+
+shared, renamed = {}, {}
+for ext in ("ml", "mli"):
+    core_text = pathlib.Path(f"extracted/cvalue_core_rocq.{ext}").read_text(encoding="utf-8")
+    diff_text = pathlib.Path(f"extracted/cvalue_diff_rocq.{ext}").read_text(encoding="utf-8")
+    core, diff = split_blocks(core_text), split_blocks(diff_text)
+    diff_set = set(diff)
+    core_globals, diff_globals = globals_of(core_text), globals_of(diff_text)
+    missing, alpha = [], 0
+    for block in core:
+        if block in diff_set:
+            continue
+        if any(alpha_equivalent(block, d, core_globals, diff_globals) for d in diff):
+            alpha += 1
+        else:
+            missing.append(block.splitlines()[0])
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of cvalue_core_rocq.{ext} are not in cvalue_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+    renamed[ext] = alpha
+
+def roots(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    body = re.search(r'Extraction\s+"[^"]+"(.*)$', text, re.S).group(1).strip()
+    assert body.endswith("."), name
+    return body[:-1].split()
+
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_blocks_alpha_renamed": renamed,
+    "core_operations": len(roots("Extract.v")),
+    "diff_operations": len(roots("ExtractDiff.v")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of cvalue_core_rocq found in cvalue_diff_rocq "
+      f"({renamed['ml'] + renamed['mli']} of them with local binders renamed).")
+PARITY
+
+echo "[5/6] Compiling C99 shim + Zarith/Float shims + both extractions + CVALUE_CORE / CVALUE_DIFF signatures & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
 cp -f extracted/cvalue_core_rocq.ml "$TMP_COMPILE/cvalue_core_rocq.ml"
 cp -f extracted/cvalue_core_rocq.mli "$TMP_COMPILE/cvalue_core_rocq.mli"
+cp -f extracted/cvalue_diff_rocq.ml "$TMP_COMPILE/cvalue_diff_rocq.ml"
+cp -f extracted/cvalue_diff_rocq.mli "$TMP_COMPILE/cvalue_diff_rocq.mli"
 
 python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
 import pathlib, sys
@@ -671,9 +790,10 @@ let () =
   let m_nc = Check.api_cv_merge_distinct_bits_v2 sc (zi 7) false Check.api_cv_bottom ptr_b1 in
   assert (m_nc = Check.CVTop (Check.BSFin [zi 1], zi 7));
 
-  print_endline "OCaml CVALUE_CORE 165-op signature + smoke check passed."
+  print_endline "OCaml CVALUE_CORE + CVALUE_DIFF signature + smoke check passed."
 """
 
+code = code.replace("module Check : CVALUE_CORE = Cvalue_core_rocq", "module Check : CVALUE_CORE = Cvalue_diff_rocq\nlet _ = Cvalue_core_rocq.api_cv_add_untyped_v2\nlet _ = Cvalue_core_rocq.api_assume_pointer\nlet _ = Cvalue_core_rocq.api_backward_binop\nlet _ = Cvalue_core_rocq.iv_narrow")
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
 PY
 
@@ -683,18 +803,20 @@ PY
   gcc -std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror \
     -I "$OCAML_INC" -c float_shim_stubs.c -o float_shim_stubs.o
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml float_shim.ml cvalue_core_rocq.mli cvalue_core_rocq.ml sig_check.ml \
+    zarith_shim.ml float_shim.ml cvalue_core_rocq.mli cvalue_core_rocq.ml \
+    cvalue_diff_rocq.mli cvalue_diff_rocq.ml sig_check.ml \
     float_shim_stubs.o -cclib -lm -o sig_check
   ./sig_check
 )
 
 echo "[6/6] Writing rocq_report.json..."
-python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "$PARITY_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 build_seconds = float(sys.argv[1])
 assump = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-rocq_files = sys.argv[3:]
+parity = json.loads(pathlib.Path(sys.argv[3]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[4:]
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -712,6 +834,8 @@ for fname in [
     "float_shim_stubs.c",
     "extracted/cvalue_core_rocq.ml",
     "extracted/cvalue_core_rocq.mli",
+    "extracted/cvalue_diff_rocq.ml",
+    "extracted/cvalue_diff_rocq.mli",
 ]:
     ocaml_loc[fname] = len(pathlib.Path(fname).read_text(encoding="utf-8").splitlines())
 
@@ -785,9 +909,17 @@ report = {
     },
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "core_blocks_alpha_renamed": parity["core_blocks_alpha_renamed"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/cvalue_core_rocq.ml",
         "extracted/cvalue_core_rocq.mli",
+        "extracted/cvalue_diff_rocq.ml",
+        "extracted/cvalue_diff_rocq.mli",
         "zarith_shim.ml",
         "float_shim.ml",
         "float_shim_stubs.c",

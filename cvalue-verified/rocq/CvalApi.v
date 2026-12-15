@@ -265,3 +265,53 @@ Theorem api_backward_cast_sound_int_to_f32 : forall ik v res z,
   gamma_cval res (CCFloat32 (flt_of_Z 24 128 IvalUnified.f32_prec_gt_1 IvalUnified.f32_prec_lt_emax mode_NE z)) ->
   exists v', api_backward_cast (CTInt ik) (CTFloat Single) v res = Some v' /\ gamma_cval v' (CCInt z).
 Proof. intros. apply (backward_cast_sound_int_to_f32 sc_default); try exact sc_default_nonneg; assumption. Qed.
+
+Theorem api_iv_bottom_sound : forall c, ~ gamma_ival api_iv_bottom c.
+Proof. exact iv_bottom_sound. Qed.
+
+Theorem api_cv_bottom_sound : forall c, ~ gamma_cval api_cv_bottom c.
+Proof. exact cv_bottom_sound. Qed.
+
+Theorem api_cv_inject_int_sound : forall z x,
+  gamma_cval (api_cv_inject_int z) (CCInt x) <-> x = z.
+Proof. exact cv_inject_int_sound. Qed.
+
+Theorem api_cv_inject_float64_sound : forall fv f,
+  gamma_cval (api_cv_inject_float64 fv) (CCFloat64 f) <-> FvalSpec.gamma fv f.
+Proof. exact cv_inject_float64_sound. Qed.
+
+Theorem api_cv_is_bottom_sound : forall v,
+  api_cv_is_bottom v = true -> forall c, ~ gamma_cval v c.
+Proof. exact cv_is_bottom_sound. Qed.
+
+Theorem api_cv_is_arithmetic_sound : forall v,
+  api_cv_is_arithmetic v = true ->
+  (forall b ofs, ~ gamma_cval v (CCPtr b ofs)) /\
+  (forall bs, ~ gamma_cval v (CCGarbled bs)).
+Proof. exact cv_is_arithmetic_sound. Qed.
+
+Theorem api_cv_is_isotropic_spec : forall v,
+  api_cv_is_isotropic v = true ->
+  (exists bs org, v = CVTop bs org) \/
+  v = cv_bottom \/
+  (forall c, gamma_cval v c ->
+     c = CCInt 0 \/ c = CCFloat32 (flt_pos_zero 24 128) \/ c = CCFloat64 (flt_pos_zero 53 1024)).
+Proof. exact cv_is_isotropic_spec. Qed.
+
+Theorem api_cv_contains_non_zero_sound_int : forall sc v z,
+  wf_cval sc v ->
+  gamma_cval v (CCInt z) -> z <> 0 -> api_cv_contains_non_zero v = true.
+Proof. exact cv_contains_non_zero_sound_int. Qed.
+
+Theorem api_cv_contains_non_zero_sound_ptr : forall v b ofs,
+  gamma_cval v (CCPtr b ofs) -> api_cv_contains_non_zero v = true.
+Proof. exact cv_contains_non_zero_sound_ptr. Qed.
+
+Theorem api_cv_merge_neutral_element_neutral_l : forall le v,
+  cv_merge_distinct_bits le api_cv_merge_neutral_element v = v.
+Proof. exact cv_merge_distinct_bits_neutral_l. Qed.
+
+Theorem api_assume_pointer_sound : forall v,
+  wf_cval sc_default v ->
+  atruth_sound (wf_cval sc_default) gamma_cval P_pointer v (api_assume_pointer v).
+Proof. intros v Hwf. apply assume_pointer_sound; exact Hwf. Qed.

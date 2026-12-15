@@ -1714,6 +1714,20 @@ Proof.
   intros H. apply andb_true_iff in H. exact (proj1 H).
 Qed.
 
+Theorem lmb_loc_exact_spec : forall env loc,
+  lmb_loc_exact env loc = true <->
+  exists b iv, loc_addr loc = ABMap [(b, iv)] /\
+    loc_is_single loc = true /\ is_weak_validity (bi_validity (env b)) = false.
+Proof.
+  intros env [[bs org | [| [b iv] [| x r]]] sz]; unfold lmb_loc_exact; simpl;
+    split; intro H; try discriminate;
+    try (destruct H as (b0 & iv0 & E & _); discriminate).
+  - apply andb_true_iff in H as [Hs Hw]. apply negb_true_iff in Hw.
+    exists b, iv. auto.
+  - destruct H as (b0 & iv0 & E & Hs & Hw). inversion E; subst b0 iv0.
+    apply andb_true_iff; split; [exact Hs | apply negb_true_iff; exact Hw].
+Qed.
+
 Lemma itv_from_singleton : forall lo rem modu n p,
   0 < modu -> gamma_itvs (itv_from_ival_size (IRange (Some lo) (Some lo) rem modu) n) p ->
   lo <= p < lo + n.

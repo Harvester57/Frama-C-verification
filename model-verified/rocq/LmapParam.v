@@ -855,6 +855,45 @@ Proof.
   rewrite Hp. reflexivity.
 Qed.
 
+Theorem lm_paste_offsetmap_step_size_nonpos : forall OM
+  (exact loc_card01 : bool) (size : Z) (om_equal : OM -> OM -> bool)
+  (paste_slice : bool -> OM -> or_bottom OM) (base_om : or_bottom OM) (had_nb : bool),
+  size <= 0 ->
+  lm_paste_offsetmap_step exact loc_card01 size om_equal paste_slice base_om had_nb =
+  (true, LMKeep).
+Proof.
+  intros OM exact loc_card01 size om_equal paste_slice base_om had_nb Hsz.
+  unfold lm_paste_offsetmap_step.
+  replace (size <=? 0) with true by (symmetry; apply Z.leb_le; exact Hsz).
+  reflexivity.
+Qed.
+
+Theorem lm_finalize_binding_spec : forall M (had_nb : bool) (m : M),
+  lm_finalize_binding had_nb m = if had_nb then LMMap m else LMBottom.
+Proof. intros M [] m; reflexivity. Qed.
+
+Theorem lm_remove_base_step_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_remove : M -> M) (f_conc : S -> S) (st : lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_remove m) (f_conc x)) ->
+  gamma_lmap_state gamma_m st s ->
+  gamma_lmap_state gamma_m (lm_remove_base_step m_remove st) (f_conc s).
+Proof.
+  intros M S gamma_m m_remove f_conc [| | m] s Hrem Hs; simpl in *;
+    try contradiction; try exact I.
+  exact (Hrem m s Hs).
+Qed.
+
+Theorem lm_filter_base_step_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_filter : M -> M) (f_conc : S -> S) (st : lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_filter m) (f_conc x)) ->
+  gamma_lmap_state gamma_m st s ->
+  gamma_lmap_state gamma_m (lm_filter_base_step m_filter st) (f_conc s).
+Proof.
+  intros M S gamma_m m_filter f_conc [| | m] s Hflt Hs; simpl in *;
+    try contradiction; try exact I.
+  exact (Hflt m s Hs).
+Qed.
+
 (** ========================================================================= *)
 (** Section 5: Instantiation to [ModelVerified.LmapModel] ([Cvalue.Model])    *)
 (** ========================================================================= *)

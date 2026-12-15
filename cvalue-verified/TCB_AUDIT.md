@@ -88,6 +88,10 @@ Exactly **`22` `Float_shim.*` symbols** (`3` rounding modes + `19` functions) ar
 | `f_add`, `f_sub`, `f_mul`, `f_div`, `f_floor`, `f_ceil`, `f_conv` | Native C `float`/`double` stubs in `float_shim_stubs.c` compiled with `-std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror` and `volatile` barriers | Eliminates binary64->binary32 double-rounding on `Single` arithmetic and casts; preserves signed zero on `floor`/`ceil`. |
 | `f_of_Z`, `f_trunc_to_Z` | Pure arbitrary-precision Zarith `binary_normalize_z` and exact `Int64.bits_of_float` mantissa extraction | Double-rounding-free `Z -> float` and overflow-free `float -> option Z` across the entire `±DBL_MAX` range. |
 
+### Frama-C-Facing Surface and Native Paths
+
+The fork links `cvalue_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the operations called by `int_val.ml`, `ival.ml`, `cvalue.ml`, `cvalue_forward.ml`, and `cvalue_backward.ml`; the differential harness links `cvalue_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under identical directives, and [`./rocq/verify.sh`](./rocq/verify.sh) verifies block-for-block parity between the two modules. Remaining upstream-dictated native paths in the fork adapters are documented in [`./README.md`](./README.md#what-frama-c-links-and-what-the-harness-links): physical/structural equality shortcuts in `int_val.ml` (`join`, `narrow`, `widen`) and `ival.ml` (`narrow`), the `is_isotropic` fast path and weak-base / cardinality guards in `cvalue.ml` (`anisotropic_cast`, `diff_if_one`, `forward_comp_int`, `backward_comp_int_left`), `Bottom` / `Int -> Int_val.*` fast paths and untyped-`top` / `Long_Double` / exact-range float guards in `ival.ml`, and the `map_lookup` helper branch inside `cvalue_forward.ml` (`decode_assume_pointer_null`).
+
 ---
 
 ## 3. Precision Comparison vs. Live Frama-C 34.0~beta (106 Operations)

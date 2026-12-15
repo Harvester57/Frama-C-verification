@@ -8,7 +8,10 @@ ROCQ_ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
 ROCQ_FLOAT_SHIM_ML="${ROOT_DIR}/rocq/float_shim.ml"
 ROCQ_FLOAT_SHIM_C="${ROOT_DIR}/rocq/float_shim_stubs.c"
 ROCQ_EXTRACTED_DIR="${ROOT_DIR}/rocq/extracted"
-ROCQ_ML="${ROCQ_EXTRACTED_DIR}/cvalue_core_rocq.ml"
+# The harness links cvalue_diff_rocq (rocq/ExtractDiff.v): the operations Frama-C
+# links (cvalue_core_rocq, rocq/Extract.v) and those no Frama-C file calls, under
+# the same directives.
+ROCQ_ML="${ROCQ_EXTRACTED_DIR}/cvalue_diff_rocq.ml"
 ROCQ_API_ML="${ROCQ_EXTRACTED_DIR}/cvalue_core_rocq_api.ml"
 DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_cvalue_oracle.c"
@@ -54,9 +57,9 @@ export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 cp "${ROCQ_ZARITH_SHIM_ML}" "${BUILD_DIR}/zarith_shim.ml"
 cp "${ROCQ_FLOAT_SHIM_ML}" "${BUILD_DIR}/float_shim.ml"
 cp "${ROCQ_FLOAT_SHIM_C}" "${BUILD_DIR}/float_shim_stubs.c"
-cp "${ROCQ_ML}" "${BUILD_DIR}/cvalue_core_rocq.ml"
-if [[ -f "${ROCQ_EXTRACTED_DIR}/cvalue_core_rocq.mli" ]]; then
-  cp "${ROCQ_EXTRACTED_DIR}/cvalue_core_rocq.mli" "${BUILD_DIR}/cvalue_core_rocq.mli"
+cp "${ROCQ_ML}" "${BUILD_DIR}/cvalue_diff_rocq.ml"
+if [[ -f "${ROCQ_EXTRACTED_DIR}/cvalue_diff_rocq.mli" ]]; then
+  cp "${ROCQ_EXTRACTED_DIR}/cvalue_diff_rocq.mli" "${BUILD_DIR}/cvalue_diff_rocq.mli"
 fi
 if [[ -f "${ROCQ_API_ML}" ]]; then
   cp "${ROCQ_API_ML}" "${BUILD_DIR}/cvalue_core_rocq_api.ml"
@@ -65,7 +68,7 @@ if [[ -f "${ROCQ_API_ML}" ]]; then
   fi
   printf 'include Cvalue_core_rocq_api\n' > "${BUILD_DIR}/cvalue_entry.ml"
 else
-  printf 'include Cvalue_core_rocq\n' > "${BUILD_DIR}/cvalue_entry.ml"
+  printf 'include Cvalue_diff_rocq\n' > "${BUILD_DIR}/cvalue_entry.ml"
 fi
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 
@@ -85,12 +88,12 @@ CMX_LIST+=("${BUILD_DIR}/zarith_shim.cmx")
 ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/float_shim.ml"
 CMX_LIST+=("${BUILD_DIR}/float_shim.cmx")
 
-# 3. Rocq + Flocq extracted Cvalue_core
-if [[ -f "${BUILD_DIR}/cvalue_core_rocq.mli" ]]; then
-  ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/cvalue_core_rocq.mli"
+# 3. Rocq + Flocq extracted Cvalue_core (diff surface)
+if [[ -f "${BUILD_DIR}/cvalue_diff_rocq.mli" ]]; then
+  ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/cvalue_diff_rocq.mli"
 fi
-ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/cvalue_core_rocq.ml"
-CMX_LIST+=("${BUILD_DIR}/cvalue_core_rocq.cmx")
+ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/cvalue_diff_rocq.ml"
+CMX_LIST+=("${BUILD_DIR}/cvalue_diff_rocq.cmx")
 
 if [[ -f "${BUILD_DIR}/cvalue_core_rocq_api.ml" ]]; then
   if [[ -f "${BUILD_DIR}/cvalue_core_rocq_api.mli" ]]; then

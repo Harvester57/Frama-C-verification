@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 168.822,
+  "build_time_seconds": 64.798,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -12,8 +12,8 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "exported_operations_count": 166,
-  "assumptions_checked": 405,
-  "closed_under_global_context_count": 398,
+  "assumptions_checked": 470,
+  "closed_under_global_context_count": 463,
   "stdlib_reals_only_count": 7,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -22,22 +22,23 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 405,
+  "theorem_count": 470,
   "lemma_count": 403,
-  "total_proved_statements": 808,
+  "total_proved_statements": 873,
   "theorems_by_file": {
     "ModelTypes.v": 0,
     "MemoryZone.v": 46,
-    "LocationsSpec.v": 51,
+    "LocationsSpec.v": 52,
     "LocationsExt.v": 24,
-    "LmapBitwise.v": 65,
+    "LmapBitwise.v": 66,
     "LmapModel.v": 67,
-    "LmapParam.v": 23,
-    "LmapBitwiseExt.v": 16,
-    "ModelApi.v": 44,
+    "LmapParam.v": 27,
+    "LmapBitwiseExt.v": 22,
+    "ModelApi.v": 97,
     "ModelCompCertBridge.v": 35,
     "NegativeWitnesses.v": 34,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "ModelTypes.v": 43,
@@ -51,27 +52,31 @@
     "ModelApi.v": 0,
     "ModelCompCertBridge.v": 26,
     "NegativeWitnesses.v": 28,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 14874,
+  "rocq_loc_total": 15694,
   "rocq_loc_by_file": {
     "ModelTypes.v": 930,
     "MemoryZone.v": 1344,
-    "LocationsSpec.v": 1777,
+    "LocationsSpec.v": 1780,
     "LocationsExt.v": 1015,
-    "LmapBitwise.v": 1916,
+    "LmapBitwise.v": 1930,
     "LmapModel.v": 2447,
-    "LmapParam.v": 912,
-    "LmapBitwiseExt.v": 597,
-    "ModelApi.v": 717,
+    "LmapParam.v": 951,
+    "LmapBitwiseExt.v": 648,
+    "ModelApi.v": 1169,
     "ModelCompCertBridge.v": 1326,
     "NegativeWitnesses.v": 1164,
-    "Extract.v": 729
+    "Extract.v": 688,
+    "ExtractDiff.v": 302
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/model_core_rocq.ml": 6910,
-    "extracted/model_core_rocq.mli": 1787
+    "extracted/model_core_rocq.ml": 2440,
+    "extracted/model_core_rocq.mli": 747,
+    "extracted/model_diff_rocq.ml": 6910,
+    "extracted/model_diff_rocq.mli": 1787
   },
   "negative_witnesses": {
     "bug_memory_zone_of_bases_extra_bit": "refuted",
@@ -236,9 +241,23 @@
   },
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 79,
+  "core_blocks_in_diff_module": {
+    "ml": 479,
+    "mli": 261
+  },
+  "core_blocks_alpha_renamed": {
+    "ml": 11,
+    "mli": 0
+  },
+  "frama_c_facing_operations": 57,
+  "diff_harness_operations": 168,
   "extracted_files": [
     "extracted/model_core_rocq.ml",
     "extracted/model_core_rocq.mli",
+    "extracted/model_diff_rocq.ml",
+    "extracted/model_diff_rocq.mli",
     "zarith_shim.ml"
   ]
 }
