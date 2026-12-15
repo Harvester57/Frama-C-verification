@@ -3236,6 +3236,3177 @@ PasteExactOffsets e l \\/ om_paste_slice_plan plevel validity exact ssa size off
 PasteExactStride e lo hi modu) -> e = exact && negb (is_weak_validity validity)`.
 """
 
+[[followup]]
+id = "cvalue-api-iv-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["e5edbd5a09b5"]
+what = """
+api_iv_zero (CvalApi.v:28) is exported (Extract.v:850) and wraps IvalUnified.iv_zero
+(IvalUnified.v:114), but no statement names it; the stage states iv_zero_sound_int (IvalUnified.v:229,
+C40) of iv_zero only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (e5edbd5a09b5) builds
+with every proof unchanged. The mutant returns ISet [], which has no member (iv_bottom_sound,
+IvalUnified.v:223), where iv_zero_sound_int puts the integer 0 in iv_zero.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_zero fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance iv_zero_sound_int, stated over api_iv_zero at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_zero leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-one-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["dc1f1aabe9a9"]
+what = """
+api_iv_one (CvalApi.v:29) is exported (Extract.v:851) and wraps IvalUnified.iv_one (IvalUnified.v:116),
+but no statement names it; the stage states iv_one_sound_int (IvalUnified.v:235, C40) of iv_one only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated body (dc1f1aabe9a9) builds with every proof
+unchanged. The mutant returns ISet [], which has no member (iv_bottom_sound, IvalUnified.v:223), where
+iv_one_sound_int puts the integer 1 in iv_one.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_one fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance iv_one_sound_int, stated over api_iv_one at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_one leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_top"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7f6b61dd92f7"]
+what = """
+api_iv_top (CvalApi.v:30) is exported (Extract.v:852) and wraps IvalUnified.iv_top (IvalUnified.v:118),
+but no statement names it; the stage states iv_top_sound_int (IvalUnified.v:241, C40) of iv_top only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated body (7f6b61dd92f7) builds with every proof
+unchanged. The mutant returns ISet [], which has no member (iv_bottom_sound, IvalUnified.v:223), where
+iv_top_sound_int puts every integer in iv_top.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_top fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance iv_top_sound_int, stated over api_iv_top at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_top leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-inject-singleton-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_inject_singleton"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["206f569bf921"]
+what = """
+api_iv_inject_singleton (CvalApi.v:31) is exported (Extract.v:853) and wraps
+IvalUnified.iv_inject_singleton (IvalUnified.v:120), but no statement names it; the stage states
+iv_inject_singleton_sound (IvalUnified.v:247-248, C41) of iv_inject_singleton only, not of the wrapper
+(SPEC_DIGEST C39). So the mutated body (206f569bf921) builds with every proof unchanged. The mutant
+returns ISet [] for every argument, dropping the integers iv_inject_singleton_sound puts in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_inject_singleton fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance iv_inject_singleton_sound, stated over
+api_iv_inject_singleton at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_inject_singleton leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-inject-set-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_inject_set"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["d344a3c9d113"]
+what = """
+api_iv_inject_set (CvalApi.v:32) is exported (Extract.v:854) and wraps IvalUnified.iv_inject_set
+(IvalUnified.v:123), but no statement names it; the stage states iv_inject_set_sound
+(IvalUnified.v:259-260, C41) of iv_inject_set only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+body (d344a3c9d113) builds with every proof unchanged. The mutant returns ISet [] for every argument,
+dropping the integers iv_inject_set_sound puts in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_inject_set fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance iv_inject_set_sound, stated over api_iv_inject_set at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_iv_inject_set leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-inject-range-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_inject_range"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["8b61c90c3229"]
+what = """
+api_iv_inject_range (CvalApi.v:33) is exported (Extract.v:855) and wraps IvalUnified.iv_inject_range
+(IvalUnified.v:126), but no statement names it; the stage states iv_inject_range_sound
+(IvalUnified.v:279-281, C41) of iv_inject_range only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (8b61c90c3229) builds with every proof unchanged. The mutant returns ISet [] for every
+argument, dropping the integers iv_inject_range_sound puts in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_inject_range fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance iv_inject_range_sound, stated over
+api_iv_inject_range at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_inject_range leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-inject-interval-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_inject_interval"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7b4d26a43b02"]
+what = """
+api_iv_inject_interval (CvalApi.v:34) is exported (Extract.v:856) and wraps
+IvalUnified.iv_inject_interval (IvalUnified.v:134), but no statement names it; the stage states
+iv_inject_interval_sound (IvalUnified.v:303-308, C42) of iv_inject_interval only, not of the wrapper
+(SPEC_DIGEST C39). So the mutated body (7b4d26a43b02) builds with every proof unchanged. The mutant
+returns ISet [] for every argument, dropping the integers iv_inject_interval_sound puts in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_inject_interval fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance iv_inject_interval_sound, stated over
+api_iv_inject_interval at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_inject_interval leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-inject-float32-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_inject_float32"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["ee0b6a2e8d5d"]
+what = """
+api_iv_inject_float32 (CvalApi.v:36) is exported (Extract.v:857) and wraps IvalUnified.iv_inject_float32
+(IvalUnified.v:137), but no statement names it, and the wrapped definition has no statement about the
+value of its result either (its statements: iv_inject_float32_wf (IvalUnified.v:319-320, C43),
+well-formedness only). So the mutated body (ee0b6a2e8d5d) builds with every proof unchanged. No
+statement relates the members of iv_inject_float32 to its argument (SPEC_DIGEST C43, C172): only
+iv_inject_float32_wf is audited. The mutant returns ISet [] for every argument, which holds no float.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_inject_float32 and fixes its result (for
+iv_inject_float32, which members or which answer it gives) fails on the mutant, and the mutation run of
+cvalue-verified reports it killed. Or api_iv_inject_float32 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-inject-float64-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_inject_float64"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["acb207124587"]
+what = """
+api_iv_inject_float64 (CvalApi.v:37) is exported (Extract.v:858) and wraps IvalUnified.iv_inject_float64
+(IvalUnified.v:140), but no statement names it, and the wrapped definition has no statement about the
+value of its result either (its statements: iv_inject_float64_wf (IvalUnified.v:323-324, C43),
+well-formedness only). So the mutated body (acb207124587) builds with every proof unchanged. No
+statement relates the members of iv_inject_float64 to its argument (SPEC_DIGEST C43, C172): only
+iv_inject_float64_wf is audited. The mutant returns ISet [] for every argument, which holds no float.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_inject_float64 and fixes its result (for
+iv_inject_float64, which members or which answer it gives) fails on the mutant, and the mutation run of
+cvalue-verified reports it killed. Or api_iv_inject_float64 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_is_bottom"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["038c0e0cf9f4", "97df6647c7a9"]
+what = """
+api_iv_is_bottom (CvalApi.v:39) is exported (Extract.v:859) and wraps IvalUnified.iv_is_bottom
+(IvalUnified.v:143), but no statement names it; the stage states iv_is_bottom_spec
+(IvalUnified.v:327-329, C44) of iv_is_bottom only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (038c0e0cf9f4, 97df6647c7a9) build with every proof unchanged. iv_is_bottom_spec makes the
+original exact on wf values (true iff no member); the constant answers are wrong on ISet [] (false) and
+on ISet [1] (true).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_is_bottom fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_is_bottom_spec, stated over api_iv_is_bottom at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_is_bottom
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-is-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_is_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["e651c380beb1"]
+what = """
+api_iv_is_zero (CvalApi.v:40) is exported (Extract.v:860) and wraps IvalUnified.iv_is_zero
+(IvalUnified.v:149), but no statement names it; the stage states iv_is_zero_sound
+(IvalUnified.v:345-346, C44) of iv_is_zero only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+body (e651c380beb1) builds with every proof unchanged. The mutant answers true for every value, also for
+values with non-zero integer members.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_is_zero fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance iv_is_zero_sound, stated over api_iv_is_zero at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_is_zero
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-is-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_is_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1acd9ab1c353", "7ae97586e871"]
+what = """
+api_iv_is_int (CvalApi.v:41) is exported (Extract.v:861) and wraps IvalUnified.iv_is_int
+(IvalUnified.v:160), but no statement names it, and the wrapped definition has no statement about the
+value of its result either (its statements: none (SPEC_DIGEST C45, C172, review finding F30)). So the
+mutated bodies (1acd9ab1c353, 7ae97586e871) build with every proof unchanged. The mutants answer a
+constant, wrong on the values of one kind, and no statement about iv_is_int exists to restate.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_is_int and fixes its result (for iv_is_int, which
+members or which answer it gives) fails on the mutants, and the mutation run of cvalue-verified reports
+them killed. Or api_iv_is_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-is-float-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_is_float"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["e48f04f61d92", "f028b5349fe4"]
+what = """
+api_iv_is_float (CvalApi.v:42) is exported (Extract.v:862) and wraps IvalUnified.iv_is_float
+(IvalUnified.v:166), but no statement names it, and the wrapped definition has no statement about the
+value of its result either (its statements: none (SPEC_DIGEST C45, C172, review finding F30)). So the
+mutated bodies (e48f04f61d92, f028b5349fe4) build with every proof unchanged. The mutants answer a
+constant, wrong on the values of one kind, and no statement about iv_is_float exists to restate.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_is_float and fixes its result (for iv_is_float, which
+members or which answer it gives) fails on the mutants, and the mutation run of cvalue-verified reports
+them killed. Or api_iv_is_float leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-contains-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_contains_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["8bb446c77054"]
+what = """
+api_iv_contains_zero (CvalApi.v:43) is exported (Extract.v:863) and wraps IvalUnified.iv_contains_zero
+(IvalUnified.v:172), but no statement names it; the stage states iv_contains_zero_sound_int
+(IvalUnified.v:356-359, C46) of iv_contains_zero only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (8bb446c77054) builds with every proof unchanged. The mutant answers false for every value,
+also where iv_contains_zero_sound_int requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_contains_zero fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance iv_contains_zero_sound_int, stated over
+api_iv_contains_zero at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_contains_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-contains-non-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_contains_non_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["09ebb64b4038"]
+what = """
+api_iv_contains_non_zero (CvalApi.v:44) is exported (Extract.v:864) and wraps
+IvalUnified.iv_contains_non_zero (IvalUnified.v:180), but no statement names it; the stage states
+iv_contains_non_zero_sound_int (IvalUnified.v:367-370, C46) of iv_contains_non_zero only, not of the
+wrapper (SPEC_DIGEST C39). So the mutated body (09ebb64b4038) builds with every proof unchanged. The
+mutant answers false for every value, also where iv_contains_non_zero_sound_int requires the other
+answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_contains_non_zero fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance iv_contains_non_zero_sound_int, stated over
+api_iv_contains_non_zero at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_contains_non_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-cardinal-zero-or-one-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_cardinal_zero_or_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["28b02905f1a0"]
+what = """
+api_iv_cardinal_zero_or_one (CvalApi.v:45) is exported (Extract.v:865) and wraps
+IvalUnified.iv_cardinal_zero_or_one (IvalUnified.v:192), but no statement names it; the stage states
+iv_cardinal_zero_or_one_sound_int (IvalUnified.v:379-381, C46) of iv_cardinal_zero_or_one only, not of
+the wrapper (SPEC_DIGEST C39). So the mutated body (28b02905f1a0) builds with every proof unchanged. The
+mutant answers true for every value, also where iv_cardinal_zero_or_one_sound_int requires the other
+answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_cardinal_zero_or_one fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance iv_cardinal_zero_or_one_sound_int,
+stated over api_iv_cardinal_zero_or_one at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_iv_cardinal_zero_or_one leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-is-included-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_is_included"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["07a7ff03ef70"]
+what = """
+api_iv_is_included (CvalApi.v:48) is exported (Extract.v:867) and wraps IvalUnified.iv_is_included
+(IvalUnified.v:431), but no statement names it; the stage states iv_is_included_sound
+(IvalUnified.v:451-454, C48) of iv_is_included only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (07a7ff03ef70) builds with every proof unchanged. The mutant answers true for every pair,
+also where the first value has a member the second lacks.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_is_included fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance iv_is_included_sound, stated over api_iv_is_included
+at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_iv_is_included leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-narrow-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_narrow"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["807e4c63c194", "9393e3a53c31", "f3bcb1ca619c"]
+what = """
+api_iv_narrow (CvalApi.v:50) is exported (Extract.v:869) and wraps IvalUnified.iv_narrow
+(IvalUnified.v:592), but no statement names it; the stage states iv_narrow_wf and iv_narrow_sound
+(IvalUnified.v:628-630, 664-667, C50) and iv_narrow_spec
+(fixed_ival_narrow_zero_neg_zero_satisfies_spec, NegativeWitnesses.v:258-259, C126) of iv_narrow only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (807e4c63c194, 9393e3a53c31, f3bcb1ca619c)
+build with every proof unchanged. The bottom mutant drops the scalars common to both arguments; the
+mutants v1 and v2 keep them but fail the clauses of iv_narrow_spec on its witness inputs, and the mutant
+v2 gives there the result of the modelled upstream defect.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_narrow fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_narrow_sound and iv_narrow_spec, stated over
+api_iv_narrow at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_iv_narrow leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-add-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_add_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5d4bbd1c45d2", "960c1f298770", "a894344c2922"]
+what = """
+api_iv_add_int (CvalApi.v:54) is exported (Extract.v:871) and wraps IvalUnified.iv_add_int
+(IvalUnified.v:946), but no statement names it; the stage states iv_add_int_sound
+(IvalUnified.v:1078-1081, C51) of iv_add_int only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (5d4bbd1c45d2, 960c1f298770, a894344c2922) build with every proof unchanged. The mutants return
+an argument or ISet [], which miss x + y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_add_int fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_add_int_sound, stated over api_iv_add_int at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_add_int
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-sub-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_sub_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["863bb7b7f12d", "a7d0585cbfa5", "d7ea039af536"]
+what = """
+api_iv_sub_int (CvalApi.v:55) is exported (Extract.v:872) and wraps IvalUnified.iv_sub_int
+(IvalUnified.v:949), but no statement names it; the stage states iv_sub_int_sound
+(IvalUnified.v:1090-1093, C51) of iv_sub_int only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (863bb7b7f12d, a7d0585cbfa5, d7ea039af536) build with every proof unchanged. The mutants return
+an argument or ISet [], which miss x - y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_sub_int fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_sub_int_sound, stated over api_iv_sub_int at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_sub_int
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-mul-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_mul"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["2e7c938d79cb", "44fd441964bc", "4645b97b3d77"]
+what = """
+api_iv_mul (CvalApi.v:56) is exported (Extract.v:873) and wraps IvalUnified.iv_mul (IvalUnified.v:952),
+but no statement names it; the stage states iv_mul_sound (IvalUnified.v:1102-1105, C51) of iv_mul only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (2e7c938d79cb, 44fd441964bc, 4645b97b3d77)
+build with every proof unchanged. The mutants return an argument or ISet [], which miss x * y for the
+members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_mul fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_mul_sound, stated over api_iv_mul at sc_default as
+CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_mul leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-div-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_div"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["6745a16455ab", "8daf19af0659", "a3610924caf5"]
+what = """
+api_iv_div (CvalApi.v:57) is exported (Extract.v:874) and wraps IvalUnified.iv_div (IvalUnified.v:955),
+but no statement names it; the stage states iv_div_sound (IvalUnified.v:1120-1123, C52) of iv_div only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (6745a16455ab, 8daf19af0659, a3610924caf5)
+build with every proof unchanged. The mutants return an argument or ISet [], which miss Z.quot x y for
+the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_div fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_div_sound, stated over api_iv_div at sc_default as
+CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_div leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-c-rem-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_c_rem"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1c7f9462d66f", "1f6152a13b6c", "5a655f959713"]
+what = """
+api_iv_c_rem (CvalApi.v:58) is exported (Extract.v:875) and wraps IvalUnified.iv_c_rem
+(IvalUnified.v:961), but no statement names it; the stage states iv_c_rem_sound
+(IvalUnified.v:1146-1149, C52) of iv_c_rem only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (1c7f9462d66f, 1f6152a13b6c, 5a655f959713) build with every proof unchanged. The mutants return
+an argument or ISet [], which miss Z.rem x y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_c_rem fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_c_rem_sound, stated over api_iv_c_rem at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_iv_c_rem leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-cast-int-to-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_cast_int_to_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["48d097fc907f", "499931467b3e"]
+what = """
+api_iv_cast_int_to_int (CvalApi.v:59) is exported (Extract.v:876) and wraps
+IvalUnified.iv_cast_int_to_int (IvalUnified.v:967), but no statement names it; the stage states
+iv_cast_int_to_int_sound (IvalUnified.v:1173-1176, C53) of iv_cast_int_to_int only, not of the wrapper
+(SPEC_DIGEST C39). So the mutated bodies (48d097fc907f, 499931467b3e) build with every proof unchanged.
+The mutants return the argument unchanged or ISet [], which miss the values the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_cast_int_to_int fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance iv_cast_int_to_int_sound, stated over
+api_iv_cast_int_to_int at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_cast_int_to_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-bitwise-and-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_bitwise_and"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["c4bb36867075", "dacc7091f0fc", "e44f8ba85d79"]
+what = """
+api_iv_bitwise_and (CvalApi.v:61) is exported (Extract.v:877) and wraps IvalUnified.iv_bitwise_and
+(IvalUnified.v:976), but no statement names it; the stage states iv_bitwise_and_sound
+(IvalUnified.v:1192-1195, C51) of iv_bitwise_and only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (c4bb36867075, dacc7091f0fc, e44f8ba85d79) build with every proof unchanged. The mutants
+return an argument or ISet [], which miss Z.land x y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_bitwise_and fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_bitwise_and_sound, stated over
+api_iv_bitwise_and at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_bitwise_and leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-bitwise-or-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_bitwise_or"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["48e97c2e0a07", "6b3f7a817877", "af934e6598c9"]
+what = """
+api_iv_bitwise_or (CvalApi.v:62) is exported (Extract.v:878) and wraps IvalUnified.iv_bitwise_or
+(IvalUnified.v:979), but no statement names it; the stage states iv_bitwise_or_sound
+(IvalUnified.v:1204-1207, C51) of iv_bitwise_or only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (48e97c2e0a07, 6b3f7a817877, af934e6598c9) build with every proof unchanged. The mutants
+return an argument or ISet [], which miss Z.lor x y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_bitwise_or fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_bitwise_or_sound, stated over api_iv_bitwise_or
+at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_iv_bitwise_or leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-bitwise-xor-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_bitwise_xor"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["312e8ecf8c9c", "598b10f11370", "b39447bf9c61"]
+what = """
+api_iv_bitwise_xor (CvalApi.v:63) is exported (Extract.v:879) and wraps IvalUnified.iv_bitwise_xor
+(IvalUnified.v:982), but no statement names it; the stage states iv_bitwise_xor_sound
+(IvalUnified.v:1216-1219, C51) of iv_bitwise_xor only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (312e8ecf8c9c, 598b10f11370, b39447bf9c61) build with every proof unchanged. The mutants
+return an argument or ISet [], which miss Z.lxor x y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_bitwise_xor fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_bitwise_xor_sound, stated over
+api_iv_bitwise_xor at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_bitwise_xor leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-bitwise-not-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_bitwise_not"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b02b0b93a0a9", "f266aadcc043"]
+what = """
+api_iv_bitwise_not (CvalApi.v:64) is exported (Extract.v:880) and wraps IvalUnified.iv_bitwise_not
+(IvalUnified.v:985), but no statement names it; the stage states iv_bitwise_not_signed_sound and
+iv_bitwise_not_unsigned_sound (IvalUnified.v:1239-1242, 1253-1256, C54) of iv_bitwise_not only, not of
+the wrapper (SPEC_DIGEST C39). So the mutated bodies (b02b0b93a0a9, f266aadcc043) build with every proof
+unchanged. The mutants return the argument unchanged or ISet [], which miss the values the statement
+requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_bitwise_not fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_bitwise_not_signed_sound, stated over
+api_iv_bitwise_not at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_bitwise_not leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-shift-left-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_shift_left"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5b0cfe0e7704", "97e02c7c484d", "aa5200652c13"]
+what = """
+api_iv_shift_left (CvalApi.v:66) is exported (Extract.v:881) and wraps IvalUnified.iv_shift_left
+(IvalUnified.v:997), but no statement names it; the stage states iv_shift_left_sound
+(IvalUnified.v:1279-1282, C55) of iv_shift_left only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (5b0cfe0e7704, 97e02c7c484d, aa5200652c13) build with every proof unchanged. The mutants
+return an argument or ISet [], which miss Z.shiftl x y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_shift_left fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_shift_left_sound, stated over api_iv_shift_left
+at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_iv_shift_left leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-shift-right-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_shift_right"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["037727b711b6", "29959326caf7", "e1b2042862cd"]
+what = """
+api_iv_shift_right (CvalApi.v:67) is exported (Extract.v:882) and wraps IvalUnified.iv_shift_right
+(IvalUnified.v:1003), but no statement names it; the stage states iv_shift_right_sound
+(IvalUnified.v:1306-1309, C55) of iv_shift_right only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (037727b711b6, 29959326caf7, e1b2042862cd) build with every proof unchanged. The mutants
+return an argument or ISet [], which miss Z.shiftr x y for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_shift_right fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_shift_right_sound, stated over
+api_iv_shift_right at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_iv_shift_right leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-backward-comp-int-left-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_backward_comp_int_left"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["47fbc3eeac85", "9d1f5c6d0978"]
+what = """
+api_iv_backward_comp_int_left (CvalApi.v:70) is exported (Extract.v:884) and wraps
+IvalUnified.iv_backward_comp_int_left (IvalUnified.v:1045), but no statement names it; the stage states
+iv_backward_comp_int_left_sound (IvalUnified.v:1411-1414, C56) of iv_backward_comp_int_left only, not of
+the wrapper (SPEC_DIGEST C39). So the mutated bodies (47fbc3eeac85, 9d1f5c6d0978) build with every proof
+unchanged. The mutants return the right operand or ISet [], which drop members of v1 that satisfy the
+comparison.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_backward_comp_int_left fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance iv_backward_comp_int_left_sound,
+stated over api_iv_backward_comp_int_left at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_iv_backward_comp_int_left leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-backward-mult-int-left-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_backward_mult_int_left"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["6aee9953f4e1"]
+what = """
+api_iv_backward_mult_int_left (CvalApi.v:72) is exported (Extract.v:885) and wraps
+IvalUnified.iv_backward_mult_int_left (IvalUnified.v:1061), but no statement names it; the stage states
+iv_backward_mult_int_left_sound (IvalUnified.v:1463-1470, C57) of iv_backward_mult_int_left only, not of
+the wrapper (SPEC_DIGEST C39). So the mutated body (6aee9953f4e1) builds with every proof unchanged. The
+mutant returns CVBot, declaring every state unreachable, where the statement excludes CVBot.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_backward_mult_int_left fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance iv_backward_mult_int_left_sound, stated
+over api_iv_backward_mult_int_left at sc_default as CvalApi.v:210-267 restates eight statements over
+seven other wrappers. Or api_iv_backward_mult_int_left leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-reinterpret-as-float-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_reinterpret_as_float"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["251ef33da357", "a76d2f3e19bc"]
+what = """
+api_iv_reinterpret_as_float (CvalApi.v:75) is exported (Extract.v:886) and wraps
+IvalUnified.iv_reinterpret_as_float (IvalUnified.v:2151), but no statement names it; the stage states
+iv_reinterpret_as_float32_sound and iv_reinterpret_as_float64_sound (IvalUnified.v:2272-2274, 2295-2297,
+C58) of iv_reinterpret_as_float only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies
+(251ef33da357, a76d2f3e19bc) build with every proof unchanged. The mutants return the argument unchanged
+or ISet [], which miss the values the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_reinterpret_as_float fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance iv_reinterpret_as_float32_sound,
+stated over api_iv_reinterpret_as_float at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_iv_reinterpret_as_float leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-reinterpret-as-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_reinterpret_as_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["4b80c6a84791", "afaa9a0d9a5c"]
+what = """
+api_iv_reinterpret_as_int (CvalApi.v:77) is exported (Extract.v:887) and wraps
+IvalUnified.iv_reinterpret_as_int (IvalUnified.v:2369), but no statement names it; the stage states
+iv_reinterpret_as_int_sound_f32 and _sound_f64 (IvalUnified.v:2626-2631, 2653-2658, C59) of
+iv_reinterpret_as_int only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (4b80c6a84791,
+afaa9a0d9a5c) build with every proof unchanged. The mutants return the argument unchanged or ISet [],
+which miss the values the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_reinterpret_as_int fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance iv_reinterpret_as_int_sound_f32,
+stated over api_iv_reinterpret_as_int at sc_default as CvalApi.v:210-267 restates eight statements over
+seven other wrappers. Or api_iv_reinterpret_as_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-cast-float-to-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_cast_float_to_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1d58c58aab32", "e92af0a55628"]
+what = """
+api_iv_cast_float_to_int (CvalApi.v:79) is exported (Extract.v:888) and wraps
+IvalUnified.iv_cast_float_to_int (IvalUnified.v:2686), but no statement names it; the stage states
+iv_cast_float_to_int_sound_f32 and _sound_f64 (IvalUnified.v:2716-2721, 2738-2743, C60) of
+iv_cast_float_to_int only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (1d58c58aab32,
+e92af0a55628) build with every proof unchanged. The mutants return the argument unchanged or ISet [],
+which miss the values the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_cast_float_to_int fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance iv_cast_float_to_int_sound_f32, stated
+over api_iv_cast_float_to_int at sc_default as CvalApi.v:210-267 restates eight statements over seven
+other wrappers. Or api_iv_cast_float_to_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-iv-cast-int-to-float-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_iv_cast_int_to_float"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["23241efb510c", "f91ac436fcb7"]
+what = """
+api_iv_cast_int_to_float (CvalApi.v:81) is exported (Extract.v:889) and wraps
+IvalUnified.iv_cast_int_to_float (IvalUnified.v:2762), but no statement names it; the stage states
+iv_cast_int_to_float_sound_f32 and _sound_f64 (IvalUnified.v:2781-2783, 2790-2792, C61) of
+iv_cast_int_to_float only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (23241efb510c,
+f91ac436fcb7) build with every proof unchanged. The mutants return the argument unchanged or ISet [],
+which miss the values the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_cast_int_to_float fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance iv_cast_int_to_float_sound_f32, stated
+over api_iv_cast_int_to_float at sc_default as CvalApi.v:210-267 restates eight statements over seven
+other wrappers. Or api_iv_cast_int_to_float leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_top"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["8996590d2ff5"]
+what = """
+api_cv_top (CvalApi.v:94) is exported (Extract.v:894) and wraps CvalSpec.cv_top (CvalSpec.v:963), but no
+statement names it; the stage states cv_top_sound (CvalSpec.v:1099-1105, C63) of cv_top only, not of the
+wrapper (SPEC_DIGEST C39). So the mutated body (8996590d2ff5) builds with every proof unchanged. The
+mutant returns CVMap [], which has no member (cv_bottom_sound, CvalSpec.v:1093), where cv_top_sound
+requires every integer, every float, every pointer at a positive base and every wf garbled mix in the
+result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_top fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_top_sound, stated over api_cv_top at sc_default as
+CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_top leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-top-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_top_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["47e5a5e8bc65"]
+what = """
+api_cv_top_int (CvalApi.v:95) is exported (Extract.v:895) and wraps CvalSpec.cv_top_int
+(CvalSpec.v:965), but no statement names it; the stage states cv_top_int_sound (CvalSpec.v:1122, C63) of
+cv_top_int only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (47e5a5e8bc65) builds with
+every proof unchanged. The mutant returns CVMap [], which has no member (cv_bottom_sound,
+CvalSpec.v:1093), where cv_top_int_sound requires every integer in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_top_int fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_top_int_sound, stated over api_cv_top_int at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_top_int
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-singleton-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_singleton_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["d3d973039779"]
+what = """
+api_cv_singleton_zero (CvalApi.v:96) is exported (Extract.v:896) and wraps CvalSpec.cv_singleton_zero
+(CvalSpec.v:967), but no statement names it; the stage states cv_singleton_zero_sound_int
+(CvalSpec.v:1135-1136, C63) of cv_singleton_zero only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (d3d973039779) builds with every proof unchanged. The mutant returns CVMap [], which has no
+member (cv_bottom_sound, CvalSpec.v:1093), where cv_singleton_zero_sound_int requires the integer 0 in
+the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_singleton_zero fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance cv_singleton_zero_sound_int, stated over
+api_cv_singleton_zero at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_singleton_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-inject-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_inject_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["d3cb72f013fc"]
+what = """
+api_cv_inject_int (CvalApi.v:97) is exported (Extract.v:897) and wraps CvalSpec.cv_inject_int
+(CvalSpec.v:969), but no statement names it; the stage states cv_inject_int_sound (CvalSpec.v:1149-1150,
+C63) of cv_inject_int only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (d3cb72f013fc)
+builds with every proof unchanged. The mutant returns CVMap [], which has no member (cv_bottom_sound,
+CvalSpec.v:1093), where cv_inject_int_sound requires exactly the integer z in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_inject_int fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_inject_int_sound, stated over api_cv_inject_int at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_inject_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-inject-ival-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_inject_ival"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["c8e3b679ab86"]
+what = """
+api_cv_inject_ival (CvalApi.v:98) is exported (Extract.v:898) and wraps CvalSpec.cv_inject_ival
+(CvalSpec.v:971), but no statement names it; the stage states cv_inject_ival_sound_int (with _sound_f32
+and _sound_f64) (CvalSpec.v:1175-1188, C63) of cv_inject_ival only, not of the wrapper (SPEC_DIGEST
+C39). So the mutated body (c8e3b679ab86) builds with every proof unchanged. The mutant returns CVMap [],
+which has no member (cv_bottom_sound, CvalSpec.v:1093), where cv_inject_ival_sound_int (with _sound_f32
+and _sound_f64) requires exactly the integer and float members of iv in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_inject_ival fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_inject_ival_sound_int (with _sound_f32 and
+_sound_f64), stated over api_cv_inject_ival at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_cv_inject_ival leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-inject-float32-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_inject_float32"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["410060c6127f"]
+what = """
+api_cv_inject_float32 (CvalApi.v:99) is exported (Extract.v:899) and wraps CvalSpec.cv_inject_float32
+(CvalSpec.v:975), but no statement names it; the stage states cv_inject_float32_sound
+(CvalSpec.v:1202-1203, C63) of cv_inject_float32 only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (410060c6127f) builds with every proof unchanged. The mutant returns CVMap [], which has no
+member (cv_bottom_sound, CvalSpec.v:1093), where cv_inject_float32_sound requires exactly the floats of
+fv in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_inject_float32 fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance cv_inject_float32_sound, stated over
+api_cv_inject_float32 at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_inject_float32 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-inject-float64-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_inject_float64"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["92a30c328e0b"]
+what = """
+api_cv_inject_float64 (CvalApi.v:100) is exported (Extract.v:900) and wraps CvalSpec.cv_inject_float64
+(CvalSpec.v:978), but no statement names it; the stage states cv_inject_float64_sound
+(CvalSpec.v:1217-1218, C63) of cv_inject_float64 only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (92a30c328e0b) builds with every proof unchanged. The mutant returns CVMap [], which has no
+member (cv_bottom_sound, CvalSpec.v:1093), where cv_inject_float64_sound requires exactly the floats of
+fv in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_inject_float64 fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance cv_inject_float64_sound, stated over
+api_cv_inject_float64 at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_inject_float64 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-inject-ptr-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_inject_ptr"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5892d7bce9bb"]
+what = """
+api_cv_inject_ptr (CvalApi.v:101) is exported (Extract.v:901) and wraps CvalSpec.cv_inject_ptr
+(CvalSpec.v:981), but no statement names it; the stage states cv_inject_ptr_sound (CvalSpec.v:1241-1244,
+C63) of cv_inject_ptr only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (5892d7bce9bb)
+builds with every proof unchanged. The mutant returns CVMap [], which has no member (cv_bottom_sound,
+CvalSpec.v:1093), where cv_inject_ptr_sound requires the pointer CCPtr b z for an integer member z of
+ofs (premise 0 < b) in the result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_inject_ptr fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_inject_ptr_sound, stated over api_cv_inject_ptr at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_inject_ptr leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_is_bottom"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["3c3935c383dd"]
+what = """
+api_cv_is_bottom (CvalApi.v:104) is exported (Extract.v:902) and wraps CvalSpec.cv_is_bottom
+(CvalSpec.v:988), but no statement names it; the stage states cv_is_bottom_sound (CvalSpec.v:1254-1255,
+C64) of cv_is_bottom only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (3c3935c383dd)
+builds with every proof unchanged. The mutant answers true for every value, also where
+cv_is_bottom_sound requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_is_bottom fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_is_bottom_sound, stated over api_cv_is_bottom at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_is_bottom
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-is-arithmetic-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_is_arithmetic"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["07f34e529c0c"]
+what = """
+api_cv_is_arithmetic (CvalApi.v:105) is exported (Extract.v:903) and wraps CvalSpec.cv_is_arithmetic
+(CvalSpec.v:994), but no statement names it; the stage states cv_is_arithmetic_sound
+(CvalSpec.v:1261-1264, C64) of cv_is_arithmetic only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (07f34e529c0c) builds with every proof unchanged. The mutant answers true for every value,
+also where cv_is_arithmetic_sound requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_is_arithmetic fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_is_arithmetic_sound, stated over
+api_cv_is_arithmetic at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_is_arithmetic leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-is-isotropic-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_is_isotropic"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["798d0c024ca3"]
+what = """
+api_cv_is_isotropic (CvalApi.v:106) is exported (Extract.v:904) and wraps CvalSpec.cv_is_isotropic
+(CvalSpec.v:1002), but no statement names it; the stage states cv_is_isotropic_spec
+(CvalSpec.v:1276-1281, C64, C65) of cv_is_isotropic only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (798d0c024ca3) builds with every proof unchanged. The mutant answers true for every value,
+also where cv_is_isotropic_spec requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_is_isotropic fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_is_isotropic_spec, stated over api_cv_is_isotropic
+at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_is_isotropic leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-contains-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_contains_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["3eb8644b14e1"]
+what = """
+api_cv_contains_zero (CvalApi.v:107) is exported (Extract.v:905) and wraps CvalSpec.cv_contains_zero
+(CvalSpec.v:1010), but no statement names it; the stage states cv_contains_zero_sound_int
+(CvalSpec.v:1307-1309, C66) of cv_contains_zero only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (3eb8644b14e1) builds with every proof unchanged. The mutant answers false for every value,
+also where cv_contains_zero_sound_int requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_contains_zero fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_contains_zero_sound_int, stated over
+api_cv_contains_zero at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_contains_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-contains-non-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_contains_non_zero"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["de015374335a"]
+what = """
+api_cv_contains_non_zero (CvalApi.v:108) is exported (Extract.v:906) and wraps
+CvalSpec.cv_contains_non_zero (CvalSpec.v:1020), but no statement names it; the stage states
+cv_contains_non_zero_sound_int and _sound_ptr (CvalSpec.v:1322-1337, C66) of cv_contains_non_zero only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated body (de015374335a) builds with every proof
+unchanged. The mutant answers false for every value, also where cv_contains_non_zero_sound_int and
+_sound_ptr requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_contains_non_zero fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance cv_contains_non_zero_sound_int, stated over
+api_cv_contains_non_zero at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_contains_non_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-cardinal-zero-or-one-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_cardinal_zero_or_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1f19b405df9d"]
+what = """
+api_cv_cardinal_zero_or_one (CvalApi.v:109) is exported (Extract.v:907) and wraps
+CvalSpec.cv_cardinal_zero_or_one (CvalSpec.v:1029), but no statement names it; the stage states
+cv_cardinal_zero_or_one_sound_int and _sound_ptr (CvalSpec.v:1347-1366, C66) of cv_cardinal_zero_or_one
+only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (1f19b405df9d) builds with every proof
+unchanged. The mutant answers true for every value, also where cv_cardinal_zero_or_one_sound_int and
+_sound_ptr requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_cardinal_zero_or_one fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance cv_cardinal_zero_or_one_sound_int,
+stated over api_cv_cardinal_zero_or_one at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_cv_cardinal_zero_or_one leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-may-reach-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_may_reach"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["db316c772c87"]
+what = """
+api_cv_may_reach (CvalApi.v:110) is exported (Extract.v:908) and wraps CvalSpec.cv_may_reach
+(CvalSpec.v:1037), but no statement names it; the stage states cv_may_reach_sound_ptr
+(CvalSpec.v:1381-1384, C66) of cv_may_reach only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+body (db316c772c87) builds with every proof unchanged. The mutant answers false for every value, also
+where cv_may_reach_sound_ptr requires the other answer.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_may_reach fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_may_reach_sound_ptr, stated over api_cv_may_reach at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_may_reach
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-topify-with-origin-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_topify_with_origin"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["3ccaa3d9ef2f", "8194ae8ac623"]
+what = """
+api_cv_topify_with_origin (CvalApi.v:113) is exported (Extract.v:909) and wraps
+CvalSpec.cv_topify_with_origin (CvalSpec.v:1047), but no statement names it; the stage states
+cv_topify_with_origin_wf, _isotropic and _sound (CvalSpec.v:1394-1412, C67) of cv_topify_with_origin
+only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (3ccaa3d9ef2f, 8194ae8ac623) build
+with every proof unchanged. One mutant returns CVMap [], dropping every member; the other returns v
+unchanged, which is not isotropic where cv_topify_with_origin_isotropic promises an isotropic result.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_topify_with_origin fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_topify_with_origin_sound and
+cv_topify_with_origin_isotropic, stated over api_cv_topify_with_origin at sc_default as
+CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_topify_with_origin
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_filter_base"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["a1b11125d286"]
+what = """
+api_cv_filter_base (CvalApi.v:115) is exported (Extract.v:910) and wraps CvalSpec.cv_filter_base
+(CvalSpec.v:1054), but no statement names it; the stage states cv_filter_base_wf,
+cv_filter_base_sound_ptr and cv_filter_base_sound_int (CvalSpec.v:1427-1454, C67) of cv_filter_base
+only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (a1b11125d286) builds with every proof
+unchanged. The mutant returns CVMap [], dropping the members the statements keep.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_filter_base fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_filter_base_sound_int, stated over
+api_cv_filter_base at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_filter_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-remove-escaping-locals-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_remove_escaping_locals"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["c9db631be3ac"]
+what = """
+api_cv_remove_escaping_locals (CvalApi.v:117) is exported (Extract.v:911) and wraps
+CvalSpec.cv_remove_escaping_locals (CvalSpec.v:1060), but no statement names it; the stage states
+cv_remove_escaping_locals_wf, _sound_int and _sound_ptr (CvalSpec.v:1461-1480, C67) of
+cv_remove_escaping_locals only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (c9db631be3ac)
+builds with every proof unchanged. The mutant returns CVMap [], dropping the members the statements
+keep.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_remove_escaping_locals fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance cv_remove_escaping_locals_sound_int,
+stated over api_cv_remove_escaping_locals at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_cv_remove_escaping_locals leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-replace-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_replace_base"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["667fde86023c", "da601dae8fe0"]
+what = """
+api_cv_replace_base (CvalApi.v:119) is exported (Extract.v:912) and wraps CvalSpec.cv_replace_base
+(CvalSpec.v:1063), but no statement names it; the stage states cv_replace_base_sound_ptr
+(CvalSpec.v:1525-1530, C68) of cv_replace_base only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (667fde86023c, da601dae8fe0) build with every proof unchanged. The mutants return v
+unchanged or CVMap [], which do not hold the pointer at b_new that cv_replace_base_sound_ptr requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_replace_base fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_replace_base_sound_ptr, stated over
+api_cv_replace_base at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_replace_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-is-included-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_is_included"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["83e4c7735cd3"]
+what = """
+api_cv_is_included (CvalApi.v:123) is exported (Extract.v:913) and wraps CvalLattice.cv_is_included
+(CvalLattice.v:917), but no statement names it; the stage states cv_is_included_sound
+(CvalLattice.v:965-968, C69) of cv_is_included only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated body (83e4c7735cd3) builds with every proof unchanged. The mutant answers true for every pair,
+also where v1 has a member v2 lacks.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_is_included fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_is_included_sound, stated over api_cv_is_included
+at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_is_included leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-join-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_join"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["0fb0dbebb38c", "30ccff09ce6a", "6fb50db3c71b"]
+what = """
+api_cv_join (CvalApi.v:124) is exported (Extract.v:914) and wraps CvalLattice.cv_join
+(CvalLattice.v:926), but no statement names it; the stage states cv_join_sound (CvalLattice.v:1051-1053,
+C69) of cv_join only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (0fb0dbebb38c,
+30ccff09ce6a, 6fb50db3c71b) build with every proof unchanged. The mutants return one argument or
+CVMap [], dropping members of the other argument or of both.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_join fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance cv_join_sound, stated over api_cv_join at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_join leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-narrow-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_narrow"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["0698ec5e1695"]
+what = """
+api_cv_narrow (CvalApi.v:125) is exported (Extract.v:915) and wraps CvalLattice.cv_narrow
+(CvalLattice.v:940), but no statement names it; the stage states cv_narrow_wf and cv_narrow_sound
+(CvalLattice.v:1142-1157, C69) of cv_narrow only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+body (0698ec5e1695) builds with every proof unchanged. The mutant returns CVMap [], dropping the members
+common to both arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_narrow fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance cv_narrow_sound, stated over api_cv_narrow at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_narrow leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-widen-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_widen"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["ab82cc857d90", "eafe45547d51", "f9b699c25a88"]
+what = """
+api_cv_widen (CvalApi.v:126) is exported (Extract.v:916) and wraps CvalLattice.cv_widen
+(CvalLattice.v:951), but no statement names it; the stage states cv_widen_sound
+(CvalLattice.v:1234-1236, C69) of cv_widen only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (ab82cc857d90, eafe45547d51, f9b699c25a88) build with every proof unchanged. The mutants return
+one argument or CVMap [], dropping members of the other argument or of both.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_widen fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance cv_widen_sound, stated over api_cv_widen at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_widen leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-anisotropic-cast-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_anisotropic_cast"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["9a6c13a2cf11"]
+what = """
+api_cv_anisotropic_cast (CvalApi.v:129) is exported (Extract.v:917) and wraps
+CvalLattice.cv_anisotropic_cast (CvalLattice.v:1335), but no statement names it; the stage states
+cv_anisotropic_cast_wf, _isotropic and _sound (CvalLattice.v:1397-1417, C70) of cv_anisotropic_cast
+only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (9a6c13a2cf11) builds with every proof
+unchanged. The mutant returns CVMap [], dropping every member that cv_anisotropic_cast_sound keeps.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_anisotropic_cast fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance cv_anisotropic_cast_sound, stated over
+api_cv_anisotropic_cast at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_anisotropic_cast leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-extract-bits-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_extract_bits"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["a2a70163a6b6", "ba1e24f3770e"]
+what = """
+api_cv_extract_bits (CvalApi.v:130) is exported (Extract.v:918) and wraps CvalLattice.cv_extract_bits
+(CvalLattice.v:1349), but no statement names it; the stage states cv_extract_bits_sound_int
+(CvalLattice.v:1458-1463, C71) of cv_extract_bits only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (a2a70163a6b6, ba1e24f3770e) build with every proof unchanged. The mutants return the
+argument unchanged or CVMap [], which miss the value the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_extract_bits fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_extract_bits_sound_int, stated over
+api_cv_extract_bits at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_extract_bits leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-shift-bits-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_shift_bits"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["739d8b6b84cc", "bd916971c156"]
+what = """
+api_cv_shift_bits (CvalApi.v:132) is exported (Extract.v:919) and wraps CvalLattice.cv_shift_bits
+(CvalLattice.v:1361), but no statement names it; the stage states cv_shift_bits_sound_int
+(CvalLattice.v:1514-1518, C72) of cv_shift_bits only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (739d8b6b84cc, bd916971c156) build with every proof unchanged. The mutants return the
+argument unchanged or CVMap [], which miss the value the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_shift_bits fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_shift_bits_sound_int, stated over
+api_cv_shift_bits at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_shift_bits leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-merge-neutral-element-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_merge_neutral_element"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["8148fa9ceb1e"]
+what = """
+api_cv_merge_neutral_element (CvalApi.v:133) is exported (Extract.v:920) and wraps
+CvalLattice.cv_merge_neutral_element (CvalLattice.v:1377), but no statement names it; the stage states
+cv_merge_distinct_bits_neutral_l and _neutral_r (CvalLattice.v:1560-1567, C73) of
+cv_merge_neutral_element only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (8148fa9ceb1e)
+builds with every proof unchanged. The mutant returns CVMap [], which is absorbing, not neutral, for
+cv_merge_distinct_bits.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_merge_neutral_element fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance cv_merge_distinct_bits_neutral_l, stated
+over api_cv_merge_neutral_element at sc_default as CvalApi.v:210-267 restates eight statements over
+seven other wrappers. Or api_cv_merge_neutral_element leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-merge-distinct-bits-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_merge_distinct_bits"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["2c15e40bcd8e", "47a4a1ace184", "e33f3f574850"]
+what = """
+api_cv_merge_distinct_bits (CvalApi.v:134) is exported (Extract.v:921) and wraps
+CvalLattice.cv_merge_distinct_bits (CvalLattice.v:1379), but no statement names it; the stage states
+cv_merge_distinct_bits_sound_int (CvalLattice.v:1612-1615, C73) of cv_merge_distinct_bits only, not of
+the wrapper (SPEC_DIGEST C39). So the mutated bodies (2c15e40bcd8e, 47a4a1ace184, e33f3f574850) build
+with every proof unchanged. The mutants return one argument or CVMap [], which miss Z.lor z1 z2.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_merge_distinct_bits fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_merge_distinct_bits_sound_int,
+stated over api_cv_merge_distinct_bits at sc_default as CvalApi.v:210-267 restates eight statements over
+seven other wrappers. Or api_cv_merge_distinct_bits leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-add-untyped-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_add_untyped"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["50949aecb3d7", "97eb464c3017", "bf869e3059fa"]
+what = """
+api_cv_add_untyped (CvalApi.v:138) is exported (Extract.v:922) and wraps CvalPointerArith.cv_add_untyped
+(CvalPointerArith.v:329), but no statement names it; the stage states cv_add_untyped_sound_int
+(CvalPointerArith.v:448-451, C74) of cv_add_untyped only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (50949aecb3d7, 97eb464c3017, bf869e3059fa) build with every proof unchanged. The mutants
+return an argument or CVMap [], which miss z1 + factor * z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_add_untyped fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_add_untyped_sound_int, stated over
+api_cv_add_untyped at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_add_untyped leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-sub-untyped-pointwise-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_sub_untyped_pointwise"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["16aa430f7faf", "a6303376d9c4", "d894f37c1c90"]
+what = """
+api_cv_sub_untyped_pointwise (CvalApi.v:139) is exported (Extract.v:923) and wraps
+CvalPointerArith.cv_sub_untyped_pointwise (CvalPointerArith.v:362), but no statement names it; the stage
+states cv_sub_untyped_pointwise_sound_int (CvalPointerArith.v:676-680, C75) of cv_sub_untyped_pointwise
+only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (16aa430f7faf, a6303376d9c4,
+d894f37c1c90) build with every proof unchanged. The mutants return an argument or CVMap [], which miss
+Z.quot (z1 - z2) factor for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_sub_untyped_pointwise fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_sub_untyped_pointwise_sound_int,
+stated over api_cv_sub_untyped_pointwise at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_cv_sub_untyped_pointwise leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-cast-int-to-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_cast_int_to_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["79aa6bfead91", "b4ad2ba33e4b"]
+what = """
+api_cv_cast_int_to_int (CvalApi.v:141) is exported (Extract.v:924) and wraps
+CvalPointerArith.cv_cast_int_to_int (CvalPointerArith.v:385), but no statement names it; the stage
+states cv_cast_int_to_int_sound_int (CvalPointerArith.v:757-761, C76) of cv_cast_int_to_int only, not of
+the wrapper (SPEC_DIGEST C39). So the mutated bodies (79aa6bfead91, b4ad2ba33e4b) build with every proof
+unchanged. The mutants return the argument unchanged or CVMap [], which miss the value the statement
+requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_cast_int_to_int fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance cv_cast_int_to_int_sound_int, stated over
+api_cv_cast_int_to_int at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_cast_int_to_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-mul-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_mul"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["8d1571fad5fb", "ef1e45bc749a", "ff46e115100a"]
+what = """
+api_cv_mul (CvalApi.v:143) is exported (Extract.v:925) and wraps CvalPointerArith.cv_mul
+(CvalPointerArith.v:794), but no statement names it; the stage states cv_mul_sound_int
+(CvalPointerArith.v:807-810, C77) of cv_mul only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (8d1571fad5fb, ef1e45bc749a, ff46e115100a) build with every proof unchanged. The mutants return
+an argument or CVMap [], which miss z1 * z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_mul fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance cv_mul_sound_int, stated over api_cv_mul at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_mul leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-div-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_div"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b34dc0ccc1aa", "d81d07829cf4", "f08fb5e407a7"]
+what = """
+api_cv_div (CvalApi.v:144) is exported (Extract.v:926) and wraps CvalPointerArith.cv_div
+(CvalPointerArith.v:795), but no statement names it; the stage states cv_div_sound_int
+(CvalPointerArith.v:816-819, C77) of cv_div only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (b34dc0ccc1aa, d81d07829cf4, f08fb5e407a7) build with every proof unchanged. The mutants return
+an argument or CVMap [], which miss Z.quot z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_div fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance cv_div_sound_int, stated over api_cv_div at sc_default
+as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_div leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-c-rem-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_c_rem"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["4b64927aef34", "a457cc669b9b", "fa5d3402bf7a"]
+what = """
+api_cv_c_rem (CvalApi.v:145) is exported (Extract.v:927) and wraps CvalPointerArith.cv_c_rem
+(CvalPointerArith.v:796), but no statement names it; the stage states cv_c_rem_sound_int
+(CvalPointerArith.v:825-828, C77) of cv_c_rem only, not of the wrapper (SPEC_DIGEST C39). So the mutated
+bodies (4b64927aef34, a457cc669b9b, fa5d3402bf7a) build with every proof unchanged. The mutants return
+an argument or CVMap [], which miss Z.rem z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_c_rem fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance cv_c_rem_sound_int, stated over api_cv_c_rem at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or api_cv_c_rem
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-shift-left-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_shift_left"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["0abfe3289723", "203c47985d97", "e9b7a8e66598"]
+what = """
+api_cv_shift_left (CvalApi.v:146) is exported (Extract.v:928) and wraps CvalPointerArith.cv_shift_left
+(CvalPointerArith.v:797), but no statement names it; the stage states cv_shift_left_sound_int
+(CvalPointerArith.v:834-837, C77) of cv_shift_left only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (0abfe3289723, 203c47985d97, e9b7a8e66598) build with every proof unchanged. The mutants
+return an argument or CVMap [], which miss Z.shiftl z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_shift_left fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_shift_left_sound_int, stated over
+api_cv_shift_left at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_shift_left leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-shift-right-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_shift_right"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["48f84c6253b9", "8e73ca449544", "a807bf137245"]
+what = """
+api_cv_shift_right (CvalApi.v:147) is exported (Extract.v:929) and wraps CvalPointerArith.cv_shift_right
+(CvalPointerArith.v:798), but no statement names it; the stage states cv_shift_right_sound_int
+(CvalPointerArith.v:843-846, C77) of cv_shift_right only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (48f84c6253b9, 8e73ca449544, a807bf137245) build with every proof unchanged. The mutants
+return an argument or CVMap [], which miss Z.shiftr z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_shift_right fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_shift_right_sound_int, stated over
+api_cv_shift_right at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_shift_right leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-bitwise-and-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_bitwise_and"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["9b15a63e2ba7", "a4d261a0f53f", "e88ece9c5a41"]
+what = """
+api_cv_bitwise_and (CvalApi.v:148) is exported (Extract.v:930) and wraps CvalPointerArith.cv_bitwise_and
+(CvalPointerArith.v:799), but no statement names it; the stage states cv_bitwise_and_sound_int
+(CvalPointerArith.v:852-855, C77) of cv_bitwise_and only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (9b15a63e2ba7, a4d261a0f53f, e88ece9c5a41) build with every proof unchanged. The mutants
+return an argument or CVMap [], which miss Z.land z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_and fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_bitwise_and_sound_int, stated over
+api_cv_bitwise_and at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_bitwise_and leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-bitwise-or-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_bitwise_or"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["905a5715079c", "e833919ca83c", "fd9c81a7edad"]
+what = """
+api_cv_bitwise_or (CvalApi.v:149) is exported (Extract.v:931) and wraps CvalPointerArith.cv_bitwise_or
+(CvalPointerArith.v:800), but no statement names it; the stage states cv_bitwise_or_sound_int
+(CvalPointerArith.v:861-864, C77) of cv_bitwise_or only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (905a5715079c, e833919ca83c, fd9c81a7edad) build with every proof unchanged. The mutants
+return an argument or CVMap [], which miss Z.lor z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_or fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_bitwise_or_sound_int, stated over
+api_cv_bitwise_or at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_bitwise_or leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-bitwise-xor-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_bitwise_xor"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["083da3eb06fd", "1a5962d6557c", "c2deacc4a76a"]
+what = """
+api_cv_bitwise_xor (CvalApi.v:150) is exported (Extract.v:932) and wraps CvalPointerArith.cv_bitwise_xor
+(CvalPointerArith.v:801), but no statement names it; the stage states cv_bitwise_xor_sound_int
+(CvalPointerArith.v:870-873, C77) of cv_bitwise_xor only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (083da3eb06fd, 1a5962d6557c, c2deacc4a76a) build with every proof unchanged. The mutants
+return an argument or CVMap [], which miss Z.lxor z1 z2 for the members of the arguments.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_xor fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_bitwise_xor_sound_int, stated over
+api_cv_bitwise_xor at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_bitwise_xor leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-bitwise-not-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_bitwise_not"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["46c6871e199b", "cc2cb031e97b"]
+what = """
+api_cv_bitwise_not (CvalApi.v:151) is exported (Extract.v:933) and wraps CvalPointerArith.cv_bitwise_not
+(CvalPointerArith.v:802), but no statement names it; the stage states cv_bitwise_not_sound_int
+(CvalPointerArith.v:879-882, C77) of cv_bitwise_not only, not of the wrapper (SPEC_DIGEST C39). So the
+mutated bodies (46c6871e199b, cc2cb031e97b) build with every proof unchanged. The mutants return the
+argument unchanged or CVMap [], which miss the value the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_not fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_bitwise_not_sound_int, stated over
+api_cv_bitwise_not at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_cv_bitwise_not leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-backward-comp-int-left-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_backward_comp_int_left"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["6402a1faeb06", "c564bf90e0d3"]
+what = """
+api_cv_backward_comp_int_left (CvalApi.v:154) is exported (Extract.v:935) and wraps
+CvalPointerArith.cv_backward_comp_int_left (CvalPointerArith.v:901), but no statement names it; the
+stage states cv_backward_comp_int_left_sound (CvalPointerArith.v:1049-1053, C78) of
+cv_backward_comp_int_left only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies
+(6402a1faeb06, c564bf90e0d3) build with every proof unchanged. The mutants return the right operand or
+CVMap [], which drop members of v1 that the statement keeps.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_comp_int_left fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_backward_comp_int_left_sound,
+stated over api_cv_backward_comp_int_left at sc_default as CvalApi.v:210-267 restates eight statements
+over seven other wrappers. Or api_cv_backward_comp_int_left leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-backward-comp-float32-left-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_backward_comp_float32_left_true"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1f7f9ce10d67", "b310829ae823"]
+what = """
+api_cv_backward_comp_float32_left_true (CvalApi.v:156) is exported (Extract.v:936) and wraps
+CvalPointerArith.cv_backward_comp_float32_left_true (CvalPointerArith.v:919), but no statement names it;
+the stage states cv_backward_comp_float32_left_true_sound (CvalPointerArith.v:1098-1102, C79) of
+cv_backward_comp_float32_left_true only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies
+(1f7f9ce10d67, b310829ae823) build with every proof unchanged. The mutants return the right operand or
+CVMap [], which drop members of v1 that the statement keeps.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_comp_float32_left_true fails on the mutants,
+and the mutation run of cvalue-verified reports them killed: for instance
+cv_backward_comp_float32_left_true_sound, stated over api_cv_backward_comp_float32_left_true at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_backward_comp_float32_left_true leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-backward-comp-float32-left-false-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_backward_comp_float32_left_false"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5ed2ab7fec39", "d7383c9fa079"]
+what = """
+api_cv_backward_comp_float32_left_false (CvalApi.v:158) is exported (Extract.v:937) and wraps
+CvalPointerArith.cv_backward_comp_float32_left_false (CvalPointerArith.v:934), but no statement names
+it; the stage states cv_backward_comp_float32_left_false_sound (CvalPointerArith.v:1142-1146, C79) of
+cv_backward_comp_float32_left_false only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies
+(5ed2ab7fec39, d7383c9fa079) build with every proof unchanged. The mutants return the right operand or
+CVMap [], which drop members of v1 that the statement keeps.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_comp_float32_left_false fails on the mutants,
+and the mutation run of cvalue-verified reports them killed: for instance
+cv_backward_comp_float32_left_false_sound, stated over api_cv_backward_comp_float32_left_false at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_backward_comp_float32_left_false leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-backward-comp-float64-left-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_backward_comp_float64_left_true"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["21f6bc1062dd", "4e71e700611a"]
+what = """
+api_cv_backward_comp_float64_left_true (CvalApi.v:160) is exported (Extract.v:938) and wraps
+CvalPointerArith.cv_backward_comp_float64_left_true (CvalPointerArith.v:949), but no statement names it;
+the stage states cv_backward_comp_float64_left_true_sound (CvalPointerArith.v:1186-1190, C79) of
+cv_backward_comp_float64_left_true only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies
+(21f6bc1062dd, 4e71e700611a) build with every proof unchanged. The mutants return the right operand or
+CVMap [], which drop members of v1 that the statement keeps.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_comp_float64_left_true fails on the mutants,
+and the mutation run of cvalue-verified reports them killed: for instance
+cv_backward_comp_float64_left_true_sound, stated over api_cv_backward_comp_float64_left_true at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_backward_comp_float64_left_true leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-backward-comp-float64-left-false-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_backward_comp_float64_left_false"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["df41094fbecf", "e0adc912d103"]
+what = """
+api_cv_backward_comp_float64_left_false (CvalApi.v:162) is exported (Extract.v:939) and wraps
+CvalPointerArith.cv_backward_comp_float64_left_false (CvalPointerArith.v:964), but no statement names
+it; the stage states cv_backward_comp_float64_left_false_sound (CvalPointerArith.v:1230-1234, C79) of
+cv_backward_comp_float64_left_false only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies
+(df41094fbecf, e0adc912d103) build with every proof unchanged. The mutants return the right operand or
+CVMap [], which drop members of v1 that the statement keeps.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_comp_float64_left_false fails on the mutants,
+and the mutation run of cvalue-verified reports them killed: for instance
+cv_backward_comp_float64_left_false_sound, stated over api_cv_backward_comp_float64_left_false at
+sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers. Or
+api_cv_backward_comp_float64_left_false leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-cv-backward-mult-int-left-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_cv_backward_mult_int_left"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["39152c39ef49"]
+what = """
+api_cv_backward_mult_int_left (CvalApi.v:164) is exported (Extract.v:940) and wraps
+CvalPointerArith.cv_backward_mult_int_left (CvalPointerArith.v:979), but no statement names it; the
+stage states cv_backward_mult_int_left_sound (CvalPointerArith.v:1277-1284, C80) of
+cv_backward_mult_int_left only, not of the wrapper (SPEC_DIGEST C39). So the mutated body (39152c39ef49)
+builds with every proof unchanged. The mutant returns CVBot, declaring every state unreachable, where
+the statement excludes CVBot.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_mult_int_left fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance cv_backward_mult_int_left_sound, stated
+over api_cv_backward_mult_int_left at sc_default as CvalApi.v:210-267 restates eight statements over
+seven other wrappers. Or api_cv_backward_mult_int_left leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-forward-unop-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_forward_unop"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["aba04b87bb97", "cf60b185d0c2"]
+what = """
+api_forward_unop (CvalApi.v:184) is exported (Extract.v:948) and wraps CvalForwardBackward.forward_unop
+(CvalForwardBackward.v:1607), but no statement names it; the stage states forward_unop_sound_neg_int,
+_neg_f32, _neg_f64, _bnot_int and _lnot_int (CvalForwardBackward.v:1665-1716, C84) of forward_unop only,
+not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (aba04b87bb97, cf60b185d0c2) build with
+every proof unchanged. The mutants return the argument unchanged or CVMap [], which miss the value the
+statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_forward_unop fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance forward_unop_sound_neg_int, stated over
+api_forward_unop at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers.
+Or api_forward_unop leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-forward-binop-float-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_forward_binop_float"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["361a2f219162", "bdb7b62ce4ec", "ffb067b97968"]
+what = """
+api_forward_binop_float (CvalApi.v:188) is exported (Extract.v:950) and wraps
+CvalForwardBackward.forward_binop_float (CvalForwardBackward.v:1911), but no statement names it; the
+stage states forward_binop_float_sound_f32 and _sound_f64 (CvalForwardBackward.v:1982-2024, C86) of
+forward_binop_float only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (361a2f219162,
+bdb7b62ce4ec, ffb067b97968) build with every proof unchanged. The mutants return an argument or
+CVMap [], which miss the rounded result of the operation.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_forward_binop_float fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance forward_binop_float_sound_f32, stated over
+api_forward_binop_float at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_forward_binop_float leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-forward-cast-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_forward_cast"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5c67de74d9ae", "7685f9145477"]
+what = """
+api_forward_cast (CvalApi.v:190) is exported (Extract.v:951) and wraps CvalForwardBackward.forward_cast
+(CvalForwardBackward.v:2100), but no statement names it; the stage states forward_cast_sound_int_to_int
+and the six other direction statements (CvalForwardBackward.v:2211-2307, C87) of forward_cast only, not
+of the wrapper (SPEC_DIGEST C39). So the mutated bodies (5c67de74d9ae, 7685f9145477) build with every
+proof unchanged. The mutants return the argument unchanged or CVMap [], which miss the value the
+statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_forward_cast fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance forward_cast_sound_int_to_int, stated over
+api_forward_cast at sc_default as CvalApi.v:210-267 restates eight statements over seven other wrappers.
+Or api_forward_cast leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-api-rewrap-integer-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApi.api_rewrap_integer"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["408323361cd2", "eb803e19c953"]
+what = """
+api_rewrap_integer (CvalApi.v:192) is exported (Extract.v:952) and wraps
+CvalForwardBackward.rewrap_integer (CvalForwardBackward.v:1580), but no statement names it; the stage
+states rewrap_integer_sound_int and rewrap_integer_sound_ptr (CvalForwardBackward.v:1589-1600, C84) of
+rewrap_integer only, not of the wrapper (SPEC_DIGEST C39). So the mutated bodies (408323361cd2,
+eb803e19c953) build with every proof unchanged. The mutants return the argument unchanged or CVMap [],
+which miss the value the statement requires.
+"""
+closes_when = """
+A statement of cvalue-verified that names api_rewrap_integer fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance rewrap_integer_sound_int, stated over
+api_rewrap_integer at sc_default as CvalApi.v:210-267 restates eight statements over seven other
+wrappers. Or api_rewrap_integer leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-join-int-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_join_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b47f3c14e39c", "c2843695bf3e", "f711c28ae206"]
+what = """
+api_iv_join_int_v2 (CvalApiExt.v:22-23) is exported (Extract.v:959) and wraps iv_join_int_v2
+(IntValExt.v:485-489), but no statement names it; iv_join_int_v2_wf and iv_join_int_v2_sound
+(SPEC_DIGEST C92) speak of iv_join_int_v2 only. So the mutated body builds with every proof unchanged.
+The mutants return v1 (b47f3c14e39c), v2 (c2843695bf3e) or ISet nil (f711c28ae206): each drops integers
+that iv_join_int_v2_sound puts in the result. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_join_int_v2 fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_join_int_v2_sound (an integer of v1 or of v2 is
+in the result), stated over api_iv_join_int_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_join_int_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-diff-if-one-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_diff_if_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1b7fc389242f", "414ee6ac9fff"]
+what = """
+api_iv_diff_if_one (CvalApiExt.v:25-26) is exported (Extract.v:960) and wraps iv_diff_if_one
+(IntValExt.v:543-574), but no statement names it; iv_diff_if_one_wf and iv_diff_if_one_sound
+(SPEC_DIGEST C93) speak of iv_diff_if_one only. So the mutated body builds with every proof unchanged.
+The mutants return v2 (1b7fc389242f) or ISet nil (414ee6ac9fff): both drop integers of v1 that are not
+in v2. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_diff_if_one fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_diff_if_one_sound (an integer of v1 that is not
+in v2 is in the result), stated over api_iv_diff_if_one as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_diff_if_one leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-diff-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_diff"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7e95f4ec3533", "2e94197a03d6"]
+what = """
+api_iv_diff (CvalApiExt.v:28-29) is exported (Extract.v:961) and wraps iv_diff (IntValExt.v:576-577),
+but no statement names it; iv_diff_if_one_wf and iv_diff_if_one_sound (SPEC_DIGEST C93) speak of
+iv_diff_if_one only, which iv_diff unfolds to (IntValExt.v:576-577); no statement names iv_diff. So the
+mutated body builds with every proof unchanged. The mutants return v2 (7e95f4ec3533) or ISet nil
+(2e94197a03d6): both drop integers of v1 that are not in v2. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_diff fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_diff_if_one_sound (an integer of v1 that is not in
+v2 is in the result), stated over api_iv_diff as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_diff leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-backward-comp-int-left-full-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_backward_comp_int_left_full"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["e881ded15d3d", "6a7611f93d8c"]
+what = """
+api_iv_backward_comp_int_left_full (CvalApiExt.v:31-32) is exported (Extract.v:962) and wraps
+iv_backward_comp_int_left_full (IntValExt.v:706-710), but no statement names it;
+iv_backward_comp_int_left_full_wf and iv_backward_comp_int_left_full_sound (SPEC_DIGEST C94) speak of
+iv_backward_comp_int_left_full only. So the mutated body builds with every proof unchanged. The mutants
+return v2 (e881ded15d3d) or ISet nil (6a7611f93d8c): both drop integers x of v1 that the statement
+keeps. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_backward_comp_int_left_full fails on the mutants, and
+the mutation run of cvalue-verified reports them killed: for instance
+iv_backward_comp_int_left_full_sound (an integer x of v1 related by op to an integer of v2 stays in the
+result), stated over api_iv_backward_comp_int_left_full as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_backward_comp_int_left_full leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-intersects-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_intersects"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["bc95a004c7fc", "e5b01601419b"]
+what = """
+api_iv_intersects (CvalApiExt.v:40-41) is exported (Extract.v:965) and wraps iv_intersects
+(IntValExt.v:930-936), but no statement names it; iv_intersects_iff (SPEC_DIGEST C96) speaks of
+iv_intersects only. So the mutated body builds with every proof unchanged. The mutants return true
+(bc95a004c7fc) or false (e5b01601419b): the first reports disjoint operands as intersecting, the second
+intersecting operands as disjoint. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_intersects fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_intersects_iff (true iff some integer is in both
+operands), stated over api_iv_intersects as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound
+and the other re-exports. Or api_iv_intersects leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-add-under-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_add_under"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7f4b90260e5f", "96fc2d62f6da", "93dcd55e7842"]
+what = """
+api_iv_add_under (CvalApiExt.v:46-47) is exported (Extract.v:967) and wraps iv_add_under
+(IntValExt.v:1200-1211), but no statement names it; iv_add_under_wf and iv_add_under_sound (SPEC_DIGEST
+C98) speak of iv_add_under only. So the mutated body builds with every proof unchanged. The mutants
+return v1 (7f4b90260e5f), v2 (96fc2d62f6da) or ITop IvalSpec.top (93dcd55e7842): each holds integers
+that are not sums, so none is an under-approximation of the sum. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_add_under fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_add_under_sound (every integer of the result is x +
+y for integers x of v1 and y of v2), stated over api_iv_add_under as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_add_under leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-add-singleton-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_add_singleton"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["36fcf610da20", "e43b58b14184"]
+what = """
+api_iv_add_singleton (CvalApiExt.v:49-50) is exported (Extract.v:968) and wraps iv_add_singleton
+(IntValExt.v:1277-1282), but no statement names it; iv_add_singleton_wf and iv_add_singleton_sound
+(SPEC_DIGEST C99) speak of iv_add_singleton only. So the mutated body builds with every proof unchanged.
+The mutants return v (36fcf610da20) or ISet nil (e43b58b14184): both drop the image that
+iv_add_singleton_sound puts in the result. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_add_singleton fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance iv_add_singleton_sound (k + x is in the result
+for every integer x of v), stated over api_iv_add_singleton as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_add_singleton leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-neg-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_neg"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["11558d10f48f", "3881c719e13c"]
+what = """
+api_iv_neg (CvalApiExt.v:52-53) is exported (Extract.v:969) and wraps iv_neg (IntValExt.v:1304-1309),
+but no statement names it; iv_neg_wf and iv_neg_sound (SPEC_DIGEST C99) speak of iv_neg only. So the
+mutated body builds with every proof unchanged. The mutants return v (11558d10f48f) or ISet nil
+(3881c719e13c): both drop the image that iv_neg_sound puts in the result. The report computes no
+difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_neg fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_neg_sound (-x is in the result for every integer x
+of v), stated over api_iv_neg as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the
+other re-exports. Or api_iv_neg leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-abs-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_abs"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1001a5a3df7c", "0491481964f6"]
+what = """
+api_iv_abs (CvalApiExt.v:55-56) is exported (Extract.v:970) and wraps iv_abs (IntValExt.v:1331-1336),
+but no statement names it; iv_abs_wf and iv_abs_sound (SPEC_DIGEST C99) speak of iv_abs only. So the
+mutated body builds with every proof unchanged. The mutants return v (1001a5a3df7c) or ISet nil
+(0491481964f6): both drop the image that iv_abs_sound puts in the result. The report computes no
+difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_abs fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_abs_sound (Z.abs x is in the result for every
+integer x of v), stated over api_iv_abs as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound
+and the other re-exports. Or api_iv_abs leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-scale-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_scale"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["208ab9292f9f", "91ffd2210fbc"]
+what = """
+api_iv_scale (CvalApiExt.v:58-59) is exported (Extract.v:971) and wraps iv_scale
+(IntValExt.v:1358-1366), but no statement names it; iv_scale_wf and iv_scale_sound (SPEC_DIGEST C99)
+speak of iv_scale only. So the mutated body builds with every proof unchanged. The mutants return v
+(208ab9292f9f) or ISet nil (91ffd2210fbc): both drop the image that iv_scale_sound puts in the result.
+The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_scale fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_scale_sound (f * x is in the result for every
+integer x of v), stated over api_iv_scale as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_scale leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-scale-div-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_scale_div"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b19c695fdafb", "1af384906755"]
+what = """
+api_iv_scale_div (CvalApiExt.v:61-62) is exported (Extract.v:972) and wraps iv_scale_div
+(IntValExt.v:1394-1401), but no statement names it; iv_scale_div_wf and iv_scale_div_sound (SPEC_DIGEST
+C99) speak of iv_scale_div only. So the mutated body builds with every proof unchanged. The mutants
+return v (b19c695fdafb) or ISet nil (1af384906755): both drop the image that iv_scale_div_sound puts in
+the result. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_scale_div fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_scale_div_sound (for f <> 0, div_op pos x f is in
+the result for every integer x of v), stated over api_iv_scale_div as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_scale_div leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-scale-div-under-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_scale_div_under"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["eadb5fc7dcab", "5169df840edc"]
+what = """
+api_iv_scale_div_under (CvalApiExt.v:64-65) is exported (Extract.v:973) and wraps iv_scale_div_under
+(IntValExt.v:1425-1432), but no statement names it; iv_scale_div_under_wf and iv_scale_div_under_sound
+(SPEC_DIGEST C98) speak of iv_scale_div_under only. So the mutated body builds with every proof
+unchanged. The mutants return v (eadb5fc7dcab) or ITop IvalSpec.top (5169df840edc): each holds integers
+that are not quotients, so none is an under-approximation. The report computes no difference (the stage
+has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_scale_div_under fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance iv_scale_div_under_sound (for f <> 0, every
+integer of the result is div_op pos x f for an integer x of v), stated over api_iv_scale_div_under as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_iv_scale_div_under leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-scale-rem-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_scale_rem"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7446fa61fafa", "0d810adaa803"]
+what = """
+api_iv_scale_rem (CvalApiExt.v:67-68) is exported (Extract.v:974) and wraps iv_scale_rem
+(IntValExt.v:1460-1467), but no statement names it; iv_scale_rem_wf and iv_scale_rem_sound (SPEC_DIGEST
+C99) speak of iv_scale_rem only. So the mutated body builds with every proof unchanged. The mutants
+return v (7446fa61fafa) or ISet nil (0d810adaa803): both drop the image that iv_scale_rem_sound puts in
+the result. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_scale_rem fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_scale_rem_sound (for f <> 0, rem_op pos x f is in
+the result for every integer x of v), stated over api_iv_scale_rem as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_scale_rem leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-extract-bits-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_extract_bits"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7f5567ff4e16", "810afa5afdfc"]
+what = """
+api_iv_extract_bits (CvalApiExt.v:73-74) is exported (Extract.v:976) and wraps iv_extract_bits
+(IntValExt.v:1538-1548), but no statement names it; iv_extract_bits_wf and iv_extract_bits_sound
+(SPEC_DIGEST C101) speak of iv_extract_bits only. So the mutated body builds with every proof unchanged.
+The mutants return v (7f5567ff4e16) or ISet nil (810afa5afdfc): both drop the image that
+iv_extract_bits_sound puts in the result. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_extract_bits fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_extract_bits_sound (z_extract_bits start stop x
+is in the result for every integer x of v), stated over api_iv_extract_bits as CvalApiExt.v:209-256
+states api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_extract_bits leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-create-all-values-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_create_all_values"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["27760e19bdfd"]
+what = """
+api_iv_create_all_values (CvalApiExt.v:76-77) is exported (Extract.v:977) and wraps iv_create_all_values
+(IntValExt.v:1582-1590), but no statement names it; iv_create_all_values_wf and
+iv_create_all_values_sound (SPEC_DIGEST C101) speak of iv_create_all_values only. So the mutated body
+builds with every proof unchanged. The mutant returns ISet nil (27760e19bdfd): it holds none of the
+integers of the type. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_create_all_values fails on the mutant, and the mutation
+run of cvalue-verified reports it killed: for instance iv_create_all_values_sound (for 0 < size, every
+integer of the type's range is in the result), stated over api_iv_create_all_values as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_iv_create_all_values leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-all-values-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_all_values"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["744c14e145e7"]
+what = """
+api_iv_all_values (CvalApiExt.v:79-80) is exported (Extract.v:978) and wraps iv_all_values
+(IntValExt.v:1615-1631), but no statement names it; iv_all_values_sound (SPEC_DIGEST C101) speaks of
+iv_all_values only. So the mutated body builds with every proof unchanged. The mutant returns true
+(744c14e145e7): it claims every pattern for a value that holds few. The report computes no difference
+(the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_all_values fails on the mutant, and the mutation run of
+cvalue-verified reports it killed: for instance iv_all_values_sound (on true, every size-bit pattern is
+the unsigned cast of an integer of v), stated over api_iv_all_values as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_all_values leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-complement-under-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_complement_under"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b2ecd9604a55", "71e3ccce7a4a"]
+what = """
+api_iv_complement_under (CvalApiExt.v:82-83) is exported (Extract.v:979) and wraps iv_complement_under
+(IntValExt.v:1789-1803), but no statement names it; iv_complement_under_wf and iv_complement_under_sound
+(SPEC_DIGEST C102) speak of iv_complement_under only. So the mutated body builds with every proof
+unchanged. The mutants return v (b2ecd9604a55) or ITop IvalSpec.top (71e3ccce7a4a): each holds integers
+of v, so neither is an under-approximation of the complement. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_complement_under fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance iv_complement_under_sound (every integer of the
+result is in the type's range and not in v), stated over api_iv_complement_under as CvalApiExt.v:209-256
+states api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_complement_under leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-add-int-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_add_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b240a5ab865d", "57ac2165f065", "1742f2eb4832"]
+what = """
+api_iv_add_int_v2 (CvalApiExt.v:85-86) is exported (Extract.v:980) and wraps iv_add_int_v2
+(IntValExt.v:1864-1873), but no statement names it; iv_add_int_v2_wf and iv_add_int_v2_sound
+(SPEC_DIGEST C103) speak of iv_add_int_v2 only. So the mutated body builds with every proof unchanged.
+The mutants return v1 (b240a5ab865d), v2 (57ac2165f065) or ISet nil (1742f2eb4832): each drops the
+result that iv_add_int_v2_sound requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_add_int_v2 fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_add_int_v2_sound (x + y is in the result for
+integers x of v1 and y of v2), stated over api_iv_add_int_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_add_int_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-sub-int-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_sub_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["2c247643eb95", "25f38d9dbabd", "55759e8f664c"]
+what = """
+api_iv_sub_int_v2 (CvalApiExt.v:88-89) is exported (Extract.v:981) and wraps iv_sub_int_v2
+(IntValExt.v:1921-1922), but no statement names it; iv_sub_int_v2_wf and iv_sub_int_v2_sound
+(SPEC_DIGEST C103) speak of iv_sub_int_v2 only. So the mutated body builds with every proof unchanged.
+The mutants return v1 (2c247643eb95), v2 (25f38d9dbabd) or ISet nil (55759e8f664c): each drops the
+result that iv_sub_int_v2_sound requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_sub_int_v2 fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance iv_sub_int_v2_sound (x - y is in the result for
+integers x of v1 and y of v2), stated over api_iv_sub_int_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_sub_int_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-mul-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_mul_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["0c9aeac3d8e0", "48eb89685f5f", "c8db386003e4"]
+what = """
+api_iv_mul_v2 (CvalApiExt.v:91-92) is exported (Extract.v:982) and wraps iv_mul_v2
+(IntValExt.v:1941-1950), but no statement names it; iv_mul_v2_wf and iv_mul_v2_sound (SPEC_DIGEST C103)
+speak of iv_mul_v2 only. So the mutated body builds with every proof unchanged. The mutants return v1
+(0c9aeac3d8e0), v2 (48eb89685f5f) or ISet nil (c8db386003e4): each drops the result that iv_mul_v2_sound
+requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_mul_v2 fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_mul_v2_sound (x * y is in the result for integers x
+of v1 and y of v2), stated over api_iv_mul_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_mul_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-div-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_div_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["067ecd5abed0", "b8fe79baac3b", "f1d24574f6db"]
+what = """
+api_iv_div_v2 (CvalApiExt.v:94-95) is exported (Extract.v:983) and wraps iv_div_v2 (IntValExt.v:2064),
+but no statement names it; iv_div_generic_v2_wf and iv_div_generic_v2_sound (SPEC_DIGEST C103) speak of
+iv_div_generic_v2 only, which iv_div_v2 unfolds to (IntValExt.v:2064); no statement names iv_div_v2. So
+the mutated body builds with every proof unchanged. The mutants return v1 (067ecd5abed0), v2
+(b8fe79baac3b) or ISet nil (f1d24574f6db): each drops the result that iv_div_generic_v2_sound requires.
+The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_div_v2 fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_div_generic_v2_sound (div_op false x y is in the
+result for integers x of v1 and y of v2), stated over api_iv_div_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_div_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-ediv-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_ediv_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["9d1dfbfd3f78", "19e975078d20", "4d6db9c54472"]
+what = """
+api_iv_ediv_v2 (CvalApiExt.v:97-98) is exported (Extract.v:984) and wraps iv_ediv_v2 (IntValExt.v:2065),
+but no statement names it; iv_div_generic_v2_wf and iv_div_generic_v2_sound (SPEC_DIGEST C103) speak of
+iv_div_generic_v2 only, which iv_ediv_v2 unfolds to (IntValExt.v:2065); no audited statement names
+iv_ediv_v2. So the mutated body builds with every proof unchanged. The mutants return v1 (9d1dfbfd3f78),
+v2 (19e975078d20) or ISet nil (4d6db9c54472): each drops the result that iv_div_generic_v2_sound
+requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_ediv_v2 fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_div_generic_v2_sound (div_op true x y is in the
+result for integers x of v1 and y of v2), stated over api_iv_ediv_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_ediv_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-c-rem-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_c_rem_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["4bb61e186bd2", "512a7863bb52", "7f24989ba62e"]
+what = """
+api_iv_c_rem_v2 (CvalApiExt.v:100-101) is exported (Extract.v:985) and wraps iv_c_rem_v2
+(IntValExt.v:2124-2138), but no statement names it; iv_c_rem_v2_wf and iv_c_rem_v2_sound (SPEC_DIGEST
+C103) speak of iv_c_rem_v2 only. So the mutated body builds with every proof unchanged. The mutants
+return v1 (4bb61e186bd2), v2 (512a7863bb52) or ISet nil (7f24989ba62e): each drops the result that
+iv_c_rem_v2_sound requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_c_rem_v2 fails on the mutants, and the mutation run of
+cvalue-verified reports them killed: for instance iv_c_rem_v2_sound (Z.rem x y is in the result for
+integers x of v1 and y of v2), stated over api_iv_c_rem_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_c_rem_v2 leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-shift-left-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_shift_left_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["677355498fc4", "58efdd832d54", "90d8312e09d8"]
+what = """
+api_iv_shift_left_v2 (CvalApiExt.v:103-104) is exported (Extract.v:986) and wraps iv_shift_left_v2
+(IntValExt.v:2265), but no statement names it; iv_shift_left_v2_sound and iv_shift_aux_v2_wf
+(SPEC_DIGEST C104) speak of iv_shift_left_v2 and of iv_shift_aux_v2, which it unfolds to
+(IntValExt.v:2265), only. So the mutated body builds with every proof unchanged. The mutants return v1
+(677355498fc4), v2 (58efdd832d54) or ISet nil (90d8312e09d8): each drops the result that
+iv_shift_left_v2_sound requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_shift_left_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance iv_shift_left_v2_sound (Z.shiftl x y is in the
+result for integers x of v1 and y of v2), stated over api_iv_shift_left_v2 as CvalApiExt.v:209-256
+states api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_shift_left_v2 leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-shift-right-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_shift_right_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["2c1e4ad2447f", "78d1b95aae9f", "367318cddf4c"]
+what = """
+api_iv_shift_right_v2 (CvalApiExt.v:106-107) is exported (Extract.v:987) and wraps iv_shift_right_v2
+(IntValExt.v:2266), but no statement names it; iv_shift_right_v2_sound and iv_shift_aux_v2_wf
+(SPEC_DIGEST C104) speak of iv_shift_right_v2 and of iv_shift_aux_v2, which it unfolds to
+(IntValExt.v:2266), only. So the mutated body builds with every proof unchanged. The mutants return v1
+(2c1e4ad2447f), v2 (78d1b95aae9f) or ISet nil (367318cddf4c): each drops the result that
+iv_shift_right_v2_sound requires. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_iv_shift_right_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance iv_shift_right_v2_sound (Z.shiftr x y is in the
+result for integers x of v1 and y of v2), stated over api_iv_shift_right_v2 as CvalApiExt.v:209-256
+states api_iv_bitwise_and_precise_sound and the other re-exports. Or api_iv_shift_right_v2 leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-ival-reinterpret-as-int-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_ival_reinterpret_as_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["b9957bed4913", "6d51f93d5262"]
+what = """
+api_ival_reinterpret_as_int_v2 (CvalApiExt.v:126-127) is exported (Extract.v:994) and wraps
+ival_reinterpret_as_int_v2 (IvalExt.v:441-455), but no statement names it;
+ival_reinterpret_as_int_v2_wf, _sound_int, _sound_f32 and _sound_f64 (SPEC_DIGEST C107) speak of
+ival_reinterpret_as_int_v2 only. So the mutated body builds with every proof unchanged. The mutants
+return v (b9957bed4913) or ISet nil (6d51f93d5262): both drop the cast integers that the statement puts
+in the result. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_ival_reinterpret_as_int_v2 fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance ival_reinterpret_as_int_v2_sound_int
+(z_cast size signed z is in the result for every integer z of v), stated over
+api_ival_reinterpret_as_int_v2 as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the
+other re-exports. Or api_ival_reinterpret_as_int_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-ival-extract-bits-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_ival_extract_bits_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["6846a8f939fa", "e1cfdbaade54"]
+what = """
+api_ival_extract_bits_v2 (CvalApiExt.v:129-130) is exported (Extract.v:995) and wraps
+ival_extract_bits_v2 (IvalExt.v:644-658), but no statement names it; ival_extract_bits_v2_wf,
+_sound_int, _sound_f32 and _sound_f64 (SPEC_DIGEST C107) speak of ival_extract_bits_v2 only. So the
+mutated body builds with every proof unchanged. The mutants return v (6846a8f939fa) or ISet nil
+(e1cfdbaade54): both drop the extracted bits that the statement puts in the result. The report computes
+no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_ival_extract_bits_v2 fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance ival_extract_bits_v2_sound_int
+(z_extract_bits start stop x is in the result for every integer x of v), stated over
+api_ival_extract_bits_v2 as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other
+re-exports. Or api_ival_extract_bits_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-ival-cardinal-zero-or-one-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_ival_cardinal_zero_or_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["f8b8877c381a", "d431575ac39b"]
+what = """
+api_ival_cardinal_zero_or_one (CvalApiExt.v:138-139) is exported (Extract.v:998) and wraps
+ival_cardinal_zero_or_one (IvalExt.v:807-813), but no statement names it;
+ival_cardinal_zero_or_one_int_iff, _f32_iff and _f64_iff (SPEC_DIGEST C107) speak of
+ival_cardinal_zero_or_one only. So the mutated body builds with every proof unchanged. The mutants
+return true (f8b8877c381a) or false (d431575ac39b): the first reports a value of two integers as having
+at most one, the second a singleton as having several. The report computes no difference (the stage has
+no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_ival_cardinal_zero_or_one fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance ival_cardinal_zero_or_one_int_iff
+(true iff any two integers of v are equal), stated over api_ival_cardinal_zero_or_one as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_ival_cardinal_zero_or_one leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-cardinal-zero-or-one-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_cardinal_zero_or_one_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["64a757c15613"]
+what = """
+api_cv_cardinal_zero_or_one_v2 (CvalApiExt.v:147-148) is exported (Extract.v:1001) and wraps
+cv_cardinal_zero_or_one_v2 (CvalExt.v:158-164), and no statement names either: SPEC_DIGEST C109 and C172
+and review finding F30 record that the operation has no statement at all. So the mutated body
+(64a757c15613) builds with every proof unchanged. The mutant returns true, which claims at most one
+concrete member for a value with several (CVMap [(0, ISet [0; 1])]). The report computes no difference
+(the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutant, and the mutation run of cvalue-verified reports it
+killed: for instance that on a well-formed value a true answer of cv_cardinal_zero_or_one_v2 leaves at
+most one integer or pointer member (gamma_cval with CCInt and CCPtr), in the manner of
+ival_cardinal_zero_or_one_int_iff, proved and stated over api_cv_cardinal_zero_or_one_v2. Or
+api_cv_cardinal_zero_or_one_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-diff-if-one-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_diff_if_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["2c5a084e383a", "1084ecd7bec2"]
+what = """
+api_cv_diff_if_one (CvalApiExt.v:156-157) is exported (Extract.v:1004) and wraps cv_diff_if_one
+(CvalExt.v:554-564), but no statement names it; cv_diff_if_one_wf, cv_diff_if_one_sound_int and
+cv_diff_if_one_sound_ptr (SPEC_DIGEST C111) speak of cv_diff_if_one only. So the mutated body builds
+with every proof unchanged. The mutants return v2 (2c5a084e383a) or CVMap nil (1084ecd7bec2): both drop
+members of v1 that are not in v2. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_diff_if_one fails on the mutants, and the mutation run
+of cvalue-verified reports them killed: for instance cv_diff_if_one_sound_int (an integer of v1 that is
+not in v2 is in the result), stated over api_cv_diff_if_one as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_cv_diff_if_one leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-backward-comp-int-left-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_backward_comp_int_left_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["10051a394d10", "73e9257b452d"]
+what = """
+api_cv_backward_comp_int_left_v2 (CvalApiExt.v:159-160) is exported (Extract.v:1005) and wraps
+cv_backward_comp_int_left_v2 (CvalExt.v:636-652), but no statement names it;
+cv_backward_comp_int_left_v2_wf and cv_backward_comp_int_left_v2_sound_int (SPEC_DIGEST C111) speak of
+cv_backward_comp_int_left_v2 only. So the mutated body builds with every proof unchanged. The mutants
+return r (10051a394d10) or CVMap nil (73e9257b452d): both drop integers of l that the statement keeps.
+The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_backward_comp_int_left_v2 fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_backward_comp_int_left_v2_sound_int
+(an integer x of l related by op to an integer of r stays in the result), stated over
+api_cv_backward_comp_int_left_v2 as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the
+other re-exports. Or api_cv_backward_comp_int_left_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-cast-int-to-int-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_cast_int_to_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["bac94c06734c", "7c58e1ca6b51"]
+what = """
+api_cv_cast_int_to_int_v2 (CvalApiExt.v:162-164) is exported (Extract.v:1006) and wraps
+cv_cast_int_to_int_v2 (CvalExt.v:886-888), but no statement names it; cv_cast_int_to_int_v2_wf,
+_sound_int and _sound_ptr (SPEC_DIGEST C112) speak of cv_cast_int_to_int_v2 only. So the mutated body
+builds with every proof unchanged. The mutants return v (bac94c06734c) or CVMap nil (7c58e1ca6b51): both
+drop the cast integers that the statement puts in the result. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_cast_int_to_int_v2 fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_cast_int_to_int_v2_sound_int
+(z_cast size signed z is in the result for every integer z of v), stated over api_cv_cast_int_to_int_v2
+as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_cast_int_to_int_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-reinterpret-as-int-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_reinterpret_as_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["80a11227d468", "fc432e641542"]
+what = """
+api_cv_reinterpret_as_int_v2 (CvalApiExt.v:166-168) is exported (Extract.v:1007) and wraps
+cv_reinterpret_as_int_v2 (CvalExt.v:890-892), but no statement names it; cv_reinterpret_as_int_v2_wf and
+cv_reinterpret_as_int_v2_sound_int (SPEC_DIGEST C112) speak of cv_reinterpret_as_int_v2 only. So the
+mutated body builds with every proof unchanged. The mutants return v (80a11227d468) or CVMap nil
+(fc432e641542): both drop the cast integers that the statement puts in the result. The report computes
+no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_reinterpret_as_int_v2 fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_reinterpret_as_int_v2_sound_int
+(z_cast size signed z is in the result for every integer z of v), stated over
+api_cv_reinterpret_as_int_v2 as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the
+other re-exports. Or api_cv_reinterpret_as_int_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-add-untyped-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_add_untyped_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["48b53c898aaf", "76d92b7ccbb9", "762d0a3655a8"]
+what = """
+api_cv_add_untyped_v2 (CvalApiExt.v:170-172) is exported (Extract.v:1008) and wraps cv_add_untyped_v2
+(CvalExt.v:1103-1141), but no statement names it; cv_add_untyped_v2_wf, _sound_int and _sound_ptr_int
+(SPEC_DIGEST C113) speak of cv_add_untyped_v2 only. So the mutated body builds with every proof
+unchanged. The mutants return v1 (48b53c898aaf), v2 (76d92b7ccbb9) or CVMap nil (762d0a3655a8): each
+drops the sum that the statement puts in the result. The report computes no difference (the stage has no
+grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_add_untyped_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance cv_add_untyped_v2_sound_int (z1 + factor * z2
+is in the result for integers z1 of v1 and z2 of v2), stated over api_cv_add_untyped_v2 as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_add_untyped_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-add-untyped-under-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_add_untyped_under"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5fccde3565a1", "cddfad2906f7", "e36f9b1924c6"]
+what = """
+api_cv_add_untyped_under (CvalApiExt.v:174-175) is exported (Extract.v:1009) and wraps
+cv_add_untyped_under (CvalExt.v:1350-1366), but no statement names it, and the wrapped definition has
+only cv_add_untyped_under_wf (SPEC_DIGEST C113, C172; review finding F31): nothing says the result
+under-approximates the sum, the direction of upstream add_untyped_under (cvalue.mli:108-110). So the
+mutated body (5fccde3565a1, cddfad2906f7, e36f9b1924c6) builds with every proof unchanged, and restating
+the well-formedness statement would not reject the mutants: CVTop BSTop 0, v1 and v2 are well formed.
+The mutants return CVTop BSTop 0, v1 or v2, each holding values that are not sums. The report computes
+no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance an under-approximation statement for cv_add_untyped_under (every member of the
+result is obtained from members of v1 and v2 by the addition of upstream add_untyped,
+cvalue.mli:100-110, as iv_add_under_sound states for iv_add_under), proved and stated over
+api_cv_add_untyped_under. Or api_cv_add_untyped_under leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-sub-untyped-pointwise-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_sub_untyped_pointwise_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5ecd864fbd06"]
+what = """
+api_cv_sub_untyped_pointwise_v2 (CvalApiExt.v:177-178) is exported (Extract.v:1010) and wraps
+cv_sub_untyped_pointwise_v2 (CvalExt.v:1443-1447), but no statement names it;
+cv_sub_untyped_pointwise_v2_wf and cv_sub_untyped_pointwise_v2_sound_same_ptr (SPEC_DIGEST C114) speak
+of cv_sub_untyped_pointwise_v2 only. So the mutated body builds with every proof unchanged. The mutant
+returns ISet nil (5ecd864fbd06): it drops the offset differences that the statement puts in the result.
+The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_sub_untyped_pointwise_v2 fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance
+cv_sub_untyped_pointwise_v2_sound_same_ptr (o1 - o2 is in the result for pointers (b, o1) of v1 and (b,
+o2) of v2), stated over api_cv_sub_untyped_pointwise_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_cv_sub_untyped_pointwise_v2 leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-bitwise-or-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_bitwise_or_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["5b5d006fecc2", "03ce7a91aa94", "2e5f44cf1b54"]
+what = """
+api_cv_bitwise_or_v2 (CvalApiExt.v:180-181) is exported (Extract.v:1011) and wraps cv_bitwise_or_v2
+(CvalExt.v:1554-1558), but no statement names it; cv_bitwise_or_v2_wf and cv_bitwise_or_v2_sound_int
+(SPEC_DIGEST C115) speak of cv_bitwise_or_v2 only. So the mutated body builds with every proof
+unchanged. The mutants return v1 (5b5d006fecc2), v2 (03ce7a91aa94) or CVMap nil (2e5f44cf1b54): each
+drops the result that cv_bitwise_or_v2_sound_int puts in it. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_or_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance cv_bitwise_or_v2_sound_int (Z.lor z1 z2 is in
+the result for integers z1 of v1 and z2 of v2), stated over api_cv_bitwise_or_v2 as CvalApiExt.v:209-256
+states api_iv_bitwise_and_precise_sound and the other re-exports. Or api_cv_bitwise_or_v2 leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-bitwise-and-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_bitwise_and_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["289139eb534b", "0199736212db", "b0817fc65676"]
+what = """
+api_cv_bitwise_and_v2 (CvalApiExt.v:183-184) is exported (Extract.v:1012) and wraps cv_bitwise_and_v2
+(CvalExt.v:1560-1562), but no statement names it; cv_bitwise_and_v2_wf and cv_bitwise_and_v2_sound_int
+(SPEC_DIGEST C115) speak of cv_bitwise_and_v2 only. So the mutated body builds with every proof
+unchanged. The mutants return v1 (289139eb534b), v2 (0199736212db) or CVMap nil (b0817fc65676): each
+drops the result that cv_bitwise_and_v2_sound_int puts in it. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_and_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance cv_bitwise_and_v2_sound_int (Z.land z1 z2 is in
+the result for integers z1 of v1 and z2 of v2), stated over api_cv_bitwise_and_v2 as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_bitwise_and_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-bitwise-xor-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_bitwise_xor_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["85f60e6ee35b", "f684edd3b0ca", "1710f4462a5a"]
+what = """
+api_cv_bitwise_xor_v2 (CvalApiExt.v:186-187) is exported (Extract.v:1013) and wraps cv_bitwise_xor_v2
+(CvalExt.v:1564-1565), but no statement names it; cv_bitwise_xor_v2_wf and cv_bitwise_xor_v2_sound_int
+(SPEC_DIGEST C115) speak of cv_bitwise_xor_v2 only. So the mutated body builds with every proof
+unchanged. The mutants return v1 (85f60e6ee35b), v2 (f684edd3b0ca) or CVMap nil (1710f4462a5a): each
+drops the result that cv_bitwise_xor_v2_sound_int puts in it. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_bitwise_xor_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance cv_bitwise_xor_v2_sound_int (Z.lxor z1 z2 is in
+the result for integers z1 of v1 and z2 of v2), stated over api_cv_bitwise_xor_v2 as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_bitwise_xor_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-shift-bits-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_shift_bits_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["4fce25104d3b", "cfc692d9e801"]
+what = """
+api_cv_shift_bits_v2 (CvalApiExt.v:193-195) is exported (Extract.v:1015) and wraps cv_shift_bits_v2
+(CvalExt.v:1788-1800), but no statement names it; cv_shift_bits_v2_wf and cv_shift_bits_v2_sound_int
+(SPEC_DIGEST C117) speak of cv_shift_bits_v2 only. So the mutated body builds with every proof
+unchanged. The mutants return v (4fce25104d3b) or CVMap nil (cfc692d9e801): both drop the shifted
+integers that the statement puts in the result. The report computes no difference (the stage has no
+grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_shift_bits_v2 fails on the mutants, and the mutation
+run of cvalue-verified reports them killed: for instance cv_shift_bits_v2_sound_int (Z.shiftl z offset
+is in the result for every integer z of v in [0, 2^size)), stated over api_cv_shift_bits_v2 as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_shift_bits_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-merge-distinct-bits-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_merge_distinct_bits_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["abec82cb6cf4", "cc2a79a68b21", "ee76e0927710"]
+what = """
+api_cv_merge_distinct_bits_v2 (CvalApiExt.v:197-199) is exported (Extract.v:1016) and wraps
+cv_merge_distinct_bits_v2 (CvalExt.v:1849-1855), but no statement names it; cv_merge_distinct_bits_v2_wf
+and cv_merge_distinct_bits_v2_sound_int (SPEC_DIGEST C117) speak of cv_merge_distinct_bits_v2 only. So
+the mutated body builds with every proof unchanged. The mutants return v1 (abec82cb6cf4), v2
+(cc2a79a68b21) or CVMap nil (ee76e0927710): each drops the sum that the statement puts in the result.
+The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_merge_distinct_bits_v2 fails on the mutants, and the
+mutation run of cvalue-verified reports them killed: for instance cv_merge_distinct_bits_v2_sound_int
+(z1 + z2 is in the result for integers z1 of v1 and z2 of v2), stated over api_cv_merge_distinct_bits_v2
+as CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_merge_distinct_bits_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-all-values-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_all_values_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["0ebcb6a28e6e"]
+what = """
+api_cv_all_values_v2 (CvalApiExt.v:201-202) is exported (Extract.v:1017) and wraps cv_all_values_v2
+(CvalExt.v:1882-1888), but no statement names it; cv_all_values_v2_sound (SPEC_DIGEST C118) speaks of
+cv_all_values_v2 only. So the mutated body builds with every proof unchanged. The mutant returns true
+(0ebcb6a28e6e): it claims every pattern for a value that holds few. The report computes no difference
+(the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_all_values_v2 fails on the mutant, and the mutation run
+of cvalue-verified reports it killed: for instance cv_all_values_v2_sound (on true, every size-bit
+pattern is the unsigned cast of an integer of v), stated over api_cv_all_values_v2 as
+CvalApiExt.v:209-256 states api_iv_bitwise_and_precise_sound and the other re-exports. Or
+api_cv_all_values_v2 leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-cv-anisotropic-cast-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_cv_anisotropic_cast_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["df13efe05cfc"]
+what = """
+api_cv_anisotropic_cast_v2 (CvalApiExt.v:204-205) is exported (Extract.v:1018) and wraps
+cv_anisotropic_cast_v2 (CvalExt.v:1907-1908), but no statement names it; cv_anisotropic_cast_v2_wf and
+cv_anisotropic_cast_v2_sound_int (SPEC_DIGEST C118) speak of cv_anisotropic_cast_v2 only. So the mutated
+body builds with every proof unchanged. The mutant returns CVMap nil (df13efe05cfc): it drops every
+integer of v. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of cvalue-verified that names api_cv_anisotropic_cast_v2 fails on the mutant, and the
+mutation run of cvalue-verified reports it killed: for instance cv_anisotropic_cast_v2_sound_int (every
+integer of v is in the result), stated over api_cv_anisotropic_cast_v2 as CvalApiExt.v:209-256 states
+api_iv_bitwise_and_precise_sound and the other re-exports. Or api_cv_anisotropic_cast_v2 leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-iv-is-int-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "IvalUnified.iv_is_int"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["680aa30e4d1d", "e37c0201b8a2"]
+what = """
+IvalUnified.iv_is_int (IvalUnified.v:160-164) is exported as api_iv_is_int (CvalApi.v:41) and read by
+the size-0 arm of iv_all_values (IntValExt.v:1617), but no statement names it (SPEC_DIGEST C45, C172;
+finding F30), and iv_all_values_sound requires 0 < size. So its body replaced by `false`
+(680aa30e4d1d) or by `true` (e37c0201b8a2) builds with every proof unchanged: api_iv_is_int (ISet [1])
+becomes false, or api_iv_is_int on an IFloat32 becomes true.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance `iv_is_int v = true <-> forall c, gamma_ival v c -> exists z, c = CSInt z`
+on wf values (upstream Ival.is_int: true on Bottom and Int, false on Float), restated for
+api_iv_is_int. Or iv_is_int leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-iv-is-float-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "IvalUnified.iv_is_float"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["357a2c4b0679", "b23b245f68ee"]
+what = """
+IvalUnified.iv_is_float (IvalUnified.v:166-170) is exported as api_iv_is_float (CvalApi.v:42), read by
+no other definition, and named by no statement (SPEC_DIGEST C45, C172; finding F30). So its body
+replaced by `true` (357a2c4b0679) or by `false` (b23b245f68ee) builds with every proof unchanged:
+api_iv_is_float (ISet [1]) becomes true, or api_iv_is_float on an IFloat32 becomes false. The original
+also differs from upstream is_float on ISet [] and ISet [0] (SPEC_DIGEST C147).
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance one that fixes api_iv_is_float on every wf value (true on a float value,
+false on an integer value other than the ones upstream is_float accepts, with the choice on ISet [] and
+ISet [0] stated). Or iv_is_float leaves the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-iv-cardinal-zero-or-one-float"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "IvalUnified.iv_cardinal_zero_or_one"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["80adc1713127"]
+what = """
+IvalUnified.iv_cardinal_zero_or_one (IvalUnified.v:192-210) is exported as api_iv_cardinal_zero_or_one
+(CvalApi.v:45). Its only statement, iv_cardinal_zero_or_one_sound_int (IvalUnified.v:379-381), is about
+integer members, so its float arms are covered by none (SPEC_DIGEST C46). The IFloat32 arm with `&&`
+replaced by `||` (80adc1713127) builds with every proof unchanged and answers true on
+IFloat32 (FItv 1.0 2.0 false), a value with two members.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutant, and the mutation run of cvalue-verified reports it
+killed: for instance `iv_cardinal_zero_or_one v = true -> gamma_ival v c1 -> gamma_ival v c2 -> c1 =
+c2` over all concrete values, floats included, on wf values. Or iv_cardinal_zero_or_one leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-iv-diff-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "IntValExt.iv_diff"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["353d79427ac4", "a9047f401a76"]
+what = """
+IntValExt.iv_diff (IntValExt.v:576-577) is exported as api_iv_diff (CvalApiExt.v:29) and is a wrapper of
+iv_diff_if_one, but no statement names it: iv_diff_if_one_wf and iv_diff_if_one_sound (626-630) are
+about iv_diff_if_one (SPEC_DIGEST C93). So its body replaced by `rem` (353d79427ac4) or by `ISet nil`
+(a9047f401a76) builds with every proof unchanged: api_iv_diff (ISet [1; 2]) (ISet [2]) becomes ISet [2]
+or ISet [] instead of ISet [1].
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance iv_diff_sound, the statement of iv_diff_if_one_sound for iv_diff (a member of
+val not in rem is a member of iv_diff sc val rem), proved by unfolding iv_diff. Or iv_diff leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-iv-cardinal-float-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "IntValExt.iv_cardinal"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["2997a21cfee8", "c247f3312fcd", "e2bfca70ef98", "813040e4990b", "cfa720edcda7",
+             "e6d0fc9f780b"]
+what = """
+IntValExt.iv_cardinal (IntValExt.v:905-911) is exported as api_iv_cardinal (CvalApiExt.v:38) and
+api_ival_cardinal (IvalExt.v:805, CvalApiExt.v:136). Its only statement, iv_cardinal_int_exact
+(913-920), requires ival_is_int_only, so the float arms (909-910) are covered by none (SPEC_DIGEST C95).
+So these arms answer Some 0 or Some 2 on a single float (2997a21cfee8, e2bfca70ef98, cfa720edcda7,
+813040e4990b), or Some 1 on every float (c247f3312fcd, e6d0fc9f780b), with every proof unchanged.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance `iv_cardinal v = Some c -> c = number of members of v` for every wf v, floats
+included (as upstream Ival.cardinal: Some 1 on a single float, None otherwise). Or the float arms leave
+the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-iv-div-v2-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "IntValExt.iv_div_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["4acb91de3a53", "a6c6f81b66fb", "cabf34155939"]
+what = """
+IntValExt.iv_div_v2 (IntValExt.v:2064) is exported as api_iv_div_v2 (CvalApiExt.v:95) and is a wrapper
+of iv_div_generic_v2 sc false, but no statement names it: iv_div_generic_v2_wf and _sound (2067-2089)
+are about iv_div_generic_v2 (SPEC_DIGEST C103). So its body replaced by `ISet nil` (4acb91de3a53), `v1`
+(a6c6f81b66fb) or `v2` (cabf34155939) builds with every proof unchanged: api_iv_div_v2 (ISet [6])
+(ISet [2]) becomes ISet [], {6} or {2} instead of {3}.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance iv_div_v2_sound, iv_div_generic_v2_sound with pos = false restated for
+iv_div_v2 (premise y <> 0, member Z.quot x y), proved by unfolding iv_div_v2. Or iv_div_v2 leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-ival-cardinal-zero-or-one-b-float"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalSpec.ival_cardinal_zero_or_one_b"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["7f58fdb9ca5b", "eaea32cae963"]
+what = """
+CvalSpec.ival_cardinal_zero_or_one_b (CvalSpec.v:866-885) is read by cv_cardinal_zero_or_one
+(1029-1035), exported as api_cv_cardinal_zero_or_one (CvalApi.v:109). Its statements
+cv_cardinal_zero_or_one_sound_int and _sound_ptr (1347-1362) are about integer and pointer members, so
+the float arms (873, 878) are covered by none (SPEC_DIGEST C66). With `&&` replaced by `||` in the
+IFloat32 arm (7f58fdb9ca5b) or the IFloat64 arm (eaea32cae963) the definition answers true on a float
+value with two members, with every proof unchanged.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutants, and the mutation run of cvalue-verified reports
+them killed: for instance cv_cardinal_zero_or_one_sound over every concrete value, floats included
+(`true` implies that two members are equal), on wf values. Or the float arms leave the exported
+operations.
+"""
+
+[[followup]]
+id = "cvalue-core-cv-forward-rel-int-v2-distinct-bases"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalExt.cv_forward_rel_int_v2"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["01f4a3ecc7c0"]
+what = """
+CvalExt.cv_forward_rel_int_v2 (CvalExt.v:355-372), read by cv_forward_comp_int_v2 and exported as
+api_cv_forward_comp_int_v2, decides unsigned comparisons between lonely keys of distinct bases at
+366-369, as upstream forward_rel_int does. cv_forward_comp_int_v2_sound_int needs integer members of
+both operands and _sound_same_ptr one base, so no statement covers these arms (SPEC_DIGEST C110;
+finding F35). The CLe/CLt arm replaced by CTTrue (01f4a3ecc7c0) builds with every proof unchanged:
+a pointer compared `<` NULL (unsigned) is answered CTTrue instead of CTFalse.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutant, and the mutation run of cvalue-verified reports it
+killed: for instance a soundness statement of cv_forward_comp_int_v2 for a pointer member against an
+integer member 0 (unsigned), with the order NULL < valid pointer, or for pointers into distinct bases.
+Or these arms leave the exported operations.
+"""
+
+[[followup]]
+id = "cvalue-core-valid-ptr-or-one-past-bounds-is-its-own-spec"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalForwardBackward.valid_ptr_or_one_past_bounds"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["1d8c888f743b"]
+what = """
+CvalForwardBackward.valid_ptr_or_one_past_bounds (CvalForwardBackward.v:1077-1084) is read both by the
+specification of assume_comparable (valid_ptr_or_one_past, 1086-1090, in P_comparable, 1092-1109) and by
+its implementation (ptr_valid_ival, 1117-1121). assume_comparable_sound (1236) therefore holds for any
+bounds, and no statement relates them to the base validity. Its VVariable bound max_alloc + 1 replaced
+by max_alloc + 2 (1d8c888f743b) builds with every proof unchanged and makes an offset two past the end
+comparable with NULL.
+"""
+closes_when = """
+A statement of cvalue-verified fails on the mutant, and the mutation run of cvalue-verified reports it
+killed: for instance a lemma that valid_ptr_or_one_past (env b) o holds exactly when o is a valid offset
+of the base or one past its end, stated from TrOffset.base_validity independently of
+valid_ptr_or_one_past_bounds (C99 6.5.6, 6.5.8; upstream possible_pointer). Or the bound leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "cvalue-apiext-iv-link-is-not-declared-an-under-approximation"
+logged = 2026-12-15
+phase = "5"
+stage = "cvalue-verified"
+definition = "CvalApiExt.api_iv_link"
+report = "ledger/review/mutation/cvalue-verified.json"
+survivors = ["a9d59319d12f"]
+what = """
+iv_link under-approximates the union (SPEC_DIGEST C97; upstream lattice_type.ml:47-50), but neither
+iv_link nor api_iv_link is in the stage's definitions_that_under_approximate of
+tools/specreview/mutation.toml. So the run classes its mutants by the over-approximation rule: the
+survivor a9d59319d12f, whose body returns ITop IvalSpec.top, is classed precision and counted as
+explained, while a top result breaks an under-approximation (iv_link_sound restated over the wrapper
+fails on it); and the ISet nil mutant, a sound under-approximation, is classed soundness-breaking.
+No statement names api_iv_link (cvalue-apiext readings of its three other survivors).
+"""
+closes_when = """
+iv_link and api_iv_link are declared under-approximating in tools/specreview/mutation.toml and the
+mutation run of cvalue-verified is made again: a9d59319d12f is then soundness-breaking, and a statement
+naming api_iv_link (iv_link_sound restated over it) kills it.
+"""
+
 # Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
 # (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
 # one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the
