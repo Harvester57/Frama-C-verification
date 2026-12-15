@@ -19,6 +19,7 @@ ROCQ_FILES=(
   FvalApi.v
   FvalCompCertBridge.v
   Extract.v
+  ExtractDiff.v
 )
 
 echo "[1/6] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture, Variable)..."
@@ -68,7 +69,7 @@ BUILD_LOG="$(mktemp)"
 TMP_COMPILE="$(mktemp -d)"
 ASSUMP_JSON="$(mktemp)"
 cleanup() {
-  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON"
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON" "${PARITY_JSON:-}"
 }
 trap cleanup EXIT
 
@@ -273,34 +274,179 @@ print(
 )
 PY
 
-echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / zero assert false..."
-python3 - "$BUILD_DIR/default/fval_core_rocq.ml" "$BUILD_DIR/default/fval_core_rocq.mli" <<'PY'
+echo "[4/6] Copying extracted OCaml files, checking zero Obj.magic / zero assert false and Extract.v/ExtractDiff.v parity..."
+# Extract.v extracts what Frama-C links (fval_core_rocq); ExtractDiff.v extracts what the
+# differential harness links (fval_diff_rocq): the same operations and those no Frama-C file calls.
+python3 - "$BUILD_DIR/default" <<'PY'
 import pathlib, sys
 
-for src_s, dst_s in [
-    (sys.argv[1], "extracted/fval_core_rocq.ml"),
-    (sys.argv[2], "extracted/fval_core_rocq.mli"),
-]:
+for name in ("fval_core_rocq.ml", "fval_core_rocq.mli", "fval_diff_rocq.ml", "fval_diff_rocq.mli"):
+    src_s, dst_s = f"{sys.argv[1]}/{name}", f"extracted/{name}"
+    if not pathlib.Path(src_s).is_file():
+        sys.exit(f"ERROR: extraction did not produce {name}")
     text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
     pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
     if "Obj.magic" in text:
         sys.exit(f"ERROR: Found Obj.magic in {dst_s}")
     if dst_s.endswith(".ml") and "assert false" in text:
         sys.exit(f"ERROR: Found unreachable assert false in {dst_s}")
-print("  Verified: 0 Obj.magic and 0 assert false in extracted/fval_core_rocq.{ml,mli} (LF).")
+print("  Verified: 0 Obj.magic and 0 assert false in extracted/fval_{core,diff}_rocq.{ml,mli} (LF).")
 PY
+EXTRA_EXTRACTED="$(ls extracted | grep -Ev '^fval_(core|diff)_rocq\.mli?$' || true)"
+if [ -n "$EXTRA_EXTRACTED" ]; then
+  echo "ERROR: unexpected files in extracted/: $EXTRA_EXTRACTED" >&2
+  exit 1
+fi
+PARITY_JSON="$(mktemp)"
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
 
-echo "[5/6] Compiling C99 shim + Zarith/Float shims + extracted OCaml + 45-op FVAL_CORE signature & smoke tests..."
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def directives(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    text = pathlib.Path(name).read_text(encoding="utf-8")
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", text, re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", pathlib.Path("ExtractDiff.v").read_text(encoding="utf-8"), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+def blocks(text):
+    return [b.strip("\n") for b in text.split("\n\n") if b.strip()]
+
+shared = {}
+for ext in ("ml", "mli"):
+    core = blocks(pathlib.Path(f"extracted/fval_core_rocq.{ext}").read_text(encoding="utf-8"))
+    diff = set(blocks(pathlib.Path(f"extracted/fval_diff_rocq.{ext}").read_text(encoding="utf-8")))
+    missing = [b.splitlines()[0] for b in core if b not in diff]
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of fval_core_rocq.{ext} are not in fval_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+
+def roots(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    body = re.search(r'Extraction\s+"[^"]+"(.*)$', text, re.S).group(1).strip()
+    assert body.endswith("."), name
+    return body[:-1].split()
+
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_operations": len(roots("Extract.v")),
+    "diff_operations": len(roots("ExtractDiff.v")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of fval_core_rocq found verbatim in fval_diff_rocq.")
+PARITY
+
+echo "[5/6] Compiling C99 shim + Zarith/Float shims + both extractions + 55-op FVAL_CORE / 58-op FVAL_DIFF signatures & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
 cp -f extracted/fval_core_rocq.ml "$TMP_COMPILE/fval_core_rocq.ml"
 cp -f extracted/fval_core_rocq.mli "$TMP_COMPILE/fval_core_rocq.mli"
+cp -f extracted/fval_diff_rocq.ml "$TMP_COMPILE/fval_diff_rocq.ml"
+cp -f extracted/fval_diff_rocq.mli "$TMP_COMPILE/fval_diff_rocq.mli"
 
 python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
 import pathlib, sys
 
 code = """module type FVAL_CORE = sig
+  type fprec = Single | Double
+  type fval = FNaN | FItv of float * float * bool
+  type 'a or_bottom = Bottom | Value of 'a
+  type relation = Lt | Le | Gt | Ge | Eq | Ne
+  type truth = True | False | Unknown
+
+  (* 22 lattice & predicate ops *)
+  val nan : fval
+  val pos_infinity : fprec -> fval
+  val neg_infinity : fprec -> fval
+  val singleton : fprec -> float -> fval
+  val inject : fprec -> bool -> float -> float -> fval or_bottom
+  val top : fprec -> fval
+  val top_finite : fprec -> fval
+  val is_included : fval -> fval -> bool
+  val join : fval -> fval -> fval
+  val narrow : fval -> fval -> fval or_bottom
+  val is_finite : fval -> truth
+  val is_infinite : fval -> truth
+  val is_not_nan : fval -> truth
+  val is_negative : fval -> truth
+  val contains_a_zero : fval -> bool
+  val contains_pos_zero : fval -> bool
+  val contains_neg_zero : fval -> bool
+  val contains_non_zero : fval -> bool
+  val contains_pos_infinity : fval -> bool
+  val contains_neg_infinity : fval -> bool
+  val contains_nan : fval -> bool
+
+  (* 11 forward arithmetic & unary ops *)
+  val neg : fval -> fval
+  val abs : fprec -> fval -> fval
+  val add : fprec -> fval -> fval -> fval
+  val sub : fprec -> fval -> fval -> fval
+  val mul : fprec -> fval -> fval -> fval
+  val div : fprec -> fval -> fval -> fval
+  val sqrt : fprec -> fval -> fval
+  val floor : fprec -> fval -> fval
+  val ceil : fprec -> fval -> fval
+  val trunc : fprec -> fval -> fval
+  val round : fprec -> fval -> fval
+
+  (* 8 comparison & backward ops *)
+  val forward_comp : relation -> fval -> fval -> truth
+  val backward_comp_left_true : relation -> fprec -> fval -> fval -> fval or_bottom
+  val backward_comp_left_false : relation -> fprec -> fval -> fval -> fval or_bottom
+  val backward_is_finite : fprec -> bool -> fval -> fval or_bottom
+  val backward_is_infinite : fprec -> bool -> fval -> fval or_bottom
+  val backward_is_nan : bool -> fval -> fval or_bottom
+  val backward_add : fprec -> fval -> fval -> fval -> (fval * fval) or_bottom
+  val backward_sub : fprec -> fval -> fval -> fval -> (fval * fval) or_bottom
+
+  (* 4 cast ops *)
+  val backward_cast : fprec -> fprec -> fval -> fval or_bottom
+  val cast_int_to_float : fprec -> Z.t option -> Z.t option -> fval
+
+  (* 9 Wave 1 Track 2 closure ops -> 54 total *)
+  val is_singleton : fval -> bool
+  val has_greater_min_bound : fval -> fval -> int
+  val has_smaller_max_bound : fval -> fval -> int
+  val next_float_frama : fprec -> float -> float
+  val prev_float_frama : fprec -> float -> float
+  val widen_hints : fprec -> float list -> fval -> fval -> fval
+  val subdivide : fprec -> fval -> (fval * fval) option
+  val bits_of_float32_list : fval -> (Z.t * Z.t) list
+  val bits_of_float64_list : fval -> (Z.t * Z.t) list
+
+  (* the casts and binary64 parameters Fc_verified.forward_cast applies *)
+  val forward_cast_d2s : fval -> fval
+  val forward_cast_id : Z.t -> Z.t -> fval -> fval
+  val default_prec : Z.t
+  val default_emax : Z.t
+end
+
+module type FVAL_DIFF = sig
   type fprec = Single | Double
   type fval = FNaN | FItv of float * float * bool
   type 'a or_bottom = Bottom | Value of 'a
@@ -370,9 +516,19 @@ code = """module type FVAL_CORE = sig
   val subdivide : fprec -> fval -> (fval * fval) option
   val bits_of_float32_list : fval -> (Z.t * Z.t) list
   val bits_of_float64_list : fval -> (Z.t * Z.t) list
+
+  (* the casts and binary64 parameters Fc_verified.forward_cast applies *)
+  val forward_cast_d2s : fval -> fval
+  val forward_cast_id : Z.t -> Z.t -> fval -> fval
+  val default_prec : Z.t
+  val default_emax : Z.t
 end
 
-module Check : FVAL_CORE = Fval_core_rocq
+(* What Frama-C links: the 55 operations of Extract.v. *)
+module Core_check : FVAL_CORE = Fval_core_rocq
+
+(* What the differential harness links: those and widen, forward_cast, cast_float_to_int. *)
+module Check : FVAL_DIFF = Fval_diff_rocq
 
 let neg_zero = Int64.float_of_bits Int64.min_int
 let is_neg_zero x = Int64.equal (Int64.bits_of_float x) Int64.min_int
@@ -541,7 +697,8 @@ let () =
      assert (Z.equal pn0 (Z.succ (Z.of_int64 0x7ff0000000000000L)) && Z.equal pn1 (Z.of_int64 Int64.max_int))
    | _ -> assert false);
 
-  print_endline "OCaml FVAL_CORE 54-op signature + smoke check passed."
+  ignore Core_check.nan;
+  print_endline "OCaml FVAL_CORE 55-op and FVAL_DIFF 58-op signatures + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -553,18 +710,19 @@ PY
   gcc -std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror \
     -I "$OCAML_INC" -c float_shim_stubs.c -o float_shim_stubs.o
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml float_shim.ml fval_core_rocq.mli fval_core_rocq.ml sig_check.ml \
+    zarith_shim.ml float_shim.ml fval_core_rocq.mli fval_core_rocq.ml fval_diff_rocq.mli fval_diff_rocq.ml sig_check.ml \
     float_shim_stubs.o -cclib -lm -o sig_check
   ./sig_check
 )
 
 echo "[6/6] Writing rocq_report.json..."
-python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "$PARITY_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 build_seconds = float(sys.argv[1])
 assump = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-rocq_files = sys.argv[3:]
+parity = json.loads(pathlib.Path(sys.argv[3]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[4:]
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -582,6 +740,8 @@ for fname in [
     "float_shim_stubs.c",
     "extracted/fval_core_rocq.ml",
     "extracted/fval_core_rocq.mli",
+    "extracted/fval_diff_rocq.ml",
+    "extracted/fval_diff_rocq.mli",
 ]:
     ocaml_loc[fname] = len(pathlib.Path(fname).read_text(encoding="utf-8").splitlines())
 
@@ -633,9 +793,16 @@ report = {
     },
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/fval_core_rocq.ml",
         "extracted/fval_core_rocq.mli",
+        "extracted/fval_diff_rocq.ml",
+        "extracted/fval_diff_rocq.mli",
         "zarith_shim.ml",
         "float_shim.ml",
         "float_shim_stubs.c",

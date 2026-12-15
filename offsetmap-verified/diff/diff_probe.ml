@@ -2758,6 +2758,134 @@ let sum_prec f =
     op_table;
   acc
 
+(* ---------- Conversion round trips ----------
+   offsetmap.ml (dropin-integration/kernel_v11_patch) converts Frama-C values to the core's
+   by field and constructor copies: Int_Intervals <-> int_intervals (to_om_itvs, which lists
+   the intervals of the hash-consed tree, and of_om_itvs, which rebuilds it), Base.validity ->
+   base_validity (validity_to_om; an unknown upper part, None, becomes -1) and Ival.t ->
+   ival_in_ext (ival_to_om_ext: a small set as its list of points, otherwise min, max,
+   remainder and modulus). The checks below run the same conversions on the public API:
+   a core value survives core -> Frama-C -> core unchanged, a Frama-C value (including the
+   results of Frama-C's join, narrow and diff) survives Frama-C -> core -> Frama-C, and an
+   Ival denotes the same set of points as the ival_in_ext built from it. *)
+
+type rt_ival_ext = RBot | RSet of Z.t list | RItv of Z.t option * Z.t option * Z.t * Z.t
+
+(* ival_to_om_ext of offsetmap.ml *)
+let rt_ival_to_ext (iv : FC.Iv.t) : rt_ival_ext =
+  if FC.Iv.is_bottom iv then RBot
+  else
+    match FC.Iv.project_small_set iv with
+    | Some l -> RSet l
+    | None ->
+      let mn, mx, r, m = FC.Iv.min_max_r_mod iv in
+      if Z.sign m <= 0 then RItv (mn, mx, Z.zero, Z.one) else RItv (mn, mx, r, m)
+
+let rt_ival_of_ext = function
+  | RBot -> FC.Iv.bottom
+  | RSet l -> List.fold_left (fun acc x -> FC.Iv.join acc (FC.Iv.inject_singleton x)) FC.Iv.bottom l
+  | RItv (mn, mx, r, m) -> FC.Iv.inject_interval ~min:mn ~max:mx ~rem:r ~modu:m
+
+(* validity_to_om of offsetmap.ml *)
+let rt_validity_to_core : FC.Bs.validity -> base_validity = function
+  | FC.Bs.Invalid -> VInvalid
+  | FC.Bs.Empty -> VEmpty
+  | FC.Bs.Known (b, e) -> VKnown (b, e)
+  | FC.Bs.Unknown (b, k, e) -> VUnknown (b, (match k with None -> Z.minus_one | Some m -> m), e)
+  | FC.Bs.Variable v -> VVariable (v.FC.Bs.weak, v.FC.Bs.min_alloc, v.FC.Bs.max_alloc)
+
+let rt_fc_validity_equal (a : FC.Bs.validity) (b : FC.Bs.validity) =
+  match a, b with
+  | FC.Bs.Invalid, FC.Bs.Invalid | FC.Bs.Empty, FC.Bs.Empty -> true
+  | FC.Bs.Known (a1, a2), FC.Bs.Known (b1, b2) -> Z.equal a1 b1 && Z.equal a2 b2
+  | FC.Bs.Unknown (a1, ak, a2), FC.Bs.Unknown (b1, bk, b2) ->
+    Z.equal a1 b1 && Option.equal Z.equal ak bk && Z.equal a2 b2
+  | FC.Bs.Variable va, FC.Bs.Variable vb ->
+    Bool.equal va.FC.Bs.weak vb.FC.Bs.weak
+    && Z.equal va.FC.Bs.min_alloc vb.FC.Bs.min_alloc
+    && Z.equal va.FC.Bs.max_alloc vb.FC.Bs.max_alloc
+  | _ -> false
+
+let rt_validity_equal (a : base_validity) (b : base_validity) =
+  match a, b with
+  | VInvalid, VInvalid | VEmpty, VEmpty -> true
+  | VKnown (a1, a2), VKnown (b1, b2) -> Z.equal a1 b1 && Z.equal a2 b2
+  | VUnknown (a1, a2, a3), VUnknown (b1, b2, b3) -> Z.equal a1 b1 && Z.equal a2 b2 && Z.equal a3 b3
+  | VVariable (a1, a2, a3), VVariable (b1, b2, b3) -> Bool.equal a1 b1 && Z.equal a2 b2 && Z.equal a3 b3
+  | _ -> false
+
+let rt_itv_equal (a : int_intervals) (b : int_intervals) =
+  match a, b with
+  | IItvBot, IItvBot | IItvTop, IItvTop -> true
+  | IItvList l1, IItvList l2 ->
+    List.equal (fun (a1, a2) (b1, b2) -> Z.equal a1 b1 && Z.equal a2 b2) l1 l2
+  | _ -> false
+
+type round_trips = { mutable rt_cases : int; mutable rt_failures : int; mutable rt_samples : string list }
+
+let run_conversion_round_trips () =
+  let st = { rt_cases = 0; rt_failures = 0; rt_samples = [] } in
+  let check name ok =
+    st.rt_cases <- st.rt_cases + 1;
+    match ok () with
+    | true -> ()
+    | false | (exception _) ->
+      st.rt_failures <- st.rt_failures + 1;
+      if List.length st.rt_samples < 20 then st.rt_samples <- name :: st.rt_samples
+  in
+  (* Int_Intervals *)
+  let itvs = Array.to_list canonical_itvs @ List.init random_cases (fun _ -> rand_itv ()) in
+  List.iter
+    (fun v ->
+      check ("itv core->fc->core " ^ pp_itv v) (fun () ->
+        wf_itv_ref v && rt_itv_equal (FC.of_fc_itv (FC.to_fc_itv v)) v))
+    itvs;
+  let fc_itvs = List.map FC.to_fc_itv itvs in
+  let rec pairs = function
+    | a :: (b :: _ as rest) -> FC.II.join a b :: FC.II.narrow a b :: FC.II.diff a b :: pairs rest
+    | _ -> []
+  in
+  List.iter
+    (fun x ->
+      check "itv fc->core->fc" (fun () ->
+        let v = FC.of_fc_itv x in
+        wf_itv_ref v && FC.II.equal x (FC.to_fc_itv v)))
+    (fc_itvs @ pairs fc_itvs);
+  (* Base.validity *)
+  let validities =
+    [ VInvalid; VEmpty; VUnknown (z 0, z (-1), z 31); VUnknown (z 8, z (-1), z 63) ]
+    @ List.concat
+        (List.init random_cases (fun _ ->
+           let lo = z (rng_range 0 32) in
+           let hi = Z.add lo (z (rng_range 0 96)) in
+           let k = Z.add lo (z (rng_range 0 (Z.to_int (Z.sub hi lo)))) in
+           [ VKnown (lo, hi); VUnknown (lo, k, hi);
+             VVariable (rng_bool (), (if rng_bool () then z (-1) else lo), hi) ]))
+  in
+  List.iter
+    (fun v ->
+      check "validity core->fc->core" (fun () -> rt_validity_equal (rt_validity_to_core (FC.to_fc_val v)) v);
+      check "validity fc->core->fc" (fun () ->
+        let x = FC.to_fc_val v in
+        rt_fc_validity_equal x (FC.to_fc_val (rt_validity_to_core x))))
+    validities;
+  (* Ival -> ival_in_ext *)
+  let small_sets =
+    List.init random_cases (fun _ ->
+      let n = rng_range 1 7 in
+      List.fold_left
+        (fun acc _ -> FC.Iv.join acc (FC.Iv.inject_singleton (z (rng_range (-32) 64))))
+        FC.Iv.bottom (List.init n Fun.id))
+  in
+  let ivals = List.map FC.to_fc_ival (List.init random_cases (fun _ -> rand_ival ())) @ small_sets in
+  List.iter
+    (fun iv ->
+      check ("ival fc->ext->fc " ^ pp_ival (FC.of_fc_ival iv)) (fun () ->
+        let back = rt_ival_of_ext (rt_ival_to_ext iv) in
+        FC.Iv.is_included iv back && FC.Iv.is_included back iv))
+    ivals;
+  st
+
 let () =
   Frama_c_kernel.Ast.compute ();
   let t0 = Unix.gettimeofday () in
@@ -2767,6 +2895,7 @@ let () =
   run_vou_suite ();
   run_offsetmap_suite ();
   let c99 = run_c99_oracle () in
+  let rt = run_conversion_round_trips () in
   let elapsed = Unix.gettimeofday () -. t0 in
   let tot_v = sum_track (fun os -> os.v_stats) in
   let tot_fc = sum_track (fun os -> os.fc_stats) in
@@ -2783,6 +2912,7 @@ let () =
   in
   let passed =
     verified_ok && all_bugs_repro && List.length ordered_ops = 66 && c99.enabled && c99.records > 0
+    && rt.rt_failures = 0 && rt.rt_cases > 0
   in
   let report =
     J.obj
@@ -2800,6 +2930,13 @@ let () =
           json_of_pair_prec ~left_key:"offsetmap_core" ~right_key:"framac" prec_vfc );
         ("known_bugs", J.list (List.map json_of_bug bugs));
         ("c99_oracle", json_of_c99_oracle c99);
+        ( "conversion_round_trips",
+          J.obj
+            [
+              ("cases", J.int rt.rt_cases);
+              ("failures", J.int rt.rt_failures);
+              ("samples", J.list (List.map J.str (List.rev rt.rt_samples)));
+            ] );
         ("per_op", J.list ordered_ops);
         ("failure_samples", J.list (List.map json_of_failure (List.rev !failure_samples)));
       ]
@@ -2812,9 +2949,9 @@ let () =
     close_out ch
   | _ -> print_endline report);
   Printf.printf
-    "DIFF SUMMARY: ops=%d cases=%d c99_records=%d c99_checks=%d elapsed=%.3fs | OffsetmapCore(wf=%d,sound=%d,crash=%d,c99=%d) | FramaC(wf=%d,sound=%d,crash=%d) | KnownBugs4/4=%b | PASSED=%b\n%!"
+    "DIFF SUMMARY: ops=%d cases=%d c99_records=%d c99_checks=%d elapsed=%.3fs | OffsetmapCore(wf=%d,sound=%d,crash=%d,c99=%d) | FramaC(wf=%d,sound=%d,crash=%d) | KnownBugs4/4=%b | RoundTrips(cases=%d,fail=%d) | PASSED=%b\n%!"
     (List.length ordered_ops) tot_v.total c99.records c99.checks elapsed
     tot_v.wf_failures tot_v.soundness_failures tot_v.crashes c99.offsetmap_core_failures
     tot_fc.wf_failures tot_fc.soundness_failures tot_fc.crashes
-    all_bugs_repro passed;
+    all_bugs_repro rt.rt_cases rt.rt_failures passed;
   if not passed then exit 1

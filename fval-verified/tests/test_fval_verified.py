@@ -76,6 +76,19 @@ REQUIRED_WAVE1_EXTRACTED_OPS: tuple[str, ...] = (
     "bits_of_float64_list",
 )
 
+# Operations no Frama-C file calls: extracted by rocq/ExtractDiff.v for the differential
+# harness only. Frama-C calls widen_hints (not widen) and the two casts below (not
+# forward_cast); Ival routes cast_float_to_int to Cvalue_core.
+DIFF_ONLY_FVAL_OPS: tuple[str, ...] = ("widen", "forward_cast", "cast_float_to_int")
+
+# Called by Frama-C (Fc_verified.forward_cast) and extracted otherwise only as dependencies.
+FRAMA_C_FACING_EXTRA_OPS: tuple[str, ...] = (
+    "forward_cast_d2s",
+    "forward_cast_id",
+    "default_prec",
+    "default_emax",
+)
+
 KNOWN_FVAL_BUG_IDS: tuple[str, ...] = (
     "bug_fval_backward_cast",
     "bug_fval_backward_add",
@@ -202,11 +215,14 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/FvalApi.v",
         "rocq/FvalCompCertBridge.v",
         "rocq/Extract.v",
+        "rocq/ExtractDiff.v",
         "rocq/zarith_shim.ml",
         "rocq/float_shim.ml",
         "rocq/float_shim_stubs.c",
         "rocq/extracted/fval_core_rocq.ml",
         "rocq/extracted/fval_core_rocq.mli",
+        "rocq/extracted/fval_diff_rocq.ml",
+        "rocq/extracted/fval_diff_rocq.mli",
         "rocq/verify.sh",
         "diff/c99_float_oracle.c",
         "diff/diff_probe.ml",
@@ -284,27 +300,50 @@ def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     assert "Print Assumptions" in extract_src, "Extract.v must audit theorems with Print Assumptions"
 
 
+def _extraction_roots(v_file: Path) -> list[str]:
+    text = _strip_rocq_comments(v_file.read_text(encoding="utf-8"))
+    match = re.search(r'Extraction\s+"[^"]+"(.*)$', text, re.S)
+    assert match, f"no Extraction command in {v_file.name}"
+    body = match.group(1).strip()
+    assert body.endswith("."), f"unterminated Extraction command in {v_file.name}"
+    return [root.rsplit(".", 1)[-1] for root in body[:-1].split()]
+
+
 @pytest.mark.unit
-def test_extracted_ocaml_has_no_obj_magic_or_assert_false() -> None:
-    extracted_ml = PROTO_ROOT / "rocq" / "extracted" / "fval_core_rocq.ml"
-    extracted_mli = PROTO_ROOT / "rocq" / "extracted" / "fval_core_rocq.mli"
-    assert extracted_ml.is_file(), "rocq/extracted/fval_core_rocq.ml missing"
-    assert extracted_mli.is_file(), "rocq/extracted/fval_core_rocq.mli missing"
+@pytest.mark.parametrize("module", ["fval_core_rocq", "fval_diff_rocq"])
+def test_extracted_ocaml_has_no_obj_magic_or_assert_false(module: str) -> None:
+    extracted_ml = PROTO_ROOT / "rocq" / "extracted" / f"{module}.ml"
+    extracted_mli = PROTO_ROOT / "rocq" / "extracted" / f"{module}.mli"
+    assert extracted_ml.is_file(), f"rocq/extracted/{module}.ml missing"
+    assert extracted_mli.is_file(), f"rocq/extracted/{module}.mli missing"
 
     ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
     mli_code = _strip_ocaml_comments(extracted_mli.read_text(encoding="utf-8"))
 
-    assert "Obj.magic" not in ml_code, "extracted fval_core_rocq.ml must not contain Obj.magic"
-    assert "Obj.magic" not in mli_code, "extracted fval_core_rocq.mli must not contain Obj.magic"
-    assert "assert false" not in ml_code, "extracted fval_core_rocq.ml must not contain assert false"
-    assert "==" not in ml_code, "extracted fval_core_rocq.ml must not use physical equality (==)"
-    assert ":=" not in ml_code, "extracted fval_core_rocq.ml must not use mutable assignment (:=)"
-    assert not re.search(r"\bref\b", ml_code), "extracted fval_core_rocq.ml must not use mutable refs"
+    assert "Obj.magic" not in ml_code, f"extracted {module}.ml must not contain Obj.magic"
+    assert "Obj.magic" not in mli_code, f"extracted {module}.mli must not contain Obj.magic"
+    assert "assert false" not in ml_code, f"extracted {module}.ml must not contain assert false"
+    assert "==" not in ml_code, f"extracted {module}.ml must not use physical equality (==)"
+    assert ":=" not in ml_code, f"extracted {module}.ml must not use mutable assignment (:=)"
+    assert not re.search(r"\bref\b", ml_code), f"extracted {module}.ml must not use mutable refs"
 
-    for op in REQUIRED_FVAL_OPS + REQUIRED_WAVE1_EXTRACTED_OPS:
-        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code), (
-            f"extracted fval_core_rocq.mli missing exported op: {op}"
-        )
+    expected = REQUIRED_FVAL_OPS + REQUIRED_WAVE1_EXTRACTED_OPS + FRAMA_C_FACING_EXTRA_OPS
+    if module == "fval_core_rocq":
+        expected = tuple(op for op in expected if op not in DIFF_ONLY_FVAL_OPS)
+    for op in expected:
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code), f"extracted {module}.mli missing exported op: {op}"
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_operations_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots(PROTO_ROOT / "rocq" / "Extract.v")
+    diff = _extraction_roots(PROTO_ROOT / "rocq" / "ExtractDiff.v")
+    every = REQUIRED_FVAL_OPS + REQUIRED_WAVE1_EXTRACTED_OPS + FRAMA_C_FACING_EXTRA_OPS
+    assert sorted(diff) == sorted(every)
+    assert sorted(core) == sorted(op for op in every if op not in DIFF_ONLY_FVAL_OPS)
+    core_mli = (PROTO_ROOT / "rocq" / "extracted" / "fval_core_rocq.mli").read_text(encoding="utf-8")
+    for op in DIFF_ONLY_FVAL_OPS:
+        assert not re.search(rf"\bval\s+{re.escape(op)}\s*:", core_mli), f"{op} is not Frama-C-facing"
 
 
 @pytest.mark.unit

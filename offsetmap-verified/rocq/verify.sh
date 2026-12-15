@@ -25,6 +25,7 @@ ROCQ_FILES=(
   NegativeWitnesses.v
   OffsetmapCompCertBridge.v
   Extract.v
+  ExtractDiff.v
 )
 
 echo "[1/6] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture, Variable)..."
@@ -74,7 +75,7 @@ BUILD_LOG="$(mktemp)"
 TMP_COMPILE="$(mktemp -d)"
 ASSUMP_JSON="$(mktemp)"
 cleanup() {
-  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON"
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON" "${PARITY_JSON:-}"
 }
 trap cleanup EXIT
 
@@ -198,14 +199,16 @@ print(
 )
 PY
 
-echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / assert false / == / mutable refs..."
-python3 - "$BUILD_DIR/default/offsetmap_core_rocq.ml" "$BUILD_DIR/default/offsetmap_core_rocq.mli" <<'PY'
+echo "[4/6] Copying extracted OCaml files, checking zero Obj.magic / assert false / == / mutable refs and Extract.v/ExtractDiff.v parity..."
+# Extract.v extracts what Frama-C links (offsetmap_core_rocq); ExtractDiff.v extracts what the
+# differential harness links (offsetmap_diff_rocq): the same operations and those no Frama-C file calls.
+python3 - "$BUILD_DIR/default" <<'PY'
 import pathlib, re, sys
 
-for src_s, dst_s in [
-    (sys.argv[1], "extracted/offsetmap_core_rocq.ml"),
-    (sys.argv[2], "extracted/offsetmap_core_rocq.mli"),
-]:
+for name in ("offsetmap_core_rocq.ml", "offsetmap_core_rocq.mli", "offsetmap_diff_rocq.ml", "offsetmap_diff_rocq.mli"):
+    src_s, dst_s = f"{sys.argv[1]}/{name}", f"extracted/{name}"
+    if not pathlib.Path(src_s).is_file():
+        sys.exit(f"ERROR: extraction did not produce {name}")
     text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
     pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
     if "Obj.magic" in text:
@@ -217,18 +220,265 @@ for src_s, dst_s in [
             sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
         if re.search(r"\bref\b|:=|\bmutable\b", text):
             sys.exit(f"ERROR: Found mutable state in {dst_s}")
-print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/offsetmap_core_rocq.{ml,mli} (LF).")
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/offsetmap_{core,diff}_rocq.{ml,mli} (LF).")
 PY
+EXTRA_EXTRACTED="$(ls extracted | grep -Ev '^offsetmap_(core|diff)_rocq\.mli?$' || true)"
+if [ -n "$EXTRA_EXTRACTED" ]; then
+  echo "ERROR: unexpected files in extracted/: $EXTRA_EXTRACTED" >&2
+  exit 1
+fi
+PARITY_JSON="$(mktemp)"
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
 
-echo "[5/6] Compiling Zarith shim + extracted OCaml + 117-op OFFSETMAP_CORE signature & smoke tests..."
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def directives(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    text = pathlib.Path(name).read_text(encoding="utf-8")
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", text, re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", pathlib.Path("ExtractDiff.v").read_text(encoding="utf-8"), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+# Every block of the core module must appear in the diff module, verbatim or alpha-equivalent:
+# the same tokens up to a consistent one-to-one renaming of names that are local in both. The
+# diff module defines globals the core module does not (abs_rem, a slice accessor of the
+# whole-map model), and extraction renames a local binder that would shadow one (abs_rem ->
+# abs_rem0 in om_extract_and_stitch_step); a renamed global, literal, constructor or qualified
+# name, or two locals merged into one, fails the check.
+OCAML_KEYWORDS = set("""and as assert begin class constraint do done downto else end exception external false for
+fun function functor if in include inherit initializer lazy let match method module mutable new nonrec object of
+open or private rec sig struct then to true try type val virtual when while with""".split())
+TOKEN = re.compile(r"[A-Z][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+|[A-Za-z_][A-Za-z0-9_']*|\d[\d_]*|\(\*\*.*?\*\*\)|\"(?:[^\"\\]|\\.)*\"|\S", re.S)
+
+def split_blocks(text):
+    lines = []
+    for line in text.split("\n"):
+        # A module header and its closing line are blocks of their own: two extractions of
+        # the same module keep the items each needs, so they differ in the items they hold.
+        if re.match(r"^\s*(module \w+ [=:]|struct|sig|end)\s*$", line):
+            lines += ["", line, ""]
+        else:
+            lines.append(line)
+    return [b.strip("\n") for b in "\n".join(lines).split("\n\n") if b.strip()]
+
+def globals_of(text):
+    names = set(re.findall(r"^\s*(?:let(?: rec)?|and|type(?: '\w+| \([^)]*\))?)\s+([a-z_][\w']*)", text, re.M))
+    names |= set(re.findall(r"[{;]\s*([a-z_][\w']*)\s*:", text))
+    return names
+
+def alpha_equivalent(core_block, diff_block, core_globals, diff_globals):
+    a, b = TOKEN.findall(core_block), TOKEN.findall(diff_block)
+    if len(a) != len(b):
+        return False
+    fwd, bwd = {}, {}
+    for x, y in zip(a, b):
+        if x == y and not re.match(r"[a-z_]", x):
+            continue
+        if not (re.fullmatch(r"[a-z_][\w']*", x) and re.fullmatch(r"[a-z_][\w']*", y)):
+            return False
+        if x in OCAML_KEYWORDS or y in OCAML_KEYWORDS:
+            if x != y:
+                return False
+            continue
+        if x != y and (x in core_globals or y in diff_globals):
+            return False
+        if fwd.setdefault(x, y) != y or bwd.setdefault(y, x) != x:
+            return False
+    return True
+
+shared, renamed = {}, {}
+for ext in ("ml", "mli"):
+    core_text = pathlib.Path(f"extracted/offsetmap_core_rocq.{ext}").read_text(encoding="utf-8")
+    diff_text = pathlib.Path(f"extracted/offsetmap_diff_rocq.{ext}").read_text(encoding="utf-8")
+    core, diff = split_blocks(core_text), split_blocks(diff_text)
+    diff_set = set(diff)
+    core_globals, diff_globals = globals_of(core_text), globals_of(diff_text)
+    missing, alpha = [], 0
+    for block in core:
+        if block in diff_set:
+            continue
+        if any(alpha_equivalent(block, d, core_globals, diff_globals) for d in diff):
+            alpha += 1
+        else:
+            missing.append(block.splitlines()[0])
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of offsetmap_core_rocq.{ext} are not in offsetmap_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+    renamed[ext] = alpha
+
+def roots(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    body = re.search(r'Extraction\s+"[^"]+"(.*)$', text, re.S).group(1).strip()
+    assert body.endswith("."), name
+    return body[:-1].split()
+
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_blocks_alpha_renamed": renamed,
+    "core_operations": len(roots("Extract.v")),
+    "diff_operations": len(roots("ExtractDiff.v")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of offsetmap_core_rocq found in offsetmap_diff_rocq "
+      f"({renamed['ml'] + renamed['mli']} of them with local binders renamed).")
+PARITY
+
+echo "[5/6] Compiling Zarith shim + both extractions + 55-op OFFSETMAP_CORE / 117-op OFFSETMAP_DIFF signatures & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f extracted/offsetmap_core_rocq.ml "$TMP_COMPILE/offsetmap_core_rocq.ml"
 cp -f extracted/offsetmap_core_rocq.mli "$TMP_COMPILE/offsetmap_core_rocq.mli"
+cp -f extracted/offsetmap_diff_rocq.ml "$TMP_COMPILE/offsetmap_diff_rocq.ml"
+cp -f extracted/offsetmap_diff_rocq.mli "$TMP_COMPILE/offsetmap_diff_rocq.mli"
 
 python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
 import pathlib, sys
 
 code = """module type OFFSETMAP_CORE = sig
+  type 'a or_bottom = Bottom | Value of 'a
+  type int_intervals = IItvBot | IItvTop | IItvList of (Z.t * Z.t) list
+  type base_validity =
+    | VInvalid
+    | VEmpty
+    | VKnown of Z.t * Z.t
+    | VUnknown of Z.t * Z.t * Z.t
+    | VVariable of bool * Z.t * Z.t
+  type tr_offset =
+    | TrInvalid
+    | TrSet of Z.t list
+    | TrInterval of Z.t * Z.t * Z.t
+    | TrOverlap of Z.t * Z.t
+  type v_flags = { v_init : bool; v_esc : bool }
+
+  (* 9 Int_Intervals ops *)
+  val itv_is_top : int_intervals -> bool
+  val itv_inject_bounds : Z.t -> Z.t -> int_intervals
+  val itv_inject_list : (Z.t * Z.t) list -> int_intervals
+  val itv_is_included : int_intervals -> int_intervals -> bool
+  val itv_intersects : int_intervals -> int_intervals -> bool
+  val itv_join : int_intervals -> int_intervals -> int_intervals
+  val itv_narrow : int_intervals -> int_intervals -> int_intervals
+  val itv_diff : int_intervals -> int_intervals -> int_intervals
+  val itv_project_singleton : int_intervals -> (Z.t * Z.t) option
+
+  (* 1 Tr_offset op *)
+  val size_from_validity : base_validity -> Z.t or_bottom
+
+  (* 23 V_Or_Uninitialized flag-only ops *)
+  val vou_flags_make : bool -> bool -> v_flags
+  val vou_flags_bottom : v_flags
+  val vou_flags_uninitialized : v_flags
+  val vou_flags_top : v_flags
+  val vou_flags_is_initialized : v_flags -> bool
+  val vou_flags_is_noesc : v_flags -> bool
+  val vou_flags_is_indeterminate : v_flags -> bool
+  val vou_flags_is_bottom : v_flags -> bool -> bool
+  val vou_flags_cardinal_zero_or_one : v_flags -> bool -> bool -> bool
+  val vou_flags_is_included : v_flags -> v_flags -> bool
+  val vou_flags_join : v_flags -> v_flags -> v_flags
+  val vou_flags_narrow : v_flags -> v_flags -> v_flags
+  val vou_flags_link : v_flags -> v_flags -> v_flags
+  val vou_flags_meet : v_flags -> v_flags -> v_flags
+  val vou_flags_widen : v_flags -> v_flags -> v_flags
+  val vou_flags_reduce_by_initializedness : bool -> v_flags -> v_flags
+  val vou_flags_reduce_by_danglingness : bool -> v_flags -> v_flags
+  val vou_flags_remove_indeterminateness : v_flags -> v_flags
+  val vou_flags_extract_bits : v_flags -> v_flags
+  val vou_flags_shift_bits : v_flags -> v_flags
+  val vou_flags_merge_distinct_bits : v_flags -> v_flags -> v_flags
+  val vou_flags_anisotropic_cast : v_flags -> v_flags
+  val vou_flags_unspecify_escaping_locals : bool -> bool -> v_flags -> v_flags * bool
+
+  (* 6 Int_Intervals & Tr_offset extended ops *)
+  type ival_in_ext =
+    | IExtBot
+    | IExtSet of Z.t list
+    | IExtItv of Z.t option * Z.t option * Z.t * Z.t
+  type tr_offset_plan =
+    | TrPlanInvalid
+    | TrPlanExactSet of Z.t list
+    | TrPlanExactInterval of Z.t * Z.t * Z.t
+    | TrPlanImpreciseInterval of Z.t * Z.t * Z.t * Z.t * bool
+    | TrPlanOverlap of Z.t * Z.t
+
+  val itv_inject_itv : Z.t * Z.t -> int_intervals
+  val itv_link : int_intervals -> int_intervals -> int_intervals
+  val itv_meet : int_intervals -> int_intervals -> int_intervals
+  val itv_from_ival_size_ext : Z.t -> ival_in_ext -> Z.t -> int_intervals
+  val itv_from_ival_size_under_ext : Z.t -> ival_in_ext -> Z.t -> int_intervals
+  val om_trim_by_validity_ext : Z.t -> ival_in_ext -> Z.t -> base_validity -> tr_offset_plan
+
+  (* 16 Parametric Option B Offsetmap.Make slice/node algebra ops *)
+  type 'v v_ops = {
+    vop_equal : 'v -> 'v -> bool;
+    vop_is_isotropic : 'v -> bool;
+    vop_cardinal_zero_or_one : 'v -> bool;
+    vop_is_included : 'v -> 'v -> bool;
+    vop_join : 'v -> 'v -> 'v;
+    vop_topify : 'v -> 'v;
+    vop_anisotropic_cast : Z.t -> 'v -> 'v;
+    vop_extract_bits : Z.t -> Z.t -> Z.t -> 'v -> 'v;
+    vop_shift_bits : Z.t -> Z.t -> 'v -> 'v;
+    vop_merge_distinct_bits : bool -> 'v -> 'v -> 'v;
+    vop_merge_neutral : 'v;
+  }
+  type merge_mode =
+    | MergeGeneric
+    | MergeJoin
+    | MergeNarrowReinterpret
+  type copy_slice_plan =
+    | CopyBottom
+    | CopyEmpty
+    | CopyOffsets of tr_offset
+  type paste_slice_plan =
+    | PasteBottom
+    | PasteNoop
+    | PasteFastSingleUpdate
+    | PasteExactOffsets of bool * Z.t list
+    | PasteExactStride of bool * Z.t * Z.t * Z.t
+    | PasteApproxFind of bool
+
+  val om_extract_bits_bounds : bool -> Z.t -> Z.t -> Z.t -> Z.t * Z.t
+  val om_merge_bits_offset : bool -> Z.t -> Z.t -> Z.t -> Z.t
+  val om_realign : Z.t -> Z.t -> Z.t -> Z.t -> Z.t
+  val om_is_above : Z.t -> Z.t -> Z.t -> Z.t -> bool
+  val om_normalize_rem_modu : ('v -> bool) -> Z.t -> Z.t -> 'v -> Z.t * Z.t
+  val om_copy_node_params : Z.t -> Z.t -> Z.t -> Z.t -> Z.t -> Z.t -> (Z.t * Z.t) * Z.t
+  val om_are_mergeable_nodes : ('v -> 'v -> bool) -> ('v -> bool) -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> Z.t -> 'v -> bool
+  val om_is_included_node_step : ('v -> bool) -> ('v -> 'v -> bool) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> bool
+  val om_extract_and_stitch : 'v v_ops -> bool -> bool -> Z.t -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> 'v -> 'v
+  val om_merge_node_decision : 'v v_ops -> bool -> merge_mode -> (Z.t -> 'v -> 'v -> 'v) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> 'v -> (Z.t * Z.t) * 'v
+  val om_widen_node_step : 'v v_ops -> bool -> (Z.t -> 'v -> 'v -> 'v) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> 'v -> (Z.t * Z.t) * 'v
+  val om_weak_update_node_step : 'v v_ops -> bool -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> (((Z.t * Z.t) * Z.t) * Z.t) * 'v
+  val om_tr_offset_approximates : Z.t -> tr_offset -> Z.t -> bool
+  val om_update_under_approx : base_validity -> tr_offset_plan -> bool
+  val om_copy_slice_plan : base_validity -> ival_in_ext -> Z.t -> copy_slice_plan
+  val om_paste_slice_plan : Z.t -> base_validity -> bool -> bool -> Z.t -> ival_in_ext -> paste_slice_plan
+end
+
+module type OFFSETMAP_DIFF = sig
   type 'a or_bottom = Bottom | Value of 'a
   type ival_in = IBot | IRange of Z.t option * Z.t option * Z.t * Z.t
   type int_intervals = IItvBot | IItvTop | IItvList of (Z.t * Z.t) list
@@ -431,7 +681,11 @@ code = """module type OFFSETMAP_CORE = sig
   val om_paste_slice_plan : Z.t -> base_validity -> bool -> bool -> Z.t -> ival_in_ext -> paste_slice_plan
 end
 
-module Check : OFFSETMAP_CORE = Offsetmap_core_rocq
+(* What Frama-C links: the 55 operations of Extract.v. *)
+module Core_check : OFFSETMAP_CORE = Offsetmap_core_rocq
+
+(* What the differential harness links: those and the 62 operations no Frama-C file calls. *)
+module Check : OFFSETMAP_DIFF = Offsetmap_diff_rocq
 
 let zi = Z.of_int
 
@@ -526,7 +780,8 @@ let () =
   assert (Check.om_paste_slice_plan (zi 200) (Check.VKnown (zi 0, zi 31)) true false (zi 8) Check.IExtBot = Check.PasteBottom);
   assert (Check.om_paste_slice_plan (zi 200) Check.VInvalid true false (zi 0) (Check.IExtSet [zi 0]) = Check.PasteBottom);
 
-  print_endline "OCaml OFFSETMAP_CORE 117-op signature + smoke check passed."
+  ignore Core_check.itv_is_top;
+  print_endline "OCaml OFFSETMAP_CORE 55-op and OFFSETMAP_DIFF 117-op signatures + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -535,18 +790,19 @@ PY
 (
   cd "$TMP_COMPILE"
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml offsetmap_core_rocq.mli offsetmap_core_rocq.ml sig_check.ml \
+    zarith_shim.ml offsetmap_core_rocq.mli offsetmap_core_rocq.ml offsetmap_diff_rocq.mli offsetmap_diff_rocq.ml sig_check.ml \
     -o sig_check
   ./sig_check
 )
 
 echo "[6/6] Writing rocq_report.json..."
-python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "$PARITY_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 build_seconds = float(sys.argv[1])
 assump = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-rocq_files = sys.argv[3:]
+parity = json.loads(pathlib.Path(sys.argv[3]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[4:]
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -562,6 +818,8 @@ for fname in [
     "zarith_shim.ml",
     "extracted/offsetmap_core_rocq.ml",
     "extracted/offsetmap_core_rocq.mli",
+    "extracted/offsetmap_diff_rocq.ml",
+    "extracted/offsetmap_diff_rocq.mli",
 ]:
     ocaml_loc[fname] = len(pathlib.Path(fname).read_text(encoding="utf-8").splitlines())
 
@@ -584,7 +842,9 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
-    "exported_operations_count": 117,
+    # The roots of every Extraction command of rocq/*.v (tools/ledger counts them so): those of
+    # ExtractDiff.v, which name every root of Extract.v (tests/ check the inclusion).
+    "exported_operations_count": parity["diff_operations"],
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
@@ -625,9 +885,17 @@ report = {
     },
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "core_blocks_alpha_renamed": parity["core_blocks_alpha_renamed"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/offsetmap_core_rocq.ml",
         "extracted/offsetmap_core_rocq.mli",
+        "extracted/offsetmap_diff_rocq.ml",
+        "extracted/offsetmap_diff_rocq.mli",
         "zarith_shim.ml",
     ],
 }

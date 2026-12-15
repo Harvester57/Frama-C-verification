@@ -1983,11 +1983,73 @@ let json_of_c99_oracle (st : c99_oracle_stats) =
       ("failure_samples", J.list (List.map json_of_failure (List.rev st.failure_samples)));
     ]
 
+(* ---------- Conversion round trips: Frama-C Int_interval <-> extracted itv ----------
+   int_interval.ml (dropin-integration/kernel_v11_patch) converts by field copies:
+   [to_v] builds the extracted record from the four fields of an Int_interval, [of_v]
+   builds an Int_interval from the four fields of the extracted record, and [check]
+   is the extracted [wf_bool]. The copies below go through Frama-C's own constructor
+   (Int_interval.make, which checks its invariant) and accessor (min_max_rem_modu):
+     1. every well-formed extracted value is accepted by Frama-C and read back equal;
+     2. every value Frama-C computes is well formed for the model ([wf_bool]) and
+        comes back equal (Int_interval.equal) after the round trip. *)
+type round_trips = {
+  mutable rt_cases : int;
+  mutable rt_failures : int;
+  mutable rt_samples : string list;
+}
+
+let run_conversion_round_trips () : round_trips =
+  let st = { rt_cases = 0; rt_failures = 0; rt_samples = [] } in
+  let fail what t =
+    st.rt_failures <- st.rt_failures + 1;
+    if List.length st.rt_samples < 10 then
+      st.rt_samples <- Printf.sprintf "%s: %s" what (pp_itv t) :: st.rt_samples
+  in
+  let to_core (t : itv) : Track_b_entry.itv =
+    { Track_b_entry.min = t.min; max = t.max; rem = t.rem; modu = t.modu }
+  in
+  let core_to_framac t =
+    st.rt_cases <- st.rt_cases + 1;
+    if not (Track_b_entry.wf_bool (to_core t)) then fail "input not well formed" t
+    else
+      match FC.of_fc_itv (FC.to_fc_itv t) with
+      | t' -> if not (itv_equal t t') then fail "core->Frama-C->core changed" t
+      | exception e -> fail ("Frama-C rejected (" ^ Printexc.to_string e ^ ")") t
+  in
+  let framac_to_core (x : FC.Int_interval.t) =
+    st.rt_cases <- st.rt_cases + 1;
+    let t = FC.of_fc_itv x in
+    if not (Track_b_entry.wf_bool (to_core t)) then fail "Frama-C value not well formed" t
+    else
+      match FC.to_fc_itv t with
+      | x' -> if not (FC.Int_interval.equal x x') then fail "Frama-C->core->Frama-C changed" t
+      | exception e -> fail ("Frama-C rejected (" ^ Printexc.to_string e ^ ")") t
+  in
+  let inputs = boundary_grid @ List.init random_cases (fun _ -> random_itv ()) in
+  List.iter core_to_framac inputs;
+  let fc = List.map FC.to_fc_itv inputs in
+  List.iter framac_to_core fc;
+  let rec pairs = function
+    | a :: (b :: _ as rest) -> (a, b) :: pairs rest
+    | _ -> []
+  in
+  List.iter
+    (fun (a, b) ->
+       framac_to_core (FC.Int_interval.join a b);
+       framac_to_core (FC.Int_interval.add a b);
+       framac_to_core (FC.Int_interval.neg a);
+       (match FC.Int_interval.narrow a b with
+        | `Value x -> framac_to_core x
+        | `Bottom -> ()))
+    (pairs fc);
+  st
+
 let () =
   let t0 = Unix.gettimeofday () in
   let bugs = run_known_bugs () in
   run_all_ops () ;
   let c99 = run_c99_oracle () in
+  let round_trips = run_conversion_round_trips () in
   let elapsed = Unix.gettimeofday () -. t0 in
   let tot_a = sum_track (fun os -> os.a_stats) in
   let tot_b = sum_track (fun os -> os.b_stats) in
@@ -2006,7 +2068,8 @@ let () =
     tot_b.wf_failures = 0 && tot_b.soundness_failures = 0 && tot_b.crashes = 0
     && c99.track_b_failures = 0
   in
-  let passed = track_a_ok && track_b_ok && all_bugs_repro in
+  let round_trips_ok = round_trips.rt_failures = 0 in
+  let passed = track_a_ok && track_b_ok && all_bugs_repro && round_trips_ok in
   let ordered_ops =
     List.rev !op_order |> List.map (fun name -> json_of_op_stats (Hashtbl.find op_table name))
   in
@@ -2028,6 +2091,13 @@ let () =
         ("track_b_vs_framac", json_of_pair_prec ~left_key:"track_b" ~right_key:"framac" prec_bfc);
         ("known_bugs", J.list (List.map json_of_bug bugs));
         ("c99_oracle", json_of_c99_oracle c99);
+        ("conversion_round_trips",
+         J.obj
+           [
+             ("cases", J.int round_trips.rt_cases);
+             ("failures", J.int round_trips.rt_failures);
+             ("samples", J.list (List.map J.str (List.rev round_trips.rt_samples)));
+           ]);
         ("per_op", J.list ordered_ops);
         ("failure_samples", J.list (List.map json_of_failure (List.rev !failure_samples)));
       ]
@@ -2041,10 +2111,10 @@ let () =
   | _ ->
     print_endline report);
   Printf.printf
-    "DIFF SUMMARY: ops=%d cases=%d c99_records=%d c99_checks=%d elapsed=%.3fs | TrackA(wf=%d,sound=%d,crash=%d,c99=%d) | TrackB(wf=%d,sound=%d,crash=%d,c99=%d) | FramaC(wf=%d,sound=%d,crash=%d) | KnownBugs3/3=%b | PASSED=%b\n%!"
+    "DIFF SUMMARY: ops=%d cases=%d c99_records=%d c99_checks=%d elapsed=%.3fs | TrackA(wf=%d,sound=%d,crash=%d,c99=%d) | TrackB(wf=%d,sound=%d,crash=%d,c99=%d) | FramaC(wf=%d,sound=%d,crash=%d) | KnownBugs3/3=%b | RoundTrips(cases=%d,fail=%d) | PASSED=%b\n%!"
     (List.length ordered_ops) tot_a.total c99.records c99.checks elapsed
     tot_a.wf_failures tot_a.soundness_failures tot_a.crashes c99.track_a_failures
     tot_b.wf_failures tot_b.soundness_failures tot_b.crashes c99.track_b_failures
     tot_fc.wf_failures tot_fc.soundness_failures tot_fc.crashes
-    all_bugs_repro passed;
+    all_bugs_repro round_trips.rt_cases round_trips.rt_failures passed;
   if not passed then exit 1

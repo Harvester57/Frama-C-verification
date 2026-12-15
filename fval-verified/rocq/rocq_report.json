@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 112.805,
+  "build_time_seconds": 74.95,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -32,7 +32,8 @@
     "NegativeWitnesses.v": 12,
     "FvalApi.v": 4,
     "FvalCompCertBridge.v": 54,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "FvalFloat.v": 96,
@@ -46,9 +47,10 @@
     "NegativeWitnesses.v": 11,
     "FvalApi.v": 0,
     "FvalCompCertBridge.v": 51,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 12469,
+  "rocq_loc_total": 12788,
   "rocq_loc_by_file": {
     "FvalFloat.v": 2823,
     "FvalSpec.v": 638,
@@ -61,14 +63,17 @@
     "NegativeWitnesses.v": 662,
     "FvalApi.v": 336,
     "FvalCompCertBridge.v": 1155,
-    "Extract.v": 535
+    "Extract.v": 543,
+    "ExtractDiff.v": 311
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/fval_core_rocq.ml": 2366,
-    "extracted/fval_core_rocq.mli": 420
+    "extracted/fval_core_rocq.ml": 2250,
+    "extracted/fval_core_rocq.mli": 397,
+    "extracted/fval_diff_rocq.ml": 2366,
+    "extracted/fval_diff_rocq.mli": 420
   },
   "negative_witnesses": {
     "refute_buggy_backward_cast_d2s": "refuted",
@@ -90,9 +95,19 @@
   },
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 136,
+  "core_blocks_in_diff_module": {
+    "ml": 307,
+    "mli": 157
+  },
+  "frama_c_facing_operations": 55,
+  "diff_harness_operations": 58,
   "extracted_files": [
     "extracted/fval_core_rocq.ml",
     "extracted/fval_core_rocq.mli",
+    "extracted/fval_diff_rocq.ml",
+    "extracted/fval_diff_rocq.mli",
     "zarith_shim.ml",
     "float_shim.ml",
     "float_shim_stubs.c"

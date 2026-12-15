@@ -58,6 +58,8 @@ Print Assumptions backward_comp_left_wf.
 Print Assumptions backward_comp_left_sound.
 Print Assumptions backward_mult_int_left_wf.
 Print Assumptions backward_mult_int_left_sound.
+Print Assumptions diff_if_one_wf.
+Print Assumptions diff_if_one_sound.
 
 Print Assumptions bitwise_signed_not_wf.
 Print Assumptions bitwise_signed_not_sound.
@@ -296,11 +298,15 @@ Extract Inlined Constant Corelib.BinNums.NatDef.N.compare => "Zarith_shim.z_comp
 Extract Inlined Constant Corelib.BinNums.NatDef.N.leb => "Zarith_shim.z_leb".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
+(* The operations Frama-C calls (dropin-integration/kernel_v11_patch: int_interval.ml,
+   ival.ml). The differential harness links ival_diff_rocq.ml, extracted by
+   ExtractDiff.v under the same directives, which adds the operations no Frama-C
+   file calls: make, sub, forward_comp, backward_comp_left, the bitwise operations,
+   shift_left, shift_right and extract_bits (Int_val routes them to Cvalue_core). *)
 Extraction "ival_core_rocq.ml"
   top
   inject_singleton
   inject_range
-  make
   mem
   is_included
   join
@@ -310,7 +316,6 @@ Extraction "ival_core_rocq.ml"
   abs
   add_singleton_int
   add
-  sub
   scale
   mul
   div
@@ -318,17 +323,8 @@ Extraction "ival_core_rocq.ml"
   c_rem
   complement_under
   cast
-  forward_comp
-  backward_comp_left
   backward_mult_int_left
-  bitwise_signed_not
-  bitwise_unsigned_not
-  bitwise_and
-  bitwise_or
-  bitwise_xor
-  shift_left
-  shift_right
-  extract_bits
+  diff_if_one
   wf_bool
   make_or_bottom
   cardinal
