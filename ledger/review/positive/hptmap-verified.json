@@ -15,21 +15,21 @@
   "timeout_seconds": 60
  },
  "schema_version": 1,
- "seconds": 95.6,
+ "seconds": 88.3,
  "source_digest": "98b2fc90856283e3a46836c2b15a5d1a37866d064a6ab5f8f4f7d0eac5748b58",
  "stage": "hptmap-verified",
  "statements": [
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTree.wf_ne_canonical",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTree.wf_ptree_canonical",
    "top_level": true
   },
@@ -43,14 +43,14 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTree.wf_pt_add",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTree.pt_find_add_hc",
    "top_level": true
   },
@@ -148,14 +148,14 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.wf_pt_mapi_hc",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.wf_pt_mapi",
    "top_level": true
   },
@@ -169,14 +169,14 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.pt_find_mapi_hc",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.pt_find_mapi",
    "top_level": true
   },
@@ -190,14 +190,14 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.pt_find_empty",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.pt_find_singleton",
    "top_level": true
   },
@@ -211,21 +211,21 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.wf_pt_singleton",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.pt_mem_iff",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.pt_is_empty_iff",
    "top_level": true
   },
@@ -239,7 +239,7 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.pt_cardinal_length",
    "top_level": true
   },
@@ -253,14 +253,14 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.pt_to_list_In_iff",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.pt_to_list_sorted",
    "top_level": true
   },
@@ -274,21 +274,21 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.pt_max_binding_spec",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.wf_pt_of_list_hc",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptTreeOps.wf_pt_of_list",
    "top_level": true
   },
@@ -302,28 +302,28 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptTreeOps.pt_find_of_list",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptCombine.pt_generic_merge_hc_spec",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptCombine.pt_merge_hc_spec",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptCombine.pt_join_hc_spec",
    "top_level": true
   },
@@ -351,14 +351,14 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptCombine.wf_pt_inter",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptCombine.pt_find_inter",
    "top_level": true
   },
@@ -386,14 +386,14 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptCombine.pt_inter_with_shape_spec",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptCombine.pt_diff_with_shape_spec",
    "top_level": true
   },
@@ -407,14 +407,14 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptPredicates.wf_pt_replace_key_hc",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptPredicates.wf_pt_replace_key",
    "top_level": true
   },
@@ -449,14 +449,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_is_included_refl",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptLattice.pt_is_included_antisym",
    "top_level": true
   },
@@ -477,35 +477,35 @@
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_join_comm",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptLattice.pt_join_assoc",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_join_idem",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptLattice.pt_join_empty_l",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_join_empty_r",
    "top_level": true
   },
@@ -533,21 +533,21 @@
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_inter_comm",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptLattice.pt_inter_assoc",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_inter_idem",
    "top_level": true
   },
@@ -561,28 +561,28 @@
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "HptLattice.pt_inter_lower_r",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 10,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_inter_glb",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 13,
+   "seconds": 12,
    "statement": "HptLattice.pt_widen_upper_l",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 13,
+   "seconds": 12,
    "statement": "HptLattice.pt_widen_upper_r",
    "top_level": true
   },
@@ -596,28 +596,28 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptLattice.pt_diff_disjoint",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_diff_included",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptLattice.pt_compare_eq_iff",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptLattice.pt_compare_antisym",
    "top_level": true
   },
@@ -645,28 +645,28 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptSet.wf_ps_singleton",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptSet.wf_ps_add",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptSet.wf_ps_remove",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptSet.wf_ps_filter",
    "top_level": true
   },
@@ -680,14 +680,14 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptSet.ps_mem_empty",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptSet.ps_mem_singleton",
    "top_level": true
   },
@@ -792,14 +792,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptSet.ps_union_assoc",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "HptSet.ps_union_idem",
    "top_level": true
   },
@@ -813,7 +813,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "HptSet.ps_inter_assoc",
    "top_level": true
   },
@@ -862,14 +862,14 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "NegativeWitnesses.companion_hptmap_replace_values",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "NegativeWitnesses.refute_buggy_hptmap_replace_key",
    "top_level": true
   },
@@ -883,28 +883,28 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "NegativeWitnesses.companion_hptmap_replace_key_values",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "NegativeWitnesses.refute_buggy_hptmap_initial_values",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "NegativeWitnesses.fixed_hptmap_of_list_satisfies_spec",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "NegativeWitnesses.companion_hptmap_initial_values_values",
    "top_level": true
   },
@@ -918,23 +918,23 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "NegativeWitnesses.fixed_hptmap_prefix_match_satisfies_spec",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "NegativeWitnesses.companion_hptmap_pretty_prefix_values",
    "top_level": true
   }
  ],
  "tool": {
-  "tools/specreview/positive.py": "cf21c61955945b5c87991aabe9706cf519e1af8d2022b55c86f290bddb64b7e7",
+  "tools/specreview/positive.py": "095e79de819c45759c00850f791108ab1b9c183a9af1ca2f27b7f4459d2ecc85",
   "tools/specreview/positive.toml#stages.hptmap-verified": "020a0e3629ef28bf789b12f0669fd178e8a534a4d9042f8491c0dad3fe61b11b",
   "tools/specreview/sat/HptmapPool.v": "822651c23e8b5f9ce2590b39c2086b5cba104206644b11c6b5093817ee3312f0",
-  "tools/specreview/sat/SpecSat.v": "86f769ba117269957f338e2c2355ea1f113d84865a48bb9423744e132b592351"
+  "tools/specreview/sat/SpecSat.v": "47c08d1348802fb6a2d60f2348829b242915442bc36b7db36f4c99af12885f6a"
  },
  "top_level_rule": "audited by `Print Assumptions` in the stage's Extract.v",
  "totals": {
