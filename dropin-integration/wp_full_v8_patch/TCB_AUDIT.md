@@ -66,7 +66,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#220` | `plugins/wp/src/cfgInfos.ml{,i}` (`dead_exit`) | `Wp_vc_core_rocq.api_dead_exit` (prevents indirect calls `WV.Indirect` from being classified as dead-exit) |
 | `#227` | `plugins/wp/src/Conditions.ml{,i}`, `Filtering.ml` (`filter`) | `Wp_vc_core_rocq.filter_step` (retains branch guard `WV.Branch` when any dependent branch hypothesis survives) |
 | `#228` | `plugins/wp/src/LogicCompiler.ml` (`compile_logic` recursive label params) | `Wp_vc_core_rocq.api_sig` (canonicalizes recursive logic signature label parameters before Why3 emission) |
-| `#229` | `plugins/wp/src/TacOverflow.ml` (`select`) | None (the file is replaced by upstream's own fix of the Lower case, upstream commit `bc11f96c56`; it calls no extracted code) |
+| `#229` | `plugins/wp/src/TacOverflow.ml` (`select`) | None (fixed upstream in commit `bc11f96c56`, now present directly in the fork's upstream `master` base; calls no extracted code) |
 | `#230` | `plugins/wp/src/TacCongruence.ml` (`compare` on `IDIV_K`/`Ival`, `compare_ratio` on `QDIV`, `equal` on `IDIV_K`; `compare_div` and `EQ` removed) | `Wp_vc_core_rocq.api_tac_congruence` (guards division congruence rules with non-zero divisor and exact divisibility) |
 | `#234` | `plugins/wp/src/TacHavoc.ml` (`separated`) | `Wp_vc_core_rocq.api_tac_separated` (adds `EmptyLeft`/`EmptyRight` cases `n <= 0`, `m <= 0` and guards `OverLap` with `0 < n /\ 0 < m`) |
 <!-- END GENERATED: hooks-2 -->

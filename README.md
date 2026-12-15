@@ -1,7 +1,7 @@
 # Frama-C Formal Verification
 
 <!-- BEGIN GENERATED: headline (python tools/ledger/render_docs.py) -->
-Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **50 staged theories**: proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), `16` patch layers add calls to the extracted code to Frama-C; the row *Use inside Frama-C* says what a measurement of the fork found of their use. Every figure in this block is recomputed from files committed in this repository by [`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.
+Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0` / `35.0~~dev`) components in **50 staged theories**: proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), `16` patch layers add calls to the extracted code to Frama-C; the row *Use inside Frama-C* says what a measurement of the fork found of their use. Every figure in this block is recomputed from files committed in this repository by [`./tools/ledger/render_docs.py`](./tools/ledger/render_docs.py); a figure that no committed file reproduces is not printed.
 
 | Metric | Value | Computed from |
 | :--- | :--- | :--- |

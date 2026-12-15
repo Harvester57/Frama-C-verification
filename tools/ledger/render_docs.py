@@ -1490,7 +1490,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
     liveness_section = render_liveness.section(live, registry, stages, summary["replay"], fig)
     headline = "\n".join(
         [
-            f"Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) components in **{summary['stages']} staged theories**: "
+            f"Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0` / `35.0~~dev`) components in **{summary['stages']} staged theories**: "
             "proved against their own specifications, extracted to OCaml and compared with live Frama-C by differential tests. "
             f"In [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork), {layers} patch layers add calls to the "
             f"extracted code to Frama-C; {render_liveness.headline_clause(live)}. "

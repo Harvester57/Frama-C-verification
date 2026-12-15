@@ -106,7 +106,7 @@ try {
 
 ## 3. Full Offline Proof + Live Frama-C Differential Integration Suite
 
-Runs all host checks plus offline Cameleer/Rocq proof replay and live Frama-C `34.0~beta` differential + `gcc`/`clang` C99 oracle validation inside `$env:FRAMAC_IMAGE` (default `framac-analysis:latest`):
+Runs all host checks plus offline Cameleer/Rocq proof replay and live Frama-C `34.0` differential + `gcc`/`clang` C99 oracle validation inside `$env:FRAMAC_IMAGE` (default `framac-analysis:latest`):
 
 ```powershell
 $env:PYTHONIOENCODING="utf-8"

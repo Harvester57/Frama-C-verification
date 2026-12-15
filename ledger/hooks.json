@@ -2244,7 +2244,7 @@
     [
      "`#229`",
      "`plugins/wp/src/TacOverflow.ml` (`select`)",
-     "None (the file is replaced by upstream's own fix of the Lower case, upstream commit `bc11f96c56`; it calls no extracted code)"
+     "None (fixed upstream in commit `bc11f96c56`, now present directly in the fork's upstream `master` base; calls no extracted code)"
     ],
     [
      "`#230`",
