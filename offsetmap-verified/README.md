@@ -45,10 +45,12 @@ Isolated formal verification prototype implementing and proving Frama-C's bit-le
   - [`./rocq/OffsetmapParamInst.v`](./rocq/OffsetmapParamInst.v) — concrete `vou_v_ops` / `vou_v_sem_canon` instantiation of `v_sem_laws` plus formal refutation `refute_buggy_straddling_weak_isotropic_shortcut` and fixed soundness theorem (`522` LoC, `3` Theorems, `13` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) — formal refutations of all 4 confirmed live Frama-C `34.0~beta` bugs paired with fixed-spec proofs (`475` LoC, `9` Theorems)
   - [`./rocq/OffsetmapCompCertBridge.v`](./rocq/OffsetmapCompCertBridge.v) — direct end-to-end upstream CompCert `3.18` (`compcert.common.Memdata`, `compcert.common.Memory`, `compcert.common.Values`, `compcert.lib.Integers`) C99 byte-memory soundness bridge (`Mem.alloc`, `Mem.store -> om_update`, `Mem.loadbytes`/`Mem.load -> om_find`, `Mem.loadbytes`+`Mem.storebytes -> om_copy_slice`+`om_paste_slice`, `Undef`/`Fragment` propagation, and Wave 1 `VOrUninitFlags` + parametric Option B bridges; zero manual CompCert mirrors) (`1,527` LoC, `31` Theorems, `41` Lemmas)
-  - [`./rocq/Extract.v`](./rocq/Extract.v) — `Print Assumptions` audit on all `269` top-level theorems + native OCaml/Zarith extraction directives (`545` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v) — `Print Assumptions` audit on all `269` top-level theorems + native OCaml/Zarith extraction directives; extracts the module Frama-C links
+  - [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) — the same directives; extracts the module the differential harness links (no theorem)
 - **Audited Shim, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC)
-  - [`./rocq/extracted/offsetmap_core_rocq.ml`](./rocq/extracted/offsetmap_core_rocq.ml) (`3,611` LoC), [`./rocq/extracted/offsetmap_core_rocq.mli`](./rocq/extracted/offsetmap_core_rocq.mli) (`690` LoC)
+  - [`./rocq/extracted/offsetmap_core_rocq.ml`](./rocq/extracted/offsetmap_core_rocq.ml), [`./rocq/extracted/offsetmap_core_rocq.mli`](./rocq/extracted/offsetmap_core_rocq.mli) (what Frama-C links)
+  - [`./rocq/extracted/offsetmap_diff_rocq.ml`](./rocq/extracted/offsetmap_diff_rocq.ml), [`./rocq/extracted/offsetmap_diff_rocq.mli`](./rocq/extracted/offsetmap_diff_rocq.mli) (what the differential harness links)
   - [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 Byte-Memory Oracle:**
   - [`./diff/c99_mem_oracle.c`](./diff/c99_mem_oracle.c) (`638` LoC), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`2,820` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`103` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -60,12 +62,32 @@ Isolated formal verification prototype implementing and proving Frama-C's bit-le
 
 ## Scope (117 Exported `OFFSETMAP_CORE` Operations)
 
-The extracted [`./rocq/extracted/offsetmap_core_rocq.ml`](./rocq/extracted/offsetmap_core_rocq.ml) implements the pure 117-operation `OFFSETMAP_CORE` OCaml signature (zero `Obj.magic`, zero `assert false`, zero physical equality `==`, zero mutable references; 100% backward compatible with all 66 prior exports):
+The extracted [`./rocq/extracted/offsetmap_diff_rocq.ml`](./rocq/extracted/offsetmap_diff_rocq.ml) implements the pure 117-operation `OFFSETMAP_CORE` OCaml signature (zero `Obj.magic`, zero `assert false`, zero physical equality `==`, zero mutable references; 100% backward compatible with all 66 prior exports):
 
 - **`Int_Intervals` (15 + 5 extended):** `itv_bottom`, `itv_top`, `itv_is_top`, `itv_is_bottom`, `itv_mem`, `itv_inject_bounds`, `itv_inject_itv`, `itv_inject_list`, `itv_is_included`, `itv_intersects`, `itv_join`, `itv_link`, `itv_narrow`, `itv_meet`, `itv_diff`, `itv_project_singleton`, `itv_from_ival_size`, `itv_from_ival_size_under`, `itv_from_ival_size_ext`, `itv_from_ival_size_under_ext` (plus `ival_in_to_ext`)
 - **`Tr_offset` (3 + 2 extended):** `is_weak_validity`, `size_from_validity`, `trim_by_validity`, `trim_by_validity_ext`, `om_trim_by_validity_ext`
 - **`V_Or_Uninitialized` (23 + 23 flag-only):** `vou_*` (23) + zero-allocation `vou_flags_{make,bottom,uninitialized,top,is_initialized,is_noesc,is_indeterminate,is_bottom,cardinal_zero_or_one,is_included,join,narrow,link,meet,widen,reduce_by_initializedness,reduce_by_danglingness,remove_indeterminateness,extract_bits,shift_bits,merge_distinct_bits,anisotropic_cast,unspecify_escaping_locals}`
 - **`Offsetmap` monomorphic (25) + Option B parametric slice/node algebra (20):** `om_*` (25) + `om_extract_bits_bounds`, `om_merge_bits_offset`, `om_realign`, `om_is_above`, `om_normalize_rem_modu`, `om_copy_node_params`, `om_subspan_params`, `om_are_mergeable_nodes`, `om_is_included_node_step`, `om_extract_and_stitch_step`, `om_extract_and_stitch`, `om_find_slice_fold`, `om_merge_node_generic`, `om_merge_node_decision`, `om_widen_node_step`, `om_weak_update_node_step`, `om_tr_offset_approximates`, `om_update_under_approx`, `om_copy_slice_plan`, `om_paste_slice_plan`
+
+---
+
+## What Frama-C Links and What the Harness Links
+
+Two extraction commands share one set of directives:
+
+- [`./rocq/Extract.v`](./rocq/Extract.v) extracts `offsetmap_core_rocq.ml{,i}`, the module the fork links: the 55 operations that `offsetmap.ml` and `cvalue.ml` call (`dropin-integration/kernel_v11_patch`). `offsetmap.ml` keeps Frama-C's hash-consed offsetmap tree and calls the core for each node (`om_extract_and_stitch`, `om_merge_node_decision`, `om_widen_node_step`, `om_weak_update_node_step`, the slice and update plans), for `Int_Intervals` and for `Tr_offset`; `cvalue.ml` calls the 23 flag-only `vou_flags_*` operations. It holds the axiom audit (`Print Assumptions`).
+- [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) extracts `offsetmap_diff_rocq.ml{,i}`, the module the differential harness links: those 55 and the 62 operations no Frama-C file calls (the 25 whole-map `om_*` operations, the 23 value-carrying `vou_*` operations, `itv_bottom`, `itv_top`, `itv_is_bottom`, `itv_mem`, `itv_from_ival_size`, `itv_from_ival_size_under`, `is_weak_validity`, `trim_by_validity`, `ival_in_to_ext`, `trim_by_validity_ext`, `om_subspan_params`, `om_extract_and_stitch_step`, `om_find_slice_fold`, `om_merge_node_generic`). It states no theorem.
+
+[`./rocq/verify.sh`](./rocq/verify.sh) checks that both files state the same extraction directives and that every definition of `offsetmap_core_rocq.{ml,mli}` appears in `offsetmap_diff_rocq.{ml,mli}`, verbatim or alpha-equivalent: the harness module defines a global `abs_rem` (a slice accessor of the whole-map model), so extraction renames the local binder `abs_rem` of `om_extract_and_stitch_step`, `om_extract_and_stitch_loop` and `om_extract_and_stitch` to `abs_rem0` there. The check accepts a consistent one-to-one renaming of names that are local in both modules and nothing else (`core_blocks_alpha_renamed` in [`./rocq/rocq_report.json`](./rocq/rocq_report.json)).
+
+**Conversions.** `offsetmap.ml` keeps Frama-C's representations (their `Datatype`, hash-consing and `-save`/`-load` descriptions) and converts by field and constructor copies: `Int_Intervals.t` to `int_intervals` (`to_om_itvs` lists the intervals of the tree, `of_om_itvs` rebuilds it), `Base.validity` to `base_validity` (`validity_to_om`; an unknown upper part, `None`, becomes `-1`) and `Ival.t` to `ival_in_ext` (`ival_to_om_ext`). [`./diff/diff_probe.ml`](./diff/diff_probe.ml) checks the round trips of the first two in both directions, including on the results of Frama-C's `join`, `narrow` and `diff`, and that an `Ival` denotes the same points as the `ival_in_ext` built from it (`conversion_round_trips` in [`./diff/diff_report.json`](./diff/diff_report.json)).
+
+**Native paths that remain (named limitations).**
+
+- The whole-map operations: Frama-C traverses and rebuilds its own tree (`Make` in `offsetmap.ml`); the core decides per node. The whole-map model is checked against Frama-C by the differential harness only.
+- `trim_plan` in `offsetmap.ml` answers three cases itself: an `Empty` base and a zero size get the empty exact plan (no location), where the core's plan is the invalid one; an `Invalid` base gets the invalid plan, which is the core's plan for it at every size and offset (`validity_bounds VInvalid = None` in [`./rocq/TrOffset.v`](./rocq/TrOffset.v)).
+- When both arguments are the same physical tree, `Int_Intervals.is_included` answers `true` and `join`, `link`, `narrow` and `meet` return their argument, without converting; this keeps the sharing of hash-consed values and is the result the core computes on equal arguments (inclusion is reflexive, the four operations are idempotent).
+- In `cvalue.ml` (outside this stage's patch), the `V_Or_Uninitialized` operations compute their flags with the flag-only API and their value with `Cvalue.V` (for example `make`, `meet`, `unspecify_escaping_locals`, `remove_indeterminateness`); the core decides the flags, not the value.
 
 ---
 

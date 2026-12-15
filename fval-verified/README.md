@@ -39,10 +39,12 @@ Isolated formal verification prototype implementing and proving Frama-C's IEEE-7
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) — formal refutations of all 4 Frama-C `34.0~beta` float bugs including `Fc_float.of_integer` binary64->binary32 double rounding (`662` LoC, `12` Theorems, `11` Lemmas)
   - [`./rocq/FvalApi.v`](./rocq/FvalApi.v) — unified 54-operation `FVAL_CORE` extraction API over `fprec = Single | Double` (`336` LoC, `4` Theorems)
   - [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) — end-to-end upstream `coq-compcert 3.18` (`compcert.lib.Floats` & `compcert.lib.IEEE754_extra`) C99 floating-point soundness bridge + `B2BSN` homomorphisms for both `Float` (binary64) and `Float32` (binary32): arithmetic (including `sqrt`), comparisons, backward add/sub, precision casts, C99 §6.3.1.4 integer conversions, `Float.to_bits`/`Float32.to_bits` bit-range decomposition, and `subdivide` (`1,155` LoC, `54` Theorems, `51` Lemmas)
-  - [`./rocq/Extract.v`](./rocq/Extract.v) — `Print Assumptions` audit on all `203` top-level theorems + OCaml/Zarith/`Float_shim` extraction directives (`535` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v) — `Print Assumptions` audit on all `203` top-level theorems + OCaml/Zarith/`Float_shim` extraction directives; extracts the module Frama-C links
+  - [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) — the same directives; extracts the module the differential harness links (no theorem)
 - **Audited Shims, Extracted OCaml & Verification Driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC)
-  - [`./rocq/extracted/fval_core_rocq.ml`](./rocq/extracted/fval_core_rocq.ml) (`2,366` LoC), [`./rocq/extracted/fval_core_rocq.mli`](./rocq/extracted/fval_core_rocq.mli) (`392` LoC)
+  - [`./rocq/extracted/fval_core_rocq.ml`](./rocq/extracted/fval_core_rocq.ml), [`./rocq/extracted/fval_core_rocq.mli`](./rocq/extracted/fval_core_rocq.mli) (what Frama-C links)
+  - [`./rocq/extracted/fval_diff_rocq.ml`](./rocq/extracted/fval_diff_rocq.ml), [`./rocq/extracted/fval_diff_rocq.mli`](./rocq/extracted/fval_diff_rocq.mli) (what the differential harness links)
   - [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 IEEE-754 Oracle:**
   - [`./diff/c99_float_oracle.c`](./diff/c99_float_oracle.c) (`586` LoC), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`2,494` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`117` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
@@ -54,7 +56,7 @@ Isolated formal verification prototype implementing and proving Frama-C's IEEE-7
 
 ## Scope (54 Exported `FVAL_CORE` Operations)
 
-The extracted [`./rocq/extracted/fval_core_rocq.ml`](./rocq/extracted/fval_core_rocq.ml) implements the pure 54-operation `FVAL_CORE` OCaml signature over `fprec = Single | Double` and `fval = FNaN | FItv of float * float * bool` (zero `Obj.magic`, zero `assert false`, zero physical equality `==`, zero mutable references):
+The extracted [`./rocq/extracted/fval_diff_rocq.ml`](./rocq/extracted/fval_diff_rocq.ml) implements the pure 54-operation `FVAL_CORE` OCaml signature over `fprec = Single | Double` and `fval = FNaN | FItv of float * float * bool` (zero `Obj.magic`, zero `assert false`, zero physical equality `==`, zero mutable references):
 
 - **Lattice, Constructors & Predicates (22):** `nan`, `pos_infinity`, `neg_infinity`, `singleton`, `inject`, `top`, `top_finite`, `is_included`, `join`, `narrow`, `widen`, `is_finite`, `is_infinite`, `is_not_nan`, `is_negative`, `contains_a_zero`, `contains_pos_zero`, `contains_neg_zero`, `contains_non_zero`, `contains_pos_infinity`, `contains_neg_infinity`, `contains_nan`
 - **Forward Arithmetic & Unary Operations (11):** `neg`, `abs`, `add`, `sub`, `mul`, `div`, `sqrt`, `floor`, `ceil`, `trunc`, `round`
@@ -63,6 +65,27 @@ The extracted [`./rocq/extracted/fval_core_rocq.ml`](./rocq/extracted/fval_core_
 - **Track 2 Closure Extensions (9):** `is_singleton`, `has_greater_min_bound`, `has_smaller_max_bound`, `next_float_frama`, `prev_float_frama`, `widen_hints`, `subdivide`, `bits_of_float32_list`, `bits_of_float64_list`
 
 **Explicit precision scope boundary:** All 4 `(src, dst)` pairs over `{Single, Double}` are covered in `forward_cast` (`forward_cast_id`, `forward_cast_s2d`, `forward_cast_d2s`) and `backward_cast`. Frama-C's `Long_Double` (architecture-dependent x87/quad) and `Real` (unbounded mathematical reals) precisions remain outside the IEEE-754 binary32/binary64 scope and intentionally fall back to native Frama-C at the OCaml adapter boundary.
+
+
+---
+
+## What Frama-C Links and What the Harness Links
+
+Two extraction commands share one set of directives:
+
+- [`./rocq/Extract.v`](./rocq/Extract.v) extracts `fval_core_rocq.ml{,i}`, the module the fork links: the 55 operations that `float_interval.ml`, `fval.ml` and `ival.ml` call (`dropin-integration/kernel_v11_patch`). They include `forward_cast_d2s`, `forward_cast_id`, `default_prec` and `default_emax`, which `Fc_verified.forward_cast` applies, and leave out the three operations of the 54 that no Frama-C file calls: `widen` (Frama-C calls `widen_hints`), `forward_cast` (Frama-C calls the two casts above) and `cast_float_to_int` (`ival.ml` sends it to `Cvalue_core_rocq`). It holds the axiom audit (`Print Assumptions`).
+- [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) extracts `fval_diff_rocq.ml{,i}`, the module the differential harness links: all 58. It states no theorem.
+
+[`./rocq/verify.sh`](./rocq/verify.sh) checks that both files state the same extraction directives, that every definition of `fval_core_rocq.{ml,mli}` appears verbatim in `fval_diff_rocq.{ml,mli}`, and the signatures of both modules.
+
+**Conversions.** `Fc_verified` in `float_interval.ml` keeps Frama-C's `FRange.t` (its `Datatype`, hashing and `-save`/`-load` representation) and converts by copying constructors: `FRange.Itv (b, e, n)` and `FItv (b, e, n)`, `FRange.NaN` and `FNaN`. [`./diff/diff_probe.ml`](./diff/diff_probe.ml) checks both round trips through `Fval.inject` and `Fval.min_and_max`, which build and read the same constructors, on grid, random and computed values (`conversion_round_trips` in [`./diff/diff_report.json`](./diff/diff_report.json)).
+
+**Native paths that remain (named limitations).**
+
+- `Long_Double` and `Real`: `Fc_verified.with_prec` calls `Fc_native` for these precisions (the core models binary32 and binary64 only), and `add`, `sub`, `mul` and `div` reach the same fallback through `binop`, which takes the native and verified functions as arguments. In `fval.ml`, `next_float` and `prev_float` return their argument for these precisions, and `Fval.top` is the `Real` top.
+- `inject` and `singleton` of `Fc_verified`, and `check_representability` in `fval.ml`, stop with `Kernel.fatal` on bounds that are not a float interval of the precision, as upstream does; those branches compute no value.
+- `subdivide` has no native fallback: like `Fc_native.subdivide`, it is defined on binary32 and binary64 only.
+- `ival.ml` sends its float cases (`cast_int_to_float`, `cast_float_to_int`, subdivision and cardinality of float values) to `Cvalue_core_rocq`; the `Fval_core_rocq` operations behind them are reached from `Fval` only.
 
 ---
 

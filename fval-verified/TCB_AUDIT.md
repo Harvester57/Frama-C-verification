@@ -117,6 +117,10 @@ The remaining Trusted Computing Base consists of:
 2. The **OCaml `5.5.2` compiler**, **Zarith `1.14` / GMP**, **GCC `14.2.0` + glibc `libm`**, and the audited `607`-LoC shim layer (`zarith_shim.ml` + `float_shim.ml` + `float_shim_stubs.c`).
 3. Note on `c99_float_oracle.c` vs. shim trust: the independent C99 oracle (Section 4) executes the concrete C99 IEEE-754 operations directly under both `gcc` and `clang` (`-O2` and `-O0`) without invoking `float_shim_stubs.c`, closing the gap between Flocq's mathematical model, the OCaml/C99 shims, and real x86-64/SSE hardware execution.
 
+### Frama-C-Facing Surface and Native Paths
+
+The fork links `fval_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the operations `float_interval.ml`, `fval.ml` and `ival.ml` call; the differential harness links `fval_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under the same directives, and [`./rocq/verify.sh`](./rocq/verify.sh) checks that every definition of the first appears verbatim in the second. The native paths that remain in the fork are named in [`./README.md`](./README.md#what-frama-c-links-and-what-the-harness-links): the `Long_Double`/`Real` fallback to `Fc_native` (through `with_prec` and `binop`), the identity `next_float`/`prev_float` and the `Real` top of `fval.ml` for those precisions, and the `Kernel.fatal` branches of `inject`, `singleton` and `check_representability`. The constructor-copy conversion between `FRange.t` and the core's `fval` is property-tested in both directions by [`./diff/diff_probe.ml`](./diff/diff_probe.ml).
+
 ---
 
 ## 3. Precision Comparison vs. Live Frama-C 34.0~beta (45 Operations)

@@ -101,6 +101,10 @@ The remaining Trusted Computing Base is unusually small:
 2. The **OCaml `5.5.2` compiler**, **Zarith `1.14` / GMP**, and the audited `121`-LoC [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`23` symbols referenced, zero C stubs, zero unsafe primitives).
 3. The independent compiled C99 oracle (Section 4) executes concrete C99 byte-buffer loads, stores, `memset`, `memcpy`, bitfield extraction, and union/struct type punning directly under both `gcc` and `clang` (`-O2` and `-O0`), validating that `Offsetmap_core` matches real x86-64 compiled C99 memory semantics end-to-end.
 
+### Frama-C-Facing Surface and Native Paths
+
+The fork links `offsetmap_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the operations `offsetmap.ml` and `cvalue.ml` call; the differential harness links `offsetmap_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under the same directives, and [`./rocq/verify.sh`](./rocq/verify.sh) checks that every definition of the first appears in the second, verbatim or with local binders renamed. The native paths that remain in the fork are named in [`./README.md`](./README.md#what-frama-c-links-and-what-the-harness-links): Frama-C's own tree traversal around the per-node core calls, the three cases `trim_plan` answers itself, the physical-equality shortcuts of `Int_Intervals`, and the value part of the `V_Or_Uninitialized` operations of `cvalue.ml`. The conversions of `offsetmap.ml` (`Int_Intervals`, `Base.validity`, `Ival`) are property-tested by [`./diff/diff_probe.ml`](./diff/diff_probe.ml).
+
 ---
 
 ## 3. Precision Comparison vs. Live Frama-C 34.0~beta (66 Operations)
