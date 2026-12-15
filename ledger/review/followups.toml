@@ -3046,6 +3046,196 @@ FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or 
 leaves the exported operations.
 """
 
+[[followup]]
+id = "offsetmap-itv-top-has-only-a-wf-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "IntIntervals.itv_top"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["56c2e68e4d33"]
+what = """
+itv_top (IntIntervals.v:96) is exported (Extract.v:424), and its only statement is itv_top_wf
+(SPEC_DIGEST C45), which IItvBot satisfies too. So the constant replaced by IItvBot (56c2e68e4d33)
+builds with every proof unchanged: the set of all bits becomes the empty set. The report computes no
+difference (the stage has no grid).
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance `forall p, gamma_itvs itv_top p`, or `itv_is_top itv_top = true`. Or
+itv_top leaves the exported operations.
+"""
+
+[[followup]]
+id = "offsetmap-size-from-validity-has-no-exact-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "TrOffset.size_from_validity"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["7ce954cda36a", "a9237425214e"]
+what = """
+size_from_validity (TrOffset.v:36-43), exported (Extract.v:440), is stated only by
+size_from_validity_nonneg and size_from_validity_bounds (SPEC_DIGEST C52), which bound the result from
+below. Two mutants build with every proof unchanged: 7ce954cda36a returns Value 1 for VEmpty and
+a9237425214e returns Value (max_alloc + 2) for VVariable, sizes one bit larger than the base.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on both mutants, and the mutation run of offsetmap-verified
+reports them killed: for instance `size_from_validity VEmpty = Value 0` together with
+`size_from_validity val = Value sz -> validity_bounds val = Some (vmin, vmax) -> sz = vmax + 1`. Or
+size_from_validity leaves the exported operations.
+"""
+
+[[followup]]
+id = "offsetmap-vou-top-has-only-a-wf-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "VOrUninit.vou_top"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["b411f22be73a"]
+what = """
+vou_top (VOrUninit.v:165) is exported (Extract.v:446), and its only statement is vou_top_wf
+(SPEC_DIGEST C54). So the constant replaced by vou_bottom (b411f22be73a) builds with every proof
+unchanged: the value that admits every word (C19) becomes one whose gamma is empty at every positive
+width (vou_is_bottom_empty).
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance `forall le w cw, gamma_v le w vou_top cw` (C19), audited in Extract.v.
+Or vou_top leaves the exported operations.
+"""
+
+[[followup]]
+id = "offsetmap-vou-flags-uninitialized-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "VOrUninitFlags.vou_flags_uninitialized"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["de5f46905811"]
+what = """
+vou_flags_uninitialized (VOrUninitFlags.v:53) is exported (Extract.v:495), and no statement names it
+(SPEC_DIGEST C87). So the constant replaced by the flags of bottom, mk_v_flags true false
+(de5f46905811), builds with every proof unchanged: under gamma_flags_bit the flags of an uninitialized
+value no longer admit an uninitialized bit.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance `vou_flags_uninitialized = vou_flags vou_uninitialized`, or
+`forall w cw, (forall k, 0 <= k < w -> cw k = CB_uninit) -> gamma_flags_word w vou_flags_uninitialized
+cw`. Or vou_flags_uninitialized leaves the exported operations.
+"""
+
+[[followup]]
+id = "offsetmap-vou-flags-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "VOrUninitFlags.vou_flags_top"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["8e320f785df1"]
+what = """
+vou_flags_top (VOrUninitFlags.v:54) is exported (Extract.v:496), and no statement names it (SPEC_DIGEST
+C87). So the constant replaced by the flags of bottom, mk_v_flags true false (8e320f785df1), builds with
+every proof unchanged: under gamma_flags_bit the top flags no longer admit an uninitialized or an
+escaping bit.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance `forall w cw, gamma_flags_word w vou_flags_top cw`, or
+`vou_flags_top = vou_flags vou_top`. Or vou_flags_top leaves the exported operations.
+"""
+
+[[followup]]
+id = "offsetmap-update-under-inexact-write-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "OffsetmapWrite.om_update_under"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["5670522cf7d3"]
+what = """
+om_update_under (OffsetmapWrite.v:974-990) is stated by om_update_under_wf, the TrOverlap equation and
+om_update_under_sound_exact, which is limited to exact = true, a validity that is not weak and
+TrSet [o] (SPEC_DIGEST C82, C134; review finding F4). So the mutant that computes eff_exact with ||
+instead of && (5670522cf7d3) builds with every proof unchanged: with exact = false, or under a weak
+validity, it adds strongly at the single offset and drops the old contents that the original keeps.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance the analogue of om_update_weak_unchanged for om_update_under,
+`wf_offsetmap m -> wf_vou v -> (exact = false \\/ is_weak_validity validity = true) ->
+om_update_under le exact validity offsets size v plevel m = Value m' -> gamma_offsetmap le m M ->
+gamma_offsetmap le m' M`.
+"""
+
+[[followup]]
+id = "offsetmap-normalize-rem-modu-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "OffsetmapParam.om_normalize_rem_modu"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["1660ae998004", "82a681c1f73d", "926bead0ca39", "80b810f66808"]
+what = """
+om_normalize_rem_modu (OffsetmapParam.v:419-420) is exported (Extract.v:530), but no statement names it
+and no definition or theorem uses it (SPEC_DIGEST C90). So four mutants build with every proof
+unchanged: for an isotropic value 1660ae998004 returns (1, 1), an ill-formed pair, and 82a681c1f73d
+(0, 2), a period the normal form forbids; 926bead0ca39 returns (0, 1) for every value, which changes the
+memories a node of a non-isotropic value describes; 80b810f66808 returns the given pair for every value,
+leaving an isotropic node unnormalized.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the four mutants, and the mutation run of offsetmap-verified
+reports them killed: for instance `v_iso v = true -> om_normalize_rem_modu v_iso rem modu v = (0, 1)`
+and `v_iso v = false -> om_normalize_rem_modu v_iso rem modu v = (rem, modu)`. Or om_normalize_rem_modu
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "offsetmap-copy-slice-plan-size-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "OffsetmapParamOps.om_copy_slice_plan"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["b41b8fb958c3"]
+what = """
+om_copy_slice_plan (OffsetmapParamOps.v:845-860) returns CopyEmpty for size 0, as upstream copy_slice
+returns an empty offsetmap. Its only statement, om_copy_slice_plan_sound (SPEC_DIGEST C96), assumes
+valid_access, hence 0 < size. So the mutant without the size-0 test (b41b8fb958c3) builds with every
+proof unchanged and returns CopyBottom for a copy of zero bits from a valid base.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance `validity <> VInvalid -> offsets <> IExtBot -> offsets <> IExtSet [] ->
+om_copy_slice_plan validity offsets 0 = CopyEmpty`.
+"""
+
+[[followup]]
+id = "offsetmap-paste-slice-plan-exact-flag-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "offsetmap-verified"
+definition = "OffsetmapParamOps.om_paste_slice_plan"
+report = "ledger/review/mutation/offsetmap-verified.json"
+survivors = ["26cc26fd9bf0"]
+what = """
+The plans PasteExactOffsets and PasteExactStride of om_paste_slice_plan (OffsetmapParamOps.v:900-944)
+carry exact_eff, the flag of a strong paste, computed as exact && negb (is_weak_validity validity). No
+statement reads it: paste_plan_covers ignores it in om_paste_slice_plan_sound (SPEC_DIGEST C96). So the
+mutant that computes it with || (26cc26fd9bf0) builds with every proof unchanged and asks for strong
+pastes when exact = false or under a weak validity.
+"""
+closes_when = """
+A statement of offsetmap-verified fails on the mutant, and the mutation run of offsetmap-verified
+reports it killed: for instance `(om_paste_slice_plan plevel validity exact ssa size offsets =
+PasteExactOffsets e l \\/ om_paste_slice_plan plevel validity exact ssa size offsets =
+PasteExactStride e lo hi modu) -> e = exact && negb (is_weak_validity validity)`.
+"""
+
 # Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
 # (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
 # one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the

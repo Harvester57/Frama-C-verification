@@ -6614,3 +6614,952 @@ input = """
 None for an exported operation. The bare definition differs on a NaN argument only: flt_rank NaN is
 -(flt_max_mag prec emax + 2) in the original and -(flt_max_mag prec emax + 3) in the mutant.
 """
+
+# offsetmap-verified
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "56c2e68e4d33"
+definition = "IntIntervals.itv_top"
+verdict = "spec_gap"
+reason = """
+itv_top (IntIntervals.v:96) is exported (Extract.v:424); the mutant is IItvBot. Its only statement is
+itv_top_wf (IntIntervals.v:152, SPEC_DIGEST C45), which IItvBot satisfies too, and no other definition
+of the stage reads itv_top (its other occurrence is the wrapper api_itv_top of OffsetmapApi.v:18, which
+Extract.v does not export). gamma_itvs IItvTop holds of every integer and gamma_itvs IItvBot of none
+(IntIntervals.v:38-43, C28), so the mutant turns the set of all bits into the empty set: a caller that
+uses itv_top for "any bit" gets no bit, and nothing in the run can see it.
+"""
+input = """
+The constant itself: the original IItvTop contains every p (and itv_is_top answers true on it); the
+mutant IItvBot contains none (and itv_is_top answers false).
+"""
+followup = "offsetmap-itv-top-has-only-a-wf-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# IntIntervals.itv_enum_limit
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "95d4674223d7"
+definition = "IntIntervals.itv_enum_limit"
+verdict = "precision_only"
+reason = """
+itv_enum_limit (IntIntervals.v:807) is read only by itv_from_ival_size (861-875) and
+itv_from_ival_size_under (877-891), as the largest count = (hi - lo) / modu for which they list the
+accessed bits with enum_strided (count + 1 intervals, finding F17) instead of the hull (over) or IItvBot
+(under). The mutant raises it from 64 to 65. The proofs of itv_from_ival_size_sound (over-approximation)
+and itv_from_ival_size_under_sound (under-approximation; C51) case on the test and hold whatever the
+limit, and they are proved for the mutant. At count = 65 the over-approximation becomes the exact list of
+accessed bits, contained in the hull, and the under-approximation becomes the same list, which contains
+IItvBot and holds only accessed bits. Both results gain precision and stay on the side their statement
+asks for.
+"""
+input = """
+iv = IRange (Some 0) (Some 1040) 0 16 (well formed: 1040 = 65 * 16), size 8: modu 16 > 8, count = 65.
+itv_from_ival_size: original IItvList [(0, 1047)]; mutant the 66 intervals (16k, 16k + 7), k = 0..65.
+itv_from_ival_size_under: original IItvBot; mutant the same 66 intervals.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IntIntervalsExt.itv_from_ival_size_ext
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "c24bf35d9f34"
+definition = "IntIntervalsExt.itv_from_ival_size_ext"
+verdict = "equivalent_on_the_domain"
+reason = """
+The mutant drops the test `if modu <=? 0 then IItvTop` of the bounded IExtItv arm
+(IntIntervalsExt.v:133); for modu > 0 the remaining tests are those of the original, and the other arms
+are unchanged. itv_from_ival_size_ext is exported (Extract.v:521) and called by no other definition.
+Its statements, itv_from_ival_size_ext_wf, itv_from_ival_size_ext_sound and
+itv_from_ival_size_ext_under_incl_over (IntIntervalsExt.v:164-165, 201-205, 288-292; C88), take
+wf_ival_in_ext iv, which for an IExtItv is wf_ival_in and requires 0 < modu;
+itv_from_ival_size_ext_set_exact is about IExtSet. So the mutant returns the original's result on every
+well-formed input.
+"""
+input = """
+Outside the premise: plevel 10, iv = IExtItv (Some 0) (Some 10) 0 0 (modulus 0, not well formed),
+size 8. Original IItvTop; mutant: hi < lo is false and modu 0 <= 8, so IItvList [(0, 17)].
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# TrOffset.size_from_validity
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "7ce954cda36a"
+definition = "TrOffset.size_from_validity"
+verdict = "spec_gap"
+reason = """
+size_from_validity (TrOffset.v:36-43) is exported (Extract.v:440) and gives the size in bits of a base
+from its validity: 0 for VEmpty, hi + 1 for VKnown, max_hi + 1 for VUnknown, max_alloc + 1 for
+VVariable, as upstream size_from_validity (offsetmap.ml:126). The mutant returns Value 1 for VEmpty
+(line 39). Its statements are size_from_validity_nonneg (the result is >= 0) and
+size_from_validity_bounds (under validity_bounds val = Some (vmin, vmax), vmax < the result),
+TrOffset.v:112-126, C52. They bound the result from below only, and validity_bounds VEmpty is None, so
+the second says nothing of VEmpty. No other definition reads size_from_validity. An empty base gets a
+size of one bit: a wrong exact answer that nothing in the run can see.
+"""
+input = """
+val = VEmpty: original Value 0, mutant Value 1.
+"""
+followup = "offsetmap-size-from-validity-has-no-exact-statement"
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "a9237425214e"
+definition = "TrOffset.size_from_validity"
+verdict = "spec_gap"
+reason = """
+size_from_validity (TrOffset.v:36-43), exported (Extract.v:440), gives the size in bits of a base:
+max_alloc + 1 for VVariable, as upstream (offsetmap.ml:126). The mutant returns Value (max_alloc + 2)
+for VVariable when 0 <= max_alloc + 1 (line 42). Both statements still hold:
+size_from_validity_nonneg (the result is >= 0) and size_from_validity_bounds (validity_bounds
+(VVariable _ _ max_alloc) = Some (0, max_alloc), and max_alloc < max_alloc + 2); TrOffset.v:112-126,
+C52. They bound the result from below only, so a size one bit larger than the base passes: an offsetmap
+created from it is one bit longer than the base's validity. A wrong exact answer that no statement
+constrains.
+"""
+input = """
+val = VVariable false 0 7: original Value 8, mutant Value 9.
+"""
+followup = "offsetmap-size-from-validity-has-no-exact-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninit.vou_top
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "b411f22be73a"
+definition = "VOrUninit.vou_top"
+verdict = "spec_gap"
+reason = """
+vou_top (VOrUninit.v:165) is exported (Extract.v:446); the mutant is mk_vou (mk_v_flags true false)
+VBot, that is vou_bottom (line 162). Its only statement is vou_top_wf (VOrUninit.v:211; C54), which
+holds for the mutant, and no other definition of the stage reads vou_top (its other occurrence is the
+wrapper api_vou_top of OffsetmapApi.v:54, which Extract.v does not export). The original admits every
+word at every width (C19); the mutant satisfies vou_is_bottom, so by vou_is_bottom_empty
+(VOrUninit.v:341-342) its gamma is empty at every w > 0. The top value becomes the empty set, and nothing
+in the run can see it.
+"""
+input = """
+le = true, w = 8, cw = the word whose 8 bits are CB_uninit: gamma_v le 8 vou_top cw holds (flags
+(false, true) admit CB_uninit); gamma_v le 8 of the mutant does not (v_init true rejects CB_uninit, and
+VBot rejects every CB_bit).
+"""
+followup = "offsetmap-vou-top-has-only-a-wf-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninit.vou_merge_distinct_bits
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "d2029aa8bfd8"
+definition = "VOrUninit.vou_merge_distinct_bits"
+verdict = "precision_only"
+reason = """
+The mutated site is the arm `| s1, VBot => mk_vou f (if conflate_bottom then VBot else s1)`
+(VOrUninit.v:798), whose value becomes s1. It changes the result only when conflate_bottom = true, v2
+has value part VBot without being vou_bottom (vou_is_bottom tests the flags too, line 792), and v1's
+value part is not VBot: the original gives mk_vou f VBot, the mutant mk_vou f s1, with the same flags f.
+For conflate_bottom = true the statement is vou_merge_distinct_bits_true_sound (VOrUninit.v:1242-1251;
+C59), over gamma_v_masked_conflated (642-648), and it is proved for the mutant. The mutant's result
+contains the original's there: the first conjunct of gamma_v_masked_conflated (bits outside the mask are
+CB_bit false) does not read the value, its first two disjuncts read only the flags f, and a word in
+gamma_v_masked of mk_vou f VBot has every mask bit CB_uninit or CB_esc as f admits (gamma_bit of VBot
+rejects CB_bit); the premise of the statement for vou_val v2 = VBot gives the mask a bit, so the word has
+an uninit or esc bit and meets one of those two disjuncts for mk_vou f s1 too. The readers with
+conflate_bottom = true (om_find, om_find_single) are stated against the conflated gamma (C77, C78). The
+mutant returns a larger value: precision only. Findings F7 and F18 concern the vou_bottom operand and
+conflate_bottom = false, which the mutant does not change.
+"""
+input = """
+conflate_bottom = true, v1 = vou_singleton 1 (flags (true, false), value VInt (Some 1) (Some 1) 0 1),
+v2 = vou_uninitialized (flags (false, false), value VBot, not vou_bottom): f = (false, false).
+Original: mk_vou (false, false) VBot = vou_uninitialized. Mutant: mk_vou (false, false)
+(VInt (Some 1) (Some 1) 0 1), whose gamma also holds words with CB_bit bits encoding 1.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninit.opt_max_lo
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "79d369526dee"
+definition = "VOrUninit.opt_max_lo"
+verdict = "precision_only"
+reason = """
+opt_max_lo (VOrUninit.v:1949-1954) has one caller, v_int_narrow (line 1968), where it gives the lower
+bound of the narrowed VInt before round_up_mod; the mutant returns lo1. Case by case: (Some a1, Some a2)
+gives a1 <= Z.max a1 a2; (None, Some a) gives None (no lower bound) where the original gives Some a;
+(Some a, None) and (None, None) are unchanged. So the lower bound is the original's or lower, and by the
+monotony of round_up_mod (BitVal.v:122-123: round_up_mod x r m is the least z >= x
+with z mod m = r, round_up_mod_least at line 154) the narrowed VInt has the original's congruence and upper bound and a
+lower bound at most the original's: it contains the original's result (or is a VInt where the original
+is VBot because of crossed bounds). vou_narrow_sound_val is proved for the mutant (its proof uses only
+that the common integer n is above both operands' bounds), and so are the word-level
+vou_narrow_reinterpret_sound and om_narrow_reinterpret_sound; the word-level narrow of a VInt has no
+statement in either version (F2). The mutant only loses precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 0) (Some 10) 0 1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "ea0fefe393f9"
+definition = "VOrUninit.opt_max_lo"
+verdict = "precision_only"
+reason = """
+opt_max_lo (VOrUninit.v:1949-1954) has one caller, v_int_narrow (line 1968), where it gives the lower
+bound of the narrowed VInt before round_up_mod; the mutant returns lo2. Case by case: (Some a1, Some a2)
+gives a2 <= Z.max a1 a2; (Some a, None) gives None where the original gives Some a; (None, Some a) and
+(None, None) are unchanged. So the lower bound is the original's or lower, and by the monotony of
+round_up_mod (BitVal.v:122-123: round_up_mod x r m is the least z >= x
+with z mod m = r, round_up_mod_least at line 154) the narrowed VInt contains the original's result (or is a VInt where the original
+is VBot). vou_narrow_sound_val, vou_narrow_reinterpret_sound and om_narrow_reinterpret_sound are proved
+for the mutant; the word-level narrow of a VInt has no statement in either version (F2). The mutant only
+loses precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 0) (Some 10) 0 1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "b689b3db9859"
+definition = "VOrUninit.opt_max_lo"
+verdict = "precision_only"
+reason = """
+opt_max_lo (VOrUninit.v:1949-1954) has one caller, v_int_narrow (line 1968), where it gives the lower
+bound of the narrowed VInt; the mutant takes Z.min a1 a2 instead of Z.max a1 a2 when both bounds exist
+(line 1951), a lower bound at most the original's. By the monotony of round_up_mod (BitVal.v:122-123: round_up_mod x r m is the least z >= x
+with z mod m = r, round_up_mod_least at line 154) the narrowed
+VInt keeps the original's congruence and upper bound and contains the original's result (or is a VInt
+where the original is VBot). vou_narrow_sound_val, vou_narrow_reinterpret_sound and
+om_narrow_reinterpret_sound are proved for the mutant; the word-level narrow of a VInt has no statement
+in either version (F2). The mutant only loses precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 0) (Some 10) 0 1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "49375dfc8548"
+definition = "VOrUninit.opt_max_lo"
+verdict = "precision_only"
+reason = """
+opt_max_lo (VOrUninit.v:1949-1954) has one caller, v_int_narrow (line 1968), where it gives the lower
+bound of the narrowed VInt; the mutant returns Some (Z.pred a) in the arm where one operand has no lower
+bound (line 1952), one below the original's. By the monotony of round_up_mod (BitVal.v:122-123: round_up_mod x r m is the least z >= x
+with z mod m = r, round_up_mod_least at line 154) the narrowed VInt
+keeps the original's congruence and upper bound and contains the original's result.
+vou_narrow_sound_val, vou_narrow_reinterpret_sound and om_narrow_reinterpret_sound are proved for the
+mutant; the word-level narrow of a VInt has no statement in either version (F2). The mutant only loses
+precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 5) None 0 1))
+           (mk_vou (mk_v_flags true false) (VInt None (Some 10) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 4) (Some 10) 0 1.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninit.opt_min_hi
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "315854febdeb"
+definition = "VOrUninit.opt_min_hi"
+verdict = "precision_only"
+reason = """
+opt_min_hi (VOrUninit.v:1956-1961) has one caller, v_int_narrow (line 1969), where it gives the upper
+bound of the narrowed VInt before round_down_mod; the mutant returns hi1. Case by case: (Some b1,
+Some b2) gives b1 >= Z.min b1 b2; (None, Some b) gives None (no upper bound) where the original gives
+Some b; (Some b, None) and (None, None) are unchanged. So the upper bound is the original's or higher,
+and by the monotony of round_down_mod (BitVal.v:125-126: round_down_mod x r m is the greatest z <= x
+with z mod m = r, round_down_mod_greatest at line 197) the narrowed VInt has the original's congruence and lower
+bound and contains the original's result (or is a VInt where the original is VBot).
+vou_narrow_sound_val, vou_narrow_reinterpret_sound and om_narrow_reinterpret_sound are proved for the
+mutant; the word-level narrow of a VInt has no statement in either version (F2). The mutant only loses
+precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 5) (Some 20) 0 1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "8431b28c2379"
+definition = "VOrUninit.opt_min_hi"
+verdict = "precision_only"
+reason = """
+opt_min_hi (VOrUninit.v:1956-1961) has one caller, v_int_narrow (line 1969), where it gives the upper
+bound of the narrowed VInt before round_down_mod; the mutant returns hi2. Case by case: (Some b1,
+Some b2) gives b2 >= Z.min b1 b2; (Some b, None) gives None where the original gives Some b; (None,
+Some b) and (None, None) are unchanged. So the upper bound is the original's or higher, and by the
+monotony of round_down_mod (BitVal.v:125-126: round_down_mod x r m is the greatest z <= x
+with z mod m = r, round_down_mod_greatest at line 197) the narrowed VInt contains the original's result (or is a VInt where
+the original is VBot). vou_narrow_sound_val, vou_narrow_reinterpret_sound and
+om_narrow_reinterpret_sound are proved for the mutant; the word-level narrow of a VInt has no statement
+in either version (F2). The mutant only loses precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 5) (Some 20) 0 1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "7ae25e7af4e3"
+definition = "VOrUninit.opt_min_hi"
+verdict = "precision_only"
+reason = """
+opt_min_hi (VOrUninit.v:1956-1961) has one caller, v_int_narrow (line 1969), where it gives the upper
+bound of the narrowed VInt; the mutant takes Z.max b1 b2 instead of Z.min b1 b2 when both bounds exist
+(line 1958), an upper bound at least the original's. By the monotony of round_down_mod (BitVal.v:125-126: round_down_mod x r m is the greatest z <= x
+with z mod m = r, round_down_mod_greatest at line 197) the
+narrowed VInt keeps the original's congruence and lower bound and contains the original's result (or is
+a VInt where the original is VBot). vou_narrow_sound_val, vou_narrow_reinterpret_sound and
+om_narrow_reinterpret_sound are proved for the mutant; the word-level narrow of a VInt has no statement
+in either version (F2). The mutant only loses precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 5) (Some 20) 0 1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "a84d74b196f0"
+definition = "VOrUninit.opt_min_hi"
+verdict = "precision_only"
+reason = """
+opt_min_hi (VOrUninit.v:1956-1961) has one caller, v_int_narrow (line 1969), where it gives the upper
+bound of the narrowed VInt; the mutant returns Some (Z.succ (Z.min b1 b2)) when both bounds exist
+(line 1958), one above the original's. By the monotony of round_down_mod (BitVal.v:125-126: round_down_mod x r m is the greatest z <= x
+with z mod m = r, round_down_mod_greatest at line 197) the narrowed VInt
+keeps the original's congruence and lower bound and contains the original's result (or is a VInt where
+the original is VBot). vou_narrow_sound_val, vou_narrow_reinterpret_sound and
+om_narrow_reinterpret_sound are proved for the mutant; the word-level narrow of a VInt has no statement
+in either version (F2). The mutant only loses precision.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 10) 0 1))
+           (mk_vou (mk_v_flags true false) (VInt (Some 5) (Some 20) 0 1)):
+original value VInt (Some 5) (Some 10) 0 1; mutant VInt (Some 5) (Some 11) 0 1.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninit.v_int_narrow
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "5b6c69fd202f"
+definition = "VOrUninit.v_int_narrow"
+verdict = "precision_only"
+reason = """
+v_int_narrow (VOrUninit.v:1963-1973) keeps the congruence of the operand with the larger modulus
+(line 1967: (r1, m1) when m2 <= m1, else (r2, m2)) once the test of line 1965 has found the two
+congruences compatible. The mutant always keeps (r1, m1), which differs when m2 > m1. Every integer n of
+both operands satisfies n mod m1 = r1, so the narrowed VInt, with bounds rounded to that congruence,
+still holds every common integer: vou_narrow_sound_val (2029-2032), whose proof takes either congruence
+(the Hstep assertion), is proved for the mutant, and so are vou_narrow_reinterpret_sound and
+om_narrow_reinterpret_sound. The mutant's result drops the finer congruence of v2; when m1 divides m2 it
+contains the original's result, in general the two are not nested but both hold the common integers. The
+word-level narrow of a VInt has no statement in either version (F2). Precision only.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 12) 0 2))
+           (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 12) 0 4)):
+gcd 2 4 = 2 and (0 - 0) mod 2 = 0; m2 = 4 > m1 = 2. Original value VInt (Some 0) (Some 12) 0 4
+({0, 4, 8, 12}); mutant VInt (Some 0) (Some 12) 0 2 ({0, 2, ..., 12}).
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "d3bae12d5888"
+definition = "VOrUninit.v_int_narrow"
+verdict = "precision_only"
+reason = """
+v_int_narrow (VOrUninit.v:1963-1973) keeps the congruence of the operand with the larger modulus
+(line 1967). The mutant always keeps (r2, m2), which differs when m2 < m1 (when m1 = m2 the test of line
+1965 forces r1 = r2). Every integer n of both operands satisfies n mod m2 = r2, so the narrowed VInt
+still holds every common integer: vou_narrow_sound_val (2029-2032), whose proof takes either congruence,
+is proved for the mutant, and so are vou_narrow_reinterpret_sound and om_narrow_reinterpret_sound. The
+mutant's result drops the finer congruence of v1; when m2 divides m1 it contains the original's result,
+in general the two are not nested but both hold the common integers. The word-level narrow of a VInt has
+no statement in either version (F2). Precision only.
+"""
+input = """
+vou_narrow (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 12) 0 4))
+           (mk_vou (mk_v_flags true false) (VInt (Some 0) (Some 12) 0 2)):
+m2 = 2 <= m1 = 4. Original value VInt (Some 0) (Some 12) 0 4 ({0, 4, 8, 12}); mutant
+VInt (Some 0) (Some 12) 0 2 ({0, 2, ..., 12}).
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninitFlags.vou_flags_uninitialized
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "de5f46905811"
+definition = "VOrUninitFlags.vou_flags_uninitialized"
+verdict = "spec_gap"
+reason = """
+vou_flags_uninitialized (VOrUninitFlags.v:53) is exported (Extract.v:495) as the flags of an
+uninitialized value, (v_init, v_esc) = (false, false): the flags of vou_uninitialized (VOrUninit.v:163)
+and of upstream C_uninit_noesc (C25). The mutant is mk_v_flags true false, the flags of bottom. No
+statement names the constant and no other definition reads it (C87, upheld for this part by the review).
+gamma_flags_bit (VOrUninitFlags.v:21-26) admits CB_uninit only when v_init is false, so the original
+admits an uninitialized bit and the mutant does not: the flags of an uninitialized value say that the
+contents are initialized, and nothing in the run can see it.
+"""
+input = """
+w = 8, cw = the word whose 8 bits are CB_uninit: gamma_flags_word 8 vou_flags_uninitialized cw holds;
+gamma_flags_word 8 (mk_v_flags true false) cw does not.
+"""
+followup = "offsetmap-vou-flags-uninitialized-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# VOrUninitFlags.vou_flags_top
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "8e320f785df1"
+definition = "VOrUninitFlags.vou_flags_top"
+verdict = "spec_gap"
+reason = """
+vou_flags_top (VOrUninitFlags.v:54) is exported (Extract.v:496) as the flags of the top value,
+(v_init, v_esc) = (false, true): the flags of vou_top and of upstream C_uninit_esc (C25). The mutant is
+mk_v_flags true false, the flags of bottom. No statement names the constant and no other definition
+reads it (C87). Under gamma_flags_bit (VOrUninitFlags.v:21-26) the original admits every bit (CB_bit
+always, CB_uninit since v_init is false, CB_esc since v_esc is true), so gamma_flags_word holds of every
+word; the mutant admits neither CB_uninit nor CB_esc. The top flags lose the indeterminate words, and
+nothing in the run can see it.
+"""
+input = """
+w = 8, cw = the word with CB_esc at bit 0 and CB_bit false elsewhere: gamma_flags_word 8 vou_flags_top cw
+holds; gamma_flags_word 8 (mk_v_flags true false) cw does not.
+"""
+followup = "offsetmap-vou-flags-top-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapWrite.om_update_under
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "5670522cf7d3"
+definition = "OffsetmapWrite.om_update_under"
+verdict = "spec_gap"
+reason = """
+om_update_under (OffsetmapWrite.v:974-990), exported (Extract.v:488), computes eff_exact := exact &&
+negb (is_weak_validity validity) (line 977) and uses it only in the TrSet [o] arm, as the exact flag of
+om_add: a strong add replaces the old contents of [o, o + size - 1], a weak add keeps them (C80). The
+mutant puts ||, so eff_exact is true when exact = false under a validity that is not weak, and when the
+validity is weak, where the original adds weakly. The statements on om_update_under are
+om_update_under_wf (wf and size), om_update_under_overlap_unchanged (TrOverlap) and
+om_update_under_sound_exact (exact = true, is_weak_validity validity = false, TrSet [o]),
+OffsetmapWrite.v:1193-1227 (C82); in the last, eff_exact is true in both versions. No statement covers
+exact = false or a weak validity (review finding F4; C134). Upstream update_under writes with
+~exact:false as a weak update and leaves the map unchanged under a weak validity (offsetmap.ml:1878-1888;
+F3). With exact = false the caller does not know that this location is written. Read in either
+direction the mutant is wrong there: as an over-approximation it drops the old contents that an
+execution in which the write does not happen keeps (om_update_weak_unchanged, OffsetmapWrite.v:1171-1176,
+states that they stay for om_update); as an under-approximation, the direction of an _under name (the
+result states only what holds after every execution; upstream's interface says that no
+over-approximation of the offsets or of the value written occurs and that the map is left unchanged in
+case of imprecision), it states that [o, o + size - 1] holds v, which fails in those same executions.
+The original's weak add states neither. Nothing in the run can see it.
+"""
+input = """
+le = true, exact = false, validity = VKnown 0 15, offsets = IRange (Some 0) (Some 0) 0 1, size 8,
+v = vou_singleton 1, plevel 10, m = [mk_slice 0 15 0 1 vou_zero] (well formed): trim_by_validity gives
+TrSet [0]. Original: om_add false 0 7 0 8 v m, whose gamma keeps the all-zero memory of m. Mutant:
+om_add true 0 7 0 8 v m, whose gamma needs bits 0..7 to encode 1, so the all-zero memory, which the
+inexact write must keep, is lost.
+"""
+followup = "offsetmap-update-under-inexact-write-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapSlice.om_copy_slice_aux
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "dc0b65b4820f"
+definition = "OffsetmapSlice.om_copy_slice_aux"
+verdict = "equivalent_on_the_domain"
+reason = """
+om_copy_slice_aux (OffsetmapSlice.v:17-31) has one caller, om_copy_slice (33-36), which calls it only
+when 0 <= start <= stop < om_size m. The mutant drops the test `if stop <? sl_lo s then []` (line 23).
+On a well-formed map (wf_offsetmap: the first slice starts at 0 and each next one at sl_hi + 1; C35) the
+test is never true there: the slices skipped at line 21 end below start, so the first slice reached has
+sl_lo <= start <= stop; the recursion of line 30 is taken only when stop > sl_hi s, and the next slice
+starts at sl_hi s + 1 <= stop, after which line 21 is false again. Every statement on om_copy_slice takes
+wf_offsetmap of the map: om_copy_slice_wf and om_copy_slice_sound (OffsetmapSlice.v:96-100, 155-161;
+C84), and the CompCert memcpy statements (for example compcert_memcpy_endian_sound,
+OffsetmapCompCertBridge.v:1130-1145). So the mutant returns the original's result on every input the
+statements admit.
+"""
+input = """
+Outside the premise: m = [mk_slice 4 7 0 1 vou_zero] (its first slice starts at 4, not well formed;
+om_size m = 8), start = 0, stop = 2. Original: line 21 is false (7 >= 0), line 23 is true (2 < 4):
+Value []. Mutant: a = 4, b = 2, s' = slice_shift 0 (slice_restrict s 4 2) = mk_slice 4 2 0 1 vou_zero,
+and 2 <= 7 gives Value [mk_slice 4 2 0 1 vou_zero].
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapSlice.om_paste_slice
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "41c8608e2824"
+definition = "OffsetmapSlice.om_paste_slice"
+verdict = "equivalent"
+reason = """
+The mutant drops the test `if size <? 0 then Bottom` (OffsetmapSlice.v:211). For size < 0 it then
+reaches `Z.eqb size 0`, which is false, and the match on trim_by_validity offsets size validity, which
+returns TrInvalid for every size <= 0 (TrOffset.v:86); the TrInvalid arm gives Bottom (line 216), as the
+original does at line 211. For size >= 0 the two bodies are the same. om_paste_slice returns the same
+result on every input.
+"""
+input = """
+None: for size < 0 both versions return Bottom, the original at line 211 and the mutant through
+TrInvalid at line 216.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParam.om_realign
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "09d9cb0e3167"
+definition = "OffsetmapParam.om_realign"
+verdict = "equivalent_on_the_domain"
+reason = """
+om_realign (OffsetmapParam.v:277-279), exported (Extract.v:528), returns 0 when modu <= 0 and
+((offset - new_offset) + rem) mod modu otherwise; the mutant always takes the second. They agree for
+modu > 0 and for modu = 0 (Z.modulo x 0 = 0), and differ for modu < 0. The five statements on om_realign
+(om_realign_bound, _abs_invariant, _bit_pos, _trans, _self; lines 281-341, C91) take 0 < modu. Its
+callers read it at a positive modulus on every input their statements admit: om_copy_node_params
+(line 428) under 0 < node_modu (om_copy_node_params_spec); om_weak_update_node_step
+(OffsetmapParamOps.v:494-495) uses rem' only in branches guarded by 0 <? size and r_node' at m_node, and
+both its statements take 0 < size and wf_param_span of the node, so 0 < m_node; om_are_mergeable_nodes
+(OffsetmapParam.v:491) reads it under (0 <? lmodu) and Z.eqb lmodu rmodu, so its answer does not change
+on any input. Its other occurrences are in proofs and in the negative-witness model of
+OffsetmapParamInst.v:419-420. So the mutant agrees with the original wherever the statements apply.
+"""
+input = """
+Outside the premises: om_realign 5 0 0 (-3): original 0, mutant 5 mod (-3) = -1.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "ac038b7df2fb"
+definition = "OffsetmapParam.om_realign"
+verdict = "equivalent_on_the_domain"
+reason = """
+om_realign (OffsetmapParam.v:277-279), exported (Extract.v:528), returns 0 when modu <= 0; the mutant
+returns 1 there (line 278) and is unchanged for modu > 0. The five statements on om_realign (lines
+281-341, C91) take 0 < modu, and its callers read it at a positive modulus on every input their
+statements admit: om_copy_node_params under 0 < node_modu, om_weak_update_node_step under 0 < size and
+wf_param_span of the node (0 < m_node), and om_are_mergeable_nodes only when 0 < lmodu = rmodu, so its
+answer does not change on any input. So the mutant agrees with the original wherever the statements
+apply.
+"""
+input = """
+Outside the premises: om_realign 5 0 0 0: original 0, mutant 1.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParam.om_is_above
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "a5fcf6f6b22e"
+definition = "OffsetmapParam.om_is_above"
+verdict = "equivalent_on_the_domain"
+reason = """
+om_is_above (OffsetmapParam.v:344-350), exported (Extract.v:529), mirrors upstream is_above
+(offsetmap.ml:369-376), whose comment requires two adjacent non-overlapping intervals. The mutant tests
+sig2 <=? sig1 instead of sig2 <? sig1 in the last branch (line 350), reached when neither interval
+contains 0; the two differ only when sig1 = sig2. For adjacent intervals in either order
+lxor_adjacent_neq (line 374) gives sig1 <> sig2: with max1 + 1 = min2, sig1 = lxor (min1 - 1) max1 and
+sig2 = lxor max1 max2 with min1 - 1 < max1 < max2, and symmetrically when the second interval comes
+first; this is how om_is_above_adjacent_antisym (line 396) is proved. om_is_above_zero_l and _zero_r
+describe the first two branches, which the mutant keeps. No definition of the stage calls om_is_above.
+So on adjacent non-overlapping intervals, the inputs upstream admits and the statements describe, the
+mutant answers as the original.
+"""
+input = """
+Outside that domain: om_is_above 1 1 3 3 (not adjacent, neither contains 0; sig1 = lxor 0 1 = 1,
+sig2 = lxor 2 3 = 1): original false, mutant true.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParam.om_normalize_rem_modu
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "1660ae998004"
+definition = "OffsetmapParam.om_normalize_rem_modu"
+verdict = "spec_gap"
+reason = """
+om_normalize_rem_modu (OffsetmapParam.v:419-420), exported (Extract.v:530), returns the (rem, modu) of
+a node: (0, 1) for an isotropic value and the given pair otherwise, as upstream make_node and
+interval_aux do (offsetmap.ml:578-583, 635-639) and as wf_slice requires of the list layer (an isotropic
+value forces rem 0 and modu 1; C34). No statement names it and no definition or theorem uses it (C90,
+upheld by the review for this part), so any body builds with every proof unchanged. The mutant returns
+(1, 1) for an isotropic value: rem 1 is not below modu 1, a pair that wf_param_span (0 <= rel < modu)
+and wf_slice reject. A wrong answer that nothing in the run can see.
+"""
+input = """
+v_iso = (fun _ => true), rem 3, modu 8, any v: original (0, 1), mutant (1, 1).
+"""
+followup = "offsetmap-normalize-rem-modu-has-no-statement"
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "82a681c1f73d"
+definition = "OffsetmapParam.om_normalize_rem_modu"
+verdict = "spec_gap"
+reason = """
+om_normalize_rem_modu (OffsetmapParam.v:419-420), exported (Extract.v:530), normalizes the (rem, modu)
+of a node to (0, 1) for an isotropic value, as upstream make_node and interval_aux do
+(offsetmap.ml:578-583, 635-639) and as the isotropy clause of wf_slice requires (C34). No statement
+names it and no definition or theorem uses it (C90). The mutant returns (0, 2) for an isotropic value.
+The pair still describes the same memories for that value, but it is not the normal form the function
+exists to produce: a node built with it keeps period 2, so it no longer merges with an equal neighbour
+of period 1 (om_are_mergeable_nodes compares the moduli) and equal contents get different shapes. A
+wrong exact answer of the normalization that nothing in the run can see.
+"""
+input = """
+v_iso = (fun _ => true), rem 3, modu 8, any v: original (0, 1), mutant (0, 2).
+"""
+followup = "offsetmap-normalize-rem-modu-has-no-statement"
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "926bead0ca39"
+definition = "OffsetmapParam.om_normalize_rem_modu"
+verdict = "spec_gap"
+reason = """
+om_normalize_rem_modu (OffsetmapParam.v:419-420), exported (Extract.v:530), returns (0, 1) for an
+isotropic value and the given pair otherwise (upstream make_node and interval_aux,
+offsetmap.ml:578-583, 635-639). No statement names it and no definition or theorem uses it (C90). The
+mutant returns (0, 1) for every value. A non-isotropic value then gets period 1, which changes the
+memories the node describes: under gamma_param_span (OffsetmapParam.v:198-206) every one-bit window
+must hold a word of vs_gamma at width 1 instead of one word per period. A node of vou_singleton 2 (flags
+(true, false)) over 32 bits describes, with period 32, the memory whose 32-bit window encodes 2; with
+period 1 the bits 0 and 1 of that memory differ, and no single one-bit value of a singleton admits both,
+so that memory is lost. The node no longer stands for its contents, and nothing in the run can see it.
+"""
+input = """
+v_iso = (fun _ => false), rem 3, modu 8, any v: original (3, 8), mutant (0, 1).
+"""
+followup = "offsetmap-normalize-rem-modu-has-no-statement"
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "80b810f66808"
+definition = "OffsetmapParam.om_normalize_rem_modu"
+verdict = "spec_gap"
+reason = """
+om_normalize_rem_modu (OffsetmapParam.v:419-420), exported (Extract.v:530), normalizes the (rem, modu)
+of a node to (0, 1) for an isotropic value (upstream make_node and interval_aux, offsetmap.ml:578-583,
+635-639; the isotropy clause of wf_slice, C34). No statement names it and no definition or theorem uses
+it (C90). The mutant returns the given pair for every value, so an isotropic value keeps its period: the
+pair the function exists to normalize comes back unnormalized, against the normal form that wf_slice
+and upstream keep. A wrong exact answer that nothing in the run can see.
+"""
+input = """
+v_iso = (fun _ => true), rem 3, modu 8, any v: original (0, 1), mutant (3, 8).
+"""
+followup = "offsetmap-normalize-rem-modu-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParam.om_are_mergeable_nodes
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "870347e8d09b"
+definition = "OffsetmapParam.om_are_mergeable_nodes"
+verdict = "equivalent_on_the_domain"
+reason = """
+om_are_mergeable_nodes (OffsetmapParam.v:485-492), exported (Extract.v:533), starts with the test
+0 <? lmodu (line 489); the mutant tests 0 <=? lmodu, which differs only at lmodu = 0. Its statement,
+om_are_mergeable_nodes_sound (494-504, C91), takes wf_param_span of both nodes, which requires
+0 < lmodu and 0 < rmodu (line 195-196). No definition of the stage calls it. So the mutant answers as the
+original on every pair of well-formed nodes.
+"""
+input = """
+Outside the premise: lmodu = rmodu = 0, lrem = rrem = 0, lv = rv with v_equal lv rv = true, any
+offsets: original false (0 <? 0 is false); mutant: 0 <=? 0, v_equal lv rv, 0 =? 0,
+om_realign _ _ 0 0 = 0 =? 0 (its guard) and 0 =? 0 are all true, so true.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "64ecb3401e09"
+definition = "OffsetmapParam.om_are_mergeable_nodes"
+verdict = "precision_only"
+reason = """
+om_are_mergeable_nodes (OffsetmapParam.v:485-492), exported (Extract.v:533), starts with 0 <? lmodu
+(line 489); the mutant tests 1 <? lmodu, so it answers false on every pair with lmodu = 1, where the
+original may answer true, and answers as the original otherwise. om_are_mergeable_nodes_sound (494-504,
+C91) concerns a true answer only: then the two spans together have the gamma of one merged span. Every
+true answer of the mutant is a true answer of the original, so the statement holds for it. A false answer
+leaves two adjacent nodes unmerged, which together describe the same memories as the merged node: the
+conservative answer of the test, costing the merged (canonical) shape, not soundness.
+"""
+input = """
+v_equal lv rv = true, left_offset 0, lrem 0, lmodu 1, right_offset 8, rrem 0, rmodu 1: original true
+(om_realign 8 0 0 1 = 0 = lrem, rrem = 0); mutant false (1 <? 1 is false).
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParamOps.om_tr_offset_approximates
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "a08cb1e22df8"
+definition = "OffsetmapParamOps.om_tr_offset_approximates"
+verdict = "equivalent_on_the_domain"
+reason = """
+om_tr_offset_approximates (OffsetmapParamOps.v:778-787), exported (Extract.v:542), answers true for a
+TrInterval of period <= 0 (line 782); the mutant drops that test, so it differs only on such an
+interval. Its one statement, om_update_under_approx_exact_iff (803-806, C95), applies it to
+trim_by_validity_ext iv size val under wf_ival_in_ext iv, and every TrInterval that function returns has
+0 < size <= modu (wf_tr_offset, TrOffset.v:61-75,
+through trim_by_validity_ext_wf, IntIntervalsExt.v:346); the intervals of upstream Tr_offset have period >= size too (upstream
+update_aux_tr_offsets asserts it, offsetmap.ml:1822). No definition of the stage calls it. So the mutant
+answers as the original on every tr_offset the statement and upstream admit.
+"""
+input = """
+Outside that domain: plevel 200, tr = TrInterval 0 10 0, size 8: original true; mutant: number =
+10 / 0 + 1 = 1 (Z.div by 0 is 0), negb ((1 <=? 200) || (0 =? 8)) = false.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParamOps.om_copy_slice_plan
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "b41b8fb958c3"
+definition = "OffsetmapParamOps.om_copy_slice_plan"
+verdict = "spec_gap"
+reason = """
+om_copy_slice_plan (OffsetmapParamOps.v:845-860), exported (Extract.v:544), returns CopyEmpty for
+size 0 (line 853) when the validity is not VInvalid and the offsets are not empty, as upstream
+copy_slice returns `Value Empty` for size 0 (offsetmap.ml:1563-1565). The mutant drops that test;
+trim_by_validity_ext returns TrInvalid for every size <= 0 (IntIntervalsExt.v:308), so it returns
+CopyBottom: a copy of zero bits from a valid base becomes Bottom, the result that marks the state as
+unreachable. The only statement, om_copy_slice_plan_sound (862-868, C96), assumes valid_access validity o
+size, which requires 0 < size (TrOffset.v:54-59), so nothing states what size 0 gives, although size 0 is
+a well-formed input that the original handles on purpose (finding F5 records the Bottom that om_update
+gives for size 0 as a difference from upstream). Nothing in the run can see the change.
+"""
+input = """
+validity = VKnown 0 63, offsets = IExtSet [0], size 0: original CopyEmpty, mutant CopyBottom.
+"""
+followup = "offsetmap-copy-slice-plan-size-zero-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParamOps.ival_ext_size_ok
+# ---------------------------------------------------------------------------------------------------
+# ival_ext_size_ok (OffsetmapParamOps.v:891-898) has one caller, om_paste_slice_plan (line 915): when
+# src_single_aligned && ival_ext_size_ok offsets size holds the plan is PasteFastSingleUpdate, otherwise
+# it is chosen from the shape of tr = trim_by_validity_ext offsets size validity (PasteExactOffsets,
+# PasteExactStride or PasteApproxFind). It mirrors upstream size_ok (offsetmap.ml:2021-2023), which only
+# selects the faster of two ways to paste a single aligned node (update with its value, or
+# paste_slice_not_contiguous; comment at offsetmap.ml:2026-2029).
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "48d80a6deb06"
+definition = "OffsetmapParamOps.ival_ext_size_ok"
+verdict = "precision_only"
+reason = """
+ival_ext_size_ok (OffsetmapParamOps.v:891-898) is read only by om_paste_slice_plan (line 915), where a
+true answer with src_single_aligned selects PasteFastSingleUpdate instead of the plan chosen from the
+shape of tr = trim_by_validity_ext offsets size validity. The mutant answers true on every input. The
+plan statements do not depend on the answer: om_paste_slice_plan_bottom_safe and
+om_paste_slice_plan_invalid_bottom are about IExtBot and VInvalid (946-956), and
+om_paste_slice_plan_sound (969-974, C96) holds for both answers, since paste_plan_covers (958-967) gives
+PasteFastSingleUpdate the coverage of tr itself, which holds every accessed offset
+(trim_by_validity_ext_sound), and the proof cases on the test (line 986). That coverage equals the one of
+the plan by shape for TrSet and TrInterval and is wider for TrOverlap (where the plan by shape may be a
+PasteExactStride over the aligned offsets). The contents written do not depend on the answer either: the
+fast plan writes the source's single value at the offsets, which equals pasting the source when the
+source is one node of relative offset 0 whose size is size or whose value is isotropic; that is what
+src_single_aligned carries, upstream's `Rel.is_zero vrem && (size =~ vsize || V.is_isotropic v)`
+(offsetmap.ml:2031-2033), while size_ok (2021-2023) looks only at the offsets (a singleton, or a period
+equal to size). The upstream comment (2026-2029) gives the fast branch as the more efficient of two ways
+to paste, and both are sound for any offsets. So the mutant takes the fast plan more often, a plan
+stated to cover every accessed offset and at most less precise. Precision (and cost) only.
+"""
+input = """
+plevel 10, validity VKnown 0 63, exact false, src_single_aligned true, size 8,
+offsets IExtItv (Some 0) (Some 16) 0 16: the original ival_ext_size_ok is (0 =? 16) || (8 =? 16) =
+false; tr = TrInterval 0 16 16 and 2 <= 10, so the plan is PasteExactStride false 0 16 16. Mutant:
+PasteFastSingleUpdate. Both cover exactly the offsets 0 and 16.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "b5a17b908fb6"
+definition = "OffsetmapParamOps.ival_ext_size_ok"
+verdict = "precision_only"
+reason = """
+ival_ext_size_ok (OffsetmapParamOps.v:891-898) is read only by om_paste_slice_plan (line 915), where a
+true answer with src_single_aligned selects PasteFastSingleUpdate instead of the plan chosen from the
+shape of tr = trim_by_validity_ext offsets size validity. The mutant answers false on every input, so
+the fast plan is never taken. om_paste_slice_plan_sound (969-974, C96) holds for both answers (the proof
+cases on the test, line 986): the plans by shape cover every accessed offset too, with a coverage equal
+to or within that of the fast plan (paste_plan_covers, 958-967), and the other two plan statements are
+about IExtBot and VInvalid. Not taking the fast path is the conservative answer: upstream size_ok only
+selects the faster of two correct ways to paste (offsetmap.ml:2018-2035). Precision (and cost) only.
+"""
+input = """
+plevel 10, validity VKnown 0 63, exact true, src_single_aligned true, size 8, offsets IExtSet [8]:
+original ival_ext_size_ok true, plan PasteFastSingleUpdate; mutant: tr = TrSet [8], plan
+PasteExactOffsets true [8]. Both cover exactly the offset 8.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "ca756719664f"
+definition = "OffsetmapParamOps.ival_ext_size_ok"
+verdict = "precision_only"
+reason = """
+In the arm of a bounded IExtItv (OffsetmapParamOps.v:896) the mutant tests Z.eqb a b && Z.eqb size modu
+instead of ||, so it answers false where the original answers true for an interval with a <> b and
+size = modu, or with a = b and size <> modu, and as the original otherwise. ival_ext_size_ok is read only
+by om_paste_slice_plan (line 915), where a false answer selects the plan by shape of tr instead of
+PasteFastSingleUpdate. om_paste_slice_plan_sound (969-974, C96) holds for both answers (the proof cases
+on the test, line 986), the plans by shape cover every accessed offset with a coverage equal to or within
+that of the fast plan (paste_plan_covers, 958-967), and the other two plan statements are about IExtBot
+and VInvalid. A false answer is the conservative one (upstream size_ok only selects the faster of two
+correct ways to paste, offsetmap.ml:2018-2035). Precision (and cost) only.
+"""
+input = """
+plevel 10, validity VKnown 0 63, exact false, src_single_aligned true, size 8,
+offsets IExtItv (Some 0) (Some 16) 0 8: original (0 =? 16) || (8 =? 8) = true, plan
+PasteFastSingleUpdate; mutant false, tr = TrInterval 0 16 8 and 3 <= 10, plan
+PasteExactStride false 0 16 8. Both cover exactly the offsets 0, 8 and 16.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# OffsetmapParamOps.om_paste_slice_plan
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "08183df8e325"
+definition = "OffsetmapParamOps.om_paste_slice_plan"
+verdict = "equivalent"
+reason = """
+The mutated site is the last arm of the TrOverlap case of om_paste_slice_plan (OffsetmapParamOps.v:939),
+`| _, _ => PasteApproxFind (size <=? 128)`, where the mutant tests size <? 128. The arm is taken when the
+offsets are not an IExtItv or validity_bounds validity is None. But tr is trim_by_validity_ext offsets
+size validity, of the same arguments, and it is TrOverlap only for an IExtItv with validity_bounds
+validity = Some _ (trim_by_validity_ext, IntIntervalsExt.v:307-327): IExtBot gives TrInvalid, IExtSet gives TrSet or TrInvalid, and
+validity_bounds = None gives TrInvalid. So line 939 is never evaluated, and om_paste_slice_plan returns
+the same plan on every input. (The test of the TrInterval arm, line 924, is the same in both versions.)
+"""
+input = """
+None for the exported operation: line 939 is not reached. The two tests differ at size 128 only.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "e0d3e5832b59"
+definition = "OffsetmapParamOps.om_paste_slice_plan"
+verdict = "equivalent"
+reason = """
+The mutated site is the literal 128 of the last arm of the TrOverlap case (OffsetmapParamOps.v:939),
+`| _, _ => PasteApproxFind (size <=? 128)`, which the mutant turns into 129. The arm is taken when the
+offsets are not an IExtItv or validity_bounds validity is None, but tr = trim_by_validity_ext offsets
+size validity, of the same arguments, is TrOverlap only for an IExtItv with validity_bounds validity =
+Some _ (trim_by_validity_ext, IntIntervalsExt.v:307-327, maps IExtBot to TrInvalid and IExtSet to
+TrSet or TrInvalid, returns TrInvalid when validity_bounds is None, and passes an IExtItv to
+trim_by_validity). So line 939 is never evaluated, and om_paste_slice_plan returns the same plan on every
+input. (The literals 128 of lines 924 and 938 are the same in both versions.)
+"""
+input = """
+None for the exported operation: line 939 is not reached. The two tests differ at size 129 only.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "bce25b402421"
+definition = "OffsetmapParamOps.om_paste_slice_plan"
+verdict = "equivalent"
+reason = """
+The mutant drops the test `if modu <=? 0 then PasteBottom` (OffsetmapParamOps.v:928) of the TrOverlap
+case, in the arm where the offsets are IExtItv lo_opt hi_opt rem modu. tr is trim_by_validity_ext offsets
+size validity, and for an IExtItv it is trim_by_validity (IRange lo_opt hi_opt rem modu) size validity,
+which returns TrInvalid when modu <= 0 (TrOffset.v:97). So in that arm modu > 0, the test is always
+false, and the mutant's body is the original's else branch: om_paste_slice_plan returns the same plan on
+every input.
+"""
+input = """
+None: an IExtItv of modulus <= 0 gives tr = TrInvalid and the plan PasteBottom (line 913) in both
+versions, before line 928.
+"""
+
+[[survivor]]
+stage = "offsetmap-verified"
+id = "26cc26fd9bf0"
+definition = "OffsetmapParamOps.om_paste_slice_plan"
+verdict = "spec_gap"
+reason = """
+om_paste_slice_plan (OffsetmapParamOps.v:900-944), exported (Extract.v:545), puts exact_eff := exact &&
+negb (is_weak_validity validity) (line 911) into the plans PasteExactOffsets and PasteExactStride: the
+flag with which each listed offset is pasted, strongly when true and weakly when false, as upstream
+paste_slice_not_contiguous computes exact && not (Base.is_weak_validity validity) for each offset
+(offsetmap.ml:1982). The mutant puts ||, so exact_eff is true when exact = false and when the validity is
+weak. The plan statements do not read the flag: om_paste_slice_plan_bottom_safe and
+om_paste_slice_plan_invalid_bottom are about IExtBot and VInvalid, and paste_plan_covers (958-967)
+ignores it in om_paste_slice_plan_sound (969-974; C96). A strong paste at offsets of which only one is
+written, or into a base of weak validity, drops old contents that the state may still hold there; the
+original asks for a weak paste in both cases. Nothing in the run can see it.
+"""
+input = """
+plevel 10, validity VKnown 0 63, exact false, src_single_aligned false, size 8, offsets IExtSet [0; 16]:
+tr = TrSet [0; 16]. Original PasteExactOffsets false [0; 16]; mutant PasteExactOffsets true [0; 16], a
+strong paste at both offsets although a single one is written.
+"""
+followup = "offsetmap-paste-slice-plan-exact-flag-has-no-statement"
