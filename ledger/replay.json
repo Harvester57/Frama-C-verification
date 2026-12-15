@@ -469,7 +469,7 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "21221bf5140ba23f94be95aefef3b5460747e570cf4033030e2aa39b32fae7f0",
+   "inputs": "ed4b8f566008d561a2312ebe180a3fc1b88fbf1a1cff046c31cb0e7556419e41",
    "report": "e395051e923f906ec2048e9e23e32b0c0ede85efabe4d2bc077e31579c52b951",
    "script": "symbolic-locs-verified/diff/run_diff.sh",
    "status": "passed",
@@ -938,7 +938,7 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "8aa071fa78830405f24e80631397c02f9bc78f3780e22be099730df10b61cafa",
+   "inputs": "136edb9585294067b40cf898af1ea28c6a4bae86f01f2fa3807e2dd32b92a559",
    "script": "symbolic-locs-verified/rocq/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-15"

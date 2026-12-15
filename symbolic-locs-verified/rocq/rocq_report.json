@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 107.1,
+  "build_time_seconds": 86.326,
   "symbolic_locs_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -30,10 +30,10 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/symbolic_locs_core_rocq.ml": "b89e24a47b61686b0ff7fbed2d07382a1ebd13d9c3d8d1e5874f2e1d6ebc20ce",
-    "extracted/symbolic_locs_core_rocq.mli": "a3a33c23cb5019dd1e283a902dcedafa512ffc085e5815be4761c21fefb2e279",
-    "extracted/symbolic_locs_diff_rocq.ml": "be8bd74d7ea5c191f5ffffa7d46dba3c4d66076adbea07e3ce0aaeef256c5c75",
-    "extracted/symbolic_locs_diff_rocq.mli": "2f268d5d6c9021d2e3534c6144dc4c76c8a57a0cd56bc8cb33507105dcfb1391"
+    "extracted/symbolic_locs_core_rocq.ml": "a913d9f250a85d0e54985f540c74f468b7f28e429875fffc12a4ae8ed773dfff",
+    "extracted/symbolic_locs_core_rocq.mli": "166df1937de7b9585c0533f318f4708c3a24c45f84d62de01b8c7197da8ba2d2",
+    "extracted/symbolic_locs_diff_rocq.ml": "cefc94b7940938f1c9c357890ad5925d5df70cba3ed01f7b44910702783fc332",
+    "extracted/symbolic_locs_diff_rocq.mli": "80f0d870d03a661fbeaedb5f8f4420cc020cb2be7879d7897120066605d65b2a"
   },
   "exported_operations_count": 131,
   "assumptions_checked": 227,
