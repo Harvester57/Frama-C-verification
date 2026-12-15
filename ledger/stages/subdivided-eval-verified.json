@@ -24,10 +24,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 1,
+    "A1": 0,
     "A2": 0,
-    "B": 1,
-    "C": 31,
+    "B": 0,
+    "C": 33,
     "D": 0,
     "unmeasured": 2
    },
@@ -39,7 +39,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 609,
-     "functions_called": 2,
+     "functions_called": 0,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "subdivided_eval_rocq",
@@ -93,12 +93,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_cv_range": {
-     "calls": {
-      "analysis_default": 243
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: constant_arguments (1)"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_disjunct_alarms": {
      "class": "C",
@@ -176,12 +173,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_select_nonlinear_vars": {
-     "calls": {
-      "analysis_default": 240
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_split_cval": {
      "class": "C",

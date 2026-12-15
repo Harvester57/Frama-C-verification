@@ -12,7 +12,7 @@
 > - Concrete memory is one block: a function from a bit position to a bit, an uninitialized marker or an escaping marker. (`mem` in [`BitVal.v`](./rocq/BitVal.v))
 > - In the parametric part the stored value is a type parameter accessed through a record of operations supplied by the caller. (`v_ops` in [`OffsetmapParam.v`](./rocq/OffsetmapParam.v))
 >
-> **Operations:** `55` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `55` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `33` class A1, `11` class B, `8` class C; `3` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

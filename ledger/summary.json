@@ -3045,16 +3045,16 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 112,
+  "called_not_exported": 87,
   "classes": {
-   "A1": 55,
-   "A2": 0,
-   "B": 255,
-   "C": 1489,
+   "A1": 246,
+   "A2": 157,
+   "B": 368,
+   "C": 1616,
    "D": 0,
-   "unmeasured": 739
+   "unmeasured": 151
   },
-  "counted_under_another_name": 31,
+  "counted_under_another_name": 28,
   "coverage": {
    "compared_with_the_uninstrumented_build": {
     "baseline": "the same tree, built and assessed in the same container before the wrappers were generated",
@@ -3104,9 +3104,9 @@
     "sections_identical": 19,
     "upstream_suites": {
      "classified_precision_diffs": 147,
-     "classified_soundness_fixes": 94,
-     "identical_cases": 3042,
-     "total_cases": 3313,
+     "classified_soundness_fixes": 95,
+     "identical_cases": 3045,
+     "total_cases": 3317,
      "unexpected_diffs": 0
     },
     "upstream_suites_identical": true
@@ -3121,8 +3121,8 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 44,
-    "functions_compared": 16439,
+    "call_counts_differing": 49,
+    "functions_compared": 14198,
     "taken_on": "2026-12-15"
    },
    "suites": {
@@ -3142,26 +3142,26 @@
     },
     "harness": {
      "distinct_command_lines": {
-      "analysis_default": 834,
+      "analysis_default": 835,
       "analysis_test_module": 0,
       "analysis_verified_domain": 215,
       "loaded_code": 41,
       "other": 195
      },
      "executables": {
-      "frama-c": 1280,
+      "frama-c": 1281,
       "glue_upgrade_probe.exe": 1,
       "hptmap_kernel_suite.exe": 1,
       "rte_wp_glue_probe.exe": 1,
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 10885,
+     "files": 10888,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
      "distinct_command_lines": {
-      "analysis_default": 2861,
+      "analysis_default": 2865,
       "analysis_test_module": 492,
       "analysis_verified_domain": 0,
       "loaded_code": 0,
@@ -3169,42 +3169,42 @@
      },
      "executables": {
       "coherent_compare_hash_types.exe": 1,
-      "entry_point.exe": 3397,
+      "entry_point.exe": 3401,
       "remove_attrs_deep.exe": 1,
       "string_literal.exe": 1
      },
-     "files": 22077,
+     "files": 21021,
      "unreadable_files_or_lines": 0
     }
    },
    "totals": {
     "directories": 14,
     "directories_instrumented": 14,
-    "functions": 16439,
-    "functions_called_in_a_default_analysis": 721,
-    "functions_called_in_an_analysis": 935,
-    "functions_called_in_an_analysis_only_with_a_test_module": 13,
-    "functions_called_in_an_analysis_with_one_input": 127,
-    "functions_called_only_by_loaded_code_or_other": 246,
-    "functions_called_only_with_a_verified_domain": 201,
-    "functions_never_called": 15258,
+    "functions": 14198,
+    "functions_called_in_a_default_analysis": 639,
+    "functions_called_in_an_analysis": 858,
+    "functions_called_in_an_analysis_only_with_a_test_module": 12,
+    "functions_called_in_an_analysis_with_one_input": 64,
+    "functions_called_only_by_loaded_code_or_other": 243,
+    "functions_called_only_with_a_verified_domain": 207,
+    "functions_never_called": 13097,
     "functions_not_instrumented": 0,
     "modules": 51,
-    "values": 967,
-    "values_in_nested_modules": 1737
+    "values": 861,
+    "values_in_nested_modules": 1687
    },
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "2f9ec1fec387dac3f8552bd1bf9c82fcb4c300e2",
-    "origin_verified_main": "2f9ec1fec387dac3f8552bd1bf9c82fcb4c300e2",
+    "commit": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
+    "origin_verified_main": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "2f9ec1fec387dac3f8552bd1bf9c82fcb4c300e2",
-    "origin_verified_main": "2f9ec1fec387dac3f8552bd1bf9c82fcb4c300e2",
+    "commit": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
+    "origin_verified_main": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
     "tracked_changes": 0
    }
   },
@@ -3213,43 +3213,29 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "1aabd0f481b8d61f903dc09f74c3d2bf38ef4b60e412f63cd780500ad4cca711",
+  "manifest_digest": "5a23839fbd03b4ba3e4972317b3a487e53b728dd6c609a57bf9a05108537190f",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 55
+    "default": 246
+   },
+   "A2": {
+    "opt_in_callers": 157
    },
    "B": {
-    "hand_written_beside": 255
+    "hand_written_beside": 368
    },
    "C": {
     "absent": 81,
-    "every_application_not_live": 44,
-    "not_called": 1364
+    "not_called": 1535
    },
    "unmeasured": {
-    "constant": 98,
-    "not_measured": 641
+    "constant": 151
    }
   },
-  "single_input": 90,
+  "single_input": 55,
   "stages_in_the_fork": 48,
-  "stages_stale": [
-   "bitwise-offsm-verified",
-   "cvalue-verified",
-   "equality-verified",
-   "fval-verified",
-   "gauges-verified",
-   "hptmap-verified",
-   "inout-sign-verified",
-   "ival-verified",
-   "model-verified",
-   "multidim-glue-verified",
-   "octagons-verified",
-   "offsetmap-verified",
-   "symbolic-locs-verified",
-   "taint-verified"
-  ],
+  "stages_stale": [],
   "taken_on": {
    "coverage": "2026-12-15",
    "wiring": "2026-12-15"
@@ -3266,8 +3252,8 @@
     },
     "sources_by_origin": {
      "added": 37,
-     "patched": 237,
-     "upstream": 633
+     "patched": 236,
+     "upstream": 634
     },
     "typed_trees_read": 1028,
     "unreadable": []
@@ -3289,43 +3275,43 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1385,
-    "extracted_functions_applied": 1068,
-    "extracted_values_named": 1174,
-    "flagged_sites": 200,
+    "call_sites": 1203,
+    "extracted_functions_applied": 976,
+    "extracted_values_named": 1078,
+    "flagged_sites": 0,
     "flagged_sites_by_rule": {
-     "constant_arguments": 126,
+     "constant_arguments": 0,
      "constant_probe": 0,
-     "dummy_identifier": 6,
+     "dummy_identifier": 0,
      "identical_arms": 0,
      "identical_branches": 0,
-     "partly_constant_record": 10,
-     "partly_synthetic_arguments": 1,
-     "result_discarded": 6,
-     "result_ignored": 1,
+     "partly_constant_record": 0,
+     "partly_synthetic_arguments": 0,
+     "result_discarded": 0,
+     "result_ignored": 0,
      "result_unused": 0,
-     "shadowed_binding": 49,
-     "synthetic_arguments": 1,
+     "shadowed_binding": 0,
+     "synthetic_arguments": 0,
      "unit_argument": 0
     },
-    "functions_with_a_flagged_site": 142,
-    "functions_with_every_site_flagged_not_live": 75,
-    "references": 1562,
-    "values_calling_an_extracted_function": 978,
-    "values_returning_only_core_results": 355,
-    "values_with_a_native_result": 623
+    "functions_with_a_flagged_site": 0,
+    "functions_with_every_site_flagged_not_live": 0,
+    "references": 1377,
+    "values_calling_an_extracted_function": 898,
+    "values_returning_only_core_results": 494,
+    "values_with_a_native_result": 404
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 55,
-   "A2": 0,
-   "B": 255,
-   "C": 1489,
+   "A1": 246,
+   "A2": 157,
+   "B": 368,
+   "C": 1616,
    "D": 0,
-   "unmeasured": 739
+   "unmeasured": 151
   },
   "roots": 3040,
   "roots_not_in_interface": 0,

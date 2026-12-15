@@ -35,8 +35,8 @@
    "classes": {
     "A1": 2,
     "A2": 0,
-    "B": 2,
-    "C": 23,
+    "B": 1,
+    "C": 24,
     "D": 0,
     "unmeasured": 5
    },
@@ -48,7 +48,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 127,
-     "functions_called": 5,
+     "functions_called": 4,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "memexec_core_rocq",
@@ -108,7 +108,7 @@
     },
     "api_diff_base_full_zone": {
      "calls": {
-      "analysis_default": 5727,
+      "analysis_default": 5734,
       "analysis_test_module": 536,
       "analysis_verified_domain": 409
      },
@@ -142,13 +142,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_rec_finalize_oct_fixed": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "applications flagged: partly_constant_record (2); 1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_rec_finalize_taint_fixed": {
      "calls": {
@@ -232,7 +228,7 @@
      "why": "a constant: nothing calls it"
     }
    },
-   "single_input": 1,
+   "single_input": 0,
    "stale": false,
    "upstream_models_called": []
   },

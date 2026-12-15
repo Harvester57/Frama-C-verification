@@ -37,7 +37,6 @@
     "check_hyp",
     "dec_value",
     "fits_in_int",
-    "inject_Z",
     "occurs",
     "q_of_mant_exp"
    ],
@@ -57,7 +56,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 201,
-     "functions_called": 13,
+     "functions_called": 11,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "acsl_typing_core_rocq",
@@ -146,7 +145,7 @@
     "api_is_same_behavior": {
      "calls": {
       "analysis_default": 10222,
-      "analysis_test_module": 227
+      "analysis_test_module": 226
      },
      "class": "A1",
      "reason": "default",
@@ -233,15 +232,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_pxor": {
-     "calls": {
-      "analysis_default": 4
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 2
-     },
-     "reason": "every_application_not_live",
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_qeq": {
      "class": "C",

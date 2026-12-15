@@ -27,11 +27,11 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 0,
-    "B": 0,
-    "C": 0,
+    "A2": 14,
+    "B": 19,
+    "C": 2,
     "D": 0,
-    "unmeasured": 40
+    "unmeasured": 5
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -39,219 +39,321 @@
    "modules": [
     {
      "directory": "plugins/verified_eva_domains/cores",
-     "files_are_those_measured": false,
-     "functions": 471,
-     "functions_called": 28,
+     "files_are_those_measured": true,
+     "functions": 307,
+     "functions_called": 33,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "octagons_core_rocq",
-     "values": 18
+     "values": 16
     }
    ],
    "operations": {
     "api_bit_ranges_eqb": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1228
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_diamond_eqb": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 447
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mk_oct_hc_hooks": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 844,
+      "analysis_verified_domain": 215
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_assign_cexp_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1117
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_entries": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_oct_eval_cexp": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 500
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_oct_ext_add_rel_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 29
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_oct_ext_empty": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_oct_ext_filter_bases_cfg_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 411
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_is_included_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 13
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_join_fast_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1652
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_kill_mzone_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 367
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_kill_varinfos_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 301
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_narrow_fast_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_oct_ext_relate_bases_cfg_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 233
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_reuse_cfg_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 11
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_set_interval_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 432
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_oct_ext_top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_oct_ext_widen_fast_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 23
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_finalize_recursive_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 192
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_make_octagons": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 428
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_oct_related_diamonds": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 99
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_omz_bottom": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_omz_of_list_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1637
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_add": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 11
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_eqb": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 4800
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_is_top": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 147
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_ov_narrow": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 49
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_scale_int": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 11
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_singleton_int": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 3829
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_ov_sub": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 73
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_top": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 25
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_top_int": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_ov_zero_int": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_ps_elements": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 233
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ps_of_list_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 359
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_vdeps_list_find": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 58
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "make_or_bottom": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1647
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "oct_cexp_typ": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 428
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "oct_ctyp_kind": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 6301
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     }
    },
-   "single_input": 0,
-   "stale": true,
+   "single_input": 2,
+   "stale": false,
    "upstream_models_called": []
   },
   "roots": 40,

@@ -68,8 +68,8 @@
    "classes": {
     "A1": 5,
     "A2": 0,
-    "B": 32,
-    "C": 98,
+    "B": 31,
+    "C": 99,
     "D": 0,
     "unmeasured": 0
    },
@@ -81,7 +81,7 @@
      "directory": "src/verified_eva_gap_cores",
      "files_are_those_measured": true,
      "functions": 481,
-     "functions_called": 40,
+     "functions_called": 39,
      "instrumented": true,
      "library": "frama_c_verified_eva_gap_cores",
      "module": "eva_gap_core_rocq",
@@ -285,7 +285,7 @@
     },
     "api_glue_fix_101": {
      "calls": {
-      "analysis_default": 25707,
+      "analysis_default": 25729,
       "analysis_test_module": 224660,
       "analysis_verified_domain": 346
      },
@@ -329,7 +329,7 @@
     },
     "api_glue_fix_68": {
      "calls": {
-      "analysis_default": 3733,
+      "analysis_default": 3734,
       "analysis_test_module": 1254,
       "analysis_verified_domain": 38
      },
@@ -339,7 +339,7 @@
     },
     "api_glue_fix_69": {
      "calls": {
-      "analysis_default": 116453,
+      "analysis_default": 116568,
       "analysis_test_module": 468673,
       "analysis_verified_domain": 3568
      },
@@ -455,7 +455,7 @@
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "applications flagged: constant_arguments (2); 1 of 1 calling values have a result not derived from it"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_glue_fix_88": {
      "calls": {
@@ -759,7 +759,7 @@
     },
     "api_rational_of_string": {
      "calls": {
-      "analysis_default": 68973,
+      "analysis_default": 69113,
       "analysis_test_module": 10024,
       "analysis_verified_domain": 6020
      },
@@ -842,12 +842,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_sm_remove": {
-     "calls": {
-      "analysis_default": 162
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_split_ival_states": {
      "class": "C",

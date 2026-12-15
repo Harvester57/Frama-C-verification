@@ -26,13 +26,7 @@
   ],
   "liveness": {
    "called_not_exported": [
-    "conjoin_opt",
     "gmp_init_verified",
-    "operand_ok",
-    "quantif_guard_types",
-    "range_size_types",
-    "real_binop_type",
-    "regs_term",
     "rem_type",
     "type_of_itv"
    ],
@@ -52,7 +46,7 @@
      "directory": "src/verified_v5_cores",
      "files_are_those_measured": true,
      "functions": 302,
-     "functions_called": 11,
+     "functions_called": 5,
      "instrumented": true,
      "library": "frama_c_verified_v5_cores",
      "module": "eacsl_core_rocq",

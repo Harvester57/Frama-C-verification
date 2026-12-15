@@ -26,8 +26,8 @@
    "classes": {
     "A1": 0,
     "A2": 0,
-    "B": 3,
-    "C": 58,
+    "B": 0,
+    "C": 61,
     "D": 0,
     "unmeasured": 7
    },
@@ -39,7 +39,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 784,
-     "functions_called": 4,
+     "functions_called": 0,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "engine_core_rocq",
@@ -58,18 +58,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_alarm_key": {
-     "calls": {
-      "analysis_default": 286847,
-      "analysis_test_module": 15532,
-      "analysis_verified_domain": 2425
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_alarm_key_kind": {
      "class": "C",
@@ -82,14 +73,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_alarm_list": {
-     "calls": {
-      "analysis_default": 286847,
-      "analysis_test_module": 15532,
-      "analysis_verified_domain": 2425
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_analyze": {
      "class": "C",
@@ -102,14 +88,9 @@
      "why": "a constant: nothing calls it"
     },
     "api_as_combine": {
-     "calls": {
-      "analysis_default": 286847,
-      "analysis_test_module": 15532,
-      "analysis_verified_domain": 2425
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_as_find": {
      "class": "C",
@@ -142,14 +123,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_as_set": {
-     "calls": {
-      "analysis_default": 286847,
-      "analysis_test_module": 15532,
-      "analysis_verified_domain": 2425
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_as_singleton": {
      "class": "C",
@@ -412,7 +388,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 1,
+   "single_input": 0,
    "stale": false,
    "upstream_models_called": []
   },

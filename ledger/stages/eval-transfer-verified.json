@@ -31,9 +31,7 @@
    "called_not_exported": [
     "bf_abs",
     "inject_range",
-    "inject_singleton",
-    "mem",
-    "reduce_one_arg"
+    "mem"
    ],
    "classes": {
     "A1": 0,
@@ -51,7 +49,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 158,
-     "functions_called": 5,
+     "functions_called": 3,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "eval_transfer_core_rocq",

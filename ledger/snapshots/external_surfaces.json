@@ -1,13 +1,13 @@
 {
  "fork_readme": {
   "branch": "verified-main",
-  "commit": "275a244cb730b0002ce9b460fc56562486075449",
+  "commit": "f473e8a36efd28a47c490494aa1c7e28080440c1",
   "figures": 0,
   "file": "README.md",
   "flagged_wording": {},
   "lines": 216,
   "repository": "Harvester57/Frama-C-verified-fork",
-  "sha256": "98ec2a4ce40b86e386377c087d1acba43f0578298952ead3e68a7255b6923b5e",
+  "sha256": "1830d5ab6c0b14bee51d34950ca291bd1766e333ed701b41ea4a2830260be42e",
   "uncommitted_changes": false
  },
  "github_issues": {
@@ -1825,22 +1825,22 @@
   }
  },
  "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
- "taken_on": "2026-12-14",
+ "taken_on": "2026-12-15",
  "upstream_packages": {
   "commit": "974f1df166e8be199c691de86f69082064e2fa07",
   "documents": 201,
-  "figures": 10074,
+  "figures": 10454,
   "flagged_wording": {
    "100%": 10,
    "confirmed": 17,
    "eliminate": 2,
    "eliminates": 5,
    "eliminating": 4,
-   "elimination": 1
+   "elimination": 2
   },
   "folder": "docs/upstream/frama-c",
   "repository": "the sibling `frama-c` checkout",
-  "sha256_of_all": "4e1c92baaf32bc23716ecaf9feaa056e23294eb43246aff86fafe77767557547",
-  "uncommitted_changes": false
+  "sha256_of_all": "c05212bfa18e97061152385877ea43c336cc2e99099e045615d87f7c733f6af9",
+  "uncommitted_changes": true
  }
 }

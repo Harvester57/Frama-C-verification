@@ -49,7 +49,7 @@
      "directory": "src/verified_eva_ext_cores",
      "files_are_those_measured": true,
      "functions": 237,
-     "functions_called": 14,
+     "functions_called": 13,
      "instrumented": true,
      "library": "frama_c_verified_eva_ext_cores",
      "module": "logic_eval_core_rocq",
@@ -87,7 +87,7 @@
     },
     "api_behavior_clause": {
      "calls": {
-      "analysis_default": 23125,
+      "analysis_default": 23190,
       "analysis_test_module": 520743,
       "analysis_verified_domain": 259
      },
@@ -241,7 +241,7 @@
     },
     "api_itv_range": {
      "calls": {
-      "analysis_default": 179,
+      "analysis_default": 195,
       "analysis_test_module": 7
      },
      "class": "B",
@@ -249,16 +249,9 @@
      "why": "3 of 4 calling values have a result not derived from it"
     },
     "api_itv_single": {
-     "calls": {
-      "analysis_default": 24
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 6
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_locs_zone": {
      "class": "C",
@@ -372,7 +365,7 @@
      "why": "1 of 1 calling values have a result not derived from it"
     }
    },
-   "single_input": 3,
+   "single_input": 2,
    "stale": false,
    "upstream_models_called": []
   },
