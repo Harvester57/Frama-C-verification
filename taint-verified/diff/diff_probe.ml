@@ -3,7 +3,9 @@
                   snippets.c / snippets_eva.c, 7 live defect reproducers,
                   repro_files.txt, snippet_count.txt, and runs.txt.
    Stage "check": checks Parts A-E (oracle, snippets, live defects + direct
-                  Eva__Taint_domain tests, extracted Taint_core_rocq: calls
+                  Eva__Taint_domain tests, extracted Taint_diff_rocq of
+                  rocq/ExtractDiff.v, which holds every value of the
+                  Taint_core_rocq that Frama-C links (rocq/Extract.v): calls
                   of 86 operations + algebraic laws + concrete two-execution
                   non-interference + 7-bug upstream vs verified contrast +
                   per-operation checks of the other exported operations)
@@ -11,7 +13,7 @@
 
 open Frama_c_kernel
 
-module T = Taint_core_rocq
+module T = Taint_diff_rocq
 module ZS = Zarith_shim
 
 let z_of_int n = Z.of_int n
@@ -647,7 +649,7 @@ let run_direct_eva_taint_checks () =
   (!checks, !failures)
 
 (* ========================================================================= *)
-(* Part E: Extracted verified Taint_core_rocq differential & NI suite        *)
+(* Part E: Extracted verified Taint_diff_rocq differential & NI suite        *)
 (* ========================================================================= *)
 
 let mk_env () : T.model_env =
@@ -1778,7 +1780,7 @@ let run_stage_check () =
   in
   let (direct_eva_checks, direct_eva_fails) = run_direct_eva_taint_checks () in
 
-  (* Part E: Extracted Taint_core_rocq *)
+  (* Part E: Extracted Taint_diff_rocq *)
   let expected_ops = List.filter (fun s -> s <> "") (List.map trim (read_lines api_ops_file)) in
   let exercised_tbl = exercise_all_86_ops () in
   let ops_unexpected =

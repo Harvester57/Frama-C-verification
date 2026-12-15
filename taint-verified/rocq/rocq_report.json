@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 95.146,
+  "build_time_seconds": 98.022,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -11,7 +11,7 @@
   "zero_assert_false": true,
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
-  "exported_operations_count": 141,
+  "exported_operations_count": 142,
   "assumptions_checked": 287,
   "closed_under_global_context_count": 269,
   "stdlib_reals_only_count": 18,
@@ -35,7 +35,8 @@
     "TaintApi.v": 23,
     "TaintCompCertBridge.v": 25,
     "NegativeWitnesses.v": 21,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "TaintZone.v": 20,
@@ -47,9 +48,10 @@
     "TaintApi.v": 0,
     "TaintCompCertBridge.v": 33,
     "NegativeWitnesses.v": 3,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 10840,
+  "rocq_loc_total": 11016,
   "rocq_loc_by_file": {
     "TaintZone.v": 1408,
     "TaintTypes.v": 751,
@@ -60,12 +62,15 @@
     "TaintApi.v": 718,
     "TaintCompCertBridge.v": 1646,
     "NegativeWitnesses.v": 422,
-    "Extract.v": 547
+    "Extract.v": 461,
+    "ExtractDiff.v": 262
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/taint_core_rocq.ml": 4895,
-    "extracted/taint_core_rocq.mli": 1679
+    "extracted/taint_core_rocq.ml": 2753,
+    "extracted/taint_core_rocq.mli": 910,
+    "extracted/taint_diff_rocq.ml": 4895,
+    "extracted/taint_diff_rocq.mli": 1679
   },
   "negative_witnesses": {
     "bug_taint_recursive_unscope_drops_caller_taint": "refuted",
@@ -175,9 +180,19 @@
   },
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 79,
+  "core_blocks_in_diff_module": {
+    "ml": 551,
+    "mli": 299
+  },
+  "frama_c_facing_operations": 42,
+  "diff_harness_operations": 142,
   "extracted_files": [
     "extracted/taint_core_rocq.ml",
     "extracted/taint_core_rocq.mli",
+    "extracted/taint_diff_rocq.ml",
+    "extracted/taint_diff_rocq.mli",
     "zarith_shim.ml"
   ]
 }
