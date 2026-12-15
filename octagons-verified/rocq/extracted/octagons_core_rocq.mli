@@ -1517,3 +1517,29 @@ val api_oct_ext_reuse_hc :
   oct_ext_state * bool
 
 val api_vdeps_list_find : var_id -> oct_vdep list -> oct_vdep option
+
+val api_ov_top_int : oct_val
+
+val api_ov_zero_int : oct_val
+
+val api_oct_ext_join_fast_hc :
+  oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool ->
+  oct_ext_state -> oct_ext_state -> oct_ext_state
+
+val api_oct_ext_widen_fast_hc :
+  oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool ->
+  Zarith_shim.z list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+
+val api_oct_ext_narrow_fast_hc :
+  oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> oct_ext_state ->
+  oct_ext_state -> oct_ext_state oct_result
+
+val api_oct_ext_relate_bases_cfg_hc :
+  oct_hc_hooks -> bool -> pset -> oct_ext_state -> pset option
+
+val api_oct_ext_filter_bases_cfg_hc :
+  oct_hc_hooks -> bool -> pset -> oct_ext_state -> oct_ext_state
+
+val api_oct_ext_reuse_cfg_hc :
+  oct_hc_hooks -> bool -> bool -> oct_ext_state -> oct_ext_state ->
+  oct_ext_state * bool

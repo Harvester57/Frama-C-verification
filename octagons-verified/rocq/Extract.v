@@ -336,6 +336,16 @@ Print Assumptions OctCexp.oct_finalize_recursive_hc_intra_sound.
 Print Assumptions OctApi.api_oct_assign_cexp_hc_self_indirect_sound.
 Print Assumptions OctApi.api_oct_finalize_recursive_hc_sound.
 
+(* OctApi Frama-C-facing compositions (8 theorems) *)
+Print Assumptions OctApi.api_ov_top_int_eq.
+Print Assumptions OctApi.api_ov_zero_int_eq.
+Print Assumptions OctApi.api_oct_ext_join_fast_hc_core_wf.
+Print Assumptions OctApi.api_oct_ext_widen_fast_hc_core_wf.
+Print Assumptions OctApi.api_oct_ext_narrow_fast_hc_core_wf.
+Print Assumptions OctApi.api_oct_ext_relate_bases_cfg_hc_intra.
+Print Assumptions OctApi.api_oct_ext_filter_bases_cfg_hc_core_wf.
+Print Assumptions OctApi.api_oct_ext_reuse_cfg_hc_core_wf.
+
 (** ========================================================================= *)
 (** Native OCaml 5.5.2 + Zarith + Float_shim extraction directives            *)
 (** ========================================================================= *)
@@ -664,4 +674,12 @@ Extraction "octagons_core_rocq.ml"
   OctApi.api_oct_ext_relate_bases_hc
   OctApi.api_oct_ext_filter_bases_hc
   OctApi.api_oct_ext_reuse_hc
-  OctApi.api_vdeps_list_find.
+  OctApi.api_vdeps_list_find
+  OctApi.api_ov_top_int
+  OctApi.api_ov_zero_int
+  OctApi.api_oct_ext_join_fast_hc
+  OctApi.api_oct_ext_widen_fast_hc
+  OctApi.api_oct_ext_narrow_fast_hc
+  OctApi.api_oct_ext_relate_bases_cfg_hc
+  OctApi.api_oct_ext_filter_bases_cfg_hc
+  OctApi.api_oct_ext_reuse_cfg_hc.

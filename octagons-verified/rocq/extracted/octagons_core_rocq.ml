@@ -5534,3 +5534,55 @@ let api_oct_ext_reuse_hc =
 
 let api_vdeps_list_find =
   vdeps_list_find
+
+(** val api_ov_top_int : oct_val **)
+
+let api_ov_top_int =
+  ov_top VKInt
+
+(** val api_ov_zero_int : oct_val **)
+
+let api_ov_zero_int =
+  ov_singleton_int Zarith_shim.z_zero
+
+(** val api_oct_ext_join_fast_hc :
+    oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool ->
+    oct_ext_state -> oct_ext_state -> oct_ext_state **)
+
+let api_oct_ext_join_fast_hc hc eq infer_itvs s1 s2 =
+  if eq s1 s2 then s1 else oct_ext_join_hc hc infer_itvs s1 s2
+
+(** val api_oct_ext_widen_fast_hc :
+    oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool ->
+    Zarith_shim.z list -> oct_ext_state -> oct_ext_state -> oct_ext_state **)
+
+let api_oct_ext_widen_fast_hc hc eq infer_itvs hints s1 s2 =
+  if eq s1 s2 then s1 else oct_ext_widen_hc hc infer_itvs hints s1 s2
+
+(** val api_oct_ext_narrow_fast_hc :
+    oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> oct_ext_state
+    -> oct_ext_state -> oct_ext_state oct_result **)
+
+let api_oct_ext_narrow_fast_hc hc eq s1 s2 =
+  if eq s1 s2 then OVal s1 else oct_ext_narrow_hc hc s1 s2
+
+(** val api_oct_ext_relate_bases_cfg_hc :
+    oct_hc_hooks -> bool -> pset -> oct_ext_state -> pset option **)
+
+let api_oct_ext_relate_bases_cfg_hc hc intra base_set s =
+  if intra then Some api_ps_empty else oct_ext_relate_bases_hc hc base_set s
+
+(** val api_oct_ext_filter_bases_cfg_hc :
+    oct_hc_hooks -> bool -> pset -> oct_ext_state -> oct_ext_state **)
+
+let api_oct_ext_filter_bases_cfg_hc hc intra base_set s =
+  if intra then s else oct_ext_filter_bases_hc hc base_set s
+
+(** val api_oct_ext_reuse_cfg_hc :
+    oct_hc_hooks -> bool -> bool -> oct_ext_state -> oct_ext_state ->
+    oct_ext_state * bool **)
+
+let api_oct_ext_reuse_cfg_hc hc intra saturate current_input previous_output =
+  if intra
+  then (previous_output, false)
+  else oct_ext_reuse_hc hc saturate current_input previous_output
