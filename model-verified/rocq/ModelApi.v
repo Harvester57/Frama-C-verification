@@ -715,3 +715,455 @@ Theorem api_lmb_join_base_step_sound : forall V (ops : lat_ops V) vle size o1 o2
       (api_lmb_join_base_step ops (LmapBitwise.bo_create size (lo_default ops)) o1 o2) p = Some y /\
     vle x y.
 Proof. exact LmapBitwiseExt.lmb_join_base_step_sound. Qed.
+
+Theorem api_z_link_under : forall z1 z2 b p,
+  wf_zone z1 -> wf_zone z2 ->
+  gamma_zone (api_z_link z1 z2) b p ->
+  gamma_zone z1 b p \/ gamma_zone z2 b p.
+Proof. exact MemoryZone.z_link_under. Qed.
+
+Theorem api_loc_valid_part_ext_sound : forall env ak bf l b o,
+  LocationsExt.wf_loc_ext l -> LocationsExt.gamma_loc_ext l b o ->
+  LocationsSpec.possibly_valid env ak (LocationsSpec.proj_size (LocationsExt.loc_ext_size l)) b o ->
+  (bf = false -> o mod 8 = 0) ->
+  LocationsExt.gamma_loc_ext (api_loc_valid_part_ext env ak bf l) b o.
+Proof. exact LocationsExt.loc_valid_part_ext_sound. Qed.
+
+Theorem api_loc_cardinal_zero_or_one_ext_sound : forall env l b1 o1 b2 o2,
+  api_loc_cardinal_zero_or_one_ext env l = true ->
+  LocationsExt.gamma_loc_ext l b1 o1 -> LocationsExt.gamma_loc_ext l b2 o2 ->
+  b1 = b2 /\ o1 = o2 /\ bi_is_weak (env b1) = false.
+Proof. exact LocationsExt.loc_cardinal_zero_or_one_ext_sound. Qed.
+
+Theorem api_loc_valid_cardinal_zero_or_one_ext_sound : forall env for_writing l n b1 o1 b2 o2,
+  LocationsExt.wf_loc_ext l -> api_loc_valid_cardinal_zero_or_one_ext env for_writing l = true ->
+  LocationsExt.loc_ext_size l = SValue n ->
+  LocationsExt.gamma_loc_ext l b1 o1 ->
+  LocationsSpec.possibly_valid env (if for_writing then AKWrite else AKRead) n b1 o1 ->
+  LocationsExt.gamma_loc_ext l b2 o2 ->
+  LocationsSpec.possibly_valid env (if for_writing then AKWrite else AKRead) n b2 o2 ->
+  b1 = b2 /\ o1 = o2 /\ bi_is_weak (env b1) = false.
+Proof. exact LocationsExt.loc_valid_cardinal_zero_or_one_ext_sound. Qed.
+
+Theorem api_loc_filter_base_ext_sound : forall f l b o,
+  LocationsExt.wf_loc_ext l -> f b = true -> LocationsExt.gamma_loc_ext l b o ->
+  LocationsExt.gamma_loc_ext (api_loc_filter_base_ext f l) b o.
+Proof. exact LocationsExt.loc_filter_base_ext_sound. Qed.
+
+Theorem api_loc_overlaps_ext_sound : forall partial l1 l2 b o1 o2,
+  LocationsExt.wf_loc_ext l1 -> LocationsExt.wf_loc_ext l2 ->
+  LocationsExt.gamma_loc_ext l1 b o1 -> LocationsExt.gamma_loc_ext l2 b o2 ->
+  (forall n1 n2, LocationsExt.loc_ext_size l1 = SValue n1 ->
+     LocationsExt.loc_ext_size l2 = SValue n2 ->
+     (exists k, o1 <= k < o1 + n1 /\ o2 <= k < o2 + n2) /\
+     (partial = true -> o1 <> o2 \/ n1 <> n2)) ->
+  api_loc_overlaps_ext partial l1 l2 = true.
+Proof. exact LocationsExt.loc_overlaps_ext_sound. Qed.
+
+Theorem api_loc_enumerate_bits_under_ext_sound : forall plevel env l b p,
+  LocationsExt.wf_loc_ext l ->
+  gamma_zone (api_loc_enumerate_bits_under_ext plevel env l) b p ->
+  exists n, LocationsExt.loc_ext_size l = SValue n /\ bi_is_weak (env b) = false /\
+            exists o, LocationsExt.gamma_loc_ext l b o /\ o <= p < o + n.
+Proof. exact LocationsExt.loc_enumerate_bits_under_ext_sound. Qed.
+
+Theorem api_loc_enumerate_valid_bits_ext_sound : forall plevel env ak l b o k,
+  LocationsExt.wf_loc_ext l -> LocationsExt.gamma_loc_ext l b o ->
+  LocationsSpec.possibly_valid env ak (LocationsSpec.proj_size (LocationsExt.loc_ext_size l)) b o ->
+  (match LocationsExt.loc_ext_size l with SValue n => 0 <= k < n | STop => True end) ->
+  gamma_zone (api_loc_enumerate_valid_bits_ext plevel env ak l) b (o + k).
+Proof. exact LocationsExt.loc_enumerate_valid_bits_ext_sound. Qed.
+
+Theorem api_loc_enumerate_valid_bits_under_ext_sound : forall plevel env ak l b p,
+  LocationsExt.wf_loc_ext l ->
+  gamma_zone (api_loc_enumerate_valid_bits_under_ext plevel env ak l) b p ->
+  exists n, LocationsExt.loc_ext_size l = SValue n /\ bi_is_weak (env b) = false /\
+            exists o, LocationsExt.gamma_loc_ext l b o /\
+                      LocationsSpec.possibly_valid env ak n b o /\ o <= p < o + n.
+Proof. exact LocationsExt.loc_enumerate_valid_bits_under_ext_sound. Qed.
+
+Theorem api_bo_create_get : forall V size (v : V) p,
+  LmapBitwise.bo_get p (api_bo_create size v) =
+  if (0 <=? p) && (p <? size) then Some v else None.
+Proof. exact LmapBitwise.bo_get_create. Qed.
+
+Theorem api_bo_map_get : forall V (g : V -> V) bo p,
+  LmapBitwise.bo_get p (api_bo_map g bo) = option_map g (LmapBitwise.bo_get p bo).
+Proof. exact LmapBitwise.bo_get_map. Qed.
+
+Theorem api_bo_find_itv_sound : forall V (ops : lat_ops V) vle lo hi bo p x,
+  lat_laws ops vle -> lo <= p <= hi -> LmapBitwise.bo_get p bo = Some x ->
+  exists y, api_bo_find_itv ops lo hi bo = Some y /\ vle x y.
+Proof. exact LmapBitwise.bo_find_itv_sound. Qed.
+
+Theorem api_bo_find_iset_sound : forall V (ops : lat_ops V) vle s bo p x,
+  lat_laws ops vle -> gamma_itvs s p -> LmapBitwise.bo_get p bo = Some x ->
+  exists y, api_bo_find_iset ops s bo = Some y /\ vle x y.
+Proof. exact LmapBitwise.bo_find_iset_sound. Qed.
+
+Theorem api_bo_add_iset_sound : forall V (ops : lat_ops V) vle exact s v bo p w,
+  lat_laws ops vle -> LmapBitwise.bo_get p bo = Some w ->
+  exists y, LmapBitwise.bo_get p (api_bo_add_iset ops exact s v bo) = Some y /\
+    (LmapBitwise.itvs_memb s p = true -> vle v y) /\
+    (LmapBitwise.itvs_memb s p = false -> y = w) /\
+    (exact = false -> vle w y).
+Proof. exact LmapBitwise.bo_get_add_iset. Qed.
+
+Theorem api_bo_join_sound : forall V (ops : lat_ops V) size bo1 bo2 p x y,
+  LmapBitwise.wf_bo size bo2 ->
+  LmapBitwise.bo_get p bo1 = Some x -> LmapBitwise.bo_get p bo2 = Some y ->
+  LmapBitwise.bo_get p (api_bo_join ops bo1 bo2) = Some (lo_join ops x y).
+Proof. exact LmapBitwise.bo_get_join. Qed.
+
+Theorem api_bo_is_included_sound : forall V (ops : lat_ops V) vle bo1 bo2 p x y,
+  lat_laws ops vle -> api_bo_is_included ops bo1 bo2 = true ->
+  LmapBitwise.bo_get p bo1 = Some x -> LmapBitwise.bo_get p bo2 = Some y -> vle x y.
+Proof. exact LmapBitwise.bo_is_included_sound. Qed.
+
+Theorem api_bo_is_single_interval_iff : forall V (bo : bit_offsetmap V),
+  api_bo_is_single_interval bo = true <-> exists v, api_bo_single_interval_value bo = Some v.
+Proof. exact LmapBitwiseExt.bo_is_single_interval_iff. Qed.
+
+Theorem api_bo_single_interval_value_sound : forall V size (bo : bit_offsetmap V) v,
+  LmapBitwise.wf_bo size bo -> api_bo_single_interval_value bo = Some v ->
+  0 < size /\ forall p, 0 <= p < size -> LmapBitwise.bo_get p bo = Some v.
+Proof. exact LmapBitwiseExt.bo_single_interval_value_sound. Qed.
+
+Theorem api_bo_is_same_value_sound : forall V (ops : lat_ops V) vle (bo : bit_offsetmap V) v p x,
+  lat_laws ops vle -> api_bo_is_same_value ops bo v = true ->
+  LmapBitwise.bo_get p bo = Some x -> x = v.
+Proof. exact LmapBitwiseExt.bo_is_same_value_sound. Qed.
+
+Theorem api_lmb_loc_exact_spec : forall env loc,
+  api_lmb_loc_exact env loc = true <->
+  exists b iv, loc_addr loc = ABMap [(b, iv)] /\
+    LmapBitwise.loc_is_single loc = true /\ is_weak_validity (bi_validity (env b)) = false.
+Proof. exact LmapBitwise.lmb_loc_exact_spec. Qed.
+
+Theorem api_lmb_is_included_base_step_sound : forall V (ops : lat_ops V) vle size o1 o2 p x y,
+  lat_laws ops vle -> 0 <= size -> 0 <= p < size ->
+  api_lmb_is_included_base_step ops (LmapBitwise.bo_create size (lo_default ops)) o1 o2 = true ->
+  LmapBitwiseExt.opt_bo_get ops size o1 p = Some x ->
+  LmapBitwiseExt.opt_bo_get ops size o2 p = Some y ->
+  vle x y.
+Proof. exact LmapBitwiseExt.lmb_is_included_base_step_sound. Qed.
+
+Theorem api_lmb_add_binding_base_step_sound : forall V (ops : lat_ops V) vle exact s v size bo p w,
+  lat_laws ops vle -> LmapBitwise.wf_bo size bo -> 0 <= p < size ->
+  LmapBitwise.bo_get p bo = Some w ->
+  exists y,
+    LmapBitwiseExt.opt_bo_get ops size (api_lmb_add_binding_base_step ops exact s v (Some bo)) p = Some y /\
+    (LmapBitwise.itvs_memb s p = true -> vle v y) /\
+    (LmapBitwise.itvs_memb s p = false -> y = w) /\
+    (exact = false -> vle w y).
+Proof. exact LmapBitwiseExt.lmb_add_binding_base_step_sound. Qed.
+
+Theorem api_lmb_find_base_step_sound : forall V (ops : lat_ops V) vle s base_bo acc p x,
+  lat_laws ops vle ->
+  ((exists bo, base_bo = Some bo /\ gamma_itvs s p /\ LmapBitwise.bo_get p bo = Some x) \/
+   acc = Some x) ->
+  exists y, api_lmb_find_base_step ops s base_bo acc = Some y /\ vle x y.
+Proof. exact LmapBitwiseExt.lmb_find_base_step_sound. Qed.
+
+Theorem api_lmb_top_bot_is_bottom_spec : forall M (st : LmapParam.lmap_state M),
+  api_lmb_top_bot_is_bottom st = true <-> st = LmapParam.LMBottom.
+Proof. exact LmapBitwiseExt.lmb_top_bot_is_bottom_spec. Qed.
+
+Theorem api_lmb_top_bot_is_empty_spec : forall M (m_is_empty : M -> bool) (st : LmapParam.lmap_state M),
+  api_lmb_top_bot_is_empty m_is_empty st = true <->
+  exists m, st = LmapParam.LMMap m /\ m_is_empty m = true.
+Proof. exact LmapBitwiseExt.lmb_top_bot_is_empty_spec. Qed.
+
+Theorem api_lmb_top_bot_join_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_join : M -> M -> M) s1 s2 s,
+  (forall m1 m2 x, gamma_m m1 x \/ gamma_m m2 x -> gamma_m (m_join m1 m2) x) ->
+  (LmapParam.gamma_lmap_state gamma_m s1 s \/ LmapParam.gamma_lmap_state gamma_m s2 s) ->
+  LmapParam.gamma_lmap_state gamma_m (api_lmb_top_bot_join m_join s1 s2) s.
+Proof. exact LmapBitwiseExt.lmb_top_bot_join_sound. Qed.
+
+Theorem api_lmb_top_bot_is_included_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_is_included : M -> M -> bool) s1 s2 s,
+  (forall m1 m2, m_is_included m1 m2 = true -> forall x, gamma_m m1 x -> gamma_m m2 x) ->
+  api_lmb_top_bot_is_included m_is_included s1 s2 = true ->
+  LmapParam.gamma_lmap_state gamma_m s1 s ->
+  LmapParam.gamma_lmap_state gamma_m s2 s.
+Proof. exact LmapBitwiseExt.lmb_top_bot_is_included_sound. Qed.
+
+Theorem api_lmb_top_bot_add_base_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_add_base : M -> M) (f_conc : S -> S) (st : LmapParam.lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_add_base m) (f_conc x)) ->
+  LmapParam.gamma_lmap_state gamma_m st s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lmb_top_bot_add_base m_add_base st) (f_conc s).
+Proof. exact LmapBitwiseExt.lmb_top_bot_add_base_sound. Qed.
+
+Theorem api_lmb_top_bot_remove_base_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_remove_base : M -> M) (f_conc : S -> S) (st : LmapParam.lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_remove_base m) (f_conc x)) ->
+  LmapParam.gamma_lmap_state gamma_m st s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lmb_top_bot_remove_base m_remove_base st) (f_conc s).
+Proof. exact LmapBitwiseExt.lmb_top_bot_remove_base_sound. Qed.
+
+Theorem api_lmb_top_bot_filter_base_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_filter_base : M -> M) (f_conc : S -> S) (st : LmapParam.lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_filter_base m) (f_conc x)) ->
+  LmapParam.gamma_lmap_state gamma_m st s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lmb_top_bot_filter_base m_filter_base st) (f_conc s).
+Proof. exact LmapBitwiseExt.lmb_top_bot_filter_base_sound. Qed.
+
+Theorem api_lmb_top_bot_map_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_map : M -> M) (f_conc : S -> S) (st : LmapParam.lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_map m) (f_conc x)) ->
+  LmapParam.gamma_lmap_state gamma_m st s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lmb_top_bot_map m_map st) (f_conc s).
+Proof. exact LmapBitwiseExt.lmb_top_bot_map_sound. Qed.
+
+Theorem api_lm_is_top_spec : forall M (st : LmapParam.lmap_state M),
+  api_lm_is_top st = true <-> st = LmapParam.LMTop.
+Proof. exact LmapParam.lm_is_top_spec. Qed.
+
+Theorem api_lm_is_reachable_spec : forall M (st : LmapParam.lmap_state M),
+  api_lm_is_reachable st = true <-> st <> LmapParam.LMBottom.
+Proof. exact LmapParam.lm_is_reachable_spec. Qed.
+
+Theorem api_lm_is_empty_map_spec : forall M (m_is_empty : M -> bool) (st : LmapParam.lmap_state M),
+  api_lm_is_empty_map m_is_empty st = true <->
+  exists m, st = LmapParam.LMMap m /\ m_is_empty m = true.
+Proof. exact LmapParam.lm_is_empty_map_spec. Qed.
+
+Theorem api_lm_join_top_bot_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_equal : M -> M -> bool) (m_join : M -> M -> M) s1 s2 s,
+  (forall m1 m2, m_equal m1 m2 = true -> forall x, gamma_m m2 x -> gamma_m m1 x) ->
+  (forall m1 m2 x, gamma_m m1 x \/ gamma_m m2 x -> gamma_m (m_join m1 m2) x) ->
+  (LmapParam.gamma_lmap_state gamma_m s1 s \/ LmapParam.gamma_lmap_state gamma_m s2 s) ->
+  LmapParam.gamma_lmap_state gamma_m (api_lm_join_top_bot m_equal m_join s1 s2) s.
+Proof. exact LmapParam.lm_join_top_bot_sound. Qed.
+
+Theorem api_lm_is_included_top_bot_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_is_included : M -> M -> bool) s1 s2 s,
+  (forall m1 m2, m_is_included m1 m2 = true -> forall x, gamma_m m1 x -> gamma_m m2 x) ->
+  api_lm_is_included_top_bot m_is_included s1 s2 = true ->
+  LmapParam.gamma_lmap_state gamma_m s1 s ->
+  LmapParam.gamma_lmap_state gamma_m s2 s.
+Proof. exact LmapParam.lm_is_included_top_bot_sound. Qed.
+
+Theorem api_lm_narrow_top_bot_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_equal : M -> M -> bool) (m_narrow : M -> M -> option M) s1 s2 s,
+  (forall m1 m2 x, gamma_m m1 x -> gamma_m m2 x ->
+     exists m, m_narrow m1 m2 = Some m /\ gamma_m m x) ->
+  LmapParam.gamma_lmap_state gamma_m s1 s ->
+  LmapParam.gamma_lmap_state gamma_m s2 s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lm_narrow_top_bot m_equal m_narrow s1 s2) s.
+Proof. exact LmapParam.lm_narrow_top_bot_sound. Qed.
+
+Theorem api_lm_widen_top_bot_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_widen : M -> M -> M) s1 s2 s,
+  (forall m1 m2 x, gamma_m m1 x \/ gamma_m m2 x -> gamma_m (m_widen m1 m2) x) ->
+  (LmapParam.gamma_lmap_state gamma_m s1 s \/ LmapParam.gamma_lmap_state gamma_m s2 s) ->
+  LmapParam.gamma_lmap_state gamma_m (api_lm_widen_top_bot m_widen s1 s2) s.
+Proof. exact LmapParam.lm_widen_top_bot_sound. Qed.
+
+Theorem api_lm_merge_top_bot_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_merge : M -> M -> M) into t s1 s2 s,
+  (forall m1 m2, gamma_m m1 s1 -> gamma_m m2 s2 -> gamma_m (m_merge m1 m2) s) ->
+  LmapParam.gamma_lmap_state gamma_m into s1 ->
+  LmapParam.gamma_lmap_state gamma_m t s2 ->
+  LmapParam.gamma_lmap_state gamma_m (api_lm_merge_top_bot m_merge into t) s.
+Proof. exact LmapParam.lm_merge_top_bot_sound. Qed.
+
+Theorem api_lm_find_base_or_default_sound : forall M OM B (gamma_m : M -> B -> Prop)
+  (gamma_om : OM -> B -> Prop) (m_find_opt : M -> option OM) (default_om : or_bottom OM) st b,
+  (forall m x, gamma_m m x ->
+     match m_find_opt m with
+     | Some om => gamma_om om x
+     | None => match default_om with Bottom => False | Value d => gamma_om d x end
+     end) ->
+  LmapParam.gamma_lmap_state gamma_m st b ->
+  match api_lm_find_base_or_default m_find_opt default_om st with
+  | LmapParam.LMLBottom => False
+  | LmapParam.LMLTop => True
+  | LmapParam.LMLValue om => gamma_om om b
+  end.
+Proof. exact LmapParam.lm_find_base_or_default_sound. Qed.
+
+Theorem api_lm_decide_join_base_sound : forall V OM B (gamma_om : OM -> B -> Prop)
+  (dc : LmapParam.default_contents V)
+  (om_join : OM -> OM -> OM)
+  (om_is_same_value : OM -> V -> bool)
+  (om_equal : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) (x : B),
+  (forall a b y, gamma_om a y \/ gamma_om b y -> gamma_om (om_join a b) y) ->
+  (forall a b y, om_equal a b = true -> gamma_om a y -> gamma_om b y) ->
+  (match dc with
+   | LmapParam.DCBottom => forall y, ~ gamma_om default_om y
+   | LmapParam.DCTop topv =>
+       (forall y, gamma_om default_om y) /\
+       (forall r, om_is_same_value r topv = true -> forall y, gamma_om r y -> gamma_om default_om y)
+   | LmapParam.DCConstant cv =>
+       forall r, om_is_same_value r cv = true -> forall y, gamma_om r y -> gamma_om default_om y
+   | LmapParam.DCOther => True
+   end) ->
+  (gamma_om (LmapParam.opt_om_val default_om o1) x \/
+   gamma_om (LmapParam.opt_om_val default_om o2) x) ->
+  gamma_om (LmapParam.opt_om_val default_om
+    (api_lm_decide_join_base dc om_join om_is_same_value om_equal default_om o1 o2)) x.
+Proof. exact LmapParam.lm_decide_join_base_sound. Qed.
+
+Theorem api_lm_decide_is_included_base_sound : forall V OM B (gamma_om : OM -> B -> Prop)
+  (dc : LmapParam.default_contents V)
+  (om_is_included : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) (x : B),
+  (forall a b, om_is_included a b = true -> forall y, gamma_om a y -> gamma_om b y) ->
+  (match dc with
+   | LmapParam.DCBottom => forall y, ~ gamma_om default_om y
+   | LmapParam.DCTop _ => forall y, gamma_om default_om y
+   | LmapParam.DCConstant _ | LmapParam.DCOther => True
+   end) ->
+  api_lm_decide_is_included_base dc om_is_included default_om o1 o2 = true ->
+  gamma_om (LmapParam.opt_om_val default_om o1) x ->
+  gamma_om (LmapParam.opt_om_val default_om o2) x.
+Proof. exact LmapParam.lm_decide_is_included_base_sound. Qed.
+
+Theorem api_lm_decide_narrow_base_sound : forall V OM B (gamma_om : OM -> B -> Prop)
+  (dc : LmapParam.default_contents V)
+  (om_narrow : OM -> OM -> option OM)
+  (om_equal : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) (x : B),
+  (forall a b y, gamma_om a y -> gamma_om b y ->
+     exists r, om_narrow a b = Some r /\ gamma_om r y) ->
+  (forall a b y, om_equal a b = true -> gamma_om a y -> gamma_om b y) ->
+  (match dc with
+   | LmapParam.DCBottom => forall y, ~ gamma_om default_om y
+   | LmapParam.DCTop _ => forall y, gamma_om default_om y
+   | LmapParam.DCConstant _ | LmapParam.DCOther => True
+   end) ->
+  gamma_om (LmapParam.opt_om_val default_om o1) x ->
+  gamma_om (LmapParam.opt_om_val default_om o2) x ->
+  match api_lm_decide_narrow_base dc om_narrow om_equal default_om o1 o2 with
+  | LmapParam.LMNBottom => False
+  | LmapParam.LMNNone => gamma_om default_om x
+  | LmapParam.LMNSome r => gamma_om r x
+  end.
+Proof. exact LmapParam.lm_decide_narrow_base_sound. Qed.
+
+Theorem api_lm_decide_widen_base_sound : forall V OM B (gamma_om : OM -> B -> Prop)
+  (dc : LmapParam.default_contents V)
+  (om_widen : OM -> OM -> OM)
+  (om_is_same_value : OM -> V -> bool)
+  (om_equal : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) (x : B),
+  (forall a b y, gamma_om a y \/ gamma_om b y -> gamma_om (om_widen a b) y) ->
+  (forall a b y, om_equal a b = true -> gamma_om a y -> gamma_om b y) ->
+  (match dc with
+   | LmapParam.DCBottom => forall y, ~ gamma_om default_om y
+   | LmapParam.DCTop topv =>
+       (forall y, gamma_om default_om y) /\
+       (forall r, om_is_same_value r topv = true -> forall y, gamma_om r y -> gamma_om default_om y)
+   | LmapParam.DCConstant cv =>
+       forall r, om_is_same_value r cv = true -> forall y, gamma_om r y -> gamma_om default_om y
+   | LmapParam.DCOther => True
+   end) ->
+  (gamma_om (LmapParam.opt_om_val default_om o1) x \/
+   gamma_om (LmapParam.opt_om_val default_om o2) x) ->
+  gamma_om (LmapParam.opt_om_val default_om
+    (api_lm_decide_widen_base dc om_widen om_is_same_value om_equal default_om o1 o2)) x.
+Proof. exact LmapParam.lm_decide_widen_base_sound. Qed.
+
+Theorem api_lm_add_base_step_sound : forall V OM B (gamma_om : OM -> B -> Prop)
+  (dc : LmapParam.default_contents V)
+  (om_is_same_value : OM -> V -> bool)
+  (om_equal : OM -> OM -> bool)
+  (default_om : OM) (om : OM) (x : B),
+  (forall a b y, om_equal a b = true -> gamma_om a y -> gamma_om b y) ->
+  (match dc with
+   | LmapParam.DCTop v | LmapParam.DCConstant v =>
+       forall r, om_is_same_value r v = true -> forall y, gamma_om r y -> gamma_om default_om y
+   | LmapParam.DCBottom | LmapParam.DCOther => True
+   end) ->
+  gamma_om om x ->
+  match api_lm_add_base_step dc om_is_same_value om_equal default_om om with
+  | LmapParam.LMKeep => gamma_om om x
+  | LmapParam.LMSet r => gamma_om r x
+  | LmapParam.LMRemove => gamma_om default_om x
+  end.
+Proof. exact LmapParam.lm_add_base_step_sound. Qed.
+
+Theorem api_lm_remove_base_step_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_remove : M -> M) (f_conc : S -> S) (st : LmapParam.lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_remove m) (f_conc x)) ->
+  LmapParam.gamma_lmap_state gamma_m st s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lm_remove_base_step m_remove st) (f_conc s).
+Proof. exact LmapParam.lm_remove_base_step_sound. Qed.
+
+Theorem api_lm_filter_base_step_sound : forall M S (gamma_m : M -> S -> Prop)
+  (m_filter : M -> M) (f_conc : S -> S) (st : LmapParam.lmap_state M) (s : S),
+  (forall m x, gamma_m m x -> gamma_m (m_filter m) (f_conc x)) ->
+  LmapParam.gamma_lmap_state gamma_m st s ->
+  LmapParam.gamma_lmap_state gamma_m (api_lm_filter_base_step m_filter st) (f_conc s).
+Proof. exact LmapParam.lm_filter_base_step_sound. Qed.
+
+Theorem api_lm_find_step_sound : forall V OM W B (gamma_v : V -> W -> Prop) (gamma_om : OM -> B -> Prop)
+  (v_join : V -> V -> V) (find_om : OM -> or_bottom V)
+  (base_om : or_bottom OM) (acc : or_bottom V) (b : B) (w : W),
+  (forall v1 v2 x, gamma_v v1 x \/ gamma_v v2 x -> gamma_v (v_join v1 v2) x) ->
+  (forall om, gamma_om om b ->
+     exists v, find_om om = Value v /\ gamma_v v w) ->
+  ((exists om, base_om = Value om /\ gamma_om om b) \/
+   (exists v, acc = Value v /\ gamma_v v w)) ->
+  exists v, api_lm_find_step v_join find_om base_om acc = Value v /\ gamma_v v w.
+Proof. exact LmapParam.lm_find_step_sound. Qed.
+
+Theorem api_lm_copy_offsetmap_step_sound : forall OM B (gamma_om : OM -> B -> Prop)
+  (om_join : OM -> OM -> OM) (copy_slice : OM -> or_bottom OM)
+  (base_om : or_bottom OM) (acc : or_bottom OM) (b_src b_slice : B),
+  (forall o1 o2 x, gamma_om o1 x \/ gamma_om o2 x -> gamma_om (om_join o1 o2) x) ->
+  (forall om, gamma_om om b_src ->
+     exists s, copy_slice om = Value s /\ gamma_om s b_slice) ->
+  ((exists om, base_om = Value om /\ gamma_om om b_src) \/
+   (exists s, acc = Value s /\ gamma_om s b_slice)) ->
+  exists s, api_lm_copy_offsetmap_step om_join copy_slice base_om acc = Value s /\ gamma_om s b_slice.
+Proof. exact LmapParam.lm_copy_offsetmap_step_sound. Qed.
+
+Theorem api_lm_add_binding_step_sound : forall OM B (gamma_om : OM -> B -> Prop)
+  (exact loc_card01 : bool) (om_equal : OM -> OM -> bool)
+  (update_om : bool -> OM -> or_bottom OM)
+  (base_om : or_bottom OM) (had_nb : bool) (om : OM) (b_new : B),
+  (forall o1 o2 y, om_equal o1 o2 = true -> gamma_om o2 y -> gamma_om o1 y) ->
+  base_om = Value om ->
+  (exists om', update_om (exact && loc_card01) om = Value om' /\ gamma_om om' b_new) ->
+  exists act,
+    api_lm_add_binding_step exact loc_card01 om_equal update_om base_om had_nb = (true, act) /\
+    match act with
+    | LmapParam.LMKeep => gamma_om om b_new
+    | LmapParam.LMSet om' => gamma_om om' b_new
+    | LmapParam.LMRemove => False
+    end.
+Proof. exact LmapParam.lm_add_binding_step_sound. Qed.
+
+Theorem api_lm_paste_offsetmap_step_sound : forall OM B (gamma_om : OM -> B -> Prop)
+  (exact loc_card01 : bool) (size : Z) (om_equal : OM -> OM -> bool)
+  (paste_slice : bool -> OM -> or_bottom OM)
+  (base_om : or_bottom OM) (had_nb : bool) (om_dst : OM) (b_new : B),
+  (forall o1 o2 y, om_equal o1 o2 = true -> gamma_om o2 y -> gamma_om o1 y) ->
+  0 < size ->
+  base_om = Value om_dst ->
+  (exists om_new, paste_slice (exact && loc_card01) om_dst = Value om_new /\ gamma_om om_new b_new) ->
+  exists act,
+    api_lm_paste_offsetmap_step exact loc_card01 size om_equal paste_slice base_om had_nb = (true, act) /\
+    match act with
+    | LmapParam.LMKeep => gamma_om om_dst b_new
+    | LmapParam.LMSet om_new => gamma_om om_new b_new
+    | LmapParam.LMRemove => False
+    end.
+Proof. exact LmapParam.lm_paste_offsetmap_step_sound. Qed.
+
+Theorem api_lm_paste_offsetmap_step_size_nonpos : forall OM
+  (exact loc_card01 : bool) (size : Z) (om_equal : OM -> OM -> bool)
+  (paste_slice : bool -> OM -> or_bottom OM) (base_om : or_bottom OM) (had_nb : bool),
+  size <= 0 ->
+  api_lm_paste_offsetmap_step exact loc_card01 size om_equal paste_slice base_om had_nb =
+  (true, LmapParam.LMKeep).
+Proof. exact LmapParam.lm_paste_offsetmap_step_size_nonpos. Qed.
+
+Theorem api_lm_finalize_binding_spec : forall M (had_nb : bool) (m : M),
+  api_lm_finalize_binding had_nb m = if had_nb then LmapParam.LMMap m else LmapParam.LMBottom.
+Proof. exact LmapParam.lm_finalize_binding_spec. Qed.

@@ -180,59 +180,74 @@ Proof.
 Qed.
 
 Theorem compcert_val_add_ptr_int_unsigned_sound : forall sc bm v1 v2 b (ofs : ptrofs) (i : Int.int),
-  Archi.ptr64 = false ->
+  Archi.ptr64 = true ->
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cc_val_u bm v1 (Vptr b ofs) ->
   gamma_cc_val_u bm v2 (Vint i) ->
   0 <= Ptrofs.unsigned ofs + Int.unsigned i <= Ptrofs.max_unsigned ->
-  gamma_cc_val_u bm (cv_add_untyped 1 v1 v2) (Val.add (Vptr b ofs) (Vint i)).
+  gamma_cc_val_u bm (cv_add_untyped 1 v1 v2)
+                    (Val.addl (Vptr b ofs) (Val.longofintu (Vint i))).
 Proof.
   intros sc bm v1 v2 b ofs i Hptr H1 H2 Hg1 Hg2 Hrng.
   unfold gamma_cc_val_u, gamma_cc_val in *. simpl in *. rewrite Hptr. simpl.
-  unfold Ptrofs.add, Ptrofs.of_int.
-  rewrite (Ptrofs.unsigned_repr (Int.unsigned i)) by (pose proof (Int.unsigned_range i); unfold Ptrofs.max_unsigned;
-    pose proof (Ptrofs.modulus_eq32 Hptr); change Int.modulus with 4294967296 in *; lia).
+  unfold Ptrofs.add, Ptrofs.of_int64.
+  rewrite (Int64.unsigned_repr (Int.unsigned i))
+    by (pose proof (Int.unsigned_range i); change Int.modulus with 4294967296 in *;
+        change Int64.max_unsigned with 18446744073709551615; lia).
+  rewrite (Ptrofs.unsigned_repr (Int.unsigned i))
+    by (pose proof (Int.unsigned_range i); unfold Ptrofs.max_unsigned;
+        pose proof (Ptrofs.modulus_eq64 Hptr);
+        change Int.modulus with 4294967296 in *;
+        change Int64.modulus with 18446744073709551616 in *; lia).
   rewrite Ptrofs.unsigned_repr by exact Hrng.
   replace (Ptrofs.unsigned ofs + Int.unsigned i) with (Ptrofs.unsigned ofs + 1 * Int.unsigned i) by lia.
   apply (cv_add_untyped_sound_ptr_int sc 1); assumption.
 Qed.
 
 Theorem compcert_val_add_ptr_int_signed_sound : forall sc bm v1 v2 b (ofs : ptrofs) (i : Int.int),
-  Archi.ptr64 = false ->
+  Archi.ptr64 = true ->
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cc_val_s bm v1 (Vptr b ofs) ->
   gamma_cc_val_s bm v2 (Vint i) ->
   0 <= Ptrofs.unsigned ofs + Int.signed i <= Ptrofs.max_unsigned ->
-  gamma_cc_val_s bm (cv_add_untyped 1 v1 v2) (Val.add (Vptr b ofs) (Vint i)).
+  gamma_cc_val_s bm (cv_add_untyped 1 v1 v2)
+                    (Val.addl (Vptr b ofs) (Val.longofint (Vint i))).
 Proof.
   intros sc bm v1 v2 b ofs i Hptr H1 H2 Hg1 Hg2 Hrng.
   unfold gamma_cc_val_s, gamma_cc_val in *. simpl in *. rewrite Hptr. simpl.
-  replace (Ptrofs.add ofs (Ptrofs.of_int i))
+  replace (Ptrofs.add ofs (Ptrofs.of_int64 (Int64.repr (Int.signed i))))
     with (Ptrofs.repr (Ptrofs.unsigned ofs + Int.signed i)).
   - rewrite Ptrofs.unsigned_repr by exact Hrng.
     replace (Ptrofs.unsigned ofs + Int.signed i) with (Ptrofs.unsigned ofs + 1 * Int.signed i) by lia.
     apply (cv_add_untyped_sound_ptr_int sc 1); assumption.
-  - unfold Ptrofs.add, Ptrofs.of_int.
+  - unfold Ptrofs.add, Ptrofs.of_int64.
     apply Ptrofs.eqm_samerepr.
     apply Ptrofs.eqm_add; [apply Ptrofs.eqm_refl |].
     eapply Ptrofs.eqm_trans; [| apply Ptrofs.eqm_unsigned_repr].
-    unfold Ptrofs.eqm. rewrite (Ptrofs.modulus_eq32 Hptr).
-    apply Int.eqm_signed_unsigned.
+    unfold Ptrofs.eqm. rewrite (Ptrofs.modulus_eq64 Hptr).
+    apply Int64.eqm_unsigned_repr.
 Qed.
 
 Theorem compcert_val_add_int_ptr_unsigned_sound : forall sc bm v1 v2 (i : Int.int) b (ofs : ptrofs),
-  Archi.ptr64 = false ->
+  Archi.ptr64 = true ->
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cc_val_u bm v1 (Vint i) ->
   gamma_cc_val_u bm v2 (Vptr b ofs) ->
   0 <= Int.unsigned i + Ptrofs.unsigned ofs <= Ptrofs.max_unsigned ->
-  gamma_cc_val_u bm (cv_add_untyped 1 v1 v2) (Val.add (Vint i) (Vptr b ofs)).
+  gamma_cc_val_u bm (cv_add_untyped 1 v1 v2)
+                    (Val.addl (Val.longofintu (Vint i)) (Vptr b ofs)).
 Proof.
   intros sc bm v1 v2 i b ofs Hptr H1 H2 Hg1 Hg2 Hrng.
   unfold gamma_cc_val_u, gamma_cc_val in *. simpl in *. rewrite Hptr. simpl.
-  unfold Ptrofs.add, Ptrofs.of_int.
-  rewrite (Ptrofs.unsigned_repr (Int.unsigned i)) by (pose proof (Int.unsigned_range i); unfold Ptrofs.max_unsigned;
-    pose proof (Ptrofs.modulus_eq32 Hptr); change Int.modulus with 4294967296 in *; lia).
+  unfold Ptrofs.add, Ptrofs.of_int64.
+  rewrite (Int64.unsigned_repr (Int.unsigned i))
+    by (pose proof (Int.unsigned_range i); change Int.modulus with 4294967296 in *;
+        change Int64.max_unsigned with 18446744073709551615; lia).
+  rewrite (Ptrofs.unsigned_repr (Int.unsigned i))
+    by (pose proof (Int.unsigned_range i); unfold Ptrofs.max_unsigned;
+        pose proof (Ptrofs.modulus_eq64 Hptr);
+        change Int.modulus with 4294967296 in *;
+        change Int64.modulus with 18446744073709551616 in *; lia).
   rewrite Ptrofs.unsigned_repr by lia.
   replace (Ptrofs.unsigned ofs + Int.unsigned i) with (Int.unsigned i + Ptrofs.unsigned ofs) by lia.
   apply (cv_add_untyped_sound_int_ptr sc); assumption.
@@ -310,6 +325,26 @@ Proof.
     apply Int64.eqm_signed_unsigned.
 Qed.
 
+Theorem compcert_val_addl_long_ptr_unsigned_sound : forall sc bm v1 v2 (l : Int64.int) b (ofs : ptrofs),
+  Archi.ptr64 = true ->
+  wf_cval sc v1 -> wf_cval sc v2 ->
+  gamma_cc_val_u bm v1 (Vlong l) ->
+  gamma_cc_val_u bm v2 (Vptr b ofs) ->
+  0 <= Int64.unsigned l + Ptrofs.unsigned ofs <= Ptrofs.max_unsigned ->
+  gamma_cc_val_u bm (cv_add_untyped 1 v1 v2) (Val.addl (Vlong l) (Vptr b ofs)).
+Proof.
+  intros sc bm v1 v2 l b ofs Hptr H1 H2 Hg1 Hg2 Hrng.
+  unfold gamma_cc_val_u, gamma_cc_val in *. simpl in *. rewrite Hptr. simpl.
+  unfold Ptrofs.add, Ptrofs.of_int64.
+  rewrite (Ptrofs.unsigned_repr (Int64.unsigned l))
+    by (pose proof (Int64.unsigned_range l); unfold Ptrofs.max_unsigned;
+        pose proof (Ptrofs.modulus_eq64 Hptr);
+        change Int64.modulus with 18446744073709551616 in *; lia).
+  rewrite Ptrofs.unsigned_repr by lia.
+  replace (Ptrofs.unsigned ofs + Int64.unsigned l) with (Int64.unsigned l + Ptrofs.unsigned ofs) by lia.
+  apply (cv_add_untyped_sound_int_ptr sc); assumption.
+Qed.
+
 (** 2C. Val.sub / Val.subl: int-int, ptr-int, same-block ptr-ptr *)
 
 Theorem compcert_val_sub_int_unsigned_sound : forall sc bm v1 v2 (x y : Int.int),
@@ -342,43 +377,57 @@ Proof.
 Qed.
 
 Theorem compcert_val_sub_ptr_int_unsigned_sound : forall sc bm v1 v2 b (ofs : ptrofs) (i : Int.int),
-  Archi.ptr64 = false ->
+  Archi.ptr64 = true ->
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cc_val_u bm v1 (Vptr b ofs) ->
   gamma_cc_val_u bm v2 (Vint i) ->
   0 <= Ptrofs.unsigned ofs - Int.unsigned i <= Ptrofs.max_unsigned ->
-  gamma_cc_val_u bm (cv_sub_untyped_pointwise 1 v1 v2) (Val.sub (Vptr b ofs) (Vint i)).
+  gamma_cc_val_u bm (cv_sub_untyped_pointwise 1 v1 v2)
+                    (Val.subl (Vptr b ofs) (Val.longofintu (Vint i))).
 Proof.
   intros sc bm v1 v2 b ofs i Hptr H1 H2 Hg1 Hg2 Hrng.
   unfold gamma_cc_val_u, gamma_cc_val in *. simpl in *. rewrite Hptr. simpl.
-  unfold Ptrofs.sub, Ptrofs.of_int.
-  rewrite (Ptrofs.unsigned_repr (Int.unsigned i)) by (pose proof (Int.unsigned_range i); unfold Ptrofs.max_unsigned;
-    pose proof (Ptrofs.modulus_eq32 Hptr); change Int.modulus with 4294967296 in *; lia).
+  unfold Ptrofs.sub, Ptrofs.of_int64.
+  rewrite (Int64.unsigned_repr (Int.unsigned i))
+    by (pose proof (Int.unsigned_range i); change Int.modulus with 4294967296 in *;
+        change Int64.max_unsigned with 18446744073709551615; lia).
+  rewrite (Ptrofs.unsigned_repr (Int.unsigned i))
+    by (pose proof (Int.unsigned_range i); unfold Ptrofs.max_unsigned;
+        pose proof (Ptrofs.modulus_eq64 Hptr);
+        change Int.modulus with 4294967296 in *;
+        change Int64.modulus with 18446744073709551616 in *; lia).
   rewrite Ptrofs.unsigned_repr by exact Hrng.
   replace (Ptrofs.unsigned ofs - Int.unsigned i) with (Ptrofs.unsigned ofs - 1 * Int.unsigned i) by lia.
   apply (cv_sub_untyped_pointwise_sound_ptr_int sc 1); try assumption; lia.
 Qed.
 
 Theorem compcert_val_sub_same_ptr_signed_sound : forall sc bm v1 v2 b (o1 o2 : ptrofs),
-  Archi.ptr64 = false ->
+  Archi.ptr64 = true ->
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cc_val_s bm v1 (Vptr b o1) ->
   gamma_cc_val_s bm v2 (Vptr b o2) ->
   Int.min_signed <= Ptrofs.unsigned o1 - Ptrofs.unsigned o2 <= Int.max_signed ->
-  gamma_cc_val_s bm (cv_sub_untyped_pointwise 1 v1 v2) (Val.sub (Vptr b o1) (Vptr b o2)).
+  gamma_cc_val_s bm (cv_sub_untyped_pointwise 1 v1 v2)
+                    (Val.loword (Val.subl (Vptr b o1) (Vptr b o2))).
 Proof.
   intros sc bm v1 v2 b o1 o2 Hptr H1 H2 Hg1 Hg2 Hrng.
   unfold gamma_cc_val_s, gamma_cc_val in *. simpl in *. rewrite Hptr, dec_eq_true. simpl.
-  unfold Ptrofs.to_int, Ptrofs.sub.
-  replace (Int.repr (Ptrofs.unsigned (Ptrofs.repr (Ptrofs.unsigned o1 - Ptrofs.unsigned o2))))
+  unfold Int64.loword, Ptrofs.to_int64, Ptrofs.sub.
+  replace (Int.repr (Int64.unsigned (Int64.repr (Ptrofs.unsigned (Ptrofs.repr (Ptrofs.unsigned o1 - Ptrofs.unsigned o2))))))
     with (Int.repr (Ptrofs.unsigned o1 - Ptrofs.unsigned o2)).
   - rewrite Int.signed_repr by exact Hrng.
     rewrite <- (Z.quot_1_r (Ptrofs.unsigned o1 - Ptrofs.unsigned o2)).
     apply (cv_sub_untyped_pointwise_sound_same_ptr sc 1 v1 v2 (bm b)); try assumption; lia.
   - apply Int.eqm_samerepr.
-    pose proof (Ptrofs.eqm_unsigned_repr (Ptrofs.unsigned o1 - Ptrofs.unsigned o2)) as Heqm.
-    unfold Ptrofs.eqm in Heqm. rewrite (Ptrofs.modulus_eq32 Hptr) in Heqm.
-    exact Heqm.
+    assert (H64 : Int64.eqm (Ptrofs.unsigned o1 - Ptrofs.unsigned o2)
+                            (Int64.unsigned (Int64.repr (Ptrofs.unsigned (Ptrofs.repr (Ptrofs.unsigned o1 - Ptrofs.unsigned o2)))))).
+    { eapply Int64.eqm_trans; [| apply Int64.eqm_unsigned_repr].
+      pose proof (Ptrofs.eqm_unsigned_repr (Ptrofs.unsigned o1 - Ptrofs.unsigned o2)) as Heqm.
+      unfold Ptrofs.eqm in Heqm. rewrite (Ptrofs.modulus_eq64 Hptr) in Heqm. exact Heqm. }
+    unfold Int64.eqm, Int.eqm in *.
+    destruct H64 as [k Hk].
+    exists (k * 4294967296).
+    change Int64.modulus with (4294967296 * Int.modulus) in Hk. lia.
 Qed.
 
 Theorem compcert_val_subl_long_unsigned_sound : forall sc bm v1 v2 (x y : Int64.int),
@@ -893,21 +942,21 @@ Definition cv_forward_comp_ptr (op : crel) (v1 v2 : cval) : ctruth :=
   | _, _ => CTUnknown
   end.
 
-Theorem compcert_val_cmpu_ptr_sound : forall sc bm (m : Mem.mem) c v1 v2 b1 o1 b2 o2 res,
+Theorem compcert_val_cmplu_ptr_sound : forall sc bm (m : Mem.mem) c v1 v2 b1 o1 b2 o2 res,
   wf_block_map bm ->
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cc_val_u bm v1 (Vptr b1 o1) ->
   gamma_cc_val_u bm v2 (Vptr b2 o2) ->
-  Val.cmpu_bool (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Some res ->
+  Val.cmplu_bool (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Some res ->
   ctruth_agrees_bool (cv_forward_comp_ptr (cc_to_crel c) v1 v2) res /\
   (match cv_forward_comp_ptr (cc_to_crel c) v1 v2 with
-   | CTTrue => Val.cmpu (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Vtrue
-   | CTFalse => Val.cmpu (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Vfalse
+   | CTTrue => Val.cmplu (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Some Vtrue
+   | CTFalse => Val.cmplu (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Some Vfalse
    | CTUnknown => Logic.True
    end).
 Proof.
   intros sc bm m c v1 v2 b1 o1 b2 o2 res [Hbm_pos Hbm_inj] H1 H2 Hg1 Hg2 Hcmp.
-  unfold Val.cmpu. rewrite Hcmp. simpl.
+  unfold Val.cmplu. rewrite Hcmp. simpl.
   destruct v1 as [bs1 org1 | [| [k1 iv1] [| p1 r1]]]; try (simpl; split; exact I).
   destruct v2 as [bs2 org2 | [| [k2 iv2] [| p2 r2]]]; try (simpl; split; exact I).
   destruct (Z.ltb 0 k1 && Z.ltb 0 k2) eqn:Hpos;
@@ -926,8 +975,8 @@ Proof.
     { unfold cv_forward_comp_ptr.
       rewrite (proj2 (Z.ltb_lt 0 (bm b1)) Hk1), Z.eqb_refl. reflexivity. }
     rewrite Hptr_eq.
-    unfold Val.cmpu_bool in Hcmp. cbv zeta in Hcmp.
-    destruct Archi.ptr64; [discriminate |].
+    unfold Val.cmplu_bool in Hcmp. cbv zeta in Hcmp.
+    destruct Archi.ptr64; [| discriminate].
     rewrite dec_eq_true in Hcmp.
     destruct ((Mem.valid_pointer m b1 (Ptrofs.unsigned o1) || Mem.valid_pointer m b1 (Ptrofs.unsigned o1 - 1)) &&
               (Mem.valid_pointer m b1 (Ptrofs.unsigned o2) || Mem.valid_pointer m b1 (Ptrofs.unsigned o2 - 1))) eqn:Hwvp; [| discriminate].
@@ -960,8 +1009,8 @@ Proof.
       rewrite (proj2 (Z.ltb_lt 0 (bm b1)) Hk1), (proj2 (Z.ltb_lt 0 (bm b2)) Hk2),
               (proj2 (Z.eqb_neq _ _) Hne_bm). reflexivity. }
     rewrite Hptr_ne.
-    unfold Val.cmpu_bool in Hcmp.
-    destruct Archi.ptr64; [discriminate |].
+    unfold Val.cmplu_bool in Hcmp.
+    destruct Archi.ptr64; [| discriminate].
     destruct (eq_block b1 b2) as [Heq | _]; [contradiction |].
     destruct (Mem.valid_pointer m b1 (Ptrofs.unsigned o1) &&
               Mem.valid_pointer m b2 (Ptrofs.unsigned o2)) eqn:Hvp; [| discriminate].
@@ -1717,4 +1766,195 @@ Proof.
                  (prec_lt_emax_of_lt 24 128 IvalUnified.f32_prec_lt_emax)
                  (prec_lt_emax_of_lt 24 128 (prec_of_lt_emax Single))).
       reflexivity.
+Qed.
+
+(** ========================================================================= *)
+(** Part 9: Concrete x86_64 positive witnesses for pointer arithmetic/cmplu   *)
+(** ========================================================================= *)
+
+Definition witness_bm : block_map := fun b => Z.pos b.
+
+Lemma witness_bm_wf : wf_block_map witness_bm.
+Proof.
+  unfold wf_block_map, witness_bm. split.
+  - intro b; lia.
+  - intros b1 b2 H; inversion H; reflexivity.
+Qed.
+
+Lemma witness_wf_ptr1_4 : wf_cval 8 (CVMap [(1, ISet [4])]).
+Proof.
+  split; [exact I |].
+  constructor; [| constructor].
+  unfold wf_cval_entry; simpl; repeat split; try (cbn; lia); intros; exact I.
+Qed.
+
+Lemma witness_wf_int_2 : wf_cval 8 (CVMap [(base_null, ISet [2])]).
+Proof.
+  split; [exact I |].
+  constructor; [| constructor].
+  unfold wf_cval_entry, base_null; simpl; repeat split; try (cbn; lia); intros; exact I.
+Qed.
+
+Lemma witness_wf_ptr1_1 : wf_cval 8 (CVMap [(1, ISet [1])]).
+Proof.
+  split; [exact I |].
+  constructor; [| constructor].
+  unfold wf_cval_entry; simpl; repeat split; try (cbn; lia); intros; exact I.
+Qed.
+
+Example witness_compcert_val_add_ptr_int_unsigned_sound :
+  gamma_cc_val_u witness_bm
+    (cv_add_untyped 1 (CVMap [(1, ISet [4])]) (CVMap [(base_null, ISet [2])]))
+    (Val.addl (Vptr 1%positive (Ptrofs.repr 4)) (Val.longofintu (Vint (Int.repr 2)))).
+Proof.
+  apply (compcert_val_add_ptr_int_unsigned_sound 8 witness_bm
+           (CVMap [(1, ISet [4])]) (CVMap [(base_null, ISet [2])])
+           1%positive (Ptrofs.repr 4) (Int.repr 2)).
+  - reflexivity.
+  - exact witness_wf_ptr1_4.
+  - exact witness_wf_int_2.
+  - unfold gamma_cc_val_u, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - unfold gamma_cc_val_u, gamma_cc_val, base_null; simpl.
+    left; reflexivity.
+  - vm_compute; split; discriminate.
+Qed.
+
+Example witness_compcert_val_add_ptr_int_signed_sound :
+  gamma_cc_val_s witness_bm
+    (cv_add_untyped 1 (CVMap [(1, ISet [4])]) (CVMap [(base_null, ISet [2])]))
+    (Val.addl (Vptr 1%positive (Ptrofs.repr 4)) (Val.longofint (Vint (Int.repr 2)))).
+Proof.
+  apply (compcert_val_add_ptr_int_signed_sound 8 witness_bm
+           (CVMap [(1, ISet [4])]) (CVMap [(base_null, ISet [2])])
+           1%positive (Ptrofs.repr 4) (Int.repr 2)).
+  - reflexivity.
+  - exact witness_wf_ptr1_4.
+  - exact witness_wf_int_2.
+  - unfold gamma_cc_val_s, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - unfold gamma_cc_val_s, gamma_cc_val, base_null; simpl.
+    left; reflexivity.
+  - vm_compute; split; discriminate.
+Qed.
+
+Example witness_compcert_val_add_int_ptr_unsigned_sound :
+  gamma_cc_val_u witness_bm
+    (cv_add_untyped 1 (CVMap [(base_null, ISet [2])]) (CVMap [(1, ISet [4])]))
+    (Val.addl (Val.longofintu (Vint (Int.repr 2))) (Vptr 1%positive (Ptrofs.repr 4))).
+Proof.
+  apply (compcert_val_add_int_ptr_unsigned_sound 8 witness_bm
+           (CVMap [(base_null, ISet [2])]) (CVMap [(1, ISet [4])])
+           (Int.repr 2) 1%positive (Ptrofs.repr 4)).
+  - reflexivity.
+  - exact witness_wf_int_2.
+  - exact witness_wf_ptr1_4.
+  - unfold gamma_cc_val_u, gamma_cc_val, base_null; simpl.
+    left; reflexivity.
+  - unfold gamma_cc_val_u, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - vm_compute; split; discriminate.
+Qed.
+
+Example witness_compcert_val_addl_long_ptr_unsigned_sound :
+  gamma_cc_val_u witness_bm
+    (cv_add_untyped 1 (CVMap [(base_null, ISet [2])]) (CVMap [(1, ISet [4])]))
+    (Val.addl (Vlong (Int64.repr 2)) (Vptr 1%positive (Ptrofs.repr 4))).
+Proof.
+  apply (compcert_val_addl_long_ptr_unsigned_sound 8 witness_bm
+           (CVMap [(base_null, ISet [2])]) (CVMap [(1, ISet [4])])
+           (Int64.repr 2) 1%positive (Ptrofs.repr 4)).
+  - reflexivity.
+  - exact witness_wf_int_2.
+  - exact witness_wf_ptr1_4.
+  - unfold gamma_cc_val_u, gamma_cc_val, base_null; simpl.
+    left; reflexivity.
+  - unfold gamma_cc_val_u, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - vm_compute; split; discriminate.
+Qed.
+
+Example witness_compcert_val_sub_ptr_int_unsigned_sound :
+  gamma_cc_val_u witness_bm
+    (cv_sub_untyped_pointwise 1 (CVMap [(1, ISet [4])]) (CVMap [(base_null, ISet [2])]))
+    (Val.subl (Vptr 1%positive (Ptrofs.repr 4)) (Val.longofintu (Vint (Int.repr 2)))).
+Proof.
+  apply (compcert_val_sub_ptr_int_unsigned_sound 8 witness_bm
+           (CVMap [(1, ISet [4])]) (CVMap [(base_null, ISet [2])])
+           1%positive (Ptrofs.repr 4) (Int.repr 2)).
+  - reflexivity.
+  - exact witness_wf_ptr1_4.
+  - exact witness_wf_int_2.
+  - unfold gamma_cc_val_u, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - unfold gamma_cc_val_u, gamma_cc_val, base_null; simpl.
+    left; reflexivity.
+  - vm_compute; split; discriminate.
+Qed.
+
+Example witness_compcert_val_sub_same_ptr_signed_sound :
+  gamma_cc_val_s witness_bm
+    (cv_sub_untyped_pointwise 1 (CVMap [(1, ISet [4])]) (CVMap [(1, ISet [1])]))
+    (Val.loword (Val.subl (Vptr 1%positive (Ptrofs.repr 4)) (Vptr 1%positive (Ptrofs.repr 1)))).
+Proof.
+  apply (compcert_val_sub_same_ptr_signed_sound 8 witness_bm
+           (CVMap [(1, ISet [4])]) (CVMap [(1, ISet [1])])
+           1%positive (Ptrofs.repr 4) (Ptrofs.repr 1)).
+  - reflexivity.
+  - exact witness_wf_ptr1_4.
+  - exact witness_wf_ptr1_1.
+  - unfold gamma_cc_val_s, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - unfold gamma_cc_val_s, gamma_cc_val, witness_bm; simpl.
+    split; [lia | left; reflexivity].
+  - vm_compute; split; discriminate.
+Qed.
+
+Example witness_compcert_val_cmplu_ptr_sound :
+  exists m b,
+    ctruth_agrees_bool
+      (cv_forward_comp_ptr (cc_to_crel Clt)
+         (CVMap [(witness_bm b, ISet [1])]) (CVMap [(witness_bm b, ISet [4])]))
+      true /\
+    Val.cmplu (Mem.valid_pointer m) Clt
+      (Vptr b (Ptrofs.repr 1)) (Vptr b (Ptrofs.repr 4)) = Some Vtrue.
+Proof.
+  destruct (Mem.alloc Mem.empty 0 8) as [m b] eqn:Halloc.
+  exists m, b.
+  assert (Hwf1 : wf_cval 8 (CVMap [(witness_bm b, ISet [1])])).
+  { split; [exact I |]. constructor; [| constructor].
+    unfold wf_cval_entry, witness_bm; simpl; repeat split; try (cbn; lia); intros; exact I. }
+  assert (Hwf4 : wf_cval 8 (CVMap [(witness_bm b, ISet [4])])).
+  { split; [exact I |]. constructor; [| constructor].
+    unfold wf_cval_entry, witness_bm; simpl; repeat split; try (cbn; lia); intros; exact I. }
+  assert (Hv1 : Mem.valid_pointer m b 1 = true).
+  { apply Mem.valid_pointer_nonempty_perm.
+    eapply Mem.perm_implies; [eapply Mem.perm_alloc_2; [exact Halloc | lia] | constructor]. }
+  assert (Hv4 : Mem.valid_pointer m b 4 = true).
+  { apply Mem.valid_pointer_nonempty_perm.
+    eapply Mem.perm_implies; [eapply Mem.perm_alloc_2; [exact Halloc | lia] | constructor]. }
+  assert (Hcmp : Val.cmplu_bool (Mem.valid_pointer m) Clt
+                   (Vptr b (Ptrofs.repr 1)) (Vptr b (Ptrofs.repr 4)) = Some true).
+  { unfold Val.cmplu_bool; simpl.
+    rewrite dec_eq_true.
+    change (Ptrofs.unsigned (Ptrofs.repr 1)) with 1.
+    change (Ptrofs.unsigned (Ptrofs.repr 4)) with 4.
+    rewrite Hv1, Hv4. reflexivity. }
+  pose proof (compcert_val_cmplu_ptr_sound 8 witness_bm m Clt
+                (CVMap [(witness_bm b, ISet [1])]) (CVMap [(witness_bm b, ISet [4])])
+                b (Ptrofs.repr 1) b (Ptrofs.repr 4) true
+                witness_bm_wf Hwf1 Hwf4) as Hthm.
+  destruct Hthm as [Hag Hval].
+  - unfold gamma_cc_val_u, gamma_cc_val, witness_bm; simpl.
+    rewrite Pos.eqb_refl. split; [lia | left; reflexivity].
+  - unfold gamma_cc_val_u, gamma_cc_val, witness_bm; simpl.
+    rewrite Pos.eqb_refl. split; [lia | left; reflexivity].
+  - exact Hcmp.
+  - split; [exact Hag |].
+    assert (Hct : cv_forward_comp_ptr (cc_to_crel Clt)
+                    (CVMap [(witness_bm b, ISet [1])]) (CVMap [(witness_bm b, ISet [4])]) = CTTrue).
+    { unfold cv_forward_comp_ptr, witness_bm.
+      assert (Hp : (0 <? Z.pos b) = true) by (apply Z.ltb_lt; lia).
+      rewrite Hp, Z.eqb_refl. reflexivity. }
+    rewrite Hct in Hval. exact Hval.
 Qed.

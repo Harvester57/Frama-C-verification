@@ -1006,3 +1006,49 @@ Proof.
          [simpl; split; [lia | apply cong_diff_mod_zero with rem; assumption]
          | simpl; rewrite Etr; exact Hcov].
 Qed.
+
+Theorem om_copy_slice_plan_zero : forall validity offsets,
+  validity <> VInvalid ->
+  offsets <> IExtBot ->
+  offsets <> IExtSet [] ->
+  om_copy_slice_plan validity offsets 0 = CopyEmpty.
+Proof.
+  intros validity offsets Hv Hbot Hnil.
+  unfold om_copy_slice_plan.
+  destruct validity; try (exfalso; apply Hv; reflexivity);
+  destruct offsets as [| [| x xs] | lo0 hi0 rem0 modu0];
+    try (exfalso; apply Hbot; reflexivity);
+    try (exfalso; apply Hnil; reflexivity);
+    reflexivity.
+Qed.
+
+Theorem om_paste_slice_plan_exact_flag :
+  forall plevel validity exact ssa size offsets e l lo hi modu,
+  (om_paste_slice_plan plevel validity exact ssa size offsets = PasteExactOffsets e l \/
+   om_paste_slice_plan plevel validity exact ssa size offsets = PasteExactStride e lo hi modu) ->
+  e = exact && negb (is_weak_validity validity).
+Proof.
+  intros plevel validity exact ssa size offsets e l lo hi modu H.
+  unfold om_paste_slice_plan in H.
+  destruct validity as [| | vlo vhi | vlo vkh vmh | vw vma vmxa];
+    [destruct H; discriminate | | | |].
+  all: destruct offsets as [| [| x xs] | lo_opt hi_opt rem modu0];
+    try (destruct H; discriminate).
+  all: destruct (size <? 0); try (destruct H; discriminate).
+  all: destruct (size =? 0); try (destruct H; discriminate).
+  all: destruct (trim_by_validity_ext _ size _) as [| tl | tr_lo tr_hi tr_m | tr_lo tr_hi];
+    try (destruct H; discriminate).
+  all: destruct (ssa && ival_ext_size_ok _ size);
+    try (destruct H; discriminate).
+  all: try (destruct H as [Heq | Heq]; [inversion Heq; reflexivity | discriminate]).
+  all: try (destruct (((tr_hi - tr_lo) / tr_m + 1) <=? plevel);
+            destruct H as [Heq | Heq]; try discriminate; inversion Heq; reflexivity).
+  all: try (destruct H; discriminate).
+  all: destruct (validity_bounds _) as [[vmin vmax] |];
+    try (destruct H; discriminate).
+  all: destruct (modu0 <=? 0); try (destruct H; discriminate).
+  all: destruct (round_down_mod _ rem modu0 <? round_up_mod _ rem modu0);
+    try (destruct H; discriminate).
+  all: destruct (((round_down_mod _ rem modu0 - round_up_mod _ rem modu0) / modu0 + 1) <=? plevel);
+    destruct H as [Heq | Heq]; try discriminate; inversion Heq; reflexivity.
+Qed.

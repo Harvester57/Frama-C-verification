@@ -419,6 +419,15 @@ Qed.
 Definition om_normalize_rem_modu {V : Type} (v_iso : V -> bool) (rem modu : Z) (v : V) : Z * Z :=
   if v_iso v then (0, 1) else (rem, modu).
 
+Theorem om_normalize_rem_modu_spec : forall {V : Type} (v_iso : V -> bool) rem modu (v : V),
+  (v_iso v = true -> om_normalize_rem_modu v_iso rem modu v = (0, 1)) /\
+  (v_iso v = false -> om_normalize_rem_modu v_iso rem modu v = (rem, modu)).
+Proof.
+  intros V v_iso rem modu v.
+  unfold om_normalize_rem_modu.
+  split; intros H; rewrite H; reflexivity.
+Qed.
+
 (** Mirrors [offsetmap.ml:1546-1558] [copy_one_node] parameter calculation. *)
 Definition om_copy_node_params (node_off node_max node_rem node_modu start size : Z)
   : Z * Z * Z :=

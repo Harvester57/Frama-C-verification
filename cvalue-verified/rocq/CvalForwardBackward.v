@@ -1089,6 +1089,24 @@ Definition valid_ptr_or_one_past (val : TrOffset.base_validity) (ofs : Z) : Prop
   | Some (lo, hi) => lo <= ofs <= hi
   end.
 
+Theorem valid_ptr_or_one_past_spec : forall val ofs,
+  valid_ptr_or_one_past val ofs <->
+  match val with
+  | VInvalid => Logic.False
+  | VEmpty => ofs = 0
+  | VKnown lo hi => lo <= ofs <= hi + 1
+  | VUnknown lo _ max_hi => lo <= ofs <= max_hi + 1
+  | VVariable _ _ max_alloc => 0 <= ofs <= max_alloc + 1
+  end.
+Proof.
+  intros [| | lo hi | lo kh mh | w ma mxa] ofs; unfold valid_ptr_or_one_past, valid_ptr_or_one_past_bounds.
+  - tauto.
+  - lia.
+  - destruct (Z.leb_spec lo (hi + 1)); lia.
+  - destruct (Z.leb_spec lo (mh + 1)); lia.
+  - destruct (Z.leb_spec 0 (mxa + 1)); lia.
+Qed.
+
 Definition P_comparable (env : base_env) (r : crel) (p : cval_conc * cval_conc) : Prop :=
   match fst p, snd p with
   | CCPtr b1 o1, CCPtr b2 o2 =>

@@ -116,6 +116,7 @@ Print Assumptions LocationsSpec.loc_enumerate_valid_bits_wf.
 Print Assumptions LocationsSpec.loc_enumerate_valid_bits_sound.
 Print Assumptions LocationsSpec.loc_enumerate_valid_bits_under_wf.
 Print Assumptions LocationsSpec.loc_enumerate_valid_bits_under_sound.
+Print Assumptions LocationsSpec.proj_size_top_zero.
 
 (* LocationsExt.v (24 theorems) *)
 Print Assumptions LocationsExt.addr_to_ext_wf.
@@ -197,6 +198,7 @@ Print Assumptions LmapBitwise.lmb_add_binding_loc_weak_sound.
 Print Assumptions LmapBitwise.lmb_add_binding_loc_exact_sound.
 Print Assumptions LmapBitwise.lmb_add_binding_loc_not_exact.
 Print Assumptions LmapBitwise.lmb_add_binding_loc_not_single.
+Print Assumptions LmapBitwise.lmb_loc_exact_spec.
 Print Assumptions LmapBitwise.bool_lat_laws.
 Print Assumptions LmapBitwise.bool_incl_refl.
 Print Assumptions LmapBitwise.bool_lmb_join_sound_l.
@@ -227,6 +229,12 @@ Print Assumptions LmapBitwiseExt.lmb_add_binding_base_step_sound.
 Print Assumptions LmapBitwiseExt.lmb_find_base_step_sound.
 Print Assumptions LmapBitwiseExt.lmb_top_bot_join_sound.
 Print Assumptions LmapBitwiseExt.lmb_top_bot_is_included_sound.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_is_bottom_spec.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_is_empty_spec.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_add_base_sound.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_remove_base_sound.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_filter_base_sound.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_map_sound.
 
 (* LmapModel.v (67 theorems) *)
 Print Assumptions LmapModel.gamma_model_ext.
@@ -319,6 +327,10 @@ Print Assumptions LmapParam.lm_copy_offsetmap_step_sound.
 Print Assumptions LmapParam.lm_add_binding_step_sound.
 Print Assumptions LmapParam.lm_paste_offsetmap_step_sound.
 Print Assumptions LmapParam.lm_paste_offsetmap_step_oob_preserves_bottom.
+Print Assumptions LmapParam.lm_paste_offsetmap_step_size_nonpos.
+Print Assumptions LmapParam.lm_finalize_binding_spec.
+Print Assumptions LmapParam.lm_remove_base_step_sound.
+Print Assumptions LmapParam.lm_filter_base_step_sound.
 Print Assumptions LmapParam.model_lmap_state_join_compat.
 Print Assumptions LmapParam.model_lmap_state_merge_compat.
 
@@ -367,6 +379,59 @@ Print Assumptions ModelApi.api_loc_enumerate_bits_ext_sound.
 Print Assumptions ModelApi.api_lm_paste_offsetmap_step_oob_bottom.
 Print Assumptions ModelApi.api_bo_add_binding_ival_sound.
 Print Assumptions ModelApi.api_lmb_join_base_step_sound.
+Print Assumptions ModelApi.api_z_link_under.
+Print Assumptions ModelApi.api_loc_valid_part_ext_sound.
+Print Assumptions ModelApi.api_loc_cardinal_zero_or_one_ext_sound.
+Print Assumptions ModelApi.api_loc_valid_cardinal_zero_or_one_ext_sound.
+Print Assumptions ModelApi.api_loc_filter_base_ext_sound.
+Print Assumptions ModelApi.api_loc_overlaps_ext_sound.
+Print Assumptions ModelApi.api_loc_enumerate_bits_under_ext_sound.
+Print Assumptions ModelApi.api_loc_enumerate_valid_bits_ext_sound.
+Print Assumptions ModelApi.api_loc_enumerate_valid_bits_under_ext_sound.
+Print Assumptions ModelApi.api_bo_create_get.
+Print Assumptions ModelApi.api_bo_map_get.
+Print Assumptions ModelApi.api_bo_find_itv_sound.
+Print Assumptions ModelApi.api_bo_find_iset_sound.
+Print Assumptions ModelApi.api_bo_add_iset_sound.
+Print Assumptions ModelApi.api_bo_join_sound.
+Print Assumptions ModelApi.api_bo_is_included_sound.
+Print Assumptions ModelApi.api_bo_is_single_interval_iff.
+Print Assumptions ModelApi.api_bo_single_interval_value_sound.
+Print Assumptions ModelApi.api_bo_is_same_value_sound.
+Print Assumptions ModelApi.api_lmb_loc_exact_spec.
+Print Assumptions ModelApi.api_lmb_is_included_base_step_sound.
+Print Assumptions ModelApi.api_lmb_add_binding_base_step_sound.
+Print Assumptions ModelApi.api_lmb_find_base_step_sound.
+Print Assumptions ModelApi.api_lmb_top_bot_is_bottom_spec.
+Print Assumptions ModelApi.api_lmb_top_bot_is_empty_spec.
+Print Assumptions ModelApi.api_lmb_top_bot_join_sound.
+Print Assumptions ModelApi.api_lmb_top_bot_is_included_sound.
+Print Assumptions ModelApi.api_lmb_top_bot_add_base_sound.
+Print Assumptions ModelApi.api_lmb_top_bot_remove_base_sound.
+Print Assumptions ModelApi.api_lmb_top_bot_filter_base_sound.
+Print Assumptions ModelApi.api_lmb_top_bot_map_sound.
+Print Assumptions ModelApi.api_lm_is_top_spec.
+Print Assumptions ModelApi.api_lm_is_reachable_spec.
+Print Assumptions ModelApi.api_lm_is_empty_map_spec.
+Print Assumptions ModelApi.api_lm_join_top_bot_sound.
+Print Assumptions ModelApi.api_lm_is_included_top_bot_sound.
+Print Assumptions ModelApi.api_lm_narrow_top_bot_sound.
+Print Assumptions ModelApi.api_lm_widen_top_bot_sound.
+Print Assumptions ModelApi.api_lm_merge_top_bot_sound.
+Print Assumptions ModelApi.api_lm_find_base_or_default_sound.
+Print Assumptions ModelApi.api_lm_decide_join_base_sound.
+Print Assumptions ModelApi.api_lm_decide_is_included_base_sound.
+Print Assumptions ModelApi.api_lm_decide_narrow_base_sound.
+Print Assumptions ModelApi.api_lm_decide_widen_base_sound.
+Print Assumptions ModelApi.api_lm_add_base_step_sound.
+Print Assumptions ModelApi.api_lm_remove_base_step_sound.
+Print Assumptions ModelApi.api_lm_filter_base_step_sound.
+Print Assumptions ModelApi.api_lm_find_step_sound.
+Print Assumptions ModelApi.api_lm_copy_offsetmap_step_sound.
+Print Assumptions ModelApi.api_lm_add_binding_step_sound.
+Print Assumptions ModelApi.api_lm_paste_offsetmap_step_sound.
+Print Assumptions ModelApi.api_lm_paste_offsetmap_step_size_nonpos.
+Print Assumptions ModelApi.api_lm_finalize_binding_spec.
 
 (* ModelCompCertBridge.v (28 theorems against upstream CompCert 3.18; the 7
    Mem.load corollaries compcert_load_*_m_find_sound may depend solely on the
@@ -551,132 +616,27 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 
+(** Frama-C-facing extraction: ONLY the 57 operations called by the verified
+    Frama-C fork (base.ml, cvalue.ml, locations.ml, offsetmap.ml, lmap.ml,
+    lmap_bitwise.ml). The full 167-operation differential harness surface is
+    extracted by ExtractDiff.v into model_diff_rocq.ml under identical
+    directives. *)
 Extraction "model_core_rocq.ml"
-  (* Single source of truth for the operation count *)
-  ModelApi.api_exported_ops
-  (* Memory_zone / Locations.Zone: 23 operations *)
-  ModelApi.api_bs_union
-  ModelApi.api_bs_inter
-  ModelApi.api_bs_included
-  ModelApi.api_bs_intersects
-  ModelApi.api_z_bottom
-  ModelApi.api_z_top
-  ModelApi.api_z_is_bottom
-  ModelApi.api_z_is_top
-  ModelApi.api_z_inject
-  ModelApi.api_z_add
-  ModelApi.api_z_find
-  ModelApi.api_z_mem_base
-  ModelApi.api_z_get_bases
-  ModelApi.api_z_of_bases
-  ModelApi.api_z_is_included
-  ModelApi.api_z_join
-  ModelApi.api_z_narrow
-  ModelApi.api_z_diff
-  ModelApi.api_z_intersects
-  ModelApi.api_valid_itvs
-  ModelApi.api_z_valid_intersects
-  ModelApi.api_z_filter_base
-  ModelApi.api_z_link
-  (* Addresses.Bits / Locations: 29 operations *)
-  ModelApi.api_ab_bottom
-  ModelApi.api_ab_top
-  ModelApi.api_ab_inject
-  ModelApi.api_ab_add
-  ModelApi.api_ab_filter_base
-  ModelApi.api_ab_cardinal_zero_or_one
-  ModelApi.api_ab_map_ival
-  ModelApi.api_ab_of_bytes
-  ModelApi.api_ab_to_bytes
-  ModelApi.api_ab_to_bytes_under
-  ModelApi.api_ab_intersects
+  (* Base validity (1 op: base.ml) *)
   ModelApi.api_offset_for_validity
-  ModelApi.api_valid_offset
-  ModelApi.api_offset_is_in_validity
-  ModelApi.api_is_valid_offset
-  ModelApi.api_loc_bottom
-  ModelApi.api_loc_top
-  ModelApi.api_loc_make
-  ModelApi.api_loc_addr_bytes
-  ModelApi.api_loc_is_valid
-  ModelApi.api_loc_valid_part
-  ModelApi.api_loc_cardinal_zero_or_one
-  ModelApi.api_loc_valid_cardinal_zero_or_one
-  ModelApi.api_loc_filter_base
-  ModelApi.api_loc_overlaps
-  ModelApi.api_loc_enumerate_bits
-  ModelApi.api_loc_enumerate_bits_under
-  ModelApi.api_loc_enumerate_valid_bits
-  ModelApi.api_loc_enumerate_valid_bits_under
-  (* Lmap_bitwise: 35 operations *)
+  (* Cvalue default offsetmap (1 op: cvalue.ml) *)
+  ModelTypes.default_offsetmap
+  (* Offsetmap.Make_bitwise core ops (7 ops: offsetmap.ml, lmap_bitwise.ml) *)
   ModelApi.api_bo_create
-  ModelApi.api_bo_get
   ModelApi.api_bo_map
-  ModelApi.api_bo_add
   ModelApi.api_bo_find_itv
-  ModelApi.api_bo_join_all
   ModelApi.api_bo_find_iset
   ModelApi.api_bo_add_iset
   ModelApi.api_bo_join
   ModelApi.api_bo_is_included
-  ModelApi.api_bo_is_default
-  ModelApi.api_bo_canon
-  ModelApi.api_lmb_bottom
-  ModelApi.api_lmb_top
-  ModelApi.api_lmb_empty
-  ModelApi.api_lmb_is_bottom
-  ModelApi.api_lmb_is_empty
-  ModelApi.api_lmb_default_bo
-  ModelApi.api_lmb_find_bo
-  ModelApi.api_lmb_get
-  ModelApi.api_zone_memb
-  ModelApi.api_lmb_add_binding
-  ModelApi.api_lmb_find
-  ModelApi.api_lmb_join
-  ModelApi.api_lmb_is_included
-  ModelApi.api_lmb_add_base
-  ModelApi.api_lmb_remove_base
-  ModelApi.api_lmb_filter_base
-  ModelApi.api_lmb_map
-  ModelApi.api_loc_memb
-  ModelApi.api_loc_zone
-  ModelApi.api_loc_is_single
+  (* Lmap_bitwise location exactness (1 op: lmap_bitwise.ml) *)
   ModelApi.api_lmb_loc_exact
-  ModelApi.api_lmb_add_binding_loc
-  ModelApi.api_bool_lat_ops
-  (* Lmap / Cvalue.Model: 29 operations *)
-  ModelApi.api_model_plevel
-  ModelApi.api_vou_make_initialized
-  ModelApi.api_m_bottom
-  ModelApi.api_m_top
-  ModelApi.api_m_empty
-  ModelApi.api_m_is_reachable
-  ModelApi.api_m_is_top
-  ModelApi.api_m_is_empty
-  ModelApi.api_m_find_base
-  ModelApi.api_m_find_base_or_default
-  ModelApi.api_m_join
-  ModelApi.api_m_widen
-  ModelApi.api_m_is_included
-  ModelApi.api_m_narrow
-  ModelApi.api_m_merge
-  ModelApi.api_m_add_base
-  ModelApi.api_m_add_base_value
-  ModelApi.api_m_remove_base
-  ModelApi.api_m_filter_base
-  ModelApi.api_m_remove_variables
-  ModelApi.api_m_replace_base
-  ModelApi.api_m_find_indeterminate
-  ModelApi.api_m_find
-  ModelApi.api_m_add_indeterminate_binding
-  ModelApi.api_m_add_binding
-  ModelApi.api_m_reduce_indeterminate_binding
-  ModelApi.api_m_reduce_previous_binding
-  ModelApi.api_m_copy_offsetmap
-  ModelApi.api_m_paste_offsetmap
-  (* Wave 2 LocationsExt: 12 operations *)
-  ModelApi.api_addr_to_ext
-  ModelApi.api_loc_to_ext
+  (* Wave 2 LocationsExt (10 ops: locations.ml) *)
   ModelApi.api_loc_is_valid_ext
   ModelApi.api_loc_valid_part_ext
   ModelApi.api_loc_cardinal_zero_or_one_ext
@@ -687,9 +647,8 @@ Extraction "model_core_rocq.ml"
   ModelApi.api_loc_enumerate_bits_under_ext
   ModelApi.api_loc_enumerate_valid_bits_ext
   ModelApi.api_loc_enumerate_valid_bits_under_ext
-  (* Wave 2 Parametric Lmap.Make_LOffset: 22 operations *)
+  (* Wave 2 Parametric Lmap.Make_LOffset (21 ops: lmap.ml) *)
   ModelApi.api_lm_is_top
-  ModelApi.api_lm_is_bottom
   ModelApi.api_lm_is_reachable
   ModelApi.api_lm_is_empty_map
   ModelApi.api_lm_join_top_bot
@@ -710,7 +669,7 @@ Extraction "model_core_rocq.ml"
   ModelApi.api_lm_add_binding_step
   ModelApi.api_lm_paste_offsetmap_step
   ModelApi.api_lm_finalize_binding
-  (* Wave 2 Lmap_bitwise & Offsetmap.Make_bitwise: 16 operations *)
+  (* Wave 2 Lmap_bitwise & Offsetmap.Make_bitwise (16 ops: offsetmap.ml, lmap_bitwise.ml) *)
   ModelApi.api_bo_add_binding_ival
   ModelApi.api_bo_is_single_interval
   ModelApi.api_bo_single_interval_value

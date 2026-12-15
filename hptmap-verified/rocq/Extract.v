@@ -57,6 +57,7 @@ Print Assumptions HptCombine.pt_merge_hc_spec.
 Print Assumptions HptCombine.pt_join_hc_spec.
 Print Assumptions HptCombine.wf_pt_join.
 Print Assumptions HptCombine.pt_find_join.
+Print Assumptions HptCombine.pt_generic_join_hc_spec.
 Print Assumptions HptCombine.pt_inter_hc_spec.
 Print Assumptions HptCombine.wf_pt_inter.
 Print Assumptions HptCombine.pt_find_inter.
@@ -141,6 +142,8 @@ Print Assumptions NegativeWitnesses.companion_hptmap_initial_values_values.
 Print Assumptions NegativeWitnesses.refute_buggy_hptmap_pretty_prefix.
 Print Assumptions NegativeWitnesses.fixed_hptmap_prefix_match_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_hptmap_pretty_prefix_values.
+Print Assumptions NegativeWitnesses.pt_comp_prefixes_match_iff.
+Print Assumptions NegativeWitnesses.pt_comp_prefixes_self.
 (* AUDIT_END *)
 
 Extraction Language OCaml.

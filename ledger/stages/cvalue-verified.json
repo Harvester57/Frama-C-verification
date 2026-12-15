@@ -1,7 +1,9 @@
 {
  "audit_document": "cvalue-verified/TCB_AUDIT.md",
  "core": "Cvalue_core",
- "differences_from_self_report": [],
+ "differences_from_self_report": [
+  "extraction roots 91 vs self-reported exported_operations_count 165"
+ ],
  "dir": "cvalue-verified",
  "dropin": {
   "extracted_modules": [
@@ -27,33 +29,22 @@
    "cvalue-verified/rocq/extracted/cvalue_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [
-    "cv_of_ctruth",
-    "iv_bitwise_not",
-    "iv_cast_float_to_int",
-    "iv_cast_int_to_float_inverse",
-    "iv_cast_int_to_int",
-    "iv_inject_interval",
-    "iv_inject_range",
-    "iv_inject_singleton",
-    "iv_narrow",
-    "map_lookup"
-   ],
+   "called_not_exported": [],
    "classes": {
-    "A1": 12,
+    "A1": 0,
     "A2": 0,
-    "B": 54,
-    "C": 90,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "unmeasured": 9
+    "unmeasured": 91
    },
-   "counted_under_another_name": 10,
+   "counted_under_another_name": 0,
    "has_differential_report": true,
    "in_the_fork": true,
    "modules": [
     {
      "directory": "src/verified_cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 699,
      "functions_called": 78,
      "instrumented": true,
@@ -63,1287 +54,506 @@
     }
    ],
    "operations": {
-    "api_assume_aligned": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_assume_bounded": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_assume_comparable": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_assume_non_zero": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_assume_not_nan": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
     "api_assume_pointer": {
-     "calls": {
-      "analysis_default": 40,
-      "analysis_test_module": 229
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_backward_binop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
-    },
-    "api_backward_cast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_backward_unop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_add_untyped": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_add_untyped_under": {
-     "calls": {
-      "analysis_default": 61377,
-      "analysis_test_module": 119879,
-      "analysis_verified_domain": 500
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_add_untyped_v2": {
-     "calls": {
-      "analysis_default": 152518,
-      "analysis_test_module": 139246,
-      "analysis_verified_domain": 1376
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_all_values_v2": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_anisotropic_cast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_anisotropic_cast_v2": {
-     "calls": {
-      "analysis_default": 484493,
-      "analysis_test_module": 1001785,
-      "analysis_verified_domain": 7907
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_backward_comp_float32_left_false": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_backward_comp_float32_left_true": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_backward_comp_float64_left_false": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_backward_comp_float64_left_true": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_backward_comp_int_left": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_backward_comp_int_left_v2": {
-     "calls": {
-      "analysis_default": 54636,
-      "analysis_test_module": 93594,
-      "analysis_verified_domain": 1495
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_cv_backward_mult_int_left": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_bitwise_and": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_bitwise_and_v2": {
-     "calls": {
-      "analysis_default": 1495,
-      "analysis_test_module": 3541,
-      "analysis_verified_domain": 33
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_cv_bitwise_not": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_bitwise_or": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_bitwise_or_v2": {
-     "calls": {
-      "analysis_default": 507,
-      "analysis_test_module": 337,
-      "analysis_verified_domain": 21
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_cv_bitwise_xor": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_bitwise_xor_v2": {
-     "calls": {
-      "analysis_default": 388,
-      "analysis_test_module": 329,
-      "analysis_verified_domain": 3
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_bottom": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_cv_c_rem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_cardinal_zero_or_one": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_cardinal_zero_or_one_v2": {
-     "calls": {
-      "analysis_default": 2901861,
-      "analysis_test_module": 8909416,
-      "analysis_verified_domain": 42439
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_cast_int_to_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_cast_int_to_int_v2": {
-     "calls": {
-      "analysis_default": 157013,
-      "analysis_test_module": 617321,
-      "analysis_verified_domain": 1508
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_contains_non_zero": {
-     "calls": {
-      "analysis_default": 90088,
-      "analysis_test_module": 97768,
-      "analysis_verified_domain": 1161
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_contains_zero": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_contains_zero_v2": {
-     "calls": {
-      "analysis_default": 31117,
-      "analysis_test_module": 56324,
-      "analysis_verified_domain": 375
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_diff_if_one": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_div": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_extract_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_extract_bits_v2": {
-     "calls": {
-      "analysis_default": 23795,
-      "analysis_test_module": 199051,
-      "analysis_verified_domain": 8
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_filter_base": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_forward_comp_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_forward_comp_int_v2": {
-     "calls": {
-      "analysis_default": 177801,
-      "analysis_test_module": 539542,
-      "analysis_verified_domain": 3074
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_cv_inject_float32": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_inject_float64": {
-     "calls": {
-      "analysis_default": 38733,
-      "analysis_test_module": 934,
-      "analysis_verified_domain": 509
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_inject_int": {
-     "calls": {
-      "analysis_default": 653957,
-      "analysis_test_module": 1416604,
-      "analysis_verified_domain": 5466
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_inject_ival": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_inject_ptr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_intersects_v2": {
-     "calls": {
-      "analysis_default": 5755,
-      "analysis_test_module": 275,
-      "analysis_verified_domain": 12
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_is_arithmetic": {
-     "calls": {
-      "analysis_default": 10272,
-      "analysis_test_module": 353951
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_is_bottom": {
-     "calls": {
-      "analysis_default": 6207132,
-      "analysis_test_module": 13534351,
-      "analysis_verified_domain": 129895
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_is_isotropic": {
-     "calls": {
-      "analysis_default": 4056518,
-      "analysis_test_module": 12782380,
-      "analysis_verified_domain": 60336
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_may_reach": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_merge_distinct_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_merge_distinct_bits_v2": {
-     "calls": {
-      "analysis_default": 39703,
-      "analysis_test_module": 244325,
-      "analysis_verified_domain": 10
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_merge_neutral_element": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_cv_mul": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_reinterpret_as_int_v2": {
-     "calls": {
-      "analysis_default": 848801,
-      "analysis_test_module": 5566922,
-      "analysis_verified_domain": 12138
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_cv_remove_escaping_locals": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_replace_base": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_shift_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_shift_bits_v2": {
-     "calls": {
-      "analysis_default": 39703,
-      "analysis_test_module": 244325,
-      "analysis_verified_domain": 10
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "api_cv_shift_left": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_shift_right": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_singleton_zero": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_cv_sub_untyped_pointwise": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_cv_sub_untyped_pointwise_v2": {
-     "calls": {
-      "analysis_default": 1631,
-      "analysis_test_module": 78,
-      "analysis_verified_domain": 4
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_cv_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_cv_top_int": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_cv_topify_with_origin": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cv_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_forward_binop_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_forward_binop_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_forward_cast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_forward_unop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_abs": {
-     "calls": {
-      "analysis_default": 50
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_add_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_add_int_v2": {
-     "calls": {
-      "analysis_default": 537064,
-      "analysis_test_module": 5414224,
-      "analysis_verified_domain": 7642
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_add_singleton": {
-     "calls": {
-      "analysis_default": 41388,
-      "analysis_test_module": 141,
-      "analysis_verified_domain": 18
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_add_under": {
-     "calls": {
-      "analysis_default": 435847,
-      "analysis_test_module": 5370791,
-      "analysis_verified_domain": 6210
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_all_values": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_backward_comp_int_left": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_backward_comp_int_left_full": {
-     "calls": {
-      "analysis_default": 61367,
-      "analysis_test_module": 18031,
-      "analysis_verified_domain": 74
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_backward_mult_int_left": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_bitwise_and": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_bitwise_and_precise": {
-     "calls": {
-      "analysis_test_module": 5
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_bitwise_not": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_bitwise_or": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_bitwise_or_precise": {
-     "calls": {
-      "analysis_test_module": 4
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_bitwise_xor": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_bitwise_xor_precise": {
-     "calls": {
-      "analysis_test_module": 4
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_bottom": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_iv_c_rem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_c_rem_v2": {
-     "calls": {
-      "analysis_default": 1909,
-      "analysis_test_module": 317
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_cardinal": {
-     "calls": {
-      "analysis_default": 497160,
-      "analysis_test_module": 580308,
-      "analysis_verified_domain": 1916
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_cardinal_zero_or_one": {
-     "calls": {
-      "analysis_default": 9493130,
-      "analysis_test_module": 26085833,
-      "analysis_verified_domain": 153716
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_cardinal_zero_or_one"
-     ],
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_cast_float_to_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_cast_float_to_int_inverse": {
-     "calls": {
-      "analysis_default": 82
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_cast_float_to_int_inverse"
-     ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_iv_cast_int_to_float": {
-     "calls": {
-      "analysis_default": 1584,
-      "analysis_test_module": 2,
-      "analysis_verified_domain": 16
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_cast_int_to_float"
-     ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_iv_cast_int_to_float_inverse": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_cast_int_to_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_complement_under": {
-     "calls": {
-      "analysis_default": 7,
-      "analysis_test_module": 5
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_contains_non_zero": {
-     "calls": {
-      "analysis_default": 3392,
-      "analysis_test_module": 70,
-      "analysis_verified_domain": 60
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_contains_non_zero"
-     ],
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_contains_zero": {
-     "calls": {
-      "analysis_default": 11586,
-      "analysis_test_module": 47239,
-      "analysis_verified_domain": 76
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_contains_zero"
-     ],
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_create_all_values": {
-     "calls": {
-      "analysis_default": 501,
-      "analysis_test_module": 116
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_diff": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_diff_if_one": {
-     "calls": {
-      "analysis_default": 6689,
-      "analysis_test_module": 10306,
-      "analysis_verified_domain": 288
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_div": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_div_v2": {
-     "calls": {
-      "analysis_default": 1419,
-      "analysis_test_module": 816
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_ediv_v2": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_extract_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_forward_comp_int": {
-     "calls": {
-      "analysis_default": 884349,
-      "analysis_test_module": 1081418,
-      "analysis_verified_domain": 9160
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_forward_comp_int"
-     ],
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_inject_float32": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_inject_float64": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_inject_interval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_inject_range": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_inject_set": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_inject_singleton": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_intersects": {
-     "calls": {
-      "analysis_default": 143828,
-      "analysis_test_module": 112433,
-      "analysis_verified_domain": 294
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_is_bottom": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_is_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_is_included": {
-     "calls": {
-      "analysis_default": 151674,
-      "analysis_test_module": 209404,
-      "analysis_verified_domain": 14508
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_is_included"
-     ],
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_is_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_is_zero": {
-     "calls": {
-      "analysis_default": 29086,
-      "analysis_test_module": 6732,
-      "analysis_verified_domain": 1015
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_is_zero"
-     ],
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_iv_join_int_v2": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_join_v2": {
-     "calls": {
-      "analysis_default": 1595769,
-      "analysis_test_module": 1558676,
-      "analysis_verified_domain": 12078
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1); 1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_link": {
-     "calls": {
-      "analysis_default": 82,
-      "analysis_test_module": 5
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_mul": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_mul_v2": {
-     "calls": {
-      "analysis_default": 10880,
-      "analysis_test_module": 3526,
-      "analysis_verified_domain": 32
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_neg": {
-     "calls": {
-      "analysis_default": 66745,
-      "analysis_test_module": 9361,
-      "analysis_verified_domain": 12
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_one": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_iv_project_small_set": {
-     "calls": {
-      "analysis_default": 18948354,
-      "analysis_test_module": 54852271,
-      "analysis_verified_domain": 307254
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_project_small_set"
-     ],
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_reinterpret_as_float": {
-     "calls": {
-      "analysis_default": 8382,
-      "analysis_test_module": 406,
-      "analysis_verified_domain": 34
-     },
-     "class": "B",
-     "counted_under": [
-      "iv_reinterpret_as_float"
-     ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_iv_reinterpret_as_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_scale": {
-     "calls": {
-      "analysis_default": 666128,
-      "analysis_test_module": 3965806,
-      "analysis_verified_domain": 4887
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1); 1 of 2 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_scale_div": {
-     "calls": {
-      "analysis_default": 84640,
-      "analysis_test_module": 484933,
-      "analysis_verified_domain": 1070
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_scale_div_under": {
-     "calls": {
-      "analysis_default": 2579,
-      "analysis_test_module": 13555,
-      "analysis_verified_domain": 17
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_scale_rem": {
-     "calls": {
-      "analysis_default": 46838,
-      "analysis_test_module": 18956,
-      "analysis_verified_domain": 80
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_shift_left": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_shift_left_v2": {
-     "calls": {
-      "analysis_default": 498,
-      "analysis_test_module": 74,
-      "analysis_verified_domain": 13
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_shift_right": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_shift_right_v2": {
-     "calls": {
-      "analysis_default": 249,
-      "analysis_test_module": 788,
-      "analysis_verified_domain": 14
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_sub_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_sub_int_v2": {
-     "calls": {
-      "analysis_default": 43286,
-      "analysis_test_module": 2435,
-      "analysis_verified_domain": 18
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_subdivide": {
-     "calls": {
-      "analysis_default": 624
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1)"
-    },
-    "api_iv_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_iv_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_iv_widen_full": {
-     "calls": {
-      "analysis_default": 1715,
-      "analysis_test_module": 389,
-      "analysis_verified_domain": 34
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: shadowed_binding (1); 1 of 1 calling values have a result not derived from it"
-    },
-    "api_iv_zero": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_cardinal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_cardinal_zero_or_one": {
-     "calls": {
-      "analysis_default": 172261,
-      "analysis_test_module": 4899,
-      "analysis_verified_domain": 1943
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_extract_bits_v2": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_intersects_v2": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_narrow_full": {
-     "calls": {
-      "analysis_default": 4,
-      "analysis_verified_domain": 17
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_reinterpret_as_int_v2": {
-     "calls": {
-      "analysis_test_module": 218
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ival_subdivide": {
-     "calls": {
-      "analysis_default": 1938
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_reinterpret": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "base_null": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_rewrap_integer": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "cv_of_ctruth": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_bitwise_not": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_cardinal_zero_or_one": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_cast_float_to_int": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_cast_float_to_int_inverse": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_cast_int_to_float": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_cast_int_to_float_inverse": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_cast_int_to_int": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_contains_non_zero": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_contains_zero": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_forward_comp_int": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_inject_interval": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_inject_range": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_inject_singleton": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_is_included": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_is_zero": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_narrow": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_project_small_set": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_reinterpret_as_float": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "iv_top": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "map_lookup": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
-   "single_input": 1,
-   "stale": false,
+   "single_input": 0,
+   "stale": true,
    "upstream_models_called": []
   },
-  "roots": 165,
+  "roots": 91,
   "roots_not_in_interface": [],
   "source": [
    "cvalue-verified/rocq/Extract.v"
   ],
   "stage_operations": [
+   "base_null",
+   "map_lookup",
+   "cv_of_ctruth",
+   "iv_top",
+   "iv_inject_singleton",
+   "iv_inject_range",
+   "iv_inject_interval",
+   "iv_is_zero",
+   "iv_contains_zero",
+   "iv_contains_non_zero",
+   "iv_cardinal_zero_or_one",
+   "iv_project_small_set",
+   "iv_is_included",
+   "iv_narrow",
+   "iv_cast_int_to_int",
+   "iv_bitwise_not",
+   "iv_forward_comp_int",
+   "iv_reinterpret_as_float",
+   "iv_cast_float_to_int",
+   "iv_cast_int_to_float",
+   "iv_cast_float_to_int_inverse",
+   "iv_cast_int_to_float_inverse",
    "api_iv_bottom",
-   "api_iv_zero",
-   "api_iv_one",
-   "api_iv_top",
-   "api_iv_inject_singleton",
-   "api_iv_inject_set",
-   "api_iv_inject_range",
-   "api_iv_inject_interval",
-   "api_iv_inject_float32",
-   "api_iv_inject_float64",
-   "api_iv_is_bottom",
-   "api_iv_is_zero",
-   "api_iv_is_int",
-   "api_iv_is_float",
-   "api_iv_contains_zero",
-   "api_iv_contains_non_zero",
-   "api_iv_cardinal_zero_or_one",
-   "api_iv_project_small_set",
-   "api_iv_is_included",
-   "api_iv_join",
-   "api_iv_narrow",
-   "api_iv_widen",
-   "api_iv_add_int",
-   "api_iv_sub_int",
-   "api_iv_mul",
-   "api_iv_div",
-   "api_iv_c_rem",
-   "api_iv_cast_int_to_int",
-   "api_iv_bitwise_and",
-   "api_iv_bitwise_or",
-   "api_iv_bitwise_xor",
-   "api_iv_bitwise_not",
-   "api_iv_shift_left",
-   "api_iv_shift_right",
-   "api_iv_forward_comp_int",
-   "api_iv_backward_comp_int_left",
-   "api_iv_backward_mult_int_left",
-   "api_iv_reinterpret_as_float",
-   "api_iv_reinterpret_as_int",
-   "api_iv_cast_float_to_int",
-   "api_iv_cast_int_to_float",
-   "api_iv_cast_float_to_int_inverse",
-   "api_iv_cast_int_to_float_inverse",
    "api_cv_bottom",
-   "api_cv_top",
-   "api_cv_top_int",
-   "api_cv_singleton_zero",
    "api_cv_inject_int",
-   "api_cv_inject_ival",
-   "api_cv_inject_float32",
    "api_cv_inject_float64",
-   "api_cv_inject_ptr",
    "api_cv_is_bottom",
    "api_cv_is_arithmetic",
    "api_cv_is_isotropic",
-   "api_cv_contains_zero",
    "api_cv_contains_non_zero",
-   "api_cv_cardinal_zero_or_one",
-   "api_cv_may_reach",
-   "api_cv_topify_with_origin",
-   "api_cv_filter_base",
-   "api_cv_remove_escaping_locals",
-   "api_cv_replace_base",
-   "api_cv_is_included",
-   "api_cv_join",
-   "api_cv_narrow",
-   "api_cv_widen",
-   "api_cv_anisotropic_cast",
-   "api_cv_extract_bits",
-   "api_cv_shift_bits",
    "api_cv_merge_neutral_element",
-   "api_cv_merge_distinct_bits",
-   "api_cv_add_untyped",
-   "api_cv_sub_untyped_pointwise",
-   "api_cv_cast_int_to_int",
-   "api_cv_mul",
-   "api_cv_div",
-   "api_cv_c_rem",
-   "api_cv_shift_left",
-   "api_cv_shift_right",
-   "api_cv_bitwise_and",
-   "api_cv_bitwise_or",
-   "api_cv_bitwise_xor",
-   "api_cv_bitwise_not",
-   "api_cv_forward_comp_int",
-   "api_cv_backward_comp_int_left",
-   "api_cv_backward_comp_float32_left_true",
-   "api_cv_backward_comp_float32_left_false",
-   "api_cv_backward_comp_float64_left_true",
-   "api_cv_backward_comp_float64_left_false",
-   "api_cv_backward_mult_int_left",
-   "api_assume_non_zero",
-   "api_assume_bounded",
-   "api_assume_not_nan",
    "api_assume_pointer",
-   "api_assume_aligned",
-   "api_assume_comparable",
-   "api_forward_unop",
-   "api_forward_binop_int",
-   "api_forward_binop_float",
-   "api_forward_cast",
-   "api_rewrap_integer",
-   "api_reinterpret",
-   "api_backward_unop",
    "api_backward_binop",
-   "api_backward_cast",
    "api_iv_join_v2",
-   "api_iv_join_int_v2",
    "api_iv_diff_if_one",
    "api_iv_diff",
    "api_iv_backward_comp_int_left_full",
@@ -1415,17 +625,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 587,
+  "audited": 667,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 497,
+  "closed": 576,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "cvalue-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": null,
-  "stdlib_reals_only": 90,
-  "theorems_reported": 587,
+  "stdlib_reals_only": 91,
+  "theorems_reported": 667,
   "unexpected": 0
  },
  "replay": {
@@ -1437,7 +647,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "proof": {
    "images": {
@@ -1445,7 +655,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   }
  },
  "scope": {
@@ -1503,12 +713,12 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 497,
+  "closed_under_global_context_count": 576,
   "exported_operations_count": 165,
-  "lemma_count": 305,
+  "lemma_count": 310,
   "path": "cvalue-verified/rocq/rocq_report.json",
-  "stdlib_reals_only_count": 90,
-  "theorem_count": 587
+  "stdlib_reals_only_count": 91,
+  "theorem_count": 667
  },
  "shims": [
   {
@@ -1535,20 +745,21 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 305,
-   "Theorem": 587
+   "Example": 7,
+   "Lemma": 310,
+   "Theorem": 667
   },
   "ended_by": {
-   "Qed": 892
+   "Qed": 984
   },
-  "files": 17,
-  "lines": 24750,
-  "no_quantifier_or_binder": 38,
+  "files": 18,
+  "lines": 26282,
+  "no_quantifier_or_binder": 49,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 892
+  "total": 984
  }
 }

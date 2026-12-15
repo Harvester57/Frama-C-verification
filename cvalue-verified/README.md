@@ -11,9 +11,9 @@
 > - The origin of an imprecise value is one integer tag; the type does not distinguish kinds of origin. (`origin` in [`CvalTypes.v`](./rocq/CvalTypes.v))
 > - The type descriptor has integer, float and pointer cases; struct, union, array and function types have no constructor. (`ctype` in [`CvalTypes.v`](./rocq/CvalTypes.v))
 >
-> **Operations:** `165` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `12` class A1, `54` class B, `90` class C; `9` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `1` of the operations that analyses call received the same arguments in every counted call. Analyses also call `10` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `91` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -89,6 +89,18 @@ Differential fuzzing against live Frama-C `34.0~beta` (`Frama_c_kernel.{Ival, Fv
 7. **`bug_cvalue_forward_binop_int_float` (`ival.ml:424`, fatal crash):** `Cvalue_forward.forward_binop_int` crashes with `Assert_failure` on type-punned `Ival.Float ({1.0})` in `PlusA`/`MinusA`/`Div`, whereas `Cvalue_core` returns sound `CVTop({},org=0)`.
 8. **`bug_cvalue_backward_binop_float` (`cvalue_backward.ml:351`, fatal crash):** `Cvalue_backward.backward_binop` crashes with `Assert_failure` on type-punned `Ival.Float` `res_value` in `Eq`/`Ne`/`Lt`/`Le` (and `PlusA`/`MinusA`/`Mod`), whereas `Cvalue_core` returns sound unreduced operands.
 9. **`bug_ival_widen_int_float` (`ival.ml:140`, fatal crash across `14` sweep cases):** `Ival.widen` crashes with `Assert_failure` when widening a non-zero integer `Ival` against an `Ival.Float`, whereas `Cvalue_core` returns `None` cleanly.
+
+---
+
+## What Frama-C Links and What the Harness Links
+
+The verified fork links `cvalue_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the Frama-C-facing operations called by `int_val.ml`, `ival.ml`, `cvalue.ml`, `cvalue_forward.ml`, and `cvalue_backward.ml`. The differential harness links `cvalue_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under the same directives. [`./rocq/verify.sh`](./rocq/verify.sh) verifies that both drivers use identical extraction directives and that every definition block of `cvalue_core_rocq.{ml,mli}` appears verbatim in `cvalue_diff_rocq.{ml,mli}`.
+
+The remaining native paths in the fork's `Cvalue_core` adapters are named limitations dictated by upstream Frama-C contracts or performance invariants:
+- `int_val.ml` (`join`, `narrow`, `widen`) and `ival.ml` (`narrow`): physical-equality (`==`) or structural-equality shortcuts taken before converting to the core representation.
+- `cvalue.ml` (`anisotropic_cast`, `diff_if_one`, `forward_comp_int`, `backward_comp_int_left`): the `is_isotropic` fast path in `anisotropic_cast` and upstream weak-base / multi-value cardinality guards (`has_weak_base`, `not (cardinal_zero_or_one ...)`), because `Cvalue_core`'s `cval` value map does not carry Frama-C base weakness flags.
+- `ival.ml` (`cardinal`, `cardinal_zero_or_one`, `subdivide`, `intersects`, `narrow`, `sub_int`, `extract_bits`, `cast_float_to_int`, `cast_float_to_int_inverse`, `cast_int_to_float`, `cast_int_to_float_inverse`, `reinterpret_as_float`): `Bottom` and `Int -> Int_val.*` fast paths (where `Int_val.*` itself delegates directly to `Cvalue_core_rocq` using `Int_set.inject_list` without `O(k^2)` list rebuilding), plus untyped `Ival.top`, `Fval.Real` / `Fval.Long_Double` / `Cil_types.FLongDouble`, and exact-integer range guards handled outside the binary32/binary64 `Cvalue_core` float paths.
+- `cvalue_forward.ml` (`decode_assume_pointer_null`): pure result decoder calling `Cvalue_core_rocq.map_lookup` on the `TUnknown (CVMap m)` arm.
 
 ---
 

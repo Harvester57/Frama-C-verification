@@ -413,3 +413,31 @@ Proof.
     try reflexivity.
   destruct (size <=? 0); reflexivity.
 Qed.
+
+Theorem vou_flags_uninitialized_proj :
+  vou_flags_uninitialized = vou_flags vou_uninitialized.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem vou_flags_uninitialized_sound : forall w cw,
+  (forall k, 0 <= k < w -> cw k = CB_uninit) ->
+  gamma_flags_word w vou_flags_uninitialized cw.
+Proof.
+  intros w cw H k Hk.
+  rewrite H by exact Hk.
+  reflexivity.
+Qed.
+
+Theorem vou_flags_top_proj :
+  vou_flags_top = vou_flags vou_top.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem vou_flags_top_sound : forall w cw,
+  gamma_flags_word w vou_flags_top cw.
+Proof.
+  intros w cw k _.
+  destruct (cw k); [exact I | reflexivity | reflexivity].
+Qed.

@@ -1753,31 +1753,20 @@
       "CvalApi.api_forward_binop_int_sound",
       "CvalForwardBackward.forward_binop_int_sound_int"
      ],
-     "line": 1777,
+     "line": 1795,
      "name": "eval_binop_int_cond"
-    },
-    {
-     "about_the_conclusion": false,
-     "audited_statements_assuming": 1,
-     "defined_by": "Definition",
-     "file": "rocq/CvalCompCertBridge.v",
-     "first": [
-      "CvalCompCertBridge.compcert_val_cmpu_ptr_sound"
-     ],
-     "line": 33,
-     "name": "wf_block_map"
     }
    ],
-   "audited_statements_found": 587,
-   "audited_statements_named": 590,
-   "closed_statements": 38,
+   "audited_statements_found": 667,
+   "audited_statements_named": 670,
+   "closed_statements": 49,
    "core": "Cvalue_core",
    "default_true_branches": {},
    "default_true_branches_cleared_by_rule": [],
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 892,
+   "statements": 984,
    "tautological_clauses": []
   },
   "domain-product-verified": {
@@ -3434,8 +3423,8 @@
   },
   "fval-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 203,
-   "audited_statements_named": 206,
+   "audited_statements_found": 226,
+   "audited_statements_named": 229,
    "closed_statements": 5,
    "core": "Fval_core",
    "default_true_branches": {
@@ -3474,7 +3463,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 491,
+   "statements": 514,
    "tautological_clauses": []
   },
   "gauges-verified": {
@@ -3814,8 +3803,8 @@
   },
   "hptmap-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 130,
-   "audited_statements_named": 135,
+   "audited_statements_found": 133,
+   "audited_statements_named": 138,
    "closed_statements": 12,
    "core": "Hptmap_core",
    "default_true_branches": {
@@ -4120,7 +4109,7 @@
      "statements": 4
     }
    ],
-   "statements": 191,
+   "statements": 194,
    "tautological_clauses": []
   },
   "init-scoping-verified": {
@@ -4404,8 +4393,8 @@
   },
   "ival-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 176,
-   "audited_statements_named": 177,
+   "audited_statements_found": 178,
+   "audited_statements_named": 179,
    "closed_statements": 26,
    "core": "Ival_core",
    "default_true_branches": {
@@ -4425,7 +4414,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 368,
+   "statements": 370,
    "tautological_clauses": []
   },
   "kernel-spec-verified": {
@@ -5464,9 +5453,9 @@
   },
   "model-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 405,
-   "audited_statements_named": 408,
-   "closed_statements": 64,
+   "audited_statements_found": 470,
+   "audited_statements_named": 473,
+   "closed_statements": 65,
    "core": "Model_core",
    "default_true_branches": {
     "concluded:absent": 2,
@@ -5636,7 +5625,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 808,
+   "statements": 873,
    "tautological_clauses": []
   },
   "mthread-verified": {
@@ -6285,7 +6274,7 @@
       "OffsetmapCompCertBridge.compcert_param_find_slice_fold_sound",
       "OffsetmapParam.om_find_slice_fold_sound"
      ],
-     "line": 1126,
+     "line": 1135,
      "name": "spans_partition_from"
     },
     {
@@ -6297,7 +6286,7 @@
       "OffsetmapCompCertBridge.compcert_param_find_slice_fold_sound",
       "OffsetmapParam.om_find_slice_fold_sound"
      ],
-     "line": 1113,
+     "line": 1122,
      "name": "spans_wf_and_gamma"
     },
     {
@@ -6314,9 +6303,9 @@
      "name": "wf_validity"
     }
    ],
-   "audited_statements_found": 269,
-   "audited_statements_named": 272,
-   "closed_statements": 19,
+   "audited_statements_found": 278,
+   "audited_statements_named": 281,
+   "closed_statements": 22,
    "core": "Offsetmap_core",
    "default_true_branches": {
     "concluded:absent": 4,
@@ -6386,7 +6375,7 @@
      "branches": 1,
      "cleared_as": "not_concluded",
      "file": "rocq/OffsetmapParam.v",
-     "line": 1113,
+     "line": 1122,
      "name": "spans_wf_and_gamma",
      "pattern": "[]",
      "pattern_class": "base"
@@ -6628,7 +6617,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 592,
+   "statements": 601,
    "tautological_clauses": []
   },
   "parser-verified": {
@@ -9082,8 +9071,8 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 205,
-  "closed_statements": 1739,
+  "assumed_never_concluded": 204,
+  "closed_statements": 1754,
   "decided": {
    "default_true_branch": 103,
    "premise_about_the_conclusion": 12,
@@ -9127,7 +9116,7 @@
   "sections_with_assumptions": 36,
   "stages": 50,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16110,
+  "statements": 16304,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 0,

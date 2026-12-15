@@ -12,9 +12,9 @@
 > - In the parametric part the map type and the offsetmap type are type parameters, not defined by the model. (`lmap_state` in [`LmapParam.v`](./rocq/LmapParam.v))
 > - Concrete memory is one bit-indexed block per base identifier plus a liveness flag per base. (`cstate` in [`ModelTypes.v`](./rocq/ModelTypes.v))
 >
-> **Operations:** `167` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `28` class A1, `20` class B, `105` class C; `14` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `1` function of the extracted module that the `Extraction` command does not name.
+> **Operations:** `57` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -168,6 +168,17 @@ The Frama-C counts are per operation case: one stock call can be counted under s
 - **Where `Model_core` is LESS precise (`834`):** `api_m_join` (`151`), `api_m_widen` (`138`), `api_m_narrow` (`115`), `api_lm_join_top_bot` (`50`), `api_m_replace_base` (`45`), `api_lm_widen_top_bot` (`45`), `api_ab_to_bytes_under` (`44`), `api_lmb_top_bot_is_empty` (`31`), `api_lmb_is_empty` (`31`), `api_m_add_indeterminate_binding` (`26`), `api_m_add_binding` (`26`), `api_lm_finalize_binding` (`26`), `api_m_paste_offsetmap` (`19`), `api_lmb_add_binding_loc` (`12`), `api_m_copy_offsetmap` (`11`), `api_ab_add` (`11`), `api_ab_intersects` (`10`), `api_m_find_indeterminate` (`9`), `api_m_find` (`9`), `api_loc_valid_part` (`9`), `api_loc_valid_part_ext` (`5`), `api_lm_add_binding_step` (`4`), `api_loc_overlaps_ext` (`2`), `api_loc_overlaps` (`2`), `api_lm_copy_offsetmap_step` (`2`), `api_lmb_add_binding_base_step` (`1`).
 - **Incomparable (`30`):** `api_m_widen` (`13`), `api_lm_decide_narrow_base` (`8`), `api_lm_widen_top_bot` (`5`), `api_ab_to_bytes_under` (`2`), `api_m_replace_base` (`1`), `api_m_paste_offsetmap` (`1`).
 - Two causes are catalogued: `Model_core` combines a base bound on one side with its real default (an uninitialized variable) where Frama-C uses Bottom (`design_cvalue_missing_var_is_bottom`), which shows on the joins, widenings and narrowings of `Cvalue.Model` and on the wrappers that call them; and `api_ab_to_bytes_under` follows the stronger byte-boundary contract (`design_bits_to_bytes_under_unaligned`). Stored values are congruence intervals without small sets (recorded observation: `join {g32[0]=29} {g32[0]=247}, read g32[0]: model_core=[29..247],0%1 framac={29; 247}`). Up to two samples per operation are in `precision_samples`; no other cause is claimed.
+
+---
+
+## What Frama-C Links and What the Harness Links
+
+The verified fork links `model_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the Frama-C-facing operations called by `base.ml`, `cvalue.ml`, `locations.ml`, `offsetmap.ml`, `lmap.ml`, and `lmap_bitwise.ml`. The differential harness links `model_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under the same directives. [`./rocq/verify.sh`](./rocq/verify.sh) verifies that both drivers use identical extraction directives and that every definition block of `model_core_rocq.{ml,mli}` appears in `model_diff_rocq.{ml,mli}` (verbatim or with local binders renamed).
+
+The remaining native paths in the fork's `Model_core` adapters are named limitations dictated by Frama-C's `Hptmap` persistent tree data structures and caching combinators:
+- `lmap.ml` (`M.add_binding`, `M.find`, `M.join_widen`, `M.narrow_internal`, `M.is_included`, `M.paste_offsetmap`, `M.copy_offsetmap`, plus the outer `Top`/`Bottom`/`Result_is_top` wrappers in `add_binding` and `paste_offsetmap`): `Hptmap` tree traversals, folds, and persistent-cache combinators surrounding the verified per-base step and decision calls.
+- `lmap_bitwise.ml` (`add_binding`, `add_binding_loc`, `find`, `join_on_map`, `is_included_map`): `Hptmap` (`LBase`) and `Memory_zone` folds surrounding the verified per-base `api_lmb_*_base_step` and `api_lmb_loc_exact` calls.
+- `offsetmap.ml` (`Make_bitwise.join`, `Make_bitwise.add_binding_intervals`): the equal-argument shortcut in `join` and the `Invalid_range` / `Valid_range None` validity guards before `api_bo_add_iset`.
 
 ---
 

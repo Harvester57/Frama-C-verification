@@ -11,8 +11,11 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 ROCQ_ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
 ROCQ_EXTRACTED_DIR="${MODEL_EXTRACTED_DIR:-${ROOT_DIR}/rocq/extracted}"
-ROCQ_ML="${ROCQ_EXTRACTED_DIR}/model_core_rocq.ml"
-ROCQ_MLI="${ROCQ_EXTRACTED_DIR}/model_core_rocq.mli"
+# The harness links model_diff_rocq (rocq/ExtractDiff.v): the operations Frama-C
+# links (model_core_rocq, rocq/Extract.v) and those no Frama-C file calls, under
+# the same directives.
+ROCQ_ML="${ROCQ_EXTRACTED_DIR}/model_diff_rocq.ml"
+ROCQ_MLI="${ROCQ_EXTRACTED_DIR}/model_diff_rocq.mli"
 DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_model_oracle.c"
 

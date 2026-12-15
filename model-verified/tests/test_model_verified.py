@@ -32,6 +32,7 @@ MODEL_V_FILES: tuple[str, ...] = (
     "ModelCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
 )
 
 SIBLING_DOMAINS: tuple[str, ...] = ("ival-verified", "fval-verified", "offsetmap-verified", "cvalue-verified")
@@ -339,7 +340,7 @@ def _line_count(path: Path) -> int:
 
 
 def _mli_api_ops() -> list[str]:
-    mli = (ROCQ_DIR / "extracted" / "model_core_rocq.mli").read_text(encoding="utf-8")
+    mli = (ROCQ_DIR / "extracted" / "model_diff_rocq.mli").read_text(encoding="utf-8")
     return [op for op in re.findall(r"^val (api_[A-Za-z0-9_]+)\s*:", mli, re.M) if op != "api_exported_ops"]
 
 
@@ -355,9 +356,9 @@ def _decode_extracted_positive(expr: str) -> int:
 
 
 def _extracted_api_exported_ops() -> int:
-    ml = (ROCQ_DIR / "extracted" / "model_core_rocq.ml").read_text(encoding="utf-8")
+    ml = (ROCQ_DIR / "extracted" / "model_diff_rocq.ml").read_text(encoding="utf-8")
     m = re.search(r"^let api_exported_ops\s*=(.*?)(?=^let |\Z)", ml, re.M | re.S)
-    assert m, "model_core_rocq.ml does not define api_exported_ops"
+    assert m, "model_diff_rocq.ml does not define api_exported_ops"
     return _decode_extracted_positive(m.group(1))
 
 
@@ -490,6 +491,8 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert sorted(rdata["extracted_files"]) == [
         "extracted/model_core_rocq.ml",
         "extracted/model_core_rocq.mli",
+        "extracted/model_diff_rocq.ml",
+        "extracted/model_diff_rocq.mli",
         "zarith_shim.ml",
     ]
 
@@ -695,21 +698,22 @@ def test_every_theorem_is_under_print_assumptions() -> None:
 
 @pytest.mark.unit
 def test_extracted_ocaml_hygiene() -> None:
-    extracted_ml = ROCQ_DIR / "extracted" / "model_core_rocq.ml"
-    extracted_mli = ROCQ_DIR / "extracted" / "model_core_rocq.mli"
-    for path in (extracted_ml, extracted_mli):
-        code = _strip_ocaml_comments(path.read_text(encoding="utf-8"))
-        assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
-        assert "assert false" not in code, f"{path.name} must not contain assert false"
-        assert "==" not in code, f"{path.name} must not use physical equality (==)"
-        assert ":=" not in code, f"{path.name} must not use mutable assignment (:=)"
-        assert not re.search(r"\bref\b", code), f"{path.name} must not use mutable refs"
-        assert not re.search(r"\bmutable\b", code), f"{path.name} must not declare mutable fields"
-        assert "Float_shim" not in code, f"{path.name} must be float-free (Zarith shim only)"
-    ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
-    unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes)\.", ml_code)))
-    assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
-    assert "Zarith_shim." in ml_code
+    for stem in ("model_core_rocq", "model_diff_rocq"):
+        extracted_ml = ROCQ_DIR / "extracted" / f"{stem}.ml"
+        extracted_mli = ROCQ_DIR / "extracted" / f"{stem}.mli"
+        for path in (extracted_ml, extracted_mli):
+            code = _strip_ocaml_comments(path.read_text(encoding="utf-8"))
+            assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
+            assert "assert false" not in code, f"{path.name} must not contain assert false"
+            assert "==" not in code, f"{path.name} must not use physical equality (==)"
+            assert ":=" not in code, f"{path.name} must not use mutable assignment (:=)"
+            assert not re.search(r"\bref\b", code), f"{path.name} must not use mutable refs"
+            assert not re.search(r"\bmutable\b", code), f"{path.name} must not declare mutable fields"
+            assert "Float_shim" not in code, f"{path.name} must be float-free (Zarith shim only)"
+        ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
+        unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes)\.", ml_code)))
+        assert not unsafe, f"{extracted_ml.name} references runtime modules outside the pure core: {unsafe}"
+        assert "Zarith_shim." in ml_code
 
 
 @pytest.mark.unit

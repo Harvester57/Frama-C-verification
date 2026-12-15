@@ -3,13 +3,13 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 109.703,
+  "build_time_seconds": 85.122,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
-  "assumptions_checked": 203,
-  "closed_under_global_context_count": 113,
-  "stdlib_reals_only_count": 90,
+  "assumptions_checked": 226,
+  "closed_under_global_context_count": 135,
+  "stdlib_reals_only_count": 91,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
     "ClassicalDedekindReals.sig_not_dec",
@@ -17,9 +17,9 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 242,
+  "theorem_count": 265,
   "lemma_count": 249,
-  "total_proved_statements": 491,
+  "total_proved_statements": 514,
   "theorems_by_file": {
     "FvalFloat.v": 39,
     "FvalSpec.v": 32,
@@ -30,7 +30,7 @@
     "FvalExt.v": 27,
     "FvalBits.v": 6,
     "NegativeWitnesses.v": 12,
-    "FvalApi.v": 4,
+    "FvalApi.v": 27,
     "FvalCompCertBridge.v": 54,
     "Extract.v": 0,
     "ExtractDiff.v": 0
@@ -50,7 +50,7 @@
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 12788,
+  "rocq_loc_total": 13049,
   "rocq_loc_by_file": {
     "FvalFloat.v": 2823,
     "FvalSpec.v": 638,
@@ -61,9 +61,9 @@
     "FvalExt.v": 830,
     "FvalBits.v": 906,
     "NegativeWitnesses.v": 662,
-    "FvalApi.v": 336,
+    "FvalApi.v": 574,
     "FvalCompCertBridge.v": 1155,
-    "Extract.v": 543,
+    "Extract.v": 566,
     "ExtractDiff.v": 311
   },
   "ocaml_loc": {

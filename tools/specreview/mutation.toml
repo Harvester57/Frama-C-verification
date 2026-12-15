@@ -261,7 +261,7 @@ ii_div8_under = "LocationsSpec.ii_div8_under_sound"
 z_link = "MemoryZone.z_link_under"
 
 [[stages.model-verified.must_be_killed]]
-definition = "api_bs_included"
+definition = "bo_is_included"
 operator = "const"
 replacement = "true"
 

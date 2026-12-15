@@ -1,10 +1,10 @@
 {
- "directives": 6937,
- "extraction_files": 63,
+ "directives": 7163,
+ "extraction_files": 65,
  "findings": [],
  "libraries": [
   {
-   "files": 63,
+   "files": 65,
    "name": "ExtrOcamlBasic",
    "why": "Maps `bool`, `option`, `unit`, `list`, `prod`, `sumbool` and `sumor` to the OCaml types of the same shape, `andb` and `orb` to `(&&)` and `(||)`, and `eq_rew_r_dep` to the identity on its last argument."
   },

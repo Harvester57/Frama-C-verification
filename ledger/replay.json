@@ -83,11 +83,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "9c66b32026925c974b2e9968431a4d1625b7e0dbe53f8e4a9e340d4f8992c9d1",
-   "report": "ef7603c56a43c6f5b5b3936b844471e8b1248d4c3d28c0ec7b9d2c2786356499",
+   "inputs": "6a4c10885a10f935a184de9754d43264eaf5eea3590ae91b0030ff27c8f5c0ed",
+   "report": "23347634db52500651cca79d42df7ec0940ef04d47b302b5d51008cd581eba81",
    "script": "cvalue-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "domain-product-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -326,11 +326,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "88e1a79f2478c5cc78abfce7d4abb8b79e8d2f91e299482fd71ea622e18de5d9",
-   "report": "19c2e25786598005df990077125a521a07f347c872619080887001219015ebba",
+   "inputs": "0a0ebf1a9c676eecb634669828946ed9fbbbb4665d311b11697ab095b22d2a9c",
+   "report": "d7cd535a2abd7ef190bf33aa69c9d3471f12aeb3b6540896c76e0ca93a7eeba1",
    "script": "model-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "mthread-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -622,10 +622,10 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "33d3ce8c85c808f197ce73aa44fee3fc30467800103e69a847a307f88eb2033c",
+   "inputs": "f798197f06426dd57a58aba1ab038b0b84fa8fb3b49ec1339a50f84bd9263036",
    "script": "cvalue-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   },
   "domain-product-verified": {
    "images": {
@@ -721,7 +721,7 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "432ebbc078782edab32ac831dfa477a6703b798c3fe2b0c717109c93913a89ab",
+   "inputs": "8170d01ed9cf1578c2d68a0d9356cbe9a3d823818ee952a6356676aef6e97275",
    "script": "fval-verified/rocq/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-15"
@@ -740,7 +740,7 @@
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
    },
-   "inputs": "3b3e20bc42afd990f5fc6cfa8c888af82eca6791061a743e563330f055002e02",
+   "inputs": "7feadbd8ea9deb19a4a1f08583b166c2b59b33835aee7a50a36b00ba8f10d826",
    "script": "hptmap-verified/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-15"
@@ -767,7 +767,7 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "2126769a261daa331a4e4bf20ca3949a3fb0ab6f0a21e36d20816877b9e49eac",
+   "inputs": "c85263295a16a2b8edd324f93d585f45b32fd5d6228f3cf5baaeae9463627947",
    "script": "ival-verified/rocq/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-15"
@@ -821,10 +821,10 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "ffd36ba8297786360234b5ebac4ceab3fcb189ffbd9b2e5abec3b4595a4e8eae",
+   "inputs": "7cb45a74e8ec231ec78818fd9100b54e6ea148a7acb507f3489814748ebe82d8",
    "script": "model-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   },
   "mthread-verified": {
    "images": {
@@ -875,7 +875,7 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "fc7475488634de68295116d9c2436967bd0bf2805dc71a3fdb28e753dec7037d",
+   "inputs": "cbab8a4ef69ed780ff75b7510947b850738e642ea46ecd073e9a9568a46f07e9",
    "script": "offsetmap-verified/rocq/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-15"

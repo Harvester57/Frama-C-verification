@@ -41,7 +41,7 @@ Definition iv_is_included (v1 v2 : ival) : bool :=
   | _, _ => false
   end.
 
-Definition iv_join (sc : Z) (v1 v2 : ival) : option ival :=
+Definition cv_lat_iv_join (sc : Z) (v1 v2 : ival) : option ival :=
   match v1, v2 with
   | ISet [], v2 => Some v2
   | v1, ISet [] => Some v1
@@ -170,13 +170,13 @@ Qed.
 
 Lemma iv_join_wf : forall sc v1 v2 r,
   wf_ival sc v1 -> wf_ival sc v2 ->
-  iv_join sc v1 v2 = Some r ->
+  cv_lat_iv_join sc v1 v2 = Some r ->
   wf_ival sc r /\
   ((ival_non_bottom v1 \/ ival_non_bottom v2) -> ival_non_bottom r) /\
   (ival_is_int_only v1 -> ival_is_int_only v2 -> ival_is_int_only r).
 Proof.
   intros sc [[| x1 xs1] | fv1 | fv1 | iv1] [[| x2 xs2] | fv2 | fv2 | iv2] r H1 H2 Heq;
-    cbn [iv_join wf_ival ival_non_bottom ival_is_int_only] in *; try discriminate;
+    cbn [cv_lat_iv_join wf_ival ival_non_bottom ival_is_int_only] in *; try discriminate;
     try (inversion Heq; subst; split; [exact H2 | split; [intros [H | H]; [contradiction | exact H] | intros _ H; exact H]]);
     try (inversion Heq; subst; split; [exact H1 | split; [intros [H | H]; [exact H | contradiction] | intros H _; exact H]]).
   - destruct H1 as [Hso1 _], H2 as [Hso2 _].
@@ -212,11 +212,11 @@ Qed.
 
 Lemma iv_join_sound : forall sc v1 v2 r,
   wf_ival sc v1 -> wf_ival sc v2 ->
-  iv_join sc v1 v2 = Some r ->
+  cv_lat_iv_join sc v1 v2 = Some r ->
   forall c, (gamma_ival v1 c \/ gamma_ival v2 c) -> gamma_ival r c.
 Proof.
   intros sc [[| x1 xs1] | fv1 | fv1 | iv1] [[| x2 xs2] | fv2 | fv2 | iv2] r H1 H2 Heq c Hgam;
-    cbn [iv_join wf_ival] in *; try discriminate;
+    cbn [cv_lat_iv_join wf_ival] in *; try discriminate;
     try (inversion Heq; subst; destruct Hgam as [H | H]; [destruct c; simpl in H; tauto | exact H]);
     try (inversion Heq; subst; destruct Hgam as [H | H]; [exact H | destruct c; simpl in H; tauto]).
   - destruct H1 as [Hso1 _], H2 as [Hso2 _].
@@ -931,7 +931,7 @@ Definition cv_join (sc : Z) (v1 v2 : cval) : cval :=
   | CVTop bs1 o1, CVMap m2 => CVTop (bs_union bs1 (cv_map_bases m2)) o1
   | CVMap m1, CVTop bs2 o2 => CVTop (bs_union (cv_map_bases m1) bs2) o2
   | CVMap m1, CVMap m2 =>
-      match cv_map_merge_opt (iv_join sc) m1 m2 with
+      match cv_map_merge_opt (cv_lat_iv_join sc) m1 m2 with
       | Some m => CVMap m
       | None => CVTop (bs_union (cv_map_bases m1) (cv_map_bases m2)) 0
       end
@@ -1041,7 +1041,7 @@ Proof.
   - destruct H2 as [Hs2 _]. apply bs_union_wf; [exact H1 | apply cv_map_bases_wf; exact Hs2].
   - destruct H1 as [Hs1 _]. apply bs_union_wf; [apply cv_map_bases_wf; exact Hs1 | exact H2].
   - destruct H1 as [Hs1 Hf1], H2 as [Hs2 Hf2].
-    destruct (cv_map_merge_opt (iv_join sc) (p1 :: r1) (p2 :: r2)) as [m|] eqn:Em.
+    destruct (cv_map_merge_opt (cv_lat_iv_join sc) (p1 :: r1) (p2 :: r2)) as [m|] eqn:Em.
     + split.
       * exact (cv_map_merge_opt_sorted _ _ _ _ Hs1 Hs2 Em).
       * eapply cv_map_merge_opt_Forall; [intros; eapply iv_join_wf; eauto | exact Hf1 | exact Hf2 | exact Em].
@@ -1084,8 +1084,8 @@ Proof.
       right; apply Hsub; exact Hb.
   - destruct H1 as [Hs1 Hf1], H2 as [Hs2 Hf2].
     cbn [cv_join].
-    destruct (cv_map_merge_opt (iv_join sc) (p1 :: r1) (p2 :: r2)) as [m|] eqn:Em.
-    + assert (Hlk_spec := fun k => cv_map_merge_opt_lookup (iv_join sc) (p1 :: r1) (p2 :: r2) m k Hs1 Hs2 Em).
+    destruct (cv_map_merge_opt (cv_lat_iv_join sc) (p1 :: r1) (p2 :: r2)) as [m|] eqn:Em.
+    + assert (Hlk_spec := fun k => cv_map_merge_opt_lookup (cv_lat_iv_join sc) (p1 :: r1) (p2 :: r2) m k Hs1 Hs2 Em).
       destruct c as [z | f | f | b ofs | bs']; simpl in *; try (destruct Hgam; contradiction).
       * specialize (Hlk_spec base_null).
         destruct (map_lookup base_null (p1 :: r1)) as [iv1|] eqn:H1',

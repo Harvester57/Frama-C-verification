@@ -26,8 +26,8 @@ from pathlib import Path
 
 STAGE = Path(__file__).resolve().parent.parent
 DIFF = STAGE / "diff"
-CORE_ML = STAGE / "rocq" / "extracted" / "model_core_rocq.ml"
-CORE_MLI = STAGE / "rocq" / "extracted" / "model_core_rocq.mli"
+CORE_ML = STAGE / "rocq" / "extracted" / "model_diff_rocq.ml"
+CORE_MLI = STAGE / "rocq" / "extracted" / "model_diff_rocq.mli"
 ZARITH_SHIM = STAGE / "rocq" / "zarith_shim.ml"
 INPUTS = (DIFF / "diff_probe.ml", DIFF / "c99_model_oracle.c")
 BASELINE = "baseline"
@@ -170,8 +170,10 @@ def generate(out: Path) -> int:
     core = CORE_ML.read_text(encoding="utf-8")
     mli = CORE_MLI.read_text(encoding="utf-8")
     out.mkdir(parents=True, exist_ok=True)
-    for src in (*INPUTS, ZARITH_SHIM, CORE_ML, CORE_MLI):
+    for src in (*INPUTS, ZARITH_SHIM):
         (out / src.name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    (out / "model_core_rocq.ml").write_text(core, encoding="utf-8", newline="\n")
+    (out / "model_core_rocq.mli").write_text(mli, encoding="utf-8", newline="\n")
     (out / "run.sh").write_text(RUN_SH, encoding="utf-8", newline="\n")
     names = []
     for name, _, definition in mutants(signatures(mli)):

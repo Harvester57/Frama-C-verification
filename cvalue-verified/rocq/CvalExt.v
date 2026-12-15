@@ -515,6 +515,120 @@ Proof.
       split; intro H; try discriminate; [intro Hne; apply Hne; apply Ht; reflexivity | apply Hf; reflexivity].
 Qed.
 
+Theorem cv_cardinal_zero_or_one_v2_sound : forall sc v c1 c2,
+  wf_cval sc v ->
+  cv_cardinal_zero_or_one_v2 v = true ->
+  gamma_cval v c1 -> gamma_cval v c2 ->
+  (match c1, c2 with
+   | CCInt x, CCInt y => x = y
+   | CCFloat32 f1, CCFloat32 f2 => f1 = f2
+   | CCFloat64 f1, CCFloat64 f2 => f1 = f2
+   | CCPtr b1 o1, CCPtr b2 o2 => b1 = b2 /\ o1 = o2
+   | _, _ => Logic.True
+   end).
+Proof.
+  intros sc [bs org | [| [k iv] [| p ps]]] c1 c2 Hwf Hc H1 H2;
+    destruct c1 as [z1 | f1 | f1 | b1 o1 | g1], c2 as [z2 | f2 | f2 | b2 o2 | g2];
+    simpl in *; try exact I; try discriminate; try contradiction; try tauto.
+  - destruct (Z.eqb_spec k base_null) as [-> |]; [| destruct (Z.ltb base_null k); contradiction].
+    destruct Hwf as [_ Hfa]. inversion Hfa as [| ? ? [_ [Hwiv _]] _]; subst.
+    destruct iv as [s | fv | fv | t]; simpl in *; try contradiction.
+    + exact (proj1 (ival_cardinal_zero_or_one_int_iff sc (ISet s) Hwiv I) Hc z1 z2 H1 H2).
+    + exact (proj1 (ival_cardinal_zero_or_one_int_iff sc (ITop t) Hwiv I) Hc z1 z2 H1 H2).
+  - destruct (Z.eqb_spec k base_null) as [-> |]; [| destruct (Z.ltb base_null k); contradiction].
+    destruct Hwf as [_ Hfa]. inversion Hfa as [| ? ? [_ [Hwiv _]] _]; subst.
+    destruct iv as [s | fv | fv | t]; simpl in *; try contradiction.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+    + destruct (proj1 (ival_cardinal_zero_or_one_f32_iff sc fv Hwiv) Hc) as [x Hx].
+      apply Hx in H1; apply Hx in H2; congruence.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+  - destruct (Z.eqb_spec k base_null) as [-> |]; [| destruct (Z.ltb base_null k); contradiction].
+    destruct Hwf as [_ Hfa]. inversion Hfa as [| ? ? [_ [Hwiv _]] _]; subst.
+    destruct iv as [s | fv | fv | t]; simpl in *; try contradiction.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+    + destruct (proj1 (ival_cardinal_zero_or_one_f64_iff sc fv Hwiv) Hc) as [x Hx].
+      apply Hx in H1; apply Hx in H2; congruence.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+  - destruct H1 as [Hb1 H1], H2 as [Hb2 H2].
+    destruct (Z.eqb_spec k b1) as [-> |]; [| destruct (Z.ltb b1 k); contradiction].
+    destruct (Z.eqb_spec b1 b2) as [<- |]; [| destruct (Z.ltb b2 b1); contradiction].
+    split; [reflexivity |].
+    destruct Hwf as [_ Hfa]. inversion Hfa as [| ? ? [_ [Hwiv [_ Hint]]] _]; subst.
+    exact (proj1 (ival_cardinal_zero_or_one_int_iff sc iv Hwiv (Hint Hb1)) Hc o1 o2 H1 H2).
+Qed.
+
+Theorem cv_forward_comp_int_v2_sound_ptr_null_unsigned : forall sc op v1 v2 b o,
+  wf_cval sc v1 -> wf_cval sc v2 ->
+  ((gamma_cval v1 (CCInt 0) /\ gamma_cval v2 (CCPtr b o)) ->
+   (cv_forward_comp_int_v2 false op v1 v2 = CTTrue -> eval_crel op 0 1) /\
+   (cv_forward_comp_int_v2 false op v1 v2 = CTFalse -> ~ eval_crel op 0 1)) /\
+  ((gamma_cval v1 (CCPtr b o) /\ gamma_cval v2 (CCInt 0)) ->
+   (cv_forward_comp_int_v2 false op v1 v2 = CTTrue -> eval_crel op 1 0) /\
+   (cv_forward_comp_int_v2 false op v1 v2 = CTFalse -> ~ eval_crel op 1 0)).
+Proof.
+  intros sc op v1 v2 b o H1 H2.
+  assert (Hcv_zero : forall v, cv_is_zero v = true -> forall b' o', ~ gamma_cval v (CCPtr b' o')).
+  { intros [bs org | [| [k [[| z [| ? ?]] | ? | ? | ?]] [| ? ?]]] Hz b' o' [Hb' Hg];
+      simpl in *; try discriminate.
+    apply andb_true_iff in Hz as [Hk _]. apply Z.eqb_eq in Hk. subst k.
+    unfold base_null in *.
+    rewrite (proj2 (Z.eqb_neq 0 b') ltac:(lia)) in Hg.
+    destruct (b' <? 0); exact Hg. }
+  assert (Hneq : forall v, gamma_cval v (CCInt 0) -> gamma_cval v (CCPtr b o) ->
+    cv_cardinal_zero_or_one_v2 v = true -> Logic.False).
+  { intros [bs org | [| [k iv] [| ? ?]]] Hg1 [Hbpos Hg2] Hc01;
+      simpl in *; try discriminate; try contradiction.
+    destruct (Z.eqb_spec k base_null) as [-> |]; [| destruct (base_null <? k); contradiction].
+    unfold base_null in *.
+    rewrite (proj2 (Z.eqb_neq 0 b) ltac:(lia)) in Hg2.
+    destruct (b <? 0); exact Hg2. }
+  split; intros [Hg1 Hg2].
+  - destruct op; unfold cv_forward_comp_int_v2.
+    1-4: unfold cv_forward_rel_int_v2;
+      destruct v1 as [bs1 org1 | [| [k1 iv1] [| ? ?]]], v2 as [bs2 org2 | [| [k2 iv2] [| ? ?]]];
+      try (split; discriminate);
+      destruct Hg2 as [Hbpos Hg2]; simpl in Hg1, Hg2;
+      destruct (Z.eqb_spec k1 base_null) as [-> |]; [| destruct (base_null <? k1); contradiction];
+      destruct (Z.eqb_spec k2 b) as [-> |]; [| destruct (b <? k2); contradiction];
+      rewrite (proj2 (Z.eqb_neq base_null b) ltac:(unfold base_null; lia));
+      destruct (cv_is_zero (CVMap [(b, iv2)])) eqn:Ez2;
+        [exfalso; eapply Hcv_zero; [exact Ez2 | simpl; rewrite Z.eqb_refl; split; eassumption] |];
+      destruct (cv_is_zero (CVMap [(base_null, iv1)]));
+      unfold eval_crel, IvalSpec.eval_rel; simpl; split; intro H; try discriminate; lia.
+    + unfold cv_forward_eq_int_v2.
+      destruct (cv_eqb v1 v2 && cv_cardinal_zero_or_one_v2 v1) eqn:Eeq.
+      * rewrite andb_true_iff, cv_eqb_eq in Eeq. destruct Eeq as [<- Hc01].
+        exfalso; exact (Hneq v1 Hg1 Hg2 Hc01).
+      * destruct (cv_intersects_v2 v1 v2); unfold eval_crel, IvalSpec.eval_rel; simpl; split; intro H; try discriminate; lia.
+    + unfold cv_forward_eq_int_v2.
+      destruct (cv_eqb v1 v2 && cv_cardinal_zero_or_one_v2 v1) eqn:Eeq.
+      * rewrite andb_true_iff, cv_eqb_eq in Eeq. destruct Eeq as [<- Hc01].
+        exfalso; exact (Hneq v1 Hg1 Hg2 Hc01).
+      * destruct (cv_intersects_v2 v1 v2); unfold eval_crel, IvalSpec.eval_rel; simpl; split; intro H; try discriminate; lia.
+  - destruct op; unfold cv_forward_comp_int_v2.
+    1-4: unfold cv_forward_rel_int_v2;
+      destruct v1 as [bs1 org1 | [| [k1 iv1] [| ? ?]]], v2 as [bs2 org2 | [| [k2 iv2] [| ? ?]]];
+      try (split; discriminate);
+      destruct Hg1 as [Hbpos Hg1]; simpl in Hg1, Hg2;
+      destruct (Z.eqb_spec k1 b) as [-> |]; [| destruct (b <? k1); contradiction];
+      destruct (Z.eqb_spec k2 base_null) as [-> |]; [| destruct (base_null <? k2); contradiction];
+      rewrite (proj2 (Z.eqb_neq b base_null) ltac:(unfold base_null; lia));
+      destruct (cv_is_zero (CVMap [(b, iv1)])) eqn:Ez1;
+        [exfalso; eapply Hcv_zero; [exact Ez1 | simpl; rewrite Z.eqb_refl; split; eassumption] |];
+      destruct (cv_is_zero (CVMap [(base_null, iv2)]));
+      unfold eval_crel, IvalSpec.eval_rel; simpl; split; intro H; try discriminate; lia.
+    + unfold cv_forward_eq_int_v2.
+      destruct (cv_eqb v1 v2 && cv_cardinal_zero_or_one_v2 v1) eqn:Eeq.
+      * rewrite andb_true_iff, cv_eqb_eq in Eeq. destruct Eeq as [<- Hc01].
+        exfalso; exact (Hneq v1 Hg2 Hg1 Hc01).
+      * destruct (cv_intersects_v2 v1 v2); unfold eval_crel, IvalSpec.eval_rel; simpl; split; intro H; try discriminate; lia.
+    + unfold cv_forward_eq_int_v2.
+      destruct (cv_eqb v1 v2 && cv_cardinal_zero_or_one_v2 v1) eqn:Eeq.
+      * rewrite andb_true_iff, cv_eqb_eq in Eeq. destruct Eeq as [<- Hc01].
+        exfalso; exact (Hneq v1 Hg2 Hg1 Hc01).
+      * destruct (cv_intersects_v2 v1 v2); unfold eval_crel, IvalSpec.eval_rel; simpl; split; intro H; try discriminate; lia.
+Qed.
+
 (** ========================================================================= *)
 (** Section 3: [cv_diff_if_one] & [cv_backward_comp_int_left_v2]              *)
 (** ========================================================================= *)
@@ -1424,6 +1538,108 @@ Proof.
     destruct v1 as [| m1]; [apply cv_bottom_wf |].
     apply cv_map_shift_under_wf; [exact Hsc | | exact H1].
     unfold ofs. destruct (Z.eqb factor 1); [exact Hw2 | apply iv_scale_wf; assumption].
+Qed.
+
+Lemma cv_map_shift_under_lookup : forall sc ofs m k iv,
+  sorted_strict (map fst m) ->
+  map_lookup k (cv_map_shift_under sc ofs m) = Some iv ->
+  exists iv0, map_lookup k m = Some iv0 /\ iv = iv_add_under sc iv0 ofs.
+Proof.
+  intros sc ofs m k iv.
+  induction m as [| [k0 iv0] rest IH]; intros Hsort Hlu; simpl in *; [discriminate |].
+  apply sorted_strict_cons_iff in Hsort as [Hsr Hlt].
+  destruct (iv_is_bottom (iv_add_under sc iv0 ofs)) eqn:Eb.
+  - destruct (IH Hsr Hlu) as [iv1 [Hl1 ->]].
+    destruct (Z.eqb_spec k0 k) as [-> | Hne].
+    + exfalso.
+      assert (Hin : In k (map fst rest)).
+      { clear -Hl1. induction rest as [| [a b] rs IHr]; simpl in *; [discriminate |].
+        destruct (Z.eqb_spec a k) as [-> |]; [left; reflexivity |].
+        destruct (Z.ltb k a); [discriminate | right; exact (IHr Hl1)]. }
+      specialize (Hlt k Hin). lia.
+    + destruct (Z.ltb_spec k k0).
+      * exfalso.
+        assert (Hin : In k (map fst rest)).
+        { clear -Hl1. induction rest as [| [a b] rs IHr]; simpl in *; [discriminate |].
+          destruct (Z.eqb_spec a k) as [-> |]; [left; reflexivity |].
+          destruct (Z.ltb k a); [discriminate | right; exact (IHr Hl1)]. }
+        specialize (Hlt k Hin). lia.
+      * exists iv1. split; [exact Hl1 | reflexivity].
+  - simpl in Hlu.
+    destruct (Z.eqb_spec k0 k) as [-> | Hne].
+    + inversion Hlu; subst. exists iv0. split; reflexivity.
+    + destruct (Z.ltb_spec k k0); [discriminate |].
+      exact (IH Hsr Hlu).
+Qed.
+
+Theorem cv_add_untyped_under_sound_int : forall sc factor v1 v2 z,
+  wf_cval sc v1 -> wf_cval sc v2 ->
+  (factor = 1 \/ factor = -1) ->
+  (forall f, ~ gamma_cval v2 (CCFloat32 f)) ->
+  (forall f, ~ gamma_cval v2 (CCFloat64 f)) ->
+  gamma_cval (cv_add_untyped_under sc factor v1 v2) (CCInt z) ->
+  (exists x y, gamma_cval v1 (CCInt x) /\ gamma_cval v2 (CCInt y) /\ x + factor * y = z) \/
+  (factor = -1 /\ exists b o1 o2, gamma_cval v1 (CCPtr b o1) /\ gamma_cval v2 (CCPtr b o2) /\ o1 - o2 = z).
+Proof.
+  intros sc factor v1 v2 z H1 H2 Hfac Hnf32 Hnf64 Hg. unfold cv_add_untyped_under in Hg.
+  destruct (Z.eqb_spec factor (-1)) as [-> | Hnf].
+  - destruct v1 as [| [| [b1 o1] [| ? ?]]], v2 as [| [| [b2 o2] [| ? ?]]];
+      simpl in Hg; try contradiction.
+    destruct (Z.eqb_spec b1 b2) as [-> |]; [| simpl in Hg; contradiction].
+    destruct H1 as [_ Hfa1], H2 as [_ Hfa2].
+    inversion Hfa1 as [| ? ? [Hb1 [Hw1 _]] _]; inversion Hfa2 as [| ? ? [Hb2 [Hw2 [_ Hint2]]] _].
+    simpl in Hb1, Hb2, Hw1, Hw2, Hint2.
+    assert (Hiz : gamma_ival_int (iv_add_under sc o1 (iv_neg sc o2)) z).
+    { unfold cv_inject_ival, cv_bottom in Hg.
+      destruct (ival_is_bottom_b (iv_add_under sc o1 (iv_neg sc o2))); simpl in Hg;
+        [contradiction | unfold base_null in Hg; simpl in Hg; exact Hg]. }
+    destruct (iv_add_under_sound sc o1 (iv_neg sc o2) z Hw1 (iv_neg_wf sc o2 Hw2) Hiz)
+      as (vx & vy & Hvx & Hvy & Hsum).
+    assert (Hy' : gamma_ival_int o2 (- vy)).
+    { destruct o2 as [s2 | fv | fv | t2]; cbn [iv_neg] in Hvy.
+      - unfold gamma_ival_int, gamma_ival in *; simpl in *.
+        apply is_map_sound in Hvy as (vw & Hvw & Hnw).
+        replace (- vy) with vw by lia. exact Hvw.
+      - destruct (Z.eqb_spec b2 base_null) as [-> | Hnb].
+        + destruct (FvalSpec.wf_nonempty 24 128 fv f32_prec_gt_1 f32_prec_lt_emax Hw2) as [f Hf].
+          exfalso; apply (Hnf32 f); simpl; exact Hf.
+        + exfalso; exact (Hint2 ltac:(unfold base_null in *; lia)).
+      - destruct (Z.eqb_spec b2 base_null) as [-> | Hnb].
+        + destruct (FvalSpec.wf_nonempty 53 1024 fv f64_prec_gt_1 f64_prec_lt_emax Hw2) as [f Hf].
+          exfalso; apply (Hnf64 f); simpl; exact Hf.
+        + exfalso; exact (Hint2 ltac:(unfold base_null in *; lia)).
+      - apply (proj1 (iv_of_itv_sound sc (IvalArith.neg t2) vy (IvalArith.neg_wf t2 Hw2))) in Hvy.
+        destruct t2 as [mn mx r m]. destruct Hw2 as [Hm [Hr [Hmn [Hmx Hord]]]].
+        unfold IvalArith.neg in Hvy; simpl in *.
+        destruct Hvy as [Hlo [Hhi Hmd]].
+        unfold gamma_ival_int, gamma_ival, IvalSpec.gamma; simpl.
+        unfold IvalSpec.bound_le, IvalSpec.bound_ge in *; simpl in *.
+        assert (Hrem : Z.modulo (- vy) m = r).
+        { rewrite (IvalArith.mod_opp_compat vy (Z.modulo (- r) m) m Hm Hmd).
+          rewrite <- (IvalArith.mod_opp_compat (- r) (Z.modulo (- r) m) m Hm eq_refl).
+          rewrite Z.opp_involutive, Z.mod_small by lia. reflexivity. }
+        destruct mn, mx; simpl in *; repeat split; try exact I; try lia; exact Hrem. }
+    destruct (Z.eqb_spec b2 base_null) as [-> | Hnb].
+    + left. exists vx, (- vy). cbn [gamma_cval map_lookup]. try rewrite Z.eqb_refl. repeat split; [exact Hvx | exact Hy' | lia].
+    + right. split; [reflexivity |]. exists b2, vx, (- vy).
+      cbn [gamma_cval map_lookup]. try rewrite Z.eqb_refl. unfold base_null in *. repeat split; try lia; assumption.
+  - destruct Hfac as [-> | ->]; [| contradiction].
+    destruct v2 as [| [| [b2 o2] [| ? ?]]]; simpl in Hg; try contradiction.
+    destruct (Z.eqb_spec b2 0) as [-> |]; [| simpl in Hg; contradiction].
+    destruct H2 as [_ Hfa2]; inversion Hfa2 as [| ? ? [_ [Hw2 _]] _]; simpl in Hw2.
+    unfold cv_shift_under, cv_bottom in Hg; cbv zeta in Hg.
+    destruct (iv_is_bottom o2); [simpl in Hg; contradiction |].
+    destruct v1 as [| m1]; [simpl in Hg; contradiction |].
+    destruct H1 as [Hsort1 Hfa1]. simpl in Hg.
+    destruct (map_lookup base_null (cv_map_shift_under sc o2 m1)) as [iv'|] eqn:Hlu; [| contradiction].
+    destruct (cv_map_shift_under_lookup sc o2 m1 base_null iv' Hsort1 Hlu) as [iv0 [Hlu0 ->]].
+    assert (Hw0 : wf_ival sc iv0).
+    { clear -Hfa1 Hlu0. induction m1 as [| [a b] rs IH]; simpl in *; [discriminate |].
+      inversion Hfa1 as [| ? ? [_ [Hwb _]] Hfr]; subst; simpl in Hwb.
+      destruct (Z.eqb_spec a base_null); [inversion Hlu0; subst; exact Hwb |].
+      destruct (Z.ltb base_null a); [discriminate | exact (IH Hfr Hlu0)]. }
+    destruct (iv_add_under_sound sc iv0 o2 z Hw0 Hw2 Hg) as (vx & vw & Hvx & Hvw & Hsum).
+    left. exists vx, vw. cbn [gamma_cval map_lookup]. rewrite Hlu0. try rewrite Z.eqb_refl. repeat split; [exact Hvx | exact Hvw | lia].
 Qed.
 
 (** Multi-base [cv_sub_untyped_pointwise_v2] *)

@@ -405,17 +405,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 203,
+  "audited": 226,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 113,
+  "closed": 135,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "fval-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": null,
-  "stdlib_reals_only": 90,
-  "theorems_reported": 242,
+  "stdlib_reals_only": 91,
+  "theorems_reported": 265,
   "unexpected": 0
  },
  "replay": {
@@ -487,11 +487,11 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 113,
+  "closed_under_global_context_count": 135,
   "lemma_count": 249,
   "path": "fval-verified/rocq/rocq_report.json",
-  "stdlib_reals_only_count": 90,
-  "theorem_count": 242
+  "stdlib_reals_only_count": 91,
+  "theorem_count": 265
  },
  "shims": [
   {
@@ -519,20 +519,20 @@
   },
   "by_kind": {
    "Lemma": 249,
-   "Theorem": 242
+   "Theorem": 265
   },
   "ended_by": {
    "Defined": 1,
-   "Qed": 490
+   "Qed": 513
   },
   "files": 13,
-  "lines": 12788,
+  "lines": 13049,
   "no_quantifier_or_binder": 5,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 491
+  "total": 514
  }
 }

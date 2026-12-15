@@ -7814,16 +7814,16 @@
      "argv": [
       "frama-c",
       "-load-module",
-      "/tmp/cvalue_diff_build.iAdVBJ/diff_probe.cmxs",
-      "/tmp/cvalue_diff_build.iAdVBJ/dummy.c"
+      "/tmp/cvalue_diff_build.lXi9GS/diff_probe.cmxs",
+      "/tmp/cvalue_diff_build.lXi9GS/dummy.c"
      ],
      "cwd": "cvalue-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 236,
-     "output_sha256": "49319cc28d4bbbab52a9af24ca492ea1b6c3e93dda35829fce1416d77f63450b",
-     "seconds": 0.44,
+     "output_sha256": "a0939ee453a63cc8beada128e8940921d5c1769536623792eeffa38e80f17694",
+     "seconds": 0.36,
      "signal": null,
      "streams": "stdout and stderr together"
     }
@@ -7832,11 +7832,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "9c66b32026925c974b2e9968431a4d1625b7e0dbe53f8e4a9e340d4f8992c9d1",
+   "inputs": "6a4c10885a10f935a184de9754d43264eaf5eea3590ae91b0030ff27c8f5c0ed",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "domain-product-verified": {
    "calls": [
@@ -51963,7 +51963,7 @@
      "exit_code": 0,
      "output_bytes": 20,
      "output_sha256": "66b45c43c805c5bfdfcff55ecff09e7818db2edacea421e8c01d41c54b0e3400",
-     "seconds": 0.08,
+     "seconds": 0.03,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -51971,16 +51971,16 @@
      "argv": [
       "frama-c",
       "-load-module",
-      "/tmp/model_diff_build.b6ig1L/diff_probe.cmxs",
-      "/tmp/model_diff_build.b6ig1L/dummy.c"
+      "/tmp/model_diff_build.onRfEp/diff_probe.cmxs",
+      "/tmp/model_diff_build.onRfEp/dummy.c"
      ],
      "cwd": "model-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1345,
-     "output_sha256": "061e1d6bdd0a8c73d253de9ea76f54778b6d2daceeeaf863f1748c0588a0d9ba",
-     "seconds": 26.17,
+     "output_sha256": "63083395a22e6c29c6307685adba75dd6555a8f8225fe3d407f4e7fdd2057767",
+     "seconds": 23.6,
      "signal": null,
      "streams": "stdout and stderr together"
     }
@@ -51989,11 +51989,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "88e1a79f2478c5cc78abfce7d4abb8b79e8d2f91e299482fd71ea622e18de5d9",
+   "inputs": "0a0ebf1a9c676eecb634669828946ed9fbbbb4665d311b11697ab095b22d2a9c",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "mthread-verified": {
    "calls": [

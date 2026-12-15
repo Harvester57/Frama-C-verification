@@ -1359,6 +1359,59 @@ Proof.
     destruct H1 as [H1a [H1b _]], H2 as [H2a [H2b _]]. simpl in *. lia.
 Qed.
 
+Theorem cv_cardinal_zero_or_one_sound_float : forall sc v c1 c2,
+  wf_cval sc v ->
+  cv_cardinal_zero_or_one v = true ->
+  gamma_cval v c1 -> gamma_cval v c2 ->
+  (match c1, c2 with
+   | CCFloat32 f1, CCFloat32 f2 => f1 = f2
+   | CCFloat64 f1, CCFloat64 f2 => f1 = f2
+   | _, _ => Logic.True
+   end).
+Proof.
+  intros sc [bs org | [| [k iv] [| p ps]]] c1 c2 Hwf Hcard H1 H2;
+    destruct c1 as [z1 | f1 | f1 | b1 o1 | g1], c2 as [z2 | f2 | f2 | b2 o2 | g2];
+    simpl in *; try exact I; try discriminate; try contradiction.
+  - destruct (Z.eqb_spec k base_null) as [-> |]; [| destruct (Z.ltb base_null k); contradiction].
+    destruct Hwf as [_ Hfa]. inversion Hfa as [| ? ? [_ [Hwiv _]] _]; subst.
+    destruct iv as [s | fv | fv | t]; simpl in *; try contradiction.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+    + destruct fv as [| lo hi hn].
+      * unfold FvalSpec.gamma in H1, H2.
+        apply (FvalFloat.flt_is_nan_iff 24 128) in H1.
+        apply (FvalFloat.flt_is_nan_iff 24 128) in H2. congruence.
+      * apply andb_true_iff in Hcard as [Hhn Heq].
+        apply negb_true_iff in Hhn; subst hn.
+        apply (FvalFloat.flt_eqb_eq 24 128) in Heq; [| lia | lia].
+        subst hi. unfold FvalSpec.gamma in H1, H2.
+        destruct (FvalFloat.flt_is_nan 24 128 f1); [discriminate |].
+        destruct (FvalFloat.flt_is_nan 24 128 f2); [discriminate |].
+        destruct H1 as [H1a H1b], H2 as [H2a H2b].
+        assert (f1 = lo) by (eapply FvalFloat.flt_le_antisym; [lia | lia | exact H1b | exact H1a]).
+        assert (f2 = lo) by (eapply FvalFloat.flt_le_antisym; [lia | lia | exact H2b | exact H2a]).
+        congruence.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+  - destruct (Z.eqb_spec k base_null) as [-> |]; [| destruct (Z.ltb base_null k); contradiction].
+    destruct Hwf as [_ Hfa]. inversion Hfa as [| ? ? [_ [Hwiv _]] _]; subst.
+    destruct iv as [s | fv | fv | t]; simpl in *; try contradiction.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+    + destruct fv as [| lo hi hn].
+      * unfold FvalSpec.gamma in H1, H2.
+        apply (FvalFloat.flt_is_nan_iff 53 1024) in H1.
+        apply (FvalFloat.flt_is_nan_iff 53 1024) in H2. congruence.
+      * apply andb_true_iff in Hcard as [Hhn Heq].
+        apply negb_true_iff in Hhn; subst hn.
+        apply (FvalFloat.flt_eqb_eq 53 1024) in Heq; [| lia | lia].
+        subst hi. unfold FvalSpec.gamma in H1, H2.
+        destruct (FvalFloat.flt_is_nan 53 1024 f1); [discriminate |].
+        destruct (FvalFloat.flt_is_nan 53 1024 f2); [discriminate |].
+        destruct H1 as [H1a H1b], H2 as [H2a H2b].
+        assert (f1 = lo) by (eapply FvalFloat.flt_le_antisym; [lia | lia | exact H1b | exact H1a]).
+        assert (f2 = lo) by (eapply FvalFloat.flt_le_antisym; [lia | lia | exact H2b | exact H2a]).
+        congruence.
+    + destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+Qed.
+
 Theorem cv_cardinal_zero_or_one_sound_ptr : forall v b1 o1 b2 o2,
   cv_cardinal_zero_or_one v = true ->
   gamma_cval v (CCPtr b1 o1) ->
