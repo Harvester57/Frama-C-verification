@@ -31,7 +31,7 @@ ADAPTER = REPO / "dropin-integration" / "eva_plugins" / "verified_multidim" / "v
 # The values of the extracted module that a Frama-C file names (ADAPTER, as module C): the roots of
 # rocq/Extract.v, extracted to multidim_glue_rocq.ml. top is IvalSpec.top, which the extraction of all
 # operations emits as a dependency. rocq/ExtractDiff.v extracts multidim_glue_diff_rocq.ml under the same
-# directives: its 113 roots are IvalSpec.top and the 112 operations the differential harness runs, so every
+# directives: its 116 roots are IvalSpec.top and the 115 operations the differential harness runs, so every
 # root of Extract.v is one of them.
 FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "top",
@@ -49,17 +49,12 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_glue_cm_get",
     "api_glue_cm_filter_ps_hc",
     "api_glue_cm_is_included_hc",
-    "api_glue_cm_join_hc",
     "api_glue_cm_overwrite_ps_hc",
     "api_glue_dom_enter_scope_hc",
     "api_glue_dom_leave_scope_hc",
-    "api_glue_dom_array_partition_hc",
-    "api_glue_dom_eva_domain_scope_hc",
     "api_glue_cexp_cloc_of_var_raw",
     "api_glue_cexp_cloc_of_bases",
     "api_glue_cexp_extract_lval",
-    "api_glue_cexp_assume_step_hc",
-    "api_glue_cexp_assign_hc",
     "api_glue_cexp_start_call_hc",
     "api_glue_cexp_finalize_call_hc",
     "api_glue_cexp_logic_assign_hc",
@@ -69,6 +64,9 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_glue_cm_widen_fast_hc",
     "api_glue_cm_narrow_fast_hc",
     "api_glue_cexp_cloc_of_mem_raw_opt",
+    "api_glue_cexp_assume_step_hc_fold",
+    "api_glue_cexp_assign_hc_after_steps",
+    "api_glue_dom_acsl_extension_hc",
 )
 
 # The MultidimApi operations (multidim-verified) that the harness module extracts, in extraction order.
@@ -233,7 +231,7 @@ def test_rocq_report_passed_and_complete() -> None:
     assert report["gates_passed"] == 6
     assert report["gates_total"] == 6
     assert report["admitted_count"] == 0
-    assert report["theorems_total"] == 179
+    assert report["theorems_total"] == 194
     assert report["axiom_audit"]["unexpected_axioms"] == []
     assert (
         report["axiom_audit"]["closed_under_global_context"]
@@ -258,15 +256,15 @@ def test_rocq_report_passed_and_complete() -> None:
     assert report["extraction_directive_count"] == len(_extraction_directives("Extract.v"))
     blocks = report["core_blocks_in_diff_module"]
     assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
-    assert report["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 35
+    assert report["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 33
     assert report["diff_harness_operations"] == len(_extraction_roots("ExtractDiff.v", "multidim_glue_diff_rocq.ml"))
-    assert report["diff_harness_operations"] == 113
+    assert report["diff_harness_operations"] == 116
 
 
 def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
     core = _extraction_roots("Extract.v", "multidim_glue_rocq.ml")
     diff = _extraction_roots("ExtractDiff.v", "multidim_glue_diff_rocq.ml")
-    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 35
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 33
     # The roots of Extract.v are exactly the Frama-C-facing values: IvalSpec.top and these operations.
     expected_core = [
         "IvalSpec.top" if name == "top" else ("MultidimApi." if name in MULTIDIM_API_OPS else "MultidimGlueApi.") + name
@@ -283,7 +281,7 @@ def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> 
         *(f"MultidimApi.{op}" for op in MULTIDIM_API_OPS),
         *(f"MultidimGlueApi.{op}" for op in glue_defs),
     ]
-    assert len(diff) == len(set(diff)) == 113
+    assert len(diff) == len(set(diff)) == 116
     # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
     assert set(core) <= set(diff)
 

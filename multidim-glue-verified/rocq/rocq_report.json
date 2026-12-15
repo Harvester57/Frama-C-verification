@@ -6,20 +6,20 @@
   "status": "passed",
   "gates_passed": 6,
   "gates_total": 6,
-  "build_seconds": 83.347,
+  "build_seconds": 60.948,
   "admitted_count": 0,
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
-  "theorems_total": 179,
+  "theorems_total": 194,
   "lemmas_total": 108,
-  "proved_statements_total": 287,
-  "lines_total": 6953,
+  "proved_statements_total": 302,
+  "lines_total": 7171,
   "theorems_by_file": {
     "BoundExp.v": 6,
     "CellLocation.v": 8,
     "CellMemory.v": 83,
     "MultidimDomain.v": 31,
     "MultidimGlueCexp.v": 18,
-    "MultidimGlueApi.v": 5,
+    "MultidimGlueApi.v": 20,
     "MultidimGlueCompCertBridge.v": 10,
     "NegativeWitnesses.v": 18,
     "Extract.v": 0,
@@ -43,48 +43,48 @@
     "CellMemory.v": 3511,
     "MultidimDomain.v": 367,
     "MultidimGlueCexp.v": 367,
-    "MultidimGlueApi.v": 328,
+    "MultidimGlueApi.v": 530,
     "MultidimGlueCompCertBridge.v": 288,
     "NegativeWitnesses.v": 429,
-    "Extract.v": 409,
-    "ExtractDiff.v": 288
+    "Extract.v": 422,
+    "ExtractDiff.v": 291
   },
   "axiom_audit": {
-    "closed_under_global_context": 175,
+    "closed_under_global_context": 190,
     "stdlib_4_axioms_only": 3,
     "stdlib_4_plus_compcert_events": 1,
     "unexpected_axioms": []
   },
   "extraction": {
     "multidim_glue_rocq.ml": {
-      "lines": 4752,
-      "bytes": 144942,
-      "sha256": "2ee6c3ce16d86571c4542dc89c7da32c87cb5d612e3669c1c440aad8d4508ccd"
+      "lines": 4796,
+      "bytes": 146609,
+      "sha256": "4c1f3e79dda9ec5b9fe58a46a4af31bc3e406ebe7c7e7e8b33e4732d6a685cf5"
     },
     "multidim_glue_rocq.mli": {
-      "lines": 1295,
-      "bytes": 36101,
-      "sha256": "b025e8d21a3f1857fe4e63f475134cbf9e03ca829a9fc4a7c278e4c8571859ed"
+      "lines": 1310,
+      "bytes": 36686,
+      "sha256": "06ccf14324cb7b466a1f6e6426cd407e995afec73148fc0216fc53333f6eca91"
     },
     "multidim_glue_diff_rocq.ml": {
-      "lines": 5608,
-      "bytes": 168500,
-      "sha256": "1e364b5c30b5e257b0f274e1b7a945ea86ad3742174a94b82c9d16d0d29a9afb"
+      "lines": 5658,
+      "bytes": 170307,
+      "sha256": "a8aaf133ee3fe72363c55a846577b491ac54322787e0c8d339be3fb8dd7e0668"
     },
     "multidim_glue_diff_rocq.mli": {
-      "lines": 1645,
-      "bytes": 46988,
-      "sha256": "e5264206207be6850044a545abd9f363f855948da6c89467de5788fc0f171699"
+      "lines": 1663,
+      "bytes": 47663,
+      "sha256": "20b3274b51f75e87f298ae799f32c862f4e32c0e1871035a54633d94e82f9b86"
     }
   },
   "extraction_directives_identical": true,
   "extraction_directive_count": 121,
   "core_blocks_in_diff_module": {
-    "ml": 897,
-    "mli": 482
+    "ml": 902,
+    "mli": 485
   },
-  "frama_c_facing_operations": 35,
-  "diff_harness_operations": 113,
+  "frama_c_facing_operations": 33,
+  "diff_harness_operations": 116,
   "negative_witnesses": [
     {
       "stem": "bound_unsigned_wrap",

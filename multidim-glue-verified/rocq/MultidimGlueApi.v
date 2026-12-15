@@ -326,3 +326,205 @@ Proof.
   intros hc eq e st1 st2 cs Hhc Hw1 Hw2 Hg1 Hg2. unfold api_glue_cm_narrow_fast_hc.
   destruct (eq st1 st2); [exact Hg1 | exact (cm_narrow_hc_sound hc e st1 st2 cs Hhc Hw1 Hw2 Hg1 Hg2)].
 Qed.
+
+(** ========================================================================= *)
+(** Transfer functions whose identity cases are decided here                  *)
+(** ========================================================================= *)
+
+(** Assumption of Eva's valuation, one entry after the other. The adapter gives one
+    closure per entry, in the order Eva's fold visits them; each reads the state the
+    previous entries left. A closure answers [None] for an entry that is not a reduced
+    scalar lvalue, and the state is kept; otherwise it answers the oracle, the location,
+    the incoming value and the escaping flag of [api_glue_cexp_assume_step_hc]. A step
+    that answers [None] (bottom) ends the fold with [None]. *)
+Definition api_glue_cexp_assume_step_hc_fold (hc : cm_hc) (c : cfg) (iw : base_id -> bool)
+    (steps : list (cm_state -> option (oracle * option cloc * mval * bool)))
+    (st : cm_state) : option cm_state :=
+  (fix go (l : list (cm_state -> option (oracle * option cloc * mval * bool)))
+       (s : cm_state) {struct l} : option cm_state :=
+     match l with
+     | [] => Some s
+     | step :: rest =>
+       match step s with
+       | None => go rest s
+       | Some (o, cl, inc, esc) =>
+         match api_glue_cexp_assume_step_hc hc c iw o cl inc esc s with
+         | None => None
+         | Some s' => go rest s'
+         end
+       end
+     end) steps st.
+
+(** Assignment: a zero-size lvalue keeps the state; otherwise the valuation is assumed
+    (bottom gives [None]) and [api_glue_cexp_assign_hc] runs on the result, with the
+    arguments [mk] reads from it. *)
+Definition api_glue_cexp_assign_hc_after_steps (hc : cm_hc) (c : cfg) (iw : base_id -> bool)
+    (bt : base_id -> option mtyp) (z0 : bool)
+    (steps : list (cm_state -> option (oracle * option cloc * mval * bool)))
+    (mk : cm_state -> oracle * option cloc * option bexp * dom_assigned_val)
+    (st : cm_state) : option cm_state :=
+  if z0 then Some st
+  else
+    match api_glue_cexp_assume_step_hc_fold hc c iw steps st with
+    | None => None
+    | Some st' =>
+      let '(o, dst, se, av) := mk st' in
+      Some (api_glue_cexp_assign_hc hc c iw bt o false dst se av st')
+    end.
+
+(** An ACSL extension, as the adapter reads it: an [array_partition], an
+    [eva_domain_scope] naming this domain, or any other extension. *)
+Inductive md_acsl_ext : Type :=
+| ExtArrayPartition (o : oracle) (dst : option cloc) (bounds : list bexp)
+| ExtDomainScope (bases : list base_id)
+| ExtOther.
+
+Definition api_glue_dom_acsl_extension_hc (hc : cm_hc) (c : cfg) (ext : md_acsl_ext)
+    (st : cm_state) : cm_state :=
+  match ext with
+  | ExtArrayPartition o dst bounds => api_glue_dom_array_partition_hc hc c o dst bounds st
+  | ExtDomainScope bases => api_glue_dom_eva_domain_scope_hc hc bases st
+  | ExtOther => st
+  end.
+
+Theorem api_glue_cexp_assume_step_hc_fold_nil : forall hc c iw st,
+  api_glue_cexp_assume_step_hc_fold hc c iw [] st = Some st.
+Proof. reflexivity. Qed.
+
+Theorem api_glue_cexp_assume_step_hc_fold_skip : forall hc c iw step rest st,
+  step st = None ->
+  api_glue_cexp_assume_step_hc_fold hc c iw (step :: rest) st =
+  api_glue_cexp_assume_step_hc_fold hc c iw rest st.
+Proof.
+  intros hc c iw step rest st Hs. unfold api_glue_cexp_assume_step_hc_fold at 1. simpl.
+  rewrite Hs. reflexivity.
+Qed.
+
+Theorem api_glue_cexp_assume_step_hc_fold_step : forall hc c iw step rest st o cl inc esc,
+  step st = Some (o, cl, inc, esc) ->
+  api_glue_cexp_assume_step_hc_fold hc c iw (step :: rest) st =
+  match api_glue_cexp_assume_step_hc hc c iw o cl inc esc st with
+  | None => None
+  | Some st' => api_glue_cexp_assume_step_hc_fold hc c iw rest st'
+  end.
+Proof.
+  intros hc c iw step rest st o cl inc esc Hs. unfold api_glue_cexp_assume_step_hc_fold at 1. simpl.
+  rewrite Hs. reflexivity.
+Qed.
+
+Theorem api_glue_cexp_assume_step_hc_fold_wf : forall hc c iw steps st st',
+  cm_hc_spec hc -> wf_cm_state st ->
+  api_glue_cexp_assume_step_hc_fold hc c iw steps st = Some st' -> wf_cm_state st'.
+Proof.
+  intros hc c iw steps. induction steps as [|step rest IH]; intros st st' Hhc Hwf H.
+  - rewrite api_glue_cexp_assume_step_hc_fold_nil in H. inversion H; subst. exact Hwf.
+  - destruct (step st) as [[[[o cl] inc] esc]|] eqn:Hs.
+    + rewrite (api_glue_cexp_assume_step_hc_fold_step hc c iw step rest st o cl inc esc Hs) in H.
+      destruct (api_glue_cexp_assume_step_hc hc c iw o cl inc esc st) as [s1|] eqn:Hs1;
+        [| discriminate H].
+      apply (IH s1 st' Hhc); [| exact H].
+      exact (md_cexp_assume_step_hc_wf hc c iw o cl inc esc st s1 Hhc Hwf Hs1).
+    + rewrite (api_glue_cexp_assume_step_hc_fold_skip hc c iw step rest st Hs) in H.
+      exact (IH st st' Hhc Hwf H).
+Qed.
+
+Theorem api_glue_cexp_assume_step_hc_fold_ref_inv : forall hc c iw steps st st',
+  cm_hc_spec hc -> wf_cm_state st -> ref_inv st ->
+  api_glue_cexp_assume_step_hc_fold hc c iw steps st = Some st' -> ref_inv st'.
+Proof.
+  intros hc c iw steps. induction steps as [|step rest IH]; intros st st' Hhc Hwf Hinv H.
+  - rewrite api_glue_cexp_assume_step_hc_fold_nil in H. inversion H; subst. exact Hinv.
+  - destruct (step st) as [[[[o cl] inc] esc]|] eqn:Hs.
+    + rewrite (api_glue_cexp_assume_step_hc_fold_step hc c iw step rest st o cl inc esc Hs) in H.
+      destruct (api_glue_cexp_assume_step_hc hc c iw o cl inc esc st) as [s1|] eqn:Hs1;
+        [| discriminate H].
+      apply (IH s1 st' Hhc); [| | exact H].
+      * exact (md_cexp_assume_step_hc_wf hc c iw o cl inc esc st s1 Hhc Hwf Hs1).
+      * exact (md_cexp_assume_step_hc_ref_inv hc c iw o cl inc esc st s1 Hhc Hwf Hinv Hs1).
+    + rewrite (api_glue_cexp_assume_step_hc_fold_skip hc c iw step rest st Hs) in H.
+      exact (IH st st' Hhc Hwf Hinv H).
+Qed.
+
+Theorem api_glue_cexp_assign_hc_after_steps_z0 : forall hc c iw bt steps mk st,
+  api_glue_cexp_assign_hc_after_steps hc c iw bt true steps mk st = Some st.
+Proof. reflexivity. Qed.
+
+Theorem api_glue_cexp_assign_hc_after_steps_assign : forall hc c iw bt steps mk st,
+  api_glue_cexp_assign_hc_after_steps hc c iw bt false steps mk st =
+  match api_glue_cexp_assume_step_hc_fold hc c iw steps st with
+  | None => None
+  | Some st' =>
+    let '(o, dst, se, av) := mk st' in
+    Some (api_glue_cexp_assign_hc hc c iw bt o false dst se av st')
+  end.
+Proof. reflexivity. Qed.
+
+Theorem api_glue_cexp_assign_hc_after_steps_wf : forall hc c iw bt z0 steps mk st st',
+  cm_hc_spec hc -> wf_cm_state st ->
+  api_glue_cexp_assign_hc_after_steps hc c iw bt z0 steps mk st = Some st' -> wf_cm_state st'.
+Proof.
+  intros hc c iw bt z0 steps mk st st' Hhc Hwf H. unfold api_glue_cexp_assign_hc_after_steps in H.
+  destruct z0; [inversion H; subst; exact Hwf |].
+  destruct (api_glue_cexp_assume_step_hc_fold hc c iw steps st) as [s1|] eqn:Hf; [| discriminate H].
+  destruct (mk s1) as [[[o dst] se] av]. injection H as <-.
+  exact (md_cexp_assign_hc_wf hc c iw bt o false dst se av s1 Hhc
+           (api_glue_cexp_assume_step_hc_fold_wf hc c iw steps st s1 Hhc Hwf Hf)).
+Qed.
+
+Theorem api_glue_cexp_assign_hc_after_steps_ref_inv : forall hc c iw bt z0 steps mk st st',
+  cm_hc_spec hc -> wf_cm_state st -> ref_inv st ->
+  api_glue_cexp_assign_hc_after_steps hc c iw bt z0 steps mk st = Some st' -> ref_inv st'.
+Proof.
+  intros hc c iw bt z0 steps mk st st' Hhc Hwf Hinv H. unfold api_glue_cexp_assign_hc_after_steps in H.
+  destruct z0; [inversion H; subst; exact Hinv |].
+  destruct (api_glue_cexp_assume_step_hc_fold hc c iw steps st) as [s1|] eqn:Hf; [| discriminate H].
+  destruct (mk s1) as [[[o dst] se] av]. injection H as <-.
+  exact (md_cexp_assign_hc_ref_inv hc c iw bt o false dst se av s1 Hhc
+           (api_glue_cexp_assume_step_hc_fold_wf hc c iw steps st s1 Hhc Hwf Hf)
+           (api_glue_cexp_assume_step_hc_fold_ref_inv hc c iw steps st s1 Hhc Hwf Hinv Hf)).
+Qed.
+
+Theorem api_glue_dom_acsl_extension_hc_other : forall hc c st,
+  api_glue_dom_acsl_extension_hc hc c ExtOther st = st.
+Proof. reflexivity. Qed.
+
+Theorem api_glue_dom_acsl_extension_hc_array_partition : forall hc c o dst bounds st,
+  api_glue_dom_acsl_extension_hc hc c (ExtArrayPartition o dst bounds) st =
+  api_glue_dom_array_partition_hc hc c o dst bounds st.
+Proof. reflexivity. Qed.
+
+Theorem api_glue_dom_acsl_extension_hc_domain_scope : forall hc c bases st,
+  api_glue_dom_acsl_extension_hc hc c (ExtDomainScope bases) st =
+  api_glue_dom_eva_domain_scope_hc hc bases st.
+Proof. reflexivity. Qed.
+
+Theorem api_glue_dom_acsl_extension_hc_wf : forall hc c ext st,
+  cm_hc_spec hc -> wf_cm_state st -> wf_cm_state (api_glue_dom_acsl_extension_hc hc c ext st).
+Proof.
+  intros hc c [o dst bounds|bases|] st Hhc Hwf.
+  - exact (dom_array_partition_hc_wf hc c o dst bounds st Hhc Hwf).
+  - exact (dom_eva_domain_scope_hc_wf hc bases st Hhc Hwf).
+  - exact Hwf.
+Qed.
+
+Theorem api_glue_dom_acsl_extension_hc_ref_inv : forall hc c ext st,
+  cm_hc_spec hc -> wf_cm_state st -> ref_inv st ->
+  ref_inv (api_glue_dom_acsl_extension_hc hc c ext st).
+Proof.
+  intros hc c [o dst bounds|bases|] st Hhc Hwf Hinv.
+  - exact (dom_array_partition_hc_ref_inv hc c o dst bounds st Hhc Hwf Hinv).
+  - exact (dom_eva_domain_scope_hc_ref_inv hc bases st Hhc Hwf Hinv).
+  - exact Hinv.
+Qed.
+
+(** No soundness statement covers [array_partition]: [dom_array_partition_hc] has none. *)
+Theorem api_glue_dom_acsl_extension_hc_sound : forall hc c ext e st cs,
+  cm_hc_spec hc -> wf_cm_state st ->
+  (forall o dst bounds, ext <> ExtArrayPartition o dst bounds) ->
+  gamma_cm e st cs -> gamma_cm e (api_glue_dom_acsl_extension_hc hc c ext st) cs.
+Proof.
+  intros hc c [o dst bounds|bases|] e st cs Hhc Hwf Hext Hg.
+  - exfalso. exact (Hext o dst bounds eq_refl).
+  - exact (dom_eva_domain_scope_hc_sound hc e bases st cs Hhc Hwf Hg).
+  - exact Hg.
+Qed.

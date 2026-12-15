@@ -169,7 +169,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* MULTIDIM_GLUE_DIFF: IvalSpec.top, which Extract.v names, and the 112 operations the
+(* MULTIDIM_GLUE_DIFF: IvalSpec.top, which Extract.v names, and the 115 operations the
    differential harness links, in the order of the previous single extraction: standard
    and parametric hash-consing (_hc) glue operations. *)
 Extraction "multidim_glue_diff_rocq.ml"
@@ -285,4 +285,7 @@ Extraction "multidim_glue_diff_rocq.ml"
   MultidimGlueApi.api_glue_cm_join_fast_hc
   MultidimGlueApi.api_glue_cm_widen_fast_hc
   MultidimGlueApi.api_glue_cm_narrow_fast_hc
-  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw_opt.
+  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw_opt
+  MultidimGlueApi.api_glue_cexp_assume_step_hc_fold
+  MultidimGlueApi.api_glue_cexp_assign_hc_after_steps
+  MultidimGlueApi.api_glue_dom_acsl_extension_hc.

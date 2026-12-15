@@ -5606,3 +5606,53 @@ let api_glue_cm_narrow_fast_hc hc eq st1 st2 =
 let api_glue_cexp_cloc_of_mem_raw_opt cenv btf o ty idx off = function
 | Some es -> md_cexp_cloc_of_mem_raw cenv btf o ty idx off es
 | None -> None
+
+(** val api_glue_cexp_assume_step_hc_fold :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (cm_state -> (((oracle*cloc
+    option)*mval)*bool) option) list -> cm_state -> cm_state option **)
+
+let rec api_glue_cexp_assume_step_hc_fold hc c iw steps st =
+  match steps with
+  | [] -> Some st
+  | step::rest ->
+    (match step st with
+     | Some p ->
+       let p0,esc = p in
+       let p1,inc = p0 in
+       let o,cl = p1 in
+       (match api_glue_cexp_assume_step_hc hc c iw o cl inc esc st with
+        | Some s' -> api_glue_cexp_assume_step_hc_fold hc c iw rest s'
+        | None -> None)
+     | None -> api_glue_cexp_assume_step_hc_fold hc c iw rest st)
+
+(** val api_glue_cexp_assign_hc_after_steps :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> bool ->
+    (cm_state -> (((oracle*cloc option)*mval)*bool) option) list -> (cm_state
+    -> ((oracle*cloc option)*bexp option)*dom_assigned_val) -> cm_state ->
+    cm_state option **)
+
+let api_glue_cexp_assign_hc_after_steps hc c iw bt z0 steps mk st =
+  if z0
+  then Some st
+  else (match api_glue_cexp_assume_step_hc_fold hc c iw steps st with
+        | Some st' ->
+          let p,av = mk st' in
+          let p0,se = p in
+          let o,dst = p0 in
+          Some (api_glue_cexp_assign_hc hc c iw bt o false dst se av st')
+        | None -> None)
+
+type md_acsl_ext =
+| ExtArrayPartition of oracle * cloc option * bexp list
+| ExtDomainScope of base_id0 list
+| ExtOther
+
+(** val api_glue_dom_acsl_extension_hc :
+    cm_hc -> cfg -> md_acsl_ext -> cm_state -> cm_state **)
+
+let api_glue_dom_acsl_extension_hc hc c ext st =
+  match ext with
+  | ExtArrayPartition (o, dst, bounds) ->
+    api_glue_dom_array_partition_hc hc c o dst bounds st
+  | ExtDomainScope bases0 -> api_glue_dom_eva_domain_scope_hc hc bases0 st
+  | ExtOther -> st

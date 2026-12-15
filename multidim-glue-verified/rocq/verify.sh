@@ -544,7 +544,7 @@ python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/multidim_glue_rocq.mli" \
   "$TMP_COMPILE/multidim_glue_diff_rocq.mli" MultidimGlueApi.v "$PARITY_JSON" <<'PY'
 import json, pathlib, re, sys
 
-# What Frama-C links: the 35 values of Multidim_glue_rocq that a Frama-C file names
+# What Frama-C links: the 33 values of Multidim_glue_rocq that a Frama-C file names
 # (dropin-integration/eva_plugins/verified_multidim/verified_multidim.ml), with the types of
 # the extracted interface. top is IvalSpec.top.
 MULTIDIM_GLUE_CORE_SIG = """module type MULTIDIM_GLUE_CORE = sig
@@ -567,23 +567,13 @@ MULTIDIM_GLUE_CORE_SIG = """module type MULTIDIM_GLUE_CORE = sig
   val api_glue_cm_get : oracle -> cm_state -> cloc -> mval option
   val api_glue_cm_filter_ps_hc : cm_hc -> pset -> cm_state -> cm_state
   val api_glue_cm_is_included_hc : cm_hc -> cm_state -> cm_state -> bool
-  val api_glue_cm_join_hc : cm_hc -> cfg -> bioracle -> cm_state -> cm_state -> cm_state
   val api_glue_cm_overwrite_ps_hc : cm_hc -> cfg -> pset -> cm_state -> cm_state -> cm_state
   val api_glue_dom_enter_scope_hc :
     cm_hc -> cfg -> (base_id0 -> bool) -> oracle -> (base_id0 * mtyp) list -> cm_state -> cm_state
   val api_glue_dom_leave_scope_hc : cm_hc -> cfg -> oracle -> base_id0 list -> cm_state -> cm_state
-  val api_glue_dom_array_partition_hc :
-    cm_hc -> cfg -> oracle -> cloc option -> bexp list -> cm_state -> cm_state
-  val api_glue_dom_eva_domain_scope_hc : cm_hc -> base_id0 list -> cm_state -> cm_state
   val api_glue_cexp_cloc_of_var_raw : oracle -> base_id0 -> md_raw_offset -> cloc
   val api_glue_cexp_cloc_of_bases : base_id0 list -> cloc option
   val api_glue_cexp_extract_lval : bool -> bool -> oracle -> cm_state -> cloc option -> md_extract_res
-  val api_glue_cexp_assume_step_hc :
-    cm_hc -> cfg -> (base_id0 -> bool) -> oracle -> cloc option -> mval -> bool -> cm_state ->
-    cm_state option
-  val api_glue_cexp_assign_hc :
-    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle -> bool ->
-    cloc option -> bexp option -> dom_assigned_val -> cm_state -> cm_state
   val api_glue_cexp_start_call_hc :
     cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle -> bool ->
     dom_arg list -> cm_state -> cm_state
@@ -607,9 +597,18 @@ MULTIDIM_GLUE_CORE_SIG = """module type MULTIDIM_GLUE_CORE = sig
   val api_glue_cexp_cloc_of_mem_raw_opt :
     comp_env -> (base_id0 -> mtyp option) -> oracle -> mtyp -> mbound option -> md_raw_offset ->
     (base_id0 * itv option) list option -> cloc option
+  val api_glue_cexp_assume_step_hc_fold :
+    cm_hc -> cfg -> (base_id0 -> bool) ->
+    (cm_state -> (((oracle * cloc option) * mval) * bool) option) list -> cm_state -> cm_state option
+  val api_glue_cexp_assign_hc_after_steps :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> bool ->
+    (cm_state -> (((oracle * cloc option) * mval) * bool) option) list ->
+    (cm_state -> ((oracle * cloc option) * bexp option) * dom_assigned_val) -> cm_state ->
+    cm_state option
+  val api_glue_dom_acsl_extension_hc : cm_hc -> cfg -> md_acsl_ext -> cm_state -> cm_state
 end
 
-(* What Frama-C links: the 35 values of Extract.v. *)
+(* What Frama-C links: the 33 values of Extract.v. *)
 module Core_check : MULTIDIM_GLUE_CORE = Multidim_glue_rocq
 """
 
@@ -649,7 +648,8 @@ api_glue_cexp_cloc_of_bases api_glue_cexp_extract_lval api_glue_cexp_assume_step
 api_glue_cexp_assign_hc api_glue_cexp_start_call_hc api_glue_cexp_finalize_call_hc
 api_glue_cexp_logic_assign_hc api_glue_cexp_init_var_hc api_glue_cexp_init_var_type_hc
 api_glue_cm_join_fast_hc api_glue_cm_widen_fast_hc api_glue_cm_narrow_fast_hc
-api_glue_cexp_cloc_of_mem_raw_opt
+api_glue_cexp_cloc_of_mem_raw_opt api_glue_cexp_assume_step_hc_fold
+api_glue_cexp_assign_hc_after_steps api_glue_dom_acsl_extension_hc
 """.split()
 
 def vals(path):

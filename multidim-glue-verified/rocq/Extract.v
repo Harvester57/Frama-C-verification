@@ -14,8 +14,8 @@ From MultidimGlueVerified Require Import
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of MultidimGlueVerified.      *)
 (** BoundExp (6), CellLocation (8), CellMemory (83), MultidimDomain (31),     *)
-(** MultidimGlueCexp (18), MultidimGlueApi (5),                               *)
-(** MultidimGlueCompCertBridge (10), NegativeWitnesses (18) = 179 theorems.   *)
+(** MultidimGlueCexp (18), MultidimGlueApi (20),                              *)
+(** MultidimGlueCompCertBridge (10), NegativeWitnesses (18) = 194 theorems.   *)
 (** ========================================================================= *)
 
 (* BoundExp (6 theorems) *)
@@ -174,12 +174,27 @@ Print Assumptions MultidimGlueCexp.md_cexp_finalize_call_hc_wf.
 Print Assumptions MultidimGlueCexp.md_cexp_logic_assign_hc_wf.
 Print Assumptions MultidimGlueCexp.md_cexp_init_var_hc_wf.
 
-(* MultidimGlueApi (5 theorems) *)
+(* MultidimGlueApi (20 theorems) *)
 Print Assumptions MultidimGlueApi.api_glue_cm_join_fast_hc_sound_l.
 Print Assumptions MultidimGlueApi.api_glue_cm_join_fast_hc_sound_r.
 Print Assumptions MultidimGlueApi.api_glue_cm_widen_fast_hc_sound_l.
 Print Assumptions MultidimGlueApi.api_glue_cm_widen_fast_hc_sound_r.
 Print Assumptions MultidimGlueApi.api_glue_cm_narrow_fast_hc_sound.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assume_step_hc_fold_nil.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assume_step_hc_fold_skip.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assume_step_hc_fold_step.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assume_step_hc_fold_wf.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assume_step_hc_fold_ref_inv.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assign_hc_after_steps_z0.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assign_hc_after_steps_assign.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assign_hc_after_steps_wf.
+Print Assumptions MultidimGlueApi.api_glue_cexp_assign_hc_after_steps_ref_inv.
+Print Assumptions MultidimGlueApi.api_glue_dom_acsl_extension_hc_other.
+Print Assumptions MultidimGlueApi.api_glue_dom_acsl_extension_hc_array_partition.
+Print Assumptions MultidimGlueApi.api_glue_dom_acsl_extension_hc_domain_scope.
+Print Assumptions MultidimGlueApi.api_glue_dom_acsl_extension_hc_wf.
+Print Assumptions MultidimGlueApi.api_glue_dom_acsl_extension_hc_ref_inv.
+Print Assumptions MultidimGlueApi.api_glue_dom_acsl_extension_hc_sound.
 
 (* MultidimGlueCompCertBridge (10 theorems) *)
 Print Assumptions MultidimGlueCompCertBridge.bridge_glue_store_other_base.
@@ -363,14 +378,14 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* MULTIDIM_GLUE_CORE: the 35 values of the extracted module that a Frama-C file names
-   (dropin-integration/eva_plugins/verified_multidim/verified_multidim.ml): 34 operations,
-   MultidimApi.api_mk_cfg, MultidimApi.api_mv_to_bit and 32 MultidimGlueApi operations
+(* MULTIDIM_GLUE_CORE: the 33 values of the extracted module that a Frama-C file names
+   (dropin-integration/eva_plugins/verified_multidim/verified_multidim.ml): 32 operations,
+   MultidimApi.api_mk_cfg, MultidimApi.api_mv_to_bit and 30 MultidimGlueApi operations
    (standard and parametric hash-consing _hc), and IvalSpec.top, the unknown interval the
    adapter passes as an oracle answer, which the extraction of all operations emits as a
    dependency. The differential harness links multidim_glue_diff_rocq.ml, extracted by
    ExtractDiff.v under the same directives, which names every root of this file and adds
-   the 78 operations no Frama-C file names (113 roots). *)
+   the 83 operations no Frama-C file names (116 roots). *)
 Extraction "multidim_glue_rocq.ml"
   IvalSpec.top
   MultidimApi.api_mk_cfg
@@ -387,17 +402,12 @@ Extraction "multidim_glue_rocq.ml"
   MultidimGlueApi.api_glue_cm_get
   MultidimGlueApi.api_glue_cm_filter_ps_hc
   MultidimGlueApi.api_glue_cm_is_included_hc
-  MultidimGlueApi.api_glue_cm_join_hc
   MultidimGlueApi.api_glue_cm_overwrite_ps_hc
   MultidimGlueApi.api_glue_dom_enter_scope_hc
   MultidimGlueApi.api_glue_dom_leave_scope_hc
-  MultidimGlueApi.api_glue_dom_array_partition_hc
-  MultidimGlueApi.api_glue_dom_eva_domain_scope_hc
   MultidimGlueApi.api_glue_cexp_cloc_of_var_raw
   MultidimGlueApi.api_glue_cexp_cloc_of_bases
   MultidimGlueApi.api_glue_cexp_extract_lval
-  MultidimGlueApi.api_glue_cexp_assume_step_hc
-  MultidimGlueApi.api_glue_cexp_assign_hc
   MultidimGlueApi.api_glue_cexp_start_call_hc
   MultidimGlueApi.api_glue_cexp_finalize_call_hc
   MultidimGlueApi.api_glue_cexp_logic_assign_hc
@@ -406,4 +416,7 @@ Extraction "multidim_glue_rocq.ml"
   MultidimGlueApi.api_glue_cm_join_fast_hc
   MultidimGlueApi.api_glue_cm_widen_fast_hc
   MultidimGlueApi.api_glue_cm_narrow_fast_hc
-  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw_opt.
+  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw_opt
+  MultidimGlueApi.api_glue_cexp_assume_step_hc_fold
+  MultidimGlueApi.api_glue_cexp_assign_hc_after_steps
+  MultidimGlueApi.api_glue_dom_acsl_extension_hc.

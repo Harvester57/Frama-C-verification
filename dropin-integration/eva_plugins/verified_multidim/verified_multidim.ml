@@ -4,7 +4,6 @@
    Eliminates defects #24-#31 and both live crashes. See ./NOTES.md. *)
 
 open Frama_c_kernel
-open Lattice_bounds
 open Eva
 module C = Multidim_glue_rocq
 module B = Dropin_bridge
@@ -12,7 +11,6 @@ module Alarmset = Eva__Alarmset
 module Parameters = Eva__Parameters
 module Abstractions = Eva__Abstractions
 module Evaluation = Eva__Evaluation
-open Bottom.Operators
 
 (* Weak hash-consing over Multidim_glue_rocq ptree / pset / mem *)
 let pt_destr = function
@@ -355,18 +353,19 @@ module Domain :
     let cl_opt = if not is_sc || is_vol then None else cloc_of_eva_lval eval_exp o lv in
     extract_result lv (C.api_glue_cexp_extract_lval is_sc is_vol o state cl_opt)
 
+  (* One step per entry of the valuation, in the order its fold visits them; each reads the
+     state the previous steps left. [None]: not a reduced scalar lvalue, the core keeps the state. *)
+  let assume_steps valuation =
+    List.rev (valuation.Abstract_domain.fold (fun expr record acc ->
+      (fun st -> match expr.Eva_ast.node, record.Eval.reductness with
+        | Eva_ast.Lval lv, (Eval.Reduced | Eval.Created) when Ast_types.C.is_scalar lv.Eva_ast.typ ->
+          let eval_exp = valuation_eval_exp st valuation in
+          let o = mk_exp_oracle eval_exp st in
+          Some (((o, cloc_of_eva_lval eval_exp o lv), mval_of_flagged record.Eval.value), record.Eval.value.Eval.escaping)
+        | _ -> None) :: acc) [])
+
   let assume_valuation valuation state =
-    let aux expr record acc =
-      let* st = acc in
-      match expr.Eva_ast.node, record.Eval.reductness with
-      | Eva_ast.Lval lv, (Eval.Reduced | Eval.Created) when Ast_types.C.is_scalar lv.Eva_ast.typ ->
-        let eval_exp = valuation_eval_exp st valuation in
-        let o = mk_exp_oracle eval_exp st in
-        B.opt_to_bottom (C.api_glue_cexp_assume_step_hc hc (current_cfg ()) is_weak_base o
-                           (cloc_of_eva_lval eval_exp o lv) (mval_of_flagged record.Eval.value) record.Eval.value.Eval.escaping st)
-      | _ -> `Value st
-    in
-    valuation.Abstract_domain.fold aux (`Value state)
+    B.opt_to_bottom (C.api_glue_cexp_assume_step_hc_fold hc (current_cfg ()) is_weak_base (assume_steps valuation) state)
 
   let update valuation state = assume_valuation valuation state
   let assume ~pos:_ _ _ valuation state = assume_valuation valuation state
@@ -377,15 +376,18 @@ module Domain :
       match cloc_of_eva_lval eval_exp o right.Eval.lval with
       | Some src_cl -> C.DCopy src_cl | None -> C.DErase (C.api_mv_to_bit (mval_of_flagged fv))
 
+  (* A zero-size lvalue keeps the state (decided by the core); otherwise the valuation is
+     assumed first and [mk] reads the arguments of the assignment from the resulting state. *)
   let assign ~pos:_ lv src assigned_value valuation state =
     let is_z0 = Z_or_top.is_zero (Bit_utils.sizeof lv.Eval.lval.Eva_ast.typ) in
-    if is_z0 then `Value state
-    else
-      let+ st = assume_valuation valuation state in
+    let mk st =
       let eval_exp = valuation_eval_exp st valuation in
       let o = mk_exp_oracle eval_exp st in
-      C.api_glue_cexp_assign_hc hc (current_cfg ()) is_weak_base base_typ_fn o false
-        (cloc_of_eva_lval eval_exp o lv.Eval.lval) (Some (bexp_of_exp src)) (assigned_to_core eval_exp o assigned_value) st
+      let av = assigned_to_core eval_exp o assigned_value in
+      let se = Some (bexp_of_exp src) in
+      (((o, cloc_of_eva_lval eval_exp o lv.Eval.lval), se), av) in
+    B.opt_to_bottom (C.api_glue_cexp_assign_hc_after_steps hc (current_cfg ()) is_weak_base base_typ_fn is_z0
+                       (assume_steps valuation) mk state)
 
   let start_call ~pos:_ call recursion valuation state =
     let eval_exp = valuation_eval_exp state valuation in
@@ -413,19 +415,22 @@ module Domain :
     let empty_from = match assign with Some (Eval.Assigns (_, []), _) -> true | _ -> false in
     C.api_glue_cexp_logic_assign_hc hc (current_cfg ()) is_weak_base base_typ_fn (mk_mem_oracle state) dst empty_from state
 
+  (* The extension as the core's input; any other extension, or a scope of another domain, is
+     [ExtOther], for which the core keeps the state. *)
   let interpret_acsl_extension extension _env state =
-    match extension.Cil_types.ext_name with
-    | "array_partition" ->
-      let vi, offset, bounds = Eva_annotations.read_array_segmentation extension in
-      let o = mk_mem_oracle state in
-      let eval_exp e = Cvalue.V.inject_ival (ival_of_itv (C.api_glue_co_eval_exp o (bexp_of_exp e))) in
-      let dst = cloc_of_eva_lval eval_exp o (Eva_ast.translate_lval (Cil_types.Var vi, offset)) in
-      C.api_glue_dom_array_partition_hc hc (current_cfg ()) o dst (List.map (fun e -> bexp_of_exp (Eva_ast.translate_exp e)) bounds) state
-    | "eva_domain_scope" ->
-      let domain, vars = Eva_annotations.read_domain_scope extension in
-      if domain = "verified-multidim" || domain = "multidim" then
-        C.api_glue_dom_eva_domain_scope_hc hc (B.bijective_bids_of_vis vars) state else state
-    | _ -> state
+    let ext = match extension.Cil_types.ext_name with
+      | "array_partition" ->
+        let vi, offset, bounds = Eva_annotations.read_array_segmentation extension in
+        let o = mk_mem_oracle state in
+        let eval_exp e = Cvalue.V.inject_ival (ival_of_itv (C.api_glue_co_eval_exp o (bexp_of_exp e))) in
+        let dst = cloc_of_eva_lval eval_exp o (Eva_ast.translate_lval (Cil_types.Var vi, offset)) in
+        C.ExtArrayPartition (o, dst, List.map (fun e -> bexp_of_exp (Eva_ast.translate_exp e)) bounds)
+      | "eva_domain_scope" ->
+        let domain, vars = Eva_annotations.read_domain_scope extension in
+        if domain = "verified-multidim" || domain = "multidim" then C.ExtDomainScope (B.bijective_bids_of_vis vars)
+        else C.ExtOther
+      | _ -> C.ExtOther in
+    C.api_glue_dom_acsl_extension_hc hc (current_cfg ()) ext state
 
   let initialize_variable lval _loc ~initialized:_ init_value state =
     let o = mk_mem_oracle state in
@@ -459,16 +464,17 @@ let () =
       let join a b =
         let r = join (set Domain.key C.api_glue_cm_top a) (set Domain.key C.api_glue_cm_top b) in
         let sa = get_state a and sb = get_state b in
-        if equal_state sa sb then set Domain.key sa r
-        else
-          let eval_side side_state =
-            let vref = ref Eval_mod.Valuation.empty in
-            fun exp ->
-              match fst (Eval_mod.evaluate ~valuation:!vref side_state exp) with
-              | `Bottom -> Cvalue.V.top
-              | `Value (valuation, vl) -> vref := valuation; get_cval vl
-          in
-          let oa = mk_exp_oracle (eval_side a) sa and ob = mk_exp_oracle (eval_side b) sb in
-          set Domain.key (C.api_glue_cm_join_hc hc (current_cfg ()) (function C.SLeft -> oa | C.SRight -> ob) sa sb) r
+        (* Building the oracles evaluates nothing: [eval_side] evaluates only when called, and
+           the core returns [sa] without calling them when [equal_state sa sb]. *)
+        let eval_side side_state =
+          let vref = ref Eval_mod.Valuation.empty in
+          fun exp ->
+            match fst (Eval_mod.evaluate ~valuation:!vref side_state exp) with
+            | `Bottom -> Cvalue.V.top
+            | `Value (valuation, vl) -> vref := valuation; get_cval vl
+        in
+        let oa = mk_exp_oracle (eval_side a) sa and ob = mk_exp_oracle (eval_side b) sb in
+        set Domain.key
+          (C.api_glue_cm_join_fast_hc hc equal_state (current_cfg ()) (function C.SLeft -> oa | C.SRight -> ob) sa sb) r
     end in
     (module struct module Ctx = Abstract.Ctx module Val = Abstract.Val module Loc = Abstract.Loc module Dom = Dom end)

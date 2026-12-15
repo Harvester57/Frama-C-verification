@@ -1225,9 +1225,6 @@ val api_glue_cm_filter_ps_hc : cm_hc -> pset -> cm_state -> cm_state
 
 val api_glue_cm_is_included_hc : cm_hc -> cm_state -> cm_state -> bool
 
-val api_glue_cm_join_hc :
-  cm_hc -> cfg -> bioracle -> cm_state -> cm_state -> cm_state
-
 val api_glue_cm_overwrite_ps_hc :
   cm_hc -> cfg -> pset -> cm_state -> cm_state -> cm_state
 
@@ -1293,3 +1290,21 @@ val api_glue_cm_narrow_fast_hc :
 val api_glue_cexp_cloc_of_mem_raw_opt :
   comp_env -> (base_id0 -> mtyp option) -> oracle -> mtyp -> mbound option ->
   md_raw_offset -> (base_id0*itv option) list option -> cloc option
+
+val api_glue_cexp_assume_step_hc_fold :
+  cm_hc -> cfg -> (base_id0 -> bool) -> (cm_state -> (((oracle*cloc
+  option)*mval)*bool) option) list -> cm_state -> cm_state option
+
+val api_glue_cexp_assign_hc_after_steps :
+  cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> bool ->
+  (cm_state -> (((oracle*cloc option)*mval)*bool) option) list -> (cm_state ->
+  ((oracle*cloc option)*bexp option)*dom_assigned_val) -> cm_state -> cm_state
+  option
+
+type md_acsl_ext =
+| ExtArrayPartition of oracle * cloc option * bexp list
+| ExtDomainScope of base_id0 list
+| ExtOther
+
+val api_glue_dom_acsl_extension_hc :
+  cm_hc -> cfg -> md_acsl_ext -> cm_state -> cm_state
