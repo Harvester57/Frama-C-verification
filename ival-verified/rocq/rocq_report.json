@@ -3,11 +3,11 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 63.878,
+  "build_time_seconds": 37.215,
   "admitted_count": 0,
   "zero_axioms": true,
   "axiom_check_status": "closed_under_global_context",
-  "assumptions_checked": 174,
+  "assumptions_checked": 176,
   "theorem_count": 174,
   "lemma_count": 193,
   "total_proved_statements": 367,
@@ -21,7 +21,8 @@
     "IvalReduce.v": 7,
     "NegativeWitnesses.v": 15,
     "IvalCompCertBridge.v": 68,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "IvalSpec.v": 17,
@@ -33,9 +34,10 @@
     "IvalReduce.v": 5,
     "NegativeWitnesses.v": 0,
     "IvalCompCertBridge.v": 49,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 9414,
+  "rocq_loc_total": 9576,
   "rocq_loc_by_file": {
     "IvalSpec.v": 537,
     "IvalLattice.v": 618,
@@ -46,12 +48,15 @@
     "IvalReduce.v": 559,
     "NegativeWitnesses.v": 340,
     "IvalCompCertBridge.v": 1741,
-    "Extract.v": 344
+    "Extract.v": 340,
+    "ExtractDiff.v": 166
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/ival_core_rocq.ml": 2348,
-    "extracted/ival_core_rocq.mli": 334
+    "extracted/ival_core_rocq.ml": 1581,
+    "extracted/ival_core_rocq.mli": 259,
+    "extracted/ival_diff_rocq.ml": 2348,
+    "extracted/ival_diff_rocq.mli": 334
   },
   "negative_witnesses": {
     "refute_buggy_complement_under": "refuted",
@@ -79,9 +84,19 @@
   },
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 79,
+  "core_blocks_in_diff_module": {
+    "ml": 199,
+    "mli": 102
+  },
+  "frama_c_facing_operations": 34,
+  "diff_harness_operations": 46,
   "extracted_files": [
     "extracted/ival_core_rocq.ml",
     "extracted/ival_core_rocq.mli",
+    "extracted/ival_diff_rocq.ml",
+    "extracted/ival_diff_rocq.mli",
     "zarith_shim.ml"
   ]
 }
