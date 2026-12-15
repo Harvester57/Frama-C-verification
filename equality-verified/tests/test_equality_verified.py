@@ -29,7 +29,12 @@ EQUALITY_V_FILES: tuple[str, ...] = (
     "EqCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
 )
+
+# The two extraction files: Extract.v (axiom audit, and the module Frama-C links) and ExtractDiff.v (the
+# module the differential harness links). Neither states a theorem.
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
 
 CLOSED_ONLY_FILES: tuple[str, ...] = (
     "EqTypes.v",
@@ -206,7 +211,65 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqd_finalize_recursive_call_upstream",
     "api_eqs_union_upstream",
     "api_eqs_choose_upstream",
+    # 6 decisions the verified-equality adapter took natively: join/widen/narrow shortcut on equal states,
+    # kill then prune, enter/leave scope on an empty partition
+    "api_eqd_join_fast_hc",
+    "api_eqd_widen_fast_hc",
+    "api_eqd_narrow_fast_hc",
+    "api_eqd_kill_prune_hc",
+    "api_eqd_enter_scope_fast_hc",
+    "api_eqd_leave_scope_fast_hc",
 )
+
+# The values of the extracted module that a Frama-C file names
+# (dropin-integration/eva_plugins/verified_equality/verified_equality.ml), as qualified roots of
+# rocq/Extract.v, extracted to equality_core_rocq.ml; the OCaml name of a root is the last component of its
+# name. rocq/ExtractDiff.v extracts equality_diff_rocq.ml under the same directives: its 144 roots are the 7
+# roots below that are not EqApi operations and the 137 operations of REQUIRED_EQUALITY_OPS that the
+# differential harness runs, so every root of Extract.v is one of them.
+FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
+    "EqTypes.unop_tag",
+    "EqTypes.binop_tag",
+    "IntIntervals.insert_itv",
+    "IntIntervals.itv_of_list",
+    "MemoryZone.z_bottom",
+    "MemoryZone.z_top",
+    "MemoryZone.z_join",
+    "EqApi.api_sym_expr_cmp",
+    "EqApi.api_sym_expr_eqb",
+    "EqApi.api_zone_eqb",
+    "EqApi.api_mk_eq_hc_hooks",
+    "EqApi.api_eqs_is_empty",
+    "EqApi.api_eqs_find",
+    "EqApi.api_eqs_classes",
+    "EqApi.api_eqd_empty",
+    "EqApi.api_eqd_top",
+    "EqApi.api_eqd_prune_empty_deps",
+    "EqApi.api_eqd_is_included_hc",
+    "EqApi.api_eqd_assign_hc",
+    "EqApi.api_eqd_assume_eq_hc",
+    "EqApi.api_eqd_find_equivalents",
+    "EqApi.api_eqd_start_call_hc",
+    "EqApi.api_eqd_finalize_call_hc",
+    "EqApi.api_eqd_start_recursive_call_hc",
+    "EqApi.api_eqd_finalize_recursive_call_hc",
+    "EqApi.api_eqd_relate",
+    "EqApi.api_eq_zone_of_vars",
+    "EqApi.api_eq_encode_cexp",
+    "EqApi.api_eq_encode_clval",
+    "EqApi.api_eq_register_deps_hc",
+    "EqApi.api_eqd_join_fast_hc",
+    "EqApi.api_eqd_widen_fast_hc",
+    "EqApi.api_eqd_narrow_fast_hc",
+    "EqApi.api_eqd_kill_prune_hc",
+    "EqApi.api_eqd_enter_scope_fast_hc",
+    "EqApi.api_eqd_leave_scope_fast_hc",
+)
+FRAMA_C_FACING_VALUES: tuple[str, ...] = tuple(root.rsplit(".", 1)[1] for root in FRAMA_C_FACING_ROOTS)
+NON_API_CORE_ROOTS: tuple[str, ...] = tuple(r for r in FRAMA_C_FACING_ROOTS if not r.startswith("EqApi."))
+
+EXTRACTED_MODULES: tuple[str, ...] = ("equality_core_rocq", "equality_diff_rocq")
+EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
 
 UPSTREAM_VARIANT_OPS: tuple[str, ...] = (
     "api_eqd_kill_zone_upstream",
@@ -442,9 +505,19 @@ def _load_diff_report() -> dict[str, Any]:
     return data
 
 
-def _mli_api_values() -> list[str]:
-    mli = (ROCQ_DIR / "extracted" / "equality_core_rocq.mli").read_text(encoding="utf-8")
+def _mli_api_values(module: str = "equality_diff_rocq") -> list[str]:
+    mli = (ROCQ_DIR / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
     return re.findall(r"^val (api_[A-Za-z0-9_]+)\s*:", mli, re.M)
+
+
+def _extraction_roots(name: str) -> list[str]:
+    """The roots of the Extraction command that ends a .v file (qualified names included)."""
+    text = _rocq_source(name)
+    commands = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    assert len(commands) == 1, f"{name}: exactly one Extraction command expected"
+    body = text[text.index(commands[0]) + len(commands[0]) :].strip()
+    assert body.endswith("."), f"{name}: the Extraction command must end the file"
+    return body[:-1].split()
 
 
 def _witness_lines() -> dict[str, tuple[str, str, str | None]]:
@@ -536,7 +609,14 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     ):
         assert rdata[flag] is True, f"rocq_report.json: {flag} is not true"
     assert rdata["unexpected_axioms"] == []
-    assert rdata["exported_operations_count"] == len(REQUIRED_EQUALITY_OPS)
+    # The roots of ExtractDiff.v: the 137 EqApi operations and the 7 other roots of Extract.v.
+    assert rdata["exported_operations_count"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 144
+    assert rdata["diff_harness_operations"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 144
+    assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 36
+    assert rdata["extraction_directives_identical"] is True
+    assert isinstance(rdata["extraction_directive_count"], int) and rdata["extraction_directive_count"] > 0
+    blocks = rdata["core_blocks_in_diff_module"]
+    assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
     assert sorted(rdata["allowed_stdlib_reals_axioms"]) == sorted(ALLOWED_REALS_AXIOMS)
     assert sorted(rdata["upstream_compcert_parameters"]) == sorted(UPSTREAM_COMPCERT_PARAMETERS)
     assert isinstance(rdata["equality_build_warning_count"], int) and rdata["equality_build_warning_count"] >= 0
@@ -639,7 +719,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert composition["sibling_theories"] == list(SIBLING_THEORIES)
     assert composition["external_libraries"] == ["Stdlib", "Flocq", "compcert"]
     assert sorted(rdata["extracted_files"]) == sorted(
-        ["extracted/equality_core_rocq.ml", "extracted/equality_core_rocq.mli", *SHARED_SHIM_FILES]
+        [*(f"extracted/{name}" for name in EXTRACTED_FILES), *SHARED_SHIM_FILES]
     )
 
 
@@ -707,8 +787,7 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/dune-project",
         *(f"rocq/{name}" for name in EQUALITY_V_FILES),
         *(f"rocq/{name}" for name in SHARED_SHIM_FILES),
-        "rocq/extracted/equality_core_rocq.ml",
-        "rocq/extracted/equality_core_rocq.mli",
+        *(f"rocq/extracted/{name}" for name in EXTRACTED_FILES),
         "rocq/verify.sh",
         "rocq/rocq_report.json",
         "diff/c99_equality_oracle.c",
@@ -726,9 +805,7 @@ def test_prototype_layout_and_required_files() -> None:
     on_disk = sorted(p.name for p in ROCQ_DIR.glob("*.v"))
     assert on_disk == sorted(EQUALITY_V_FILES), f"Unexpected .v file set: {on_disk}"
     extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
-    assert extracted == ["equality_core_rocq.ml", "equality_core_rocq.mli"], (
-        f"Unexpected files in extracted/: {extracted}"
-    )
+    assert extracted == sorted(EXTRACTED_FILES), f"Unexpected files in extracted/: {extracted}"
 
     dune_src = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name EqualityVerified)" in dune_src
@@ -765,7 +842,7 @@ def test_no_manual_compcert_mirrors() -> None:
             r"^\s*Inductive\s+(eval_expr|eval_lvalue|exec_stmt|statement|expr|outcome|val)\b", src, re.M
         )
         assert not redefined, f"{name} redefines CompCert notions: {redefined}"
-        if name not in ("EqCompCertBridge.v", "Extract.v"):
+        if name not in ("EqCompCertBridge.v", *EXTRACTION_V_FILES):
             assert "compcert" not in src, f"{name} must not depend on CompCert"
 
 
@@ -885,7 +962,9 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     assert set(directives) == theorems, (
         f"missing: {sorted(theorems - set(directives))}; extra: {sorted(set(directives) - theorems)}"
     )
-    assert not _theorem_names("Extract.v"), "Extract.v must not state theorems"
+    for name in EXTRACTION_V_FILES:
+        assert not _theorem_names(name) and not _lemma_names(name), f"{name} must not state theorems"
+    assert "Print Assumptions" not in _rocq_source("ExtractDiff.v"), "the axiom audit belongs to Extract.v"
     assert REALS_ONLY_THEOREMS <= theorems
     assert COMPCERT_PARAM_THEOREMS <= theorems
     assert not (REALS_ONLY_THEOREMS & COMPCERT_PARAM_THEOREMS)
@@ -898,19 +977,20 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     header = "\n".join(raw.splitlines()[8:16])
     total = 0
     for name in EQUALITY_V_FILES:
-        if name == "Extract.v":
+        if name in EXTRACTION_V_FILES:
             continue
         count = len(_theorem_names(name))
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 306
+    assert total == len(theorems) == 319
 
 
 @pytest.mark.unit
-def test_extracted_ocaml_hygiene() -> None:
-    extracted_ml = ROCQ_DIR / "extracted" / "equality_core_rocq.ml"
-    extracted_mli = ROCQ_DIR / "extracted" / "equality_core_rocq.mli"
+@pytest.mark.parametrize("module", EXTRACTED_MODULES)
+def test_extracted_ocaml_hygiene(module: str) -> None:
+    extracted_ml = ROCQ_DIR / "extracted" / f"{module}.ml"
+    extracted_mli = ROCQ_DIR / "extracted" / f"{module}.mli"
     for path in (extracted_ml, extracted_mli):
         code = _strip_ocaml_comments(path.read_text(encoding="utf-8"))
         assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
@@ -924,8 +1004,15 @@ def test_extracted_ocaml_hygiene() -> None:
     ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
     unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes|Q)\.", ml_code)))
     assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
-    assert set(re.findall(r"\bZarith_shim\.([A-Za-z0-9_]+)", ml_code)) == EXTRACTED_ZARITH_NAMES
-    assert set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code)) == {"Stdlib.succ"}
+    zarith_names = set(re.findall(r"\bZarith_shim\.([A-Za-z0-9_]+)", ml_code))
+    stdlib_names = set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code))
+    # The module Frama-C links holds a subset of the definitions of the harness module (verify.sh gate 4).
+    if module == "equality_diff_rocq":
+        assert zarith_names == EXTRACTED_ZARITH_NAMES
+        assert stdlib_names == {"Stdlib.succ"}
+    else:
+        assert zarith_names <= EXTRACTED_ZARITH_NAMES
+        assert stdlib_names <= {"Stdlib.succ"}
     used_modules = set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\.[a-z_]", ml_code)) - {"Stdlib", "Zarith_shim"}
     # Top-level and nested modules, and the parameters of the Stdlib FMapAVL
     # functors (the dependency maps are FMapAVL.Make(SymExprOT)).
@@ -937,15 +1024,18 @@ def test_extracted_ocaml_hygiene() -> None:
         assert stub not in ml_code, f"inexact extraction stub {stub} reached the extracted code"
 
     rdata = _load_rocq_report()
-    assert rdata["extracted_sha256"] == {
-        "extracted/equality_core_rocq.ml": _sha256(extracted_ml),
-        "extracted/equality_core_rocq.mli": _sha256(extracted_mli),
-    }, "the committed extraction is not the one verify.sh audited"
+    assert sorted(rdata["extracted_sha256"]) == sorted(f"extracted/{name}" for name in EXTRACTED_FILES)
+    assert rdata["extracted_sha256"][f"extracted/{module}.ml"] == _sha256(extracted_ml), (
+        "the committed extraction is not the one verify.sh audited"
+    )
+    assert rdata["extracted_sha256"][f"extracted/{module}.mli"] == _sha256(extracted_mli), (
+        "the committed extraction is not the one verify.sh audited"
+    )
 
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 131
+    assert len(REQUIRED_EQUALITY_OPS) == 137
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -954,12 +1044,13 @@ def test_api_surface_is_counted_consistently() -> None:
     assert len(set(mli_values)) == len(mli_values)
     assert sorted(mli_values) == sorted(REQUIRED_EQUALITY_OPS)
 
-    extract_src = _rocq_source("Extract.v")
-    extraction = re.search(r'Extraction "equality_core_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
-    assert extraction, "Extract.v has no Extraction command for equality_core_rocq.ml"
+    extract_src = _rocq_source("ExtractDiff.v")
+    extraction = re.search(r'Extraction "equality_diff_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
+    assert extraction, "ExtractDiff.v has no Extraction command for equality_diff_rocq.ml"
     listed = re.findall(r"\bEqApi\.(api_[A-Za-z0-9_]+)", extraction.group(1))
     assert listed == list(REQUIRED_EQUALITY_OPS), "Extraction command and REQUIRED_EQUALITY_OPS differ"
-    assert len(extraction.group(1).split()) == len(listed), "the Extraction command lists non-API values"
+    others = [x for x in extraction.group(1).split() if not x.startswith("EqApi.")]
+    assert others == list(NON_API_CORE_ROOTS), f"the Extraction command lists other non-API values: {others}"
 
     api_src = _rocq_source("EqApi.v")
     defined = re.findall(r"^\s*Definition\s+(api_[A-Za-z0-9_]+)", api_src, re.M)
@@ -968,7 +1059,53 @@ def test_api_surface_is_counted_consistently() -> None:
     for op in UPSTREAM_VARIANT_OPS:
         assert f"{op}_sound" not in api_theorems, f"{op} must not carry a soundness theorem"
 
-    assert _load_rocq_report()["exported_operations_count"] == len(mli_values)
+    probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    assert "module EC = Equality_diff_rocq" in probe_src
+    run_diff = (DIFF_DIR / "run_diff.sh").read_text(encoding="utf-8")
+    run_diff_code = "\n".join(line for line in run_diff.splitlines() if not line.lstrip().startswith("#"))
+    assert "equality_diff_rocq" in run_diff_code
+    assert "equality_core_rocq" not in run_diff_code, "the differential harness links equality_diff_rocq"
+
+    # The exported operations are the roots of ExtractDiff.v: these api_* values and the 7 other roots of
+    # Extract.v.
+    assert _load_rocq_report()["exported_operations_count"] == len(mli_values) + len(NON_API_CORE_ROOTS)
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots("Extract.v")
+    diff = _extraction_roots("ExtractDiff.v")
+    assert core == list(FRAMA_C_FACING_ROOTS)
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 36
+    assert diff == [*NON_API_CORE_ROOTS, *(f"EqApi.{op}" for op in REQUIRED_EQUALITY_OPS)]
+    assert len(diff) == len(set(diff)) == 144
+    # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
+    assert set(core) <= set(diff)
+
+    # Extract.v names exactly the values of the extracted module that the adapter names (C.<x> where
+    # C = Equality_core_rocq), and the core interface declares every name the adapter uses: values,
+    # types, constructors and record fields.
+    adapter = (
+        REPO_ROOT / "dropin-integration" / "eva_plugins" / "verified_equality" / "verified_equality.ml"
+    ).read_text(encoding="utf-8")
+    assert "module C = Equality_core_rocq" in adapter
+    used = set(re.findall(r"(?<![A-Za-z0-9_.])C\.([A-Za-z_][A-Za-z0-9_']*)", _strip_ocaml_comments(adapter)))
+    core_mli = (ROCQ_DIR / "extracted" / "equality_core_rocq.mli").read_text(encoding="utf-8")
+    values = set(re.findall(r"^val ([a-z_][A-Za-z0-9_']*)\s*:", core_mli, re.M))
+    assert {n for n in used if n in values} == set(FRAMA_C_FACING_VALUES)
+    assert set(FRAMA_C_FACING_VALUES) <= values, sorted(set(FRAMA_C_FACING_VALUES) - values)
+    types = set(re.findall(r"^(?:type|and)\s+(?:'[a-z]+\s+|\([^)]*\)\s+)?([a-z_][A-Za-z0-9_']*)", core_mli, re.M))
+    constructors = set(re.findall(r"(?:\||=)\s*([A-Z][A-Za-z0-9_']*)\b", core_mli))
+    fields = set(re.findall(r"(?:\{|;)\s*([a-z_][A-Za-z0-9_']*)\s*:", core_mli))
+    undeclared = sorted(n for n in used if not (n in constructors if n[0].isupper() else n in values | types | fields))
+    assert not undeclared, f"names the adapter uses that equality_core_rocq.mli does not declare: {undeclared}"
+
+    # Both files state the same extraction directives (verify.sh gate 4 checks it on the build too).
+    def directives(name: str) -> list[str]:
+        sentences = [" ".join(x.split()) for x in re.split(r"\.\s*\n", _rocq_source(name))]
+        return [x for x in sentences if x.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+    assert directives("Extract.v") and directives("Extract.v") == directives("ExtractDiff.v")
 
 
 @pytest.mark.unit
@@ -985,10 +1122,10 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 306
+    assert rdata["theorem_count"] == 319
     assert rdata["lemma_count"] == 236
-    assert rdata["total_proved_statements"] == 542
-    assert rdata["closed_under_global_context_count"] == 274
+    assert rdata["total_proved_statements"] == 555
+    assert rdata["closed_under_global_context_count"] == 287
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17
@@ -1063,8 +1200,10 @@ def test_docs_figures_match_reports() -> None:
         "CompCert-parameter theorems": rdata["stdlib_reals_and_compcert_count"],
         "Rocq LoC": rdata["rocq_loc_total"],
         "bridge theorems": rdata["compcert_bridge"]["bridge_theorem_count"],
-        "extracted .ml LoC": rdata["ocaml_loc"]["extracted/equality_core_rocq.ml"],
-        "extracted .mli LoC": rdata["ocaml_loc"]["extracted/equality_core_rocq.mli"],
+        "extracted core .ml LoC": rdata["ocaml_loc"]["extracted/equality_core_rocq.ml"],
+        "extracted core .mli LoC": rdata["ocaml_loc"]["extracted/equality_core_rocq.mli"],
+        "extracted diff .ml LoC": rdata["ocaml_loc"]["extracted/equality_diff_rocq.ml"],
+        "extracted diff .mli LoC": rdata["ocaml_loc"]["extracted/equality_diff_rocq.mli"],
         "oracle programs": ddata["oracle_programs"],
         "direct OCaml law checks": ddata["part_d_direct_ocaml"]["algebraic_law_checks"],
         "part E partition law checks": ddata["part_e_extracted_core"]["partition_law_checks"],

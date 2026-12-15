@@ -7,7 +7,10 @@
 # OffsetmapVerified, CvalueVerified and ModelVerified.  Six gates; any
 # failure exits non-zero and leaves a rocq_report.json with "status": "failed".
 # The source tree is only written in rocq_report.json (gate 6); extracted/ is
-# compared, never rewritten.
+# compared, never rewritten.  Extract.v extracts what Frama-C links
+# (equality_core_rocq: the values a Frama-C file names); ExtractDiff.v extracts
+# what the differential harness links (equality_diff_rocq: those and the
+# operations no Frama-C file names), under the same directives.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,6 +33,7 @@ ROCQ_FILES=(
   EqCompCertBridge.v
   NegativeWitnesses.v
   Extract.v
+  ExtractDiff.v
 )
 
 GATE_NAMES=(
@@ -50,12 +54,13 @@ TMP_COMPILE="$(mktemp -d)"
 HOLES_JSON="$(mktemp)"
 ASSUMP_JSON="$(mktemp)"
 EXTRACT_JSON="$(mktemp)"
+PARITY_JSON="$(mktemp)"
 SIG_OUT="$(mktemp)"
 CURRENT_GATE=0
 finish() {
   rc=$?
   rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$HOLES_JSON" "$ASSUMP_JSON" \
-    "$EXTRACT_JSON" "$SIG_OUT"
+    "$EXTRACT_JSON" "$PARITY_JSON" "$SIG_OUT"
   if [ "$rc" -ne 0 ]; then
     name="setup"
     if [ "$CURRENT_GATE" -ge 1 ]; then
@@ -193,7 +198,7 @@ copy_theory_no_extract() {
   for f in "$src"/*.v; do
     local base
     base="$(basename "$f")"
-    if [ "$base" != "Extract.v" ]; then
+    if [ "$base" != "Extract.v" ] && [ "$base" != "ExtractDiff.v" ]; then
       cp -f "$f" "$dst/$base"
     fi
   done
@@ -267,7 +272,7 @@ if dups:
 
 theorems = []
 for fname in rocq_files:
-    if fname == "Extract.v":
+    if fname in ("Extract.v", "ExtractDiff.v"):
         continue
     text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
     mod = fname[:-2]
@@ -305,7 +310,7 @@ FILE_MAX_CLASS = {
 }
 RANK = {"closed": 0, "reals": 1, "reals_compcert": 2}
 for fname in rocq_files:
-    if fname != "Extract.v" and fname[:-2] not in FILE_MAX_CLASS:
+    if fname not in ("Extract.v", "ExtractDiff.v") and fname[:-2] not in FILE_MAX_CLASS:
         sys.exit(f"ERROR: no assumption class declared for {fname}")
 
 name_pat = re.compile(r"^([A-Za-z_][A-Za-z0-9_.']*)(\s*:.*)?$")
@@ -408,20 +413,28 @@ print(
 PY
 
 CURRENT_GATE=4
-echo "[4/6] Checking the fresh extraction: zero Obj.magic / assert false / == / mutable refs, identical to extracted/..."
+echo "[4/6] Checking the fresh extractions: zero Obj.magic / assert false / == / mutable refs, identical to extracted/, Extract.v/ExtractDiff.v parity..."
+# Extract.v extracts what Frama-C links (equality_core_rocq); ExtractDiff.v extracts what the
+# differential harness links (equality_diff_rocq): the same values and the operations no Frama-C
+# file names.
 EXTRACTED_ML="$(find "$BUILD_DIR/default" -name equality_core_rocq.ml | head -n 1)"
-if [ -z "$EXTRACTED_ML" ] || [ ! -f "${EXTRACTED_ML%.ml}.mli" ]; then
-  echo "ERROR: extraction did not produce equality_core_rocq.ml/.mli"
-  exit 1
-fi
-python3 - "$EXTRACT_JSON" "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" <<'PY'
+EXTRACTED_DIFF_ML="$(find "$BUILD_DIR/default" -name equality_diff_rocq.ml | head -n 1)"
+for fresh in "$EXTRACTED_ML" "$EXTRACTED_DIFF_ML"; do
+  if [ -z "$fresh" ] || [ ! -f "${fresh%.ml}.mli" ]; then
+    echo "ERROR: extraction did not produce equality_core_rocq.ml/.mli and equality_diff_rocq.ml/.mli"
+    exit 1
+  fi
+done
+python3 - "$EXTRACT_JSON" "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" \
+  "$EXTRACTED_DIFF_ML" "${EXTRACTED_DIFF_ML%.ml}.mli" <<'PY'
 import hashlib, json, pathlib, re, sys
 
+EXPECTED = ("equality_core_rocq.ml", "equality_core_rocq.mli", "equality_diff_rocq.ml", "equality_diff_rocq.mli")
 sha = {}
-for src_s, dst_s in [
-    (sys.argv[2], "extracted/equality_core_rocq.ml"),
-    (sys.argv[3], "extracted/equality_core_rocq.mli"),
-]:
+for src_s, name in zip(sys.argv[2:6], EXPECTED):
+    dst_s = f"extracted/{name}"
+    if pathlib.Path(src_s).name != name:
+        sys.exit(f"ERROR: fresh extraction {src_s} is not {name}")
     fresh = pathlib.Path(src_s).read_bytes()
     dst = pathlib.Path(dst_s)
     if not dst.is_file():
@@ -447,25 +460,192 @@ for src_s, dst_s in [
         if "Float_shim" in text:
             sys.exit(f"ERROR: Found a reference to Float_shim in {dst_s}")
     sha[dst_s] = hashlib.sha256(fresh).hexdigest()
-extras = sorted(p.name for p in pathlib.Path("extracted").iterdir()
-                if p.name not in ("equality_core_rocq.ml", "equality_core_rocq.mli"))
+extras = sorted(p.name for p in pathlib.Path("extracted").iterdir() if p.name not in EXPECTED)
 if extras:
     sys.exit(f"ERROR: unexpected files in extracted/: {extras}")
 pathlib.Path(sys.argv[1]).write_text(json.dumps(sha) + chr(10), encoding="utf-8", newline=chr(10))
 print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 float primitives; fresh "
-      "extraction byte-identical to extracted/equality_core_rocq.{ml,mli} (LF).")
+      "extractions byte-identical to extracted/equality_{core,diff}_rocq.{ml,mli} (LF).")
 PY
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
+
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def directives(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", text, re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", strip_coq_comments(pathlib.Path("ExtractDiff.v").read_text(encoding="utf-8")), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+def split_blocks(text):
+    lines = []
+    for line in text.split("\n"):
+        # A module header and its closing line are blocks of their own: two extractions of
+        # the same module (Pos, Coq_Pos, N, Coq_N, Z) keep the items each needs.
+        if re.match(r"^\s*(module \w+ [=:]|struct|sig|end)\s*$", line):
+            lines += ["", line, ""]
+        else:
+            lines.append(line)
+    return [b.strip("\n") for b in "\n".join(lines).split("\n\n") if b.strip()]
+
+# Every block of the core module appears verbatim in the diff module: the code Frama-C links is
+# the code the differential harness runs.
+shared = {}
+for ext in ("ml", "mli"):
+    core = split_blocks(pathlib.Path(f"extracted/equality_core_rocq.{ext}").read_text(encoding="utf-8"))
+    diff = set(split_blocks(pathlib.Path(f"extracted/equality_diff_rocq.{ext}").read_text(encoding="utf-8")))
+    missing = [b.splitlines()[0] for b in core if b not in diff]
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of equality_core_rocq.{ext} are not in equality_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+
+QUALIFIED = re.compile(r"^(?:[A-Z][A-Za-z0-9_']*\.)+[a-z_][A-Za-z0-9_']*$")
+
+def roots(name):
+    # The roots are everything after the file name of the last command, up to its final period.
+    # Each is a qualified name (Module.value or Library.Module.value): EqApi.api_eqd_empty,
+    # EqTypes.unop_tag, IntIntervals.insert_itv, MemoryZone.z_top.
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    found = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    if len(found) != 1:
+        sys.exit(f"ERROR: {name} must hold exactly one Extraction command")
+    body = text[text.index(found[0]) + len(found[0]):].strip()
+    if not body.endswith("."):
+        sys.exit(f"ERROR: the Extraction command of {name} must end the file")
+    names = body[:-1].split()
+    bad = [r for r in names if not QUALIFIED.match(r)]
+    if bad:
+        sys.exit(f"ERROR: roots of {name} that are not qualified value names: {bad}")
+    if len(set(names)) != len(names):
+        sys.exit(f"ERROR: duplicate root in {name}")
+    return names
+
+core_roots, diff_roots = roots("Extract.v"), roots("ExtractDiff.v")
+# The harness module names every root of the module Frama-C links.
+not_in_diff = [r for r in core_roots if r not in diff_roots]
+if not_in_diff:
+    sys.exit(f"ERROR: roots of Extract.v that are not roots of ExtractDiff.v: {not_in_diff}")
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_roots": core_roots,
+    "core_operations": len(core_roots),
+    "diff_operations": len(diff_roots),
+    "diff_api_operations": sum(1 for r in diff_roots if r.startswith("EqApi.api_")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of equality_core_rocq found verbatim in equality_diff_rocq; "
+      f"{len(core_roots)} roots in Extract.v, all among the {len(diff_roots)} of ExtractDiff.v.")
+PARITY
 
 CURRENT_GATE=5
-echo "[5/6] Compiling Zarith shim + extracted OCaml + EQUALITY_CORE interface & smoke tests..."
+echo "[5/6] Compiling Zarith shim + both extractions + EQUALITY_CORE / EQUALITY_DIFF interfaces & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f "$EXTRACTED_ML" "$TMP_COMPILE/equality_core_rocq.ml"
 cp -f "${EXTRACTED_ML%.ml}.mli" "$TMP_COMPILE/equality_core_rocq.mli"
+cp -f "$EXTRACTED_DIFF_ML" "$TMP_COMPILE/equality_diff_rocq.ml"
+cp -f "${EXTRACTED_DIFF_ML%.ml}.mli" "$TMP_COMPILE/equality_diff_rocq.mli"
 
-python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/equality_core_rocq.mli" EqApi.v <<'PY'
-import pathlib, re, sys
+python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/equality_diff_rocq.mli" EqApi.v \
+  "$TMP_COMPILE/equality_core_rocq.mli" "$PARITY_JSON" <<'PY'
+import json, pathlib, re, sys
 
-EQUALITY_CORE = """
+# What Frama-C links: the 36 values of Equality_core_rocq that a Frama-C file names
+# (dropin-integration/eva_plugins/verified_equality/verified_equality.ml), with the types of the
+# extracted interface: 29 EqApi operations, EqTypes.unop_tag / binop_tag,
+# IntIntervals.insert_itv / itv_of_list and MemoryZone.z_bottom / z_top / z_join.
+EQUALITY_CORE_SIG = """module type EQUALITY_CORE = sig
+  open Equality_core_rocq
+  val unop_tag : unop -> Zarith_shim.z
+  val binop_tag : binop -> Zarith_shim.z
+  val insert_itv :
+    Zarith_shim.z -> Zarith_shim.z -> (Zarith_shim.z * Zarith_shim.z) list ->
+    (Zarith_shim.z * Zarith_shim.z) list
+  val itv_of_list : (Zarith_shim.z * Zarith_shim.z) list -> int_intervals
+  val z_bottom : zone
+  val z_top : zone
+  val z_join : zone -> zone -> zone
+  val api_sym_expr_cmp : sym_expr -> sym_expr -> int
+  val api_sym_expr_eqb : sym_expr -> sym_expr -> bool
+  val api_zone_eqb : zone -> zone -> bool
+  val api_mk_eq_hc_hooks :
+    (eq_set -> eq_set) -> (eq_set -> eq_set -> bool) -> (eq_bucket -> eq_bucket -> bool) ->
+    (dep_map -> dep_map) -> (dep_map -> dep_map -> bool) -> (dep_bucket -> dep_bucket -> bool) ->
+    (rev_map -> rev_map) -> (rev_map -> rev_map -> bool) -> (sym_expr list -> sym_expr list -> bool) ->
+    (zone -> zone) -> (zone -> zone -> bool) -> eq_hc_hooks
+  val api_eqs_is_empty : eq_set -> bool
+  val api_eqs_find : sym_expr -> eq_set -> eq_class option
+  val api_eqs_classes : eq_set -> eq_class list
+  val api_eqd_empty : eq_domain_state
+  val api_eqd_top : eq_domain_state
+  val api_eqd_prune_empty_deps : eq_domain_state -> eq_domain_state
+  val api_eqd_is_included_hc : eq_hc_hooks -> eq_domain_state -> eq_domain_state -> bool
+  val api_eqd_assign_hc :
+    eq_hc_hooks -> sym_expr -> sym_expr -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_assume_eq_hc :
+    eq_hc_hooks -> sym_expr -> sym_expr -> bool -> eq_domain_state -> eq_domain_state
+  val api_eqd_find_equivalents : sym_expr -> eq_domain_state -> sym_expr list
+  val api_eqd_start_call_hc :
+    eq_hc_hooks -> call_init_mode -> ((sym_expr * sym_expr) * zone) list -> eq_domain_state ->
+    eq_domain_state
+  val api_eqd_finalize_call_hc :
+    eq_hc_hooks -> call_init_mode -> eq_domain_state -> eq_domain_state -> eq_domain_state
+  val api_eqd_start_recursive_call_hc :
+    eq_hc_hooks -> call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_finalize_recursive_call_hc :
+    eq_hc_hooks -> call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state
+  val api_eqd_relate : eq_domain_state -> base_set0
+  val api_eq_zone_of_vars : (base_id0 * zone) list -> zone
+  val api_eq_encode_cexp : eq_cexp -> (sym_expr * (sym_expr * zone) list) option
+  val api_eq_encode_clval : eq_clval -> (sym_expr * (sym_expr * zone) list) option
+  val api_eq_register_deps_hc :
+    eq_hc_hooks -> (sym_expr * zone) list -> eq_domain_state -> eq_domain_state
+  val api_eqd_join_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) -> eq_domain_state ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_widen_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) -> eq_domain_state ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_narrow_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) -> eq_domain_state ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_kill_prune_hc : eq_hc_hooks -> kill_type -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_enter_scope_fast_hc : eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_leave_scope_fast_hc : eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
+end
+
+(* What Frama-C links: the 36 values of Extract.v. *)
+module Core_check : EQUALITY_CORE = Equality_core_rocq
+"""
+
+# What the differential harness links (Equality_diff_rocq, ExtractDiff.v): every api_* definition
+# of EqApi.v.
+EQUALITY_DIFF = """
 api_ty_int api_ty_float api_ty_ptr
 api_econst_int api_econst_float api_elvar api_elmem api_eaddrof api_eunop api_ebinop api_ecast
 api_is_lval api_expr_ty api_expr_height api_expr_is_volatile
@@ -505,12 +685,16 @@ api_eq_register_deps api_eq_register_deps_hc
 api_eqd_kill_zone_upstream api_eqd_leave_scope_upstream api_eqd_finalize_call_upstream
 api_eqd_finalize_recursive_call_upstream
 api_eqs_union_upstream api_eqs_choose_upstream
+api_eqd_join_fast_hc api_eqd_widen_fast_hc api_eqd_narrow_fast_hc api_eqd_kill_prune_hc
+api_eqd_enter_scope_fast_hc api_eqd_leave_scope_fast_hc
 """.split()
 
 SMOKE = r"""
+(* Equality_diff_rocq defines its own modules Z, Pos, ...: alias Zarith before
+   opening it. *)
 module BigZ = Z
 
-open Equality_core_rocq
+open Equality_diff_rocq
 
 let z = BigZ.of_int
 let check name b =
@@ -688,46 +872,78 @@ let () =
   let sc_k = api_eqd_kill_zone_hc hc KModified z2_32 sc in
   check "concat post equalities survive unrelated kill" (api_eqs_contains e0 (api_state_eqs sc_k));
 
+  ignore Core_check.api_eqd_empty;
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
-  print_endline "OCaml EQUALITY_CORE interface + smoke checks passed."
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int __CORE_VALS__);
+  print_endline "OCaml EQUALITY_CORE and EQUALITY_DIFF interfaces + smoke checks passed."
 """
 
-sig_names = EQUALITY_CORE
+sig_names = EQUALITY_DIFF
 mli = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 mli_names = re.findall(r"^val\s+(api_\w+)\s*:", mli, re.M)
 api_v = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
 def_names = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", api_v, re.M)
 if len(set(sig_names)) != len(sig_names):
-    sys.exit("ERROR: duplicate api_* value in EQUALITY_CORE")
+    sys.exit("ERROR: duplicate api_* value in EQUALITY_DIFF")
 if len(set(mli_names)) != len(mli_names):
     sys.exit("ERROR: duplicate api_* value in the extracted interface")
 if set(sig_names) != set(mli_names):
     sys.exit(
-        "ERROR: EQUALITY_CORE drifted from the extracted interface: "
+        "ERROR: EQUALITY_DIFF drifted from the extracted interface of equality_diff_rocq: "
         f"missing {sorted(set(mli_names) - set(sig_names))}, "
         f"extra {sorted(set(sig_names) - set(mli_names))}"
     )
 if set(def_names) != set(sig_names) or len(def_names) != len(sig_names):
     sys.exit(
-        "ERROR: the api_* definitions of EqApi.v differ from EQUALITY_CORE: "
+        "ERROR: the api_* definitions of EqApi.v differ from EQUALITY_DIFF: "
         f"{sorted(set(def_names) ^ set(sig_names))}"
     )
-code = SMOKE.replace("__API_VALS__", str(len(mli_names)))
+
+# EQUALITY_CORE names exactly the roots of Extract.v (the OCaml name of a root is the last
+# component of its qualified name), and the core interface declares each of them.
+NON_API_CORE_ROOTS = {
+    "EqTypes.unop_tag", "EqTypes.binop_tag", "IntIntervals.insert_itv", "IntIntervals.itv_of_list",
+    "MemoryZone.z_bottom", "MemoryZone.z_top", "MemoryZone.z_join",
+}
+core_names = re.findall(r"^  val\s+([a-z_][A-Za-z0-9_']*)\s*:", EQUALITY_CORE_SIG, re.M)
+core_roots = json.loads(pathlib.Path(sys.argv[5]).read_text(encoding="utf-8"))["core_roots"]
+expected = [r.rsplit(".", 1)[1] for r in core_roots]
+if sorted(core_names) != sorted(expected) or len(set(core_names)) != len(core_names):
+    sys.exit(
+        "ERROR: EQUALITY_CORE and the roots of Extract.v differ: "
+        f"{sorted(set(core_names) ^ set(expected))}"
+    )
+if any(not (r in NON_API_CORE_ROOTS or r.startswith("EqApi.api_")) for r in core_roots):
+    sys.exit(f"ERROR: Extract.v names a root outside EqApi.api_* and the seven listed values: {core_roots}")
+if not set(n for n in expected if n.startswith("api_")) <= set(sig_names):
+    sys.exit("ERROR: a root of Extract.v is not an operation of EQUALITY_DIFF")
+core_mli = pathlib.Path(sys.argv[4]).read_text(encoding="utf-8")
+core_mli_names = set(re.findall(r"^val\s+([a-z_][A-Za-z0-9_']*)\s*:", core_mli, re.M))
+absent = sorted(set(core_names) - core_mli_names)
+if absent:
+    sys.exit(f"ERROR: the extracted equality_core_rocq.mli does not declare {absent}")
+
+# The exported operation count is the number of api_* values of the extracted
+# interface of the diff module (= EqApi.v = EQUALITY_DIFF, checked above).
+code = EQUALITY_CORE_SIG + SMOKE.replace("__API_VALS__", str(len(mli_names))).replace(
+    "__CORE_VALS__", str(len(core_names)))
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
-print(f"  EQUALITY_CORE declares {len(sig_names)} api_* values (= EqApi.v = extracted interface).")
+print(f"  EQUALITY_DIFF declares {len(sig_names)} api_* values (= EqApi.v = equality_diff_rocq.mli); "
+      f"EQUALITY_CORE declares the {len(core_names)} roots of Extract.v.")
 PY
 
 (
   cd "$TMP_COMPILE"
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml equality_core_rocq.mli equality_core_rocq.ml sig_check.ml -o sig_check
+    zarith_shim.ml equality_core_rocq.mli equality_core_rocq.ml equality_diff_rocq.mli equality_diff_rocq.ml \
+    sig_check.ml -o sig_check
   ./sig_check
 ) | tee "$SIG_OUT"
 
 CURRENT_GATE=6
 echo "[6/6] Checking the negative-witness catalogue against diff_report.json and writing rocq_report.json..."
 python3 - "$BUILD_SECONDS" "$HOLES_JSON" "$ASSUMP_JSON" "$EXTRACT_JSON" "$SIG_OUT" "$DIFF_REPORT" \
-  "$BUILD_LOG" "${ROCQ_FILES[@]}" <<'PY'
+  "$BUILD_LOG" "$PARITY_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 def strip_coq_comments(text: str) -> str:
@@ -757,12 +973,24 @@ extract_sha = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
 sig_out = pathlib.Path(sys.argv[5]).read_text(encoding="utf-8")
 diff_path = pathlib.Path(sys.argv[6])
 build_log = pathlib.Path(sys.argv[7]).read_text(encoding="utf-8", errors="replace")
-rocq_files = sys.argv[8:]
+parity = json.loads(pathlib.Path(sys.argv[8]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[9:]
 
 m = re.search(r"^API_EXPORTED_OPS=(\d+)$", sig_out, re.M)
 if not m or "smoke checks passed" not in sig_out:
     sys.exit("ERROR: sig_check did not report the exported operations and a passed smoke test")
-exported_ops = int(m.group(1))
+# The api_* values of equality_diff_rocq.mli are the EqApi roots of ExtractDiff.v. The exported
+# operations are all the roots of ExtractDiff.v (those and the seven other roots of Extract.v),
+# which name every root of Extract.v (gate 4): tools/ledger counts the distinct roots of every
+# Extraction command.
+api_vals = int(m.group(1))
+if api_vals != parity["diff_api_operations"]:
+    sys.exit(f"ERROR: {api_vals} api_* values in equality_diff_rocq.mli, "
+             f"{parity['diff_api_operations']} EqApi roots in ExtractDiff.v")
+exported_ops = parity["diff_operations"]
+fm = re.search(r"^FRAMA_C_FACING_OPS=(\d+)$", sig_out, re.M)
+if not fm or int(fm.group(1)) != parity["core_operations"]:
+    sys.exit("ERROR: sig_check did not check the roots of Extract.v against EQUALITY_CORE")
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -780,6 +1008,8 @@ ocaml_files = [
     "zarith_shim.ml",
     "extracted/equality_core_rocq.ml",
     "extracted/equality_core_rocq.mli",
+    "extracted/equality_diff_rocq.ml",
+    "extracted/equality_diff_rocq.mli",
 ]
 ocaml_loc = {f: len(pathlib.Path(f).read_text(encoding="utf-8").splitlines()) for f in ocaml_files}
 
@@ -1015,9 +1245,16 @@ report = {
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
     "smoke_test_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/equality_core_rocq.ml",
         "extracted/equality_core_rocq.mli",
+        "extracted/equality_diff_rocq.ml",
+        "extracted/equality_diff_rocq.mli",
         "zarith_shim.ml",
     ],
 }

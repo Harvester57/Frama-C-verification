@@ -422,8 +422,8 @@ Proof.
       - subst z2 z'. exists z1. split; [exact Ef1 | split; auto]. }
     exact (proj2 (expr_deps_mono dm1 (dep_join_hc h dm1 dm2) Hwf1 (dep_join_hc_wf h _ _ Hh Hwf1 Hwf2) Href e)). }
   split.
-  - intros vid ty vol. apply Hmono. exact (Hsvar vid ty vol).
-  - intros ptr ty vol b ofs Heval. apply Hmono. exact (Hsmem ptr ty vol b ofs Heval).
+  - intros vid ty vol Hv. apply Hmono. exact (Hsvar vid ty vol Hv).
+  - intros ptr ty vol b ofs Heval Hb. apply Hmono. exact (Hsmem ptr ty vol b ofs Heval Hb).
 Qed.
 
 Theorem dep_join_sound_l : forall dm1 dm2 st,
@@ -459,8 +459,8 @@ Proof.
       - subst z2 z'. exists z1. split; [exact Ef2 | split; auto]. }
     exact (proj2 (expr_deps_mono dm2 (dep_join_hc h dm1 dm2) Hwf2 (dep_join_hc_wf h _ _ Hh Hwf1 Hwf2) Href e)). }
   split.
-  - intros vid ty vol. apply Hmono. exact (Hsvar vid ty vol).
-  - intros ptr ty vol b ofs Heval. apply Hmono. exact (Hsmem ptr ty vol b ofs Heval).
+  - intros vid ty vol Hv. apply Hmono. exact (Hsvar vid ty vol Hv).
+  - intros ptr ty vol b ofs Heval Hb. apply Hmono. exact (Hsmem ptr ty vol b ofs Heval Hb).
 Qed.
 
 Theorem dep_join_sound_r : forall dm1 dm2 st,
@@ -1117,8 +1117,8 @@ Proof.
   intros e c' Hf e1 e2 He1 He2.
   destruct (eqd_kill_zone_hc_survive_spec h kt z s Hh Hwfs Hwz e c' Hf) as [[c [Hfc Hsub]] Hdisj].
   destruct Hwfs as [_ [Hwdm _]].
-  rewrite <- (eval_sym_expr_frame _ st1 st2 z e1 Hwdm Hds1 Hagree (Hdisj e1 He1)).
-  rewrite <- (eval_sym_expr_frame _ st1 st2 z e2 Hwdm Hds1 Hagree (Hdisj e2 He2)).
+  rewrite <- (eval_sym_expr_frame _ st1 st2 z e1 Hwdm Hwz Hds1 Hagree (Hdisj e1 He1)).
+  rewrite <- (eval_sym_expr_frame _ st1 st2 z e2 Hwdm Hwz Hds1 Hagree (Hdisj e2 He2)).
   exact (Hge e c Hfc e1 e2 (Hsub e1 He1) (Hsub e2 He2)).
 Qed.
 
@@ -1179,14 +1179,7 @@ Definition eqd_is_included (s1 s2 : eq_domain_state) : bool :=
 Lemma dep_empty_sound_of : forall dm st,
   wf_dep_map dm -> dep_map_sound dm st -> dep_map_sound dep_empty st.
 Proof.
-  intros dm st Hwd [Hsvar Hsmem]. split.
-  - intros vid ty vol. unfold dep_find, dep_empty. simpl.
-    pose proof (Hsvar vid ty vol) as H.
-    exact (gamma_zone_nonneg _ vid 0 (expr_deps_wf dm (ELVar vid ty vol) Hwd) H).
-  - intros ptr ty vol b ofs Hev. unfold dep_find, dep_empty. simpl.
-    pose proof (Hsmem ptr ty vol b ofs Hev) as H.
-    destruct (expr_deps pt_empty ptr);
-      exact (gamma_zone_nonneg _ b ofs (expr_deps_wf dm (ELMem ptr ty vol) Hwd) H).
+  intros dm st _ _. exact (dep_empty_sound st).
 Qed.
 
 (** Canonicalize empty-partition states to [dep_empty] + [rev_empty] so
@@ -1312,6 +1305,20 @@ Theorem eqd_top_sound : forall st,
   gamma_eq_domain eqd_top st.
 Proof.
   intros st Hdm. split; [exact (eqs_empty_sound st) | exact Hdm].
+Qed.
+
+(** Premise-free forms: every concrete state is in the concretisation of
+    [eqd_empty] and of [eqd_top], so [gamma_eq_domain] is satisfiable. *)
+Theorem gamma_eq_domain_empty_total : forall st,
+  gamma_eq_domain eqd_empty st.
+Proof.
+  intro st. exact (eqd_empty_sound st (dep_empty_sound st)).
+Qed.
+
+Theorem gamma_eq_domain_top_total : forall st,
+  gamma_eq_domain eqd_top st.
+Proof.
+  intro st. exact (eqd_top_sound st (dep_empty_sound st)).
 Qed.
 
 Theorem eqd_is_included_hc_sound : forall h s1 s2 st,
@@ -1759,8 +1766,8 @@ Proof.
     destruct (eqd_kill_zone_hc_survive_spec h KDeleted (eds_modified post) pre Hh Hpre Hqm e c' Hf)
       as [[c [Hfc Hsub]] Hdisj].
     destruct Hpre as [_ [Hpd _]].
-    rewrite <- (eval_sym_expr_frame _ st_pre st_post (eds_modified post) e1 Hpd Hdpre Hagree (Hdisj e1 He1)).
-    rewrite <- (eval_sym_expr_frame _ st_pre st_post (eds_modified post) e2 Hpd Hdpre Hagree (Hdisj e2 He2)).
+    rewrite <- (eval_sym_expr_frame _ st_pre st_post (eds_modified post) e1 Hpd Hqm Hdpre Hagree (Hdisj e1 He1)).
+    rewrite <- (eval_sym_expr_frame _ st_pre st_post (eds_modified post) e2 Hpd Hqm Hdpre Hagree (Hdisj e2 He2)).
     exact (Hgpre e c Hfc e1 e2 (Hsub e1 He1) (Hsub e2 He2)). }
   unfold eqd_concat_hc.
   destruct (eqs_is_empty (eds_eqs (eqd_kill_zone_hc h KDeleted (eds_modified post) pre))).
@@ -2272,7 +2279,7 @@ Proof.
   assert (Hdisj_lv : zones_disjoint (lval_indirect_deps (eds_deps s) lv) wz)
     by exact (z_intersects_false_disj _ _ (lval_indirect_deps_wf _ lv Hwdm) Hwz Hni_lv).
   assert (He_eq : eval_sym_expr st1 e = eval_sym_expr st2 e)
-    by exact (eval_sym_expr_frame _ st1 st2 wz e Hwdm Hds1 Hagree Hdisj_e).
+    by exact (eval_sym_expr_frame _ st1 st2 wz e Hwdm Hwz Hds1 Hagree Hdisj_e).
   assert (Hlv_eq : eval_sym_expr st2 lv = eval_sym_expr st2 e).
   { rewrite <- He_eq. exact (Hassign Ecan Hvlv Hve Hty Hdisj_lv). }
   destruct Hwfk as [Hwke _]. destruct Hgk as [Hgke Hdk].

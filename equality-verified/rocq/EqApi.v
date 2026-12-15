@@ -502,6 +502,15 @@ Theorem api_eqd_top_sound : forall st,
   gamma_eq_domain api_eqd_top st.
 Proof. exact eqd_top_sound. Qed.
 
+(** Premise-free forms of the two statements above. *)
+Theorem api_eqd_empty_sound_total : forall st,
+  gamma_eq_domain api_eqd_empty st.
+Proof. exact gamma_eq_domain_empty_total. Qed.
+
+Theorem api_eqd_top_sound_total : forall st,
+  gamma_eq_domain api_eqd_top st.
+Proof. exact gamma_eq_domain_top_total. Qed.
+
 Theorem api_eqd_prune_empty_deps_sound : forall s st,
   wf_eq_domain_state s ->
   gamma_eq_domain s st ->
