@@ -1,7 +1,9 @@
 {
  "audit_document": "symbolic-locs-verified/TCB_AUDIT.md",
  "core": "SymbolicLocs_core",
- "differences_from_self_report": [],
+ "differences_from_self_report": [
+  "extraction roots 34 vs self-reported exported_operations_count 131"
+ ],
  "dir": "symbolic-locs-verified",
  "dropin": {
   "extracted_modules": [
@@ -22,27 +24,22 @@
    "symbolic-locs-verified/rocq/extracted/symbolic_locs_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [
-    "aval_eqb",
-    "bkt_eqb",
-    "klist_eqb",
-    "zone_eqb"
-   ],
+   "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 7,
-    "B": 15,
-    "C": 88,
+    "A2": 0,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "unmeasured": 5
+    "unmeasured": 34
    },
-   "counted_under_another_name": 1,
+   "counted_under_another_name": 0,
    "has_differential_report": true,
    "in_the_fork": true,
    "modules": [
     {
      "directory": "plugins/verified_eva_domains/cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 423,
      "functions_called": 26,
      "instrumented": true,
@@ -52,789 +49,227 @@
     }
    ],
    "operations": {
-    "api_add_key": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_add_key_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_assign": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_assign_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
     "api_assign_lval_hc": {
-     "calls": {
-      "analysis_verified_domain": 1449
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_assume": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_assume_hc": {
-     "calls": {
-      "analysis_verified_domain": 478
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_aval_bases": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_aval_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_aval_ints": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_aval_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_aval_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_aval_ptr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_cardinal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_conc_eq": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_conc_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_conc_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_conc_ptr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_conc_view": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_deps_of": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eaddrof": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ebinop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ecast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_econst_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_econst_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_elmem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_elvar": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_enter_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_enter_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 963
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_entry": {
-     "calls": {
-      "analysis_verified_domain": 56
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eunop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_expr_fkind": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eval_addr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eval_binop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eval_cast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eval_unop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_expr_is_volatile": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_expr_ty": {
-     "calls": {
-      "analysis_verified_domain": 1502
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_extract": {
-     "calls": {
-      "analysis_verified_domain": 4478
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_filter": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_extract_opt": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_filter_hc": {
-     "calls": {
-      "analysis_verified_domain": 433
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_finalize_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_finalize_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 209
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_find": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_find_zone": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_free": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_free_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_hc_default": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_interesting_exp": {
-     "calls": {
-      "analysis_verified_domain": 2378
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_is_included_hc": {
-     "calls": {
-      "analysis_verified_domain": 6
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_is_lval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_join_hc": {
-     "calls": {
-      "analysis_verified_domain": 88
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_key_vars": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_keys": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_kill": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_kill_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_leave_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_join_hc_fast": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_leave_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 322
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_logic_assign": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_logic_assign_dispatch_hc": {
-     "calls": {
-      "analysis_verified_domain": 146
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_logic_assign_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_lower_cexp": {
-     "calls": {
-      "analysis_verified_domain": 1810
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_lower_cexp_tagged": {
-     "calls": {
-      "analysis_verified_domain": 2587
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_lower_clval": {
-     "calls": {
-      "analysis_verified_domain": 4428
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
-    },
-    "api_lower_clval_tagged": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mem_cell": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mem_kill": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mem_make": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mem_write": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_overwrite": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_overwrite_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_prune": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_prune_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_raw_eval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_rebuild": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_rebuild_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_remove_bases": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_remove_bases_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_remove_key": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_remove_key_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_reuse": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_reuse_hc": {
-     "calls": {
-      "analysis_verified_domain": 15
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_start_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_start_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 200
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_state_cmp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_eqb": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_hash": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_store_indeterminate": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_store_indeterminate_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_store_value": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_store_value_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_sym_expr_cmp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_sym_expr_eqb": {
-     "calls": {
-      "analysis_verified_domain": 2050
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_sym_expr_hash": {
-     "calls": {
-      "analysis_verified_domain": 3391
-     },
-     "class": "B",
-     "counted_under": [
-      "sym_expr_hash"
-     ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
-    },
-    "api_syn_of": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_ty_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ty_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ty_ptr": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_update": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_update_hc": {
-     "calls": {
-      "analysis_verified_domain": 211
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_values_sorted": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_widen_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_wrap_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_zone_base": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_zone_bases": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_widen_hc_fast": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_zone_bottom": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_zone_intersects": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_zone_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_zone_of_bit_entries": {
-     "calls": {
-      "analysis_verified_domain": 3091
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_zone_range": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_zone_top": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "aval_eqb": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "bkt_eqb": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "klist_eqb": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "sym_expr_hash": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "zone_eqb": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
    "single_input": 0,
-   "stale": false,
+   "stale": true,
    "upstream_models_called": []
   },
-  "roots": 121,
+  "roots": 34,
   "roots_not_in_interface": [],
   "source": [
    "symbolic-locs-verified/rocq/Extract.v"
   ],
   "stage_operations": [
-   "api_ty_int",
-   "api_ty_float",
-   "api_ty_ptr",
-   "api_econst_int",
-   "api_econst_float",
-   "api_elvar",
-   "api_elmem",
-   "api_eaddrof",
-   "api_eunop",
-   "api_ebinop",
-   "api_ecast",
-   "api_is_lval",
-   "api_expr_ty",
-   "api_expr_is_volatile",
-   "api_sym_expr_cmp",
+   "sym_expr_hash",
+   "aval_eqb",
+   "zone_eqb",
+   "klist_eqb",
+   "bkt_eqb",
    "api_sym_expr_eqb",
-   "api_sym_expr_hash",
-   "api_key_vars",
-   "api_conc_int",
-   "api_conc_ptr",
-   "api_conc_float",
-   "api_conc_view",
-   "api_wrap_int",
-   "api_eval_unop",
-   "api_eval_binop",
-   "api_eval_cast",
-   "api_conc_eq",
-   "api_mem_make",
-   "api_mem_write",
-   "api_mem_kill",
-   "api_mem_cell",
-   "api_raw_eval",
-   "api_eval_addr",
-   "api_aval_int",
-   "api_aval_ints",
-   "api_aval_ptr",
-   "api_aval_join",
-   "api_aval_is_included",
-   "api_aval_bases",
    "api_zone_bottom",
-   "api_zone_base",
-   "api_zone_range",
-   "api_zone_join",
-   "api_zone_intersects",
-   "api_zone_bases",
    "api_top",
    "api_empty",
-   "api_find",
-   "api_find_zone",
-   "api_keys",
-   "api_cardinal",
-   "api_deps_of",
-   "api_syn_of",
-   "api_add_key",
-   "api_remove_key",
-   "api_kill",
-   "api_remove_bases",
-   "api_prune",
-   "api_join",
-   "api_widen",
    "api_narrow",
-   "api_is_included",
    "api_entry",
    "api_interesting_exp",
-   "api_update",
-   "api_assume",
-   "api_extract",
-   "api_store_value",
-   "api_store_indeterminate",
-   "api_assign",
-   "api_logic_assign",
-   "api_enter_scope",
-   "api_leave_scope",
-   "api_free",
-   "api_overwrite",
-   "api_start_call",
-   "api_finalize_call",
-   "api_filter",
-   "api_rebuild",
-   "api_reuse",
-   "api_hc_default",
-   "api_add_key_hc",
-   "api_remove_key_hc",
-   "api_kill_hc",
-   "api_remove_bases_hc",
-   "api_prune_hc",
-   "api_join_hc",
-   "api_widen_hc",
    "api_is_included_hc",
    "api_update_hc",
    "api_assume_hc",
-   "api_store_value_hc",
-   "api_store_indeterminate_hc",
-   "api_assign_hc",
    "api_assign_lval_hc",
-   "api_logic_assign_hc",
    "api_logic_assign_dispatch_hc",
    "api_enter_scope_hc",
    "api_leave_scope_hc",
-   "api_free_hc",
    "api_overwrite_hc",
    "api_start_call_hc",
    "api_finalize_call_hc",
    "api_filter_hc",
-   "api_rebuild_hc",
    "api_reuse_hc",
    "api_lower_cexp_tagged",
    "api_lower_cexp",
-   "api_lower_clval_tagged",
    "api_lower_clval",
    "api_zone_of_bit_entries",
-   "api_state_cmp",
-   "api_state_eqb",
-   "api_state_hash",
-   "api_values_sorted"
+   "api_values_sorted",
+   "api_join_hc_fast",
+   "api_widen_hc_fast",
+   "api_expr_fkind",
+   "api_extract_opt",
+   "api_zone_top"
   ],
   "target": [
    "symbolic_locs_core_rocq.ml"
   ],
-  "upstream_model_roots": 6,
-  "upstream_models": [
-   "api_leave_scope_upstream",
-   "api_free_upstream",
-   "api_start_call_upstream",
-   "api_finalize_call_upstream",
-   "api_reuse_upstream",
-   "api_widen_upstream"
-  ]
+  "upstream_model_roots": 0,
+  "upstream_models": []
  },
  "relayed_audit": {
   "allowed_axioms": [
@@ -843,17 +278,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 222,
+  "audited": 227,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 97,
+  "closed": 95,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "symbolic-locs-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 15,
-  "stdlib_reals_only": 110,
-  "theorems_reported": 222,
+  "stdlib_reals_only": 117,
+  "theorems_reported": 227,
   "unexpected": 0
  },
  "replay": {
@@ -865,7 +300,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "proof": {
    "images": {
@@ -873,7 +308,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   }
  },
  "scope": {
@@ -937,13 +372,13 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 97,
-  "exported_operations_count": 121,
+  "closed_under_global_context_count": 95,
+  "exported_operations_count": 131,
   "lemma_count": 202,
   "path": "symbolic-locs-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 15,
-  "stdlib_reals_only_count": 110,
-  "theorem_count": 222
+  "stdlib_reals_only_count": 117,
+  "theorem_count": 227
  },
  "shims": [
   {
@@ -971,19 +406,19 @@
   },
   "by_kind": {
    "Lemma": 202,
-   "Theorem": 222
+   "Theorem": 227
   },
   "ended_by": {
-   "Qed": 424
+   "Qed": 429
   },
-  "files": 8,
-  "lines": 8153,
+  "files": 9,
+  "lines": 8527,
   "no_quantifier_or_binder": 45,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 424
+  "total": 429
  }
 }

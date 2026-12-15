@@ -12,9 +12,9 @@
 > - The post-dominator relation between statements is a function supplied by the caller. (`ts_assign` in [`TaintDomain.v`](./rocq/TaintDomain.v))
 > - Hash-consing and fast equality are a record of functions supplied by the caller. (`taint_hc_hooks` in [`TaintTypes.v`](./rocq/TaintTypes.v))
 >
-> **Operations:** `135` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `5` class A2, `18` class B, `99` class C; `12` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `1` function of the extracted module that the `Extraction` command does not name.
+> **Operations:** `42` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->

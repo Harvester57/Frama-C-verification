@@ -12,13 +12,13 @@ All results below were produced offline (`--network=none`) inside `framac-dropin
 | :--- | :--- | :--- |
 | Upstream patch surface | `src/lib/utils/hptmap.ml` (`+1,053/-1,137`; `0` `Obj.magic`, `0` `assert false`, `2` `Obj.repr` checks / `4` calls), `src/lib/utils/hptset.ml` (`+3/-2`), `src/lib/dune` (`+1/-1`) | [`./patches/hptmap_kernel.patch`](./patches/hptmap_kernel.patch) |
 | Verified OCaml library | `frama-c.verified_hptmap_kernel` (`0` collisions with `kernel`/`non_eva`/`v4`/`v5`) | [`./verified_hptmap_kernel.dune`](./verified_hptmap_kernel.dune) |
-| Composition (standalone) | Clean apply, build (`74.6s` at `-j 4`), `dune runtest src/lib`, `0` cross-layer overlaps outside `src/lib/dune` | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
+| Composition (standalone) | Clean apply, build (`48.4s` at `-j 4`), `dune runtest src/lib`, `0` cross-layer overlaps outside `src/lib/dune` | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
 | Composition (Unified v5), previous adapter | Clean apply, build (`74.1s` v5+hptmap), `dune runtest src/lib`, defects `4/4`, controls `4/4`, stresses `5/5` | [`./hptmap_kernel_report.json`](./hptmap_kernel_report.json) |
 | Live Frama-C defects fixed | `4/4` (`HPT-01`..`HPT-04`, GitHub `#416`--`#419`) reproduced on vanilla, fixed standalone | [`./reproducers/hptmap_kernel_suite.ml`](./reproducers/hptmap_kernel_suite.ml) |
 | Paired controls | `4/4` passing on vanilla and standalone patched (`0` regressions) | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
-| Runtime, canonical-subtree & GC stress suites | `5/5` passing (`Project.copy`/marshalling/`rehash`/cross-project isolation, `Datatype` laws, OR+XOR 25k-tree GC stress `delta=-1,530 w`, canonical `fold2`/`binary_predicate` subtrees & `O(log N)` comp scaling `1.024x`, callbacks) | [`./reproducers/hptmap_kernel_suite.ml`](./reproducers/hptmap_kernel_suite.ml) |
-| Upstream `ptests` (11 kernel/Eva/WP suites) | `1888 / 1888` byte-for-byte identical, `0` unexpected regressions (`exit 0`, `93.1s` patched vs `87.1s` native at `-j 4`) | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json), [`./ptests_classification.json`](./ptests_classification.json) |
-| Real upstream Eva workloads (8 benchmarks, 5 reps) | Geomean **`1.128x`** wall median / **`1.128x`** CPU median / **`1.137x`** wall min (`<= 1.10x` target: **report status `failed`**), `0` alarm mismatches; previous adapter **`1.033x`** CPU | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
+| Runtime, canonical-subtree & GC stress suites | `5/5` passing (`Project.copy`/marshalling/`rehash`/cross-project isolation, `Datatype` laws, OR+XOR 25k-tree GC stress `delta=-1,530 w`, canonical `fold2`/`binary_predicate` subtrees & `O(log N)` comp scaling `1.023x`, callbacks) | [`./reproducers/hptmap_kernel_suite.ml`](./reproducers/hptmap_kernel_suite.ml) |
+| Upstream `ptests` (11 kernel/Eva/WP suites) | `1888 / 1888` byte-for-byte identical, `0` unexpected regressions (`exit 0`, `92.2s` patched vs `84.8s` native at `-j 4`) | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json), [`./ptests_classification.json`](./ptests_classification.json) |
+| Real upstream Eva workloads (8 benchmarks, 5 reps) | Geomean **`1.081x`** wall median / **`1.081x`** CPU median / **`1.074x`** wall min (`<= 1.10x` gate: **report status `passed`**), `0` alarm mismatches; previous adapter **`1.033x`** CPU | [`./hptmap_kernel_standalone_report.json`](./hptmap_kernel_standalone_report.json) |
 | `ptests` CPU against native Hptmap (`72` suites incl. E-ACSL, `3,337` tests, `-j 4`) | `0.991x` (`865.9s` / `873.7s`), wall `0.994x`; previous adapter `1.828x` CPU, `3.051x` wall | [`./perf/hptmap_perf_ab.json`](./perf/hptmap_perf_ab.json) |
 
 ## Live Defects Eliminated (`4/4`) & Paired Controls (`4/4`)
@@ -74,22 +74,22 @@ Run directly ([`./perf/single_test_ab.sh`](./perf/single_test_ab.sh)), the three
 
 Upstream benchmarks run 5 timed iterations after 1 warmup; synthetic stress benchmarks run 3 timed iterations after 1 warmup. Alarm line counts and exit codes are compared for all 10 workloads.
 
-The run recorded below ended with report status `failed`: its upstream geomeans exceed the `<= 1.10x` gate. The native and patched workloads run one after the other, not interleaved, and other containers shared the host during this run.
+The idle-host run recorded below ended with report status `passed`: both upstream geomeans (`1.081x` CPU median, `1.074x` wall min) pass the `<= 1.10x` gate with `0` alarm mismatches.
 
 | Workload | Kind | Vanilla Med (s) | Patched Med (s) | Wall Ratio | Wall Min Ratio | CPU Ratio | Alarms (Van / Pat) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `CruiseControl` | upstream | `0.8089` | `0.9356` | `1.157x` | `1.152x` | `1.156x` | `17 / 17` |
-| `recursion` | upstream | `0.3092` | `0.3111` | `1.006x` | `1.018x` | `1.006x` | `50 / 50` |
-| `octagons_domains` | upstream | `0.3112` | `0.3484` | `1.120x` | `1.190x` | `1.120x` | `24 / 24` |
-| `auto_loop_unroll` | upstream | `0.5248` | `0.6234` | `1.188x` | `1.206x` | `1.188x` | `36 / 36` |
-| `logic` | upstream | `0.2615` | `0.3001` | `1.148x` | `1.141x` | `1.150x` | `79 / 79` |
-| `taint` | upstream | `0.2449` | `0.2685` | `1.096x` | `1.097x` | `1.092x` | `23 / 23` |
-| `gauges` | upstream | `0.3439` | `0.3946` | `1.147x` | `1.166x` | `1.147x` | `37 / 37` |
-| `behaviors2` | upstream | `0.2578` | `0.3027` | `1.174x` | `1.137x` | `1.174x` | `7 / 7` |
-| `eva_workload_bench_slevel40` | synthetic stress | `3.0954` | `4.2616` | `1.377x` | `1.389x` | `1.377x` | `7 / 7` |
-| `eva_workload_bench_p3` | synthetic stress | `8.0787` | `16.3976` | `2.030x` | `1.746x` | `2.027x` | `2 / 2` |
-| **Upstream Geomean (8 real Eva workloads)** | **upstream** | -- | -- | **`1.128x`** | **`1.137x`** | **`1.128x`** | **`0` mismatches** |
-| **All-10 Geomean** | **all** | -- | -- | **`1.220x`** | -- | **`1.220x`** | **`0` mismatches** |
+| `CruiseControl` | upstream | `0.7414` | `0.8630` | `1.164x` | `1.155x` | `1.164x` | `17 / 17` |
+| `recursion` | upstream | `0.2662` | `0.2768` | `1.040x` | `1.035x` | `1.041x` | `50 / 50` |
+| `octagons_domains` | upstream | `0.2776` | `0.2974` | `1.071x` | `1.075x` | `1.071x` | `24 / 24` |
+| `auto_loop_unroll` | upstream | `0.5079` | `0.5580` | `1.099x` | `1.105x` | `1.098x` | `36 / 36` |
+| `logic` | upstream | `0.2548` | `0.2604` | `1.022x` | `1.052x` | `1.024x` | `79 / 79` |
+| `taint` | upstream | `0.2259` | `0.2530` | `1.120x` | `1.041x` | `1.118x` | `23 / 23` |
+| `gauges` | upstream | `0.3262` | `0.3535` | `1.084x` | `1.074x` | `1.084x` | `37 / 37` |
+| `behaviors2` | upstream | `0.2458` | `0.2602` | `1.059x` | `1.061x` | `1.059x` | `7 / 7` |
+| `eva_workload_bench_slevel40` | synthetic stress | `2.8719` | `3.7882` | `1.319x` | `1.323x` | `1.319x` | `7 / 7` |
+| `eva_workload_bench_p3` | synthetic stress | `7.4461` | `11.1380` | `1.496x` | `1.467x` | `1.494x` | `2 / 2` |
+| **Upstream Geomean (8 real Eva workloads)** | **upstream** | -- | -- | **`1.081x`** | **`1.074x`** | **`1.081x`** | **`0` mismatches** |
+| **All-10 Geomean** | **all** | -- | -- | **`1.139x`** | -- | **`1.139x`** | **`0` mismatches** |
 
 With the previous adapter, [`./hptmap_kernel_report.json`](./hptmap_kernel_report.json) gave upstream geomeans of `1.033x` wall, `1.060x` wall min and `1.033x` CPU.
 

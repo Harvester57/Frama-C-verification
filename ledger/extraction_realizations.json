@@ -1,10 +1,10 @@
 {
- "directives": 5635,
- "extraction_files": 51,
+ "directives": 6937,
+ "extraction_files": 63,
  "findings": [],
  "libraries": [
   {
-   "files": 51,
+   "files": 63,
    "name": "ExtrOcamlBasic",
    "why": "Maps `bool`, `option`, `unit`, `list`, `prod`, `sumbool` and `sumor` to the OCaml types of the same shape, `andb` and `orb` to `(&&)` and `(||)`, and `eq_rew_r_dep` to the identity on its last argument."
   },
@@ -14,7 +14,7 @@
    "why": "Maps `string` to the native OCaml string, with its constructors, its match function and five string functions written in OCaml. It also loads `ExtrOcamlChar` and `ExtrOcamlBasic`."
   },
   {
-   "files": 1,
+   "files": 2,
    "name": "ExtrOcamlString",
    "why": "Maps `string` to `char list`. It also loads `ExtrOcamlChar`, which maps `ascii` and `byte` to `char` with conversion functions written in OCaml, and `ExtrOcamlBasic`."
   }

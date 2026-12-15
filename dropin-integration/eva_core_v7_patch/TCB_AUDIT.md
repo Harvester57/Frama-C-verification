@@ -53,7 +53,7 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#146` | `utils/eva_annotations.ml` (`Split.export`, `Split.import`) | `export_split_is_cases`, `import_split_is_cases` | `Eva_infra_core_rocq.export_split`, `import_split` (disambiguates `ConditionalCases` from literal `"\\cases"` via empty `Ext_terms []`) |
 | `#147` | `domains/cvalue/cvalue_queries.ml` (`Queries.backward_location`) | `backward_is_aggregate` | `Eva_infra_core_rocq.eval_lval_aggregate` (real `Cil_types.typ` aggregate/scalar classification) |
 | `#148` | `utils/eva_results.ml` (`get_results`) | `preserve_reachable_status` | `Eva_infra_core_rocq.get_results_filter` (preserves `Property.IPReachable` across `get_results`/`set_results` roundtrip) |
-| `#149` | `utils/results.ml` (`Response.consolidated`, `is_bottom`, `is_empty`, `by_callstack`, `callee`) | `consolidated_is_top`, `is_bottom_eval`, `is_empty_cvalue`, `by_callstack_cvalue_empty`, `callee_compatible` | `Eva_infra_core_rocq.consolidate_state`, `results_is_bottom`, `results_is_empty`, `results_by_callstack`, `callee_compatible` |
+| `#149` | `utils/results.ml` (`is_bottom`, `is_empty`, `callee`) | `is_bottom_eval`, `is_empty_cvalue`, `callee_compatible` | `Eva_infra_core_rocq.results_is_bottom`, `results_is_empty`, `callee_compatible` |
 | `#150` | `utils/red_statuses.ml` (`is_red`), `legacy/eval_annots.ml` (`mark_green_and_red`) | `red_is_red_query` | `Eva_infra_core_rocq.is_red` (real entry statement ID, query `kinstr` including `Kglobal`, and recorded red property table) |
 | `#151` | `domains/cvalue/builtins.ml` (`apply_builtin`), `engine/compute_functions.ml` (`compute_builtin`) | `preserve_clobbered_bases` | `Eva_infra_core_rocq.apply_builtin_clobbered` (real pre-call and builtin-returned clobbered `Base.SetLattice.t`) |
 | `#152` | `domains/cvalue/builtins.ml` (`inconsistent_builtin_typ`, `apply_builtin`) | `inconsistent_builtin_is_fun`, `dispatch_extra_args_trim` | `Eva_infra_core_rocq.inconsistent_builtin_typ`, `dispatch_args` (unrolls typedef function types and handles excess call arguments) |
@@ -69,7 +69,6 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | `#216` | `parameters.ml` (`Precision.set`) | `precision_option_step` | `Eva_glue_core_rocq.api_prec_step_fixed` (real user-set flag, precision-ownership flag, and reset-to-default flag across `-then` stages) |
 | `#217` | `alarmset.ml` (`emit_alarm` on `Invalid_shift`) | `lhs_shift_alarm_message` | `Eva_glue_core_rocq.api_lhs_shift_msg_fixed` (real shift kind `Left`/`Right` for negative LHS diagnostic text) |
 | `#218` | `parameters.ml` (`EqualityCallFunction.help`) | `equality_call_help_option` | `Eva_glue_core_rocq.api_help_opt_fixed` (returns canonical `-eva-equality-through-calls` option name) |
-| `bug_alarmset_combine_noncanonical` | `alarmset.ml` (`merge`) | `combine_canonical_keep` | `Engine_core_rocq.api_as_combine`, `api_as_is_empty` (real combined alarm status and closed-set flag; guarantees `Alarmset.combine` returns canonical `Alarmset.none` whenever all entries collapse to `True`) |
 <!-- END GENERATED: hooks-2 -->
 
 ### 3.3 `EvalTransfer_core` (`3` Issues: `#111`--`#113`), `SubdividedEval_core` (`#42`), & `MemExec_core` (`#32`, `#34`, Cache Guard) via `Eva_v7_eval_subdiv_memexec`
@@ -78,10 +77,7 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#111` | `domains/equality/equality_domain.ml` (`assign`, `rhs_bounds_of_valuation`) | `bitfield_assign_exact` (via `Eva_v7_glue_engine`, keeping `equality_domain.ml` disjoint in `eva_glue_engine.patch`) | `Eval_transfer_core_rocq.bf_abs` (real bitfield width, signedness, and unwrapped pre-cast RHS interval bounds from valuation) |
-| `#112` | `utils/backward_formals.ml` (`written_formals`), `engine/transfer_stmt.ml` (`filter_safe_arguments`) | `can_reduce_formal` | `Eval_transfer_core_rocq.reduce_one_arg` (real formal `vid` and `written_formals` IDs including `Asm` output operands) |
 | `#113` | `engine/evaluation.ml` (`truncate_float_bound`) | `non_finite_float_bound` | `Eval_transfer_core_rocq.inject_range`, `mem` (guards non-finite `Z.to_float` overflow on 128-bit integer bounds with finite float extrema) |
-| `#42` | `engine/subdivided_evaluation.ml` (`make_info_list`) | `filter_subdividable_lvals` | `Subdivided_eval_rocq.api_select_nonlinear_vars` (real lvalue volatility, singleton-location flags, and `Ival` bounds) |
-| `#32` | `domains/octagons.ml` (`finalize_call`) | `revert_recursive_modified_zone` | `Memexec_core_rocq.api_rec_finalize_oct_fixed` (real recursion depth, `(copy, orig)` substitution, withdrawal list, and modified `Memory_zone.t`) |
 | `#34` | `engine/mem_exec.ml` (`store_computed_call`) | `memexec_extend_output_bases`, `memexec_filter_uncertain_bases` | `Memexec_core_rocq.taint_memexec_output_bases_fixed`, `api_diff_base_full_zone` (real C output bases, ACSL-tainted bases, base validities, and `Z`-sorted `under_outputs` `Memory_zone.t`) |
 <!-- END GENERATED: hooks-3 -->
 

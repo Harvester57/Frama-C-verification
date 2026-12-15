@@ -249,6 +249,15 @@ COMPANIONS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] = (
                 "multi-translation-unit {multitu_certified_eva_summary.certified_eva_functions} of "
                 "{multitu_certified_eva_summary.total_functions_validated}",
             ),
+            (
+                "cil-clight-bridge/reports/certc_corpus_rate.json",
+                "corpus certification rate: overall {certified} of {total_files} ({certification_rate_pct}%, "
+                "{certified_eva_certified} CertifiedEva); upstream `ptests` {ptests.certified} of {ptests.total_files} "
+                "({ptests.certification_rate_pct}%, {ptests.certified_eva_certified} CertifiedEva); `realworld-benchmark` "
+                "{realworld_benchmark.certified} of {realworld_benchmark.total_files} targets "
+                "({realworld_benchmark.total_translation_units} translation units, "
+                "{realworld_benchmark.certification_rate_pct}%, {realworld_benchmark.timeouts} timeouts)",
+            ),
         ),
     ),
     (

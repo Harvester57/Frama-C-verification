@@ -13,14 +13,8 @@
   ]
  },
  "hook_tables": {
-  "functions_named": [
-   "Eacsl_ext_core_rocq.c_arith_ty_eqb",
-   "Eacsl_ext_core_rocq.eval_ctor_verified",
-   "Eacsl_ext_core_rocq.logic_fn_body_ty_verified",
-   "Eacsl_ext_core_rocq.mode_invert_complete_verified",
-   "Eacsl_ext_core_rocq.select_body_ty"
-  ],
-  "rows": 3
+  "functions_named": [],
+  "rows": 0
  },
  "number": 44,
  "operations": {

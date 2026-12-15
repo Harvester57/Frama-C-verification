@@ -36,7 +36,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
@@ -58,9 +58,9 @@
      "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": null,
+    "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": "Hptmap.replace fails to collapse Empty Branch children on None deletion",
@@ -117,7 +117,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
@@ -139,9 +139,9 @@
      "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": null,
+    "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": "Hptmap.replace_key hardcodes ~symmetric:true ~idempotent:true on internal join",
@@ -198,7 +198,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
@@ -220,9 +220,9 @@
      "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": null,
+    "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": "Hptmap.Make initial_values crashes with assert false on lists of length >= 2",
@@ -279,7 +279,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
@@ -301,9 +301,9 @@
      "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
     },
     "inputs_unchanged_since": true,
-    "report_written_by_the_replay": null,
+    "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-12"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": "Hptmap.pretty_prefix evaluates match_prefix on leaf mask -1, printing [[]]",

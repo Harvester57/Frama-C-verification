@@ -32,7 +32,7 @@ Every structural Patricia tree operation in `src/lib/utils/hptmap.ml` (and trans
 <!-- BEGIN GENERATED: hooks-1 (python tools/ledger/render_docs.py) -->
 | Frama-C `Hptmap` / `Hptset` API | Routed `Hptmap_core_rocq` Symbol(s) | Defect / Property Covered |
 | :--- | :--- | :--- |
-| `empty`, `is_empty`, `singleton`, `is_singleton` | `pt_empty`, `pt_is_empty`, `pt_singleton_hc`, `pt_is_singleton` | Canonical empty/singleton invariants |
+| `is_empty`, `singleton`, `is_singleton` | `pt_is_empty`, `pt_singleton_hc`, `pt_is_singleton` | Canonical empty/singleton invariants |
 | `find`, `find_key`, `find_opt`, `mem` | `pt_find`, `pt_mem` | Exact lookup over zig-zag encoded `Z.t` keys |
 | `add`, `remove`, `replace` | `pt_add_hc`, `pt_remove_hc`, `pt_replace_hc` | **`HPT-01` (`#416`)**: canonical `Empty`-child collapse on `None` removal |
 | `replace_key` | `pt_replace_key_hc` | **`HPT-02` (`#417`)**: honors caller `decide` without bogus `~symmetric:true ~idempotent:true` shortcuts |
@@ -41,7 +41,7 @@ Every structural Patricia tree operation in `src/lib/utils/hptmap.ml` (and trans
 | `join`, `generic_join`, `inter`, `merge` | `pt_join_hc`, `pt_generic_join_hc`, `pt_inter_hc`, `pt_merge_hc` (`HEA_Neutral`, `HEA_Absorbing`, `HEA_Traversing`) | Sound merge/join/inter with `O(changed)` sharing via `fast_eq` & `intern` |
 | `inter_with_shape`, `diff_with_shape`, `partition_with_shape` | `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`, `pt_partition_with_shape_hc` | Shape-indexed projection/difference/partition |
 | `filter`, `filter_map`, `map`, `mapi` | `pt_filter_hc`, `pt_filter_map_hc`, `pt_map`, `pt_map_hc`, `pt_mapi` | Canonical structure-preserving transforms |
-| `fold`, `fold_rev`, `cardinal`, `min_binding`, `max_binding` | `pt_fold`, `pt_fold_rev`, `pt_cardinal`, `pt_min_binding`, `pt_max_binding` | Deterministic ascending/descending traversal and bounds |
+| `fold`, `cardinal`, `min_binding` | `pt_fold`, `pt_cardinal`, `pt_min_binding` | Deterministic ascending traversal and minimum bound |
 | `binary_predicate`, `decide_fast_inclusion`, `decide_fast_intersection` | `pt_binary_predicate` (`Pred_Universal`, `Pred_Existential`, `FD_True`, `FD_False`, `FD_Unknown`), `decide_fast_inclusion`, `decide_fast_intersection` | Sound universal/existential predicates with verified fast-path shortcuts and canonical subtree delivery |
 | `compare` | `pt_compare` | Strict total order over keys and values |
 <!-- END GENERATED: hooks-1 -->

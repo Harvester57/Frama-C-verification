@@ -12,9 +12,9 @@
 > - Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors. (`scalar_ty` in [`SymLocTypes.v`](./rocq/SymLocTypes.v))
 > - The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller. (`api_update` in [`SymLocApi.v`](./rocq/SymLocApi.v))
 >
-> **Operations:** `115` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `7` class A2, `15` class B, `88` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `4` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `34` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->

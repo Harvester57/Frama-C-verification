@@ -1,7 +1,9 @@
 {
  "audit_document": "equality-verified/TCB_AUDIT.md",
  "core": "Equality_core",
- "differences_from_self_report": [],
+ "differences_from_self_report": [
+  "extraction roots 36 vs self-reported exported_operations_count 145"
+ ],
  "dir": "equality-verified",
  "dropin": {
   "extracted_modules": [
@@ -22,20 +24,14 @@
    "equality-verified/rocq/extracted/equality_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [
-    "binop_tag",
-    "insert_itv",
-    "itv_of_list",
-    "unop_tag",
-    "z_join"
-   ],
+   "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 4,
-    "B": 19,
-    "C": 95,
+    "A2": 0,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "unmeasured": 7
+    "unmeasured": 36
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -43,7 +39,7 @@
    "modules": [
     {
      "directory": "plugins/verified_eva_domains/cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 382,
      "functions_called": 28,
      "instrumented": true,
@@ -53,850 +49,239 @@
     }
    ],
    "operations": {
-    "api_cval_c99_eq": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_add": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_add_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_bindings": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_empty": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_dep_find": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_join_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_remove": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_dep_remove_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eaddrof": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ebinop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ecast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_econst_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_econst_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_elmem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_elvar": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_add": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_cardinal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_choose": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
     "api_eq_encode_cexp": {
-     "calls": {
-      "analysis_verified_domain": 1292
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eq_encode_clval": {
-     "calls": {
-      "analysis_verified_domain": 1471
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eq_equal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_filter": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_hc_default": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_eq_inter": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_intersects": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_mem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_pair": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_register_deps": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eq_register_deps_hc": {
-     "calls": {
-      "analysis_verified_domain": 442
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "3 of 3 calling values have a result not derived from it"
-    },
-    "api_eq_remove": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_sentinel": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_subset": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eq_union": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eq_zone_of_vars": {
-     "calls": {
-      "analysis_verified_domain": 196
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_eqd_add_dep": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_add_dep_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_assign": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_assign_hc": {
-     "calls": {
-      "analysis_verified_domain": 394
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_assume_eq": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_assume_eq_hc": {
-     "calls": {
-      "analysis_verified_domain": 14
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_concat": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_concat_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_eqd_assume_eq_hc_opt": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_enter_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_enter_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 76
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_finalize_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_eqd_enter_scope_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_finalize_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 161
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_finalize_recursive_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_finalize_recursive_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 43
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_find_equivalents": {
-     "calls": {
-      "analysis_verified_domain": 1878
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
-    },
-    "api_eqd_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_is_included_hc": {
-     "calls": {
-      "analysis_verified_domain": 150
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_eqd_join_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_join_hc": {
-     "calls": {
-      "analysis_verified_domain": 1652
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+    "api_eqd_kill_prune_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_kill_zone": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_eqd_leave_scope_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_kill_zone_hc": {
-     "calls": {
-      "analysis_verified_domain": 1293
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
-    },
-    "api_eqd_leave_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_leave_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 120
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_narrow_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_eqd_narrow_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_prune_empty_deps": {
-     "calls": {
-      "analysis_verified_domain": 2282
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "5 of 6 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_relate": {
-     "calls": {
-      "analysis_verified_domain": 241
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_start_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_start_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 152
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_start_recursive_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_start_recursive_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 43
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqd_substitute": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqd_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_eqd_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqd_widen_hc": {
-     "calls": {
-      "analysis_verified_domain": 19
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_eqs_cardinal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_choose": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_eqd_widen_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqs_classes": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_contains": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_eqs_equal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_equal_fast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_filter_exprs": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_filter_exprs_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqs_find": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_inter": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_inter_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eqs_is_empty": {
-     "calls": {
-      "analysis_verified_domain": 7345
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "7 of 7 calling values have a result not derived from it"
-    },
-    "api_eqs_kill_zone": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_kill_zone_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_kill_zone_indexed": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_kill_zone_indexed_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_mem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_remove_expr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_remove_expr_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_subset": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_subset_fast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_union": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_union_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_unite": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eqs_unite_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_eunop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_expr_deps": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_expr_height": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_expr_is_volatile": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_expr_ty": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ieee_is_nan": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ieee_is_zero": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ieee_neg_zero": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_is_lval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_mk_eq_hc_hooks": {
-     "calls": {
-      "analysis_default": 843,
-      "analysis_verified_domain": 215
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_rev_build": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_rev_build_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_rev_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_scalar_ty_cmp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_scalar_ty_eqb": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_deps": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_eqs": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_make": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_modified": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_state_rev": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_sym_expr_cmp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_sym_expr_eqb": {
-     "calls": {
-      "analysis_verified_domain": 8087
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_sym_expr_hash": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ty_float": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ty_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_ty_ptr": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_zone_eqb": {
-     "calls": {
-      "analysis_verified_domain": 1887
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "binop_tag": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "insert_itv": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "itv_of_list": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "unop_tag": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "z_bottom": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "z_join": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "z_top": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
    "single_input": 0,
-   "stale": false,
+   "stale": true,
    "upstream_models_called": []
   },
-  "roots": 131,
+  "roots": 36,
   "roots_not_in_interface": [],
   "source": [
    "equality-verified/rocq/Extract.v"
   ],
   "stage_operations": [
-   "api_ty_int",
-   "api_ty_float",
-   "api_ty_ptr",
-   "api_econst_int",
-   "api_econst_float",
-   "api_elvar",
-   "api_elmem",
-   "api_eaddrof",
-   "api_eunop",
-   "api_ebinop",
-   "api_ecast",
-   "api_is_lval",
-   "api_expr_ty",
-   "api_expr_height",
-   "api_expr_is_volatile",
-   "api_scalar_ty_cmp",
-   "api_scalar_ty_eqb",
+   "unop_tag",
+   "binop_tag",
+   "insert_itv",
+   "itv_of_list",
+   "z_bottom",
+   "z_top",
+   "z_join",
    "api_sym_expr_cmp",
    "api_sym_expr_eqb",
-   "api_sym_expr_hash",
    "api_zone_eqb",
-   "api_ieee_neg_zero",
-   "api_ieee_is_nan",
-   "api_ieee_is_zero",
-   "api_cval_c99_eq",
-   "api_eq_hc_default",
    "api_mk_eq_hc_hooks",
-   "api_dep_empty",
-   "api_dep_bindings",
-   "api_dep_find",
-   "api_dep_add",
-   "api_dep_add_hc",
-   "api_dep_remove",
-   "api_dep_remove_hc",
-   "api_dep_join",
-   "api_dep_join_hc",
-   "api_expr_deps",
-   "api_eq_pair",
-   "api_eq_mem",
-   "api_eq_add",
-   "api_eq_remove",
-   "api_eq_union",
-   "api_eq_inter",
-   "api_eq_intersects",
-   "api_eq_subset",
-   "api_eq_equal",
-   "api_eq_filter",
-   "api_eq_choose",
-   "api_eq_cardinal",
-   "api_eqs_empty",
    "api_eqs_is_empty",
    "api_eqs_find",
-   "api_eqs_contains",
-   "api_eqs_mem",
    "api_eqs_classes",
-   "api_eqs_unite",
-   "api_eqs_unite_hc",
-   "api_eqs_union",
-   "api_eqs_union_hc",
-   "api_eqs_inter",
-   "api_eqs_inter_hc",
-   "api_eqs_subset",
-   "api_eqs_subset_fast",
-   "api_eqs_equal",
-   "api_eqs_equal_fast",
-   "api_eqs_remove_expr",
-   "api_eqs_remove_expr_hc",
-   "api_eqs_filter_exprs",
-   "api_eqs_filter_exprs_hc",
-   "api_eqs_kill_zone",
-   "api_eqs_kill_zone_hc",
-   "api_rev_empty",
-   "api_rev_build",
-   "api_rev_build_hc",
-   "api_eqs_kill_zone_indexed",
-   "api_eqs_kill_zone_indexed_hc",
-   "api_eqs_cardinal",
-   "api_eqs_choose",
-   "api_state_make",
-   "api_state_eqs",
-   "api_state_deps",
-   "api_state_modified",
-   "api_state_rev",
    "api_eqd_empty",
    "api_eqd_top",
    "api_eqd_prune_empty_deps",
-   "api_eqd_add_dep",
-   "api_eqd_add_dep_hc",
-   "api_eqd_is_included",
    "api_eqd_is_included_hc",
-   "api_eqd_join",
-   "api_eqd_join_hc",
-   "api_eqd_widen",
-   "api_eqd_widen_hc",
-   "api_eqd_narrow",
-   "api_eqd_narrow_hc",
-   "api_eqd_concat",
-   "api_eqd_concat_hc",
-   "api_eqd_kill_zone",
-   "api_eqd_kill_zone_hc",
-   "api_eqd_assign",
    "api_eqd_assign_hc",
-   "api_eqd_assume_eq",
-   "api_eqd_assume_eq_hc",
    "api_eqd_find_equivalents",
-   "api_eqd_substitute",
-   "api_eqd_enter_scope",
-   "api_eqd_enter_scope_hc",
-   "api_eqd_leave_scope",
-   "api_eqd_leave_scope_hc",
-   "api_eqd_start_call",
    "api_eqd_start_call_hc",
-   "api_eqd_finalize_call",
    "api_eqd_finalize_call_hc",
-   "api_eqd_start_recursive_call",
    "api_eqd_start_recursive_call_hc",
-   "api_eqd_finalize_recursive_call",
    "api_eqd_finalize_recursive_call_hc",
    "api_eqd_relate",
-   "api_eq_sentinel",
    "api_eq_zone_of_vars",
    "api_eq_encode_cexp",
    "api_eq_encode_clval",
-   "api_eq_register_deps",
-   "api_eq_register_deps_hc"
+   "api_eq_register_deps_hc",
+   "api_eqd_join_fast_hc",
+   "api_eqd_widen_fast_hc",
+   "api_eqd_narrow_fast_hc",
+   "api_eqd_kill_prune_hc",
+   "api_eqd_enter_scope_fast_hc",
+   "api_eqd_leave_scope_fast_hc",
+   "api_eqd_assume_eq_hc_opt"
   ],
   "target": [
    "equality_core_rocq.ml"
   ],
-  "upstream_model_roots": 6,
-  "upstream_models": [
-   "api_eqd_kill_zone_upstream",
-   "api_eqd_leave_scope_upstream",
-   "api_eqd_finalize_call_upstream",
-   "api_eqd_finalize_recursive_call_upstream",
-   "api_eqs_union_upstream",
-   "api_eqs_choose_upstream"
-  ]
+  "upstream_model_roots": 0,
+  "upstream_models": []
  },
  "relayed_audit": {
   "allowed_axioms": [
@@ -905,17 +290,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 306,
+  "audited": 323,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 274,
+  "closed": 291,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "equality-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 12,
   "stdlib_reals_only": 20,
-  "theorems_reported": 306,
+  "theorems_reported": 323,
   "unexpected": 0
  },
  "replay": {
@@ -927,7 +312,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "proof": {
    "images": {
@@ -935,7 +320,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   }
  },
  "scope": {
@@ -971,33 +356,33 @@
    {
     "file": "rocq/EqTypes.v",
     "kind": "definition",
-    "line": 1634,
+    "line": 1663,
     "name": "eq_class"
    },
    {
     "file": "rocq/EqTypes.v",
     "kind": "definition",
-    "line": 1643,
+    "line": 1672,
     "name": "eq_set"
    },
    {
     "count": 4,
     "file": "rocq/EqTypes.v",
     "kind": "record",
-    "line": 1735,
+    "line": 1764,
     "name": "eq_domain_state"
    }
   ]
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 274,
-  "exported_operations_count": 131,
+  "closed_under_global_context_count": 291,
+  "exported_operations_count": 145,
   "lemma_count": 236,
   "path": "equality-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 12,
   "stdlib_reals_only_count": 20,
-  "theorem_count": 306
+  "theorem_count": 323
  },
  "shims": [
   {
@@ -1015,19 +400,19 @@
   },
   "by_kind": {
    "Lemma": 236,
-   "Theorem": 306
+   "Theorem": 323
   },
   "ended_by": {
-   "Qed": 542
+   "Qed": 559
   },
-  "files": 8,
-  "lines": 13839,
+  "files": 9,
+  "lines": 14315,
   "no_quantifier_or_binder": 28,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 542
+  "total": 559
  }
 }

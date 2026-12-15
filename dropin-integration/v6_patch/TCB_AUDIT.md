@@ -21,7 +21,7 @@ The extracted module is audited for zero `Admitted`, zero custom axioms (`Print 
 | :--- | :--- | ---: | :--- | :--- |
 | [`./patches/lib_reexport.patch`](./patches/lib_reexport.patch) | `src/lib/dune` | 1 | `+1/-1` | Re-exports `frama-c.verified_v6_cores` from `frama-c.fclib` |
 | [`./patches/variadic.patch`](./patches/variadic.patch) | `src/kernel/services/ast_transformations/variadic/*` | 5 | `+412/-116` | 10 `Kernel_stdlib_aux_core_rocq.api_var_*` entrypoints + `vPAR_ID` (`#410`--`#415`) |
-| [`./patches/analysis.patch`](./patches/analysis.patch) | `src/kernel/services/analysis/*` | 6 | `+458/-111` | 8 `Kernel_stdlib_aux_core_rocq` entrypoints (`#390`--`#395`) |
+| [`./patches/analysis.patch`](./patches/analysis.patch) | `src/kernel/services/analysis/*` | 6 | `+458/-111` | 7 `Kernel_stdlib_aux_core_rocq` entrypoints (`#391`--`#395`; `#390` is a fix informed by a verified model) |
 | [`./patches/printing.patch`](./patches/printing.patch) | `src/kernel/services/ast_printing/cil_printer.ml` | 1 | `+195/-43` | 9 `Kernel_stdlib_aux_core_rocq.api_*` entrypoints (`#400`, `#402`, `#404`, `#406`, `#408`, `#409`) |
 | [`./patches/libc.patch`](./patches/libc.patch) | `share/libc/*` | 35 | `+589/-251` | 20 `share/libc/` defect groups (`#378`--`#389`, `#396`--`#399`, `#401`, `#403`, `#405`, `#407`), mapped 1-to-1 to 20 Rocq theorem pairs |
 | **Total** | **5 pairwise disjoint sub-patches** | **48** | **`+1,655/-522`** | **27 distinct Rocq OCaml entrypoints + 20 `share/libc/` theorem pairs** |
@@ -49,7 +49,6 @@ Every OCaml defect fix in `variadic.patch`, `analysis.patch`, and `printing.patc
 <!-- BEGIN GENERATED: hooks-3 (python tools/ledger/render_docs.py) -->
 | Issue | Defect ID | Upstream file & hook | Extracted `Kernel_stdlib_aux_core_rocq` symbol(s) | Rocq theorem pair ([`NegativeWitnesses.v`](../../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v)) |
 | :--- | :--- | :--- | :--- | :--- |
-| `#390` | `KSA_ANA_01` | `destructors.ml` (`update_switch` case target remapping) | `api_ana_expand_destructors` | `refute_buggy_ksa_ana_01_destructor_switch` / `fixed_ksa_ana_01_destructor_switch_satisfies_spec` |
 | `#391` | `KSA_ANA_02` | `undefined_sequence.ml` (`check_sequences`, its local `may_overlap_lval`; field `faddrof` / lval overlap) | `api_ana_may_overlap_lval` | `refute_buggy_ksa_ana_02_undef_seq_faddrof` / `fixed_ksa_ana_02_undef_seq_faddrof_satisfies_spec` |
 | `#392` | `KSA_ANA_03` | `bit_utils.ml` (`find_offset` / volatile bit-field guard) | `api_ana_find_offset` | `refute_buggy_ksa_ana_03_bit_utils_offset` / `fixed_ksa_ana_03_bit_utils_offset_satisfies_spec` |
 | `#393` | `KSA_ANA_04` | `service_graph.ml` (`compute` root propagation fixpoint) | `service_graph_compute_verified` | `refute_buggy_ksa_ana_04_service_graph_fixpoint` / `fixed_ksa_ana_04_service_graph_fixpoint_satisfies_spec` |

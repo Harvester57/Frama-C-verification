@@ -22,8 +22,6 @@
    "Wp_qed_core_rocq.api_f32_to_bool",
    "Wp_qed_core_rocq.api_int_of_addr_trunc",
    "Wp_qed_core_rocq.api_layout_fits_typed",
-   "Wp_qed_core_rocq.api_memaddr_range",
-   "Wp_qed_core_rocq.api_memloader_2d_get",
    "Wp_qed_core_rocq.api_memvar_cref_init",
    "Wp_qed_core_rocq.api_memvar_loc_lt",
    "Wp_qed_core_rocq.api_memvar_range_check_2d",
@@ -46,7 +44,7 @@
    "Wp_qed_core_rocq.sign_gt_zero",
    "Wp_qed_core_rocq.sign_lt_zero"
   ],
-  "rows": 23
+  "rows": 20
  },
  "number": 32,
  "operations": {

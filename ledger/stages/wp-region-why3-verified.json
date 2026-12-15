@@ -18,20 +18,17 @@
    "Wp_region_why3_core_rocq.api_alias_incl",
    "Wp_region_why3_core_rocq.api_alias_inst_summary",
    "Wp_region_why3_core_rocq.api_alias_lhost_mem",
-   "Wp_region_why3_core_rocq.api_alias_lval_vertex",
    "Wp_region_why3_core_rocq.api_bind_targets",
    "Wp_region_why3_core_rocq.api_contract_may_alias",
    "Wp_region_why3_core_rocq.api_included",
-   "Wp_region_why3_core_rocq.api_may_alias",
    "Wp_region_why3_core_rocq.api_memval_init",
    "Wp_region_why3_core_rocq.api_obj_path",
-   "Wp_region_why3_core_rocq.api_region_may_alias",
    "Wp_region_why3_core_rocq.api_region_node",
    "Wp_region_why3_core_rocq.api_separated",
    "Wp_region_why3_core_rocq.prune_fixed",
    "Wp_region_why3_core_rocq.vset_of_validity_fixed"
   ],
-  "rows": 15
+  "rows": 8
  },
  "number": 39,
  "operations": {

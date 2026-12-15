@@ -21,12 +21,11 @@
    "Wp_vc_core_rocq.api_sig",
    "Wp_vc_core_rocq.api_tac_compute_ite",
    "Wp_vc_core_rocq.api_tac_congruence",
-   "Wp_vc_core_rocq.api_tac_nf_xor",
    "Wp_vc_core_rocq.api_tac_separated",
    "Wp_vc_core_rocq.api_tac_split",
    "Wp_vc_core_rocq.filter_step"
   ],
-  "rows": 9
+  "rows": 8
  },
  "number": 38,
  "operations": {
