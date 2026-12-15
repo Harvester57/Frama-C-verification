@@ -4467,7 +4467,7 @@
      "first": [
       "GhostNonInterference.ghost_terminates"
      ],
-     "line": 268,
+     "line": 272,
      "name": "gdepth"
     },
     {
@@ -4492,11 +4492,23 @@
      ],
      "line": 50,
      "name": "may_write"
+    },
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 2,
+     "defined_by": "Definition",
+     "file": "rocq/GhostNonInterference.v",
+     "first": [
+      "GhostNonInterference.ghost_erasure_term_sound",
+      "GhostNonInterference.ghost_term_terminates"
+     ],
+     "line": 968,
+     "name": "term_obligations"
     }
    ],
-   "audited_statements_found": 73,
-   "audited_statements_named": 78,
-   "closed_statements": 36,
+   "audited_statements_found": 79,
+   "audited_statements_named": 84,
+   "closed_statements": 38,
    "core": "KernelSpec_core",
    "default_true_branches": {},
    "default_true_branches_cleared_by_rule": [],
@@ -4588,7 +4600,7 @@
    ],
    "section_commands": {
     "Hypothesis": 4,
-    "Variable": 15
+    "Variable": 17
    },
    "sections_with_assumptions": [
     {
@@ -4611,10 +4623,19 @@
        "name": "gi",
        "named_outside_the_section": [
         "agree_refl",
+        "agree_sym",
+        "agree_trans",
+        "geval_agree",
         "ghost_check_refines_upstream",
         "ghost_check_sound",
         "ghost_erasure_sound",
-        "ghost_terminates"
+        "ghost_terminates",
+        "gloc_g",
+        "ng_addr_step",
+        "ng_instr_step",
+        "upd_ghost_agree",
+        "upd_wt_addr",
+        "upd_wt_nonptr"
        ],
        "restated_by": [],
        "statements_depending": 22,
@@ -4637,6 +4658,7 @@
        "command": "Variable",
        "name": "fe",
        "named_outside_the_section": [
+        "gexec_mono_le",
         "ghost_check_refines_upstream",
         "ghost_check_sound",
         "ghost_erasure_sound",
@@ -4650,6 +4672,59 @@
      "file": "rocq/GhostNonInterference.v",
      "section": "GHOST",
      "statements": 24
+    },
+    {
+     "bound": [
+      {
+       "assumption_like": false,
+       "audited_depending": [
+        "ghost_erasure_term_sound",
+        "ghost_term_frame",
+        "ghost_term_terminates"
+       ],
+       "audited_stated_after": [
+        "ghost_erasure_term_sound",
+        "ghost_term_frame",
+        "ghost_term_terminates"
+       ],
+       "command": "Variable",
+       "name": "gi",
+       "named_outside_the_section": [
+        "ghost_erasure_term_sound",
+        "ghost_term_frame",
+        "ghost_term_terminates"
+       ],
+       "restated_by": [],
+       "statements_depending": 9,
+       "type": "ginfo"
+      },
+      {
+       "assumption_like": false,
+       "audited_depending": [
+        "ghost_erasure_term_sound",
+        "ghost_term_frame",
+        "ghost_term_terminates"
+       ],
+       "audited_stated_after": [
+        "ghost_erasure_term_sound",
+        "ghost_term_frame",
+        "ghost_term_terminates"
+       ],
+       "command": "Variable",
+       "name": "tfe",
+       "named_outside_the_section": [
+        "ghost_erasure_term_sound",
+        "ghost_term_frame",
+        "ghost_term_terminates"
+       ],
+       "restated_by": [],
+       "statements_depending": 22,
+       "type": "gtfenv"
+      }
+     ],
+     "file": "rocq/GhostNonInterference.v",
+     "section": "GHOST_TERM",
+     "statements": 27
     },
     {
      "bound": [
@@ -4979,7 +5054,7 @@
      "statements": 2
     }
    ],
-   "statements": 135,
+   "statements": 171,
    "tautological_clauses": []
   },
   "kernel-stdlib-aux-verified": {
@@ -5031,8 +5106,8 @@
      "name": "wf_c_stmt"
     }
    ],
-   "audited_statements_found": 412,
-   "audited_statements_named": 417,
+   "audited_statements_found": 413,
+   "audited_statements_named": 418,
    "closed_statements": 175,
    "core": "KernelStdlibAux_core",
    "default_true_branches": {
@@ -5096,7 +5171,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 516,
+   "statements": 517,
    "tautological_clauses": []
   },
   "logic-eval-ext-verified": {
@@ -9025,8 +9100,8 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 204,
-  "closed_statements": 1735,
+  "assumed_never_concluded": 205,
+  "closed_statements": 1737,
   "decided": {
    "default_true_branch": 103,
    "premise_about_the_conclusion": 12,
@@ -9065,12 +9140,12 @@
   "section_names_bound": {
    "Context": 10,
    "Hypothesis": 21,
-   "Variable": 92
+   "Variable": 94
   },
-  "sections_with_assumptions": 35,
+  "sections_with_assumptions": 36,
   "stages": 50,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16008,
+  "statements": 16045,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 0,
