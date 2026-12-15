@@ -248,7 +248,7 @@ Proof.
   destruct Hstep;
     [ eapply CStep_skip | eapply CStep_set | eapply CStep_branch_true | eapply CStep_branch_false
     | eapply CStep_branch_cmp | eapply CStep_branch_bool | eapply CStep_switch | eapply CStep_bounds
-    | eapply CStep_load | eapply CStep_store | eapply CStep_extern_pure ];
+    | eapply CStep_load | eapply CStep_store | eapply CStep_alloc | eapply CStep_extern_pure ];
     try (apply Hsub; eassumption); eassumption.
 Qed.
 

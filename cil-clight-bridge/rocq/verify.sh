@@ -32,6 +32,7 @@ ROCQ_FILES=(
   CertifiedEvaShiftSound.v
   CertifiedEvaExprSound.v
   CertifiedEvaMemSound.v
+  CertifiedEvaAllocSound.v
   CertifiedEvaChecker.v
   CertifiedEvaFlowChecker.v
   CertifiedEvaRelState.v
@@ -45,6 +46,7 @@ ROCQ_FILES=(
   CertifiedEvaListStoreMain.v
   CertifiedEvaRelChecker.v
   CertifiedEvaRelCheckerSound.v
+  CertifiedEvaAllocWitness.v
   CertifiedEvaLower.v
   CertifiedEvaLowerExprSound.v
   CertifiedEvaLowerWitnesses.v
@@ -331,6 +333,7 @@ FILE_MAX_CLASS = {
     "CertifiedEvaShiftSound": "reals",
     "CertifiedEvaExprSound": "reals",
     "CertifiedEvaMemSound": "reals",
+    "CertifiedEvaAllocSound": "reals",
     "CertifiedEvaChecker": "reals_compcert",
     "CertifiedEvaFlowChecker": "reals_compcert",
     "CertifiedEvaRelState": "reals",
@@ -344,6 +347,7 @@ FILE_MAX_CLASS = {
     "CertifiedEvaListStoreMain": "reals",
     "CertifiedEvaRelChecker": "closed",
     "CertifiedEvaRelCheckerSound": "reals_compcert",
+    "CertifiedEvaAllocWitness": "reals_compcert",
     "CertifiedEvaLower": "closed",
     "CertifiedEvaLowerExprSound": "reals_compcert",
     "CertifiedEvaLowerWitnesses": "closed",
@@ -440,6 +444,7 @@ core_not_closed = [
         or t.startswith("CertifiedEvaChecker.")
         or t.startswith("CertifiedEvaFlowChecker.")
         or t.startswith("CertifiedEvaRelCheckerSound.")
+        or t.startswith("CertifiedEvaAllocWitness.")
         or t.startswith("CertifiedEvaLowerExprSound.")
         or t.startswith("CertifiedEvaLowerStmtSound.")
     )

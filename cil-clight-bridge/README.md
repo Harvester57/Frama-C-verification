@@ -32,8 +32,9 @@ Verified offline on Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9
 | [CertifiedEvaShiftSound.v](./rocq/CertifiedEvaShiftSound.v) | 888 | 3 | 20 | `reals` | Direct CompCert `Cop.sem_shift` & `Cop.sem_binarith` soundness for mixed-width/signedness shifts, integer promotions, pointer equality, and float comparisons/arithmetic |
 | [CertifiedEvaExprSound.v](./rocq/CertifiedEvaExprSound.v) | 872 | 1 | 31 | `reals` | Soundness of abstract expression evaluation over `Clight.eval_expr` |
 | [CertifiedEvaMemSound.v](./rocq/CertifiedEvaMemSound.v) | 1279 | 3 | 19 | `reals` | Direct CompCert `Memory.Mem.load` / `Memory.Mem.store` validity and slot-preservation soundness for integer, pointer (`Mptr`), `float32` (`Mfloat32`), and `float64` (`Mfloat64`) accesses |
-| [CertifiedEvaChecker.v](./rocq/CertifiedEvaChecker.v) | 1282 | 8 | 7 | `reals_compcert` | Decidable post-fixpoint CFG (including `CISwitch`) and acyclic call-DAG module verifier proved inductive and alarm-free against `ClightBigstep` |
-| [CertifiedEvaFlowChecker.v](./rocq/CertifiedEvaFlowChecker.v) | 1271 | 3 | 15 | `reals_compcert` | Flow-sensitive scalarized memory-slot alias refinement & strong-update CFG/DAG verifier (`check_cfg_fixpoint_flow`, `check_cfg_module_flow`) proved sound against `ClightBigstep` |
+| [CertifiedEvaAllocSound.v](./rocq/CertifiedEvaAllocSound.v) | 559 | 0 | 29 | `reals` | Concrete CompCert `Memory.Mem.alloc` semantics helpers, `base_id` freshness predicates, `mem_ptrs_valid` (`Mem.inject_neutral`), and constructive axiom-free `mb_alloc_update` preservation lemmas |
+| [CertifiedEvaChecker.v](./rocq/CertifiedEvaChecker.v) | 1371 | 8 | 7 | `reals_compcert` | Decidable post-fixpoint CFG (including `CIAlloc` via `CStep_alloc` and `CISwitch`) and acyclic call-DAG module verifier proved inductive and alarm-free against `ClightBigstep` (intraprocedural boundary: no `CStep_call`) |
+| [CertifiedEvaFlowChecker.v](./rocq/CertifiedEvaFlowChecker.v) | 1404 | 3 | 17 | `reals_compcert` | Flow-sensitive scalarized memory-slot alias refinement & strong-update CFG/DAG verifier (`check_cfg_fixpoint_flow`, `check_cfg_module_flow`) proved sound across `CStep_alloc` against `ClightBigstep` |
 | [CertifiedEvaRelState.v](./rocq/CertifiedEvaRelState.v) | 1495 | 2 | 25 | `reals` | Relational pointer-remaining (`PRRemGe`), difference (`PRDiffLe`), linear sub/add (`PRSubDef`/`PRAddDef`), decrement (`PRDecOf`), C-string NUL-termination (`cstr_byte_alias` with `cba_nz`), and byte-copy prefix state proved against `Memory` |
 | [CertifiedEvaRelTransfer.v](./rocq/CertifiedEvaRelTransfer.v) | 1493 | 3 | 11 | `reals` | Sound relational `CISet`, `CIBranchCmp`, `CIBranchBool`, `CILoad`, `CIStore`, `CIAlloc`, and entailment (`rel_bundle_le`) transfer functions |
 | [CertifiedEvaRelTransferSound.v](./rocq/CertifiedEvaRelTransferSound.v) | 1496 | 4 | 13 | `reals` | Direct CompCert `Clight.eval_expr` / `Memory.Mem.{load,store,alloc}` soundness proofs for all relational transfer functions |
@@ -43,19 +44,20 @@ Verified offline on Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9
 | [CertifiedEvaListLoadSound.v](./rocq/CertifiedEvaListLoadSound.v) | 649 | 2 | 2 | `reals` | Soundness of `dlist_transfer_load` and branch-comparison refinement on list links, sentinels, and item counts |
 | [CertifiedEvaListStoreSound.v](./rocq/CertifiedEvaListStoreSound.v) | 1023 | 1 | 17 | `reals` | Frame-disjointness and circular-link mutation helper lemmas for doubly-linked-list stores |
 | [CertifiedEvaListStoreMain.v](./rocq/CertifiedEvaListStoreMain.v) | 1200 | 1 | 8 | `reals` | Main soundness theorem (`dlist_transfer_store_sound`) proving preservation of circular doubly-linked-list invariants across init, sorted/end insertion, and removal stores |
-| [CertifiedEvaRelChecker.v](./rocq/CertifiedEvaRelChecker.v) | 1317 | 0 | 0 | `closed` | Unified relational + flow-slot + doubly-linked-list post-fixpoint CFG and module-DAG verifier (`check_cfg_fixpoint_rel`, `check_cfg_module_rel`) |
-| [CertifiedEvaRelCheckerSound.v](./rocq/CertifiedEvaRelCheckerSound.v) | 1319 | 3 | 23 | `reals_compcert` | Main inductive soundness (`check_cfg_fixpoint_rel_inductive`), unified memory/UB safety (`check_cfg_fixpoint_rel_sound`), and module-DAG soundness (`check_cfg_module_rel_sound`) theorems against `ClightBigstep` |
+| [CertifiedEvaRelChecker.v](./rocq/CertifiedEvaRelChecker.v) | 1393 | 0 | 4 | `closed` | Unified relational + flow-slot + doubly-linked-list post-fixpoint CFG and module-DAG verifier (`check_cfg_fixpoint_rel`, `check_cfg_module_rel`) with `CIAlloc` `base_id` freshness guards |
+| [CertifiedEvaRelCheckerSound.v](./rocq/CertifiedEvaRelCheckerSound.v) | 1444 | 3 | 24 | `reals_compcert` | Main inductive soundness (`check_cfg_fixpoint_rel_inductive`), unified memory/UB safety (`check_cfg_fixpoint_rel_sound`), and module-DAG soundness (`check_cfg_module_rel_sound`) theorems across `CStep_alloc` against `ClightBigstep` |
+| [CertifiedEvaAllocWitness.v](./rocq/CertifiedEvaAllocWitness.v) | 250 | 2 | 1 | `reals_compcert` | Non-vacuous positive witness (`positive_witness_cialloc_checker_accepts`, `positive_witness_cialloc_body_reachable_and_safe`) stepping a concrete CFG past `CIAlloc` via `CStep_alloc` and instantiating `check_cfg_fixpoint_rel_sound` |
 | [CertifiedEvaLower.v](./rocq/CertifiedEvaLower.v) | 1250 | 25 | 23 | `closed` | Pure extractable Clight -> CFG lowering (`lower_clight_function`, `collect_addr_taken_stmt`, `collect_mem_vars`, `var_cfg_id`, `tmp_cfg_id`, `fresh_tmp_base`), fail-closed guards, and structural monotonicity/freshness theorems |
 | [CertifiedEvaLowerExprSound.v](./rocq/CertifiedEvaLowerExprSound.v) | 1412 | 6 | 43 | `reals_compcert` | Direct CompCert 3.18 `Clight.eval_expr`, `eval_lvalue`, `Cop`, `Ctypes`, and `emit_branch` lowering soundness proofs |
 | [CertifiedEvaLowerWitnesses.v](./rocq/CertifiedEvaLowerWitnesses.v) | 664 | 15 | 0 | `closed` | Closed operational negative refutations (dropped branch, missed address-taken var, colliding hoisted temp) and executable positive/fail-closed lowering witnesses |
-| [CertifiedEvaLowerStmtSound.v](./rocq/CertifiedEvaLowerStmtSound.v) | 1374 | 5 | 53 | `reals_compcert` | Direct `ClightBigstep.exec_stmt` -> `cfg_reachable` simulation (`lower_stmt_exec_sound`, `lower_stmt_exec_sound_defined`) and end-to-end safety handoff (`lower_and_check_clight_safety`, `lower_and_check_clight_safety_defined`) composed with `CertifiedEvaRelCheckerSound` |
+| [CertifiedEvaLowerStmtSound.v](./rocq/CertifiedEvaLowerStmtSound.v) | 1378 | 5 | 53 | `reals_compcert` | Direct `ClightBigstep.exec_stmt` -> `cfg_reachable` simulation (`lower_stmt_exec_sound`, `lower_stmt_exec_sound_defined`) and end-to-end safety handoff (`lower_and_check_clight_safety`, `lower_and_check_clight_safety_defined`) composed with `CertifiedEvaRelCheckerSound` |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | 969 | 46 | 0 | `closed` | 23 adversarial divergence & forged-invariant refutations (`refute_naive_*` + `validator_rejects_*`), covering single-TU, cross-arch machdep drift, Multi-TU linker/ID/extern defects, float-to-int OOB/NaN casts, relational pointer OOB, non-NUL C-strings, and corrupted linked-list pools |
 | [CilClightBridgeApi.v](./rocq/CilClightBridgeApi.v) | 254 | 11 | 0 | `closed` | 38 extracted `api_*` entrypoints (including `api_check_cfg_fixpoint_rel`, `api_check_cfg_module_rel`, `api_lower_clight_function`, `api_collect_addr_taken_stmt`) and faithfulness theorems |
-| [Extract.v](./rocq/Extract.v) | 489 | 0 | 0 | N/A | Exhaustive `Print Assumptions` audit (255/255 theorems) and OCaml 5.5 extraction |
-| **Total** | **38707** | **255** | **579** | **0 custom axioms** | **834 proved statements; 0 `Admitted`; 6/6 gates passed** |
+| [Extract.v](./rocq/Extract.v) | 493 | 0 | 0 | N/A | Exhaustive `Print Assumptions` audit (257/257 theorems) and OCaml 5.5 extraction |
+| **Total** | **39947** | **257** | **616** | **0 custom axioms** | **873 proved statements; 0 `Admitted`; 6/6 gates passed** |
 
-- **Print Assumptions Audit (255/255 theorems)**: `155` Closed under the global context, `64` `Stdlib.Reals`-only, `36` `Stdlib.Reals` + CompCert's 2 upstream `Events` parameters (`Events.external_functions_sem`, `Events.inline_assembly_sem`); `0` unexpected axioms.
-- **Extraction Hygiene**: [cil_clight_bridge_core_rocq.ml](./rocq/extracted/cil_clight_bridge_core_rocq.ml) (`63981` LoC) and [cil_clight_bridge_core_rocq.mli](./rocq/extracted/cil_clight_bridge_core_rocq.mli) (`2223` LoC) contain `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, `0` `Rdefinitions`, `0` `Classical`; [zarith_shim.ml](./rocq/zarith_shim.ml) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
+- **Print Assumptions Audit (257/257 theorems)**: `156` Closed under the global context, `64` `Stdlib.Reals`-only, `37` `Stdlib.Reals` + CompCert's 2 upstream `Events` parameters (`Events.external_functions_sem`, `Events.inline_assembly_sem`); `0` unexpected axioms.
+- **Extraction Hygiene**: [cil_clight_bridge_core_rocq.ml](./rocq/extracted/cil_clight_bridge_core_rocq.ml) (`64025` LoC) and [cil_clight_bridge_core_rocq.mli](./rocq/extracted/cil_clight_bridge_core_rocq.mli) (`2231` LoC) contain `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, `0` `Rdefinitions`, `0` `Classical`; [zarith_shim.ml](./rocq/zarith_shim.ml) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
 
 ## 2. Live `fc-certc` v4 Pipeline Architecture (Hardened Fail-Closed Glue: 6,470 LoC)
 
@@ -168,11 +170,24 @@ Every negative test aborted at the exact expected gate and emitted **no** binary
 - **Positive Glue Regression Check (`tmp_user`)**:
   - [positive_tmp_user.c](./showcase/adversarial/positive_tmp_user.c): verifies `export_cil_sexp.cmxs` classifies user locals `tmp_user` and `tmp` as normal variables (`temp: false`, `kind: "var"`) and certifies end-to-end through `fc-certc`.
 
-## 8. Honest Trusted Computing Base (TCB) Accounting
+## 8. End-to-End `fc-certc` Corpus Certification Rate (`ptests` and `realworld-benchmark`)
 
-See [TCB_AUDIT.md](./TCB_AUDIT.md) for a complete, explicit boundary between what is machine-checked in Rocq 9.2 and what remains in the TCB (including `Clight -> CFG` lowering in `cil_clight_validator.ml`, textual `.light.c` parsing in `parse_clight.ml`, and `ValidatorSoundness.no_hoisted_set`).
+Measured offline on `x86_64-linux` inside `framac-certc:local` via [measure_corpus_rate.py](./scripts/measure_corpus_rate.py) and recorded in [certc_corpus_rate.json](./reports/certc_corpus_rate.json):
 
-## 9. Reproducing Verification and Host QA Tests
+| Corpus | Selection | Total | Certified | Rejected | Errors | Timeouts | Certification Rate | `CertifiedEvaRelChecker` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Upstream `ptests` (`/home/opam/frama-c/tests`) | All `.c` files recursively (unfiltered, 15s timeout) | 626 | 25 | 601 | 0 | 0 | 4.0% | 23 |
+| `realworld-benchmark` ([corpus_manifest.json](../realworld-benchmark/corpus_manifest.json)) | All 19 benchmark targets / 147 TUs (60s timeout) | 19 | 0 | 17 | 0 | 2 | 0.0% | 0 |
+| **Combined** | Both corpora above | **645** | **25** | **618** | **0** | **2** | **3.9%** | **23** |
+
+- **`ptests` rejection breakdown (`601` rejected)**: `framac_preprocess_or_include_error` (`328`), `ub_or_acsl_unproved` (`108`), `framac_parse_or_analysis_error` (`65`), `parse_clight_error` (`31`), `export_cil_error` (`28`), `compcert_ccomp_unsupported` (`23`), `bridge_validator_TypeOrSignednessMismatch` (`8`), `bridge_validator_MachdepMismatch` (`4`), `bridge_validator_ControlFlowMismatch` (`2`), `ub_and_spec_gate_other` (`2`), `bridge_validator_FloatLiteralMismatch` (`1`), `bridge_validator_GlobalInitMismatch` (`1`).
+- **`realworld-benchmark` rejection breakdown (`17` rejected, `2` timeouts)**: `compcert_ccomp_unsupported` (`9`), `ub_or_acsl_unproved` (`4`), `export_cil_error` (`3`), `timeout` (`2`: `oscs_x509_parser`, `sqlite_core_50k`), `framac_preprocess_or_include_error` (`1`: `oscs_chrony`).
+
+## 9. Honest Trusted Computing Base (TCB) Accounting
+
+See [TCB_AUDIT.md](./TCB_AUDIT.md) for a complete, explicit boundary between what is machine-checked in Rocq 9.2 (including `CStep_alloc` concrete stack-allocation semantics and [CertifiedEvaAllocWitness.v](./rocq/CertifiedEvaAllocWitness.v)) and what remains in the TCB or scope boundary (including `Clight -> CFG` lowering in `cil_clight_validator.ml`, textual `.light.c` parsing in `parse_clight.ml`, `ValidatorSoundness.no_hoisted_set`, and the intraprocedural `CICall` boundary in `cfg_step`).
+
+## 10. Reproducing Verification and Host QA Tests
 
 ```bash
 # 1. Verify Rocq proofs and extraction (inside cil-rocq:local, --network=none)
@@ -183,7 +198,7 @@ bash cil-clight-bridge/showcase/run_showcase.sh
 
 # 3. Host QA checks
 python -m pytest cil-clight-bridge/tests
-python -m ruff check cil-clight-bridge/fc_certc cil-clight-bridge/showcase cil-clight-bridge/tests
-python -m ruff format --check cil-clight-bridge/fc_certc cil-clight-bridge/showcase cil-clight-bridge/tests
+python -m ruff check cil-clight-bridge/fc_certc cil-clight-bridge/scripts cil-clight-bridge/showcase cil-clight-bridge/tests
+python -m ruff format --check cil-clight-bridge/fc_certc cil-clight-bridge/scripts cil-clight-bridge/showcase cil-clight-bridge/tests
 python -m mypy cil-clight-bridge/tests cil-clight-bridge/fc_certc
 ```

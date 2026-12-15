@@ -10,7 +10,7 @@ From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain
   CertifiedEvaBinopSound CertifiedEvaShiftSound
-  CertifiedEvaExprSound CertifiedEvaMemSound
+  CertifiedEvaExprSound CertifiedEvaMemSound CertifiedEvaAllocSound
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer CertifiedEvaRelTransferSound
   CertifiedEvaListPool CertifiedEvaListTransfer CertifiedEvaListSound
@@ -750,19 +750,32 @@ Proof.
   intros _; apply (proj2 Himp); intro Hvb; subst vb; exact (Hldne Hld).
 Qed.
 
-Theorem check_cfg_fixpoint_rel_inductive :
-  forall fe ge e f init_st plans callees inv mb bs le0 m0 pc le m,
+Definition cfg_has_no_alloc (f : cfg_func) : Prop :=
+  forall nd, In nd (cg_nodes f) ->
+    match cn_instr nd with
+    | CIAlloc _ _ _ _ _ => False
+    | _ => True
+    end.
+
+Lemma check_cfg_fixpoint_rel_inductive_gen :
+  forall (allow_alloc : bool) fe ge e f init_st plans callees inv mb bs le0 m0 pc le m,
     mb_injective mb ->
     check_cfg_fixpoint_rel f init_st plans callees inv = VOk tt ->
     gamma_rel_state mb bs m0 le0 init_st ->
     mem_bounds_ok bs m0 ->
+    (allow_alloc = false -> cfg_has_no_alloc f) ->
+    (allow_alloc = true -> temp_env_valid_blocks m0 le0 /\ mem_ptrs_valid m0) ->
     cfg_reachable fe ge e f (cg_entry f, le0, m0) (pc, le, m) ->
-    exists st,
+    exists mb' bs' st,
+      mb_injective mb' /\
       rel_inv_lookup inv pc = Some st /\
-      gamma_rel_state mb bs m le st /\
-      mem_bounds_ok bs m.
+      gamma_rel_state mb' bs' m le st /\
+      mem_bounds_ok bs' m /\
+      (allow_alloc = true -> temp_env_valid_blocks m le /\ mem_ptrs_valid m) /\
+      (allow_alloc = false -> mb' = mb /\ bs' = bs).
 Proof.
-  intros fe ge e f init_st plans callees inv mb bs le0 m0 pc le m Hinj Hchk Hg0 Hm0 Hreach.
+  intros allow_alloc fe ge e f init_st plans callees inv mb bs le0 m0 pc le m
+         Hinj Hchk Hg0 Hm0 Hnoalloc Hvbmv0 Hreach.
   unfold check_cfg_fixpoint_rel in Hchk.
   destruct (rel_inv_slots_supported inv &&
             ae_le (cg_entry_env f) (rs_env init_st) &&
@@ -776,17 +789,17 @@ Proof.
   induction Hreach as [| sa sb Hreach IH Hstep]; intros pc le m Hs1.
   - subst s0; injection Hs1 as <- <- <-.
     destruct (check_rel_edge_sound mb bs inv _ _ _ _ Hent Hg0) as [st [Elu Hgst]].
-    exists st; split; [exact Elu | split; [exact Hgst | exact Hm0]].
+    exists mb, bs, st; split; [exact Hinj | split; [exact Elu | split; [exact Hgst | split; [exact Hm0 | split; [exact Hvbmv0 | intros _; split; reflexivity]]]]].
   - destruct sa as [[pc1 le1] m1].
-    destruct (IH pc1 le1 m1 eq_refl) as [st1 [Elu1 [[Hg1 [Hfs1 [Hrb1 Hdl1]]] Hm1]]].
+    destruct (IH pc1 le1 m1 eq_refl) as [mb1 [bs1 [st1 [Hinj1 [Elu1 [[Hg1 [Hfs1 [Hrb1 Hdl1]]] [Hm1 [Hvbmv1 Hna1]]]]]]]].
     pose proof (rel_inv_slots_supported_lookup inv pc1 st1 Hinv_sup Elu1) as Hfs1_sup.
     subst sb; inversion Hstep; subst;
       try (match goal with Hin : In (mk_cfg_node _ _) (cg_nodes f) |- _ =>
              pose proof (check_cfg_nodes_rel_in callees plans inv (cg_nodes f) _ Hchk Hin) as Hnd;
              unfold check_cfg_node_rel in Hnd; simpl in Hnd; rewrite Elu1 in Hnd end).
     + (* CISkip *)
-      destruct (check_rel_edge_sound mb bs inv st1 pc le m Hnd (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      destruct (check_rel_edge_sound mb1 bs1 inv st1 pc le m Hnd (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CISet *)
       cbv zeta in Hnd.
       destruct (Z.gtb dst 0 && rel_expr_ub_ok (rs_env st1) (rs_rel st1) rhs) eqn:Hgd; [|discriminate].
@@ -795,25 +808,30 @@ Proof.
       | Hex : ClightBigstep.exec_stmt _ _ _ _ _ (to_clight_stmt (KSSet dst rhs)) _ _ _ _ |- _ =>
           inversion Hex; subst
       end.
-      assert (Hg_set : gamma_env mb bs (ae_set (rs_env st1) dst (rel_expr_eval_av (rs_env st1) (rs_rel st1) rhs))
+      assert (Hg_set : gamma_env mb1 bs1 (ae_set (rs_env st1) dst (rel_expr_eval_av (rs_env st1) (rs_rel st1) rhs))
                          (Maps.PTree.set (pos_of_z dst) v le1)).
       { apply gamma_env_set; [exact Hg1 | exact Hpos|].
         eapply rel_eval_expr_sound; [exact Hm1 | exact Hg1 | exact (proj1 Hrb1) | exact (proj1 (proj2 Hrb1)) | exact (proj1 (proj2 (proj2 (proj2 Hrb1)))) | exact Hub | eassumption]. }
-      pose proof (clear_flow_alias_sound mb bs m le1 dst v (rs_slots st1) Hpos Hfs1) as Hfs_set.
-      pose proof (rel_transfer_set_sound ge e le1 m mb bs (rs_env st1) (rs_rel st1) dst rhs v
+      pose proof (clear_flow_alias_sound mb1 bs1 m le1 dst v (rs_slots st1) Hpos Hfs1) as Hfs_set.
+      pose proof (rel_transfer_set_sound ge e le1 m mb1 bs1 (rs_env st1) (rs_rel st1) dst rhs v
                     Hm1 Hpos Hg1 Hrb1 ltac:(assumption)) as Hrb_set.
-      pose proof (dlist_transfer_set_sound ge e le1 m bs (rs_dl st1) dst rhs v
+      pose proof (dlist_transfer_set_sound ge e le1 m bs1 (rs_dl st1) dst rhs v
                     Hpos Hdl1 ltac:(assumption)) as Hdl_set.
-      destruct (check_rel_edge_sound mb bs inv _ pc _ _ Hnd
+      assert (Hvbmv2 : allow_alloc = true -> temp_env_valid_blocks m (Maps.PTree.set (pos_of_z dst) v le1) /\ mem_ptrs_valid m).
+      { intro Ha; destruct (Hvbmv1 Ha) as [Hvb1 Hmv1]; split; [|exact Hmv1].
+        apply temp_env_valid_blocks_set; [exact Hvb1 | exact Hpos|].
+        intros b0 o0 ->; eapply eval_expr_pure_temp_valid_block;
+          [exact Hvb1 | eapply rel_expr_ub_ok_pure_temp; exact Hub | eassumption]. }
+      destruct (check_rel_edge_sound mb1 bs1 inv _ pc _ _ Hnd
                   (conj Hg_set (conj Hfs_set (conj Hrb_set Hdl_set)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv2 | exact Hna1]]]]].
     + (* CIBranchLt true *)
       cbv zeta in Hnd.
       destruct (Z.gtb vid 0 && av_is_i32_safe (ae_get (rs_env st1) vid)) eqn:Hg; [|discriminate].
       apply andb_true_iff in Hg; destruct Hg as [Hpos Hsafe]; apply Z.gtb_gt in Hpos.
       unfold vbind in Hnd.
       destruct (check_rel_edge inv _ pc) as [[]|] eqn:Et; [|discriminate].
-      assert (Hgpost : gamma_env mb bs (ae_set (rs_env st1) vid (refine_lt_true (ae_get (rs_env st1) vid) bound)) le).
+      assert (Hgpost : gamma_env mb1 bs1 (ae_set (rs_env st1) vid (refine_lt_true (ae_get (rs_env st1) vid) bound)) le).
       { eapply gamma_env_refine_existing; [exact Hpos | exact Hg1 | eassumption |].
         destruct (ae_get (rs_env st1) vid) eqn:Ev; simpl in Hsafe; try discriminate.
         - destruct (Hg1 vid Hpos ltac:(rewrite Ev; discriminate)) as [v0 [_ Hbot]]; rewrite Ev in Hbot; contradiction.
@@ -823,17 +841,17 @@ Proof.
           inversion Hpt as [Heqv]; rewrite Hv0 in Heqv; inversion Heqv; subst.
           unfold refine_lt_true; destruct (Z.leb lo (Z.min hi (bound - 1))) eqn:Er; simpl;
             [eexists; split; [reflexivity | lia] | apply Z.leb_gt in Er; lia]. }
-      pose proof (refine_flow_slots_from_env_sound mb bs m le _ (rs_slots st1) Hgpost Hfs1) as Hfs_post.
-      destruct (check_rel_edge_sound mb bs inv _ pc _ _ Et
+      pose proof (refine_flow_slots_from_env_sound mb1 bs1 m le _ (rs_slots st1) Hgpost Hfs1) as Hfs_post.
+      destruct (check_rel_edge_sound mb1 bs1 inv _ pc _ _ Et
                   (conj Hgpost (conj Hfs_post (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CIBranchLt false *)
       cbv zeta in Hnd.
       destruct (Z.gtb vid 0 && av_is_i32_safe (ae_get (rs_env st1) vid)) eqn:Hg; [|discriminate].
       apply andb_true_iff in Hg; destruct Hg as [Hpos Hsafe]; apply Z.gtb_gt in Hpos.
       unfold vbind in Hnd.
       destruct (check_rel_edge inv _ t_next) as [[]|] eqn:Et; [|discriminate].
-      assert (Hgpost : gamma_env mb bs (ae_set (rs_env st1) vid (refine_lt_false (ae_get (rs_env st1) vid) bound)) le).
+      assert (Hgpost : gamma_env mb1 bs1 (ae_set (rs_env st1) vid (refine_lt_false (ae_get (rs_env st1) vid) bound)) le).
       { eapply gamma_env_refine_existing; [exact Hpos | exact Hg1 | eassumption |].
         destruct (ae_get (rs_env st1) vid) eqn:Ev; simpl in Hsafe; try discriminate.
         - destruct (Hg1 vid Hpos ltac:(rewrite Ev; discriminate)) as [v0 [_ Hbot]]; rewrite Ev in Hbot; contradiction.
@@ -843,10 +861,10 @@ Proof.
           inversion Hpt as [Heqv]; rewrite Hv0 in Heqv; inversion Heqv; subst.
           unfold refine_lt_false; destruct (Z.leb (Z.max lo bound) hi) eqn:Er; simpl;
             [eexists; split; [reflexivity | lia] | apply Z.leb_gt in Er; lia]. }
-      pose proof (refine_flow_slots_from_env_sound mb bs m le _ (rs_slots st1) Hgpost Hfs1) as Hfs_post.
-      destruct (check_rel_edge_sound mb bs inv _ pc _ _ Hnd
+      pose proof (refine_flow_slots_from_env_sound mb1 bs1 m le _ (rs_slots st1) Hgpost Hfs1) as Hfs_post.
+      destruct (check_rel_edge_sound mb1 bs1 inv _ pc _ _ Hnd
                   (conj Hgpost (conj Hfs_post (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CIBranchCmp *)
       cbv zeta in Hnd.
       destruct (is_cmp_binop op && abs_expr_ub_free (rs_env st1) lhs && abs_expr_ub_free (rs_env st1) rhs &&
@@ -864,12 +882,12 @@ Proof.
       { unfold ae_post, rb_post, dl_post, op'; unfold vbind in Hnd;
         destruct (check_rel_edge inv _ t_next) as [[]|] eqn:Et; try discriminate;
         destruct b; assumption. }
-      assert (Hgpost : gamma_env mb bs ae_post le).
+      assert (Hgpost : gamma_env mb1 bs1 ae_post le).
       { unfold ae_post; destruct can_ref eqn:Ecr; [|exact Hg1].
         unfold can_ref, rel_branch_cmp_can_refine in Ecr; repeat rewrite andb_true_iff in Ecr; destruct Ecr as [[Hteq Hint] Hsm].
         apply btype_eqb_eq in Hteq.
-        pose proof (abs_eval_expr_sound ge e le m mb bs (rs_env st1) lhs v1 (proj1 Hm1) Hg1 Hub1 ltac:(assumption)) as Hgv1.
-        pose proof (abs_eval_expr_sound ge e le m mb bs (rs_env st1) rhs v2 (proj1 Hm1) Hg1 Hub2 ltac:(assumption)) as Hgv2.
+        pose proof (abs_eval_expr_sound ge e le m mb1 bs1 (rs_env st1) lhs v1 (proj1 Hm1) Hg1 Hub1 ltac:(assumption)) as Hgv1.
+        pose proof (abs_eval_expr_sound ge e le m mb1 bs1 (rs_env st1) rhs v2 (proj1 Hm1) Hg1 Hub2 ltac:(assumption)) as Hgv2.
         pose proof (abs_expr_ub_free_matches_btype (rs_env st1) lhs Hub1) as Hmt1.
         pose proof (abs_expr_ub_free_matches_btype (rs_env st1) rhs Hub2) as Hmt2.
         rewrite <- Hteq in Hmt2.
@@ -886,11 +904,11 @@ Proof.
           apply andb_true_iff in Hsm; destruct Hsm as [Hs1 Hs2];
           (split; [destruct (abs_eval_expr (rs_env st1) lhs); try exact I; apply Z.leb_le; exact Hs1
                   | destruct (abs_eval_expr (rs_env st1) rhs); try exact I; apply Z.leb_le; exact Hs2]). }
-        pose proof (cmp_sem_to_bool_val ge op (clight_typeof lhs) v1 v2 vb m b mb bs
+        pose proof (cmp_sem_to_bool_val ge op (clight_typeof lhs) v1 v2 vb m b mb1 bs1
                       (abs_eval_expr (rs_env st1) lhs) (abs_eval_expr (rs_env st1) rhs)
                       Hcmp Hint Hsmall Hmt1 Hmt2 Hgv1 Hgv2 Hsem' ltac:(assumption)) as [Hr1 Hr2].
         unfold refine_env_cmp.
-        assert (Hge1 : gamma_env mb bs
+        assert (Hge1 : gamma_env mb1 bs1
                          (match lhs with
                           | KETemp tid _ => if Z.gtb tid 0 then ae_set (rs_env st1) tid (refine_av_cmp op' (abs_eval_expr (rs_env st1) lhs) (abs_eval_expr (rs_env st1) rhs)) else rs_env st1
                           | _ => rs_env st1 end) le).
@@ -902,23 +920,23 @@ Proof.
         match goal with H : Clight.eval_expr _ _ _ _ (to_clight_expr (KETemp tid _)) v2 |- _ =>
           inversion H; subst; [| match goal with Hl : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion Hl end] end.
         eapply gamma_env_refine_existing; [lia | exact Hge1 | eassumption | exact Hr2]. }
-      pose proof (refine_flow_slots_from_env_sound mb bs m le ae_post (rs_slots st1) Hgpost Hfs1) as Hfs_post.
-      pose proof (rel_transfer_branch_cmp_bool_sound ge e le m mb bs (rs_env st1) ae_post (rs_rel st1) op lhs rhs v1 v2 vb b
+      pose proof (refine_flow_slots_from_env_sound mb1 bs1 m le ae_post (rs_slots st1) Hgpost Hfs1) as Hfs_post.
+      pose proof (rel_transfer_branch_cmp_bool_sound ge e le m mb1 bs1 (rs_env st1) ae_post (rs_rel st1) op lhs rhs v1 v2 vb b
                     Hm1 Hg1 Hgpost Hrb1 Hcmp Hub1 Hub2 Hbo ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)) as Hrb_post.
-      pose proof (dlist_transfer_branch_cmp_sound ge e le m bs (rs_dl st1) op lhs rhs v1 v2 vb b
+      pose proof (dlist_transfer_branch_cmp_sound ge e le m bs1 (rs_dl st1) op lhs rhs v1 v2 vb b
                     Hdl1 ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)) as Hdl_post.
-      destruct (check_rel_edge_sound mb bs inv _ _ le m Hged
+      destruct (check_rel_edge_sound mb1 bs1 inv _ _ le m Hged
                   (conj Hgpost (conj Hfs_post (conj Hrb_post Hdl_post)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CIBranchBool *)
       cbv zeta in Hnd.
       destruct (rel_expr_ub_ok (rs_env st1) (rs_rel st1) cond &&
                 rel_cond_bool_typed (rs_env st1) (rs_rel st1) cond) eqn:Hgd; [|discriminate].
       apply andb_true_iff in Hgd; destruct Hgd as [Hubc Htyc].
-      pose proof (rel_eval_expr_sound ge e le m mb bs (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) cond vc
+      pose proof (rel_eval_expr_sound ge e le m mb1 bs1 (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) cond vc
                     Hm1 Hg1 (proj1 Hrb1) (proj1 (proj2 Hrb1)) (proj1 (proj2 (proj2 (proj2 Hrb1)))) Hubc ltac:(assumption)) as Hgvc.
       set (ae_post := rel_branch_bool_env (rs_env st1) cond b) in *.
-      assert (Hgpost : gamma_env mb bs ae_post le).
+      assert (Hgpost : gamma_env mb1 bs1 ae_post le).
       { unfold ae_post, rel_branch_bool_env; unfold rel_cond_bool_typed, rel_expr_eval_av in Htyc.
         destruct cond; try exact Hg1.
         destruct ty as [|sz sg vol|sg vol| |et vol| | | |]; try exact Hg1.
@@ -997,11 +1015,11 @@ Proof.
       { unfold ae_post; unfold vbind in Hnd;
         destruct (check_rel_edge inv _ t_next) as [[]|] eqn:Et; try discriminate;
         destruct b; assumption. }
-      pose proof (refine_flow_slots_from_env_sound mb bs m le ae_post (rs_slots st1) Hgpost Hfs1) as Hfs_post.
-      pose proof (rel_transfer_branch_bool_cond_sound ge e le m mb bs ae_post (rs_rel st1) cond vc b Hm1 Hgpost Hrb1 ltac:(assumption) ltac:(assumption)) as Hrb_post.
-      destruct (check_rel_edge_sound mb bs inv _ _ le m Hged
+      pose proof (refine_flow_slots_from_env_sound mb1 bs1 m le ae_post (rs_slots st1) Hgpost Hfs1) as Hfs_post.
+      pose proof (rel_transfer_branch_bool_cond_sound ge e le m mb1 bs1 ae_post (rs_rel st1) cond vc b Hm1 Hgpost Hrb1 ltac:(assumption) ltac:(assumption)) as Hrb_post.
+      destruct (check_rel_edge_sound mb1 bs1 inv _ _ le m Hged
                   (conj Hgpost (conj Hfs_post (conj Hrb_post Hdl1)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CISwitch *)
       cbv zeta in Hnd.
       destruct (abs_expr_ub_free (rs_env st1) scrut &&
@@ -1014,14 +1032,14 @@ Proof.
                 end) eqn:Hgd; [|discriminate].
       unfold vbind in Hnd.
       destruct (check_rel_switch_cases inv st1 scrut cases) as [[]|] eqn:Ecs; [|discriminate].
-      destruct (check_rel_switch_sound ge e le m mb bs inv st1 scrut cases default_pc vs k
+      destruct (check_rel_switch_sound ge e le m mb1 bs1 inv st1 scrut cases default_pc vs k
                   (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1))) ltac:(assumption) ltac:(assumption) Ecs Hnd) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CIBoundsCheck *)
       cbv zeta in Hnd.
       destruct (Z.gtb pvar 0 && _) eqn:Hgd; [|discriminate].
-      destruct (check_rel_edge_sound mb bs inv st1 pc le m Hnd (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      destruct (check_rel_edge_sound mb1 bs1 inv st1 pc le m Hnd (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
     + (* CILoad *)
       cbv zeta in Hnd.
       destruct (Z.gtb dst 0 && is_supported_mem_btype elem_ty &&
@@ -1030,22 +1048,26 @@ Proof.
                 rel_ptr_access_ok (rs_env st1) (rs_rel st1) (rs_dl st1) ptr elem_ty) eqn:Hgd; [|discriminate].
       repeat rewrite andb_true_iff in Hgd; destruct Hgd as [[[[Hpos Hsup] Hub] _] _].
       apply Z.gtb_gt in Hpos.
-      pose proof (rel_eval_expr_sound ge e le1 m mb bs (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) ptr (Vptr b ofs)
+      pose proof (rel_eval_expr_sound ge e le1 m mb1 bs1 (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) ptr (Vptr b ofs)
                     Hm1 Hg1 (proj1 Hrb1) (proj1 (proj2 Hrb1)) (proj1 (proj2 (proj2 (proj2 Hrb1)))) Hub ltac:(assumption)) as Hgp.
-      pose proof (dlist_transfer_load_sound ge e le1 m bs (rs_dl st1) dst ptr elem_ty b ofs vl
+      pose proof (dlist_transfer_load_sound ge e le1 m bs1 (rs_dl st1) dst ptr elem_ty b ofs vl
                     Hpos Hdl1 ltac:(assumption) ltac:(assumption)) as Hdl_set.
-      pose proof (rel_load_result_av_sound ge e le1 m mb bs (rs_slots st1) (rs_dl st1)
+      pose proof (rel_load_result_av_sound ge e le1 m mb1 bs1 (rs_slots st1) (rs_dl st1)
                     (dlist_transfer_load (rs_dl st1) dst ptr elem_ty) dst
                     (rel_expr_eval_av (rs_env st1) (rs_rel st1) ptr) ptr elem_ty b ofs vl
                     Hpos Hsup Hfs1 Hdl1 Hdl_set Hgp ltac:(assumption) ltac:(assumption) ltac:(assumption)) as Hgvl.
-      pose proof (gamma_env_set mb bs (rs_env st1) le1 dst _ vl Hg1 Hpos Hgvl) as Hg_set.
-      pose proof (record_flow_load_alias_sound mb bs m le1 dst (rel_expr_eval_av (rs_env st1) (rs_rel st1) ptr) elem_ty b ofs vl (rs_slots st1)
+      pose proof (gamma_env_set mb1 bs1 (rs_env st1) le1 dst _ vl Hg1 Hpos Hgvl) as Hg_set.
+      pose proof (record_flow_load_alias_sound mb1 bs1 m le1 dst (rel_expr_eval_av (rs_env st1) (rs_rel st1) ptr) elem_ty b ofs vl (rs_slots st1)
                     Hpos Hfs1 Hgp ltac:(assumption)) as Hfs_set.
-      pose proof (rel_transfer_load_sound ge e le1 m mb bs (rs_env st1) (rs_rel st1) dst ptr elem_ty b ofs vl
+      pose proof (rel_transfer_load_sound ge e le1 m mb1 bs1 (rs_env st1) (rs_rel st1) dst ptr elem_ty b ofs vl
                     Hm1 Hpos Hg1 Hrb1 ltac:(assumption) ltac:(assumption) ltac:(assumption)) as Hrb_set.
-      destruct (check_rel_edge_sound mb bs inv _ pc _ _ Hnd
+      assert (Hvbmv2 : allow_alloc = true -> temp_env_valid_blocks m (Maps.PTree.set (pos_of_z dst) vl le1) /\ mem_ptrs_valid m).
+      { intro Ha; destruct (Hvbmv1 Ha) as [Hvb1 Hmv1]; split; [|exact Hmv1].
+        apply temp_env_valid_blocks_set; [exact Hvb1 | exact Hpos|].
+        intros b' o' ->; eapply mem_ptrs_valid_load; [exact Hmv1 | eassumption]. }
+      destruct (check_rel_edge_sound mb1 bs1 inv _ pc _ _ Hnd
                   (conj Hg_set (conj Hfs_set (conj Hrb_set Hdl_set)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv2 | exact Hna1]]]]].
     + (* CIStore *)
       cbv zeta in Hnd.
       destruct (is_supported_mem_btype elem_ty &&
@@ -1055,45 +1077,142 @@ Proof.
                 rel_ptr_access_ok (rs_env st1) (rs_rel st1) (rs_dl st1) ptr elem_ty &&
                 av_le (rel_expr_eval_av (rs_env st1) (rs_rel st1) rhs) (av_of_loaded_btype elem_ty)) eqn:Hgd; [|discriminate].
       repeat rewrite andb_true_iff in Hgd; destruct Hgd as [[[[[Hsup Hubp] Hubr] _] _] _].
-      pose proof (rel_eval_expr_sound ge e le m1 mb bs (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) ptr (Vptr b ofs)
+      pose proof (rel_eval_expr_sound ge e le m1 mb1 bs1 (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) ptr (Vptr b ofs)
                     Hm1 Hg1 (proj1 Hrb1) (proj1 (proj2 Hrb1)) (proj1 (proj2 (proj2 (proj2 Hrb1)))) Hubp ltac:(assumption)) as Hgp.
-      pose proof (rel_eval_expr_sound ge e le m1 mb bs (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) rhs v_wr
+      pose proof (rel_eval_expr_sound ge e le m1 mb1 bs1 (rs_env st1) (rb_rels (rs_rel st1)) (rb_cstrs (rs_rel st1)) (rb_cals (rs_rel st1)) rhs v_wr
                     Hm1 Hg1 (proj1 Hrb1) (proj1 (proj2 Hrb1)) (proj1 (proj2 (proj2 (proj2 Hrb1)))) Hubr ltac:(assumption)) as Hgr.
-      pose proof (rel_transfer_store_sound ge e le m1 mb bs (rs_env st1) (rs_rel st1) ptr rhs elem_ty b ofs v_wr m
+      pose proof (rel_transfer_store_sound ge e le m1 mb1 bs1 (rs_env st1) (rs_rel st1) ptr rhs elem_ty b ofs v_wr m
                     Hm1 Hg1 Hrb1 ltac:(assumption) ltac:(assumption) ltac:(assumption)) as Hrb'.
-      assert (Hm' : mem_bounds_ok bs m).
+      assert (Hm' : mem_bounds_ok bs1 m).
       { destruct Hm1 as [Hbmax Hperm]; split; [exact Hbmax | intros b0 o0 Ho0; eapply Mem.perm_store_1; [eassumption | apply Hperm; exact Ho0]]. }
+      assert (Hvbmv2 : allow_alloc = true -> temp_env_valid_blocks m le /\ mem_ptrs_valid m).
+      { intro Ha; destruct (Hvbmv1 Ha) as [Hvb1 Hmv1]; split.
+        - eapply temp_env_valid_blocks_store; eauto.
+        - eapply mem_ptrs_valid_store; [exact Hmv1 | | eassumption].
+          intros b' o' ->; eapply eval_expr_pure_temp_valid_block;
+            [exact Hvb1 | eapply rel_expr_ub_ok_pure_temp; exact Hubr | eassumption]. }
       destruct (dlist_transfer_store (rs_dl st1) ptr rhs elem_ty) as [dls'|] eqn:Edls.
-      * destruct (dlist_transfer_store_sound ge e le m1 bs (rs_dl st1) ptr rhs elem_ty b ofs v_wr m dls'
+      * destruct (dlist_transfer_store_sound ge e le m1 bs1 (rs_dl st1) ptr rhs elem_ty b ofs v_wr m dls'
                     Hdl1 ltac:(assumption) ltac:(assumption) ltac:(assumption) Edls) as [Hdl' Hfrm_disj].
         destruct (store_in_frame (rs_dl st1) ptr elem_ty || dlist_is_raw_only (rs_dl st1)) eqn:Esf.
-        -- pose proof (update_flow_slots_by_store_sound mb bs m1 m le (rs_slots st1)
+        -- pose proof (update_flow_slots_by_store_sound mb1 bs1 m1 m le (rs_slots st1)
                          (rel_expr_eval_av (rs_env st1) (rs_rel st1) ptr) (rel_expr_eval_av (rs_env st1) (rs_rel st1) rhs)
-                         elem_ty b ofs v_wr Hinj Hsup Hfs1_sup Hfs1 Hgp Hgr ltac:(assumption)) as Hfs'.
-           destruct (check_rel_edge_sound mb bs inv _ pc le m Hnd
+                         elem_ty b ofs v_wr Hinj1 Hsup Hfs1_sup Hfs1 Hgp Hgr ltac:(assumption)) as Hfs'.
+           destruct (check_rel_edge_sound mb1 bs1 inv _ pc le m Hnd
                        (conj Hg1 (conj Hfs' (conj Hrb' Hdl')))) as [st [Elu Hgst]].
-           exists st; split; [exact Elu | split; [exact Hgst | exact Hm']].
+           exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm' | split; [exact Hvbmv2 | exact Hna1]]]]].
         -- apply orb_false_iff in Esf; destruct Esf as [Esf _].
-           pose proof (preserve_frame_slots_sound mb bs m1 m le (rs_env st1) (rs_dl st1) (rs_slots st1)
+           pose proof (preserve_frame_slots_sound mb1 bs1 m1 m le (rs_env st1) (rs_dl st1) (rs_slots st1)
                          (chunk_of_btype elem_ty) b (Ptrofs.unsigned ofs) v_wr
                          Hg1 Hfs1 Hfs1_sup Hdl1 ltac:(assumption) (Hfrm_disj Esf)) as Hfs'.
-           destruct (check_rel_edge_sound mb bs inv _ pc le m Hnd
+           destruct (check_rel_edge_sound mb1 bs1 inv _ pc le m Hnd
                        (conj Hg1 (conj Hfs' (conj Hrb' Hdl')))) as [st [Elu Hgst]].
-           exists st; split; [exact Elu | split; [exact Hgst | exact Hm']].
-      * pose proof (update_flow_slots_by_store_sound mb bs m1 m le (rs_slots st1)
+           exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm' | split; [exact Hvbmv2 | exact Hna1]]]]].
+      * pose proof (update_flow_slots_by_store_sound mb1 bs1 m1 m le (rs_slots st1)
                       (rel_expr_eval_av (rs_env st1) (rs_rel st1) ptr) (rel_expr_eval_av (rs_env st1) (rs_rel st1) rhs)
-                      elem_ty b ofs v_wr Hinj Hsup Hfs1_sup Hfs1 Hgp Hgr ltac:(assumption)) as Hfs'.
-        assert (Hdl_emp : gamma_dlist_state bs le m empty_dlist_state).
+                      elem_ty b ofs v_wr Hinj1 Hsup Hfs1_sup Hfs1 Hgp Hgr ltac:(assumption)) as Hfs'.
+        assert (Hdl_emp : gamma_dlist_state bs1 le m empty_dlist_state).
         { exists (mk_dlist_world nil nil nil); unfold gamma_dlist_world, world_disj_ok; simpl;
           repeat split; try constructor; try (intros; contradiction); try exact I. }
-        destruct (check_rel_edge_sound mb bs inv _ pc le m Hnd
+        destruct (check_rel_edge_sound mb1 bs1 inv _ pc le m Hnd
                     (conj Hg1 (conj Hfs' (conj Hrb' Hdl_emp)))) as [st [Elu Hgst]].
-        exists st; split; [exact Elu | split; [exact Hgst | exact Hm']].
+        exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm' | split; [exact Hvbmv2 | exact Hna1]]]]].
+    + (* CIAlloc *)
+      destruct allow_alloc.
+      * destruct (Hvbmv1 eq_refl) as [Hvb1 Hmv1].
+        cbv zeta in Hnd.
+        repeat match goal with H : context [if ?c then _ else VErr _] |- _ => destruct c eqn:Hgd; [|discriminate] end.
+        repeat rewrite andb_true_iff in Hgd; destruct Hgd as [[[[Hvid Hbsz] Hal] Hmax] Hfr].
+        apply Z.gtb_gt in Hvid; apply Z.ltb_lt in Hbsz; apply Z.ltb_lt in Hal; apply Z.leb_le in Hmax.
+        set (live := ae_used_bases (rs_env st1) var_id ++ flow_slots_used_bases (rs_slots st1)).
+        assert (Hfresh : base_id > 0 -> ~ In base_id live).
+        { intro Hbp; rewrite (proj2 (Z.gtb_gt _ _) Hbp) in Hfr; simpl in Hfr.
+          apply andb_true_iff in Hfr; destruct Hfr as [Hfa Hfs].
+          intro Hinl; apply in_app_iff in Hinl; destruct Hinl as [Hinl1 | Hinl2];
+            [exact (ae_base_fresh_not_in_used _ _ _ Hfa Hinl1) | exact (flow_slots_base_fresh_not_in_used _ _ Hfs Hinl2)]. }
+        assert (Hne_live : forall bid, In bid live -> fst (mb1 bid) <> b_new).
+        { intros bid Hinl Heq; apply in_app_iff in Hinl; destruct Hinl as [Hinl1 | Hinl2].
+          - unfold ae_used_bases in Hinl1; apply in_flat_map in Hinl1; destruct Hinl1 as [[k _] [_ Hk]].
+            destruct (Z.leb k 0) eqn:Ek0; [contradiction|]; destruct (Z.eqb k var_id) eqn:Ekv; [contradiction|].
+            apply Z.leb_gt in Ek0; destruct (ae_get (rs_env st1) k) eqn:Eg; simpl in Hk; try contradiction.
+            destruct Hk as [<- | []].
+            destruct (Hg1 k ltac:(lia) ltac:(rewrite Eg; discriminate)) as [v0 [Hpt Hgv]].
+            rewrite Eg in Hgv; destruct Hgv as [ofs0 [Hv0 _]]; subst v0.
+            rewrite Heq in Hpt; exact (Mem.fresh_block_alloc _ _ _ _ _ ltac:(eassumption) (Hvb1 k b_new ofs0 ltac:(lia) Hpt)).
+          - unfold flow_slots_used_bases in Hinl2; apply in_flat_map in Hinl2; destruct Hinl2 as [s [Hins Hinb]].
+            destruct (Hfs1 s Hins) as [v0 [Hld [Hgv _]]].
+            destruct Hinb as [<- | Hinv].
+            + pose proof (Mem.load_valid_access _ _ _ _ _ Hld) as Hva.
+              pose proof (Mem.valid_access_valid_block m1 _ _ _ (Mem.valid_access_implies _ _ _ _ _ _ Hva (perm_any_N _))) as Hvb_s.
+              rewrite Heq in Hvb_s; exact (Mem.fresh_block_alloc _ _ _ _ _ ltac:(eassumption) Hvb_s).
+            + destruct (fs_av s); simpl in Hinv, Hgv; try contradiction.
+              destruct Hinv as [<- | []]; destruct Hgv as [ofs0 [Hv0 _]]; subst v0.
+              rewrite Heq in Hld; exact (Mem.fresh_block_alloc _ _ _ _ _ ltac:(eassumption) (mem_ptrs_valid_load _ _ _ _ _ _ Hmv1 Hld)). }
+        set (mb2 := mb_alloc_update mb1 live base_id b_new byte_size (Mem.nextblock m)).
+        set (bs2 := fun b => if eq_block b b_new then byte_size else bs1 b).
+        assert (Hinj2 : mb_injective mb2) by (apply mb_alloc_update_injective; assumption).
+        assert (Hg2 : gamma_env mb2 bs2
+                        (ae_set (rs_env st1) var_id (if Z.gtb base_id 0 then AVPtr base_id 0 0 byte_size else AVPtrBound 0 0 byte_size align))
+                        (Maps.PTree.set (pos_of_z var_id) (Vptr b_new Ptrofs.zero) le1)).
+        { eapply gamma_env_alloc_step; [exact Hvid | exact Hbsz | exact Hal | exact Hfresh | | exact Hg1 | exact Hvb1 | eassumption].
+          intros bid Hin; apply in_app_iff; left; exact Hin. }
+        assert (Hfs2 : gamma_flow_slots mb2 bs2 m (Maps.PTree.set (pos_of_z var_id) (Vptr b_new Ptrofs.zero) le1)
+                         (clear_flow_alias var_id (rs_slots st1))).
+        { eapply gamma_flow_slots_alloc_step; [exact Hvid | exact Hfresh | | exact Hfs1 | exact Hmv1 | eassumption].
+          intros bid Hin; apply in_app_iff; right; exact Hin. }
+        assert (Hbs2_other : forall b, b <> b_new -> bs2 b = bs1 b)
+          by (intros b Hneb; unfold bs2; destruct (eq_block b b_new) as [Heq | _]; [exfalso; exact (Hneb Heq) | reflexivity]).
+        assert (Hbs2_new : bs2 b_new = byte_size)
+          by (unfold bs2; destruct (eq_block b_new b_new); [reflexivity | congruence]).
+        assert (Hrb2 : gamma_rel_bundle bs2 (Maps.PTree.set (pos_of_z var_id) (Vptr b_new Ptrofs.zero) le1) m
+                         (rel_transfer_alloc (rs_env st1) (rs_rel st1) var_id)).
+        { eapply rel_transfer_alloc_sound;
+            [exact Hvid | exact Hg1 | exact Hrb1 | eassumption | exact Hbs2_other | exact Hbs2_new | lia | exact Hvb1]. }
+        assert (Hdl2 : gamma_dlist_state bs2 (Maps.PTree.set (pos_of_z var_id) (Vptr b_new Ptrofs.zero) le1) m
+                         (dlist_transfer_alloc (rs_dl st1) var_id byte_size (alloc_plan_lookup plans pc1))).
+        { eapply dlist_transfer_alloc_sound;
+            [exact Hvid | lia | exact Hdl1 | eassumption | exact Hbs2_other | exact Hbs2_new | exact Hvb1|].
+          intro b; destruct (plt b (Mem.nextblock m1)); [left | right]; exact p || exact n. }
+        assert (Hm2 : mem_bounds_ok bs2 m) by (eapply mem_bounds_ok_alloc; [exact Hm1 | lia | eassumption]).
+        assert (Hvb2 : temp_env_valid_blocks m (Maps.PTree.set (pos_of_z var_id) (Vptr b_new Ptrofs.zero) le1)).
+        { apply temp_env_valid_blocks_set; [eapply temp_env_valid_blocks_alloc; [exact Hvb1 | eassumption] | exact Hvid|].
+          intros b' o' Heq; injection Heq as <- _; eapply Mem.valid_new_block; eassumption. }
+        assert (Hmv2 : mem_ptrs_valid m) by (eapply mem_ptrs_valid_alloc; [exact Hmv1 | eassumption]).
+        destruct (check_rel_edge_sound mb2 bs2 inv _ pc _ m Hnd
+                    (conj Hg2 (conj Hfs2 (conj Hrb2 Hdl2)))) as [st [Elu Hgst]].
+        exists mb2, bs2, st; split; [exact Hinj2 | split; [exact Elu | split; [exact Hgst | split; [exact Hm2 | split; [intros _; split; assumption | discriminate]]]]].
+      * exfalso; match goal with Hin : In (mk_cfg_node _ (CIAlloc _ _ _ _ _)) (cg_nodes f) |- _ =>
+          exact (Hnoalloc eq_refl _ Hin) end.
     + (* CIExternPure *)
       cbv zeta in Hnd.
       destruct (forallb (rel_expr_ub_ok (rs_env st1) (rs_rel st1)) args) eqn:Hgd; [|discriminate].
-      destruct (check_rel_edge_sound mb bs inv st1 pc le m Hnd (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
-      exists st; split; [exact Elu | split; [exact Hgst | exact Hm1]].
+      destruct (check_rel_edge_sound mb1 bs1 inv st1 pc le m Hnd (conj Hg1 (conj Hfs1 (conj Hrb1 Hdl1)))) as [st [Elu Hgst]].
+      exists mb1, bs1, st; split; [exact Hinj1 | split; [exact Elu | split; [exact Hgst | split; [exact Hm1 | split; [exact Hvbmv1 | exact Hna1]]]]].
+Qed.
+
+Theorem check_cfg_fixpoint_rel_inductive :
+  forall fe ge e f init_st plans callees inv mb bs le0 m0 pc le m,
+    mb_injective mb ->
+    check_cfg_fixpoint_rel f init_st plans callees inv = VOk tt ->
+    gamma_rel_state mb bs m0 le0 init_st ->
+    mem_bounds_ok bs m0 ->
+    temp_env_valid_blocks m0 le0 ->
+    mem_ptrs_valid m0 ->
+    cfg_reachable fe ge e f (cg_entry f, le0, m0) (pc, le, m) ->
+    exists mb' bs' st,
+      mb_injective mb' /\
+      rel_inv_lookup inv pc = Some st /\
+      gamma_rel_state mb' bs' m le st /\
+      mem_bounds_ok bs' m /\
+      temp_env_valid_blocks m le /\
+      mem_ptrs_valid m.
+Proof.
+  intros fe ge e f init_st plans callees inv mb bs le0 m0 pc le m Hinj Hchk Hg0 Hm0 Hvb0 Hmv0 Hreach.
+  destruct (check_cfg_fixpoint_rel_inductive_gen true fe ge e f init_st plans callees inv mb bs le0 m0 pc le m
+              Hinj Hchk Hg0 Hm0 (fun H => match H with end) (fun _ => conj Hvb0 Hmv0) Hreach)
+    as [mb' [bs' [st [Hinj' [Elu [Hgst [Hmb [Hvbmv _]]]]]]]].
+  destruct (Hvbmv eq_refl) as [Hvb Hmv].
+  exists mb', bs', st; split; [exact Hinj' | split; [exact Elu | split; [exact Hgst | split; [exact Hmb | split; [exact Hvb | exact Hmv]]]]].
 Qed.
 
 Theorem check_cfg_fixpoint_rel_sound :
@@ -1102,17 +1221,22 @@ Theorem check_cfg_fixpoint_rel_sound :
     check_cfg_fixpoint_rel f init_st plans callees inv = VOk tt ->
     gamma_rel_state mb bs m0 le0 init_st ->
     mem_bounds_ok bs m0 ->
+    temp_env_valid_blocks m0 le0 ->
+    mem_ptrs_valid m0 ->
     cfg_reachable fe ge e f (cg_entry f, le0, m0) (pc, le, m) ->
-    (exists st,
+    (exists mb' bs' st,
+       mb_injective mb' /\
        rel_inv_lookup inv pc = Some st /\
-       gamma_rel_state mb bs m le st /\
-       mem_bounds_ok bs m) /\
-    (forall pvar esz next,
-       In (mk_cfg_node pc (CIBoundsCheck pvar esz next)) (cg_nodes f) ->
-       exists b ofs,
-         Maps.PTree.get (pos_of_z pvar) le = Some (Vptr b ofs) /\
-         0 <= Ptrofs.unsigned ofs /\
-         Ptrofs.unsigned ofs + esz <= bs b) /\
+       gamma_rel_state mb' bs' m le st /\
+       mem_bounds_ok bs' m /\
+       temp_env_valid_blocks m le /\
+       mem_ptrs_valid m /\
+       (forall pvar esz next,
+          In (mk_cfg_node pc (CIBoundsCheck pvar esz next)) (cg_nodes f) ->
+          exists b ofs,
+            Maps.PTree.get (pos_of_z pvar) le = Some (Vptr b ofs) /\
+            0 <= Ptrofs.unsigned ofs /\
+            Ptrofs.unsigned ofs + esz <= bs' b)) /\
     (forall dst ptr elem_ty next vptr,
        In (mk_cfg_node pc (CILoad dst ptr elem_ty next)) (cg_nodes f) ->
        Clight.eval_expr ge e le m (to_clight_expr ptr) vptr ->
@@ -1123,28 +1247,28 @@ Theorem check_cfg_fixpoint_rel_sound :
     (forall ptr rhs elem_ty next vptr v_wr,
        In (mk_cfg_node pc (CIStore ptr rhs elem_ty next)) (cg_nodes f) ->
        Clight.eval_expr ge e le m (to_clight_expr ptr) vptr ->
-       exists b ofs m',
+       exists bs' b ofs m',
          vptr = Vptr b ofs /\
          Mem.valid_access m (chunk_of_btype elem_ty) b (Ptrofs.unsigned ofs) Writable /\
          Mem.store (chunk_of_btype elem_ty) m b (Ptrofs.unsigned ofs) v_wr = Some m' /\
-         mem_bounds_ok bs m') /\
+         mem_bounds_ok bs' m') /\
     (forall scrut cases default_pc vs,
        In (mk_cfg_node pc (CISwitch scrut cases default_pc)) (cg_nodes f) ->
        Clight.eval_expr ge e le m (to_clight_expr scrut) vs ->
        exists k, Cop.sem_switch_arg vs (to_ctype (clight_typeof scrut)) = Some k).
 Proof.
-  intros fe ge e f init_st plans callees inv mb bs le0 m0 pc le m Hinj Hchk Hg0 Hm0 Hreach.
+  intros fe ge e f init_st plans callees inv mb bs le0 m0 pc le m Hinj Hchk Hg0 Hm0 Hvb0 Hmv0 Hreach.
   destruct (check_cfg_fixpoint_rel_inductive fe ge e f init_st plans callees inv mb bs le0 m0 pc le m
-              Hinj Hchk Hg0 Hm0 Hreach) as [st [Elu [[Hge [Hfs [Hrb Hdl]]] Hmb]]].
+              Hinj Hchk Hg0 Hm0 Hvb0 Hmv0 Hreach) as [mb' [bs' [st [Hinj' [Elu [[Hge [Hfs [Hrb Hdl]]] [Hmb [Hvb Hmv]]]]]]]].
   unfold check_cfg_fixpoint_rel in Hchk.
   destruct (rel_inv_slots_supported inv &&
             ae_le (cg_entry_env f) (rs_env init_st) &&
             ae_le (rs_env init_st) (cg_entry_env f)); [|discriminate].
   unfold vbind in Hchk.
   destruct (check_rel_edge inv init_st (cg_entry f)) as [[]|]; [|discriminate].
-  split; [exists st; split; [exact Elu | split; [split; [exact Hge | split; [exact Hfs | split; [exact Hrb | exact Hdl]]] | exact Hmb]]|].
   split; [|split; [|split]].
-  - (* Bounds check *)
+  - exists mb', bs', st;
+    split; [exact Hinj' | split; [exact Elu | split; [split; [exact Hge | split; [exact Hfs | split; [exact Hrb | exact Hdl]]] | split; [exact Hmb | split; [exact Hvb | split; [exact Hmv|]]]]]].
     intros pvar esz next Hin.
     pose proof (check_cfg_nodes_rel_in callees plans inv (cg_nodes f) _ Hchk Hin) as Hnd.
     unfold check_cfg_node_rel in Hnd; cbn [cn_pc cn_instr] in Hnd; rewrite Elu in Hnd; cbv zeta in Hnd.
@@ -1156,7 +1280,7 @@ Proof.
       * repeat rewrite andb_true_iff in Habs; destruct Habs as [[[Hesz Hz] Hoh] Hhi].
         apply Z.leb_le in Hz; apply Z.leb_le in Hhi.
         destruct (Hge pvar Hpos ltac:(rewrite Ev; discriminate)) as [v [Hpt Hgv]]; rewrite Ev in Hgv.
-        destruct Hgv as [ofs [-> [_ [Hbs Hro]]]]; exists (fst (mb bid)), ofs; repeat split; [exact Hpt | lia | lia].
+        destruct Hgv as [ofs [-> [_ [Hbs Hro]]]]; exists (fst (mb' bid)), ofs; repeat split; [exact Hpt | lia | lia].
       * repeat rewrite andb_true_iff in Habs; destruct Habs as [[[[[Hesz Hz] Hoh] Hrem] Hal] _].
         apply Z.leb_le in Hz; apply Z.leb_le in Hrem.
         destruct (Hge pvar Hpos ltac:(rewrite Ev; discriminate)) as [v [Hpt Hgv]]; rewrite Ev in Hgv.
@@ -1164,11 +1288,11 @@ Proof.
     + destruct (rel_ptr_expr_info (rs_env st) (rb_rels (rs_rel st)) (rb_cstrs (rs_rel st))
                   (KETemp pvar (BTpointer (BTint BI8 BUnsigned false) false))) as [[rem al]|] eqn:Einfo; [|discriminate].
       apply andb_true_iff in Hrel; destruct Hrel as [Hesz Hle]; apply Z.ltb_lt in Hesz; apply Z.leb_le in Hle.
-      destruct (rel_ptr_info_temp_defined mb bs (rs_env st) (rb_rels (rs_rel st)) (rb_cstrs (rs_rel st)) le m pvar rem al
+      destruct (rel_ptr_info_temp_defined mb' bs' (rs_env st) (rb_rels (rs_rel st)) (rb_cstrs (rs_rel st)) le m pvar rem al
                   Hpos Hge (proj1 Hrb) (proj1 (proj2 Hrb)) Einfo) as [v Hpt].
       assert (Hev : Clight.eval_expr ge e le m (to_clight_expr (KETemp pvar (BTpointer (BTint BI8 BUnsigned false) false))) v)
         by (simpl; apply Clight.eval_Etempvar; exact Hpt).
-      destruct (rel_ptr_expr_info_sound ge e le m mb bs (rs_env st) (rb_rels (rs_rel st)) (rb_cstrs (rs_rel st)) _ v rem al
+      destruct (rel_ptr_expr_info_sound ge e le m mb' bs' (rs_env st) (rb_rels (rs_rel st)) (rb_cstrs (rs_rel st)) _ v rem al
                   Hmb Hge (proj1 Hrb) (proj1 (proj2 Hrb)) Einfo Hev) as [b [ofs [-> [H0 [Hrem_b _]]]]].
       exists b, ofs; repeat split; [exact Hpt | lia | lia].
   - (* Load safety *)
@@ -1180,7 +1304,7 @@ Proof.
               match clight_typeof ptr with BTpointer _ false => true | _ => false end &&
               rel_ptr_access_ok (rs_env st) (rs_rel st) (rs_dl st) ptr elem_ty) eqn:Hgd; [|discriminate].
     repeat rewrite andb_true_iff in Hgd; destruct Hgd as [[[[_ Hsup] _] _] Hacc].
-    destruct (rel_ptr_access_ok_sound ge e le m mb bs (rs_env st) (rs_rel st) (rs_dl st) ptr elem_ty vptr
+    destruct (rel_ptr_access_ok_sound ge e le m mb' bs' (rs_env st) (rs_rel st) (rs_dl st) ptr elem_ty vptr
                 Hmb Hge Hrb Hdl Hsup Hacc Hevp) as [b [ofs [Hv [_ Hvr]]]].
     destruct (Mem.valid_access_load m (chunk_of_btype elem_ty) b (Ptrofs.unsigned ofs) Hvr) as [vl Hld].
     exists b, ofs, vl; split; [exact Hv | split; [exact Hvr | exact Hld]].
@@ -1195,10 +1319,10 @@ Proof.
               rel_ptr_access_ok (rs_env st) (rs_rel st) (rs_dl st) ptr elem_ty &&
               av_le (rel_expr_eval_av (rs_env st) (rs_rel st) rhs) (av_of_loaded_btype elem_ty)) eqn:Hgd; [|discriminate].
     repeat rewrite andb_true_iff in Hgd; destruct Hgd as [[[[[Hsup _] _] _] Hacc] _].
-    destruct (rel_ptr_access_ok_sound ge e le m mb bs (rs_env st) (rs_rel st) (rs_dl st) ptr elem_ty vptr
+    destruct (rel_ptr_access_ok_sound ge e le m mb' bs' (rs_env st) (rs_rel st) (rs_dl st) ptr elem_ty vptr
                 Hmb Hge Hrb Hdl Hsup Hacc Hevp) as [b [ofs [Hv [Hvw _]]]].
     destruct (Mem.valid_access_store m (chunk_of_btype elem_ty) b (Ptrofs.unsigned ofs) v_wr Hvw) as [m' Hst'].
-    exists b, ofs, m'; split; [exact Hv | split; [exact Hvw | split; [exact Hst'|]]].
+    exists bs', b, ofs, m'; split; [exact Hv | split; [exact Hvw | split; [exact Hst'|]]].
     destruct Hmb as [Hmax Hperm]; split; [exact Hmax | intros b0 o0 Ho0; eapply Mem.perm_store_1; [exact Hst' | apply Hperm; exact Ho0]].
   - (* Switch safety *)
     intros scrut cases default_pc vs Hin Hevs.
@@ -1213,7 +1337,7 @@ Proof.
               | _, _ => false
               end) eqn:Hgd; [|discriminate].
     apply andb_true_iff in Hgd; destruct Hgd as [Hubs Hty].
-    pose proof (abs_eval_expr_sound ge e le m mb bs (rs_env st) scrut vs (proj1 Hmb) Hge Hubs Hevs) as Hgv.
+    pose proof (abs_eval_expr_sound ge e le m mb' bs' (rs_env st) scrut vs (proj1 Hmb) Hge Hubs Hevs) as Hgv.
     destruct (clight_typeof scrut) as [|sz sg vol|sg vol| | | | | |]; try discriminate;
       [ destruct sg, vol; try discriminate;
         destruct (abs_eval_expr (rs_env st) scrut); simpl in Hty, Hgv; try contradiction; try discriminate;
@@ -1317,3 +1441,4 @@ Proof.
   destruct (check_cfg_module_rel_aux_sound nil entries Hchk e Hin) as [pref [Hca Hfp]].
   rewrite app_nil_r in Hca, Hfp; exists pref; split; [exact Hca | exact Hfp].
 Qed.
+
