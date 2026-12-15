@@ -1,6 +1,6 @@
 # Adapter Notes: `verified-octagon` (`Octagons_core`)
 
-This file audits the thin, unverified OCaml adapter [`./verified_octagon.ml`](./verified_octagon.ml) (`447` lines, under the `< 450` LoC budget) connecting Frama-C Eva to the Rocq-verified, `HptmapVerified`-backed core [`../../../octagons-verified/rocq/extracted/octagons_core_rocq.ml`](../../../octagons-verified/rocq/extracted/octagons_core_rocq.ml) (see [`../../../octagons-verified/README.md`](../../../octagons-verified/README.md) and [`../../../octagons-verified/TCB_AUDIT.md`](../../../octagons-verified/TCB_AUDIT.md)) and the shared marshaling bridge [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml).
+This file audits the thin, unverified OCaml adapter [`./verified_octagon.ml`](./verified_octagon.ml) (`449` lines, under the `< 450` LoC budget) connecting Frama-C Eva to the Rocq-verified, `HptmapVerified`-backed core [`../../../octagons-verified/rocq/extracted/octagons_core_rocq.ml`](../../../octagons-verified/rocq/extracted/octagons_core_rocq.ml) (see [`../../../octagons-verified/README.md`](../../../octagons-verified/README.md) and [`../../../octagons-verified/TCB_AUDIT.md`](../../../octagons-verified/TCB_AUDIT.md)) and the shared marshaling bridge [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml).
 
 ## (a) Boundary Table (Core vs. Adapter Glue)
 
@@ -35,3 +35,15 @@ Measured offline (`--network=none`) inside `framac-realworld-corpus:local` (Fram
 - **Self-indirect assignment:** `a[a[0]] = a[a[0]] + 1` forgets all relations and intervals on `a[a[0]]` (required for soundness on `bug_octagon_self_indirect_sub_delta`).
 - **Unrepresentable `sizeof` on `MinusPP` or non-unit `PlusPI`/`MinusPI`:** `api_oct_make_octagons` drops the constraint soundly (`[]`).
 - **Mem_exec conflicting reuse:** if `api_oct_add_diamond_hc` returns `OBot` during interprocedural `reuse`, the conflicting relation is skipped with a warning, matching upstream `octagons.ml:1908-1914`.
+
+## (e) Results not computed by the core
+
+The wiring audit (`tools/ledger/wiring_audit.ml`) follows every result of a value of the adapter back to a call of the extracted core, through named converters. The values below have at least one result that it does not follow to the core; each is listed with what that result is.
+
+- `oct_val_of_ival`, `mzone_of`, `pset_of_bases`, `offset_to_coeff`, `proj_cexp`: input converters and builders from Eva's values, zones, base sets, offsets and expressions (some memoised).
+- `base_set_of_core`: output converter; the core's `None` (every base) becomes `Base.SetLattice.top`.
+- `pp_state`: printer.
+- `extract_expr`, `reduce_further`: queries; with an empty octagon set or an expression the core does not model they return top or no reduction.
+- `update`: fold over Eva's valuation; an entry that is not a reduced integer lvalue leaves the state unchanged.
+- `is_included` answers true without calling the core when the two states are equal (`eq_state a b`): inclusion is reflexive.
+- The equality callbacks the adapter passes to the core (`( == )` in the hash-consing hooks and in the `*_fast` operations) are assumed to imply structural equality at run time; the theorems of the `*_fast` operations take `forall a b, eq a b = true -> a = b` as a premise.

@@ -14,7 +14,9 @@
      D. direct OCaml calls to the installed Eva__Symbolic_locs.D (lattice
         laws on the only states the interface can build: top and empty);
      E. replay of every oracle line against the extracted
-        Symbolic_locs_core_rocq: integer semantics, IEEE-754 bit patterns,
+        Symbolic_locs_diff_rocq (rocq/ExtractDiff.v: every value of
+        Symbolic_locs_core_rocq and the operations no Frama-C file names,
+        under the same directives): integer semantics, IEEE-754 bit patterns,
         and memory scenarios run in real C against the verified transfer
         functions (model equals C on every read, every key stays inside
         its abstract value after every step, a no-kill mutant is caught).
@@ -33,7 +35,7 @@
 
 open Frama_c_kernel
 module SL = Eva__Symbolic_locs.D
-module EC = Symbolic_locs_core_rocq
+module EC = Symbolic_locs_diff_rocq
 
 let p = Printf.sprintf
 
@@ -528,7 +530,7 @@ let part_d () : (string * bool) list =
   ]
 
 (* ------------------------------------------------------------------------ *)
-(* Part E: extracted Symbolic_locs_core_rocq against the C99 oracle         *)
+(* Part E: extracted Symbolic_locs_diff_rocq against the C99 oracle         *)
 (* ------------------------------------------------------------------------ *)
 
 let zi = Z.of_int

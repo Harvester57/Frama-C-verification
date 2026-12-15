@@ -1,6 +1,7 @@
 (* Differential verification harness for Frama-C 34.0~beta Eva's
    -eva-domains bitwise (Offsm_value + Offsm_domain) vs extracted
-   verified Bitwise_offsm_rocq and concrete C99 oracle ground truth (Parts A-E).
+   verified Bitwise_offsm_diff_rocq (rocq/extracted/bitwise_offsm_diff_rocq.ml, rocq/ExtractDiff.v)
+   and concrete C99 oracle ground truth (Parts A-E).
 
    Two stages selected via DIFF_STAGE:
      gen   : writes oracle_harness.c, snippets.c (>= 150 seeded snippets),
@@ -9,13 +10,13 @@
              -eva-domains bitwise vs control on LE x86_64 + BE ppc_32),
              Part C (seeded C99 snippets across LE/BE + ASan/UBSan),
              Part D (direct OCaml Eva__Offsm_value / Eva__Offsm_domain sweeps +
-             all live defect reproducers #35-#41 & #17), and Part E (all 63
+             all live defect reproducers #35-#41 & #17), and Part E (all 65
              extracted api_* operations + randomized concrete LE/BE soundness +
              side-by-side verified vs _upstream witness checks), writing DIFF_OUT.
 *)
 
 open Frama_c_kernel
-module B = Bitwise_offsm_rocq
+module B = Bitwise_offsm_diff_rocq
 module OV = Eva__Offsm_value
 module OD = Eva__Offsm_domain
 module Ast_types = Eva__Eva_ast_types
@@ -803,7 +804,7 @@ let run_part_d () =
       ("offsm_domain_store_size0_garbled_dst", 17, d17_reproduced) ] )
 
 (* ------------------------------------------------------------------------ *)
-(* Part E: Exercise all 63 exported ops + randomized LE/BE soundness + witnesses *)
+(* Part E: Exercise all 65 exported ops + randomized LE/BE soundness + witnesses *)
 (* ------------------------------------------------------------------------ *)
 
 let run_part_e () =
@@ -849,6 +850,10 @@ let run_part_e () =
   ignore (B.api_ov_float32_bits_to_offsm (Z.of_int 0x3f800000)); mark "api_ov_float32_bits_to_offsm";
   ignore (B.api_ov_float64_bits_to_offsm (uint_of_hex "3ff8000000000000")); mark "api_ov_float64_bits_to_offsm";
   ignore (B.api_ov_bool_cast_fixed true (Z.of_int 32) (Z.of_int 8) false o32_a); mark "api_ov_bool_cast_fixed";
+
+  (* Exercise the 2 Frama-C-facing compositions (equal-value shortcuts of join and narrow) *)
+  ignore (B.api_ov_join_fast ( = ) (B.O o32_a) (B.O o32_b)); mark "api_ov_join_fast";
+  ignore (B.api_ov_narrow_fast ( = ) true (B.O o32_a) top_ov); mark "api_ov_narrow_fast";
 
   (* Exercise all 22 Offsm_domain ops *)
   let _ = B.api_bw_bottom and _ = B.api_bw_top in

@@ -34,11 +34,13 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases` |
 | [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | Expression translation with overflow and cast guards, assignment, `assume`, `backward_loop`, call entry |
 | [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | Canonicalized absorbing-top state (`gstate_ext`), checked loop-stack entry/exit/increment guards, `Base.Variable` rejection, and `gauge_cexp` lowering/assignment |
-| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | The 125 exported `api_*` operations (including 15 `HptmapVerified` `*_hc` hooks and `pset` helpers) and their soundness theorems |
+| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | The 130 exported `api_*` operations (including 15 `HptmapVerified` `*_hc` hooks and `pset` helpers) and their soundness theorems |
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | Bridge to `compcert.lib.Integers`, `compcert.common.Values`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 10 catalogued upstream behaviours with refutation, fixed and companion theorems |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem, extraction directives |
-| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`3,452` and `1,068` lines) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem, extraction directives, extraction of the 35 values Frama-C names (`gauges_core_rocq`) |
+| [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | The same directives, extraction of `gauges_diff_rocq`, which the differential harness links: 131 roots, the 130 operations it runs and `GaugesTypes.base_null`, so every root of `Extract.v` is one of them |
+| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction of `Extract.v`, the module Frama-C links (`2,784` and `799` lines) |
+| [`./rocq/extracted/gauges_diff_rocq.ml`](./rocq/extracted/gauges_diff_rocq.ml), [`./rocq/extracted/gauges_diff_rocq.mli`](./rocq/extracted/gauges_diff_rocq.mli) | Committed extraction of `ExtractDiff.v`, the module the differential harness links (`3,499` and `1,088` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_gauges_oracle.c`](./diff/c99_gauges_oracle.c) | C99 oracle: `143` programs |
@@ -47,13 +49,13 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
 | [`../docs/PLAN_GAUGES_VERIFIED.md`](../docs/PLAN_GAUGES_VERIFIED.md) | Plan as shipped, deviations and results |
 
-There are 9 `.v` files: 8 proof files and `Extract.v`.
+There are 10 `.v` files: 8 proof files, `Extract.v` and `ExtractDiff.v`.
 
 ---
 
-## Scope: 125 Exported Operations
+## Scope: 130 API Operations
 
-[`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) exports 125 `api_*` values, all listed in the extraction command of `Extract.v` and present in the extracted `.mli`:
+[`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) exports 130 `api_*` values. [`./rocq/Extract.v`](./rocq/Extract.v) extracts the 35 values that Frama-C names (`dropin-integration/eva_plugins/verified_gauges/verified_gauges.ml`: 34 of these operations and `GaugesTypes.base_null`, extracted as `base_null0`) to `gauges_core_rocq`; [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) extracts 131 roots to `gauges_diff_rocq` under the same directives: all 130 operations, which the differential harness runs, and `GaugesTypes.base_null`, so every root of `Extract.v` is a root of `ExtractDiff.v`. Every definition of `gauges_core_rocq` appears verbatim in `gauges_diff_rocq` (gate 4 of `verify.sh`).
 
 | Group | Count | Content |
 | :--- | ---: | :--- |
@@ -65,8 +67,9 @@ There are 9 `.v` files: 8 proof files and `Extract.v`.
 | Lattice and loop lifecycle | 10 | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases`; the two other `_upstream` variants |
 | Checked adapter core (`GaugesCexp`) | 18 | `api_gauges_ext_{top,empty}`, `api_gauges_canon_state`, `api_gauges_{is_included,join,widen,narrow,enter_loop,leave_loop,inc,kill_bases,eval_var,assume,start_call,gv_make}_checked`, `api_gauges_top_preserve_loops`, `api_gauges_{translate,assign}_cexp` |
 | `HptmapVerified` parametric `*_hc` & `pset` API | 15 | `api_mk_gauges_hc_hooks`, `api_gv_eqb`, `api_mc_{cardinal,to_list}`, `api_ps_{empty,of_list_hc}`, `api_gauges_{is_included,join,widen,inc,leave_loop,kill_bases,kill_pset,start_call}_checked_hc`, `api_gauges_assign_cexp_hc` |
+| Adapter decisions | 5 | `api_gauges_{join,widen}_fast_hc`, `api_gauges_assume_list`, `api_gauges_assign_cexp_after_assume_hc`, `api_gauges_eval_opt_var` |
 
-Six of the 125 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
+Six of the 130 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
 
 ---
 
@@ -112,12 +115,12 @@ Six of the 125 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `689`: `379` Theorems + `310` Lemmas, `0` `Admitted`, `0` axioms of our own |
-| `Print Assumptions` | `379` theorems audited: `352` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `12,795` lines in 9 `.v` files |
+| Proved statements | `694`: `384` Theorems + `310` Lemmas, `0` `Admitted`, `0` axioms of our own |
+| `Print Assumptions` | `384` theorems audited: `357` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
+| Rocq size | `13,128` lines in 10 `.v` files |
 | CompCert bridge | `73` theorems + `42` lemmas (`46` closed, `10` Reals-only, `17` with the two `Events` parameters) |
 | Negative witnesses | 10 entries, `42` theorems, all closed: 2 `bug`, 5 `design`, 3 `precond`, 0 `cand` |
-| Extraction | 125 `api_*` values; `3,452`-line `.ml`, `1,068`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
+| Extraction | `gauges_core_rocq` (what Frama-C links): the 35 roots of `Extract.v`, `2,784`-line `.ml`, `799`-line `.mli`; `gauges_diff_rocq` (what the differential harness links): the 131 roots of `ExtractDiff.v` (the 130 `api_*` values and `GaugesTypes.base_null`), `3,499`-line `.ml`, `1,088`-line `.mli`; the same `114` directives, every block of the first module verbatim in the second; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
 | C99 oracle | `143` programs, `20,433` records, byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` |
 | Live gauges domain, oracle programs | `634` program points; 4 option sets of `6,477` checks each, `25,908` checks, `0` failures |
 | Live gauges domain, snippets | `150` snippets in 16 families, `53,255` concrete records, `2,039` program points; 14 option sets, `149,512` checks with the gauges domain and `149,512` in the control runs without it, `0` failures |

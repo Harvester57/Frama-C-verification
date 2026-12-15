@@ -1,4 +1,6 @@
-(* Differential probe for MultidimGlue_core (rocq/extracted/multidim_glue_rocq.ml)
+(* Differential probe for MultidimGlue_core (rocq/extracted/multidim_glue_diff_rocq.ml,
+   rocq/ExtractDiff.v: the values Frama-C links, rocq/extracted/multidim_glue_rocq.ml,
+   and the operations no Frama-C file names, under the same directives)
    against Frama-C 34.0~beta Eva's upstream multidim domain and real C99 executions.
 
    Part E registers the extracted MultidimGlue_core as the Eva domain
@@ -15,7 +17,7 @@ module CT = K.Cil_types
 module EA = Eva__Eva_ast
 module EV = Eva__Eval
 module SD = Eva__Simpler_domains
-module MG = Multidim_glue_rocq
+module MG = Multidim_glue_diff_rocq
 
 let p = Printf.sprintf
 let zi = Z.of_int

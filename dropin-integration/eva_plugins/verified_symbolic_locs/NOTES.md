@@ -1,6 +1,6 @@
 # verified-symbolic-locs: adapter notes
 
-Adapter: [`./verified_symbolic_locs.ml`](./verified_symbolic_locs.ml) (shrunk `744 -> 397` LoC, `-46.6%`). Core: Stage D `HptmapVerified`-backed `SymbolicLocs_core` + `SymLocsCexp` ([`../../../symbolic-locs-verified/rocq/extracted/symbolic_locs_core_rocq.ml`](../../../symbolic-locs-verified/rocq/extracted/symbolic_locs_core_rocq.ml), `222` audited theorems including `25` in `SymLocsCexp.v`, API in [`../../../symbolic-locs-verified/rocq/SymLocApi.v`](../../../symbolic-locs-verified/rocq/SymLocApi.v)). Reproducers: [`../../reproducers/symbolic_locs/cases.json`](../../reproducers/symbolic_locs/cases.json).
+Adapter: [`./verified_symbolic_locs.ml`](./verified_symbolic_locs.ml) (shrunk `744 -> 403` LoC, `-45.8%`). Core: Stage D `HptmapVerified`-backed `SymbolicLocs_core` + `SymLocsCexp` ([`../../../symbolic-locs-verified/rocq/extracted/symbolic_locs_core_rocq.ml`](../../../symbolic-locs-verified/rocq/extracted/symbolic_locs_core_rocq.ml), `222` audited theorems including `25` in `SymLocsCexp.v`, API in [`../../../symbolic-locs-verified/rocq/SymLocApi.v`](../../../symbolic-locs-verified/rocq/SymLocApi.v)). Reproducers: [`../../reproducers/symbolic_locs/cases.json`](../../reproducers/symbolic_locs/cases.json).
 
 Stage D `Hptmap_core` migration (`kmap`/`bmap` canonical Patricia trees with 30-bit `sym_expr_hash` and parametric `sl_hc_hooks`) wires weak hash-consing via [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml) (`Make_ptree_hc`, `Make_weak_val`, `bijective_bid`) with O(1) `(==)` subtree sharing (`api_join_hc` + `api_is_included_hc`, 2,000 iters: `N=64` `743.8ms -> 74.3ms` `10.0x`, `N=256` `11,085.6ms -> 273.8ms` `40.5x`, `N=512` `44,920.0ms -> 542.8ms` `82.8x`). Expression/lval lowering (`api_lower_cexp_tagged`, `api_lower_clval`), bit-to-byte floor coarsening (`api_zone_of_bit_entries`), and assign/logic-assign dispatch (`api_assign_lval_hc`, `api_logic_assign_dispatch_hc`) are delegated to `SymLocsCexp.v`.
 
@@ -28,7 +28,7 @@ Line numbers refer to `verified_symbolic_locs.ml`.
 | Eva hook | Lines | Core call |
 | :--- | :--- | :--- |
 | `top`, `empty` | 628, 634 | `api_top`, `api_empty` |
-| `is_included`, `join`, `widen`, `narrow` | 629-632 | `api_is_included`, `api_join sc`, `api_widen sc []`, `api_narrow`. No integer widening hints are passed (native `V.widen` gets none either). Fast path (`DROPIN_FAST_PATH=1`) only for `a == b`. |
+| `is_included`, `join`, `widen`, `narrow` | 629-632 | `api_is_included`, `api_join sc`, `api_widen sc []`, `api_narrow`. No integer widening hints are passed (native `V.widen` gets none either). `join` and `widen` go through `api_join_hc_fast` / `api_widen_hc_fast`, which return the first state when the two are physically equal; `is_included` keeps an equality short-circuit (see (e)). |
 | `extract_expr`, `extract_lval` | 636-656 | `api_extract`; found value converted back, `Alarmset.none` (as native); not found, not encodable or not convertible: top with `Alarmset.all`. |
 | `update`, `assume` | 658-661 | `api_update`, `api_assume` on the entries. |
 | `assign` | 663-692 | `api_assign ents k z_lv z_ind ov exact volatile scalar`, with `z_lv` = `enumerate_valid_bits Read` of the written location (as native `kill`), `z_ind` = `PreciseDepsOf.indirect_zone_of_lval`, `exact` = `Locations.cardinal_zero_or_one`, `volatile` = `valuation.is_volatile`, `scalar` = `is_scalar`, `ov` = the assigned value (or the copied value when initialized and not escaping), `None` when not convertible. When the written lvalue has no key: `api_update` then `api_store_indeterminate z_lv`. |
@@ -79,3 +79,12 @@ Small probe (`t[i]`, `a[j]`, `d[i]` double, `s[i].g`, `a[j] + a[i]`, a loop, two
 ## (d) Candidate new Frama-C defects
 
 None found. Side observation on the shared runner (not Frama-C): its crash markers did not match Frama-C 34's `Unexpected error ... Assertion failed` output; reported to the coordinator, who fixed `plugin_bench.py`.
+
+## (e) Results not computed by the core
+
+The wiring audit (`tools/ledger/wiring_audit.ml`) follows every result of a value of the adapter back to a call of the extracted core, through named converters. The values below have at least one result that it does not follow to the core; each is listed with what that result is.
+
+- `hash_klist`, `hash_bkt`: hash functions of the hash-consing tables.
+- `entries`: builds the core's `val_entry` list from Eva's valuation.
+- `is_included` answers true without calling the core when the two states are equal (`equal_state a b`): inclusion is reflexive.
+- The equality callbacks the adapter passes to the core (`( == )` in the hash-consing hooks and in the `*_fast` operations) are assumed to imply structural equality at run time; the theorems of the `*_fast` operations take `forall a b, eq a b = true -> a = b` as a premise.

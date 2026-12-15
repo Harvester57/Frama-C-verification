@@ -27,9 +27,10 @@ Gate 1 rejects `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypo
 
 ## 4. Extraction and OCaml
 
-- The extraction (Gate 4) is checked for `Obj.magic`, `assert false`, `==`, `ref`, `:=` and `mutable`, and compared byte for byte with [`./rocq/extracted/`](./rocq/extracted/inout_sign_core_rocq.ml).
+- [`./rocq/Extract.v`](./rocq/Extract.v) extracts the `42` values that a Frama-C file names (`28` `InoutSignApi` operations, `12` `SignValue` functions and constants that the verified-sign adapter calls, and `IntIntervals.insert_itv` and `IntIntervals.itv_of_list`, which the patched `inout_domain.ml` calls) to [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml) (`1,958` lines) and its `.mli` (`666` lines): this is the module Frama-C links. [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) states the same directives and extracts the `113` `InoutSignApi` operations and the same `14` functions (`127` roots) to [`./rocq/extracted/inout_sign_diff_rocq.ml`](./rocq/extracted/inout_sign_diff_rocq.ml) (`3,473` lines) and its `.mli` (`1,099` lines), which the differential harness links.
+- Both extractions (Gate 4) are checked for `Obj.magic`, `assert false`, `==`, `ref`, `:=` and `mutable`, and compared byte for byte with [`./rocq/extracted/`](./rocq/extracted/inout_sign_core_rocq.ml); Gate 4 also checks that both files state the same directives and that every block of `inout_sign_core_rocq.{ml,mli}` appears verbatim in `inout_sign_diff_rocq.{ml,mli}`, so the code Frama-C links is code the harness runs.
 - The extracted code runs on [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (byte-identical to the `FvalVerified` shim) and Zarith `1.14`; integers are extracted to `Zarith_shim.z`, `nat` to `int`.
-- Gate 5 compiles the extraction with OCaml `5.5.2` and runs a smoke test; the differential suite links it with the installed Frama-C libraries.
+- Gate 5 compiles both modules with OCaml `5.5.2`, checks the `42` values of `inout_sign_core_rocq` against a typed signature and the `113` `api_*` values of `inout_sign_diff_rocq` against `InoutSignApi.v`, and runs a smoke test on `inout_sign_diff_rocq`; the differential suite links `inout_sign_diff_rocq` with the installed Frama-C libraries.
 
 ## 5. Differential Suite
 

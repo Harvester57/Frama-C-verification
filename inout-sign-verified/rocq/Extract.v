@@ -4,6 +4,7 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From InoutSignVerified Require
   SignValue SimpleMemory SignCexp InoutDomain HcexprsSpec InoutSignApi InoutSignCompCertBridge NegativeWitnesses.
+From OffsetmapVerified Require IntIntervals.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of the InoutSign_core files.         *)
@@ -400,117 +401,62 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 
-(* INOUT_SIGN_CORE: 103 operations. *)
+(* INOUT_SIGN_CORE: the 42 values of the extracted module that a Frama-C file names.
+   dropin-integration/eva_plugins/verified_sign/verified_sign.ml (the verified-sign domain)
+   calls 12 SignValue functions and constants (s_top, s_zerov, sign_eqb, s_is_included,
+   s_join, s_narrow, inject_int, forward_binop, rewrap_integer, forward_cast,
+   assume_non_zero, backward_binop) and 22 InoutSignApi operations;
+   plugins/eva/src/domains/inout_domain.ml, as patched by
+   dropin-integration/eva_tail_v10_patch/patches/inout_domain_v10.patch, calls the
+   OffsetmapVerified IntIntervals functions insert_itv and itv_of_list and 6 InoutSignApi
+   operations (api_io, api_io_view, api_catenate, api_io_assume, api_io_finalize_call,
+   api_io_entry_state). The differential harness links inout_sign_diff_rocq.ml, extracted
+   by ExtractDiff.v under the same directives, which names every root of this file and
+   adds the 85 InoutSignApi operations no Frama-C file names (127 roots): the sign
+   operations of the API (the adapter calls their SignValue functions directly), the
+   location constructors, the memory operations the adapter does not call, the zone
+   operations, the inout operations inout_domain.ml does not call, the Hcexprs
+   expressions, equality, hash-consing and replace, api_sc_bind_loc_hc, and the
+   _upstream variants. *)
 Extraction "inout_sign_core_rocq.ml"
-  InoutSignApi.api_sign
-  InoutSignApi.api_sign_flags
-  InoutSignApi.api_sign_top
-  InoutSignApi.api_sign_join
-  InoutSignApi.api_sign_narrow
-  InoutSignApi.api_sign_is_included
-  InoutSignApi.api_sign_eqb
-  InoutSignApi.api_inject_int
-  InoutSignApi.api_neg_unop
-  InoutSignApi.api_bitwise_not
-  InoutSignApi.api_logical_not
-  InoutSignApi.api_plus
-  InoutSignApi.api_mul
-  InoutSignApi.api_cdiv
-  InoutSignApi.api_cmod
-  InoutSignApi.api_bitwise_and
-  InoutSignApi.api_bitwise_or
-  InoutSignApi.api_bitwise_xor
-  InoutSignApi.api_logical_and
-  InoutSignApi.api_logical_or
-  InoutSignApi.api_forward_binop
-  InoutSignApi.api_math_binop
-  InoutSignApi.api_rewrap_integer
-  InoutSignApi.api_wrap
-  InoutSignApi.api_forward_cast
-  InoutSignApi.api_assume_non_zero
-  InoutSignApi.api_backward_comp_right
-  InoutSignApi.api_backward_binop
-  InoutSignApi.api_cmp_value
-  InoutSignApi.api_sign_of_ints
-  InoutSignApi.api_reduce_with_ints
-  InoutSignApi.api_sign_mem
-  InoutSignApi.api_var_info
-  InoutSignApi.api_loc_map
-  InoutSignApi.api_loc_garbled
-  InoutSignApi.api_loc_top
+  SignValue.s_top
+  SignValue.s_zerov
+  SignValue.sign_eqb
+  SignValue.s_is_included
+  SignValue.s_join
+  SignValue.s_narrow
+  SignValue.inject_int
+  SignValue.forward_binop
+  SignValue.rewrap_integer
+  SignValue.forward_cast
+  SignValue.assume_non_zero
+  SignValue.backward_binop
+  IntIntervals.insert_itv
+  IntIntervals.itv_of_list
   InoutSignApi.api_sm_top
   InoutSignApi.api_ps_empty
   InoutSignApi.api_ps_add
-  InoutSignApi.api_sm_add
-  InoutSignApi.api_sm_add_hc
-  InoutSignApi.api_sm_find
-  InoutSignApi.api_sm_binding
   InoutSignApi.api_sm_bindings
-  InoutSignApi.api_sm_of_list
-  InoutSignApi.api_sm_of_list_hc
-  InoutSignApi.api_sm_remove_upstream
-  InoutSignApi.api_sm_remove
   InoutSignApi.api_sm_remove_hc
-  InoutSignApi.api_sm_remove_variables
   InoutSignApi.api_sm_remove_variables_hc
-  InoutSignApi.api_sm_join
   InoutSignApi.api_sm_join_hc
   InoutSignApi.api_sm_widen_hc
-  InoutSignApi.api_sm_is_included
   InoutSignApi.api_sm_is_included_hc
-  InoutSignApi.api_sm_narrow
   InoutSignApi.api_sm_narrow_hc
   InoutSignApi.api_sm_filter_shape_hc
   InoutSignApi.api_sm_overwrite_shape_hc
-  InoutSignApi.api_sm_reuse
   InoutSignApi.api_sm_reuse_shape_hc
-  InoutSignApi.api_sm_start_recursive_call
-  InoutSignApi.api_sm_start_recursive_call_hc
-  InoutSignApi.api_sm_finalize_recursive_call
-  InoutSignApi.api_sm_finalize_recursive_call_shape_hc
-  InoutSignApi.api_zone_bottom
-  InoutSignApi.api_zone_top
-  InoutSignApi.api_zone_var
-  InoutSignApi.api_zone_join
-  InoutSignApi.api_zone_mem_base
-  InoutSignApi.api_zone_is_included
   InoutSignApi.api_io
   InoutSignApi.api_io_view
-  InoutSignApi.api_io_empty
-  InoutSignApi.api_io_top
-  InoutSignApi.api_io_join
-  InoutSignApi.api_io_narrow
-  InoutSignApi.api_io_is_included
   InoutSignApi.api_catenate
-  InoutSignApi.api_io_assign
   InoutSignApi.api_io_assume
-  InoutSignApi.api_io_remove_variables
-  InoutSignApi.api_io_finalize_call_upstream
   InoutSignApi.api_io_finalize_call
-  InoutSignApi.api_io_entry_state_upstream
   InoutSignApi.api_io_entry_state
-  InoutSignApi.api_ecint
-  InoutSignApi.api_ecreal
-  InoutSignApi.api_evar
-  InoutSignApi.api_emul
-  InoutSignApi.api_eplus
-  InoutSignApi.api_eaddrof_var
-  InoutSignApi.api_eindex_var
-  InoutSignApi.api_float_eq_upstream
-  InoutSignApi.api_exp_eqb_upstream
-  InoutSignApi.api_exp_eqb
-  InoutSignApi.api_hashcons_upstream
-  InoutSignApi.api_hashcons
-  InoutSignApi.api_replace_upstream
-  InoutSignApi.api_replace
-  InoutSignApi.api_syntactic_read_count
-  InoutSignApi.api_syntactic_addr_count
   InoutSignApi.api_sc_sign_code
   InoutSignApi.api_sc_sign_cmp
   InoutSignApi.api_sc_constant
   InoutSignApi.api_sc_forward_unop
   InoutSignApi.api_sc_find_hc
-  InoutSignApi.api_sc_bind_loc_hc
   InoutSignApi.api_sc_bind_entries_hc
   InoutSignApi.api_sc_assign_hc
   InoutSignApi.api_sc_start_call_hc

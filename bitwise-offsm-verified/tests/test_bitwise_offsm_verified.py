@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -27,7 +28,12 @@ BITWISE_V_FILES: tuple[str, ...] = (
     "BitwiseCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
 )
+
+# The two extraction files: Extract.v (axiom audit, and the module Frama-C links) and ExtractDiff.v (the
+# module the differential harness links). Neither states a theorem.
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
 
 SIBLING_DOMAINS: tuple[str, ...] = (
     "hptmap-verified",
@@ -105,7 +111,145 @@ REQUIRED_BITWISE_OPS: tuple[str, ...] = (
     "api_ov_reduced_shift_upstream",
     "api_bw_store_top_size_upstream",
     "api_bw_store_size0_garbled_upstream",
+    # Frama-C-facing compositions: 2 operations (equal-value shortcuts of value join and narrowing)
+    "api_ov_join_fast",
+    "api_ov_narrow_fast",
 )
+
+# The roots of rocq/Extract.v: the values of the extracted module that a Frama-C file names (the verified-bitwise
+# adapter, dropin-integration/eva_plugins/verified_bitwise/verified_bitwise.ml, and Eva's offsm_domain.ml and
+# offsm_value.ml, which the fork routes through this module), extracted to bitwise_offsm_rocq.ml under the last
+# component of their name. rocq/ExtractDiff.v extracts bitwise_offsm_diff_rocq.ml under the same directives from
+# DIFF_ROOTS_BEFORE_SPLIT (the roots of Extract.v before the split, in their order) and the roots of Extract.v
+# that those reach only as dependencies (DIFF_ADDED_ROOTS), so every root of Extract.v is one of its roots.
+FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
+    "HptTree.pt_find",
+    "HptTree.pt_empty",
+    "HptTree.pt_add",
+    "HptTreeOps.pt_to_list",
+    "HptSet.ps_empty",
+    "HptSet.ps_add",
+    "VOrUninit.mk_v_int",
+    "VOrUninit.vou_top",
+    "VOrUninit.vou_is_isotropic",
+    "OffsetmapSpec.mk_norm_slice",
+    "OffsetmapSpec.slice_restrict",
+    "OffsetmapSpec.om_size",
+    "OffsetmapSpec.om_create_isotropic",
+    "IvalSpec.top",
+    "IvalUnified.flt32_to_bits",
+    "IvalUnified.flt32_of_bits",
+    "IvalUnified.flt64_to_bits",
+    "IvalUnified.flt64_of_bits",
+    "OffsmValue.ov_map2",
+    "OffsmValue.ov_sign_bit",
+    "OffsmValue.ov_signed_default",
+    "OffsmDomain.bw_join_hc",
+    "OffsmDomain.bw_widen_hc",
+    "OffsmDomain.bw_is_included_hc",
+    "OffsmDomain.bw_kill_hc",
+    "OffsmDomain.bw_filter_shape_hc",
+    "OffsmDomain.bw_enter_scope_hc",
+    "OffsmDomain.bw_leave_scope_hc",
+    "BitwiseCexp.bw_cexp_inject_int",
+    "BitwiseCexp.bw_cexp_forward_cast",
+    "BitwiseCexp.bw_cexp_reduced_unop_plan",
+    "BitwiseCexp.bw_cexp_reduced_binop_prep",
+    "BitwiseCexp.bw_cexp_reduced_binop_finish",
+    "BitwiseCexp.bw_cexp_rewrap_integer",
+    "BitwiseCexp.bw_cexp_reduced_cast_finish",
+    "BitwiseCexp.bw_cexp_store_loc_hc",
+    "BitwiseCexp.bw_cexp_is_empty_or_top",
+    "BitwiseCexp.bw_cexp_extract_lval_fold",
+    "BitwiseCexp.bw_cexp_overwrite_hc",
+    "BitwiseCexp.bw_cmp_offsm",
+    "BitwiseCexp.bw_cmp_offsm_or_top",
+    "BitwiseCexp.bw_hash_offsm",
+    "BitwiseCexp.bw_hash_offsm_or_top",
+    "BitwiseOffsmApi.api_ov_inject",
+    "BitwiseOffsmApi.api_ov_read_bit",
+    "BitwiseOffsmApi.api_ov_top",
+    "BitwiseOffsmApi.api_ov_is_included",
+    "BitwiseOffsmApi.api_ov_forward_unop",
+    "BitwiseOffsmApi.api_ov_forward_binop",
+    "BitwiseOffsmApi.api_bw_bottom",
+    "BitwiseOffsmApi.api_bw_top",
+    "BitwiseOffsmApi.api_bw_empty",
+    "BitwiseOffsmApi.api_bw_store",
+    "BitwiseOffsmApi.api_ov_join_fast",
+    "BitwiseOffsmApi.api_ov_narrow_fast",
+)
+
+# The roots of Extract.v before the split that are not BitwiseOffsmApi operations, in their order: the parametric
+# hash-consed domain operations, the Patricia-tree helpers and the BitwiseCexp helpers.
+NON_API_ROOTS_BEFORE_SPLIT: tuple[str, ...] = (
+    "OffsmDomain.bw_join_hc",
+    "OffsmDomain.bw_widen_hc",
+    "OffsmDomain.bw_is_included_hc",
+    "OffsmDomain.bw_narrow_hc",
+    "OffsmDomain.bw_kill_bases_hc",
+    "OffsmDomain.bw_paste_offsetmap_hc",
+    "OffsmDomain.bw_kill_hc",
+    "OffsmDomain.bw_store_hc",
+    "OffsmDomain.bw_assign_hc",
+    "OffsmDomain.bw_assume_hc",
+    "OffsmDomain.bw_filter_base_hc",
+    "OffsmDomain.bw_filter_shape_hc",
+    "OffsmDomain.bw_overwrite_hc",
+    "OffsmDomain.bw_remove_variables_hc",
+    "OffsmDomain.bw_enter_scope_hc",
+    "OffsmDomain.bw_leave_scope_hc",
+    "OffsmDomain.bw_start_call_hc",
+    "OffsmDomain.bw_finalize_call_hc",
+    "HptTree.pt_empty",
+    "HptTree.pt_find",
+    "HptTreeOps.pt_to_list",
+    "HptSet.ps_empty",
+    "HptSet.ps_add",
+    "HptSet.ps_of_list",
+    "BitwiseCexp.bw_cexp_is_single_slice",
+    "BitwiseCexp.bw_cexp_norm_val",
+    "BitwiseCexp.bw_cexp_inject_int",
+    "BitwiseCexp.bw_cexp_forward_cast",
+    "BitwiseCexp.bw_cexp_to_offsm",
+    "BitwiseCexp.bw_cexp_reduced_unop_plan",
+    "BitwiseCexp.bw_cexp_reduced_binop_prep",
+    "BitwiseCexp.bw_cexp_reduced_binop_finish",
+    "BitwiseCexp.bw_cexp_rewrap_integer",
+    "BitwiseCexp.bw_cexp_reduced_cast_finish",
+    "BitwiseCexp.bw_cexp_store_loc_hc",
+    "BitwiseCexp.bw_cexp_extract_lval_fold",
+    "BitwiseCexp.bw_cexp_overwrite_hc",
+    "BitwiseCexp.bw_cmp_offsm",
+    "BitwiseCexp.bw_cmp_offsm_or_top",
+    "BitwiseCexp.bw_hash_offsm",
+    "BitwiseCexp.bw_hash_offsm_or_top",
+)
+
+# The roots of ExtractDiff.v after those of Extract.v before the split: Frama-C-facing values that the roots above
+# reach only as dependencies.
+DIFF_ADDED_ROOTS: tuple[str, ...] = (
+    "HptTree.pt_add",
+    "VOrUninit.mk_v_int",
+    "VOrUninit.vou_top",
+    "VOrUninit.vou_is_isotropic",
+    "OffsetmapSpec.mk_norm_slice",
+    "OffsetmapSpec.slice_restrict",
+    "OffsetmapSpec.om_size",
+    "OffsetmapSpec.om_create_isotropic",
+    "IvalSpec.top",
+    "IvalUnified.flt32_to_bits",
+    "IvalUnified.flt32_of_bits",
+    "IvalUnified.flt64_to_bits",
+    "IvalUnified.flt64_of_bits",
+    "OffsmValue.ov_map2",
+    "OffsmValue.ov_sign_bit",
+    "OffsmValue.ov_signed_default",
+    "BitwiseCexp.bw_cexp_is_empty_or_top",
+)
+
+EXTRACTED_MODULES: tuple[str, ...] = ("bitwise_offsm_rocq", "bitwise_offsm_diff_rocq")
+EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
 
 EXPECTED_LIVE_ISSUES: dict[str, int] = {
     "offsm_merge_list_negative_rem": 35,
@@ -206,6 +350,36 @@ def _theorem_names(name: str) -> list[str]:
     return re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", _rocq_source(name), re.M)
 
 
+def _lemma_names(name: str) -> list[str]:
+    return re.findall(r"^\s*Lemma\s+([A-Za-z0-9_']+)", _rocq_source(name), re.M)
+
+
+def _extraction_roots(name: str) -> list[str]:
+    """The roots of the Extraction command that ends a .v file (qualified names included)."""
+    text = _rocq_source(name)
+    commands = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    assert len(commands) == 1, f"{name}: exactly one Extraction command expected"
+    body = text[text.index(commands[0]) + len(commands[0]) :].strip()
+    assert body.endswith("."), f"{name}: the Extraction command must end the file"
+    roots = body[:-1].split()
+    assert all(re.fullmatch(r"[A-Za-z_][\w']*(\.[A-Za-z_][\w']*)*", r) for r in roots), roots
+    return roots
+
+
+def _extraction_directives(name: str) -> list[str]:
+    sentences = [" ".join(x.split()) for x in re.split(r"\.\s*\n", _rocq_source(name))]
+    return [x for x in sentences if x.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+
+def _mli_values(module: str) -> list[str]:
+    mli = (ROCQ_DIR / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
+    return re.findall(r"^val\s+([a-z_][A-Za-z0-9_']*)\s*:", mli, re.M)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def _witness_pairs() -> list[tuple[str, str]]:
     raw = (ROCQ_DIR / "NegativeWitnesses.v").read_text(encoding="utf-8")
     return re.findall(r"WITNESS\s+(bug_[A-Za-z0-9_]+)\s+diff=([^\s*]+)", raw)
@@ -223,7 +397,19 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert rdata["zero_mutable_refs"] is True
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
-    assert rdata["exported_operations_count"] == len(REQUIRED_BITWISE_OPS)
+    assert rdata["smoke_test_ok"] is True
+    assert rdata["extraction_identical_to_committed"] is True
+    # The exported operations are the roots of ExtractDiff.v (tools/ledger counts the distinct roots of every
+    # Extraction command, and every root of Extract.v is one of them): api_exported_ops, the api_* operations, the
+    # roots of Extract.v before the split that are not api_* operations, and the roots added by the split.
+    diff_roots = 1 + len(REQUIRED_BITWISE_OPS) + len(NON_API_ROOTS_BEFORE_SPLIT) + len(DIFF_ADDED_ROOTS)
+    assert rdata["exported_operations_count"] == rdata["diff_harness_operations"] == diff_roots == 124
+    assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_ROOTS) == 55
+    assert rdata["api_exported_ops"] == len(REQUIRED_BITWISE_OPS) == 65
+    assert rdata["extraction_directives_identical"] is True
+    assert rdata["extraction_directive_count"] == len(_extraction_directives("Extract.v")) > 0
+    blocks = rdata["core_blocks_in_diff_module"]
+    assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
     assert rdata["unexpected_axioms"] == []
     assert sorted(rdata["allowed_stdlib_reals_axioms"]) == list(ALLOWED_REALS_AXIOMS)
     assert sorted(rdata["upstream_compcert_parameters"]) == list(UPSTREAM_COMPCERT_PARAMS)
@@ -259,11 +445,16 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
         "CvalueVerified",
         "ModelVerified",
     ]
-    assert sorted(rdata["extracted_files"]) == [
-        "extracted/bitwise_offsm_rocq.ml",
-        "extracted/bitwise_offsm_rocq.mli",
-        "zarith_shim.ml",
-    ]
+    assert sorted(rdata["extracted_files"]) == sorted(
+        [*(f"extracted/{name}" for name in EXTRACTED_FILES), "zarith_shim.ml"]
+    )
+    assert sorted(rdata["ocaml_loc"]) == sorted([*(f"extracted/{name}" for name in EXTRACTED_FILES), "zarith_shim.ml"])
+    for rel, loc in rdata["ocaml_loc"].items():
+        assert loc == len((ROCQ_DIR / rel).read_text(encoding="utf-8").splitlines()), f"OCaml LoC drift in {rel}"
+    for name in BITWISE_V_FILES:
+        loc = len((ROCQ_DIR / name).read_text(encoding="utf-8").splitlines())
+        assert rdata["rocq_loc_by_file"][name] == loc, f"Rocq LoC drift in {name}"
+        assert rdata["theorems_by_file"][name] == len(_theorem_names(name)), f"theorem count drift in {name}"
 
 
 def _assert_diff_report_valid(data: dict[str, Any]) -> None:
@@ -322,8 +513,7 @@ def test_stage_layout_and_required_files() -> None:
         "rocq/dune-project",
         *(f"rocq/{name}" for name in BITWISE_V_FILES),
         "rocq/zarith_shim.ml",
-        "rocq/extracted/bitwise_offsm_rocq.ml",
-        "rocq/extracted/bitwise_offsm_rocq.mli",
+        *(f"rocq/extracted/{name}" for name in EXTRACTED_FILES),
         "rocq/verify.sh",
         "rocq/rocq_report.json",
         "diff/c99_bitwise_offsm_oracle.c",
@@ -340,6 +530,8 @@ def test_stage_layout_and_required_files() -> None:
 
     on_disk = sorted(p.name for p in ROCQ_DIR.glob("*.v"))
     assert on_disk == sorted(BITWISE_V_FILES), f"Unexpected .v file set: {on_disk}"
+    extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
+    assert extracted == sorted(EXTRACTED_FILES), f"Unexpected files in extracted/: {extracted}"
 
     dune_src = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name BitwiseOffsmVerified)" in dune_src
@@ -434,25 +626,94 @@ def test_rocq_sources_no_admitted_or_axioms_and_full_print_assumptions() -> None
     theorems = {f"{name[:-2]}.{thm}" for name in BITWISE_V_FILES for thm in _theorem_names(name)}
     assert len(directives) == len(set(directives))
     assert set(directives) == theorems
+    for name in EXTRACTION_V_FILES:
+        assert not _theorem_names(name) and not _lemma_names(name), f"{name} must not state theorems"
+    assert "Print Assumptions" not in _rocq_source("ExtractDiff.v"), "the axiom audit belongs to Extract.v"
 
 
 @pytest.mark.unit
-def test_extracted_ocaml_purity_and_reports() -> None:
-    ml = (ROCQ_DIR / "extracted" / "bitwise_offsm_rocq.ml").read_text(encoding="utf-8")
-    mli = (ROCQ_DIR / "extracted" / "bitwise_offsm_rocq.mli").read_text(encoding="utf-8")
+@pytest.mark.parametrize("module", EXTRACTED_MODULES)
+def test_extracted_ocaml_hygiene(module: str) -> None:
+    ml_path = ROCQ_DIR / "extracted" / f"{module}.ml"
+    mli_path = ROCQ_DIR / "extracted" / f"{module}.mli"
+    ml = ml_path.read_text(encoding="utf-8")
+    mli = mli_path.read_text(encoding="utf-8")
     assert "Obj.magic" not in ml and "Obj.magic" not in mli
     assert "assert false" not in ml
     assert "==" not in ml
     assert not re.search(r"\bref\b|:=|\bmutable\b", ml)
 
-    mli_ops = sorted(re.findall(r"^val\s+(api_[A-Za-z0-9_]+)\s*:", mli, re.M))
-    assert mli_ops == sorted([*REQUIRED_BITWISE_OPS, "api_exported_ops"])
+    rdata = json.loads((ROCQ_DIR / "rocq_report.json").read_text(encoding="utf-8"))
+    assert sorted(rdata["extracted_sha256"]) == sorted(f"extracted/{name}" for name in EXTRACTED_FILES)
+    assert rdata["extracted_sha256"][f"extracted/{module}.ml"] == _sha256(ml_path), (
+        "the committed extraction is not the one verify.sh audited"
+    )
+    assert rdata["extracted_sha256"][f"extracted/{module}.mli"] == _sha256(mli_path), (
+        "the committed extraction is not the one verify.sh audited"
+    )
+
+
+@pytest.mark.unit
+def test_extracted_ocaml_purity_and_reports() -> None:
+    # The harness module declares every api_* operation of BitwiseOffsmApi.v; the module Frama-C links declares
+    # the api_* operations among the Frama-C-facing values.
+    diff_ops = sorted(v for v in _mli_values("bitwise_offsm_diff_rocq") if v.startswith("api_"))
+    assert diff_ops == sorted([*REQUIRED_BITWISE_OPS, "api_exported_ops"])
+    core_ops = sorted(v for v in _mli_values("bitwise_offsm_rocq") if v.startswith("api_"))
+    assert core_ops == sorted(r.rsplit(".", 1)[-1] for r in FRAMA_C_FACING_ROOTS if ".api_" in r)
+
+    api_src = _rocq_source("BitwiseOffsmApi.v")
+    defined = re.findall(r"^\s*Definition\s+(api_[A-Za-z0-9_]+)", api_src, re.M)
+    assert sorted(defined) == diff_ops
+    assert re.search(rf"^Definition api_exported_ops : Z := {len(REQUIRED_BITWISE_OPS)}\.$", api_src, re.M)
+
+    probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    assert "module B = Bitwise_offsm_diff_rocq" in probe_src
+    for op in REQUIRED_BITWISE_OPS:
+        assert f'mark "{op}"' in probe_src, f"diff_probe.ml does not exercise {op}"
+    run_diff = (DIFF_DIR / "run_diff.sh").read_text(encoding="utf-8")
+    assert "bitwise_offsm_diff_rocq.cmx diff_probe.cmx" in run_diff
 
     rdata = json.loads((ROCQ_DIR / "rocq_report.json").read_text(encoding="utf-8"))
     _assert_rocq_report_valid(rdata)
 
     ddata = json.loads((DIFF_DIR / "diff_report.json").read_text(encoding="utf-8"))
     _assert_diff_report_valid(ddata)
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots("Extract.v")
+    diff = _extraction_roots("ExtractDiff.v")
+    assert core == list(FRAMA_C_FACING_ROOTS)
+    assert len(core) == len(set(core)) == 55
+    api = [f"BitwiseOffsmApi.{op}" for op in REQUIRED_BITWISE_OPS]
+    assert diff == [
+        "BitwiseOffsmApi.api_exported_ops",
+        *api[:55],
+        *NON_API_ROOTS_BEFORE_SPLIT,
+        *api[55:],
+        *DIFF_ADDED_ROOTS,
+    ]
+    assert len(diff) == len(set(diff)) == 124
+    # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too), and the
+    # roots added by the split are exactly the roots of Extract.v that were not roots before it.
+    assert set(core) <= set(diff)
+    assert set(DIFF_ADDED_ROOTS) == set(core) - set(diff[: len(diff) - len(DIFF_ADDED_ROOTS)])
+
+    # Each root is extracted under the last component of its name, and each module declares its roots.
+    core_vals = set(_mli_values("bitwise_offsm_rocq"))
+    diff_vals = set(_mli_values("bitwise_offsm_diff_rocq"))
+    assert not {r.rsplit(".", 1)[-1] for r in core} - core_vals
+    assert not {r.rsplit(".", 1)[-1] for r in diff} - diff_vals
+    assert core_vals <= diff_vals
+    # IvalSpec.top is the interval top of IvalVerified, extracted as top (in the harness module FvalSpec.top is top0).
+    core_mli = (ROCQ_DIR / "extracted" / "bitwise_offsm_rocq.mli").read_text(encoding="utf-8")
+    assert re.search(r"^val top : itv$", core_mli, re.M)
+
+    # Both files state the same extraction directives (verify.sh gate 4 checks it on the build too).
+    assert _extraction_directives("Extract.v")
+    assert _extraction_directives("Extract.v") == _extraction_directives("ExtractDiff.v")
 
 
 @pytest.mark.integration

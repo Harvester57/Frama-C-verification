@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 69.516,
-  "gauges_build_warning_count": 1,
+  "build_time_seconds": 87.272,
+  "gauges_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -27,12 +27,14 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/gauges_core_rocq.ml": "bc91e28c4528185cfcbb1f199db1fc542916060f25912460da09309687bede92",
-    "extracted/gauges_core_rocq.mli": "2e673f4f2c11572183304a804666467a952934395ff58fa2099232c07ba4eee1"
+    "extracted/gauges_core_rocq.ml": "f49a20b2e07f0b48130bca60952c449109b5d89332fefa37786cba9ad842b491",
+    "extracted/gauges_core_rocq.mli": "6bbebf29cb9224a4e1dc9fcd9b141540049efd6214e0d82fed1a59c5468720a5",
+    "extracted/gauges_diff_rocq.ml": "4d6190c06588c274c13be3fcb8581e800e308ad027c3ec6270f240c5ac682ae3",
+    "extracted/gauges_diff_rocq.mli": "d9cc287d428d7ab49fa0db1d7c1b1511a2dbd423fb60afd8dd1a718dd7eb84a6"
   },
-  "exported_operations_count": 125,
-  "assumptions_checked": 379,
-  "closed_under_global_context_count": 352,
+  "exported_operations_count": 131,
+  "assumptions_checked": 384,
+  "closed_under_global_context_count": 357,
   "stdlib_reals_only_count": 10,
   "stdlib_reals_and_compcert_count": 17,
   "allowed_stdlib_reals_axioms": [
@@ -73,7 +75,7 @@
       "reals_compcert": 0
     },
     "GaugesApi.v": {
-      "closed": 29,
+      "closed": 34,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -333,6 +335,11 @@
     "GaugesApi.api_gauges_leave_loop_checked_hc_sound",
     "GaugesApi.api_gauges_kill_pset_checked_hc_sound",
     "GaugesApi.api_gauges_assign_cexp_hc_sound",
+    "GaugesApi.api_gauges_join_checked_hc_fast_sound",
+    "GaugesApi.api_gauges_widen_checked_hc_fast_sound",
+    "GaugesApi.api_gauges_assume_list_sound",
+    "GaugesApi.api_gauges_assign_cexp_after_assume_hc_sound",
+    "GaugesApi.api_gauges_eval_opt_var_sound",
     "GaugesCexp.canon_amap_find",
     "GaugesCexp.canon_gstate_wf",
     "GaugesCexp.canon_gstate_sound",
@@ -478,19 +485,20 @@
     "GaugesCompCertBridge.bridge_example_a_sound",
     "GaugesCompCertBridge.bridge_example_b_sound"
   ],
-  "theorem_count": 379,
+  "theorem_count": 384,
   "lemma_count": 310,
-  "total_proved_statements": 689,
+  "total_proved_statements": 694,
   "theorems_by_file": {
     "GaugesTypes.v": 0,
     "GaugesBounds.v": 122,
     "GaugesLattice.v": 48,
     "GaugesTransfer.v": 40,
     "GaugesCexp.v": 25,
-    "GaugesApi.v": 29,
+    "GaugesApi.v": 34,
     "GaugesCompCertBridge.v": 73,
     "NegativeWitnesses.v": 42,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "GaugesTypes.v": 24,
@@ -501,24 +509,28 @@
     "GaugesApi.v": 0,
     "GaugesCompCertBridge.v": 42,
     "NegativeWitnesses.v": 5,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 12795,
+  "rocq_loc_total": 13128,
   "rocq_loc_by_file": {
     "GaugesTypes.v": 924,
     "GaugesBounds.v": 2636,
     "GaugesLattice.v": 1899,
     "GaugesTransfer.v": 2183,
     "GaugesCexp.v": 698,
-    "GaugesApi.v": 669,
+    "GaugesApi.v": 784,
     "GaugesCompCertBridge.v": 2259,
     "NegativeWitnesses.v": 838,
-    "Extract.v": 689
+    "Extract.v": 612,
+    "ExtractDiff.v": 295
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/gauges_core_rocq.ml": 3452,
-    "extracted/gauges_core_rocq.mli": 1068
+    "extracted/gauges_core_rocq.ml": 2784,
+    "extracted/gauges_core_rocq.mli": 799,
+    "extracted/gauges_diff_rocq.ml": 3499,
+    "extracted/gauges_diff_rocq.mli": 1088
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -874,9 +886,19 @@
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
   "smoke_test_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 114,
+  "core_blocks_in_diff_module": {
+    "ml": 590,
+    "mli": 317
+  },
+  "frama_c_facing_operations": 35,
+  "diff_harness_operations": 131,
   "extracted_files": [
     "extracted/gauges_core_rocq.ml",
     "extracted/gauges_core_rocq.mli",
+    "extracted/gauges_diff_rocq.ml",
+    "extracted/gauges_diff_rocq.mli",
     "zarith_shim.ml"
   ]
 }

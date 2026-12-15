@@ -15,10 +15,10 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 [`./rocq/verify.sh`](./rocq/verify.sh) passes 6/6 gates:
 
 1. `source_hygiene`: no `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` or `Abort` in the comment-stripped `.v` files; ASCII, LF, no tab; no solver cache; shim parity.
-2. `clean_build`: `dune build` of the five sibling theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`) and of `GaugesVerified` from scratch (about `72` seconds on the development machine; the gauges theory emits one warning).
+2. `clean_build`: `dune build` of the five sibling theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`) and of `GaugesVerified` from scratch (about `72` seconds on the development machine; the gauges theory emits two warnings, `extraction-default-directory`, one for `Extract.v` and one for `ExtractDiff.v`).
 3. `assumption_audit`: every theorem is under `Print Assumptions` in `Extract.v` and falls in one of the three allowed classes.
-4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive in the extracted code; the extraction is identical to the committed files.
-5. `ocaml_compile_and_smoke`: the extraction compiles against the shim, its signature is checked and a smoke test runs.
+4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive in the two extracted modules; both are identical to the committed files; `Extract.v` and `ExtractDiff.v` state the same directives, every root of `Extract.v` is a root of `ExtractDiff.v`, and every block of `gauges_core_rocq` appears verbatim in `gauges_diff_rocq`.
+5. `ocaml_compile_and_smoke`: both modules compile against the shim, the 35 values of `gauges_core_rocq` are checked against a typed signature, the 130 `api_*` values of `gauges_diff_rocq` against `GaugesApi.v`, and a smoke test runs on `gauges_diff_rocq`.
 6. `negative_witnesses_and_report`: the `WITNESS` catalogue of `NegativeWitnesses.v` is checked against the theorem names and against the diff report (an entry of class `bug` must be a `known_bugs` entry reproduced live), and the report is written.
 
 ### 1.3 Files
@@ -30,20 +30,21 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | 1,899 | 48 | 58 | Lattice and loop lifecycle (`*_hc`) |
 | [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | 2,183 | 40 | 67 | Translation, assignment, backward, calls (`*_hc`) |
 | [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | 698 | 25 | 11 | Checked loop-stack guards, `Base.Variable` rejection, `gauge_cexp` lowering (`*_hc`) |
-| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 669 | 29 | 0 | Exported API (`125` ops including `*_hc` and `pset`) |
+| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 784 | 34 | 0 | Exported API (`130` ops including `*_hc` and `pset`) |
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | 2,259 | 73 | 42 | CompCert bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 838 | 42 | 5 | Negative witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 689 | 0 | 0 | Assumption audit and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 612 | 0 | 0 | Assumption audit and extraction of `gauges_core_rocq` (the 35 values Frama-C names) |
+| [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | 295 | 0 | 0 | Extraction of `gauges_diff_rocq` (131 roots: the 130 operations of the differential harness and `GaugesTypes.base_null`), same directives |
 
-Total: `12,795` lines, `379` Theorems, `310` Lemmas, `689` proved statements, `0` `Admitted`.
+Total: `13,128` lines, `384` Theorems, `310` Lemmas, `694` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `379` theorems are audited; `unexpected_axioms` is empty.
+All `384` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `352` | Every theorem of `GaugesBounds.v`, `GaugesLattice.v`, `GaugesTransfer.v`, `GaugesCexp.v`, `GaugesApi.v`, `NegativeWitnesses.v`, and `46` bridge theorems |
+| Closed under the global context | `357` | Every theorem of `GaugesBounds.v`, `GaugesLattice.v`, `GaugesTransfer.v`, `GaugesCexp.v`, `GaugesApi.v`, `NegativeWitnesses.v`, and `46` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `10` | Bridge theorems over Clight expression evaluation (`bridge_sem_binop_sound`, `bridge_sem_neg_sound`, `bridge_sem_cast_sound`, `bridge_sem_lt_sound`, `bridge_no_alarm_wrap`, `bridge_eval_expr_gexp_sem`, `bridge_translate_exp_sound`, `bridge_translate_exp_wrap_sound`, `bridge_expr_defined_sound`, `bridge_guard_lt_sound`) |
 | Those 4 axioms plus CompCert's two `Events` parameters | `17` | Bridge theorems about statements and loops (`bridge_sset_*`, `bridge_stmt_*`, `bridge_sloop_*`, `bridge_counted_body_sound`, `bridge_example_a_sound`, `bridge_example_b_sound`) |
 
@@ -71,16 +72,16 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 125 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`3,452` lines) and its `.mli` (`1,068` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts the 35 values that a Frama-C file names (34 `GaugesApi.api_*` operations and `GaugesTypes.base_null`, extracted as `base_null0`) to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`2,784` lines) and its `.mli` (`799` lines): this is the module Frama-C links. [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) states the same directives and extracts 131 roots, the 130 `GaugesApi.api_*` values and `GaugesTypes.base_null` (so every root of `Extract.v`), to [`./rocq/extracted/gauges_diff_rocq.ml`](./rocq/extracted/gauges_diff_rocq.ml) (`3,499` lines) and its `.mli` (`1,088` lines), which the differential harness links. Gate 4 and the test suite check the hygiene properties of both modules and that a fresh extraction is identical to the committed one; gate 4 also checks that both files state the same directives, that every root of `Extract.v` is a root of `ExtractDiff.v`, and that every block of `gauges_core_rocq.{ml,mli}` appears verbatim in `gauges_diff_rocq.{ml,mli}`, so the code Frama-C links is code the harness runs.
 
 ### 2.2 Shim
 
-[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 32 names of it: the type `z` and the 31 values `z_zero`, `z_one`, `z_2p`, `z_case`, `z_n_case`, `z_pos_case`, `z_succ`, `z_pred_double`, `z_double`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_ediv`, `z_gcd`, `z_pow`, `z_land`, `z_lxor`, `z_log2`, `z_shiftl`, `z_shiftr`. There is no float shim and no C stub. The only direct standard-library reference of the extracted code is `Stdlib.succ`.
+[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code (`gauges_diff_rocq`; `gauges_core_rocq` references a subset) references 32 names of it: the type `z` and the 31 values `z_zero`, `z_one`, `z_2p`, `z_case`, `z_n_case`, `z_pos_case`, `z_succ`, `z_pred_double`, `z_double`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_ediv`, `z_gcd`, `z_pow`, `z_land`, `z_lxor`, `z_log2`, `z_shiftl`, `z_shiftr`. There is no float shim and no C stub. The only direct standard-library reference of the extracted code is `Stdlib.succ`.
 
 ### 2.3 Extraction realizations
 
 - `Z`, `N`, and `positive` are realized by Zarith integers through the shim; `nat` is realized by OCaml `int` (`0`, `Stdlib.succ`). The `nat`-to-`int` realization is exact only below `max_int`; no proof bounds the `nat` values of the model, which is a trusted point of the extraction.
-- `Extract.v` also carries inexact pruning stubs for standard-library functions that the 125 operations do not reach (for example `Pos.sub_mask`, `Pos.sqrtrem`, `Pos.iter`). They exist to keep unused code out of the extraction. The test suite checks that none of the stub bodies occurs in the extracted `.ml`, with one exception: the body of the `Pos.size_nat` stub, `(fun _ -> 0)`, is textually the same as the two exact arms of the extracted `Z.to_nat`, so the suite checks instead that these two arms are its only occurrences. A stub that became reachable would have to be replaced by an exact realization.
+- `Extract.v` also carries inexact pruning stubs for standard-library functions that the extracted operations do not reach (for example `Pos.sub_mask`, `Pos.sqrtrem`, `Pos.iter`). They exist to keep unused code out of the extraction. The test suite checks that none of the stub bodies occurs in the extracted `.ml`, with one exception: the body of the `Pos.size_nat` stub, `(fun _ -> 0)`, is textually the same as the two exact arms of the extracted `Z.to_nat`, so the suite checks instead that these two arms are its only occurrences. A stub that became reachable would have to be replaced by an exact realization.
 
 ### 2.4 Trusted
 

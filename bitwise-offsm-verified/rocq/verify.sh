@@ -4,7 +4,11 @@
 # read-only on HptmapVerified, IvalVerified, FvalVerified, OffsetmapVerified,
 # CvalueVerified, and ModelVerified.
 # Six gates; any failure exits non-zero. The source tree is only written in
-# extracted/ (gate 4) and rocq_report.json (gate 6).
+# rocq_report.json (gate 6); extracted/ is compared, never rewritten.
+# Extract.v extracts what Frama-C links (bitwise_offsm_rocq: the values a
+# Frama-C file names); ExtractDiff.v extracts what the differential harness
+# links (bitwise_offsm_diff_rocq: those and the operations no Frama-C file
+# names), under the same directives.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,6 +39,7 @@ ROCQ_FILES=(
   BitwiseCompCertBridge.v
   NegativeWitnesses.v
   Extract.v
+  ExtractDiff.v
 )
 
 WORK_DIR="$(mktemp -d)"
@@ -43,9 +48,12 @@ BUILD_LOG="$(mktemp)"
 TMP_COMPILE="$(mktemp -d)"
 HOLES_JSON="$(mktemp)"
 ASSUMP_JSON="$(mktemp)"
+EXTRACT_JSON="$(mktemp)"
+PARITY_JSON="$(mktemp)"
 SIG_OUT="$(mktemp)"
 cleanup() {
-  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$HOLES_JSON" "$ASSUMP_JSON" "$SIG_OUT"
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$HOLES_JSON" "$ASSUMP_JSON" \
+    "$EXTRACT_JSON" "$PARITY_JSON" "$SIG_OUT"
 }
 trap cleanup EXIT
 
@@ -121,7 +129,7 @@ copy_theory_no_extract() {
   for f in "$src"/*.v; do
     local base
     base="$(basename "$f")"
-    if [ "$base" != "Extract.v" ]; then
+    if [ "$base" != "Extract.v" ] && [ "$base" != "ExtractDiff.v" ]; then
       cp -f "$f" "$dst/$base"
     fi
   done
@@ -194,7 +202,9 @@ if dups:
 
 theorems = []
 for fname in rocq_files:
-    if fname == "Extract.v":
+    # The two extraction files state no theorem (checked below and in gate 4); ExtractDiff.v
+    # is outside the axiom audit, which Extract.v carries.
+    if fname in ("Extract.v", "ExtractDiff.v"):
         continue
     text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
     mod = fname[:-2]
@@ -342,21 +352,44 @@ print(
 )
 PY
 
-echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / assert false / == / mutable refs..."
+echo "[4/6] Checking the fresh extractions: zero Obj.magic / assert false / == / mutable refs, identical to extracted/, Extract.v/ExtractDiff.v parity..."
+# Extract.v extracts what Frama-C links (bitwise_offsm_rocq); ExtractDiff.v extracts what the
+# differential harness links (bitwise_offsm_diff_rocq): the same values and the operations no
+# Frama-C file names.
 EXTRACTED_ML="$(find "$BUILD_DIR/default" -name bitwise_offsm_rocq.ml | head -n 1)"
-if [ -z "$EXTRACTED_ML" ] || [ ! -f "${EXTRACTED_ML%.ml}.mli" ]; then
-  echo "ERROR: extraction did not produce bitwise_offsm_rocq.ml/.mli"
-  exit 1
-fi
-python3 - "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" <<'PY'
-import pathlib, re, sys
+EXTRACTED_DIFF_ML="$(find "$BUILD_DIR/default" -name bitwise_offsm_diff_rocq.ml | head -n 1)"
+for fresh in "$EXTRACTED_ML" "$EXTRACTED_DIFF_ML"; do
+  if [ -z "$fresh" ] || [ ! -f "${fresh%.ml}.mli" ]; then
+    echo "ERROR: extraction did not produce bitwise_offsm_rocq.ml/.mli and bitwise_offsm_diff_rocq.ml/.mli"
+    exit 1
+  fi
+done
+python3 - "$EXTRACT_JSON" "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" \
+  "$EXTRACTED_DIFF_ML" "${EXTRACTED_DIFF_ML%.ml}.mli" <<'PY'
+import hashlib, json, pathlib, re, sys
 
-for src_s, dst_s in [
-    (sys.argv[1], "extracted/bitwise_offsm_rocq.ml"),
-    (sys.argv[2], "extracted/bitwise_offsm_rocq.mli"),
-]:
-    text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
-    pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
+EXPECTED = (
+    "bitwise_offsm_rocq.ml",
+    "bitwise_offsm_rocq.mli",
+    "bitwise_offsm_diff_rocq.ml",
+    "bitwise_offsm_diff_rocq.mli",
+)
+sha = {}
+for src_s, name in zip(sys.argv[2:6], EXPECTED):
+    dst_s = f"extracted/{name}"
+    if pathlib.Path(src_s).name != name:
+        sys.exit(f"ERROR: fresh extraction {src_s} is not {name}")
+    fresh = pathlib.Path(src_s).read_bytes()
+    dst = pathlib.Path(dst_s)
+    if not dst.is_file():
+        sys.exit(f"ERROR: committed file {dst_s} is missing")
+    committed = dst.read_bytes()
+    if bytes([13]) in fresh or bytes([13]) in committed:
+        sys.exit(f"ERROR: CR byte in {dst_s} (fresh or committed)")
+    if fresh != committed:
+        sys.exit(f"ERROR: the fresh extraction differs from the committed {dst_s} "
+                 f"({len(fresh)} bytes against {len(committed)})")
+    text = fresh.decode("utf-8")
     if "Obj.magic" in text:
         sys.exit(f"ERROR: Found Obj.magic in {dst_s}")
     if dst_s.endswith(".ml"):
@@ -366,18 +399,125 @@ for src_s, dst_s in [
             sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
         if re.search(r"\bref\b|:=|\bmutable\b", text):
             sys.exit(f"ERROR: Found mutable state in {dst_s}")
-print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/bitwise_offsm_rocq.{ml,mli} (LF).")
+    sha[dst_s] = hashlib.sha256(fresh).hexdigest()
+extras = sorted(p.name for p in pathlib.Path("extracted").iterdir() if p.name not in EXPECTED)
+if extras:
+    sys.exit(f"ERROR: unexpected files in extracted/: {extras}")
+pathlib.Path(sys.argv[1]).write_text(json.dumps(sha) + chr(10), encoding="utf-8", newline=chr(10))
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs; fresh extractions "
+      "byte-identical to extracted/bitwise_offsm_rocq.{ml,mli} and extracted/bitwise_offsm_diff_rocq.{ml,mli} (LF).")
 PY
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
 
-echo "[5/6] Compiling Zarith shim + extracted OCaml + BITWISE_OFFSM_CORE signature & witness smoke tests..."
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def source(name):
+    return strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+
+def directives(name):
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", source(name))]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", source(name), re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", source("ExtractDiff.v"), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+def split_blocks(text):
+    lines = []
+    for line in text.split("\n"):
+        # A module header and its closing line are blocks of their own: two extractions of
+        # the same module (Pos, Coq_Pos, N, Coq_N, Z, Coq_Z) keep the items each needs.
+        if re.match(r"^\s*(module \w+ [=:]|struct|sig|end)\s*$", line):
+            lines += ["", line, ""]
+        else:
+            lines.append(line)
+    return [b.strip("\n") for b in "\n".join(lines).split("\n\n") if b.strip()]
+
+# Every block of the core module appears verbatim in the diff module: the code Frama-C links is
+# the code the differential harness runs.
+shared = {}
+for ext in ("ml", "mli"):
+    core = split_blocks(pathlib.Path(f"extracted/bitwise_offsm_rocq.{ext}").read_text(encoding="utf-8"))
+    diff = set(split_blocks(pathlib.Path(f"extracted/bitwise_offsm_diff_rocq.{ext}").read_text(encoding="utf-8")))
+    missing = [b.splitlines()[0] for b in core if b not in diff]
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of bitwise_offsm_rocq.{ext} are not in "
+                 f"bitwise_offsm_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+
+QUALID = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)*")
+
+def roots(name):
+    # The roots are everything after the file name of the one Extraction command, up to its
+    # final period: qualified names such as HptTree.pt_find or BitwiseOffsmApi.api_ov_top.
+    text = source(name)
+    found = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    if len(found) != 1:
+        sys.exit(f"ERROR: {name} must hold exactly one Extraction command")
+    body = text[text.index(found[0]) + len(found[0]):].strip()
+    if not body.endswith("."):
+        sys.exit(f"ERROR: the Extraction command of {name} must end the file")
+    names = body[:-1].split()
+    bad = [r for r in names if not QUALID.fullmatch(r)]
+    if bad:
+        sys.exit(f"ERROR: {name} names roots that are not qualified identifiers: {bad}")
+    if len(set(names)) != len(names):
+        sys.exit(f"ERROR: duplicate root in {name}")
+    return names
+
+core_roots, diff_roots = roots("Extract.v"), roots("ExtractDiff.v")
+# The harness module names every root of the module Frama-C links.
+not_in_diff = [r for r in core_roots if r not in diff_roots]
+if not_in_diff:
+    sys.exit(f"ERROR: roots of Extract.v that are not roots of ExtractDiff.v: {not_in_diff}")
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_roots": core_roots,
+    "diff_roots": diff_roots,
+    "core_operations": len(core_roots),
+    "diff_operations": len(diff_roots),
+    "diff_api_operations": sum(1 for r in diff_roots if r.startswith("BitwiseOffsmApi.api_")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of bitwise_offsm_rocq found verbatim in "
+      f"bitwise_offsm_diff_rocq; {len(core_roots)} roots in Extract.v, all among the {len(diff_roots)} "
+      "of ExtractDiff.v.")
+PARITY
+
+echo "[5/6] Compiling Zarith shim + both extractions + BITWISE_OFFSM_CORE / BITWISE_OFFSM_DIFF signatures & witness smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
-cp -f extracted/bitwise_offsm_rocq.ml "$TMP_COMPILE/bitwise_offsm_rocq.ml"
-cp -f extracted/bitwise_offsm_rocq.mli "$TMP_COMPILE/bitwise_offsm_rocq.mli"
+cp -f "$EXTRACTED_ML" "$TMP_COMPILE/bitwise_offsm_rocq.ml"
+cp -f "${EXTRACTED_ML%.ml}.mli" "$TMP_COMPILE/bitwise_offsm_rocq.mli"
+cp -f "$EXTRACTED_DIFF_ML" "$TMP_COMPILE/bitwise_offsm_diff_rocq.ml"
+cp -f "${EXTRACTED_DIFF_ML%.ml}.mli" "$TMP_COMPILE/bitwise_offsm_diff_rocq.mli"
 
-python3 - "$TMP_COMPILE/sig_check.ml" extracted/bitwise_offsm_rocq.mli <<'PY'
-import pathlib, re, sys
+python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/bitwise_offsm_diff_rocq.mli" BitwiseOffsmApi.v \
+  "$TMP_COMPILE/bitwise_offsm_rocq.mli" "$PARITY_JSON" <<'PY'
+import json, pathlib, re, sys
 
-SIGNATURE = r"""module type BITWISE_OFFSM_CORE = sig
+# What the differential harness links (Bitwise_offsm_diff_rocq, ExtractDiff.v): every api_*
+# definition of BitwiseOffsmApi.v, with its type.
+SIGNATURE = r"""module type BITWISE_OFFSM_DIFF = sig
   (* Offsm_value: 33 operations *)
     val api_ov_default : Zarith_shim.z -> B.offsetmap
     val api_ov_inject : Zarith_shim.z -> B.v_or_uninit -> B.offsetmap
@@ -444,13 +584,103 @@ SIGNATURE = r"""module type BITWISE_OFFSM_CORE = sig
     val api_ov_reduced_shift_upstream : bool -> B.scalar_type -> B.bw_binop -> B.prod_val -> B.prod_val -> B.cval -> B.prod_val
     val api_bw_store_top_size_upstream : B.model_env -> bool -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state option
     val api_bw_store_size0_garbled_upstream : B.model_env -> bool -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state
+  (* Frama-C-facing compositions: 2 operations *)
+    val api_ov_join_fast : (B.offsm_or_top -> B.offsm_or_top -> bool) -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_narrow_fast : (B.offsm_or_top -> B.offsm_or_top -> bool) -> bool -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top B.or_bottom
   (* Single source of truth for exported count *)
     val api_exported_ops : Zarith_shim.z
 end
 """
 
+# What Frama-C links: the 55 values of Bitwise_offsm_rocq that a Frama-C file names (the
+# verified-bitwise adapter, dropin-integration/eva_plugins/verified_bitwise/verified_bitwise.ml,
+# and Eva's offsm_domain.ml and offsm_value.ml), with the types of the extracted interface.
+CORE_SIGNATURE = r"""module type BITWISE_OFFSM_CORE = sig
+  open Bitwise_offsm_rocq
+  val pt_find : Zarith_shim.z -> 'a1 ptree -> 'a1 option
+  val pt_empty : 'a1 ptree
+  val pt_add : Zarith_shim.z -> 'a1 -> 'a1 ptree -> 'a1 ptree
+  val pt_to_list : 'a1 ptree -> (Zarith_shim.z * 'a1) list
+  val ps_empty : pset
+  val ps_add : Zarith_shim.z -> pset -> pset
+  val mk_v_int : Zarith_shim.z option -> Zarith_shim.z option -> Zarith_shim.z -> Zarith_shim.z -> v_scalar
+  val vou_top : v_or_uninit
+  val vou_is_isotropic : v_or_uninit -> bool
+  val mk_norm_slice : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> v_or_uninit -> slice
+  val slice_restrict : slice -> Zarith_shim.z -> Zarith_shim.z -> slice
+  val om_size : offsetmap -> Zarith_shim.z
+  val om_create_isotropic : Zarith_shim.z -> v_or_uninit -> offsetmap
+  val top : itv
+  val flt32_to_bits : flt -> Zarith_shim.z
+  val flt32_of_bits : Zarith_shim.z -> flt
+  val flt64_to_bits : flt -> Zarith_shim.z
+  val flt64_of_bits : Zarith_shim.z -> flt
+  val ov_map2 : (slice -> slice -> slice) -> offsetmap -> offsetmap -> offsetmap option
+  val ov_sign_bit : bool -> Zarith_shim.z -> offsetmap -> v_or_uninit
+  val ov_signed_default : bool -> Zarith_shim.z -> Zarith_shim.z -> offsetmap -> offsetmap
+  val bw_join_hc :
+    (offsetmap ptree -> offsetmap ptree) -> (offsetmap ptree -> offsetmap ptree -> bool) ->
+    (offsetmap -> offsetmap -> bool) -> model_env -> bw_state -> bw_state -> bw_state
+  val bw_widen_hc :
+    (offsetmap ptree -> offsetmap ptree) -> (offsetmap ptree -> offsetmap ptree -> bool) ->
+    (offsetmap -> offsetmap -> bool) -> model_env -> bw_state -> bw_state -> bw_state
+  val bw_is_included_hc :
+    (offsetmap ptree -> offsetmap ptree -> bool) -> (offsetmap -> offsetmap -> bool) -> model_env ->
+    bw_state -> bw_state -> bool
+  val bw_kill_hc : (offsetmap ptree -> offsetmap ptree) -> model_env -> bool -> location -> bw_state -> bw_state
+  val bw_filter_shape_hc : (offsetmap ptree -> offsetmap ptree) -> pset -> bw_state -> bw_state
+  val bw_enter_scope_hc : (offsetmap ptree -> offsetmap ptree) -> base_id0 list -> bw_state -> bw_state
+  val bw_leave_scope_hc : (offsetmap ptree -> offsetmap ptree) -> base_id0 list -> bw_state -> bw_state
+  val bw_cexp_inject_int : Zarith_shim.z -> Zarith_shim.z -> offsm_or_top
+  val bw_cexp_forward_cast :
+    bool -> scalar_type option -> scalar_type option -> bool -> offsm_or_top -> offsm_or_top
+  val bw_cexp_reduced_unop_plan :
+    bool -> scalar_type -> bw_unop -> cval -> bool -> Zarith_shim.z option -> Zarith_shim.z option ->
+    offsm_or_top -> bw_unop_plan
+  val bw_cexp_reduced_binop_prep :
+    scalar_type -> bw_binop -> cval -> cval -> Zarith_shim.z option -> Zarith_shim.z option ->
+    Zarith_shim.z option -> Zarith_shim.z option -> offsm_or_top -> offsm_or_top -> offsm_or_top * offsm_or_top
+  val bw_cexp_reduced_binop_finish :
+    bool -> scalar_type -> bw_binop -> cval -> cval -> cval -> offsm_or_top -> offsm_or_top -> bw_binop_finish
+  val bw_cexp_rewrap_integer : bool -> Zarith_shim.z -> bool -> cval -> offsm_or_top -> cval option
+  val bw_cexp_reduced_cast_finish :
+    bool -> scalar_type option -> scalar_type option -> bool -> cval -> cval -> offsm_or_top -> offsm_or_top ->
+    bw_cast_finish
+  val bw_cexp_store_loc_hc :
+    (offsetmap ptree -> offsetmap ptree) -> model_env -> bool -> bool -> location -> offsm_or_top -> bw_state ->
+    bw_state
+  val bw_cexp_is_empty_or_top : bw_state -> bool
+  val bw_cexp_extract_lval_fold :
+    model_env -> bool -> bool -> bool -> bool -> bw_state -> location list -> offsm_or_top option
+  val bw_cexp_overwrite_hc :
+    (offsetmap ptree -> offsetmap ptree) -> (offsetmap ptree -> offsetmap ptree -> bool) -> pset -> bw_state ->
+    bw_state -> bw_state
+  val bw_cmp_offsm : offsetmap -> offsetmap -> int
+  val bw_cmp_offsm_or_top : offsm_or_top -> offsm_or_top -> int
+  val bw_hash_offsm : offsetmap -> Zarith_shim.z
+  val bw_hash_offsm_or_top : offsm_or_top -> Zarith_shim.z
+  val api_ov_inject : Zarith_shim.z -> v_or_uninit -> offsetmap
+  val api_ov_read_bit : bool -> offsetmap -> Zarith_shim.z -> bit_info
+  val api_ov_top : offsm_or_top
+  val api_ov_is_included : offsm_or_top -> offsm_or_top -> bool
+  val api_ov_forward_unop : bw_unop -> offsm_or_top -> offsm_or_top
+  val api_ov_forward_binop : bool -> bw_binop -> offsm_or_top -> offsm_or_top -> offsm_or_top
+  val api_bw_bottom : bw_state
+  val api_bw_top : bw_state
+  val api_bw_empty : bw_state
+  val api_bw_store : model_env -> bool -> bool -> location -> offsm_or_top -> bw_state -> bw_state
+  val api_ov_join_fast : (offsm_or_top -> offsm_or_top -> bool) -> offsm_or_top -> offsm_or_top -> offsm_or_top
+  val api_ov_narrow_fast :
+    (offsm_or_top -> offsm_or_top -> bool) -> bool -> offsm_or_top -> offsm_or_top -> offsm_or_top or_bottom
+end
+"""
+
 SMOKE = r"""
-module Check : BITWISE_OFFSM_CORE = B
+(* What the differential harness links: the api_* values of ExtractDiff.v. *)
+module Check : BITWISE_OFFSM_DIFF = B
+
+(* What Frama-C links: the 55 values of Extract.v. *)
+module Core_check : BITWISE_OFFSM_CORE = Bitwise_offsm_rocq
 
 let zi = Z.of_int
 let null_info = { B.bi_kind = B.BKNull; bi_validity = B.VInvalid; bi_read_only = false }
@@ -524,37 +754,85 @@ let () =
    | B.O o_1 -> assert (Check.api_ov_read_bit true o_1 Z.zero = B.BitZero)
    | B.Top -> assert false);
 
+  (* 10. equal-value shortcuts: a test that holds answers the first value, otherwise join and narrow *)
+  let oa = B.O o8 and ob = B.O o16 in
+  assert (Check.api_ov_join_fast (fun _ _ -> true) oa ob = oa);
+  assert (Check.api_ov_join_fast (fun _ _ -> false) oa ob = Check.api_ov_join oa ob);
+  assert (Check.api_ov_narrow_fast (fun _ _ -> true) true oa ob = B.Value oa);
+  assert (Check.api_ov_narrow_fast (fun _ _ -> false) true oa ob = Check.api_ov_narrow true oa ob);
+
+  ignore Core_check.api_bw_empty;
   let n = Z.to_int Check.api_exported_ops in
   assert (n = __API_VALS__ - 1);
   Printf.printf "API_EXPORTED_OPS=%d\n" n;
-  print_endline "OCaml BITWISE_OFFSM_CORE signature + witness smoke checks passed."
+  Printf.printf "FRAMA_C_FACING_OPS=%d\n" __CORE_VALS__;
+  print_endline "OCaml BITWISE_OFFSM_CORE and BITWISE_OFFSM_DIFF signatures + witness smoke checks passed."
 """
 
+VAL = r"^\s*val\s+([a-z_][A-Za-z0-9_']*)\s*:"
 sig_names = re.findall(r"^\s*val\s+(api_\w+)\s*:", SIGNATURE, re.M)
 mli = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 mli_names = re.findall(r"^val\s+(api_\w+)\s*:", mli, re.M)
+api_v = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+def_names = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", api_v, re.M)
 if len(set(sig_names)) != len(sig_names):
-    sys.exit("ERROR: duplicate api_* value in BITWISE_OFFSM_CORE")
+    sys.exit("ERROR: duplicate api_* value in BITWISE_OFFSM_DIFF")
+if len(set(mli_names)) != len(mli_names):
+    sys.exit("ERROR: duplicate api_* value in the extracted interface of bitwise_offsm_diff_rocq")
 if set(sig_names) != set(mli_names):
     sys.exit(
-        "ERROR: BITWISE_OFFSM_CORE drifted from extracted interface: "
+        "ERROR: BITWISE_OFFSM_DIFF drifted from the extracted interface of bitwise_offsm_diff_rocq: "
         f"missing {sorted(set(mli_names) - set(sig_names))}, "
         f"extra {sorted(set(sig_names) - set(mli_names))}"
     )
-code = "module B = Bitwise_offsm_rocq" + chr(10) + chr(10) + SIGNATURE + SMOKE.replace("__API_VALS__", str(len(sig_names)))
+if set(def_names) != set(sig_names) or len(def_names) != len(sig_names):
+    sys.exit(
+        "ERROR: the api_* definitions of BitwiseOffsmApi.v differ from BITWISE_OFFSM_DIFF: "
+        f"{sorted(set(def_names) ^ set(sig_names))}"
+    )
+
+# Every root of ExtractDiff.v is a value of the diff module (extraction keeps the last component
+# of a qualified name).
+parity = json.loads(pathlib.Path(sys.argv[5]).read_text(encoding="utf-8"))
+diff_vals = set(re.findall(VAL, mli, re.M))
+absent = sorted(r for r in parity["diff_roots"] if r.rsplit(".", 1)[-1] not in diff_vals)
+if absent:
+    sys.exit(f"ERROR: the extracted bitwise_offsm_diff_rocq.mli does not declare the roots {absent}")
+
+# BITWISE_OFFSM_CORE names exactly the roots of Extract.v, and the core interface declares each of them.
+core_names = re.findall(VAL, CORE_SIGNATURE, re.M)
+expected = [r.rsplit(".", 1)[-1] for r in parity["core_roots"]]
+if sorted(core_names) != sorted(expected) or len(set(core_names)) != len(core_names):
+    sys.exit(
+        "ERROR: BITWISE_OFFSM_CORE and the roots of Extract.v differ: "
+        f"{sorted(set(core_names) ^ set(expected))}"
+    )
+core_mli = pathlib.Path(sys.argv[4]).read_text(encoding="utf-8")
+absent = sorted(set(core_names) - set(re.findall(VAL, core_mli, re.M)))
+if absent:
+    sys.exit(f"ERROR: the extracted bitwise_offsm_rocq.mli does not declare {absent}")
+
+code = (
+    "module B = Bitwise_offsm_diff_rocq" + chr(10) + chr(10) + SIGNATURE + CORE_SIGNATURE
+    + SMOKE.replace("__API_VALS__", str(len(sig_names))).replace("__CORE_VALS__", str(len(core_names)))
+)
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
-print(f"  BITWISE_OFFSM_CORE declares {len(sig_names)} api_* values (= extracted interface).")
+print(f"  BITWISE_OFFSM_DIFF declares {len(sig_names)} api_* values (= BitwiseOffsmApi.v = "
+      f"bitwise_offsm_diff_rocq.mli); the {len(parity['diff_roots'])} roots of ExtractDiff.v are values of "
+      f"bitwise_offsm_diff_rocq; BITWISE_OFFSM_CORE declares the {len(core_names)} roots of Extract.v.")
 PY
 
 (
   cd "$TMP_COMPILE"
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml bitwise_offsm_rocq.mli bitwise_offsm_rocq.ml sig_check.ml -o sig_check
+    zarith_shim.ml bitwise_offsm_rocq.mli bitwise_offsm_rocq.ml \
+    bitwise_offsm_diff_rocq.mli bitwise_offsm_diff_rocq.ml sig_check.ml -o sig_check
   ./sig_check
 ) | tee "$SIG_OUT"
 
 echo "[6/6] Writing rocq_report.json..."
-python3 - "$BUILD_SECONDS" "$HOLES_JSON" "$ASSUMP_JSON" "$SIG_OUT" "${ROCQ_FILES[@]}" <<'PY'
+python3 - "$BUILD_SECONDS" "$HOLES_JSON" "$ASSUMP_JSON" "$SIG_OUT" "$EXTRACT_JSON" "$PARITY_JSON" \
+  "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 def strip_coq_comments(text: str) -> str:
@@ -581,12 +859,24 @@ build_seconds = float(sys.argv[1])
 holes = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
 assump = json.loads(pathlib.Path(sys.argv[3]).read_text(encoding="utf-8"))
 sig_out = pathlib.Path(sys.argv[4]).read_text(encoding="utf-8")
-rocq_files = sys.argv[5:]
+extract_sha = json.loads(pathlib.Path(sys.argv[5]).read_text(encoding="utf-8"))
+parity = json.loads(pathlib.Path(sys.argv[6]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[7:]
 
 m = re.search(r"^API_EXPORTED_OPS=(\d+)$", sig_out, re.M)
-if not m:
-    sys.exit("ERROR: sig_check did not report api_exported_ops")
-exported_ops = int(m.group(1))
+if not m or "smoke checks passed" not in sig_out:
+    sys.exit("ERROR: sig_check did not report api_exported_ops and a passed smoke test")
+# api_exported_ops counts the api_* roots of ExtractDiff.v other than itself. The exported
+# operations are all the roots of ExtractDiff.v, which name every root of Extract.v (gate 4):
+# tools/ledger counts the distinct roots of every Extraction command.
+api_exported = int(m.group(1))
+if api_exported != parity["diff_api_operations"] - 1:
+    sys.exit(f"ERROR: api_exported_ops is {api_exported}, ExtractDiff.v has "
+             f"{parity['diff_api_operations']} BitwiseOffsmApi roots (api_exported_ops included)")
+exported_ops = parity["diff_operations"]
+fm = re.search(r"^FRAMA_C_FACING_OPS=(\d+)$", sig_out, re.M)
+if not fm or int(fm.group(1)) != parity["core_operations"]:
+    sys.exit("ERROR: sig_check did not check the roots of Extract.v against BITWISE_OFFSM_CORE")
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -600,7 +890,13 @@ for fname in rocq_files:
     theorems_by_file[fname] = len(re.findall(r"^\s*Theorem\s+", text, re.M))
     lemmas_by_file[fname] = len(re.findall(r"^\s*Lemma\s+", text, re.M))
 
-ocaml_files = ["zarith_shim.ml", "extracted/bitwise_offsm_rocq.ml", "extracted/bitwise_offsm_rocq.mli"]
+ocaml_files = [
+    "zarith_shim.ml",
+    "extracted/bitwise_offsm_rocq.ml",
+    "extracted/bitwise_offsm_rocq.mli",
+    "extracted/bitwise_offsm_diff_rocq.ml",
+    "extracted/bitwise_offsm_diff_rocq.mli",
+]
 ocaml_loc = {f: len(pathlib.Path(f).read_text(encoding="utf-8").splitlines()) for f in ocaml_files}
 
 rocq_ver = subprocess.check_output(["rocq", "-v"], text=True).splitlines()[0].strip()
@@ -673,7 +969,10 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
+    "extraction_identical_to_committed": True,
+    "extracted_sha256": extract_sha,
     "exported_operations_count": exported_ops,
+    "api_exported_ops": api_exported,
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
@@ -709,9 +1008,17 @@ report = {
     },
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
+    "smoke_test_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/bitwise_offsm_rocq.ml",
         "extracted/bitwise_offsm_rocq.mli",
+        "extracted/bitwise_offsm_diff_rocq.ml",
+        "extracted/bitwise_offsm_diff_rocq.mli",
         "zarith_shim.ml",
     ],
 }

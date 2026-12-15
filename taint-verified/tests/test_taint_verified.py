@@ -30,7 +30,12 @@ CORE_V_FILES: tuple[str, ...] = (
     "TaintCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
 )
+
+# The two extraction files: Extract.v (axiom audit, and the module Frama-C links) and ExtractDiff.v (the
+# module the differential harness links). Neither states a theorem.
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
 
 REQUIRED_TAINT_OPS: tuple[str, ...] = (
     # Taint lattice (5)
@@ -182,7 +187,68 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_mt_apply_auto_taint_hc",
     "api_eval_taint_pred_hc",
     "api_reduce_taint_pred_hc",
+    # Frama-C-facing compositions (3): the transfers of the adapter, whose case is an option
+    "api_mt_assign_hc_opt",
+    "api_mt_assume_hc_opt",
+    "api_mt_logic_assign_deps_hc_opt",
 )
+
+# The roots of rocq/Extract.v, extracted to taint_core_rocq.ml: the 42 values of the extracted module that a
+# Frama-C file names (dropin-integration/eva_plugins/verified_taint/verified_taint.ml with the overlay of
+# dropin-integration/engine_patch/verified-taint-overlay.patch, the engine hooks of
+# dropin-integration/engine_patch/verified-engine.patch, and the glue probe
+# dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/v4_v6_engine_glue_probe.ml, which the assessment of
+# the verified fork compiles). insert_itv is IntIntervals.insert_itv (OffsetmapVerified).
+# rocq/ExtractDiff.v extracts taint_diff_rocq.ml under the same directives: its 145 roots are
+# IntIntervals.insert_itv, the 143 operations of REQUIRED_TAINT_OPS that the differential harness runs and
+# api_exported_ops, so every root of Extract.v is one of them.
+FRAMA_C_FACING_VALUES: tuple[str, ...] = (
+    "insert_itv",
+    "api_z_bottom",
+    "api_z_top",
+    "api_z_inject",
+    "api_zone_memb",
+    "api_ss_empty",
+    "api_ts_empty",
+    "api_ts_intersects",
+    "api_ts_filter_memexec",
+    "api_ts_reuse_memexec",
+    "api_mt_empty",
+    "api_mt_top",
+    "api_mt_relate",
+    "api_memexec_extend_bases",
+    "api_partitions_must_merge",
+    "api_tz_add_hc",
+    "api_tz_to_list",
+    "api_ss_elements",
+    "api_mt_all_assumes",
+    "api_mt_bindings",
+    "api_mt_join_hc",
+    "api_mt_widen_hc",
+    "api_mt_narrow_hc",
+    "api_mt_is_included_hc",
+    "api_mt_filter_hc",
+    "api_mt_reuse_hc",
+    "api_mt_start_call_hc",
+    "api_mt_finalize_call_hc",
+    "api_mt_start_recursive_call_hc",
+    "api_mt_finalize_recursive_call_hc",
+    "api_mt_enter_scope_hc",
+    "api_mt_leave_scope_hc",
+    "api_mt_acsl_taint_hc",
+    "api_mt_assign_interference_hc",
+    "api_mt_assume_interference_hc",
+    "api_join_auto_target",
+    "api_mt_apply_auto_taint_hc",
+    "api_eval_taint_pred_hc",
+    "api_reduce_taint_pred_hc",
+    "api_mt_assign_hc_opt",
+    "api_mt_assume_hc_opt",
+    "api_mt_logic_assign_deps_hc_opt",
+)
+
+EXTRACTED_MODULES: tuple[str, ...] = ("taint_core_rocq", "taint_diff_rocq")
+EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
 
 CONFIRMED_DEFECT_ISSUES: tuple[int, ...] = (33, 34, 43, 44, 45, 46, 47, 48)
 
@@ -256,8 +322,7 @@ def test_required_files_exist() -> None:
         ROCQ_DIR / "verify.sh",
         ROCQ_DIR / "rocq_report.json",
         ROCQ_DIR / "zarith_shim.ml",
-        ROCQ_DIR / "extracted" / "taint_core_rocq.ml",
-        ROCQ_DIR / "extracted" / "taint_core_rocq.mli",
+        *(ROCQ_DIR / "extracted" / name for name in EXTRACTED_FILES),
         DIFF_DIR / "c99_taint_oracle.c",
         DIFF_DIR / "diff_probe.ml",
         DIFF_DIR / "run_diff.sh",
@@ -268,6 +333,10 @@ def test_required_files_exist() -> None:
         expected.append(ROCQ_DIR / name)
     for path in expected:
         assert path.is_file(), f"Missing required file: {path}"
+    on_disk = sorted(p.name for p in ROCQ_DIR.glob("*.v"))
+    assert on_disk == sorted(CORE_V_FILES), f"Unexpected .v file set: {on_disk}"
+    extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
+    assert extracted == sorted(EXTRACTED_FILES), f"Unexpected files in extracted/: {extracted}"
 
 
 @pytest.mark.unit
@@ -331,24 +400,86 @@ def test_rocq_source_hygiene_and_compcert_imports() -> None:
 
 
 @pytest.mark.unit
-def test_extraction_hygiene_and_api_ops() -> None:
-    ml_path = ROCQ_DIR / "extracted" / "taint_core_rocq.ml"
-    mli_path = ROCQ_DIR / "extracted" / "taint_core_rocq.mli"
+@pytest.mark.parametrize("module", EXTRACTED_MODULES)
+def test_extraction_hygiene(module: str) -> None:
+    ml_path = ROCQ_DIR / "extracted" / f"{module}.ml"
+    mli_path = ROCQ_DIR / "extracted" / f"{module}.mli"
     ml_stripped = _strip_ocaml_comments(ml_path.read_text(encoding="utf-8"))
-    mli_text = mli_path.read_text(encoding="utf-8")
+    mli_stripped = _strip_ocaml_comments(mli_path.read_text(encoding="utf-8"))
 
     assert "Obj.magic" not in ml_stripped
+    assert "Obj.magic" not in mli_stripped
     assert "assert false" not in ml_stripped
     assert "==" not in ml_stripped
     assert "ref " not in ml_stripped
     assert ":=" not in ml_stripped
     assert "mutable " not in ml_stripped
 
+
+@pytest.mark.unit
+def test_diff_module_exports_every_api_operation() -> None:
+    """taint_diff_rocq, which the differential harness links, declares every operation of TaintApi.v."""
+    mli_text = (ROCQ_DIR / "extracted" / "taint_diff_rocq.mli").read_text(encoding="utf-8")
     exported = set(re.findall(r"^val (api_[A-Za-z0-9_]+)\b", mli_text, flags=re.MULTILINE))
     assert "api_exported_ops" in exported
     exported.discard("api_exported_ops")
     expected = set(REQUIRED_TAINT_OPS)
     assert exported == expected, f"Mismatch: missing={expected - exported}, extra={exported - expected}"
+
+
+def _rocq_source(name: str) -> str:
+    return _strip_ocaml_comments((ROCQ_DIR / name).read_text(encoding="utf-8"))
+
+
+def _extraction_roots(name: str) -> list[str]:
+    """The roots of the Extraction command that ends a .v file (qualified names included)."""
+    text = _rocq_source(name)
+    commands = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    assert len(commands) == 1, f"{name}: exactly one Extraction command expected"
+    body = text[text.index(commands[0]) + len(commands[0]) :].strip()
+    assert body.endswith("."), f"{name}: the Extraction command must end the file"
+    return body[:-1].split()
+
+
+def _extraction_directives(name: str) -> list[str]:
+    sentences = [" ".join(x.split()) for x in re.split(r"\.\s*\n", _rocq_source(name))]
+    return [x for x in sentences if x.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots("Extract.v")
+    diff = _extraction_roots("ExtractDiff.v")
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 42
+    assert len(diff) == len(set(diff)) == len(REQUIRED_TAINT_OPS) + 2 == 145
+    # insert_itv is IntIntervals.insert_itv; every other Frama-C-facing value is a TaintApi operation that the
+    # harness module extracts too.
+    assert [name for name in FRAMA_C_FACING_VALUES if not name.startswith("api_")] == ["insert_itv"]
+    assert core == [
+        "IntIntervals.insert_itv" if name == "insert_itv" else f"TaintApi.{name}" for name in FRAMA_C_FACING_VALUES
+    ]
+    assert diff == [
+        "IntIntervals.insert_itv",
+        *(f"TaintApi.{op}" for op in REQUIRED_TAINT_OPS),
+        "TaintApi.api_exported_ops",
+    ]
+    # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
+    assert set(core) <= set(diff)
+
+    # The core interface declares every Frama-C-facing value, and api_exported_ops is not extracted there.
+    core_mli = (ROCQ_DIR / "extracted" / "taint_core_rocq.mli").read_text(encoding="utf-8")
+    declared = set(re.findall(r"^val ([a-z_][A-Za-z0-9_']*)\s*:", core_mli, re.M))
+    assert not set(FRAMA_C_FACING_VALUES) - declared, sorted(set(FRAMA_C_FACING_VALUES) - declared)
+    assert "api_exported_ops" not in declared
+
+    # Both files state the same extraction directives (verify.sh gate 4 checks it on the build too), and the
+    # axiom audit is in Extract.v only.
+    assert _extraction_directives("Extract.v") and _extraction_directives("Extract.v") == _extraction_directives(
+        "ExtractDiff.v"
+    )
+    for name in EXTRACTION_V_FILES:
+        assert not re.search(r"^\s*(Theorem|Lemma)\s", _rocq_source(name), re.M), f"{name} must not state theorems"
+    assert "Print Assumptions" not in _rocq_source("ExtractDiff.v"), "the axiom audit belongs to Extract.v"
 
 
 OPERATION_CHECK_KINDS = (
@@ -534,7 +665,20 @@ def test_rocq_report_passes_six_gates() -> None:
     assert all(status == "refuted" for status in rep["negative_witnesses"].values())
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
     assert rep["compcert_bridge"]["bridge_theorem_count"] >= 25
-    assert rep["exported_operations_count"] == len(REQUIRED_TAINT_OPS) + 1
+    # The roots of ExtractDiff.v: the 143 operations, api_exported_ops and IntIntervals.insert_itv.
+    assert rep["exported_operations_count"] == len(REQUIRED_TAINT_OPS) + 2 == 145
+    assert rep["diff_harness_operations"] == len(REQUIRED_TAINT_OPS) + 2 == 145
+    assert rep["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 42
+    assert rep["extraction_directives_identical"] is True
+    assert rep["extraction_directive_count"] == len(_extraction_directives("Extract.v")) > 0
+    blocks = rep["core_blocks_in_diff_module"]
+    assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
+    assert sorted(rep["extracted_files"]) == sorted(
+        [*(f"extracted/{name}" for name in EXTRACTED_FILES), "zarith_shim.ml"]
+    )
+    for rel in (*(f"extracted/{name}" for name in EXTRACTED_FILES), "zarith_shim.ml"):
+        loc = len((ROCQ_DIR / rel).read_text(encoding="utf-8").splitlines())
+        assert rep["ocaml_loc"][rel] == loc, f"OCaml LoC drift in {rel}"
     assert rep["theorems_by_file"]["TaintEngineHooks.v"] == ENGINE_HOOK_THEOREMS
 
 
@@ -564,7 +708,7 @@ def test_engine_hooks_exported_with_soundness_theorems() -> None:
     ):
         assert re.search(rf"^Theorem {thm} ", api, flags=re.MULTILINE)
         assert f"Print Assumptions TaintApi.{thm}." in extract
-    assert "Definition api_exported_ops : Z := 140." in api
+    assert "Definition api_exported_ops : Z := 143." in api
     assert "Admitted" not in hooks
 
 

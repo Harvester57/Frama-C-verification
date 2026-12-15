@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 84.141,
-  "inout_sign_build_warning_count": 1,
+  "build_time_seconds": 55.586,
+  "inout_sign_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_compcert_parameters_core": true,
@@ -28,10 +28,12 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/inout_sign_core_rocq.ml": "09b81bdcbc5b7c6da0f7b14fdfa7188da8ae2871b09246fd8771bf7f13fc0c07",
-    "extracted/inout_sign_core_rocq.mli": "0e87c7111657fa08a8c7b0a92191829e0e66844649fa7f20289f5f629eb4f86a"
+    "extracted/inout_sign_core_rocq.ml": "73e9352dd8ec4cfc6366f56a5ebee39a9e1d15e10562c8306f04484555304739",
+    "extracted/inout_sign_core_rocq.mli": "46ef121fb7ffc7fc96a7958bcdef2b1892aef013c804c75b23f9be1328470b73",
+    "extracted/inout_sign_diff_rocq.ml": "09b81bdcbc5b7c6da0f7b14fdfa7188da8ae2871b09246fd8771bf7f13fc0c07",
+    "extracted/inout_sign_diff_rocq.mli": "0e87c7111657fa08a8c7b0a92191829e0e66844649fa7f20289f5f629eb4f86a"
   },
-  "exported_operations_count": 113,
+  "exported_operations_count": 127,
   "assumptions_checked": 228,
   "closed_under_global_context_count": 197,
   "stdlib_reals_only_count": 25,
@@ -345,7 +347,8 @@
     "InoutSignApi.v": 8,
     "InoutSignCompCertBridge.v": 35,
     "NegativeWitnesses.v": 17,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "SignValue.v": 17,
@@ -356,9 +359,10 @@
     "InoutSignApi.v": 1,
     "InoutSignCompCertBridge.v": 29,
     "NegativeWitnesses.v": 2,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 5422,
+  "rocq_loc_total": 5658,
   "rocq_loc_by_file": {
     "SignValue.v": 866,
     "SimpleMemory.v": 1417,
@@ -368,12 +372,15 @@
     "InoutSignApi.v": 311,
     "InoutSignCompCertBridge.v": 684,
     "NegativeWitnesses.v": 200,
-    "Extract.v": 517
+    "Extract.v": 463,
+    "ExtractDiff.v": 290
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/inout_sign_core_rocq.ml": 3473,
-    "extracted/inout_sign_core_rocq.mli": 1099
+    "extracted/inout_sign_core_rocq.ml": 1958,
+    "extracted/inout_sign_core_rocq.mli": 666,
+    "extracted/inout_sign_diff_rocq.ml": 3473,
+    "extracted/inout_sign_diff_rocq.mli": 1099
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -573,9 +580,19 @@
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
   "smoke_test_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 111,
+  "core_blocks_in_diff_module": {
+    "ml": 436,
+    "mli": 242
+  },
+  "frama_c_facing_operations": 42,
+  "diff_harness_operations": 127,
   "extracted_files": [
     "extracted/inout_sign_core_rocq.ml",
     "extracted/inout_sign_core_rocq.mli",
+    "extracted/inout_sign_diff_rocq.ml",
+    "extracted/inout_sign_diff_rocq.mli",
     "zarith_shim.ml"
   ]
 }

@@ -19,8 +19,11 @@ REPO_ROOT = PROTO_ROOT.parent
 ROCQ_DIR = PROTO_ROOT / "rocq"
 DIFF_DIR = PROTO_ROOT / "diff"
 PLAN_DOC = REPO_ROOT / "docs" / "PLAN_SYMBOLIC_LOCS_VERIFIED.md"
-EXTRACTED_ML = ROCQ_DIR / "extracted" / "symbolic_locs_core_rocq.ml"
-EXTRACTED_MLI = ROCQ_DIR / "extracted" / "symbolic_locs_core_rocq.mli"
+
+# Extract.v extracts symbolic_locs_core_rocq (the module Frama-C links); ExtractDiff.v extracts
+# symbolic_locs_diff_rocq (the module the differential harness links), under the same directives.
+EXTRACTED_MODULES: tuple[str, ...] = ("symbolic_locs_core_rocq", "symbolic_locs_diff_rocq")
+EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
 
 SYMLOC_V_FILES: tuple[str, ...] = (
     "SymLocTypes.v",
@@ -31,7 +34,12 @@ SYMLOC_V_FILES: tuple[str, ...] = (
     "SymLocCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
 )
+
+# The two extraction files: Extract.v (axiom audit, and the module Frama-C links) and ExtractDiff.v (the
+# module the differential harness links). Neither states a theorem.
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
 
 BRIDGE_FILE = "SymLocCompCertBridge.v"
 
@@ -204,6 +212,56 @@ REQUIRED_SYMLOC_OPS: tuple[str, ...] = (
     "api_state_eqb",
     "api_state_hash",
     "api_values_sorted",
+    # 5 decisions the verified-symbolic-locs adapter took natively: join/widen shortcut, float kind of a
+    # key, extraction of an optional key, the top zone
+    "api_join_hc_fast",
+    "api_widen_hc_fast",
+    "api_expr_fkind",
+    "api_extract_opt",
+    "api_zone_top",
+)
+
+# The five SymLocTypes functions that the adapter's hash-consing tables call (key hash, value, zone and
+# bucket equality). They are roots of rocq/Extract.v and, so that every root of Extract.v is one there, of
+# rocq/ExtractDiff.v.
+CORE_TYPES_FUNCTIONS: tuple[str, ...] = ("sym_expr_hash", "aval_eqb", "zone_eqb", "klist_eqb", "bkt_eqb")
+
+# The values of the extracted module that a Frama-C file names
+# (dropin-integration/eva_plugins/verified_symbolic_locs/verified_symbolic_locs.ml): the roots of
+# rocq/Extract.v, extracted to symbolic_locs_core_rocq.ml. rocq/ExtractDiff.v extracts
+# symbolic_locs_diff_rocq.ml under the same directives: its 131 roots are the five functions of
+# CORE_TYPES_FUNCTIONS and the 126 operations of REQUIRED_SYMLOC_OPS that the differential harness runs.
+FRAMA_C_FACING_VALUES: tuple[str, ...] = (
+    *CORE_TYPES_FUNCTIONS,
+    "api_sym_expr_eqb",
+    "api_zone_bottom",
+    "api_top",
+    "api_empty",
+    "api_narrow",
+    "api_entry",
+    "api_interesting_exp",
+    "api_is_included_hc",
+    "api_update_hc",
+    "api_assume_hc",
+    "api_assign_lval_hc",
+    "api_logic_assign_dispatch_hc",
+    "api_enter_scope_hc",
+    "api_leave_scope_hc",
+    "api_overwrite_hc",
+    "api_start_call_hc",
+    "api_finalize_call_hc",
+    "api_filter_hc",
+    "api_reuse_hc",
+    "api_lower_cexp_tagged",
+    "api_lower_cexp",
+    "api_lower_clval",
+    "api_zone_of_bit_entries",
+    "api_values_sorted",
+    "api_join_hc_fast",
+    "api_widen_hc_fast",
+    "api_expr_fkind",
+    "api_extract_opt",
+    "api_zone_top",
 )
 
 UPSTREAM_VARIANT_OPS: tuple[str, ...] = (
@@ -409,9 +467,19 @@ def _load_diff_report() -> dict[str, Any]:
     return data
 
 
-def _mli_api_values() -> list[str]:
-    mli = EXTRACTED_MLI.read_text(encoding="utf-8")
+def _mli_api_values(module: str = "symbolic_locs_diff_rocq") -> list[str]:
+    mli = (ROCQ_DIR / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
     return re.findall(r"^val (api_[A-Za-z0-9_]+)\s*:", mli, re.M)
+
+
+def _extraction_roots(name: str) -> list[str]:
+    """The roots of the Extraction command that ends a .v file (qualified names included)."""
+    text = _rocq_source(name)
+    commands = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    assert len(commands) == 1, f"{name}: exactly one Extraction command expected"
+    body = text[text.index(commands[0]) + len(commands[0]) :].strip()
+    assert body.endswith("."), f"{name}: the Extraction command must end the file"
+    return body[:-1].split()
 
 
 def _witness_lines() -> dict[str, tuple[str, str, str | None]]:
@@ -498,7 +566,14 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     ):
         assert rdata[flag] is True, f"rocq_report.json: {flag} is not true"
     assert rdata["unexpected_axioms"] == []
-    assert rdata["exported_operations_count"] == len(REQUIRED_SYMLOC_OPS)
+    # The roots of ExtractDiff.v: the 126 SymLocApi operations and the five SymLocTypes functions.
+    assert rdata["exported_operations_count"] == len(REQUIRED_SYMLOC_OPS) + len(CORE_TYPES_FUNCTIONS) == 131
+    assert rdata["diff_harness_operations"] == len(REQUIRED_SYMLOC_OPS) + len(CORE_TYPES_FUNCTIONS) == 131
+    assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 34
+    assert rdata["extraction_directives_identical"] is True
+    assert isinstance(rdata["extraction_directive_count"], int) and rdata["extraction_directive_count"] > 0
+    blocks = rdata["core_blocks_in_diff_module"]
+    assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
     assert sorted(rdata["allowed_stdlib_reals_axioms"]) == sorted(ALLOWED_REALS_AXIOMS)
     assert sorted(rdata["upstream_compcert_parameters"]) == sorted(UPSTREAM_COMPCERT_PARAMETERS)
     warnings = rdata["symbolic_locs_build_warning_count"]
@@ -605,7 +680,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert composition["sibling_theories"] == list(SIBLING_THEORIES)
     assert composition["external_libraries"] == ["Stdlib", "Flocq", "compcert"]
     assert sorted(rdata["extracted_files"]) == sorted(
-        ["extracted/symbolic_locs_core_rocq.ml", "extracted/symbolic_locs_core_rocq.mli", *SHARED_SHIM_FILES]
+        [*(f"extracted/{name}" for name in EXTRACTED_FILES), *SHARED_SHIM_FILES]
     )
 
 
@@ -686,8 +761,7 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/dune-project",
         *(f"rocq/{name}" for name in SYMLOC_V_FILES),
         *(f"rocq/{name}" for name in SHARED_SHIM_FILES),
-        "rocq/extracted/symbolic_locs_core_rocq.ml",
-        "rocq/extracted/symbolic_locs_core_rocq.mli",
+        *(f"rocq/extracted/{name}" for name in EXTRACTED_FILES),
         "rocq/verify.sh",
         "rocq/rocq_report.json",
         "diff/c99_symbolic_locs_oracle.c",
@@ -705,9 +779,7 @@ def test_prototype_layout_and_required_files() -> None:
     on_disk = sorted(p.name for p in ROCQ_DIR.glob("*.v"))
     assert on_disk == sorted(SYMLOC_V_FILES), f"Unexpected .v file set: {on_disk}"
     extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
-    assert extracted == ["symbolic_locs_core_rocq.ml", "symbolic_locs_core_rocq.mli"], (
-        f"Unexpected files in extracted/: {extracted}"
-    )
+    assert extracted == sorted(EXTRACTED_FILES), f"Unexpected files in extracted/: {extracted}"
 
     dune_src = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name SymbolicLocsVerified)" in dune_src
@@ -745,7 +817,7 @@ def test_no_manual_compcert_mirrors() -> None:
             r"^\s*Inductive\s+(eval_expr|eval_lvalue|exec_stmt|statement|expr|outcome|val)\b", src, re.M
         )
         assert not redefined, f"{name} redefines CompCert notions: {redefined}"
-        if name not in (BRIDGE_FILE, "Extract.v"):
+        if name not in (BRIDGE_FILE, *EXTRACTION_V_FILES):
             assert "compcert" not in src, f"{name} must not depend on CompCert"
 
 
@@ -862,7 +934,9 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     assert set(directives) == theorems, (
         f"missing: {sorted(theorems - set(directives))}; extra: {sorted(set(directives) - theorems)}"
     )
-    assert not _theorem_names("Extract.v"), "Extract.v must not state theorems"
+    for name in EXTRACTION_V_FILES:
+        assert not _theorem_names(name) and not _lemma_names(name), f"{name} must not state theorems"
+    assert "Print Assumptions" not in _rocq_source("ExtractDiff.v"), "the axiom audit belongs to Extract.v"
     assert COMPCERT_PARAM_THEOREMS <= theorems
     assert HEADLINE_THEOREMS <= theorems, sorted(HEADLINE_THEOREMS - theorems)
     leaked = sorted(t for t in COMPCERT_PARAM_THEOREMS if not t.startswith("SymLocCompCertBridge."))
@@ -872,18 +946,21 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     header = "\n".join(raw.splitlines()[10:20])
     total = 0
     for name in SYMLOC_V_FILES:
-        if name == "Extract.v":
+        if name in EXTRACTION_V_FILES:
             continue
         count = len(_theorem_names(name))
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 222
+    assert total == len(theorems) == 227
 
 
 @pytest.mark.unit
-def test_extracted_ocaml_hygiene() -> None:
-    for path in (EXTRACTED_ML, EXTRACTED_MLI):
+@pytest.mark.parametrize("module", EXTRACTED_MODULES)
+def test_extracted_ocaml_hygiene(module: str) -> None:
+    extracted_ml = ROCQ_DIR / "extracted" / f"{module}.ml"
+    extracted_mli = ROCQ_DIR / "extracted" / f"{module}.mli"
+    for path in (extracted_ml, extracted_mli):
         code = _strip_ocaml_comments(path.read_text(encoding="utf-8"))
         assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
         assert "assert false" not in code, f"{path.name} must not contain assert false"
@@ -891,10 +968,15 @@ def test_extracted_ocaml_hygiene() -> None:
         assert ":=" not in code, f"{path.name} must not use mutable assignment (:=)"
         assert not re.search(r"\bref\b", code), f"{path.name} must not use mutable refs"
         assert not re.search(r"\bmutable\b", code), f"{path.name} must not declare mutable fields"
-    ml_code = _strip_ocaml_comments(EXTRACTED_ML.read_text(encoding="utf-8"))
+    ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
     unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes|Q)\.", ml_code)))
     assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
-    assert set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code)) == {"Stdlib.succ"}
+    stdlib_names = set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code))
+    # The module Frama-C links holds a subset of the definitions of the harness module (verify.sh gate 4).
+    if module == "symbolic_locs_diff_rocq":
+        assert stdlib_names == {"Stdlib.succ"}
+    else:
+        assert stdlib_names <= {"Stdlib.succ"}
     used_modules = set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\.[a-z_]", ml_code)) - EXTERNAL_OCAML_MODULES
     defined_modules = set(re.findall(r"^module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
@@ -915,15 +997,18 @@ def test_extracted_ocaml_hygiene() -> None:
                 assert line.strip() == stub, f"line {lineno}: {stub} is applied, not a case arm: {line.strip()}"
 
     rdata = _load_rocq_report()
-    assert rdata["extracted_sha256"] == {
-        "extracted/symbolic_locs_core_rocq.ml": _sha256(EXTRACTED_ML),
-        "extracted/symbolic_locs_core_rocq.mli": _sha256(EXTRACTED_MLI),
-    }, "the committed extraction is not the one verify.sh audited"
+    assert sorted(rdata["extracted_sha256"]) == sorted(f"extracted/{name}" for name in EXTRACTED_FILES)
+    assert rdata["extracted_sha256"][f"extracted/{module}.ml"] == _sha256(extracted_ml), (
+        "the committed extraction is not the one verify.sh audited"
+    )
+    assert rdata["extracted_sha256"][f"extracted/{module}.mli"] == _sha256(extracted_mli), (
+        "the committed extraction is not the one verify.sh audited"
+    )
 
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_SYMLOC_OPS) == 121
+    assert len(REQUIRED_SYMLOC_OPS) == 126
     assert len(set(REQUIRED_SYMLOC_OPS)) == len(REQUIRED_SYMLOC_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_SYMLOC_OPS)
     assert sorted(op for op in REQUIRED_SYMLOC_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -932,12 +1017,15 @@ def test_api_surface_is_counted_consistently() -> None:
     assert len(set(mli_values)) == len(mli_values)
     assert sorted(mli_values) == sorted(REQUIRED_SYMLOC_OPS)
 
-    extract_src = _rocq_source("Extract.v")
-    extraction = re.search(r'Extraction "symbolic_locs_core_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
-    assert extraction, "Extract.v has no Extraction command for symbolic_locs_core_rocq.ml"
+    extract_src = _rocq_source("ExtractDiff.v")
+    extraction = re.search(r'Extraction "symbolic_locs_diff_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
+    assert extraction, "ExtractDiff.v has no Extraction command for symbolic_locs_diff_rocq.ml"
     listed = re.findall(r"\bSymLocApi\.(api_[A-Za-z0-9_]+)", extraction.group(1))
     assert listed == list(REQUIRED_SYMLOC_OPS), "Extraction command and REQUIRED_SYMLOC_OPS differ"
-    assert len(extraction.group(1).split()) == len(listed), "the Extraction command lists non-API values"
+    others = [x for x in extraction.group(1).split() if not x.startswith("SymLocApi.")]
+    assert others == [f"SymLocTypes.{name}" for name in CORE_TYPES_FUNCTIONS], (
+        f"the Extraction command lists other non-API values: {others}"
+    )
 
     api_src = _rocq_source("SymLocApi.v")
     defined = re.findall(r"^\s*Definition\s+(api_[A-Za-z0-9_]+)", api_src, re.M)
@@ -946,7 +1034,53 @@ def test_api_surface_is_counted_consistently() -> None:
     for op in UPSTREAM_VARIANT_OPS:
         assert f"{op}_sound" not in api_theorems, f"{op} must not carry a soundness theorem"
 
-    assert _load_rocq_report()["exported_operations_count"] == len(mli_values)
+    probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    assert "module EC = Symbolic_locs_diff_rocq" in probe_src
+    assert "Symbolic_locs_core_rocq" not in _strip_ocaml_comments(probe_src)
+    runner = (DIFF_DIR / "run_diff.sh").read_text(encoding="utf-8")
+    runner_code = "\n".join(line for line in runner.splitlines() if not line.lstrip().startswith("#"))
+    assert "extracted/symbolic_locs_diff_rocq.ml" in runner_code
+    assert "symbolic_locs_diff_rocq.cmx" in runner_code and "symbolic_locs_core_rocq" not in runner_code
+
+    # The exported operations are the roots of ExtractDiff.v: these api_* values and the five SymLocTypes
+    # functions.
+    assert _load_rocq_report()["exported_operations_count"] == len(mli_values) + len(CORE_TYPES_FUNCTIONS)
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots("Extract.v")
+    diff = _extraction_roots("ExtractDiff.v")
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 34
+    assert diff == [
+        *(f"SymLocTypes.{name}" for name in CORE_TYPES_FUNCTIONS),
+        *(f"SymLocApi.{op}" for op in REQUIRED_SYMLOC_OPS),
+    ]
+    assert len(diff) == len(set(diff)) == 131
+    # Extract.v names exactly the Frama-C-facing values: the five SymLocTypes functions and SymLocApi
+    # operations, none renamed by extraction.
+    assert core == [
+        *(f"SymLocTypes.{name}" for name in CORE_TYPES_FUNCTIONS),
+        *(f"SymLocApi.{op}" for op in FRAMA_C_FACING_VALUES if op.startswith("api_")),
+    ]
+    assert [name for name in FRAMA_C_FACING_VALUES if not name.startswith("api_")] == list(CORE_TYPES_FUNCTIONS)
+    assert set(FRAMA_C_FACING_VALUES) - set(CORE_TYPES_FUNCTIONS) <= set(REQUIRED_SYMLOC_OPS)
+    # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
+    assert set(core) <= set(diff)
+
+    for module in EXTRACTED_MODULES:
+        mli = (ROCQ_DIR / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
+        declared = set(re.findall(r"^val ([a-z_][A-Za-z0-9_']*)\s*:", mli, re.M))
+        assert not set(FRAMA_C_FACING_VALUES) - declared, (module, sorted(set(FRAMA_C_FACING_VALUES) - declared))
+    core_api = _mli_api_values("symbolic_locs_core_rocq")
+    assert sorted(core_api) == sorted(op for op in FRAMA_C_FACING_VALUES if op.startswith("api_"))
+
+    # Both files state the same extraction directives (verify.sh gate 4 checks it on the build too).
+    def directives(name: str) -> list[str]:
+        sentences = [" ".join(x.split()) for x in re.split(r"\.\s*\n", _rocq_source(name))]
+        return [x for x in sentences if x.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+    assert directives("Extract.v") and directives("Extract.v") == directives("ExtractDiff.v")
 
 
 @pytest.mark.unit
@@ -963,11 +1097,11 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 222
+    assert rdata["theorem_count"] == 227
     assert rdata["lemma_count"] == 202
-    assert rdata["total_proved_statements"] == 424
-    assert rdata["closed_under_global_context_count"] == 97
-    assert rdata["stdlib_reals_only_count"] == 110
+    assert rdata["total_proved_statements"] == 429
+    assert rdata["closed_under_global_context_count"] == 95
+    assert rdata["stdlib_reals_only_count"] == 117
     assert rdata["stdlib_reals_and_compcert_count"] == 15
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 24
 
@@ -1054,8 +1188,11 @@ def test_docs_figures_match_reports() -> None:
         "Rocq LoC": rdata["rocq_loc_total"],
         "bridge theorems": rdata["compcert_bridge"]["bridge_theorem_count"],
         "exported operations": rdata["exported_operations_count"],
-        "extracted .ml LoC": rdata["ocaml_loc"]["extracted/symbolic_locs_core_rocq.ml"],
-        "extracted .mli LoC": rdata["ocaml_loc"]["extracted/symbolic_locs_core_rocq.mli"],
+        "Frama-C-facing values": rdata["frama_c_facing_operations"],
+        "extracted core .ml LoC": rdata["ocaml_loc"]["extracted/symbolic_locs_core_rocq.ml"],
+        "extracted core .mli LoC": rdata["ocaml_loc"]["extracted/symbolic_locs_core_rocq.mli"],
+        "extracted diff .ml LoC": rdata["ocaml_loc"]["extracted/symbolic_locs_diff_rocq.ml"],
+        "extracted diff .mli LoC": rdata["ocaml_loc"]["extracted/symbolic_locs_diff_rocq.mli"],
         "oracle lines": ddata["oracle_lines"],
         "oracle scenarios": ddata["oracle_programs"],
         "snippets": ddata["part_c_snippets"][0]["snippets"],

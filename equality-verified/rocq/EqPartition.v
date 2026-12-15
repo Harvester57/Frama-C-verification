@@ -2982,8 +2982,8 @@ Proof.
     by exact (z_intersects_false_disjoint _ _ (expr_deps_wf dm e1 Hwdm) Hwzw Hni1).
   assert (Hd2 : zones_disjoint (expr_deps dm e2) zw)
     by exact (z_intersects_false_disjoint _ _ (expr_deps_wf dm e2 Hwdm) Hwzw Hni2).
-  rewrite <- (eval_sym_expr_frame dm st1 st2 zw e1 Hwdm Hdms Hagree Hd1).
-  rewrite <- (eval_sym_expr_frame dm st1 st2 zw e2 Hwdm Hdms Hagree Hd2).
+  rewrite <- (eval_sym_expr_frame dm st1 st2 zw e1 Hwdm Hwzw Hdms Hagree Hd1).
+  rewrite <- (eval_sym_expr_frame dm st1 st2 zw e2 Hwdm Hwzw Hdms Hagree Hd2).
   exact (Hgs e c Hfc e1 e2 He1c He2c).
 Qed.
 

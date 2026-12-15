@@ -683,3 +683,100 @@ Theorem api_oct_finalize_recursive_hc_sound : forall hc subst pre post e,
   gamma_oct_int pre.(oes_core) e ->
   gamma_oct_int (api_oct_finalize_recursive_hc hc true subst pre post).(oes_core) e.
 Proof. exact oct_finalize_recursive_hc_intra_sound. Qed.
+
+(** ========================================================================= *)
+(** Frama-C-facing compositions                                               *)
+(** ========================================================================= *)
+
+(** The top integer value and the zero offset coefficient, as constants. *)
+Definition api_ov_top_int : oct_val := OctTypes.ov_top VKInt.
+Definition api_ov_zero_int : oct_val := OctDiamond.ov_singleton_int 0.
+
+Theorem api_ov_top_int_eq : api_ov_top_int = api_ov_top VKInt.
+Proof. reflexivity. Qed.
+
+Theorem api_ov_zero_int_eq : api_ov_zero_int = api_ov_singleton_int 0.
+Proof. reflexivity. Qed.
+
+(** Join, widening and narrowing that first apply the caller's state equality
+    test. Their results are well formed when the inputs are. *)
+Definition api_oct_ext_join_fast_hc (hc : oct_hc_hooks)
+    (eq : oct_ext_state -> oct_ext_state -> bool) (infer_itvs : bool)
+    (s1 s2 : oct_ext_state) : oct_ext_state :=
+  if eq s1 s2 then s1 else OctCexp.oct_ext_join_hc hc infer_itvs s1 s2.
+
+Definition api_oct_ext_widen_fast_hc (hc : oct_hc_hooks)
+    (eq : oct_ext_state -> oct_ext_state -> bool) (infer_itvs : bool) (hints : list Z)
+    (s1 s2 : oct_ext_state) : oct_ext_state :=
+  if eq s1 s2 then s1 else OctCexp.oct_ext_widen_hc hc infer_itvs hints s1 s2.
+
+Definition api_oct_ext_narrow_fast_hc (hc : oct_hc_hooks)
+    (eq : oct_ext_state -> oct_ext_state -> bool)
+    (s1 s2 : oct_ext_state) : oct_result oct_ext_state :=
+  if eq s1 s2 then OVal s1 else OctCexp.oct_ext_narrow_hc hc s1 s2.
+
+Theorem api_oct_ext_join_fast_hc_core_wf : forall hc eq infer_itvs s1 s2,
+  wf_oct_hc_hooks hc -> wf_oct s1.(oes_core) -> wf_oct s2.(oes_core) ->
+  wf_oct (api_oct_ext_join_fast_hc hc eq infer_itvs s1 s2).(oes_core).
+Proof.
+  intros hc eq infer_itvs s1 s2 Hhc H1 H2. unfold api_oct_ext_join_fast_hc.
+  destruct (eq s1 s2); [exact H1 | apply oct_ext_join_hc_core_wf; assumption].
+Qed.
+
+Theorem api_oct_ext_widen_fast_hc_core_wf : forall hc eq infer_itvs hints s1 s2,
+  wf_oct_hc_hooks hc -> wf_oct s1.(oes_core) -> wf_oct s2.(oes_core) ->
+  wf_oct (api_oct_ext_widen_fast_hc hc eq infer_itvs hints s1 s2).(oes_core).
+Proof.
+  intros hc eq infer_itvs hints s1 s2 Hhc H1 H2. unfold api_oct_ext_widen_fast_hc.
+  destruct (eq s1 s2); [exact H1 | apply oct_ext_widen_hc_core_wf; assumption].
+Qed.
+
+Theorem api_oct_ext_narrow_fast_hc_core_wf : forall hc eq s1 s2 s',
+  wf_oct_hc_hooks hc -> wf_oct s1.(oes_core) -> wf_oct s2.(oes_core) ->
+  api_oct_ext_narrow_fast_hc hc eq s1 s2 = OVal s' ->
+  wf_oct s'.(oes_core).
+Proof.
+  intros hc eq s1 s2 s' Hhc H1 H2 Heq. unfold api_oct_ext_narrow_fast_hc in Heq.
+  destruct (eq s1 s2).
+  - inversion Heq; subst. exact H1.
+  - exact (oct_ext_narrow_hc_core_wf hc s1 s2 s' Hhc H1 H2 Heq).
+Qed.
+
+(** Relation, filtering and memexec reuse under the
+    [-eva-octagon-through-calls] setting: an intraprocedural analysis relates no
+    base, keeps the state on filtering and reuses the previous output. *)
+Definition api_oct_ext_relate_bases_cfg_hc (hc : oct_hc_hooks) (intra : bool)
+    (base_set : pset) (s : oct_ext_state) : option pset :=
+  if intra then Some api_ps_empty else OctCexp.oct_ext_relate_bases_hc hc base_set s.
+
+Definition api_oct_ext_filter_bases_cfg_hc (hc : oct_hc_hooks) (intra : bool)
+    (base_set : pset) (s : oct_ext_state) : oct_ext_state :=
+  if intra then s else OctCexp.oct_ext_filter_bases_hc hc base_set s.
+
+Definition api_oct_ext_reuse_cfg_hc (hc : oct_hc_hooks) (intra saturate : bool)
+    (current_input previous_output : oct_ext_state) : oct_ext_state * bool :=
+  if intra then (previous_output, false)
+  else OctCexp.oct_ext_reuse_hc hc saturate current_input previous_output.
+
+Theorem api_oct_ext_relate_bases_cfg_hc_intra : forall hc bs s,
+  api_oct_ext_relate_bases_cfg_hc hc true bs s = Some api_ps_empty.
+Proof. reflexivity. Qed.
+
+Theorem api_oct_ext_filter_bases_cfg_hc_core_wf : forall hc intra bs s,
+  wf_oct_hc_hooks hc -> wf_oct s.(oes_core) ->
+  wf_oct (api_oct_ext_filter_bases_cfg_hc hc intra bs s).(oes_core).
+Proof.
+  intros hc intra bs s Hhc Hwf. unfold api_oct_ext_filter_bases_cfg_hc.
+  destruct intra; [exact Hwf | apply oct_ext_filter_bases_hc_core_wf; assumption].
+Qed.
+
+Theorem api_oct_ext_reuse_cfg_hc_core_wf : forall hc intra saturate cur prev res cf,
+  wf_oct_hc_hooks hc -> wf_oct cur.(oes_core) -> wf_oct prev.(oes_core) ->
+  api_oct_ext_reuse_cfg_hc hc intra saturate cur prev = (res, cf) ->
+  wf_oct res.(oes_core).
+Proof.
+  intros hc intra saturate cur prev res cf Hhc Hcur Hprev Heq.
+  unfold api_oct_ext_reuse_cfg_hc in Heq. destruct intra.
+  - inversion Heq; subst. exact Hprev.
+  - exact (oct_ext_reuse_hc_core_wf hc saturate cur prev res cf Hhc Hcur Hprev Heq).
+Qed.

@@ -44,8 +44,11 @@ JOBS="${DIFF_JOBS:-$(nproc)}"
 if [[ "${JOBS}" -gt 16 ]]; then JOBS=16; fi
 
 ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
+# The harness links gauges_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (gauges_core_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the same
+# directives.
 for required in "${DIFF_PROBE_ML}" "${C99_ORACLE_C}" "${ZARITH_SHIM_ML}" \
-  "${ROCQ_EXTRACTED_DIR}/gauges_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/gauges_core_rocq.mli"; do
+  "${ROCQ_EXTRACTED_DIR}/gauges_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/gauges_diff_rocq.mli"; do
   if [[ ! -f "${required}" ]]; then
     echo "ERROR: required file missing: ${required}" >&2
     exit 2
@@ -82,7 +85,7 @@ export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 cp "${C99_ORACLE_C}" "${BUILD_DIR}/c99_gauges_oracle.c"
-cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/gauges_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/gauges_core_rocq.mli" "${BUILD_DIR}/"
+cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/gauges_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/gauges_diff_rocq.mli" "${BUILD_DIR}/"
 
 # Every run below uses the build directory as current directory and relative
 # file names, so that no temporary path reaches the report.
@@ -93,11 +96,11 @@ echo "[diff] Compiling the extracted Gauges_core and diff_probe.ml against OCaml
 PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml \
   || harness_failure "zarith_shim.ml does not compile"
-ocamlfind ocamlopt -package zarith -w -a -c gauges_core_rocq.mli gauges_core_rocq.ml \
+ocamlfind ocamlopt -package zarith -w -a -c gauges_diff_rocq.mli gauges_diff_rocq.ml \
   || harness_failure "the extracted Gauges_core does not compile"
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe.ml \
   || harness_failure "diff_probe.ml does not compile"
-ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx gauges_core_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
+ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx gauges_diff_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
   || harness_failure "diff_probe.cmxs does not link"
 
 printf 'int gauges_diff_dummy(void) { return 0; }\n' > dummy.c

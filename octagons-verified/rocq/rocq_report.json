@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 228.533,
+  "build_time_seconds": 181.387,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -11,12 +11,12 @@
   "zero_assert_false": true,
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
-  "exported_operations_count": 137,
+  "exported_operations_count": 148,
   "core_diff_operations_count": 57,
-  "adapter_core_operations_count": 80,
-  "assumptions_checked": 299,
-  "closed_under_global_context_count": 98,
-  "stdlib_reals_only_count": 201,
+  "adapter_core_operations_count": 88,
+  "assumptions_checked": 307,
+  "closed_under_global_context_count": 103,
+  "stdlib_reals_only_count": 204,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
     "ClassicalDedekindReals.sig_not_dec",
@@ -24,19 +24,20 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 299,
+  "theorem_count": 307,
   "lemma_count": 211,
-  "total_proved_statements": 510,
+  "total_proved_statements": 518,
   "theorems_by_file": {
     "OctTypes.v": 0,
     "OctDiamond.v": 71,
     "OctLattice.v": 74,
     "OctTransfer.v": 43,
     "OctCexp.v": 30,
-    "OctApi.v": 19,
+    "OctApi.v": 27,
     "OctCompCertBridge.v": 54,
     "NegativeWitnesses.v": 8,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "OctTypes.v": 36,
@@ -47,26 +48,30 @@
     "OctApi.v": 0,
     "OctCompCertBridge.v": 10,
     "NegativeWitnesses.v": 4,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 14602,
+  "rocq_loc_total": 14985,
   "rocq_loc_by_file": {
     "OctTypes.v": 801,
     "OctDiamond.v": 1755,
     "OctLattice.v": 3737,
     "OctTransfer.v": 2458,
     "OctCexp.v": 2860,
-    "OctApi.v": 685,
+    "OctApi.v": 782,
     "OctCompCertBridge.v": 1220,
     "NegativeWitnesses.v": 419,
-    "Extract.v": 667
+    "Extract.v": 588,
+    "ExtractDiff.v": 365
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/octagons_core_rocq.ml": 5536,
-    "extracted/octagons_core_rocq.mli": 1519
+    "extracted/octagons_core_rocq.ml": 4284,
+    "extracted/octagons_core_rocq.mli": 1084,
+    "extracted/octagons_diff_rocq.ml": 5588,
+    "extracted/octagons_diff_rocq.mli": 1545
   },
   "negative_witnesses": {
     "refute_buggy_self_indirect_sub_delta": "refuted",
@@ -89,9 +94,19 @@
   },
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 143,
+  "core_blocks_in_diff_module": {
+    "ml": 738,
+    "mli": 401
+  },
+  "frama_c_facing_operations": 40,
+  "diff_harness_operations": 148,
   "extracted_files": [
     "extracted/octagons_core_rocq.ml",
     "extracted/octagons_core_rocq.mli",
+    "extracted/octagons_diff_rocq.ml",
+    "extracted/octagons_diff_rocq.mli",
     "zarith_shim.ml",
     "float_shim.ml",
     "float_shim_stubs.c"
