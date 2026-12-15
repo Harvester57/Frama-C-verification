@@ -14,7 +14,7 @@
 >
 > **Operations:** `43` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `29` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `2` class B, `41` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `10` of the operations that analyses call received the same arguments in every counted call. Analyses also call `13` functions of the extracted module that the `Extraction` command does not name.
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -35,9 +35,9 @@ Modeled subsystems (upstream paths under `plugins/e-acsl/src/` and `plugins/e-ac
 | Item | Result |
 | --- | --- |
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
-| Proved statements | 146 (131 Theorems + 15 Lemmas), 0 `Admitted` |
-| Assumption audit (every Theorem) | 124 closed, 5 Stdlib.Reals only, 2 Stdlib.Reals + CompCert `Events` parameters (all 7 in the bridge), 0 unexpected axioms |
-| Rocq sources | 8 files, 3,347 lines (largest: [`./rocq/EacslExtBittree.v`](./rocq/EacslExtBittree.v), 547) |
+| Proved statements | 145 (130 Theorems + 15 Lemmas), 0 `Admitted` |
+| Assumption audit (every Theorem) | 123 closed, 5 Stdlib.Reals only, 2 Stdlib.Reals + CompCert `Events` parameters (all 7 in the bridge), 0 unexpected axioms |
+| Rocq sources | 8 files, 3,342 lines (largest: [`./rocq/EacslExtBittree.v`](./rocq/EacslExtBittree.v), 547) |
 | Extracted OCaml | [`./rocq/extracted/eacsl_ext_core_rocq.ml`](./rocq/extracted/eacsl_ext_core_rocq.ml) (2,187 lines) and `.mli` (642 lines); 72 `api_*` operations (43 verified + 29 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 28 confirmed, issues `#254` to `#281` |
@@ -61,7 +61,7 @@ Differential parts:
 | [`./rocq/EacslExtApi.v`](./rocq/EacslExtApi.v) | 72 flat extractable operations (43 verified + 29 `_upstream`) |
 | [`./rocq/EacslExtCompCertBridge.v`](./rocq/EacslExtCompCertBridge.v) | Bridges to CompCert 3.18 `Integers`, `Floats`, `Values`, `Memdata`, `Memory`, `Cop`, `Clight`, `ClightBigstep` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 28 `WITNESS` entries with `refute_buggy_<stem>` / `fixed_<stem>_satisfies_spec` theorem pairs |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 131 Theorems, `Zarith_shim` OCaml extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 130 Theorems, `Zarith_shim` OCaml extraction |
 | [`./diff/diff_driver.py`](./diff/diff_driver.py), [`./diff/seeded_snippets.py`](./diff/seeded_snippets.py), [`./diff/diff_probe_upstream.ml`](./diff/diff_probe_upstream.ml) | Differential driver, dual-model Part C generator, Part D live Frama-C probe |
 | [`./tests/test_eacsl_ext_verified.py`](./tests/test_eacsl_ext_verified.py) | Host QA suite |
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base and modeling caveats |

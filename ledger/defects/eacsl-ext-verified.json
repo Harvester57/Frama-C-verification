@@ -38,7 +38,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -60,7 +60,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -110,7 +110,8 @@
    },
    "rocq": {
     "cited_by_the_catalog": [
-     "at_flat_index_roundtrip"
+     "at_flat_index_in_bounds",
+     "at_flat_index_injective"
     ],
     "fix": [],
     "model_fidelity": null,
@@ -119,7 +120,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -141,7 +142,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -200,7 +201,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -222,7 +223,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -281,7 +282,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -303,7 +304,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -362,7 +363,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -384,7 +385,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -443,7 +444,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -465,7 +466,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -524,7 +525,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -546,7 +547,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -605,7 +606,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -627,7 +628,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -686,7 +687,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -708,7 +709,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -767,7 +768,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -789,7 +790,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -848,7 +849,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -870,7 +871,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -929,7 +930,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -951,7 +952,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1010,7 +1011,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1032,7 +1033,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1091,7 +1092,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1113,7 +1114,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1172,7 +1173,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1194,7 +1195,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1253,7 +1254,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1275,7 +1276,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1334,7 +1335,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1356,7 +1357,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1415,7 +1416,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1437,7 +1438,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1496,7 +1497,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1518,7 +1519,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1577,7 +1578,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1599,7 +1600,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1659,7 +1660,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1681,7 +1682,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1740,7 +1741,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1762,7 +1763,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1821,7 +1822,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1843,7 +1844,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1902,7 +1903,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1924,7 +1925,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1983,7 +1984,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2005,7 +2006,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -2064,7 +2065,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2086,7 +2087,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -2145,7 +2146,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2167,7 +2168,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -2226,7 +2227,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2248,7 +2249,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
    "title": null,
@@ -2292,7 +2293,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-14",
+  "taken_on": "2026-12-15",
   "verdicts_computed_by_the_run": null
  }
 }
