@@ -469,9 +469,9 @@ def test_source_and_script_files_use_lf_and_zero_emojis() -> None:
 def test_diff_probe_defines_all_106_ops_and_known_bugs() -> None:
     assert len(REQUIRED_CVALUE_OPS) == 106
     probe_src = (PROTO_ROOT / "diff" / "diff_probe.ml").read_text(encoding="utf-8")
-    mli_src = (PROTO_ROOT / "rocq" / "extracted" / "cvalue_core_rocq.mli").read_text(encoding="utf-8")
+    mli_src = (PROTO_ROOT / "rocq" / "extracted" / "cvalue_diff_rocq.mli").read_text(encoding="utf-8")
     for op in REQUIRED_CVALUE_OPS:
-        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_src), f"cvalue_core_rocq.mli missing op: {op}"
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_src), f"cvalue_diff_rocq.mli missing op: {op}"
         assert f'"{op}"' in probe_src, f"diff_probe.ml does not sweep op: {op}"
     for bug_id in KNOWN_CVALUE_BUG_IDS:
         assert f'bug_id = "{bug_id}"' in probe_src, f"diff_probe.ml missing known bug: {bug_id}"
@@ -480,9 +480,19 @@ def test_diff_probe_defines_all_106_ops_and_known_bugs() -> None:
 @pytest.mark.unit
 def test_extracted_mli_defines_all_wave2_extended_ops() -> None:
     assert len(WAVE2_EXTENDED_CVALUE_OPS) == 59
-    mli_src = (PROTO_ROOT / "rocq" / "extracted" / "cvalue_core_rocq.mli").read_text(encoding="utf-8")
+    mli_src = (PROTO_ROOT / "rocq" / "extracted" / "cvalue_diff_rocq.mli").read_text(encoding="utf-8")
     for op in WAVE2_EXTENDED_CVALUE_OPS:
-        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_src), f"cvalue_core_rocq.mli missing Wave 2 op: {op}"
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_src), f"cvalue_diff_rocq.mli missing Wave 2 op: {op}"
+    core_mli = (PROTO_ROOT / "rocq" / "extracted" / "cvalue_core_rocq.mli").read_text(encoding="utf-8")
+    for core_op in (
+        "api_iv_join_v2",
+        "api_cv_add_untyped_v2",
+        "api_assume_pointer",
+        "api_backward_binop",
+    ):
+        assert re.search(rf"\bval\s+{re.escape(core_op)}\s*:", core_mli), (
+            f"cvalue_core_rocq.mli missing live op: {core_op}"
+        )
 
 
 @pytest.mark.unit

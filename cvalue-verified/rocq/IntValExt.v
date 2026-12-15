@@ -927,6 +927,77 @@ Proof.
     split; [lia | exists l; split; [exact Hnd | split; [exact Hlen | intro x; specialize (Hg x); tauto]]].
 Qed.
 
+Theorem iv_diff_wf : forall sc val rem,
+  0 <= sc -> wf_ival sc val -> wf_ival sc rem ->
+  wf_ival sc (iv_diff sc val rem).
+Proof. intros; apply iv_diff_if_one_wf; assumption. Qed.
+
+Theorem iv_diff_sound : forall sc val rem z,
+  wf_ival sc val -> wf_ival sc rem ->
+  gamma_ival_int val z ->
+  ~ gamma_ival_int rem z ->
+  gamma_ival_int (iv_diff sc val rem) z.
+Proof. intros; apply iv_diff_if_one_sound; assumption. Qed.
+
+Theorem iv_cardinal_float_spec : forall sc v c,
+  wf_ival sc v ->
+  (match v with IFloat32 _ | IFloat64 _ => Logic.True | _ => Logic.False end) ->
+  (iv_cardinal v = Some c <->
+   c = 1 /\ exists x, forall y, gamma_ival v y <-> y = x).
+Proof.
+  intros sc [s | fv | fv | t] c Hwf Hfl; simpl in *; try contradiction.
+  - pose proof (FvalExt.is_singleton_sound 24 128 fv f32_prec_gt_1 f32_prec_lt_emax Hwf) as Hsing.
+    destruct (FvalExt.is_singleton 24 128 fv) eqn:Es.
+    + split.
+      * intro H. inversion H; subst c. split; [reflexivity |].
+        destruct (proj1 Hsing eq_refl) as [f Hf].
+        exists (CSFloat32 f). intros [z | f' | f']; simpl;
+          [split; [contradiction | discriminate]
+          | rewrite Hf; split; [intro E; subst; reflexivity | intro E; inversion E; reflexivity]
+          | split; [contradiction | discriminate]].
+      * intros [-> _]. reflexivity.
+    + split; [discriminate |].
+      intros [_ [x Hx]].
+      assert (Htrue : false = true).
+      { apply (proj2 Hsing).
+        destruct x as [z | f | f].
+        - exfalso. destruct (FvalSpec.wf_nonempty 24 128 fv f32_prec_gt_1 f32_prec_lt_emax Hwf) as [f0 Hf0].
+          assert (Heq : CSFloat32 f0 = CSInt z) by (apply (proj1 (Hx (CSFloat32 f0))); exact Hf0).
+          discriminate.
+        - exists f. intro y. split; intro Hy.
+          + pose proof (proj1 (Hx (CSFloat32 y)) Hy) as E. inversion E; reflexivity.
+          + subst y. apply (proj2 (Hx (CSFloat32 f))); reflexivity.
+        - exfalso. destruct (FvalSpec.wf_nonempty 24 128 fv f32_prec_gt_1 f32_prec_lt_emax Hwf) as [f0 Hf0].
+          assert (Heq : CSFloat32 f0 = CSFloat64 f) by (apply (proj1 (Hx (CSFloat32 f0))); exact Hf0).
+          discriminate. }
+      discriminate.
+  - pose proof (FvalExt.is_singleton_sound 53 1024 fv f64_prec_gt_1 f64_prec_lt_emax Hwf) as Hsing.
+    destruct (FvalExt.is_singleton 53 1024 fv) eqn:Es.
+    + split.
+      * intro H. inversion H; subst c. split; [reflexivity |].
+        destruct (proj1 Hsing eq_refl) as [f Hf].
+        exists (CSFloat64 f). intros [z | f' | f']; simpl;
+          [split; [contradiction | discriminate]
+          | split; [contradiction | discriminate]
+          | rewrite Hf; split; [intro E; subst; reflexivity | intro E; inversion E; reflexivity]].
+      * intros [-> _]. reflexivity.
+    + split; [discriminate |].
+      intros [_ [x Hx]].
+      assert (Htrue : false = true).
+      { apply (proj2 Hsing).
+        destruct x as [z | f | f].
+        - exfalso. destruct (FvalSpec.wf_nonempty 53 1024 fv f64_prec_gt_1 f64_prec_lt_emax Hwf) as [f0 Hf0].
+          assert (Heq : CSFloat64 f0 = CSInt z) by (apply (proj1 (Hx (CSFloat64 f0))); exact Hf0).
+          discriminate.
+        - exfalso. destruct (FvalSpec.wf_nonempty 53 1024 fv f64_prec_gt_1 f64_prec_lt_emax Hwf) as [f0 Hf0].
+          assert (Heq : CSFloat64 f0 = CSFloat32 f) by (apply (proj1 (Hx (CSFloat64 f0))); exact Hf0).
+          discriminate.
+        - exists f. intro y. split; intro Hy.
+          + pose proof (proj1 (Hx (CSFloat64 y)) Hy) as E. inversion E; reflexivity.
+          + subst y. apply (proj2 (Hx (CSFloat64 f))); reflexivity. }
+      discriminate.
+Qed.
+
 Definition iv_intersects (v1 v2 : ival) : bool :=
   match v1, v2 with
   | ISet s1, ISet s2 => is_intersects s1 s2
@@ -2119,6 +2190,26 @@ Proof.
     + destruct (IvalArith.div_sound t1 t2 H1 H2 x y Hx Hy Hynz) as [r [E Hs]].
       rewrite E; unfold iv_of_itv_or_bottom.
       rewrite iv_of_itv_sound by (exact (IvalArith.div_wf _ _ r E)). exact Hs.
+Qed.
+
+Theorem iv_div_v2_sound : forall sc v1 v2 x y,
+  0 <= sc -> wf_ival sc v1 -> wf_ival sc v2 ->
+  gamma_ival_int v1 x -> gamma_ival_int v2 y ->
+  y <> 0 ->
+  gamma_ival_int (iv_div_v2 sc v1 v2) (Z.quot x y).
+Proof.
+  intros sc v1 v2 x y Hsc H1 H2 Hx Hy Hynz.
+  exact (iv_div_generic_v2_sound sc false v1 v2 x y Hsc H1 H2 Hx Hy Hynz).
+Qed.
+
+Theorem iv_ediv_v2_sound : forall sc v1 v2 x y,
+  0 <= sc -> wf_ival sc v1 -> wf_ival sc v2 ->
+  gamma_ival_int v1 x -> gamma_ival_int v2 y ->
+  y <> 0 ->
+  gamma_ival_int (iv_ediv_v2 sc v1 v2) (IvalExtended.div_op true x y).
+Proof.
+  intros sc v1 v2 x y Hsc H1 H2 Hx Hy Hynz.
+  exact (iv_div_generic_v2_sound sc true v1 v2 x y Hsc H1 H2 Hx Hy Hynz).
 Qed.
 
 Definition iv_c_rem_v2 (sc : Z) (v1 v2 : ival) : ival :=

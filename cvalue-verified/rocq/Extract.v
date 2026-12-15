@@ -81,6 +81,9 @@ Print Assumptions IvalUnified.iv_is_zero_sound.
 Print Assumptions IvalUnified.iv_contains_zero_sound_int.
 Print Assumptions IvalUnified.iv_contains_non_zero_sound_int.
 Print Assumptions IvalUnified.iv_cardinal_zero_or_one_sound_int.
+Print Assumptions IvalUnified.iv_is_int_spec.
+Print Assumptions IvalUnified.iv_is_float_spec.
+Print Assumptions IvalUnified.iv_cardinal_zero_or_one_sound.
 Print Assumptions IvalUnified.iv_project_small_set_sound.
 Print Assumptions IvalUnified.iv_is_included_sound.
 Print Assumptions IvalUnified.iv_join_wf.
@@ -194,6 +197,7 @@ Print Assumptions CvalSpec.cv_contains_zero_sound_int.
 Print Assumptions CvalSpec.cv_contains_non_zero_sound_int.
 Print Assumptions CvalSpec.cv_contains_non_zero_sound_ptr.
 Print Assumptions CvalSpec.cv_cardinal_zero_or_one_sound_int.
+Print Assumptions CvalSpec.cv_cardinal_zero_or_one_sound_float.
 Print Assumptions CvalSpec.cv_cardinal_zero_or_one_sound_ptr.
 Print Assumptions CvalSpec.cv_may_reach_sound_ptr.
 Print Assumptions CvalSpec.cv_topify_with_origin_wf.
@@ -282,6 +286,7 @@ Print Assumptions CvalForwardBackward.assume_bounded_sound.
 Print Assumptions CvalForwardBackward.assume_not_nan_sound.
 Print Assumptions CvalForwardBackward.assume_pointer_sound.
 Print Assumptions CvalForwardBackward.assume_aligned_sound.
+Print Assumptions CvalForwardBackward.valid_ptr_or_one_past_spec.
 Print Assumptions CvalForwardBackward.assume_comparable_sound.
 Print Assumptions CvalForwardBackward.rewrap_integer_wf.
 Print Assumptions CvalForwardBackward.rewrap_integer_sound_int.
@@ -348,6 +353,17 @@ Print Assumptions CvalApi.api_reinterpret_sound_f32.
 Print Assumptions CvalApi.api_backward_binop_sound_int.
 Print Assumptions CvalApi.api_backward_cast_sound_f32_to_int.
 Print Assumptions CvalApi.api_backward_cast_sound_int_to_f32.
+Print Assumptions CvalApi.api_iv_bottom_sound.
+Print Assumptions CvalApi.api_cv_bottom_sound.
+Print Assumptions CvalApi.api_cv_inject_int_sound.
+Print Assumptions CvalApi.api_cv_inject_float64_sound.
+Print Assumptions CvalApi.api_cv_is_bottom_sound.
+Print Assumptions CvalApi.api_cv_is_arithmetic_sound.
+Print Assumptions CvalApi.api_cv_is_isotropic_spec.
+Print Assumptions CvalApi.api_cv_contains_non_zero_sound_int.
+Print Assumptions CvalApi.api_cv_contains_non_zero_sound_ptr.
+Print Assumptions CvalApi.api_cv_merge_neutral_element_neutral_l.
+Print Assumptions CvalApi.api_assume_pointer_sound.
 
 (* CvalCompCertBridge (60 theorems) *)
 Print Assumptions CvalCompCertBridge.compcert_val_add_int_unsigned_sound.
@@ -359,6 +375,7 @@ Print Assumptions CvalCompCertBridge.compcert_val_addl_long_unsigned_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_addl_long_signed_no_overflow_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_addl_ptr_long_unsigned_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_addl_ptr_long_signed_sound.
+Print Assumptions CvalCompCertBridge.compcert_val_addl_long_ptr_unsigned_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_sub_int_unsigned_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_sub_int_signed_no_overflow_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_sub_ptr_int_unsigned_sound.
@@ -385,7 +402,7 @@ Print Assumptions CvalCompCertBridge.compcert_val_xor_unsigned_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_xor_signed_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_cmp_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_cmpu_int_sound.
-Print Assumptions CvalCompCertBridge.compcert_val_cmpu_ptr_sound.
+Print Assumptions CvalCompCertBridge.compcert_val_cmplu_ptr_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_addf_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_subf_sound.
 Print Assumptions CvalCompCertBridge.compcert_val_mulf_sound.
@@ -502,11 +519,14 @@ Print Assumptions IntValExt.iv_join_int_v2_wf.
 Print Assumptions IntValExt.iv_join_int_v2_sound.
 Print Assumptions IntValExt.iv_diff_if_one_wf.
 Print Assumptions IntValExt.iv_diff_if_one_sound.
+Print Assumptions IntValExt.iv_diff_wf.
+Print Assumptions IntValExt.iv_diff_sound.
 Print Assumptions IntValExt.iv_backward_comp_int_left_full_wf.
 Print Assumptions IntValExt.iv_backward_comp_int_left_full_sound.
 Print Assumptions IntValExt.iv_widen_full_wf.
 Print Assumptions IntValExt.iv_widen_full_sound.
 Print Assumptions IntValExt.iv_cardinal_int_exact.
+Print Assumptions IntValExt.iv_cardinal_float_spec.
 Print Assumptions IntValExt.iv_intersects_iff.
 Print Assumptions IntValExt.iv_link_wf.
 Print Assumptions IntValExt.iv_link_sound.
@@ -542,6 +562,8 @@ Print Assumptions IntValExt.iv_mul_v2_wf.
 Print Assumptions IntValExt.iv_mul_v2_sound.
 Print Assumptions IntValExt.iv_div_generic_v2_wf.
 Print Assumptions IntValExt.iv_div_generic_v2_sound.
+Print Assumptions IntValExt.iv_div_v2_sound.
+Print Assumptions IntValExt.iv_ediv_v2_sound.
 Print Assumptions IntValExt.iv_c_rem_v2_wf.
 Print Assumptions IntValExt.iv_c_rem_v2_sound.
 Print Assumptions IntValExt.iv_shift_aux_v2_wf.
@@ -595,6 +617,8 @@ Print Assumptions CvalExt.cv_contains_zero_v2_sound_oob_ptr.
 Print Assumptions CvalExt.cv_intersects_v2_exact.
 Print Assumptions CvalExt.cv_forward_comp_int_v2_sound_int.
 Print Assumptions CvalExt.cv_forward_comp_int_v2_sound_same_ptr.
+Print Assumptions CvalExt.cv_cardinal_zero_or_one_v2_sound.
+Print Assumptions CvalExt.cv_forward_comp_int_v2_sound_ptr_null_unsigned.
 Print Assumptions CvalExt.cv_diff_if_one_wf.
 Print Assumptions CvalExt.cv_diff_if_one_sound_int.
 Print Assumptions CvalExt.cv_diff_if_one_sound_ptr.
@@ -609,6 +633,7 @@ Print Assumptions CvalExt.cv_add_untyped_v2_wf.
 Print Assumptions CvalExt.cv_add_untyped_v2_sound_int.
 Print Assumptions CvalExt.cv_add_untyped_v2_sound_ptr_int.
 Print Assumptions CvalExt.cv_add_untyped_under_wf.
+Print Assumptions CvalExt.cv_add_untyped_under_sound_int.
 Print Assumptions CvalExt.cv_sub_untyped_pointwise_v2_wf.
 Print Assumptions CvalExt.cv_sub_untyped_pointwise_v2_sound_same_ptr.
 Print Assumptions CvalExt.cv_bitwise_or_v2_wf.
@@ -636,6 +661,61 @@ Print Assumptions CvalApiExt.api_ival_narrow_full_sound.
 Print Assumptions CvalApiExt.api_ival_intersects_v2_exact.
 Print Assumptions CvalApiExt.api_cv_contains_zero_v2_sound.
 Print Assumptions CvalApiExt.api_cv_intersects_v2_exact.
+Print Assumptions CvalApiExt.api_iv_diff_if_one_sound.
+Print Assumptions CvalApiExt.api_iv_diff_sound.
+Print Assumptions CvalApiExt.api_iv_backward_comp_int_left_full_sound.
+Print Assumptions CvalApiExt.api_iv_widen_full_sound.
+Print Assumptions CvalApiExt.api_iv_cardinal_int_exact.
+Print Assumptions CvalApiExt.api_iv_cardinal_float_spec.
+Print Assumptions CvalApiExt.api_iv_intersects_iff.
+Print Assumptions CvalApiExt.api_iv_link_sound.
+Print Assumptions CvalApiExt.api_iv_add_under_sound.
+Print Assumptions CvalApiExt.api_iv_add_singleton_sound.
+Print Assumptions CvalApiExt.api_iv_neg_sound.
+Print Assumptions CvalApiExt.api_iv_abs_sound.
+Print Assumptions CvalApiExt.api_iv_scale_sound.
+Print Assumptions CvalApiExt.api_iv_scale_div_sound.
+Print Assumptions CvalApiExt.api_iv_scale_div_under_sound.
+Print Assumptions CvalApiExt.api_iv_scale_rem_sound.
+Print Assumptions CvalApiExt.api_iv_subdivide_spec.
+Print Assumptions CvalApiExt.api_iv_extract_bits_sound.
+Print Assumptions CvalApiExt.api_iv_create_all_values_sound.
+Print Assumptions CvalApiExt.api_iv_all_values_sound.
+Print Assumptions CvalApiExt.api_iv_complement_under_sound.
+Print Assumptions CvalApiExt.api_iv_add_int_v2_sound.
+Print Assumptions CvalApiExt.api_iv_sub_int_v2_sound.
+Print Assumptions CvalApiExt.api_iv_mul_v2_sound.
+Print Assumptions CvalApiExt.api_iv_div_v2_sound.
+Print Assumptions CvalApiExt.api_iv_ediv_v2_sound.
+Print Assumptions CvalApiExt.api_iv_c_rem_v2_sound.
+Print Assumptions CvalApiExt.api_iv_shift_left_v2_sound.
+Print Assumptions CvalApiExt.api_iv_shift_right_v2_sound.
+Print Assumptions CvalApiExt.api_ival_reinterpret_as_int_v2_sound_int.
+Print Assumptions CvalApiExt.api_ival_extract_bits_v2_sound_int.
+Print Assumptions CvalApiExt.api_ival_subdivide_spec.
+Print Assumptions CvalApiExt.api_ival_cardinal_int_exact.
+Print Assumptions CvalApiExt.api_ival_cardinal_float_spec.
+Print Assumptions CvalApiExt.api_ival_cardinal_zero_or_one_int_iff.
+Print Assumptions CvalApiExt.api_ival_cardinal_zero_or_one_f32_iff.
+Print Assumptions CvalApiExt.api_ival_cardinal_zero_or_one_f64_iff.
+Print Assumptions CvalApiExt.api_cv_cardinal_zero_or_one_v2_sound.
+Print Assumptions CvalApiExt.api_cv_forward_comp_int_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_forward_comp_int_v2_sound_ptr_null_unsigned.
+Print Assumptions CvalApiExt.api_cv_diff_if_one_sound_int.
+Print Assumptions CvalApiExt.api_cv_backward_comp_int_left_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_cast_int_to_int_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_reinterpret_as_int_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_add_untyped_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_add_untyped_under_sound_int.
+Print Assumptions CvalApiExt.api_cv_sub_untyped_pointwise_v2_sound_same_ptr.
+Print Assumptions CvalApiExt.api_cv_bitwise_or_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_bitwise_and_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_bitwise_xor_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_extract_bits_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_shift_bits_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_merge_distinct_bits_v2_sound_int.
+Print Assumptions CvalApiExt.api_cv_all_values_v2_sound.
+Print Assumptions CvalApiExt.api_cv_anisotropic_cast_v2_sound_int.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim + Float_shim extraction directives             *)
@@ -844,119 +924,49 @@ Extract Inlined Constant FvalBits.fb_flt32_to_bits =>
 Extract Inlined Constant FvalBits.fb_flt64_to_bits =>
   "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
 
+(** Frama-C-facing extraction: ONLY the 91 operations called by the verified
+    Frama-C fork (int_val.ml, ival.ml, cvalue.ml, cvalue_forward.ml,
+    cvalue_backward.ml). The full 187-operation differential harness surface is
+    extracted by ExtractDiff.v into cvalue_diff_rocq.ml under identical
+    directives. *)
 Extraction "cvalue_core_rocq.ml"
-  (* Section 1: Unified Ival operations (43 operations) *)
+  (* Direct core primitives called by Frama-C (22 operations) *)
+  CvalTypes.base_null
+  CvalTypes.map_lookup
+  CvalForwardBackward.cv_of_ctruth
+  IvalUnified.iv_top
+  IvalUnified.iv_inject_singleton
+  IvalUnified.iv_inject_range
+  IvalUnified.iv_inject_interval
+  IvalUnified.iv_is_zero
+  IvalUnified.iv_contains_zero
+  IvalUnified.iv_contains_non_zero
+  IvalUnified.iv_cardinal_zero_or_one
+  IvalUnified.iv_project_small_set
+  IvalUnified.iv_is_included
+  IvalUnified.iv_narrow
+  IvalUnified.iv_cast_int_to_int
+  IvalUnified.iv_bitwise_not
+  IvalUnified.iv_forward_comp_int
+  IvalUnified.iv_reinterpret_as_float
+  IvalUnified.iv_cast_float_to_int
+  IvalUnified.iv_cast_int_to_float
+  IvalUnified.iv_cast_float_to_int_inverse
+  IvalUnified.iv_cast_int_to_float_inverse
+  (* Frama-C-facing CvalApi operations (11 operations) *)
   CvalApi.api_iv_bottom
-  CvalApi.api_iv_zero
-  CvalApi.api_iv_one
-  CvalApi.api_iv_top
-  CvalApi.api_iv_inject_singleton
-  CvalApi.api_iv_inject_set
-  CvalApi.api_iv_inject_range
-  CvalApi.api_iv_inject_interval
-  CvalApi.api_iv_inject_float32
-  CvalApi.api_iv_inject_float64
-  CvalApi.api_iv_is_bottom
-  CvalApi.api_iv_is_zero
-  CvalApi.api_iv_is_int
-  CvalApi.api_iv_is_float
-  CvalApi.api_iv_contains_zero
-  CvalApi.api_iv_contains_non_zero
-  CvalApi.api_iv_cardinal_zero_or_one
-  CvalApi.api_iv_project_small_set
-  CvalApi.api_iv_is_included
-  CvalApi.api_iv_join
-  CvalApi.api_iv_narrow
-  CvalApi.api_iv_widen
-  CvalApi.api_iv_add_int
-  CvalApi.api_iv_sub_int
-  CvalApi.api_iv_mul
-  CvalApi.api_iv_div
-  CvalApi.api_iv_c_rem
-  CvalApi.api_iv_cast_int_to_int
-  CvalApi.api_iv_bitwise_and
-  CvalApi.api_iv_bitwise_or
-  CvalApi.api_iv_bitwise_xor
-  CvalApi.api_iv_bitwise_not
-  CvalApi.api_iv_shift_left
-  CvalApi.api_iv_shift_right
-  CvalApi.api_iv_forward_comp_int
-  CvalApi.api_iv_backward_comp_int_left
-  CvalApi.api_iv_backward_mult_int_left
-  CvalApi.api_iv_reinterpret_as_float
-  CvalApi.api_iv_reinterpret_as_int
-  CvalApi.api_iv_cast_float_to_int
-  CvalApi.api_iv_cast_int_to_float
-  CvalApi.api_iv_cast_float_to_int_inverse
-  CvalApi.api_iv_cast_int_to_float_inverse
-  (* Section 2: Cvalue.V operations (48 operations) *)
   CvalApi.api_cv_bottom
-  CvalApi.api_cv_top
-  CvalApi.api_cv_top_int
-  CvalApi.api_cv_singleton_zero
   CvalApi.api_cv_inject_int
-  CvalApi.api_cv_inject_ival
-  CvalApi.api_cv_inject_float32
   CvalApi.api_cv_inject_float64
-  CvalApi.api_cv_inject_ptr
   CvalApi.api_cv_is_bottom
   CvalApi.api_cv_is_arithmetic
   CvalApi.api_cv_is_isotropic
-  CvalApi.api_cv_contains_zero
   CvalApi.api_cv_contains_non_zero
-  CvalApi.api_cv_cardinal_zero_or_one
-  CvalApi.api_cv_may_reach
-  CvalApi.api_cv_topify_with_origin
-  CvalApi.api_cv_filter_base
-  CvalApi.api_cv_remove_escaping_locals
-  CvalApi.api_cv_replace_base
-  CvalApi.api_cv_is_included
-  CvalApi.api_cv_join
-  CvalApi.api_cv_narrow
-  CvalApi.api_cv_widen
-  CvalApi.api_cv_anisotropic_cast
-  CvalApi.api_cv_extract_bits
-  CvalApi.api_cv_shift_bits
   CvalApi.api_cv_merge_neutral_element
-  CvalApi.api_cv_merge_distinct_bits
-  CvalApi.api_cv_add_untyped
-  CvalApi.api_cv_sub_untyped_pointwise
-  CvalApi.api_cv_cast_int_to_int
-  CvalApi.api_cv_mul
-  CvalApi.api_cv_div
-  CvalApi.api_cv_c_rem
-  CvalApi.api_cv_shift_left
-  CvalApi.api_cv_shift_right
-  CvalApi.api_cv_bitwise_and
-  CvalApi.api_cv_bitwise_or
-  CvalApi.api_cv_bitwise_xor
-  CvalApi.api_cv_bitwise_not
-  CvalApi.api_cv_forward_comp_int
-  CvalApi.api_cv_backward_comp_int_left
-  CvalApi.api_cv_backward_comp_float32_left_true
-  CvalApi.api_cv_backward_comp_float32_left_false
-  CvalApi.api_cv_backward_comp_float64_left_true
-  CvalApi.api_cv_backward_comp_float64_left_false
-  CvalApi.api_cv_backward_mult_int_left
-  (* Section 3: Cvalue_forward & Cvalue_backward operations (15 operations) *)
-  CvalApi.api_assume_non_zero
-  CvalApi.api_assume_bounded
-  CvalApi.api_assume_not_nan
   CvalApi.api_assume_pointer
-  CvalApi.api_assume_aligned
-  CvalApi.api_assume_comparable
-  CvalApi.api_forward_unop
-  CvalApi.api_forward_binop_int
-  CvalApi.api_forward_binop_float
-  CvalApi.api_forward_cast
-  CvalApi.api_rewrap_integer
-  CvalApi.api_reinterpret
-  CvalApi.api_backward_unop
   CvalApi.api_backward_binop
-  CvalApi.api_backward_cast
-  (* Section 4: Wave 2 extended Int_val operations (33 operations) *)
+  (* Frama-C-facing Wave 2 extended Int_val operations (32 operations) *)
   CvalApiExt.api_iv_join_v2
-  CvalApiExt.api_iv_join_int_v2
   CvalApiExt.api_iv_diff_if_one
   CvalApiExt.api_iv_diff
   CvalApiExt.api_iv_backward_comp_int_left_full
@@ -988,7 +998,7 @@ Extraction "cvalue_core_rocq.ml"
   CvalApiExt.api_iv_bitwise_and_precise
   CvalApiExt.api_iv_bitwise_or_precise
   CvalApiExt.api_iv_bitwise_xor_precise
-  (* Section 5: Wave 2 extended Ival operations (7 operations) *)
+  (* Frama-C-facing Wave 2 extended Ival operations (7 operations) *)
   CvalApiExt.api_ival_narrow_full
   CvalApiExt.api_ival_intersects_v2
   CvalApiExt.api_ival_reinterpret_as_int_v2
@@ -996,7 +1006,7 @@ Extraction "cvalue_core_rocq.ml"
   CvalApiExt.api_ival_subdivide
   CvalApiExt.api_ival_cardinal
   CvalApiExt.api_ival_cardinal_zero_or_one
-  (* Section 6: Wave 2 extended Cvalue.V operations (19 operations) *)
+  (* Frama-C-facing Wave 2 extended Cvalue.V operations (19 operations) *)
   CvalApiExt.api_cv_contains_zero_v2
   CvalApiExt.api_cv_cardinal_zero_or_one_v2
   CvalApiExt.api_cv_intersects_v2

@@ -96,6 +96,10 @@ No `Float_shim` symbol, no C stub and no unsafe primitive is referenced.
 
 The Rocq `9.2.0` kernel and extractor, upstream `coq-compcert.3.18` (`compcert.common.{Memory,Memdata,Values}`, `compcert.lib.Integers`), Flocq `4.2.2` (only through CompCert's float definitions, in the 7 `Mem.load` corollaries), OCaml `5.5.2`, Zarith `1.14` / GMP, and the four sibling theories (themselves audited in their own `TCB_AUDIT.md` / `COMPARISON.md`).
 
+### Frama-C-Facing Surface and Native Paths
+
+The fork links `model_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the operations called by `base.ml`, `cvalue.ml`, `locations.ml`, `offsetmap.ml`, `lmap.ml`, and `lmap_bitwise.ml`; the differential harness links `model_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under identical directives, and [`./rocq/verify.sh`](./rocq/verify.sh) verifies block parity between the two modules. Remaining upstream-dictated native paths in the fork adapters are documented in [`./README.md`](./README.md#what-frama-c-links-and-what-the-harness-links): `Hptmap` tree traversals and persistent-cache combinators around per-base core calls in `lmap.ml` and `lmap_bitwise.ml`, and the equal-argument shortcut and validity guards in `offsetmap.ml` (`Make_bitwise.join`, `Make_bitwise.add_binding_intervals`).
+
 ---
 
 ## 3. C99 Multi-Object Ground-Truth Oracle Audit

@@ -392,6 +392,62 @@ Proof.
     unfold IvalSpec.bound_le, IvalSpec.bound_ge in *; simpl in *. lia.
 Qed.
 
+Theorem iv_is_int_spec : forall v,
+  iv_is_int v = true <->
+  match v with ISet _ | ITop _ => Logic.True | IFloat32 _ | IFloat64 _ => Logic.False end.
+Proof. intros [s | fv | fv | t]; simpl; split; intro H; try tauto; try reflexivity; discriminate. Qed.
+
+Theorem iv_is_float_spec : forall v,
+  iv_is_float v = true <->
+  match v with IFloat32 _ | IFloat64 _ => Logic.True | ISet _ | ITop _ => Logic.False end.
+Proof. intros [s | fv | fv | t]; simpl; split; intro H; try tauto; try reflexivity; discriminate. Qed.
+
+Theorem iv_cardinal_zero_or_one_sound : forall sc v c1 c2,
+  wf_ival sc v ->
+  iv_cardinal_zero_or_one v = true ->
+  gamma_ival v c1 -> gamma_ival v c2 ->
+  (match c1, c2 with
+   | CSInt x, CSInt y => x = y
+   | CSFloat32 f1, CSFloat32 f2 => f1 = f2
+   | CSFloat64 f1, CSFloat64 f2 => f1 = f2
+   | _, _ => Logic.True
+   end).
+Proof.
+  intros sc [s | fv | fv | t] c1 c2 Hwf Hc H1 H2;
+    destruct c1 as [x | f1 | f1], c2 as [y | f2 | f2];
+    simpl in *; try exact I; try contradiction.
+  - exact (iv_cardinal_zero_or_one_sound_int (ISet s) x y Hc H1 H2).
+  - destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+  - destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+  - destruct fv as [| lo hi hn]; [discriminate |].
+    apply andb_true_iff in Hc as [Hhn Heq].
+    apply negb_true_iff in Hhn; subst hn.
+    apply (flt_eqb_eq 24 128) in Heq; [| exact f32_prec_gt_1 | exact f32_prec_lt_emax].
+    subst hi. destruct Hwf as [Hlo [_ _]].
+    unfold FvalSpec.gamma in H1, H2.
+    destruct (flt_is_nan 24 128 f1); [discriminate |].
+    destruct (flt_is_nan 24 128 f2); [discriminate |].
+    destruct H1 as [H1a H1b], H2 as [H2a H2b].
+    assert (f1 = lo) by (eapply flt_le_antisym; [exact f32_prec_gt_1 | exact f32_prec_lt_emax | exact H1b | exact H1a]).
+    assert (f2 = lo) by (eapply flt_le_antisym; [exact f32_prec_gt_1 | exact f32_prec_lt_emax | exact H2b | exact H2a]).
+    congruence.
+  - destruct fv as [| lo hi hn]; [discriminate |].
+    apply andb_true_iff in Hc as [Hhn Heq].
+    apply negb_true_iff in Hhn; subst hn.
+    apply (flt_eqb_eq 53 1024) in Heq; [| exact f64_prec_gt_1 | exact f64_prec_lt_emax].
+    subst hi. destruct Hwf as [Hlo [_ _]].
+    unfold FvalSpec.gamma in H1, H2.
+    destruct (flt_is_nan 53 1024 f1); [discriminate |].
+    destruct (flt_is_nan 53 1024 f2); [discriminate |].
+    destruct H1 as [H1a H1b], H2 as [H2a H2b].
+    assert (f1 = lo) by (eapply flt_le_antisym; [exact f64_prec_gt_1 | exact f64_prec_lt_emax | exact H1b | exact H1a]).
+    assert (f2 = lo) by (eapply flt_le_antisym; [exact f64_prec_gt_1 | exact f64_prec_lt_emax | exact H2b | exact H2a]).
+    congruence.
+  - exact (iv_cardinal_zero_or_one_sound_int (ITop t) x y Hc H1 H2).
+  - destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+  - destruct H1 as [_ ->], H2 as [_ ->]; reflexivity.
+Qed.
+
 Theorem iv_project_small_set_sound : forall v s z,
   iv_project_small_set v = Some s ->
   (gamma_int_set s z <-> gamma_ival_int v z).

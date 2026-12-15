@@ -1193,6 +1193,9 @@ Definition proj_size (s : size_or_top) : Z :=
   | STop => 0
   end.
 
+Theorem proj_size_top_zero : proj_size STop = 0.
+Proof. reflexivity. Qed.
+
 Definition loc_bottom : location := mk_loc ab_bottom STop.
 Definition loc_top : location := mk_loc ab_top STop.
 Definition loc_make (a : addr_bits) (s : size_or_top) : location := mk_loc a s.

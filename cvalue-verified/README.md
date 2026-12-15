@@ -92,6 +92,18 @@ Differential fuzzing against live Frama-C `34.0~beta` (`Frama_c_kernel.{Ival, Fv
 
 ---
 
+## What Frama-C Links and What the Harness Links
+
+The verified fork links `cvalue_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the Frama-C-facing operations called by `int_val.ml`, `ival.ml`, `cvalue.ml`, `cvalue_forward.ml`, and `cvalue_backward.ml`. The differential harness links `cvalue_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under the same directives. [`./rocq/verify.sh`](./rocq/verify.sh) verifies that both drivers use identical extraction directives and that every definition block of `cvalue_core_rocq.{ml,mli}` appears verbatim in `cvalue_diff_rocq.{ml,mli}`.
+
+The remaining native paths in the fork's `Cvalue_core` adapters are named limitations dictated by upstream Frama-C contracts or performance invariants:
+- `int_val.ml` (`join`, `narrow`, `widen`) and `ival.ml` (`narrow`): physical-equality (`==`) or structural-equality shortcuts taken before converting to the core representation.
+- `cvalue.ml` (`anisotropic_cast`, `diff_if_one`, `forward_comp_int`, `backward_comp_int_left`): the `is_isotropic` fast path in `anisotropic_cast` and upstream weak-base / multi-value cardinality guards (`has_weak_base`, `not (cardinal_zero_or_one ...)`), because `Cvalue_core`'s `cval` value map does not carry Frama-C base weakness flags.
+- `ival.ml` (`cardinal`, `cardinal_zero_or_one`, `subdivide`, `intersects`, `narrow`, `sub_int`, `extract_bits`, `cast_float_to_int`, `cast_float_to_int_inverse`, `cast_int_to_float`, `cast_int_to_float_inverse`, `reinterpret_as_float`): `Bottom` and `Int -> Int_val.*` fast paths (where `Int_val.*` itself delegates directly to `Cvalue_core_rocq` using `Int_set.inject_list` without `O(k^2)` list rebuilding), plus untyped `Ival.top`, `Fval.Real` / `Fval.Long_Double` / `Cil_types.FLongDouble`, and exact-integer range guards handled outside the binary32/binary64 `Cvalue_core` float paths.
+- `cvalue_forward.ml` (`decode_assume_pointer_null`): pure result decoder calling `Cvalue_core_rocq.map_lookup` on the `TUnknown (CVMap m)` arm.
+
+---
+
 ## Reproducible Commands (Windows PowerShell)
 
 All offline Docker runs use `docker create --network=none` + `docker cp` + `docker start -a` + `docker cp` + `docker rm -f` (avoiding `-v` bind mounts under Docker VMM on OneDrive).

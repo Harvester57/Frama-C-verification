@@ -171,6 +171,17 @@ The Frama-C counts are per operation case: one stock call can be counted under s
 
 ---
 
+## What Frama-C Links and What the Harness Links
+
+The verified fork links `model_core_rocq.ml`, extracted by [`./rocq/Extract.v`](./rocq/Extract.v) from the Frama-C-facing operations called by `base.ml`, `cvalue.ml`, `locations.ml`, `offsetmap.ml`, `lmap.ml`, and `lmap_bitwise.ml`. The differential harness links `model_diff_rocq.ml`, extracted by [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) under the same directives. [`./rocq/verify.sh`](./rocq/verify.sh) verifies that both drivers use identical extraction directives and that every definition block of `model_core_rocq.{ml,mli}` appears in `model_diff_rocq.{ml,mli}` (verbatim or with local binders renamed).
+
+The remaining native paths in the fork's `Model_core` adapters are named limitations dictated by Frama-C's `Hptmap` persistent tree data structures and caching combinators:
+- `lmap.ml` (`M.add_binding`, `M.find`, `M.join_widen`, `M.narrow_internal`, `M.is_included`, `M.paste_offsetmap`, `M.copy_offsetmap`, plus the outer `Top`/`Bottom`/`Result_is_top` wrappers in `add_binding` and `paste_offsetmap`): `Hptmap` tree traversals, folds, and persistent-cache combinators surrounding the verified per-base step and decision calls.
+- `lmap_bitwise.ml` (`add_binding`, `add_binding_loc`, `find`, `join_on_map`, `is_included_map`): `Hptmap` (`LBase`) and `Memory_zone` folds surrounding the verified per-base `api_lmb_*_base_step` and `api_lmb_loc_exact` calls.
+- `offsetmap.ml` (`Make_bitwise.join`, `Make_bitwise.add_binding_intervals`): the equal-argument shortcut in `join` and the `Invalid_range` / `Valid_range None` validity guards before `api_bo_add_iset`.
+
+---
+
 ## Reproducible Commands (Windows PowerShell)
 
 All offline Docker runs use `docker create --network=none` + `docker cp` + `docker start -a` + `docker cp` + `docker rm -f` (no `-v` bind mounts under Docker VMM on OneDrive). `verify.sh` needs the four sibling `rocq/` directories next to `model-verified/`.

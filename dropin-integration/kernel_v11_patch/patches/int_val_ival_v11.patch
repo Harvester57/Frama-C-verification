@@ -1,4 +1,5 @@
 diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/services/abstract_interp/int_val.ml
+index 701a7d7..06093df 100644
 --- a/src/kernel/services/abstract_interp/int_val.ml
 +++ b/src/kernel/services/abstract_interp/int_val.ml
 @@ -6,16 +6,9 @@
@@ -18,7 +19,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
  
  type widen_hint = Z.Set.t
  
-@@ -25,8 +18,6 @@
+@@ -25,8 +18,6 @@ type int_val =
    | Set of Int_set.t
    | Itv of Int_interval.t
  
@@ -27,7 +28,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
  let hash = function
    | Set s -> Int_set.hash s
    | Itv i -> Int_interval.hash i
-@@ -53,7 +44,7 @@
+@@ -53,7 +44,7 @@ include Datatype.Make_with_collections
          t_sum
            [| [| Int_set.packed_descr |];
               [| Int_interval.packed_descr |] |]
@@ -36,7 +37,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
        let equal = equal
        let compare = compare
        let hash = hash
-@@ -73,76 +64,6 @@
+@@ -73,76 +64,6 @@ let zero_or_one = Set Int_set.zero_or_one
  let positive_integers = Itv (Int_interval.inject_range (Some Z.zero) None)
  let negative_integers = Itv (Int_interval.inject_range None (Some Z.zero))
  
@@ -113,7 +114,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
  (* Computes [min], [max], [rem] and [modu] from an integer set. *)
  let make_top_from_set s =
    let min = Int_set.min s in
-@@ -159,52 +80,11 @@
+@@ -159,52 +80,11 @@ let make_top_from_set s =
    let min = Some min in
    min, max, rem, modu
  
@@ -166,7 +167,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
  let to_seq ?(increasing=true) = function
    | Itv i -> Int_interval.to_seq ~increasing i
    | Set s -> Int_set.to_seq ~increasing s
-@@ -237,790 +117,33 @@
+@@ -237,790 +117,33 @@ let is_small_set = function
    | Set _ -> true
    | Itv _ -> false
  
@@ -582,9 +583,9 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 -
 -let make = check_make
 -
- (* ------------------------------------------------------------------------ *)
--(* --- Bitwise operators                                                --- *)
 -(* ------------------------------------------------------------------------ *)
+-(* --- Bitwise operators                                                --- *)
+ (* ------------------------------------------------------------------------ *)
 -
 -(* --- Bit lattice --- *)
 -
@@ -968,7 +969,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
  
  let to_cv = function
    | Set s -> CV.ISet (Int_set.to_list s)
-@@ -1030,17 +153,17 @@
+@@ -1030,17 +153,17 @@ let to_cv = function
  
  let of_cv_or_bottom = function
    | CV.ISet [] -> `Bottom
@@ -989,7 +990,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
  
  let crel_of : Cil_types.relation -> CV.crel = function
    | Cil_types.Rlt -> CV.CLt
-@@ -1055,48 +178,180 @@
+@@ -1055,48 +178,180 @@ let ctruth_of = function
    | CV.CTFalse -> False
    | CV.CTUnknown -> Unknown
  
@@ -1009,10 +1010,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 +  match of_cv_or_bottom (CV.iv_inject_interval (cv_sc ()) min max rem modu) with
 +  | `Value v -> v
 +  | `Bottom -> assert false
- 
--(* Delegate Itv/Itv and non-overflowing Set/Set joins to Cvalue_core;
--   keep native Set->Itv promotion so gcd congruence precision is preserved. *)
--let native_join = join
++
 +let make ~min ~max ~rem ~modu =
 +  Int_interval.check ~min ~max ~rem ~modu;
 +  match of_cv_or_bottom (CV.iv_inject_interval (cv_sc ()) min max rem modu) with
@@ -1042,6 +1040,16 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 +let is_included t1 t2 =
 +  t1 == t2 || CV.iv_is_included (to_cv t1) (to_cv t2)
 +
++let of_cv_opt_top = function
++  | Some v -> of_cv_val v
++  | None -> top
+ 
+-(* Delegate Itv/Itv and non-overflowing Set/Set joins to Cvalue_core;
+-   keep native Set->Itv promotion so gcd congruence precision is preserved. *)
+-let native_join = join
++let share_if_equal orig res =
++  if equal res orig then orig else res
++
 +(* Full congruence-preserving join across all Set/Itv combinations (Trap #6). *)
  let join t1 t2 =
 -  match t1, t2 with
@@ -1057,10 +1065,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 -
 -let narrow t1 t2 = of_cv_or_bottom (CV.iv_narrow (cv_sc ()) (to_cv t1) (to_cv t2))
 +  if t1 == t2 then t1
-+  else
-+    match CV.api_iv_join_v2 (cv_sc ()) (to_cv t1) (to_cv t2) with
-+    | Some v -> of_cv_val v
-+    | None -> top
++  else of_cv_opt_top (CV.api_iv_join_v2 (cv_sc ()) (to_cv t1) (to_cv t2))
 +
 +let narrow t1 t2 =
 +  if t1 == t2 then `Value t1
@@ -1082,9 +1087,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 +  if equal t1 t2 then t2
 +  else
 +    let hints = match hint with None -> [] | Some s -> Z.Set.elements s in
-+    match CV.api_iv_widen_full (cv_sc ()) size hints (to_cv t1) (to_cv t2) with
-+    | Some v -> of_cv_val v
-+    | None -> top
++    of_cv_opt_top (CV.api_iv_widen_full (cv_sc ()) size hints (to_cv t1) (to_cv t2))
 +
 +let link v1 v2 =
 +  of_cv_val (CV.api_iv_link (cv_sc ()) (to_cv v1) (to_cv v2))
@@ -1162,13 +1165,15 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 +  CV.api_iv_all_values (cv_sc ()) size (to_cv v)
  
  let cast_int_to_int ~size ~signed value =
-   let res =
-     of_cv_val (CV.iv_cast_int_to_int (cv_sc ()) size signed (to_cv value))
-   in
+-  let res =
+-    of_cv_val (CV.iv_cast_int_to_int (cv_sc ()) size signed (to_cv value))
+-  in
 -  (* Preserve physical sharing expected by Cvalue.V.to_int (cvalue.ml:427). *)
+-  if equal res value then value else res
 +  (* Preserve physical sharing expected by Cvalue.V.to_int (cvalue.ml:427, Trap #13). *)
-   if equal res value then value else res
- 
++  share_if_equal value
++    (of_cv_val (CV.iv_cast_int_to_int (cv_sc ()) size signed (to_cv value)))
++
 +let subdivide v =
 +  match CV.api_iv_subdivide (cv_sc ()) (to_cv v) with
 +  | None -> raise Can_not_subdiv
@@ -1186,7 +1191,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 +
 +let bitwise_xor v1 v2 =
 +  of_cv_val (CV.api_iv_bitwise_xor_precise (cv_sc ()) (to_cv v1) (to_cv v2))
-+
+ 
  let bitwise_signed_not v =
    of_cv_val (CV.iv_bitwise_not (cv_sc ()) Z.zero true (to_cv v))
  
@@ -1195,6 +1200,7 @@ diff --git a/src/kernel/services/abstract_interp/int_val.ml b/src/kernel/service
 +
 +let fold_enum f v acc = fold_int (fun x acc -> f (mk_singleton x) acc) v acc
 diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/abstract_interp/ival.ml
+index ab9b90b..95086bd 100644
 --- a/src/kernel/services/abstract_interp/ival.ml
 +++ b/src/kernel/services/abstract_interp/ival.ml
 @@ -6,10 +6,6 @@
@@ -1208,7 +1214,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  open Abstract_interp
  open Lattice_bounds
  open Bottom.Operators
-@@ -108,10 +104,59 @@
+@@ -108,10 +104,59 @@ let pretty fmt = function
    | Float f -> Fval.pretty fmt f
  
  
@@ -1269,7 +1275,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  
  let is_singleton_int = function
    | Bottom -> false
-@@ -185,7 +230,9 @@
+@@ -185,7 +230,9 @@ let project_small_set = function
  let cardinal = function
    | Bottom -> Some Z.zero
    | Int i -> Int_val.cardinal i
@@ -1280,7 +1286,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  
  let cardinal_estimate v ~size =
    match v with
-@@ -230,13 +277,14 @@
+@@ -230,13 +277,14 @@ let inject_interval ~min ~max ~rem ~modu =
  let subdivide ~size = function
    | Bottom -> raise Can_not_subdiv
    | Float fval ->
@@ -1300,7 +1306,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
    | Int i ->
      let i1, i2 = Int_val.subdivide i in
      inject_int i1, inject_int i2
-@@ -337,44 +385,26 @@
+@@ -337,44 +385,26 @@ let meet v1 v2 =
              pretty v1 pretty v2 pretty result;*)
      result
  
@@ -1353,7 +1359,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  
  let link v1 v2 = match v1, v2 with
    | Int i1, Int i2 -> inject_int (Int_val.link i1 i2)
-@@ -457,7 +487,14 @@
+@@ -457,7 +487,14 @@ let abs_int = function
    | Float _ -> assert false
    | Int i -> inject_int (Int_val.abs i)
  
@@ -1369,7 +1375,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  let sub_int_under v1 v2 = add_int_under v1 (neg_int v2)
  
  let min_int = function
-@@ -529,23 +566,16 @@
+@@ -529,24 +566,12 @@ let cast_int_to_int ~size ~signed = function
    | Float _ -> create_all_values ~size:(Z.to_int size) ~signed
  
  let reinterpret_float_as_int ~signed ~size f =
@@ -1380,7 +1386,10 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
 -    in
 -    let l = List.map reinterpret_one l in
 -    List.fold_left join bottom l
--  in
++  let cv_f =
++    if Z.equal size big_int_32 then CV_ival.CV.IFloat32 (CV_ival.to_cv_fval f)
++    else CV_ival.CV.IFloat64 (CV_ival.to_cv_fval f)
+   in
 -  if Z.equal size big_int_64
 -  then
 -    let itvs = Fval.bits_of_float64_list f in
@@ -1390,20 +1399,13 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
 -  then
 -    let itvs = Fval.bits_of_float32_list f in
 -    reinterpret_list itvs
-+  if Z.equal size big_int_64 then
-+    CV_ival.of_cv
-+      (CV_ival.CV.api_ival_reinterpret_as_int_v2
-+         (CV_ival.sc ()) signed size
-+         (CV_ival.CV.IFloat64 (CV_ival.to_cv_fval f)))
-+  else if Z.equal size big_int_32 then
-+    CV_ival.of_cv
-+      (CV_ival.CV.api_ival_reinterpret_as_int_v2
-+         (CV_ival.sc ()) signed size
-+         (CV_ival.CV.IFloat32 (CV_ival.to_cv_fval f)))
-   else top
+-  else top
++  CV_ival.of_cv
++    (CV_ival.CV.api_ival_reinterpret_as_int_v2 (CV_ival.sc ()) signed size cv_f)
  
  let reinterpret_as_int ~size ~signed i =
-@@ -563,7 +593,7 @@
+   match i with
+@@ -563,7 +588,7 @@ let cast_float_to_float fkind v =
      begin match fkind with
        | Fval.Real | Fval.Long_Double | Fval.Double -> v
        | Fval.Single ->
@@ -1412,7 +1414,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
      end
    | Int _ when is_zero v -> zero
    | Int _ -> top_float
-@@ -601,66 +631,6 @@
+@@ -601,66 +626,6 @@ let interp_boolean ~contains_zero ~contains_non_zero =
    | false, false -> bottom
  
  
@@ -1479,7 +1481,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  (* Verified drop-in (Frama-C-Verification, dropin-integration/kernel_patch):
     the reduction is computed by Ival_core.backward_mult_int_left (extracted
     from ival-verified/). [right] and [result] are abstracted by their integer
-@@ -736,22 +706,23 @@
+@@ -736,22 +701,23 @@ let backward_comp_float_left_false op fkind f1 f2  =
  
  
  
@@ -1515,7 +1517,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  
  let all_values ~size v =
    if Z.lt big_int_64 size then false
-@@ -800,40 +771,14 @@
+@@ -800,40 +766,14 @@ let scale_or_top factor v = match factor with
    | `Top -> top
    | `Value f -> scale f v
  
@@ -1561,7 +1563,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  
  
  (* These are the bounds of the range of integers that can be represented
-@@ -855,66 +800,25 @@
+@@ -855,66 +795,25 @@ let single_max_exact_integer_d =     2. ** 24.
  (* finds all floating-point values [f] such that casting [f] to an integer
     type returns [i]. *)
  let cast_float_to_int_inverse ~single_precision i =
@@ -1639,7 +1641,7 @@ diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/a
  let cast_int_to_float_inverse ~single_precision f =
    let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
    let sc = Z.max Z.one (Z.of_int (Int_set.get_small_cardinal ())) in
-@@ -987,69 +891,24 @@
+@@ -987,69 +886,24 @@ let cast_int_to_float fkind v =
  let reinterpret_as_float kind i =
    match i with
    | Bottom -> bottom
