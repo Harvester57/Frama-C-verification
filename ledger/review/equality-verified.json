@@ -1,1331 +1,1265 @@
 {
-  "schema_version": 1,
-  "stage": "equality-verified",
-  "group": "S2",
-  "digest_sha256": "5725981a00efce97f69ad4d8244001685078400b4379a5e2439baf6133768e85",
-  "reviewer_note": "Second review of the digest: the reviewer read the stage's Rocq sources, Extract.v, the diff harness and report, README.md, the ModelVerified zone definitions it imports, and the upstream files at the digest's commit through git show, without access to the first writer's reasoning.",
-  "claims": [
-    {
-      "id": "C1",
-      "verdict": "upheld",
-      "note": "EqTypes.v:1-20 says the state mirrors Equality_domain.Internal; the record at EqTypes.v:1735-1740; upstream Internal is Triple (Equality.Set) (Deps) (Memory_zone) at equality_domain.ml:120-127.",
-      "evidence": []
-    },
-    {
-      "id": "C2",
-      "verdict": "upheld",
-      "note": "The cited upstream ranges hold what is listed: Equality with pair/remove/inter/filter returning trivial (equality.ml:18-46), Set (52-407), Deps (equality_domain.ml:31-115), the transfer functions of Make (187-548), HCE, kill_type and replace (hcexprs.ml:13-115).",
-      "evidence": []
-    },
-    {
-      "id": "C3",
-      "verdict": "upheld",
-      "note": "sym_expr has the eight constructors at EqTypes.v:49-57 and scalar_ty three at 34-37; upstream HCE is E of Exp.t | LV of Lval.t (hcexprs.ml:13, 74-90).",
-      "evidence": []
-    },
-    {
-      "id": "C4",
-      "verdict": "upheld",
-      "note": "ELVar carries no offset (EqTypes.v:52) and eval_sym_expr reads st vid 0 (EqTypes.v:615); offsets exist only in the eq_cexp AST and are lowered to ELMem over address arithmetic (EqCexp.v:94-113, 193-201, 239-258).",
-      "evidence": []
-    },
-    {
-      "id": "C5",
-      "verdict": "upheld",
-      "note": "eq_class is list sym_expr (EqTypes.v:1634); trivial has Trivial/NonTrivial (EqTypes.v:68-73, upstream equality.ml:11); Equality.return at equality.ml:18-28; to_trivial_class used at the three cited EqPartition.v lines.",
-      "evidence": []
-    },
-    {
-      "id": "C6",
-      "verdict": "upheld",
-      "note": "eq_set buckets map an expression to its class (EqTypes.v:1639-1649); upstream Data is a triple (Equality, HCESet, HCESet) with read and address reverse sets (equality.ml:54-88); the Rocq bucket has no reverse sets.",
-      "evidence": []
-    },
-    {
-      "id": "C7",
-      "verdict": "upheld",
-      "note": "dep_map is ptree of sorted (sym_expr * zone) buckets (EqTypes.v:1130-1141); upstream Deps = HCEToZone x BaseToHCESet (equality_domain.ml:31-34); eds_rev indexes partition members (EqTypes.v:1669-1690).",
-      "evidence": []
-    },
-    {
-      "id": "C8",
-      "verdict": "upheld",
-      "note": "Four fields at EqTypes.v:1735-1740 against the upstream triple at equality_domain.ml:122-127.",
-      "evidence": []
-    },
-    {
-      "id": "C9",
-      "verdict": "upheld",
-      "note": "sym_expr_hash masked to 30 bits (EqTypes.v:657-695); buckets strictly sorted by sym_expr_cmp (EqTypes.v:1645-1654); upstream keys are hash-consed HCE (hcexprs.ml:74-83).",
-      "evidence": []
-    },
-    {
-      "id": "C10",
-      "verdict": "upheld",
-      "note": "eq_hc_hooks has eleven fields (EqTypes.v:1692-1706); eq_hc_default uses identities and constant false tests (1721-1726); dep_add_hc/dep_remove_hc take a bare intern function, eqs_subset_fast/eqs_equal_fast take two tests (EqPartition.v:1540-1552); default forms apply eq_hc_default (e.g. EqDomain.v:1051-1052).",
-      "evidence": []
-    },
-    {
-      "id": "C11",
-      "verdict": "upheld",
-      "note": "Constructors at EqTypes.v:59-66 match upstream kill_type (hcexprs.ml:22) and the ISCaller/ISFormals/ISEmpty modes (equality_domain.ml:11-25); in Rocq the mode is an argument (EqApi.v:239-252).",
-      "evidence": []
-    },
-    {
-      "id": "C12",
-      "verdict": "upheld",
-      "note": "cval constructors at EqTypes.v:448-451 and cstate = base_id -> Z -> option cval at 605-606; no size or byte layout appears.",
-      "evidence": []
-    },
-    {
-      "id": "C13",
-      "verdict": "upheld",
-      "note": "eval_unop handles integers only; eval_binop has no shift or float arithmetic/order cases and falls to None; eval_cast covers int-int, same-width float and ptr-ptr (EqTypes.v:534-603).",
-      "evidence": []
-    },
-    {
-      "id": "C14",
-      "verdict": "upheld",
-      "note": "Upstream assign/is_safe_equality use find_loc, PreciseDepsOf, get_cvalue and valuation is_volatile (equality_domain.ml:306-338, 402-429); the Rocq API takes zones as arguments (EqApi.v:181-186, 211-216) and volatility from the term flag (EqTypes.v:103-118).",
-      "evidence": []
-    },
-    {
-      "id": "C15",
-      "verdict": "upheld",
-      "note": "The extracted name list at Extract.v:484-616 contains no name derived from reduce_further, coop_eval, extract_expr, extract_lval, show_expr, logic_assign or overwrite.",
-      "evidence": []
-    },
-    {
-      "id": "C16",
-      "verdict": "upheld",
-      "note": "eqd_find_equivalents returns the class of e without e (EqDomain.v:2401-2407); upstream reduce_further builds the same list before pairing (equality_domain.ml:202-212).",
-      "evidence": []
-    },
-    {
-      "id": "C17",
-      "verdict": "upheld",
-      "note": "eq_cexp/eq_clval/eq_coffset at EqCexp.v:94-113; eq_encode_cexp returns key and (lvalue, zone) list (139-258); eq_register_deps folds eqd_add_dep_hc (260-266); upstream syntactic_lvalues and add_deps (hcexprs.ml:131-142, equality_domain.ml:323-338).",
-      "evidence": []
-    },
-    {
-      "id": "C18",
-      "verdict": "upheld",
-      "note": "eq_aty = TyInt 0 false, marker ELVar vid eq_aty false cast to TyPtr, bound to eq_sentinel vid at offset -1 (EqCexp.v:34-43, 193-201, 219-227).",
-      "evidence": []
-    },
-    {
-      "id": "C19",
-      "verdict": "upheld",
-      "note": "EqCompCertBridge.v relates cval/scalar_ty/sym_expr to CompCert values, types and Clight expressions; tr_clight_expr maps Evar to ELVar and gives None for Etempvar and unlisted forms (263-293).",
-      "evidence": []
-    },
-    {
-      "id": "C20",
-      "verdict": "upheld",
-      "note": "run_diff.sh:2-11 lists Parts A to E; diff_probe.ml:1-14 lists A to D and says Part E hooks in later; the report has a part_e_extracted_core block.",
-      "evidence": []
-    },
-    {
-      "id": "C21",
-      "verdict": "upheld",
-      "note": "gamma_eq_class compares eval_sym_expr results as option cval (EqTypes.v:1661-1664); two None results satisfy it.",
-      "evidence": []
-    },
-    {
-      "id": "C22",
-      "verdict": "upheld",
-      "note": "gamma_eq_set at EqTypes.v:1666-1667; api_eqs_empty_sound at EqApi.v:375-376 has no premise.",
-      "evidence": []
-    },
-    {
-      "id": "C23",
-      "verdict": "upheld",
-      "note": "EqTypes.v:1519-1524 has the two clauses; the first quantifies over every vid : Z. At vid < 0 this clause cannot hold (F1).",
-      "evidence": []
-    },
-    {
-      "id": "C24",
-      "verdict": "upheld",
-      "note": "expr_deps cases at EqTypes.v:1492-1515 are as listed: constants z_bottom, ELVar bound zone or z_top (1498-1502), EAddrOf (ELVar ..) z_bottom.",
-      "evidence": []
-    },
-    {
-      "id": "C25",
-      "verdict": "upheld",
-      "note": "gamma_eq_domain at EqTypes.v:1748-1749 is gamma_eq_set /\\ dep_map_sound; eds_modified and eds_rev do not occur.",
-      "evidence": []
-    },
-    {
-      "id": "C26",
-      "verdict": "upheld",
-      "note": "In EqApi.v eds_modified occurs only in the accessor (174) and as cstate_agree_outside premises at 603, 613, 755, 765, 806, 833; cstate_agree_outside at EqTypes.v:1526-1528.",
-      "evidence": []
-    },
-    {
-      "id": "C27",
-      "verdict": "upheld",
-      "note": "EqTypes.v:22-25 imports ModelVerified. This reviewer read it: gamma_zone (ZTop bs _) b p = bs_mem b bs (model-verified/rocq/ModelTypes.v:818-822), bs_mem b BSTop = 0 <= b (ModelTypes.v:45-49), z_top = ZTop BSTop 0 (MemoryZone.v:391); see F1.",
-      "evidence": []
-    },
-    {
-      "id": "C28",
-      "verdict": "upheld",
-      "note": "EqDomain.v:1031-1035 matches upstream empty/top at equality_domain.ml:141-142; they differ only in eds_modified.",
-      "evidence": []
-    },
-    {
-      "id": "C29",
-      "verdict": "upheld",
-      "note": "The API has no bottom and no optional result (EqApi.v:169-270). Literally true that no statement shows an empty concretisation, but by F1 every state has an empty gamma_eq_domain concretisation.",
-      "evidence": []
-    },
-    {
-      "id": "C30",
-      "verdict": "upheld",
-      "note": "EqApi.v:495-503 and EqDomain.v:1298-1312 take dep_map_sound of dep_empty as premise. That premise is false for every st: ELVar (-1) ty vol has no binding in dep_empty, so its deps are z_top, and gamma_zone z_top (-1) 0 is 0 <= -1 (F1).",
-      "evidence": []
-    },
-    {
-      "id": "C31",
-      "verdict": "upheld",
-      "note": "dep_empty_sound_of at EqDomain.v:1179-1190 needs a wf map sound in st and uses gamma_zone_nonneg; its premise never holds (F1). Uses at the cited lines hold.",
-      "evidence": []
-    },
-    {
-      "id": "C32",
-      "verdict": "upheld",
-      "note": "eval_sym_expr at EqTypes.v:611-646: EAddrOf (ELVar vid ..) gives CVPtr vid 0, ELMem dereferences, constants go through wrap_int, identity when bits <= 0 (524-525).",
-      "evidence": []
-    },
-    {
-      "id": "C33",
-      "verdict": "upheld",
-      "note": "eval_addr_sym (EqCexp.v:283-319) maps the marker ELVar vid (TyInt 0 false) false to CVPtr vid 0 and treats TyInt 0 false add/mul as address arithmetic (275-281); eval_sym_expr reads st vid 0 (EqTypes.v:615).",
-      "evidence": []
-    },
-    {
-      "id": "C34",
-      "verdict": "upheld",
-      "note": "cval_c99_eq cases at EqTypes.v:469-486 are as described.",
-      "evidence": []
-    },
-    {
-      "id": "C35",
-      "verdict": "upheld",
-      "note": "wf_eq_class at EqTypes.v:1623-1637: strictly sorted and length >= 2.",
-      "evidence": []
-    },
-    {
-      "id": "C36",
-      "verdict": "upheld",
-      "note": "wf_eq_set at EqTypes.v:1651-1659 includes the coherence clause; equality.mli:89-92 states disjointness of Set equalities.",
-      "evidence": []
-    },
-    {
-      "id": "C37",
-      "verdict": "upheld",
-      "note": "wf_dep_map at EqTypes.v:1217-1224 as described.",
-      "evidence": []
-    },
-    {
-      "id": "C38",
-      "verdict": "upheld",
-      "note": "wf_rev_index at EqTypes.v:1679-1690 as described.",
-      "evidence": []
-    },
-    {
-      "id": "C39",
-      "verdict": "upheld",
-      "note": "wf_eq_domain_state at EqTypes.v:1742-1746 is the four-part conjunction.",
-      "evidence": []
-    },
-    {
-      "id": "C40",
-      "verdict": "upheld",
-      "note": "wf_hc_hooks at EqTypes.v:1708-1719; eq_hc_default_wf is a Lemma at 1728 and is not printed at Extract.v:18-26.",
-      "evidence": []
-    },
-    {
-      "id": "C41",
-      "verdict": "upheld",
-      "note": "The cited EqPartition.v ranges hold the wf theorems of unite, union, inter, remove_expr, filter_exprs and kill_zone in both forms, and the indexed kill (3770-3814); hc forms take wf_hc_hooks.",
-      "evidence": []
-    },
-    {
-      "id": "C42",
-      "verdict": "upheld",
-      "note": "Each cited line holds the named *_wf theorem; eqd_relate_wf gives wf_bs (EqDomain.v:3171-3172).",
-      "evidence": []
-    },
-    {
-      "id": "C43",
-      "verdict": "upheld",
-      "note": "The extra wf_zone and Forall wf_zone premises appear at the cited lines.",
-      "evidence": []
-    },
-    {
-      "id": "C44",
-      "verdict": "upheld",
-      "note": "register_deps(_hc)_wf need Forall wf_zone (EqCexp.v:882-896); eq_sentinel_wf needs 0 <= b (49-50); no statement shows the encoder's lists meet the premise.",
-      "evidence": []
-    },
-    {
-      "id": "C45",
-      "verdict": "upheld",
-      "note": "No audited theorem names these. eqd_widen_hc is eqd_join_hc (EqDomain.v:1237-1238) and eqd_enter_scope_hc / eqd_leave_scope_hc are eqd_kill_zone_hc h KDeleted (2521-2528), so their wf is one unfolding away from audited hc facts; state_make has none at all.",
-      "evidence": []
-    },
-    {
-      "id": "C46",
-      "verdict": "upheld",
-      "note": "The dep_* wf facts are Lemmas at the cited lines; rev_build_wf and rev_build_hc_wf are theorems listed at Extract.v:112-113.",
-      "evidence": []
-    },
-    {
-      "id": "C47",
-      "verdict": "upheld",
-      "note": "Every domain soundness statement in EqApi.v:488-856 takes wf_eq_domain_state except the three named; api_state_make (169-171) has no wf statement.",
-      "evidence": []
-    },
-    {
-      "id": "C48",
-      "verdict": "upheld",
-      "note": "EqApi.v:21-38 wraps the constructors; no statements.",
-      "evidence": []
-    },
-    {
-      "id": "C49",
-      "verdict": "upheld",
-      "note": "EqApi.v:40-43 has no statements; they occur as guards in assign/assume statements and expr_height in eqd_substitute_height (EqDomain.v:2473-2474).",
-      "evidence": []
-    },
-    {
-      "id": "C50",
-      "verdict": "upheld",
-      "note": "The six theorems are at the cited EqTypes.v lines and printed at Extract.v:19-24.",
-      "evidence": []
-    },
-    {
-      "id": "C51",
-      "verdict": "upheld",
-      "note": "No audited statement for these; the scalar_ty_cmp and zone_eqb facts are Lemmas at the cited lines.",
-      "evidence": []
-    },
-    {
-      "id": "C52",
-      "verdict": "upheld",
-      "note": "No own statement; ieee_is_zero appears in the premises of cval_c99_eq_bit_eq_safe and the assume statements; the bridge zero theorems at EqCompCertBridge.v:327-399.",
-      "evidence": []
-    },
-    {
-      "id": "C53",
-      "verdict": "upheld",
-      "note": "cval_c99_eq_bit_eq_safe at EqTypes.v:493-499 as described.",
-      "evidence": []
-    },
-    {
-      "id": "C54",
-      "verdict": "upheld",
-      "note": "api_mk_eq_hc_hooks packs eleven functions with no check (EqApi.v:59-76).",
-      "evidence": []
-    },
-    {
-      "id": "C55",
-      "verdict": "upheld",
-      "note": "No audited statement; the dep_find_add/remove/bindings facts are Lemmas; dep_add replaces a binding (EqTypes.v:1143-1151).",
-      "evidence": []
-    },
-    {
-      "id": "C56",
-      "verdict": "upheld",
-      "note": "dep_join_sound_l/_r and hc forms at EqDomain.v:401-470 as described. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C57",
-      "verdict": "upheld",
-      "note": "eval_sym_expr_frame at EqTypes.v:1571-1578 as described. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C58",
-      "verdict": "upheld",
-      "note": "api_eq_pair_sound at EqApi.v:318-321.",
-      "evidence": []
-    },
-    {
-      "id": "C59",
-      "verdict": "upheld",
-      "note": "eq_mem_iff at EqPartition.v:228-230, printed at Extract.v:33.",
-      "evidence": []
-    },
-    {
-      "id": "C60",
-      "verdict": "upheld",
-      "note": "api_eq_add_sound at EqApi.v:324-328 with the three premises.",
-      "evidence": []
-    },
-    {
-      "id": "C61",
-      "verdict": "upheld",
-      "note": "api_eq_remove_sound at EqApi.v:331-335.",
-      "evidence": []
-    },
-    {
-      "id": "C62",
-      "verdict": "upheld",
-      "note": "api_eq_union_sound at EqApi.v:338-342.",
-      "evidence": []
-    },
-    {
-      "id": "C63",
-      "verdict": "upheld",
-      "note": "api_eq_inter_sound_l/_r at EqApi.v:345-358.",
-      "evidence": []
-    },
-    {
-      "id": "C64",
-      "verdict": "upheld",
-      "note": "eq_intersects_iff at EqPartition.v:640-643.",
-      "evidence": []
-    },
-    {
-      "id": "C65",
-      "verdict": "upheld",
-      "note": "api_eq_subset_sound at EqApi.v:361-366.",
-      "evidence": []
-    },
-    {
-      "id": "C66",
-      "verdict": "upheld",
-      "note": "eq_equal_eq and eq_equal_iff at EqPartition.v:775-790.",
-      "evidence": []
-    },
-    {
-      "id": "C67",
-      "verdict": "upheld",
-      "note": "api_eq_filter_sound at EqApi.v:369-372, any predicate.",
-      "evidence": []
-    },
-    {
-      "id": "C68",
-      "verdict": "upheld",
-      "note": "eq_choose_in, eq_choose_some, eq_cardinal_wf at EqPartition.v:850-867; structural only.",
-      "evidence": []
-    },
-    {
-      "id": "C69",
-      "verdict": "upheld",
-      "note": "api_eqs_empty_sound at EqApi.v:375-376, no premise.",
-      "evidence": []
-    },
-    {
-      "id": "C70",
-      "verdict": "upheld",
-      "note": "The five theorems at EqPartition.v:1613-1660; eqs_classes has no statement of its own (consistent with C109); eqs_mem returns true on [] (1462-1464).",
-      "evidence": []
-    },
-    {
-      "id": "C71",
-      "verdict": "upheld",
-      "note": "api_eqs_unite_sound and eqs_unite_hc_sound at the cited lines, premise equal evaluation.",
-      "evidence": []
-    },
-    {
-      "id": "C72",
-      "verdict": "upheld",
-      "note": "api_eqs_union_sound and eqs_union_hc_sound need both partitions to hold in the same st; sup lemmas at EqPartition.v:2366-2373.",
-      "evidence": []
-    },
-    {
-      "id": "C73",
-      "verdict": "upheld",
-      "note": "inter soundness from either side at EqApi.v:412-423 and EqPartition.v:2617-2658; subset lemmas 2663-2678.",
-      "evidence": []
-    },
-    {
-      "id": "C74",
-      "verdict": "upheld",
-      "note": "api_eqs_subset_sound and the fast form with hook premises at EqApi.v:379-394; eqs_subset_fast_iff at EqPartition.v:1674-1681.",
-      "evidence": []
-    },
-    {
-      "id": "C75",
-      "verdict": "upheld",
-      "note": "eqs_equal_eq and eqs_equal_fast_eq at EqPartition.v:1790-1805.",
-      "evidence": []
-    },
-    {
-      "id": "C76",
-      "verdict": "upheld",
-      "note": "api_eqs_remove_expr_sound and hc form; eqs_remove_expr_not_contains at EqPartition.v:2813-2823.",
-      "evidence": []
-    },
-    {
-      "id": "C77",
-      "verdict": "upheld",
-      "note": "api_eqs_filter_exprs_sound and hc form, any predicate.",
-      "evidence": []
-    },
-    {
-      "id": "C78",
-      "verdict": "upheld",
-      "note": "Premises as listed at EqApi.v:438-445 and EqPartition.v:2963-2971. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C79",
-      "verdict": "upheld",
-      "note": "rev_build_wf/rev_build_hc_wf at the cited lines; rev_empty_wf is a Lemma.",
-      "evidence": []
-    },
-    {
-      "id": "C80",
-      "verdict": "upheld",
-      "note": "The exact equations at EqApi.v:448-462 do not depend on dep_map_sound and carry content; the soundness forms at 465-485 take dep_map_sound and are vacuous (F1).",
-      "evidence": []
-    },
-    {
-      "id": "C81",
-      "verdict": "upheld",
-      "note": "api_eqs_cardinal at EqApi.v:162 and eqs_cardinal at EqPartition.v:1587; no statement.",
-      "evidence": []
-    },
-    {
-      "id": "C82",
-      "verdict": "upheld",
-      "note": "api_eqs_choose_sound at EqApi.v:488-492 takes gamma_eq_domain; eqs_choose_wf gives a wf class of cardinal >= 2. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C83",
-      "verdict": "upheld",
-      "note": "No statements; state_make recomputes the index with rev_build_hc eq_hc_default (EqDomain.v:1028-1029).",
-      "evidence": []
-    },
-    {
-      "id": "C84",
-      "verdict": "upheld",
-      "note": "EqApi.v:495-503 as described. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C85",
-      "verdict": "upheld",
-      "note": "api_eqd_prune_empty_deps_sound at EqApi.v:505-508; proof via dep_empty_sound_of. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C86",
-      "verdict": "upheld",
-      "note": "api_eqd_add_dep_hc_sound at EqApi.v:511-515 has premises wf_hc_hooks, gamma_eq_set of the input partition and dep_map_sound of the output map; no wf_eq_domain_state. Its dep_map_sound premise fails for every map, wf or not: a finite map leaves some ELVar (-1) (TyInt n false) false unbound, whose deps are z_top (F1).",
-      "evidence": []
-    },
-    {
-      "id": "C87",
-      "verdict": "upheld",
-      "note": "api_eqd_is_included_sound/_hc_sound at EqApi.v:518-535 with the extra premise dep_map_sound (eds_deps s2) st; eqd_is_included_mod_sound at EqDomain.v:1342-1362. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C88",
-      "verdict": "upheld",
-      "note": "api_eqd_join_sound_l/_r and hc forms at EqApi.v:537-565. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C89",
-      "verdict": "upheld",
-      "note": "Widen statements at EqApi.v:567-579; eqd_widen = eqd_join (EqDomain.v:1237-1241); eqd_widen_hc has no statement but unfolds to eqd_join_hc. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C90",
-      "verdict": "upheld",
-      "note": "api_eqd_narrow_sound/_hc_sound at EqApi.v:581-596 need both inputs in the same st. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C91",
-      "verdict": "upheld",
-      "note": "api_eqd_concat_sound/_hc_sound at EqApi.v:598-615 with the listed premises. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C92",
-      "verdict": "upheld",
-      "note": "api_eqd_kill_zone_sound/_hc_sound at EqApi.v:617-634 with the listed premises. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C93",
-      "verdict": "upheld",
-      "note": "api_eqd_assign_sound/_hc_sound at EqApi.v:636-665 with the listed premises. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C94",
-      "verdict": "upheld",
-      "note": "api_eqd_assume_eq_sound/_hc_sound at EqApi.v:667-700; cval_has_ty at EqDomain.v:2306-2312. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C95",
-      "verdict": "upheld",
-      "note": "api_eqd_find_equivalents_sound at EqApi.v:702-707. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C96",
-      "verdict": "upheld",
-      "note": "api_eqd_substitute_sound at EqApi.v:709-713 and eqd_substitute_height at EqDomain.v:2473-2474 (the height bound does not depend on F1). The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C97",
-      "verdict": "upheld",
-      "note": "Default scope statements at EqApi.v:715-731; the hc forms are eqd_kill_zone_hc h KDeleted (EqDomain.v:2521-2531) with no statement. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C98",
-      "verdict": "upheld",
-      "note": "api_eqd_start_call_sound/_hc_sound at EqApi.v:733-748. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C99",
-      "verdict": "upheld",
-      "note": "exec_bind_formals at EqDomain.v:2636-2650: each cons step requires wf_zone, dep_map_sound in the intermediate state, agreement outside wz and the assignment premise; the nil case has none.",
-      "evidence": []
-    },
-    {
-      "id": "C100",
-      "verdict": "upheld",
-      "note": "api_eqd_finalize_call_sound/_hc_sound at EqApi.v:750-767 for every mode. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C101",
-      "verdict": "upheld",
-      "note": "api_eqd_start_recursive_call_sound and hc form at EqApi.v:769-797 with the listed premises. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C102",
-      "verdict": "upheld",
-      "note": "api_eqd_finalize_recursive_call_sound and hc form at EqApi.v:799-850 relate four states; dep_map_sound (eds_deps post) st_final among the premises. The premise dep_map_sound / gamma_eq_domain holds for no map and no state (F1), so the statement holds whatever the operation computes.",
-      "evidence": []
-    },
-    {
-      "id": "C103",
-      "verdict": "upheld",
-      "note": "eqd_relate is BSFin [] or BSTop (EqDomain.v:3168-3169); the proof ends with gamma_zone_nonneg (3189). The statement has no dep_map_sound premise and is not vacuous, but only says 0 <= b.",
-      "evidence": []
-    },
-    {
-      "id": "C104",
-      "verdict": "upheld",
-      "note": "The four sentinel facts at EqCexp.v:49-75, printed at Extract.v:263-266.",
-      "evidence": []
-    },
-    {
-      "id": "C105",
-      "verdict": "upheld",
-      "note": "api_eq_encode_cexp_sound at EqApi.v:859-865 under cstate_ptr_typed st; the two companions at 867-880. cstate_ptr_typed forces every stored value to be a pointer (C148, F14).",
-      "evidence": []
-    },
-    {
-      "id": "C106",
-      "verdict": "upheld",
-      "note": "api_eq_encode_clval at EqApi.v:282-284 has no own statement.",
-      "evidence": []
-    },
-    {
-      "id": "C107",
-      "verdict": "upheld",
-      "note": "register_deps wf and covers_all_lvals at EqCexp.v:882-950; no statement gives dep_map_sound of the registered map.",
-      "evidence": []
-    },
-    {
-      "id": "C108",
-      "verdict": "upheld",
-      "note": "The six _upstream values at EqApi.v:296-312 appear only in NegativeWitnesses.v at the cited lines (grep).",
-      "evidence": []
-    },
-    {
-      "id": "C109",
-      "verdict": "upheld",
-      "note": "The two lists agree with C48-C83 and C104-C108: eqs_classes and eqs_cardinal have no statement; the aliases eqd_add_dep, eqd_widen_hc, eqd_enter_scope_hc, eqd_leave_scope_hc unfold to audited hc operations.",
-      "evidence": []
-    },
-    {
-      "id": "C110",
-      "verdict": "upheld",
-      "note": "The cited premises are as listed. cstate_ptr_typed restricts more than its name: every defined cell must hold a pointer (C148, F14).",
-      "evidence": []
-    },
-    {
-      "id": "C111",
-      "verdict": "upheld",
-      "note": "wf_hc_hooks in every hc statement; ModelVerified and HptmapVerified imports at EqTypes.v:22-25; the bridge axiom rule at Extract.v:12-15.",
-      "evidence": []
-    },
-    {
-      "id": "C112",
-      "verdict": "upheld",
-      "note": "The WITNESS catalogue at NegativeWitnesses.v:15-23 has seven entries with the listed classes.",
-      "evidence": []
-    },
-    {
-      "id": "C113",
-      "verdict": "upheld",
-      "note": "eqd_kill_zone_upstream keeps EAddrOf terms on KModified (EqDomain.v:3202-3218); refutation and spec at NegativeWitnesses.v:65-77, 108-109; hcexprs.ml:64-67 and 136-137 hold the cited behaviour.",
-      "evidence": []
-    },
-    {
-      "id": "C114",
-      "verdict": "upheld",
-      "note": "eqd_leave_scope_upstream subtracts with z_diff (EqDomain.v:3213-3222), as upstream kill does at equality_domain.ml:261-265; refutation and companion at NegativeWitnesses.v:147-167, 181-201 (companion uses CallISFormals).",
-      "evidence": []
-    },
-    {
-      "id": "C115",
-      "verdict": "upheld",
-      "note": "Definitions and refutation are as described (EqDomain.v:3234-3243, NegativeWitnesses.v:207-233). On the refutation's own instance (s1 = {e1==e2}, s2 = {e0==e1}) the cited upstream union returns a coherent partition (naive_union, transitive_closure on the shared key e1, update pass), by this reviewer's reading of the code (not run; the harness reproducer at diff_probe.ml:869-882 uses a larger instance), so the refutation is about the model (F13).",
-      "evidence": []
-    },
-    {
-      "id": "C116",
-      "verdict": "upheld",
-      "note": "eqs_choose_upstream returns Some [] when the first dep binding has no class (EqDomain.v:3245-3253); upstream choose is min_binding of the Set map (equality.ml:359-360) and register creates empty-equality bindings (125-134); refutation at NegativeWitnesses.v:239-272.",
-      "evidence": []
-    },
-    {
-      "id": "C117",
-      "verdict": "upheld",
-      "note": "eqd_finalize_recursive_call_upstream ignores subst and withdrawal (EqDomain.v:3255-3258); refutation at NegativeWitnesses.v:577-578; upstream finalize_call binds _recursion and does not use it (equality_domain.ml:501).",
-      "evidence": []
-    },
-    {
-      "id": "C118",
-      "verdict": "upheld",
-      "note": "refute_float_signed_zero_eq is about cval_c99_eq (NegativeWitnesses.v:278-289); incompatible_zeros / is_safe_equality at equality_domain.ml:298-314; the Rocq guard at EqDomain.v:2314-2324; companion at NegativeWitnesses.v:309-315.",
-      "evidence": []
-    },
-    {
-      "id": "C119",
-      "verdict": "upheld",
-      "note": "eqd_assign_no_vol_guard is defined in NegativeWitnesses.v:321-336 and refuted at 390-391; upstream volatility tests at equality_domain.ml:423-424.",
-      "evidence": []
-    },
-    {
-      "id": "C120",
-      "verdict": "upheld",
-      "note": "The spec Definitions (kill_addrof_sound_spec, leave_scope_modified_mono_spec, eqs_union_wf_spec, eqs_choose_nontrivial_spec, c99_eq_implies_bit_eq_spec, assign_volatile_sound_spec, finalize_recursive_call_sound_spec) use gamma_eq_set or structural facts. The theorem fixed_float_signed_zero_eq_satisfies_spec (NegativeWitnesses.v:291-306) is stated with gamma_eq_domain and is vacuous (F1); it is a theorem, not a spec Definition.",
-      "evidence": []
-    },
-    {
-      "id": "C121",
-      "verdict": "upheld",
-      "note": "diff_report.json line 1 has status passed, four live_defects (three stale address-of, one recursive unscope) each with reproduced_with_equality and cvalue_control_sound true, Part E bug1..bug4 *_verified_fixed and *_upstream_reproduced true, and Part D union_breaks_partition_invariant and choose_returns_empty_and_crashes_mem true; diff_probe.ml:12-13 names direct calls to the installed modules.",
-      "evidence": []
-    },
-    {
-      "id": "C122",
-      "verdict": "imprecise",
-      "note": "Value misses are 6 in each of the three equality runs with programs 19, 20, 22, 23 as value_miss and 21 unreachable, and the cvalue control has none; the pass condition (diff_probe.ml:1250-1253) does not read them. But the oracle_eq_formals and oracle_eq_none runs also list programs 82 and 83 as unreachable (missing_points 6 in those runs, 2 in oracle_eq_all), which the claim omits.",
-      "evidence": [
-        "equality-verified/diff/diff_report.json:1"
-      ]
-    },
-    {
-      "id": "C123",
-      "verdict": "upheld",
-      "note": "EqDomain.v:1171-1174 tests eqs_subset_fast and modified inclusion only; upstream is_included at equality_domain.ml:150-152 also tests Deps.is_included, which is false when the second map has a key the first lacks (hcexprs.ml:151-159, decide_snd false). Input: equal empty partitions and modified zones, s1 with empty map, s2 binding x: Rocq true, upstream false. Recorded as F2.",
-      "evidence": []
-    },
-    {
-      "id": "C124",
-      "verdict": "upheld",
-      "note": "EqDomain.v:1218-1232 and equality_domain.ml:153-161 as described. Input: s1 = {x==y, u==v}, deps {x,y,u,v}; s2 = {x==y, u==w}, deps {x,y,u,w}: both give the partition {x==y}; upstream deps {x,y} after removing u,v and u,w; Rocq dep_join keeps {x,y,u}. Recorded as F3.",
-      "evidence": []
-    },
-    {
-      "id": "C125",
-      "verdict": "upheld",
-      "note": "EqDomain.v:1243-1254 always unions; equality_domain.ml:169-172 unions only when Deps.equal. Input: s1 with no equality and deps {x}, s2 with x==y and deps {x,y}: upstream returns s1, Rocq returns x==y with s1's map. Recorded as F4.",
-      "evidence": []
-    },
-    {
-      "id": "C126",
-      "verdict": "upheld",
-      "note": "EqDomain.v:1259-1286 and equality_domain.ml:166-167, 510-514 as described; Deps.concat is a key union (equality_domain.ml:44-45). Input: pre {x==y} with deps {x,y}, post empty with empty map and bottom modified zone: upstream keeps deps {x,y}, Rocq keeps the empty map of post. Recorded as F5.",
-      "evidence": []
-    },
-    {
-      "id": "C127",
-      "verdict": "upheld",
-      "note": "EqDomain.v:1039-1049 never changes the map and has no top case; equality_domain.ml:257-278 returns top for a top zone and removes disappeared lvalues from deps. Input: {x==y} with deps {x,y}, kill KModified zone(x): upstream removes x and y from deps, Rocq keeps them. Recorded as F6.",
-      "evidence": []
-    },
-    {
-      "id": "C128",
-      "verdict": "upheld",
-      "note": "EqPartition.v:1581-1585 filters members; upstream remove substitutes a smallest-height representative (equality.ml:171-180, 243-269) with HCE.replace height limit 8 (hcexprs.ml:15-18, 108-113). Input: {x==y, z==x+1}, kill Modified zone(x): upstream keeps z==y+1, Rocq keeps no equality. Recorded as F7.",
-      "evidence": []
-    },
-    {
-      "id": "C129",
-      "verdict": "upheld",
-      "note": "EqTypes.v:1506-1508 gives z_bottom for EAddrOf (ELVar ..); upstream remove with Deleted drops terms containing &lval (equality.ml:247-251); the encoder route through the sentinel at EqCexp.v:38-41, 219-227; api_eaddrof at EqApi.v:33. Input: {p == &x} built with api_eaddrof, leave_scope zone(x): Rocq keeps it, upstream drops it. Recorded as F8.",
-      "evidence": []
-    },
-    {
-      "id": "C130",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2521-2525 is a KDeleted kill; upstream enter_scope at equality_domain.ml:527 is the identity. Input: {x==y}, enter_scope zone(x): Rocq drops x==y, upstream keeps it. Recorded as F9.",
-      "evidence": []
-    },
-    {
-      "id": "C131",
-      "verdict": "upheld",
-      "note": "EqDomain.v:3168-3169 versus equality_domain.ml:534-545 as described. Input: {x==y} with deps {x,y} and a base set no dependency mentions: upstream returns the empty set, Rocq BSTop. Recorded as F10.",
-      "evidence": []
-    },
-    {
-      "id": "C132",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2314-2324 and equality_domain.ml:454-478 as described; the Rocq statement takes the C99 equality as a premise (EqApi.v:670-674). The interfaces differ (the Rocq caller does the matching); covered in F11.",
-      "evidence": []
-    },
-    {
-      "id": "C133",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2198-2209 and equality_domain.ml:386-400, 421-428 as described; upstream has no equal-type test. Input: x := 5 with x a singleton location: upstream skips (425-426), Rocq unites x and 5. Recorded in F11; README.md:74 records only the Rocq guards.",
-      "evidence": []
-    },
-    {
-      "id": "C134",
-      "verdict": "upheld",
-      "note": "Lemma eqd_assign_hc_deps at EqDomain.v:2652-2660; upstream assign_eq adds deps at equality_domain.ml:394-395; the API exposes registration separately (EqApi.v:181-186, 285-290). In F11.",
-      "evidence": []
-    },
-    {
-      "id": "C135",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2567-2579 and equality_domain.ml:494-497, 141 as described. Input: CallISEmpty with caller deps {x}: Rocq callee state binds x, upstream starts from Deps.empty. In F12.",
-      "evidence": []
-    },
-    {
-      "id": "C136",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2559-2565 binds through eqd_assign_hc (kill then unite); upstream assign_formals skips singleton and volatile actuals and calls assign_eq without a kill (equality_domain.ml:433-444). Input: actual EConstInt 5 32 true for an int formal: upstream skips, Rocq unites. In F11.",
-      "evidence": []
-    },
-    {
-      "id": "C137",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2586-2596 joins modified zones on CallISCaller; upstream returns post (equality_domain.ml:502-505); the model at EqDomain.v:3224-3229 also joins. Input: pre modified zone(x), post modified bottom: Rocq returns zone(x), upstream bottom; eqd_start_call_hc resets the zone to bottom on this mode while upstream keeps it, so the two partly offset. In F12 and F13.",
-      "evidence": []
-    },
-    {
-      "id": "C138",
-      "verdict": "upheld",
-      "note": "EqDomain.v:2909-2919 and 2766-2769 as described; upstream start_recursive_call unscopes fst substitution @ withdrawal for every mode (equality_domain.ml:480-492). Input: CallISFormals, caller {x==y} with x, y outside subst/withdrawal: upstream callee starts with x==y, Rocq with no equality. In F12.",
-      "evidence": []
-    },
-    {
-      "id": "C139",
-      "verdict": "upheld",
-      "note": "eqs_add_class_hc writes the merged class at every merged key (EqPartition.v:1472-1487); upstream union is naive_union + transitive_closure + update pass (equality.ml:286-350); eqs_union_upstream writes only at the incoming keys (EqDomain.v:3238-3243). On {e1==e2} and {e0==e1}, read without running, upstream union is coherent while the model is not (F13).",
-      "evidence": []
-    },
-    {
-      "id": "C140",
-      "verdict": "upheld",
-      "note": "eqs_unite_hc at EqPartition.v:1489-1497 updates only the partition; upstream unite calls register for new terms (equality.ml:125-134, 145-165).",
-      "evidence": []
-    },
-    {
-      "id": "C141",
-      "verdict": "upheld",
-      "note": "eqs_choose_upstream uses dep_bindings order (EqDomain.v:3245-3248, EqTypes.v:1213-1215); upstream min_binding is over the Set map keys (equality.ml:359-360), whose order follows hash-consing. No statement relates the orders. This review could not decide whether the two pick the same binding on any given input, so it is not a fidelity finding.",
-      "evidence": []
-    },
-    {
-      "id": "C142",
-      "verdict": "upheld",
-      "note": "Both subset and equal pass PersistentCache \"Equality.Set.subset\" (equality.ml:106, 115); report field subset_equal_cache_poisoned false; eqs_subset and eqs_equal are separate (EqPartition.v:1540-1552).",
-      "evidence": []
-    },
-    {
-      "id": "C143",
-      "verdict": "upheld",
-      "note": "api_mk_eq_hc_hooks and api_state_make perform no check (EqApi.v:60-76, 169-171); wf_hc_hooks requires identity interns (EqTypes.v:1708-1719).",
-      "evidence": []
-    },
-    {
-      "id": "C144",
-      "verdict": "upheld",
-      "note": "The cited premises are at EqApi.v:514, 621, 640, 719, 772 and EqDomain.v:2641; no operation returns a map with a soundness proof. By F1 no caller can establish them.",
-      "evidence": []
-    },
-    {
-      "id": "C145",
-      "verdict": "upheld",
-      "note": "cstate_agree_outside premises at EqApi.v:603, 622, 641.",
-      "evidence": []
-    },
-    {
-      "id": "C146",
-      "verdict": "imprecise",
-      "note": "The condition is settled: gamma_zone_nonneg concludes 0 <= b (model-verified/rocq/MemoryZone.v:635-639), and gamma_zone z_top b p unfolds to 0 <= b (ModelTypes.v:45-49, 818-822; MemoryZone.v:391). The vacuity follows, but the claim understates it: dep_map_sound fails for every map, not only wf ones, because a finite map (EqTypes.v:1133-1141, 847-856) leaves some ELVar (-1) (TyInt n false) false unbound and expr_deps then gives z_top (EqTypes.v:1498-1502). So api_eqd_add_dep_hc_sound, which the claim excludes, is vacuous too; only api_eqd_relate_sound among the domain statements is not. See F1.",
-      "evidence": [
-        "model-verified/rocq/MemoryZone.v:635-639",
-        "model-verified/rocq/ModelTypes.v:45-49",
-        "model-verified/rocq/ModelTypes.v:818-822",
-        "model-verified/rocq/MemoryZone.v:391",
-        "equality-verified/rocq/EqTypes.v:1498-1502",
-        "equality-verified/rocq/EqTypes.v:1519-1521",
-        "equality-verified/rocq/EqTypes.v:1137-1141",
-        "equality-verified/rocq/EqTypes.v:847-856",
-        "equality-verified/rocq/EqApi.v:511-515"
-      ]
-    },
-    {
-      "id": "C147",
-      "verdict": "upheld",
-      "note": "eq_register_deps binds the marker to eq_sentinel vid (EqCexp.v:195-201, 221-226, 260-262); dep_map_sound needs (vid, 0) in that zone (EqTypes.v:1520-1521) and eq_sentinel_disjoint_nonneg excludes offsets >= 0 (EqCexp.v:65-66). This obstacle is independent of F1 and holds at vid >= 0 (F16).",
-      "evidence": []
-    },
-    {
-      "id": "C148",
-      "verdict": "upheld",
-      "note": "cstate_ptr_typed at EqCexp.v:487-491. For the given k, eval_addr_sym evaluates the marker to CVPtr b 0, the constant to CVInt o 0 false (wrap_int identity at bits 0), BAdd at TyInt 0 false gives CVPtr b o (EqCexp.v:275-281), and ELMem reads st b o; expr_ty k = TyPtr. So every defined cell must hold a pointer. The comment at EqCexp.v:485-486 states a narrower intent (pointer values at TyPtr variables and cells). Recorded as F14.",
-      "evidence": []
-    },
-    {
-      "id": "C149",
-      "verdict": "upheld",
-      "note": "No statement relates eval_eq_cexp / eval_addr_sym to eval_sym_expr (grep: eval_sym_expr appears in EqCexp.v only in a comment); eval_binop adds pointer and integer only at TyPtr (EqTypes.v:561-564), None otherwise (593). Recorded as F15.",
-      "evidence": []
-    },
-    {
-      "id": "C150",
-      "verdict": "upheld",
-      "note": "api_eqd_relate_sound reduces to bs_mem b BSTop (C103); api_eq_encode_float_signed_zero_distinct is about two fixed constants (EqApi.v:867-875).",
-      "evidence": []
-    },
-    {
-      "id": "C151",
-      "verdict": "upheld",
-      "note": "No convergence statement; eqd_widen = eqd_join (EqDomain.v:1237-1241); upstream widen = join (equality_domain.ml:163-164). README.md:89 lists widening convergence as not claimed.",
-      "evidence": []
-    },
-    {
-      "id": "C152",
-      "verdict": "upheld",
-      "note": "Order facts exist for partitions only at the cited EqPartition.v lines; domain-level inclusion statements are the soundness theorems at EqDomain.v:1317-1362.",
-      "evidence": []
-    },
-    {
-      "id": "C153",
-      "verdict": "upheld",
-      "note": "eqd_add_dep_hc (EqDomain.v:1925-1951) stores the given zone; api_eqd_add_dep_hc_sound takes the soundness of the result as a premise (EqApi.v:511-515).",
-      "evidence": []
-    },
-    {
-      "id": "C154",
-      "verdict": "upheld",
-      "note": "The bridge uses clight_gamma_eq_set (EqCompCertBridge.v:1211-1217); grep shows api_eq_encode_cexp at 1745-1749 as the only extracted name used; no api_eqd_* appears.",
-      "evidence": []
-    },
-    {
-      "id": "C155",
-      "verdict": "upheld",
-      "note": "Extract.v:345-365 maps positive/Z/N to Zarith_shim.z, nat and comparison to int; ExtrOcamlBasic at line 2.",
-      "evidence": []
-    },
-    {
-      "id": "C156",
-      "verdict": "upheld",
-      "note": "The Extract Inlined Constant lines at Extract.v:367-482 are as described, including the clamped Pos.sub, Pos.div2, Z.to_pos, N.sub, Z.to_N and identity Z.of_N; none names an equality definition.",
-      "evidence": []
-    },
-    {
-      "id": "C157",
-      "verdict": "upheld",
-      "note": "Nat.add/ltb/max realised natively (Extract.v:455, 481-482); expr_height, eq_cardinal, eqs_cardinal return nat; min_height_expr uses Nat.ltb (EqDomain.v:2429-2436).",
-      "evidence": []
-    },
-    {
-      "id": "C158",
-      "verdict": "upheld",
-      "note": "Extract.v:9-16 header and rule; Lemmas are not printed by name.",
-      "evidence": []
-    }
-  ],
-  "findings": [
-    {
-      "id": "F1",
-      "kind": "vacuity",
-      "summary": "dep_map_sound dm st holds for no map dm and no state st, so gamma_eq_domain s st holds for no s and st. Its first clause quantifies over every vid : Z. Take vid = -1. If ELVar (-1) ty vol has no binding, expr_deps gives z_top = ZTop BSTop 0, and gamma_zone z_top (-1) 0 unfolds to bs_mem (-1) BSTop, that is 0 <= -1. A dep_map is a finite Patricia tree (HptTree.v:21-24; pt_find returns Some only at a leaf key, 46-55) of finite buckets, and dep_find returns Some only when sym_expr_cmp gives Eq, that is for a key equal to the term (sym_expr_cmp_eq); the terms ELVar (-1) (TyInt n false) false are pairwise distinct as n varies, so for every map some of them is unbound (for a wf map, expr_deps_wf and gamma_zone_nonneg also give 0 <= -1 for a bound one). Every statement with dep_map_sound or gamma_eq_domain among its premises therefore holds whatever the operation computes: the domain soundness statements of EqApi.v (empty, top, prune, is_included, join, widen, narrow, concat, kill, assign, assume, eqs_choose, find_equivalents, substitute, enter and leave scope, start and finalize call, start and finalize recursive call), api_eqd_add_dep_hc_sound, eval_sym_expr_frame, dep_join_sound_l/_r and their hc forms, the partition kill and indexed-kill soundness statements, and fixed_float_signed_zero_eq_satisfies_spec. Not affected: api_eqd_relate_sound (no such premise; it only gives 0 <= b), the partition statements over gamma_eq_set alone, the encoder statements, the wf and structural statements, and the NegativeWitnesses specifications stated with gamma_eq_set and explicit frame hypotheses. README.md:83 presents these as concretisation soundness for every domain operation; neither it nor the scope block (README.md:3-19) mentions the restriction.",
-      "evidence": [
-        "equality-verified/rocq/EqTypes.v:1519-1521",
-        "equality-verified/rocq/EqTypes.v:1498-1502",
-        "equality-verified/rocq/EqTypes.v:1133-1141",
-        "equality-verified/rocq/EqTypes.v:847-856",
-        "equality-verified/rocq/EqTypes.v:293",
-        "hptmap-verified/rocq/HptTree.v:21-24",
-        "hptmap-verified/rocq/HptTree.v:46-55",
-        "model-verified/rocq/ModelTypes.v:45-49",
-        "model-verified/rocq/ModelTypes.v:818-822",
-        "model-verified/rocq/MemoryZone.v:391",
-        "model-verified/rocq/MemoryZone.v:635-639",
-        "equality-verified/rocq/EqTypes.v:1552-1553",
-        "equality-verified/rocq/EqTypes.v:1748-1749",
-        "equality-verified/rocq/EqApi.v:495-503",
-        "equality-verified/rocq/EqApi.v:511-515",
-        "equality-verified/rocq/EqTypes.v:1571-1578",
-        "equality-verified/rocq/EqDomain.v:401-470",
-        "equality-verified/rocq/EqApi.v:438-485",
-        "equality-verified/rocq/EqApi.v:488-850",
-        "equality-verified/rocq/NegativeWitnesses.v:291-306",
-        "equality-verified/README.md:83"
-      ],
-      "claims": [
-        "C23",
-        "C25",
-        "C29",
-        "C30",
-        "C31",
-        "C56",
-        "C57",
-        "C78",
-        "C80",
-        "C82",
-        "C84",
-        "C85",
-        "C86",
-        "C87",
-        "C88",
-        "C89",
-        "C90",
-        "C91",
-        "C92",
-        "C93",
-        "C94",
-        "C95",
-        "C96",
-        "C97",
-        "C98",
-        "C99",
-        "C100",
-        "C101",
-        "C102",
-        "C120",
-        "C144",
-        "C146"
-      ]
-    },
-    {
-      "id": "F2",
-      "kind": "fidelity",
-      "summary": "eqd_is_included_hc tests partition inclusion and modified-zone inclusion only; upstream is_included also requires Deps.is_included m n, which is false when the second map binds a key the first does not. Input: s1 and s2 with the same empty partition and the same modified zone, s1 with an empty map and s2 binding x to zone(x): eqd_is_included s1 s2 is true, upstream is_included is false. The soundness statements add the premise dep_map_sound (eds_deps s2) st instead. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:1171-1174",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:150-152",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:41-42",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:151-159",
-        "equality-verified/rocq/EqApi.v:518-535",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C123"
-      ]
-    },
-    {
-      "id": "F3",
-      "kind": "fidelity",
-      "summary": "eqd_join_hc keeps dep_join_hc of the full input maps (or dep_empty when the joined partition is empty); upstream join first removes from each map the lvalues of its partition that are not keys of the joined partition (lvalues_only_left), then intersects. Input: s1 = {x==y, u==v} with deps {x,y,u,v}, s2 = {x==y, u==w} with deps {x,y,u,w}: both join to the partition {x==y}; upstream deps are {x,y}, eqd_join gives {x,y,u}. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:1218-1232",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:153-161",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:38-39",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:397-405",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C124"
-      ]
-    },
-    {
-      "id": "F4",
-      "kind": "fidelity",
-      "summary": "eqd_narrow_hc always takes the union of the partitions with the map of s1; upstream narrow does so only when Deps.equal d1 d2 and otherwise returns s1. Input: s1 with no equality and deps {x}, s2 with x==y and deps {x,y}: upstream returns s1 (no equality), eqd_narrow returns x==y with s1's map, in which y has no binding. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:1243-1254",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:169-172",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C125"
-      ]
-    },
-    {
-      "id": "F5",
-      "kind": "fidelity",
-      "summary": "eqd_concat_hc kills pre with KDeleted over eds_modified post inside concat and keeps only post's map; upstream concat unions the partitions, unions the maps (Deps.concat) and joins the zones, and the kill, with Modified, is done by finalize_call before concat. Input: pre {x==y} with deps {x,y}, post with no equality, an empty map and a bottom modified zone: both results contain x==y; upstream's map binds x and y, eqd_concat's map is empty, so x and y get z_top as dependency zone (EqTypes.v:1498-1502). The source comment and README.md:33 (post-dep-preserving eqd_concat_hc) state the choice of post's map, compared with dep_join_hc, not with upstream's key union.",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:1259-1286",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:166-167",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:44-45",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:510-514",
-        "equality-verified/rocq/EqTypes.v:1498-1502",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C126"
-      ]
-    },
-    {
-      "id": "F6",
-      "kind": "fidelity",
-      "summary": "eqd_kill_zone_hc never changes the dependency map and has no case for a top zone. Input 1: {x==y} with deps {x,y}, kill KModified zone(x): upstream removes the disappeared lvalues x and y from deps, eqd_kill_zone keeps both bindings. Input 2: kill KDeleted with z_top on a state whose modified zone is bottom: upstream returns top (no equality, Deps.empty, modified top); eqd_kill_zone keeps the map and the bottom modified zone. README.md:73 records the KDeleted modified-zone choice in general, not these cases; README.md:88 and :200 say only that correspondence with upstream is tested.",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:1039-1049",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:257-278",
-        "equality-verified/README.md:73",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C127"
-      ]
-    },
-    {
-      "id": "F7",
-      "kind": "fidelity",
-      "summary": "The Rocq kill removes every member whose dependencies meet the zone; upstream Set.remove first replaces the removed lvalue by an equal term of smallest height in the terms that contain it. Input: {x==y, z==x+1}, kill Modified zone(x): upstream rewrites x+1 to y+1 and keeps z==y+1; the Rocq kill removes x and x+1 and keeps no equality. The Rocq result has fewer equalities. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqPartition.v:1581-1585",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:243-269",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:171-180",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:215-237",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:108-113",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C128"
-      ]
-    },
-    {
-      "id": "F8",
-      "kind": "fidelity",
-      "summary": "expr_deps of EAddrOf (ELVar x ..) is z_bottom, so such a term survives every kill, KDeleted included; upstream remove with Deleted drops the terms that contain &x. Input: {p == &x} built with api_eaddrof and deps {p}, eqd_leave_scope zone(x): the class is kept; upstream drops it. Terms built by the encoder take addresses through the marker bound to eq_sentinel and are removed when the zone contains the sentinel; api_eaddrof terms do not take that route. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqTypes.v:1506-1508",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:247-251",
-        "equality-verified/rocq/EqCexp.v:38-41",
-        "equality-verified/rocq/EqCexp.v:219-227",
-        "equality-verified/rocq/EqApi.v:33",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C129"
-      ]
-    },
-    {
-      "id": "F9",
-      "kind": "fidelity",
-      "summary": "eqd_enter_scope is a KDeleted kill of its zone; upstream enter_scope returns the state unchanged. Input: {x==y}, enter_scope with zone(x): eqd_enter_scope drops x==y, upstream keeps it. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:2521-2525",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:527",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C130"
-      ]
-    },
-    {
-      "id": "F10",
-      "kind": "fidelity",
-      "summary": "eqd_relate takes no base set and returns BSTop for every non-empty partition; upstream relate bases returns the bases of the dependencies of the terms related to bases. Input: {x==y} with deps {x,y} and a base set that no dependency mentions: upstream returns the empty set, eqd_relate BSTop. api_eqd_relate_sound then states only 0 <= b. README.md:83 lists eqd_relate_sound among the concretisation soundness results with no specific record of this difference.",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:3168-3169",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:534-545",
-        "equality-verified/rocq/EqDomain.v:3178-3190",
-        "equality-verified/README.md:83",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C103",
-        "C131",
-        "C150"
-      ]
-    },
-    {
-      "id": "F11",
-      "kind": "fidelity",
-      "summary": "Assignment, assume and formal binding differ in their guards and in dependency registration. Input: x := 5 with x an int variable (TyInt 32 true), 5 = EConstInt 5 32 true and write zone zone(x): eqd_assign unites x and 5; upstream assign skips the equality when the value is a singleton at a location of cardinal at most one, and assign_formals skips singleton actuals the same way. Upstream assign_eq also skips non-scalar and indeterminate copies, applies const_fold and adds the dependencies of both sides; eqd_assign never changes the map (eqd_assign_hc_deps) and requires equal scalar types, which upstream does not test; formals are bound through eqd_assign_hc with a kill, upstream assign_formals calls assign_eq without one; eqd_assume_eq takes the two sides and a boolean in place of the condition matching, is_safe_equality, singleton test and registration of upstream assume. README.md:74 lists the Rocq guards but not these differences; README.md:88 and :200 say only that correspondence with upstream is tested.",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:2198-2209",
-        "equality-verified/rocq/EqDomain.v:2652-2660",
-        "equality-verified/rocq/EqDomain.v:2559-2565",
-        "equality-verified/rocq/EqDomain.v:2314-2324",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:386-400",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:421-428",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:433-444",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:454-478",
-        "equality-verified/README.md:74",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C132",
-        "C133",
-        "C134",
-        "C136"
-      ]
-    },
-    {
-      "id": "F12",
-      "kind": "fidelity",
-      "summary": "Call handling differs. eqd_start_call_hc keeps the caller's map on CallISFormals and CallISEmpty; upstream starts those modes from empty (Deps.empty): with caller deps {x} and CallISEmpty the Rocq callee state binds x, upstream binds nothing. eqd_start_recursive_call_hc returns an empty partition on CallISFormals and CallISEmpty; upstream start_recursive_call unscopes the caller state for every mode: with caller {x==y}, x and y outside subst and withdrawal, and CallISFormals, upstream's callee starts with x==y, the Rocq one with no equality. On CallISCaller the Rocq version also kills the second components of subst and resets the modified zone. eqd_finalize_call_hc on CallISCaller returns post with the join of both modified zones; upstream returns post: with pre's zone zone(x) and post's bottom, Rocq gives zone(x), upstream bottom (eqd_start_call_hc resets the zone on this mode and upstream does not, so the two partly offset). No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested).",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:2567-2579",
-        "equality-verified/rocq/EqDomain.v:2586-2596",
-        "equality-verified/rocq/EqDomain.v:2909-2919",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:480-499",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:501-514",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:141",
-        "equality-verified/README.md:88",
-        "equality-verified/README.md:200"
-      ],
-      "claims": [
-        "C135",
-        "C137",
-        "C138"
-      ]
-    },
-    {
-      "id": "F13",
-      "kind": "fidelity",
-      "summary": "README.md:64 calls the six _upstream values faithful transcriptions; two differ from the upstream functions they stand for. eqs_union_upstream folds eqs_add_class_upstream over the classes of s1. On the instance of refute_union_partition_corrupt (s1 = {e1==e2}, s2 = {e0==e1}) it leaves e0 bound to {e0,e1}. Upstream union on the same partitions: naive_union binds e1 to {e0,e1,e2}; transitive_closure finds the shared key e1 with different classes and yields e1 bound to {e0,e1,e2}; the update pass then rebinds e0, e1 and e2 to {e0,e1,e2}, a coherent result. This upstream result was obtained by reading the cited code, not by running it; on that reading the Rocq refutation shows a failure of the model on an input where upstream gives a coherent partition. The harness records union_breaks_partition_invariant true from a direct call on a larger instance (five variables, ua with four unites and ub with two, diff_probe.ml:869-882) and 9 randomized hits; it does not run the three-term instance. eqd_finalize_call_upstream joins the modified zones on CallISCaller, where upstream returns post, and uses the verified eqd_concat (KDeleted kill, post's map) on the other modes, where upstream kills with Modified and then applies concat.",
-      "evidence": [
-        "equality-verified/rocq/EqDomain.v:3238-3243",
-        "equality-verified/rocq/EqPartition.v:1472-1480",
-        "equality-verified/rocq/NegativeWitnesses.v:214-233",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:286-292",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:300-336",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:338-350",
-        "upstream:plugins/eva/src/domains/equality/equality.ml:138-143",
-        "equality-verified/rocq/EqDomain.v:3224-3231",
-        "upstream:plugins/eva/src/domains/equality/equality_domain.ml:501-514",
-        "equality-verified/README.md:64",
-        "equality-verified/diff/diff_probe.ml:869-882",
-        "equality-verified/diff/diff_report.json:1"
-      ],
-      "claims": [
-        "C115",
-        "C137",
-        "C139"
-      ]
-    },
-    {
-      "id": "F14",
-      "kind": "spec_gap",
-      "summary": "cstate_ptr_typed st, the premise of api_eq_encode_cexp_sound, requires every value stored at any cell (b, o) to be a pointer: the key ELMem (EBinOp BAdd (ELVar b (TyInt 0 false) false) (EConstInt o 0 false) (TyInt 0 false)) TyPtr false has type TyPtr and eval_addr_sym reads st b o through it. The encoder soundness statement therefore says nothing about any state that stores an integer or a float. The comment above the definition describes a narrower intent (pointer values at TyPtr variables and cells); README.md does not mention the premise.",
-      "evidence": [
-        "equality-verified/rocq/EqCexp.v:485-491",
-        "equality-verified/rocq/EqCexp.v:275-281",
-        "equality-verified/rocq/EqCexp.v:283-319",
-        "equality-verified/rocq/EqTypes.v:524-525",
-        "equality-verified/rocq/EqApi.v:859-865"
-      ],
-      "claims": [
-        "C105",
-        "C110",
-        "C148"
-      ]
-    },
-    {
-      "id": "F15",
-      "kind": "spec_gap",
-      "summary": "No statement relates the encoder's evaluators (eval_eq_cexp, eval_addr_sym) to eval_sym_expr, which the domain concretisation uses. On the same keys they disagree: eval_sym_expr reads the marker ELVar vid (TyInt 0 false) false as the cell st vid 0 rather than CVPtr vid 0, and gives None for a pointer plus an integer at type TyInt 0 false, which the encoder emits for offsets, since eval_binop adds a pointer and an integer only at TyPtr. The equalities between encoder keys that api_eq_encode_cexp_sound justifies are therefore not shown to hold under gamma_eq_set.",
-      "evidence": [
-        "equality-verified/rocq/EqCexp.v:272-319",
-        "equality-verified/rocq/EqTypes.v:561-564",
-        "equality-verified/rocq/EqTypes.v:593",
-        "equality-verified/rocq/EqTypes.v:615",
-        "equality-verified/rocq/EqTypes.v:1663-1664",
-        "equality-verified/rocq/EqApi.v:859-865"
-      ],
-      "claims": [
-        "C33",
-        "C149"
-      ]
-    },
-    {
-      "id": "F16",
-      "kind": "spec_gap",
-      "summary": "After eq_register_deps of an encoder list for an address or an offset lvalue, the marker ELVar vid (TyInt 0 false) false is bound to eq_sentinel vid, which contains no offset >= 0, while dep_map_sound requires the bound zone of ELVar vid _ _ to contain (vid, 0). Such a map fails dep_map_sound at non-negative vid too, independently of F1, so the domain statements cannot be applied to states whose map came from the encoder's registration.",
-      "evidence": [
-        "equality-verified/rocq/EqCexp.v:195-201",
-        "equality-verified/rocq/EqCexp.v:221-226",
-        "equality-verified/rocq/EqCexp.v:260-262",
-        "equality-verified/rocq/EqCexp.v:65-66",
-        "equality-verified/rocq/EqTypes.v:1520-1521"
-      ],
-      "claims": [
-        "C147"
-      ]
-    },
-    {
-      "id": "F17",
-      "kind": "spec_gap",
-      "summary": "Inputs the statements assume are never produced with a proof: no statement establishes wf_eq_domain_state for api_state_make, wf_hc_hooks for api_mk_eq_hc_hooks, the Forall wf_zone premise of eq_register_deps for the lists eq_encode_cexp returns, or that the zone given to eqd_add_dep covers the cells the lvalue reads. These are caller obligations; README.md does not list them among what is not claimed.",
-      "evidence": [
-        "equality-verified/rocq/EqApi.v:169-171",
-        "equality-verified/rocq/EqApi.v:60-76",
-        "equality-verified/rocq/EqCexp.v:882-896",
-        "equality-verified/rocq/EqDomain.v:1925-1951",
-        "equality-verified/README.md:86-90"
-      ],
-      "claims": [
-        "C44",
-        "C47",
-        "C54",
-        "C143",
-        "C153"
-      ]
-    }
-  ],
-  "totals": {
-    "claims": 158,
-    "by_verdict": {
-      "upheld": 156,
-      "refuted": 0,
-      "imprecise": 2,
-      "unverifiable": 0
-    },
-    "findings": 17,
-    "findings_by_kind": {
-      "spec_gap": 4,
-      "vacuity": 1,
-      "fidelity": 12,
-      "limitation": 0,
-      "digest_error": 0
-    }
+ "claims": [
+  {
+   "evidence": [],
+   "id": "C1",
+   "note": "EqTypes.v:1-20 says the state mirrors Equality_domain.Internal; the record at EqTypes.v:1764-1769; upstream Internal is Triple (Equality.Set) (Deps) (Memory_zone) at equality_domain.ml:120-127.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C2",
+   "note": "The cited upstream ranges hold what is listed: Equality with pair/remove/inter/filter returning trivial (equality.ml:18-46), Set (52-407), Deps (equality_domain.ml:31-115), the transfer functions of Make (187-548), HCE, kill_type and replace (hcexprs.ml:13-115).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C3",
+   "note": "sym_expr has the eight constructors at EqTypes.v:49-57 and scalar_ty three at 34-37; upstream HCE is E of Exp.t | LV of Lval.t (hcexprs.ml:13, 74-90).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C4",
+   "note": "ELVar carries no offset (EqTypes.v:52) and eval_sym_expr reads st vid 0 (EqTypes.v:615); offsets exist only in the eq_cexp AST and are lowered to ELMem over address arithmetic (EqCexp.v:94-113, 193-201, 239-258).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C5",
+   "note": "eq_class is list sym_expr (EqTypes.v:1663); trivial has Trivial/NonTrivial (EqTypes.v:68-73, upstream equality.ml:11); Equality.return at equality.ml:18-28; to_trivial_class used at the three cited EqPartition.v lines.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C6",
+   "note": "eq_set buckets map an expression to its class (EqTypes.v:1668-1678); upstream Data is a triple (Equality, HCESet, HCESet) with read and address reverse sets (equality.ml:54-88); the Rocq bucket has no reverse sets.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C7",
+   "note": "dep_map is ptree of sorted (sym_expr * zone) buckets (EqTypes.v:1130-1141); upstream Deps = HCEToZone x BaseToHCESet (equality_domain.ml:31-34); eds_rev indexes partition members (EqTypes.v:1698-1719).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C8",
+   "note": "Four fields at EqTypes.v:1764-1769 against the upstream triple at equality_domain.ml:122-127.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C9",
+   "note": "sym_expr_hash masked to 30 bits (EqTypes.v:657-695); buckets strictly sorted by sym_expr_cmp (EqTypes.v:1674-1683); upstream keys are hash-consed HCE (hcexprs.ml:74-83).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C10",
+   "note": "eq_hc_hooks has eleven fields (EqTypes.v:1721-1735); eq_hc_default uses identities and constant false tests (1750-1755); dep_add_hc/dep_remove_hc take a bare intern function, eqs_subset_fast/eqs_equal_fast take two tests (EqPartition.v:1540-1552); default forms apply eq_hc_default (e.g. EqDomain.v:1051-1052).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C11",
+   "note": "Constructors at EqTypes.v:59-66 match upstream kill_type (hcexprs.ml:22) and the ISCaller/ISFormals/ISEmpty modes (equality_domain.ml:11-25); in Rocq the mode is an argument (EqApi.v:239-252).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C12",
+   "note": "cval constructors at EqTypes.v:448-451 and cstate = base_id -> Z -> option cval at 605-606; no size or byte layout appears.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C13",
+   "note": "eval_unop handles integers only; eval_binop has no shift or float arithmetic/order cases and falls to None; eval_cast covers int-int, same-width float and ptr-ptr (EqTypes.v:534-603).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C14",
+   "note": "Upstream assign/is_safe_equality use find_loc, PreciseDepsOf, get_cvalue and valuation is_volatile (equality_domain.ml:306-338, 402-429); the Rocq API takes zones as arguments (EqApi.v:181-186, 211-216) and volatility from the term flag (EqTypes.v:103-118).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C15",
+   "note": "Extract.v:501-548 extracts 36 roots (29 EqApi plus unop_tag, binop_tag, IntIntervals.insert_itv, IntIntervals.itv_of_list, MemoryZone.z_bottom, z_top, z_join) and ExtractDiff.v:163-313 extracts 145 roots (those 7 plus 138 EqApi); none is named after reduce_further, coop_eval, extract_expr, extract_lval, show_expr, logic_assign or overwrite.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C16",
+   "note": "eqd_find_equivalents returns the class of e without e (EqDomain.v:2408-2414); upstream reduce_further builds the same list before pairing (equality_domain.ml:202-212).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C17",
+   "note": "eq_cexp/eq_clval/eq_coffset at EqCexp.v:94-113; eq_encode_cexp returns key and (lvalue, zone) list (139-258); eq_register_deps folds eqd_add_dep_hc (260-266); upstream syntactic_lvalues and add_deps (hcexprs.ml:131-142, equality_domain.ml:323-338).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C18",
+   "note": "eq_aty = TyInt 0 false, marker ELVar vid eq_aty false cast to TyPtr, bound to eq_sentinel vid at offset -1 (EqCexp.v:34-43, 193-201, 219-227).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C19",
+   "note": "EqCompCertBridge.v relates cval/scalar_ty/sym_expr to CompCert values, types and Clight expressions; tr_clight_expr maps Evar to ELVar and gives None for Etempvar and unlisted forms (263-293).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C20",
+   "note": "run_diff.sh:2-11 lists Parts A to E; diff_probe.ml:1-14 lists A to D and says Part E hooks in later; the report has a part_e_extracted_core block.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C21",
+   "note": "gamma_eq_class compares eval_sym_expr results as option cval (EqTypes.v:1690-1693); two None results satisfy it.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C22",
+   "note": "gamma_eq_set at EqTypes.v:1695-1696; api_eqs_empty_sound at EqApi.v:375-376 has no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C23",
+   "note": "EqTypes.v:1525-1532 has both clauses guarded by 0 <= vid and 0 <= b, matching gamma_zone_nonneg so dep_map_sound is satisfiable (dep_empty_sound at EqTypes.v:1582).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C24",
+   "note": "expr_deps cases at EqTypes.v:1492-1515 are as listed: constants z_bottom, ELVar bound zone or z_top (1498-1502), EAddrOf (ELVar ..) z_bottom.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C25",
+   "note": "gamma_eq_domain at EqTypes.v:1777-1778 is gamma_eq_set /\\ dep_map_sound; eds_modified and eds_rev do not occur.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C26",
+   "note": "In EqApi.v eds_modified occurs only in the accessor (174) and as cstate_agree_outside premises at 612, 622, 764, 774, 815, 842; cstate_agree_outside at EqTypes.v:1534-1536.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C27",
+   "note": "EqTypes.v:22-25 imports ModelVerified. This reviewer read it: gamma_zone (ZTop bs _) b p = bs_mem b bs (model-verified/rocq/ModelTypes.v:818-822), bs_mem b BSTop = 0 <= b (ModelTypes.v:45-49), z_top = ZTop BSTop 0 (MemoryZone.v:391), which matches the non-negative-base guards of dep_map_sound (EqTypes.v:1525-1532).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C28",
+   "note": "EqDomain.v:1031-1035 matches upstream empty/top at equality_domain.ml:141-142; they differ only in eds_modified.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C29",
+   "note": "The API has no bottom and no optional result (EqApi.v:169-270); no statement shows an empty concretisation (and gamma_eq_domain_empty_total / top_total show eqd_empty and eqd_top contain every concrete state).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C30",
+   "note": "EqApi.v:495-503 and EqDomain.v:1291-1305 take dep_map_sound of dep_empty as premise, while gamma_eq_domain_empty_total / top_total (EqDomain.v:1312-1322, Extract.v:141-142) and api_eqd_empty_sound_total / top_sound_total (EqApi.v:505-512, Extract.v:228-229) prove unconditionally that every concrete state is in eqd_empty and eqd_top.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C31",
+   "note": "dep_empty_sound at EqTypes.v:1582 (Extract.v:26) proves dep_map_sound dep_empty st unconditionally; dep_empty_sound_of at EqDomain.v:1179-1183 delegates directly to dep_empty_sound st and is used at EqDomain.v:1208, 1455, 1478, 1775.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C32",
+   "note": "eval_sym_expr at EqTypes.v:611-646: EAddrOf (ELVar vid ..) gives CVPtr vid 0, ELMem dereferences, constants go through wrap_int, identity when bits <= 0 (524-525).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C33",
+   "note": "eval_addr_sym (EqCexp.v:283-319) maps the marker ELVar vid (TyInt 0 false) false to CVPtr vid 0 and treats TyInt 0 false add/mul as address arithmetic (275-281); eval_sym_expr reads st vid 0 (EqTypes.v:615).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C34",
+   "note": "cval_c99_eq cases at EqTypes.v:469-486 are as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C35",
+   "note": "wf_eq_class at EqTypes.v:1652-1666: strictly sorted and length >= 2.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C36",
+   "note": "wf_eq_set at EqTypes.v:1680-1688 includes the coherence clause; equality.mli:89-92 states disjointness of Set equalities.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C37",
+   "note": "wf_dep_map at EqTypes.v:1217-1224 as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C38",
+   "note": "wf_rev_index at EqTypes.v:1708-1719 as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C39",
+   "note": "wf_eq_domain_state at EqTypes.v:1771-1775 is the four-part conjunction.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C40",
+   "note": "wf_hc_hooks at EqTypes.v:1737-1748; eq_hc_default_wf is a Lemma at 1757 and is not printed at Extract.v:18-27.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C41",
+   "note": "The cited EqPartition.v ranges hold the wf theorems of unite, union, inter, remove_expr, filter_exprs and kill_zone in both forms, and the indexed kill (3770-3814); hc forms take wf_hc_hooks.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C42",
+   "note": "Each cited line holds the named *_wf theorem; eqd_relate_wf gives wf_bs (EqDomain.v:3178-3179).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C43",
+   "note": "The extra wf_zone and Forall wf_zone premises appear at the cited lines.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C44",
+   "note": "register_deps(_hc)_wf need Forall wf_zone (EqCexp.v:882-896); eq_sentinel_wf needs 0 <= b (49-50); no statement shows the encoder's lists meet the premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C45",
+   "note": "No audited theorem names these. eqd_widen_hc is eqd_join_hc (EqDomain.v:1230-1231) and eqd_enter_scope_hc / eqd_leave_scope_hc are eqd_kill_zone_hc h KDeleted (EqDomain.v:2528-2535), so their wf is one unfolding away from audited hc facts; the seven Frama-C-facing compositions (EqApi.v:898-936) likewise have soundness statements only (Extract.v:266-277); state_make has none at all.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C46",
+   "note": "The dep_* wf facts are Lemmas at the cited lines; rev_build_wf and rev_build_hc_wf are theorems listed at Extract.v:113-114.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C47",
+   "note": "Every domain soundness statement in EqApi.v:488-865 and 938-1075 takes wf_eq_domain_state except the six named (api_eqd_empty_sound, api_eqd_top_sound, api_eqd_empty_sound_total, api_eqd_top_sound_total, api_eqd_add_dep_hc_sound, api_eqd_assume_eq_hc_opt_none_sound); api_state_make (169-171) has no wf statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C48",
+   "note": "EqApi.v:21-38 wraps the constructors; no statements.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C49",
+   "note": "EqApi.v:40-43 has no statements; they occur as guards in assign/assume statements and expr_height in eqd_substitute_height (EqDomain.v:2480-2481).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C50",
+   "note": "The six theorems are at the cited EqTypes.v lines and printed at Extract.v:19-24.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C51",
+   "note": "No audited statement for these; the scalar_ty_cmp and zone_eqb facts are Lemmas at the cited lines.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C52",
+   "note": "No own statement; ieee_is_zero appears in the premises of cval_c99_eq_bit_eq_safe and the assume statements; the bridge zero theorems at EqCompCertBridge.v:327-399.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C53",
+   "note": "cval_c99_eq_bit_eq_safe at EqTypes.v:493-499 as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C54",
+   "note": "api_mk_eq_hc_hooks packs eleven functions with no check (EqApi.v:59-76).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C55",
+   "note": "No audited statement; the dep_find_add/remove/bindings facts are Lemmas; dep_add replaces a binding (EqTypes.v:1143-1151).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C56",
+   "note": "dep_join_sound_l/_r and hc forms at EqDomain.v:401-470 as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C57",
+   "note": "eval_sym_expr_frame at EqTypes.v:1600-1606 (Extract.v:27) takes wf_dep_map dm, wf_zone zw, dep_map_sound dm st1, cstate_agree_outside zw st1 st2 and zones_disjoint (expr_deps dm e) zw.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C58",
+   "note": "api_eq_pair_sound at EqApi.v:318-321.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C59",
+   "note": "eq_mem_iff at EqPartition.v:228-230, printed at Extract.v:34.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C60",
+   "note": "api_eq_add_sound at EqApi.v:324-328 with the three premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C61",
+   "note": "api_eq_remove_sound at EqApi.v:331-335.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C62",
+   "note": "api_eq_union_sound at EqApi.v:338-342.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C63",
+   "note": "api_eq_inter_sound_l/_r at EqApi.v:345-358.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C64",
+   "note": "eq_intersects_iff at EqPartition.v:640-643.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C65",
+   "note": "api_eq_subset_sound at EqApi.v:361-366.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C66",
+   "note": "eq_equal_eq and eq_equal_iff at EqPartition.v:775-790.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C67",
+   "note": "api_eq_filter_sound at EqApi.v:369-372, any predicate.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C68",
+   "note": "eq_choose_in, eq_choose_some, eq_cardinal_wf at EqPartition.v:850-867; structural only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C69",
+   "note": "api_eqs_empty_sound at EqApi.v:375-376, no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C70",
+   "note": "The five theorems at EqPartition.v:1613-1660; eqs_classes has no statement of its own (consistent with C109); eqs_mem returns true on [] (1462-1464).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C71",
+   "note": "api_eqs_unite_sound and eqs_unite_hc_sound at the cited lines, premise equal evaluation.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C72",
+   "note": "api_eqs_union_sound and eqs_union_hc_sound need both partitions to hold in the same st; sup lemmas at EqPartition.v:2366-2373.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C73",
+   "note": "inter soundness from either side at EqApi.v:412-423 and EqPartition.v:2617-2658; subset lemmas 2663-2678.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C74",
+   "note": "api_eqs_subset_sound and the fast form with hook premises at EqApi.v:379-394; eqs_subset_fast_iff at EqPartition.v:1674-1681.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C75",
+   "note": "eqs_equal_eq and eqs_equal_fast_eq at EqPartition.v:1790-1805.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C76",
+   "note": "api_eqs_remove_expr_sound and hc form; eqs_remove_expr_not_contains at EqPartition.v:2813-2823.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C77",
+   "note": "api_eqs_filter_exprs_sound and hc form, any predicate.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C78",
+   "note": "Premises as listed at EqApi.v:438-445 and EqPartition.v:2963-2971.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C79",
+   "note": "rev_build_wf/rev_build_hc_wf at the cited lines; rev_empty_wf is a Lemma.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C80",
+   "note": "The exact equations at EqApi.v:448-462 and soundness forms at 465-485 hold as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C81",
+   "note": "api_eqs_cardinal at EqApi.v:162 and eqs_cardinal at EqPartition.v:1587; no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C82",
+   "note": "api_eqs_choose_sound at EqApi.v:488-492 takes gamma_eq_domain; eqs_choose_wf gives a wf class of cardinal >= 2.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C83",
+   "note": "No statements; state_make recomputes the index with rev_build_hc eq_hc_default (EqDomain.v:1028-1029).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C84",
+   "note": "EqApi.v:495-503 (premise form) and EqApi.v:505-512 (premise-free api_eqd_empty_sound_total and api_eqd_top_sound_total) as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C85",
+   "note": "api_eqd_prune_empty_deps_sound at EqApi.v:514-517; proof via dep_empty_sound_of.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C86",
+   "note": "api_eqd_add_dep_hc_sound at EqApi.v:520-524 has premises wf_hc_hooks, gamma_eq_set of the input partition and dep_map_sound of the output map; no wf_eq_domain_state and no statement relating z to the cells lv reads.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C87",
+   "note": "api_eqd_is_included_sound/_hc_sound at EqApi.v:527-544 with the extra premise dep_map_sound (eds_deps s2) st; eqd_is_included_mod_sound at EqDomain.v:1349-1369.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C88",
+   "note": "api_eqd_join_sound_l/_r and hc forms at EqApi.v:546-574.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C89",
+   "note": "Widen statements at EqApi.v:576-588; eqd_widen = eqd_join (EqDomain.v:1230-1234); eqd_widen_hc has no statement but unfolds to eqd_join_hc.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C90",
+   "note": "api_eqd_narrow_sound/_hc_sound at EqApi.v:590-605 need both inputs in the same st.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C91",
+   "note": "api_eqd_concat_sound/_hc_sound at EqApi.v:607-624 with the listed premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C92",
+   "note": "api_eqd_kill_zone_sound/_hc_sound at EqApi.v:626-643 with the listed premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C93",
+   "note": "api_eqd_assign_sound/_hc_sound at EqApi.v:645-674 with the listed premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C94",
+   "note": "api_eqd_assume_eq_sound/_hc_sound at EqApi.v:676-709; cval_has_ty at EqDomain.v:2313-2319.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C95",
+   "note": "api_eqd_find_equivalents_sound at EqApi.v:711-716.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C96",
+   "note": "api_eqd_substitute_sound at EqApi.v:718-722 and eqd_substitute_height at EqDomain.v:2480-2481.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C97",
+   "note": "Default scope statements at EqApi.v:724-740; the hc forms are eqd_kill_zone_hc h KDeleted (EqDomain.v:2528-2538) with no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C98",
+   "note": "api_eqd_start_call_sound/_hc_sound at EqApi.v:742-757.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C99",
+   "note": "exec_bind_formals at EqDomain.v:2643-2657: each cons step requires wf_zone, dep_map_sound in the intermediate state, agreement outside wz and the assignment premise; the nil case has none.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C100",
+   "note": "api_eqd_finalize_call_sound/_hc_sound at EqApi.v:759-776 for every mode.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C101",
+   "note": "api_eqd_start_recursive_call_sound and hc form at EqApi.v:778-806 with the listed premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C102",
+   "note": "api_eqd_finalize_recursive_call_sound and hc form at EqApi.v:808-859 relate four states; dep_map_sound (eds_deps post) st_final among the premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C103",
+   "note": "eqd_relate is BSFin [] or BSTop (EqDomain.v:3175-3176); the proof ends with gamma_zone_nonneg (3196). The statement only says 0 <= b.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C104",
+   "note": "The four sentinel facts at EqCexp.v:49-75, printed at Extract.v:280-283.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C105",
+   "note": "api_eq_encode_cexp_sound at EqApi.v:868-874 under cstate_ptr_typed st; the two companions at 867-880. cstate_ptr_typed forces every stored value to be a pointer (C148, F14).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C106",
+   "note": "api_eq_encode_clval at EqApi.v:282-284 has no own statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C107",
+   "note": "register_deps wf and covers_all_lvals at EqCexp.v:882-950; no statement gives dep_map_sound of the registered map.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C108",
+   "note": "The six _upstream values at EqApi.v:296-312 appear only in NegativeWitnesses.v at the cited lines (grep).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C109",
+   "note": "The two lists agree with C48-C83 and C104-C108: eqs_classes and eqs_cardinal have no statement; the aliases eqd_add_dep, eqd_widen_hc, eqd_enter_scope_hc, eqd_leave_scope_hc unfold to audited hc operations.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C110",
+   "note": "The cited premises are as listed. cstate_ptr_typed restricts more than its name: every defined cell must hold a pointer (C148, F14).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C111",
+   "note": "wf_hc_hooks in every hc statement; ModelVerified and HptmapVerified imports at EqTypes.v:22-25; the bridge axiom rule at Extract.v:12-15.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C112",
+   "note": "The WITNESS catalogue at NegativeWitnesses.v:15-23 has seven entries with the listed classes.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C113",
+   "note": "eqd_kill_zone_upstream keeps EAddrOf terms on KModified (EqDomain.v:3209-3225); refutation and spec at NegativeWitnesses.v:65-77, 108-109; hcexprs.ml:64-67 and 136-137 hold the cited behaviour.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C114",
+   "note": "eqd_leave_scope_upstream subtracts with z_diff (EqDomain.v:3220-3229), as upstream kill does at equality_domain.ml:261-265; refutation and companion at NegativeWitnesses.v:147-167, 181-201 (companion uses CallISFormals).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C115",
+   "note": "Definitions and refutation are as described (EqDomain.v:3241-3250, NegativeWitnesses.v:207-233). On the refutation's own instance (s1 = {e1==e2}, s2 = {e0==e1}) the cited upstream union returns a coherent partition (naive_union, transitive_closure on the shared key e1, update pass), by this reviewer's reading of the code (not run; the harness reproducer at diff_probe.ml:869-882 uses a larger instance), so the refutation is about the model (F13).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C116",
+   "note": "eqs_choose_upstream returns Some [] when the first dep binding has no class (EqDomain.v:3252-3260); upstream choose is min_binding of the Set map (equality.ml:359-360) and register creates empty-equality bindings (125-134); refutation at NegativeWitnesses.v:239-272.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C117",
+   "note": "eqd_finalize_recursive_call_upstream ignores subst and withdrawal (EqDomain.v:3262-3265); refutation at NegativeWitnesses.v:577-578; upstream finalize_call binds _recursion and does not use it (equality_domain.ml:501).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C118",
+   "note": "refute_float_signed_zero_eq is about cval_c99_eq (NegativeWitnesses.v:278-289); incompatible_zeros / is_safe_equality at equality_domain.ml:298-314; the Rocq guard at EqDomain.v:2321-2331; companion at NegativeWitnesses.v:309-315.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C119",
+   "note": "eqd_assign_no_vol_guard is defined in NegativeWitnesses.v:321-336 and refuted at 390-391; upstream volatility tests at equality_domain.ml:423-424.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C120",
+   "note": "The spec Definitions (kill_addrof_sound_spec, leave_scope_modified_mono_spec, eqs_union_wf_spec, eqs_choose_nontrivial_spec, c99_eq_implies_bit_eq_spec, assign_volatile_sound_spec, finalize_recursive_call_sound_spec) use gamma_eq_set or structural facts. The theorem fixed_float_signed_zero_eq_satisfies_spec (NegativeWitnesses.v:291-306) is stated with gamma_eq_domain (now satisfiable after the Phase 4 fix); it is a theorem, not a spec Definition.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C121",
+   "note": "diff_report.json line 1 has status passed, four live_defects (three stale address-of, one recursive unscope) each with reproduced_with_equality and cvalue_control_sound true, Part E bug1..bug4 *_verified_fixed and *_upstream_reproduced true, and Part D union_breaks_partition_invariant and choose_returns_empty_and_crashes_mem true; diff_probe.ml:12-13 names direct calls to the installed modules.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "equality-verified/diff/diff_report.json:1"
+   ],
+   "id": "C122",
+   "note": "Value misses are 6 in each of the three equality runs with programs 19, 20, 22, 23 as value_miss and 21 unreachable, and the cvalue control has none; the pass condition (diff_probe.ml:1250-1253) does not read them. But the oracle_eq_formals and oracle_eq_none runs also list programs 82 and 83 as unreachable (missing_points 6 in those runs, 2 in oracle_eq_all), which the claim omits.",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [],
+   "id": "C123",
+   "note": "EqDomain.v:1171-1174 tests eqs_subset_fast and modified inclusion only; upstream is_included at equality_domain.ml:150-152 also tests Deps.is_included, which is false when the second map has a key the first lacks (hcexprs.ml:151-159, decide_snd false). Input: equal empty partitions and modified zones, s1 with empty map, s2 binding x: Rocq true, upstream false. Recorded as F2.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C124",
+   "note": "EqDomain.v:1211-1225 and equality_domain.ml:153-161 as described. Input: s1 = {x==y, u==v}, deps {x,y,u,v}; s2 = {x==y, u==w}, deps {x,y,u,w}: both give the partition {x==y}; upstream deps {x,y} after removing u,v and u,w; Rocq dep_join keeps {x,y,u}. Recorded as F3.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C125",
+   "note": "EqDomain.v:1236-1247 always unions; equality_domain.ml:169-172 unions only when Deps.equal. Input: s1 with no equality and deps {x}, s2 with x==y and deps {x,y}: upstream returns s1, Rocq returns x==y with s1's map. Recorded as F4.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C126",
+   "note": "EqDomain.v:1252-1279 and equality_domain.ml:166-167, 510-514 as described; Deps.concat is a key union (equality_domain.ml:44-45). Input: pre {x==y} with deps {x,y}, post empty with empty map and bottom modified zone: upstream keeps deps {x,y}, Rocq keeps the empty map of post. Recorded as F5.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C127",
+   "note": "EqDomain.v:1039-1049 never changes the map and has no top case; equality_domain.ml:257-278 returns top for a top zone and removes disappeared lvalues from deps. Input: {x==y} with deps {x,y}, kill KModified zone(x): upstream removes x and y from deps, Rocq keeps them. Recorded as F6.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C128",
+   "note": "EqPartition.v:1581-1585 filters members; upstream remove substitutes a smallest-height representative (equality.ml:171-180, 243-269) with HCE.replace height limit 8 (hcexprs.ml:15-18, 108-113). Input: {x==y, z==x+1}, kill Modified zone(x): upstream keeps z==y+1, Rocq keeps no equality. Recorded as F7.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C129",
+   "note": "EqTypes.v:1506-1508 gives z_bottom for EAddrOf (ELVar ..); upstream remove with Deleted drops terms containing &lval (equality.ml:247-251); the encoder route through the sentinel at EqCexp.v:38-41, 219-227; api_eaddrof at EqApi.v:33. Input: {p == &x} built with api_eaddrof, leave_scope zone(x): Rocq keeps it, upstream drops it. Recorded as F8.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C130",
+   "note": "EqDomain.v:2528-2532 is a KDeleted kill; upstream enter_scope at equality_domain.ml:527 is the identity. Input: {x==y}, enter_scope zone(x): Rocq drops x==y, upstream keeps it. Recorded as F9.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C131",
+   "note": "EqDomain.v:3175-3176 versus equality_domain.ml:534-545 as described. Input: {x==y} with deps {x,y} and a base set no dependency mentions: upstream returns the empty set, Rocq BSTop. Recorded as F10.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C132",
+   "note": "EqDomain.v:2321-2331 and equality_domain.ml:454-478 as described; the Rocq statement takes the C99 equality as a premise (EqApi.v:679-683). The interfaces differ (the Rocq caller does the matching); covered in F11.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C133",
+   "note": "EqDomain.v:2205-2216 and equality_domain.ml:386-400, 421-428 as described; upstream has no equal-type test. Input: x := 5 with x a singleton location: upstream skips (425-426), Rocq unites x and 5. Recorded in F11; README.md:74 records only the Rocq guards.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C134",
+   "note": "Lemma eqd_assign_hc_deps at EqDomain.v:2659-2667; upstream assign_eq adds deps at equality_domain.ml:394-395; the API exposes registration separately (EqApi.v:181-186, 285-290). In F11.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C135",
+   "note": "EqDomain.v:2574-2586 and equality_domain.ml:494-497, 141 as described. Input: CallISEmpty with caller deps {x}: Rocq callee state binds x, upstream starts from Deps.empty. In F12.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C136",
+   "note": "EqDomain.v:2566-2572 binds through eqd_assign_hc (kill then unite); upstream assign_formals skips singleton and volatile actuals and calls assign_eq without a kill (equality_domain.ml:433-444). Input: actual EConstInt 5 32 true for an int formal: upstream skips, Rocq unites. In F11.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C137",
+   "note": "EqDomain.v:2593-2603 joins modified zones on CallISCaller; upstream returns post (equality_domain.ml:502-505); the model at EqDomain.v:3231-3236 also joins. Input: pre modified zone(x), post modified bottom: Rocq returns zone(x), upstream bottom; eqd_start_call_hc resets the zone to bottom on this mode while upstream keeps it, so the two partly offset. In F12 and F13.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C138",
+   "note": "EqDomain.v:2916-2926 and 2773-2776 as described; upstream start_recursive_call unscopes fst substitution @ withdrawal for every mode (equality_domain.ml:480-492). Input: CallISFormals, caller {x==y} with x, y outside subst/withdrawal: upstream callee starts with x==y, Rocq with no equality. In F12.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C139",
+   "note": "eqs_add_class_hc writes the merged class at every merged key (EqPartition.v:1472-1487); upstream union is naive_union + transitive_closure + update pass (equality.ml:286-350); eqs_union_upstream writes only at the incoming keys (EqDomain.v:3245-3250). On {e1==e2} and {e0==e1}, read without running, upstream union is coherent while the model is not (F13).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C140",
+   "note": "eqs_unite_hc at EqPartition.v:1489-1497 updates only the partition; upstream unite calls register for new terms (equality.ml:125-134, 145-165).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C141",
+   "note": "eqs_choose_upstream uses dep_bindings order (EqDomain.v:3252-3255, EqTypes.v:1213-1215); upstream min_binding is over the Set map keys (equality.ml:359-360), whose order follows hash-consing. No statement relates the orders. This review could not decide whether the two pick the same binding on any given input, so it is not a fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C142",
+   "note": "Both subset and equal pass PersistentCache \"Equality.Set.subset\" (equality.ml:106, 115); report field subset_equal_cache_poisoned false; eqs_subset and eqs_equal are separate (EqPartition.v:1540-1552).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C143",
+   "note": "api_mk_eq_hc_hooks and api_state_make perform no check (EqApi.v:60-76, 169-171); wf_hc_hooks requires identity interns (EqTypes.v:1737-1748).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C144",
+   "note": "The cited premises are at EqApi.v:523, 630, 649, 728, 781 and EqDomain.v:2648; no operation returns a non-empty map with a soundness proof (only dep_empty_sound proves dep_map_sound for dep_empty).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C145",
+   "note": "cstate_agree_outside premises at EqApi.v:612, 631, 650.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C146",
+   "note": "dep_map_sound (EqTypes.v:1525-1532) now guards both clauses with 0 <= vid and 0 <= b, matching gamma_zone_nonneg (model-verified/rocq/MemoryZone.v:635-639); dep_empty_sound (EqTypes.v:1582), gamma_eq_domain_empty_total and gamma_eq_domain_top_total (EqDomain.v:1312-1322) hold unconditionally, so gamma_eq_domain is satisfiable in every concrete state. Cells at negative bases remain unconstrained by dep_map_sound, and eval_sym_expr_frame requires wf_zone zw (EqTypes.v:1600-1606).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C147",
+   "note": "eq_register_deps binds the marker to eq_sentinel vid (EqCexp.v:195-201, 221-226, 260-262); for 0 <= vid, dep_map_sound needs (vid, 0) in that zone (EqTypes.v:1525-1528) and eq_sentinel_disjoint_nonneg excludes offsets >= 0 (EqCexp.v:65-66). Recorded as F16.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C148",
+   "note": "cstate_ptr_typed at EqCexp.v:487-491. For the given k, eval_addr_sym evaluates the marker to CVPtr b 0, the constant to CVInt o 0 false (wrap_int identity at bits 0), BAdd at TyInt 0 false gives CVPtr b o (EqCexp.v:275-281), and ELMem reads st b o; expr_ty k = TyPtr. So every defined cell must hold a pointer. The comment at EqCexp.v:485-486 states a narrower intent (pointer values at TyPtr variables and cells). Recorded as F14.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C149",
+   "note": "No statement relates eval_eq_cexp / eval_addr_sym to eval_sym_expr (grep: eval_sym_expr appears in EqCexp.v only in a comment); eval_binop adds pointer and integer only at TyPtr (EqTypes.v:561-564), None otherwise (593). Recorded as F15.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C150",
+   "note": "api_eqd_relate_sound reduces to bs_mem b BSTop (C103); api_eq_encode_float_signed_zero_distinct is about two fixed constants (EqApi.v:876-884).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C151",
+   "note": "No convergence statement; eqd_widen = eqd_join (EqDomain.v:1230-1234); upstream widen = join (equality_domain.ml:163-164). README.md:89 lists widening convergence as not claimed.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C152",
+   "note": "Order facts exist for partitions only at the cited EqPartition.v lines; domain-level inclusion statements are the soundness theorems at EqDomain.v:1324-1369.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C153",
+   "note": "eqd_add_dep_hc (EqDomain.v:1932-1958) stores the given zone; api_eqd_add_dep_hc_sound takes the soundness of the result as a premise (EqApi.v:520-524).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C154",
+   "note": "The bridge uses clight_gamma_eq_set (EqCompCertBridge.v:1211-1217); grep shows api_eq_encode_cexp at 1745-1749 as the only extracted name used; no api_eqd_* appears.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C155",
+   "note": "Extract.v:362-382 maps positive/Z/N to Zarith_shim.z, nat and comparison to int; ExtrOcamlBasic at line 2; ExtractDiff.v:24-44 states the same directives.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C156",
+   "note": "The Extract Inlined Constant lines at Extract.v:384-499 (and ExtractDiff.v:46-161) are as described, including the clamped Pos.sub, Pos.div2, Z.to_pos, N.sub, Z.to_N and identity Z.of_N; none names an equality definition.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C157",
+   "note": "Nat.add/ltb/max realised natively (Extract.v:472, 498-499); expr_height, eq_cardinal, eqs_cardinal return nat; min_height_expr uses Nat.ltb (EqDomain.v:2436-2443).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C158",
+   "note": "Extract.v:9-16 header counts 323 theorems (counted 323 Print Assumptions lines) and states the axiom rule; Lemmas are not printed by name; ExtractDiff.v:6-7 states no theorem and audits no assumption.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C159",
+   "note": "EqApi.v:898-1075 defines the seven Frama-C-facing compositions and proves their twelve audited theorems (Extract.v:266-277): join/widen fast _sound_l (no eq premise) and _sound_r (eq implies equality), narrow fast _sound (no eq premise), kill_prune/enter_scope_fast/leave_scope_fast _sound with C92 premises, and assume_eq_hc_opt _none/_some/_none_sound/_some_sound. Extract.v:513-519 also names EqTypes.unop_tag, EqTypes.binop_tag (EqTypes.v:152-163) and five ModelVerified definitions with no audited statement of their own in this stage.",
+   "verdict": "upheld"
   }
+ ],
+ "digest_sha256": "f2a9293335fe7d30316909e92cb86294fff2446b90eaad9a6de5f7cf3bfaf439",
+ "findings": [
+  {
+   "claims": [
+    "C123"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:1171-1174",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:150-152",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:41-42",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:151-159",
+    "equality-verified/rocq/EqApi.v:527-544",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F2",
+   "kind": "fidelity",
+   "summary": "eqd_is_included_hc tests partition inclusion and modified-zone inclusion only; upstream is_included also requires Deps.is_included m n, which is false when the second map binds a key the first does not. Input: s1 and s2 with the same empty partition and the same modified zone, s1 with an empty map and s2 binding x to zone(x): eqd_is_included s1 s2 is true, upstream is_included is false. The soundness statements add the premise dep_map_sound (eds_deps s2) st instead. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C124"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:1211-1225",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:153-161",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:38-39",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:397-405",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F3",
+   "kind": "fidelity",
+   "summary": "eqd_join_hc keeps dep_join_hc of the full input maps (or dep_empty when the joined partition is empty); upstream join first removes from each map the lvalues of its partition that are not keys of the joined partition (lvalues_only_left), then intersects. Input: s1 = {x==y, u==v} with deps {x,y,u,v}, s2 = {x==y, u==w} with deps {x,y,u,w}: both join to the partition {x==y}; upstream deps are {x,y}, eqd_join gives {x,y,u}. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C125"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:1236-1247",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:169-172",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F4",
+   "kind": "fidelity",
+   "summary": "eqd_narrow_hc always takes the union of the partitions with the map of s1; upstream narrow does so only when Deps.equal d1 d2 and otherwise returns s1. Input: s1 with no equality and deps {x}, s2 with x==y and deps {x,y}: upstream returns s1 (no equality), eqd_narrow returns x==y with s1's map, in which y has no binding. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C126"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:1252-1279",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:166-167",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:44-45",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:510-514",
+    "equality-verified/rocq/EqTypes.v:1498-1502",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F5",
+   "kind": "fidelity",
+   "summary": "eqd_concat_hc kills pre with KDeleted over eds_modified post inside concat and keeps only post's map; upstream concat unions the partitions, unions the maps (Deps.concat) and joins the zones, and the kill, with Modified, is done by finalize_call before concat. Input: pre {x==y} with deps {x,y}, post with no equality, an empty map and a bottom modified zone: both results contain x==y; upstream's map binds x and y, eqd_concat's map is empty, so x and y get z_top as dependency zone (EqTypes.v:1498-1502). The source comment and README.md:33 (post-dep-preserving eqd_concat_hc) state the choice of post's map, compared with dep_join_hc, not with upstream's key union."
+  },
+  {
+   "claims": [
+    "C127"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:1039-1049",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:257-278",
+    "equality-verified/README.md:73",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F6",
+   "kind": "fidelity",
+   "summary": "eqd_kill_zone_hc never changes the dependency map and has no case for a top zone. Input 1: {x==y} with deps {x,y}, kill KModified zone(x): upstream removes the disappeared lvalues x and y from deps, eqd_kill_zone keeps both bindings. Input 2: kill KDeleted with z_top on a state whose modified zone is bottom: upstream returns top (no equality, Deps.empty, modified top); eqd_kill_zone keeps the map and the bottom modified zone. README.md:73 records the KDeleted modified-zone choice in general, not these cases; README.md:88 and :200 say only that correspondence with upstream is tested."
+  },
+  {
+   "claims": [
+    "C128"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqPartition.v:1581-1585",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:243-269",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:171-180",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:215-237",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:108-113",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F7",
+   "kind": "fidelity",
+   "summary": "The Rocq kill removes every member whose dependencies meet the zone; upstream Set.remove first replaces the removed lvalue by an equal term of smallest height in the terms that contain it. Input: {x==y, z==x+1}, kill Modified zone(x): upstream rewrites x+1 to y+1 and keeps z==y+1; the Rocq kill removes x and x+1 and keeps no equality. The Rocq result has fewer equalities. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C129"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqTypes.v:1506-1508",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:247-251",
+    "equality-verified/rocq/EqCexp.v:38-41",
+    "equality-verified/rocq/EqCexp.v:219-227",
+    "equality-verified/rocq/EqApi.v:33",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F8",
+   "kind": "fidelity",
+   "summary": "expr_deps of EAddrOf (ELVar x ..) is z_bottom, so such a term survives every kill, KDeleted included; upstream remove with Deleted drops the terms that contain &x. Input: {p == &x} built with api_eaddrof and deps {p}, eqd_leave_scope zone(x): the class is kept; upstream drops it. Terms built by the encoder take addresses through the marker bound to eq_sentinel and are removed when the zone contains the sentinel; api_eaddrof terms do not take that route. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C130"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:2528-2532",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:527",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F9",
+   "kind": "fidelity",
+   "summary": "eqd_enter_scope is a KDeleted kill of its zone; upstream enter_scope returns the state unchanged. Input: {x==y}, enter_scope with zone(x): eqd_enter_scope drops x==y, upstream keeps it. No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C103",
+    "C131",
+    "C150"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:3175-3176",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:534-545",
+    "equality-verified/rocq/EqDomain.v:3185-3197",
+    "equality-verified/README.md:83",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F10",
+   "kind": "fidelity",
+   "summary": "eqd_relate takes no base set and returns BSTop for every non-empty partition; upstream relate bases returns the bases of the dependencies of the terms related to bases. Input: {x==y} with deps {x,y} and a base set that no dependency mentions: upstream returns the empty set, eqd_relate BSTop. api_eqd_relate_sound then states only 0 <= b. README.md:83 lists eqd_relate_sound among the concretisation soundness results with no specific record of this difference."
+  },
+  {
+   "claims": [
+    "C132",
+    "C133",
+    "C134",
+    "C136"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:2205-2216",
+    "equality-verified/rocq/EqDomain.v:2659-2667",
+    "equality-verified/rocq/EqDomain.v:2566-2572",
+    "equality-verified/rocq/EqDomain.v:2321-2331",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:386-400",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:421-428",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:433-444",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:454-478",
+    "equality-verified/README.md:74",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F11",
+   "kind": "fidelity",
+   "summary": "Assignment, assume and formal binding differ in their guards and in dependency registration. Input: x := 5 with x an int variable (TyInt 32 true), 5 = EConstInt 5 32 true and write zone zone(x): eqd_assign unites x and 5; upstream assign skips the equality when the value is a singleton at a location of cardinal at most one, and assign_formals skips singleton actuals the same way. Upstream assign_eq also skips non-scalar and indeterminate copies, applies const_fold and adds the dependencies of both sides; eqd_assign never changes the map (eqd_assign_hc_deps) and requires equal scalar types, which upstream does not test; formals are bound through eqd_assign_hc with a kill, upstream assign_formals calls assign_eq without one; eqd_assume_eq takes the two sides and a boolean in place of the condition matching, is_safe_equality, singleton test and registration of upstream assume. README.md:74 lists the Rocq guards but not these differences; README.md:88 and :200 say only that correspondence with upstream is tested."
+  },
+  {
+   "claims": [
+    "C135",
+    "C137",
+    "C138"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:2574-2586",
+    "equality-verified/rocq/EqDomain.v:2593-2603",
+    "equality-verified/rocq/EqDomain.v:2916-2926",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:480-499",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:501-514",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:141",
+    "equality-verified/README.md:88",
+    "equality-verified/README.md:200"
+   ],
+   "id": "F12",
+   "kind": "fidelity",
+   "summary": "Call handling differs. eqd_start_call_hc keeps the caller's map on CallISFormals and CallISEmpty; upstream starts those modes from empty (Deps.empty): with caller deps {x} and CallISEmpty the Rocq callee state binds x, upstream binds nothing. eqd_start_recursive_call_hc returns an empty partition on CallISFormals and CallISEmpty; upstream start_recursive_call unscopes the caller state for every mode: with caller {x==y}, x and y outside subst and withdrawal, and CallISFormals, upstream's callee starts with x==y, the Rocq one with no equality. On CallISCaller the Rocq version also kills the second components of subst and resets the modified zone. eqd_finalize_call_hc on CallISCaller returns post with the join of both modified zones; upstream returns post: with pre's zone zone(x) and post's bottom, Rocq gives zone(x), upstream bottom (eqd_start_call_hc resets the zone on this mode and upstream does not, so the two partly offset). No specific record of this difference in the source or README.md (README.md:88 and :200 say only that correspondence with upstream is tested)."
+  },
+  {
+   "claims": [
+    "C115",
+    "C137",
+    "C139"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqDomain.v:3245-3250",
+    "equality-verified/rocq/EqPartition.v:1472-1480",
+    "equality-verified/rocq/NegativeWitnesses.v:214-233",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:286-292",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:300-336",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:338-350",
+    "upstream:plugins/eva/src/domains/equality/equality.ml:138-143",
+    "equality-verified/rocq/EqDomain.v:3231-3238",
+    "upstream:plugins/eva/src/domains/equality/equality_domain.ml:501-514",
+    "equality-verified/README.md:64",
+    "equality-verified/diff/diff_probe.ml:869-882",
+    "equality-verified/diff/diff_report.json:1"
+   ],
+   "id": "F13",
+   "kind": "fidelity",
+   "summary": "README.md:64 calls the six _upstream values faithful transcriptions; two differ from the upstream functions they stand for. eqs_union_upstream folds eqs_add_class_upstream over the classes of s1. On the instance of refute_union_partition_corrupt (s1 = {e1==e2}, s2 = {e0==e1}) it leaves e0 bound to {e0,e1}. Upstream union on the same partitions: naive_union binds e1 to {e0,e1,e2}; transitive_closure finds the shared key e1 with different classes and yields e1 bound to {e0,e1,e2}; the update pass then rebinds e0, e1 and e2 to {e0,e1,e2}, a coherent result. This upstream result was obtained by reading the cited code, not by running it; on that reading the Rocq refutation shows a failure of the model on an input where upstream gives a coherent partition. The harness records union_breaks_partition_invariant true from a direct call on a larger instance (five variables, ua with four unites and ub with two, diff_probe.ml:869-882) and 9 randomized hits; it does not run the three-term instance. eqd_finalize_call_upstream joins the modified zones on CallISCaller, where upstream returns post, and uses the verified eqd_concat (KDeleted kill, post's map) on the other modes, where upstream kills with Modified and then applies concat."
+  },
+  {
+   "claims": [
+    "C105",
+    "C110",
+    "C148"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqCexp.v:485-491",
+    "equality-verified/rocq/EqCexp.v:275-281",
+    "equality-verified/rocq/EqCexp.v:283-319",
+    "equality-verified/rocq/EqTypes.v:524-525",
+    "equality-verified/rocq/EqApi.v:868-874"
+   ],
+   "id": "F14",
+   "kind": "spec_gap",
+   "summary": "cstate_ptr_typed st, the premise of api_eq_encode_cexp_sound, requires every value stored at any cell (b, o) to be a pointer: the key ELMem (EBinOp BAdd (ELVar b (TyInt 0 false) false) (EConstInt o 0 false) (TyInt 0 false)) TyPtr false has type TyPtr and eval_addr_sym reads st b o through it. The encoder soundness statement therefore says nothing about any state that stores an integer or a float. The comment above the definition describes a narrower intent (pointer values at TyPtr variables and cells); README.md does not mention the premise."
+  },
+  {
+   "claims": [
+    "C33",
+    "C149"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqCexp.v:272-319",
+    "equality-verified/rocq/EqTypes.v:561-564",
+    "equality-verified/rocq/EqTypes.v:593",
+    "equality-verified/rocq/EqTypes.v:615",
+    "equality-verified/rocq/EqTypes.v:1692-1693",
+    "equality-verified/rocq/EqApi.v:868-874"
+   ],
+   "id": "F15",
+   "kind": "spec_gap",
+   "summary": "No statement relates the encoder's evaluators (eval_eq_cexp, eval_addr_sym) to eval_sym_expr, which the domain concretisation uses. On the same keys they disagree: eval_sym_expr reads the marker ELVar vid (TyInt 0 false) false as the cell st vid 0 rather than CVPtr vid 0, and gives None for a pointer plus an integer at type TyInt 0 false, which the encoder emits for offsets, since eval_binop adds a pointer and an integer only at TyPtr. The equalities between encoder keys that api_eq_encode_cexp_sound justifies are therefore not shown to hold under gamma_eq_set."
+  },
+  {
+   "claims": [
+    "C147"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqCexp.v:195-201",
+    "equality-verified/rocq/EqCexp.v:221-226",
+    "equality-verified/rocq/EqCexp.v:260-262",
+    "equality-verified/rocq/EqCexp.v:65-66",
+    "equality-verified/rocq/EqTypes.v:1525-1528"
+   ],
+   "id": "F16",
+   "kind": "spec_gap",
+   "summary": "After eq_register_deps of an encoder list for an address or an offset lvalue, the marker ELVar vid (TyInt 0 false) false is bound to eq_sentinel vid, which contains no offset >= 0, while dep_map_sound requires the bound zone of ELVar vid _ _ (for 0 <= vid) to contain (vid, 0). Such a map fails dep_map_sound at every non-negative vid, so the domain statements cannot be applied to states whose map came from the encoder's registration."
+  },
+  {
+   "claims": [
+    "C44",
+    "C47",
+    "C54",
+    "C143",
+    "C153"
+   ],
+   "evidence": [
+    "equality-verified/rocq/EqApi.v:169-171",
+    "equality-verified/rocq/EqApi.v:60-76",
+    "equality-verified/rocq/EqCexp.v:882-896",
+    "equality-verified/rocq/EqDomain.v:1932-1958",
+    "equality-verified/README.md:86-90"
+   ],
+   "id": "F17",
+   "kind": "spec_gap",
+   "summary": "Inputs the statements assume are never produced with a proof: no statement establishes wf_eq_domain_state for api_state_make, wf_hc_hooks for api_mk_eq_hc_hooks, the Forall wf_zone premise of eq_register_deps for the lists eq_encode_cexp returns, or that the zone given to eqd_add_dep covers the cells the lvalue reads. These are caller obligations; README.md does not list them among what is not claimed."
+  }
+ ],
+ "group": "S2",
+ "reviewer_note": "Second review of the digest, refreshed after Phase 4 S2 resolved F1 (dep_map_sound restricted to non-negative bases with dep_empty_sound, gamma_eq_domain_empty_total and gamma_eq_domain_top_total), added seven Frama-C-facing EqApi compositions, and split Extract.v (36 roots) from ExtractDiff.v (145 roots). F1 was removed from findings, leaving F2-F17.",
+ "schema_version": 1,
+ "stage": "equality-verified",
+ "totals": {
+  "by_verdict": {
+   "imprecise": 1,
+   "refuted": 0,
+   "unverifiable": 0,
+   "upheld": 158
+  },
+  "claims": 159,
+  "findings": 16,
+  "findings_by_kind": {
+   "digest_error": 0,
+   "fidelity": 12,
+   "limitation": 0,
+   "spec_gap": 4,
+   "vacuity": 0
+  }
+ }
 }

@@ -60,7 +60,7 @@ not be read from a file is not written.
   `g_start_call` binds the arguments into `g_empty` (`gauges-verified/rocq/GaugesTransfer.v:1465-1471`,
   `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1200-1208`).
 - [C13] `GaugesApi.v` exports no counterpart of `D.extract_expr` (which returns top upstream), `finalize_call`,
-  `start_recursive_call` or `relate` (`gauges-verified/rocq/GaugesApi.v:19-585`,
+  `start_recursive_call` or `relate` (`gauges-verified/rocq/GaugesApi.v:19-717`,
   `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1187-1198`,
   `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1238-1239`,
   `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1257-1260`).
@@ -159,17 +159,20 @@ not be read from a file is not written.
 - [C41] Duplicate-free loop identifiers are kept by inc, leave_loop, join and widen (from the first argument),
   narrow, kill_bases, assign and assume, and by enter_loop only when the entered identifier is not already in
   the stack (`gauges-verified/rocq/NegativeWitnesses.v:603-615`, `gauges-verified/rocq/GaugesLattice.v:1510-1512`).
-- [C42] Audited preservation of `wf_gstate_ext`: the checked enter_loop, leave_loop, inc, assign_cexp, assume and
-  kill_pset (hc) (`gauges-verified/rocq/GaugesCexp.v:411-413`, `gauges-verified/rocq/GaugesCexp.v:439-441`,
+- [C42] Audited preservation of `wf_gstate_ext`: the checked enter_loop, leave_loop, inc, assign_cexp, assume,
+  kill_pset (hc), `api_gauges_assume_list` and `api_gauges_assign_cexp_after_assume_hc`
+  (`gauges-verified/rocq/GaugesCexp.v:411-413`, `gauges-verified/rocq/GaugesCexp.v:439-441`,
   `gauges-verified/rocq/GaugesCexp.v:464-466`, `gauges-verified/rocq/GaugesCexp.v:544-549`,
-  `gauges-verified/rocq/GaugesCexp.v:562-569`, `gauges-verified/rocq/GaugesCexp.v:655-660`). `Extract.v` audits no
-  `wf_gstate_ext` statement for the checked join, widen, narrow, kill_bases, start_call or top_preserve_loops
-  (`gauges-verified/rocq/Extract.v:272-296`).
+  `gauges-verified/rocq/GaugesCexp.v:562-569`, `gauges-verified/rocq/GaugesCexp.v:655-660`,
+  `gauges-verified/rocq/GaugesApi.v:743-772`). `Extract.v` audits no
+  `wf_gstate_ext` statement for the checked join (plain, `_hc` or `_hc_fast`), widen (plain, `_hc` or `_hc_fast`),
+  narrow, kill_bases, start_call or top_preserve_loops (`gauges-verified/rocq/Extract.v:270-271`,
+  `gauges-verified/rocq/Extract.v:276-301`).
 - [C43] The constructors `api_gb_make`, `api_gv_make`, `api_gauge_make`, `api_iter_multiple` and `api_state_make`
   build values with no well-formedness check and no audited statement, so the `wf_*` premises of every
   statement fall on whoever builds the inputs (`gauges-verified/rocq/GaugesApi.v:19`,
   `gauges-verified/rocq/GaugesApi.v:72`, `gauges-verified/rocq/GaugesApi.v:96-97`,
-  `gauges-verified/rocq/GaugesApi.v:121-126`, `gauges-verified/rocq/Extract.v:241-269`).
+  `gauges-verified/rocq/GaugesApi.v:121-126`, `gauges-verified/rocq/Extract.v:241-274`).
 
 ## 4. Top-level statements
 
@@ -284,7 +287,7 @@ beyond well-formedness.
   `api_gauges_start_call_checked_hc`: only
   `gauges_kill_bases_checked_hc_eq` and `gauges_start_call_checked_hc_eq` are audited, exact equations between the
   hooked and the default variant; no statement on concrete values (`gauges-verified/rocq/GaugesCexp.v:644-646`,
-  `gauges-verified/rocq/GaugesCexp.v:680-683`, `gauges-verified/rocq/Extract.v:293-295`). The checked kill drops
+  `gauges-verified/rocq/GaugesCexp.v:680-683`, `gauges-verified/rocq/Extract.v:298-300`). The checked kill drops
   `base_null` from the list before killing (`gauges-verified/rocq/GaugesCexp.v:165-175`).
 - [C83] No audited statement names `gb_classify_sign`, `div_towards_minus_infty`, `div_towards_plus_infty`,
   `gv_of_itv` or `gv_eqb`, so `api_gb_classify_sign`, `api_div_towards_minus_infty`, `api_div_towards_plus_infty`,
@@ -297,8 +300,9 @@ beyond well-formedness.
   `gauges-verified/rocq/Extract.v:221-225`, `gauges-verified/rocq/GaugesTransfer.v:1771-1772`).
 - [C85] `api_gauges_narrow_checked`, `api_gauges_top_preserve_loops`, `api_gauges_eval_var_checked`,
   `api_gauges_gv_make_checked`, `api_gauges_ext_top` and `api_gauges_ext_empty` have no audited statement of their
-  own (`gauges-verified/rocq/Extract.v:272-296`, `gauges-verified/rocq/GaugesCexp.v:85-86`,
-  `gauges-verified/rocq/GaugesCexp.v:125-130`, `gauges-verified/rocq/GaugesCexp.v:192-225`).
+  own (`gauges-verified/rocq/Extract.v:276-301`, `gauges-verified/rocq/GaugesCexp.v:85-86`,
+  `gauges-verified/rocq/GaugesCexp.v:125-130`, `gauges-verified/rocq/GaugesCexp.v:192-225`); `api_gauges_eval_opt_var`
+  wraps `gauges_eval_var_checked` with an audited soundness statement (C129).
 - [C86] Constructors, projections and helpers with no statement: `api_gb_make`, `api_gb_lo`, `api_gb_hi`,
   `api_gv_make`, `api_gv_base`, `api_gv_itv`, `api_gauge_make`, `api_gauge_ct_part`, `api_gauge_coeffs`,
   `api_iter_precise`, `api_iter_multiple`, `api_state_make`, `api_state_values`, `api_state_loops`, `api_find_value`,
@@ -310,7 +314,7 @@ beyond well-formedness.
   `gauges-verified/rocq/GaugesApi.v:531-550`).
 - [C87] `api_iter_multiple`, `api_state_make` and `api_state_values` convert between lists and maps with
   `am_of_list` and `am_to_list`; no audited statement relates the map to the list (for example, which binding
-  wins on a repeated key) (`gauges-verified/rocq/GaugesApi.v:121-128`, `gauges-verified/rocq/Extract.v:241-296`).
+  wins on a repeated key) (`gauges-verified/rocq/GaugesApi.v:121-128`, `gauges-verified/rocq/Extract.v:241-301`).
 - [C88] Premise restricting inputs: `NoDup` of the loop identifiers for backward_loop and assume, which
   `wf_gstate` does not give; `refute_backward_loop_distinct_ids` states that the statement fails without it
   (`gauges-verified/rocq/GaugesApi.v:280-296`, `gauges-verified/rocq/NegativeWitnesses.v:585-600`).
@@ -332,11 +336,29 @@ beyond well-formedness.
   construction (`gauges-verified/rocq/GaugesCexp.v:253-255`).
 - [C93] Assumption on the hooks: `wf_gauges_hc_hooks` requires both interning functions to be the identity, and
   every `_hc` statement takes it as a premise (`gauges-verified/rocq/GaugesTypes.v:383-389`,
-  `gauges-verified/rocq/GaugesApi.v:587-669`).
+  `gauges-verified/rocq/GaugesApi.v:587-669`, `gauges-verified/rocq/GaugesApi.v:719-741`,
+  `gauges-verified/rocq/GaugesApi.v:758-772`).
 - [C94] The CompCert bridge states translation soundness against Clight `eval_expr` under `cfg_ptr_bits cfg = 64`,
   `bridge_no_alarm` and a defined value (`gauges-verified/rocq/GaugesCompCertBridge.v:1199-1206`), on a fragment
   where tracked variables are Clight temporaries (`gauges-verified/rocq/GaugesCompCertBridge.v:11-15`,
   `gauges-verified/rocq/GaugesCompCertBridge.v:37-40`).
+- [C129] Frama-C-facing compositions (`gauges-verified/rocq/GaugesApi.v:677-784`, audited at
+  `gauges-verified/rocq/Extract.v:270-274`) and `GaugesTypes.base_null`: `api_gauges_join_checked_hc_fast` and
+  `api_gauges_widen_checked_hc_fast` have `api_gauges_join_checked_hc_fast_sound` and
+  `api_gauges_widen_checked_hc_fast_sound` (over-approximation of either argument, premises `wf_gauges_hc_hooks h`,
+  `eq a b = true -> a = b` and `wf_gstate_ext` of both inputs; conclusion has no `wf_gstate_ext`,
+  `gauges-verified/rocq/GaugesApi.v:677-684`, `gauges-verified/rocq/GaugesApi.v:719-741`); `api_gauges_assume_list`
+  has `api_gauges_assume_list_sound` (over-approximation yielding `Some s'` with `wf_gstate_ext s'` and
+  `gamma_gstate_ext s' cs` when every `(b, v)` in `facts` satisfies `wf_gv v /\ gamma_gv v (gc_env cs b)`,
+  `gauges-verified/rocq/GaugesApi.v:687-700`, `gauges-verified/rocq/GaugesApi.v:743-756`);
+  `api_gauges_assign_cexp_after_assume_hc` has `api_gauges_assign_cexp_after_assume_hc_sound` (over-approximation
+  yielding `Some s'` with `wf_gstate_ext s'` and `gamma_gstate_ext s' (mk_gcs env' (gc_lams cs))` under the combined
+  premises of `api_gauges_assume_list_sound` and `api_gauges_assign_cexp_hc_sound`,
+  `gauges-verified/rocq/GaugesApi.v:703-709`, `gauges-verified/rocq/GaugesApi.v:758-772`); `api_gauges_eval_opt_var`
+  has `api_gauges_eval_opt_var_sound` (on `Some v`, `exists b, ob = Some b /\ wf_gv v /\ gamma_gv v (gc_env cs b)`;
+  `None` carries no claim, `gauges-verified/rocq/GaugesApi.v:713-717`, `gauges-verified/rocq/GaugesApi.v:774-784`);
+  `GaugesTypes.base_null` is an alias of `CvalTypes.base_null` with no statement in this stage
+  (`gauges-verified/rocq/Extract.v:578`, `gauges-verified/rocq/GaugesTypes.v:32`).
 
 ## 5. Fidelity to upstream
 
@@ -438,7 +460,9 @@ beyond well-formedness.
   `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:282-285`).
 - [C116] Candidate, not recorded: upstream `D.assign` first applies `update valuation` (the reductions of
   `assume_exp` over the valuation) and then `G.assign`; `g_assign` has no such step
-  (`gauges-verified/rocq/GaugesTransfer.v:869-883`, `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1169-1170`).
+  (`gauges-verified/rocq/GaugesTransfer.v:869-883`, `upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1169-1170`),
+  while the Frama-C-facing wrapper `api_gauges_assign_cexp_after_assume_hc` composes `gauges_assume_list` before
+  `gauges_assign_cexp_hc` (`gauges-verified/rocq/GaugesApi.v:703-709`).
 - [C117] Candidate, not recorded: upstream `to_val` raises `Unassignable` (an uninitialised, escaping or top
   value) and `D.assign` then applies `D.kill` to the whole location; in the model an oracle `None` only makes
   that node fall back to its parent's oracle (`gauges-verified/rocq/GaugesTransfer.v:258-263`,
@@ -462,11 +486,11 @@ beyond well-formedness.
   `gdest_post`) and must decide which bases are tracked; no statement of the stage establishes them
   (`gauges-verified/rocq/GaugesTransfer.v:220-246`, `gauges-verified/rocq/GaugesTransfer.v:895-902`,
   `gauges-verified/rocq/GaugesTypes.v:645`).
-- [C122] No audited statement states `wf_gstate_ext` of the result of the checked join or widen (hooked or
-  not), while the next hc statement needs it; the ingredients (`g_join_wf`, `g_widen_wf`, `g_join_nodup`,
+- [C122] No audited statement states `wf_gstate_ext` of the result of the checked join or widen (plain, hooked or
+  hooked-fast), while the next hc statement needs it; the ingredients (`g_join_wf`, `g_widen_wf`, `g_join_nodup`,
   `g_widen_nodup`) are audited on `g_join` and `g_widen` only (`gauges-verified/rocq/GaugesApi.v:599-632`,
-  `gauges-verified/rocq/Extract.v:160`, `gauges-verified/rocq/Extract.v:166`, `gauges-verified/rocq/Extract.v:187`,
-  `gauges-verified/rocq/Extract.v:190`).
+  `gauges-verified/rocq/GaugesApi.v:719-741`, `gauges-verified/rocq/Extract.v:160`, `gauges-verified/rocq/Extract.v:166`,
+  `gauges-verified/rocq/Extract.v:187`, `gauges-verified/rocq/Extract.v:190`).
 - [C123] No audited statement concerns termination of the widening or stabilisation of increasing chains;
   `gb_widen` and `g_widen` have over-approximation statements only (`gauges-verified/rocq/Extract.v:68-70`,
   `gauges-verified/rocq/Extract.v:166-171`).
@@ -477,13 +501,18 @@ beyond well-formedness.
   `gauges-verified/rocq/NegativeWitnesses.v:305-306`). None states that a `GBNone` of backward_loop could not have
   been a reduction, or that a result is the least one (`gauges-verified/rocq/GaugesApi.v:280-288`).
 - [C125] `Extract.v` imports `ExtrOcamlBasic` (`gauges-verified/rocq/Extract.v:2`) and realises `positive`, `Z` and `N` as `Zarith_shim.z`, `nat` and `comparison` as OCaml `int`, and
-  `Init.Nat.add` as `(+)` (`gauges-verified/rocq/Extract.v:426-446`, `gauges-verified/rocq/Extract.v:535`). It
+  `Init.Nat.add` as `(+)` (`gauges-verified/rocq/Extract.v:431-451`, `gauges-verified/rocq/Extract.v:540`). It
   replaces the `Z` operations by `Zarith_shim` functions, `IvalSpec.ediv_eucl` by `z_ediv`, and
   realises `Pos.sub` as `max 1 (a - b)`, `N.sub` as `max 0 (a - b)`, `Z.to_N` and `Z.to_pos` through `max`
-  (`gauges-verified/rocq/Extract.v:448-487`, `gauges-verified/rocq/Extract.v:504`,
-  `gauges-verified/rocq/Extract.v:525`, `gauges-verified/rocq/Extract.v:541`).
-- [C126] The extraction command lists 125 operations, from `api_gb_make` to `api_gauges_assign_cexp_hc`
-  (`gauges-verified/rocq/Extract.v:563-689`).
+  (`gauges-verified/rocq/Extract.v:453-492`, `gauges-verified/rocq/Extract.v:509`,
+  `gauges-verified/rocq/Extract.v:530`, `gauges-verified/rocq/Extract.v:546`). `ExtractDiff.v` states the same
+  directives (`gauges-verified/rocq/ExtractDiff.v:25-160`).
+- [C126] Extraction is split into two files under the same directives: `Extract.v` audits 384 theorems
+  (`gauges-verified/rocq/Extract.v:11-12`) and extracts `gauges_core_rocq.ml` with 35 Frama-C-facing roots
+  (`GaugesTypes.base_null` and 34 `GaugesApi.api_*` operations, `gauges-verified/rocq/Extract.v:568-612`), while
+  `ExtractDiff.v` extracts `gauges_diff_rocq.ml` for the differential harness with 131 roots (`GaugesTypes.base_null`
+  and 130 `GaugesApi.api_*` operations from `api_gb_make` to `api_gauges_eval_opt_var`,
+  `gauges-verified/rocq/ExtractDiff.v:162-295`).
 - [C127] The diff glue answers `None` of `api_inc` and `api_leave_loop` with `fallback`, which counts the case and
   returns `GTop`, and calls the unchecked `api_enter_loop` with the statement number as identifier
   (`gauges-verified/diff/diff_probe.ml:1683-1685`, `gauges-verified/diff/diff_probe.ml:1828-1832`).

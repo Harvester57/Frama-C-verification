@@ -1,828 +1,818 @@
 {
-  "schema_version": 1,
-  "stage": "hptmap-verified",
-  "group": "S1",
-  "digest_sha256": "e170125ed2a5a5625a0cf7be5e973710d612f3892ba611a40a3d3dd139fab8ed",
-  "reviewer_note": "Second reviewer: read the digest, all ten .v files of the stage (targeted ranges of the larger ones), Extract.v, parts of diff/diff_harness.ml and README.md, and upstream hptmap.ml, hptmap.mli, hptmap_sig.ml and hptset.ml at 9cc2d1137356293066ac4a708266b283c1e7453f through git show. I did not see the first writer's reasoning and ran no Rocq or Docker; behaviour comparisons are traced by hand.",
-  "claims": [
-    {
-      "id": "C1",
-      "verdict": "upheld",
-      "note": "HptTree.v:21-24 declares Empty, Leaf : Z -> V -> ptree V and Branch : Z -> Z -> ptree V -> ptree V -> ptree V with no tag; upstream hptmap.ml:105-112 gives Leaf and Branch a tag field."
-    },
-    {
-      "id": "C2",
-      "verdict": "upheld",
-      "note": "Rocq lookup tests Z.testbit u b (HptTree.v:50-51); the upstream comment (hptmap.ml:98-104) describes the mask as a single one bit and find tests id land mask = 0 (hptmap.ml:237-238)."
-    },
-    {
-      "id": "C3",
-      "verdict": "upheld",
-      "note": "encode_key is 2k for 0 <= k and -2k-1 otherwise (HptKeyBits.v:16-17); leaves compare with Z.eqb (HptTree.v:49); hptmap.mli:33-34 requires id k >= 0 and equal k1 k2 <==> id k1 = id k2; wrap_Leaf asserts Key.id k >= 0 (hptmap.ml:745)."
-    },
-    {
-      "id": "C4",
-      "verdict": "upheld",
-      "note": "mask_prefix and match_prefix at HptKeyBits.v:109-113 match the claim; Big_Endian.mask at hptmap.ml:35-36 and match_prefix at hptmap.ml:74-75 as stated."
-    },
-    {
-      "id": "C5",
-      "verdict": "upheld",
-      "note": "branch_bit is Z.log2 (Z.lxor p1 p2) (HptKeyBits.v:115-116); branching_bit or-s right shifts and returns (succ v) lsr 1 (hptmap.ml:43-57)."
-    },
-    {
-      "id": "C6",
-      "verdict": "upheld",
-      "note": "Checked each listed name against the Extraction command (Extract.v:287-381) and the Shape and S signatures; generic_merge is let-bound at hptmap.ml:1038 and is in neither signature. The exported pt_ names left out (pt_mapi, pt_to_list, pt_of_list, pt_diff, pt_widen, pt_is_included, pt_intersects, pt_prefix_match) have no same-named Hptmap function. Every listed operation that builds nodes has an exported _hc form."
-    },
-    {
-      "id": "C7",
-      "verdict": "upheld",
-      "note": "pset := ptree unit and every ps_ definition calls a pt_ operation or another ps_ definition built on one (HptSet.v:11-101); Hptset.Make applies Hptmap.Make (X) (Datatype.Unit) (hptset.ml:104)."
-    },
-    {
-      "id": "C8",
-      "verdict": "upheld",
-      "note": "pt_singleton_hc applies intern to Leaf k v (HptTree.v:71-73) and pt_add passes fun x => x (HptTree.v:632-633); one small exception in form: pt_singleton is written directly as Leaf k v (HptTree.v:75-76), which is convertible with pt_singleton_hc (fun x => x). Upstream wrap_Leaf/wrap_Branch allocate a tag and merge into PatriciaHashconsTbl (hptmap.ml:742-763)."
-    },
-    {
-      "id": "C9",
-      "verdict": "upheld",
-      "note": "The header comment of HptCombine.v:6-16 names fast_eq/val_fast_eq and the adapter's (==); upstream generic_merge tests idempotent && s == t (hptmap.ml:1129)."
-    },
-    {
-      "id": "C10",
-      "verdict": "upheld",
-      "note": "A search of the .v files for symmetric, cache, tag and increasing finds only comments (HptPredicates.v:489, NegativeWitnesses.v:13-15, 120-127); upstream Tag_comp (hptmap.ml:80-96) packs tag and compositional boolean and make_unary_cache/make_binary_cache build caches per call (hptmap.ml:362-412)."
-    },
-    {
-      "id": "C11",
-      "verdict": "imprecise",
-      "note": "None of the listed upstream names other than pretty_prefix appears in Extract.v:287-381. For pretty_prefix the claim is too strong: the export list ends with NegativeWitnesses.pt_pretty_prefix_match_buggy, named after upstream pretty_prefix (HPT-04 header), although it models only the match test used inside that function (see C108), not the function.",
-      "evidence": [
-        "hptmap-verified/rocq/Extract.v:381",
-        "hptmap-verified/rocq/NegativeWitnesses.v:208-215"
-      ]
-    },
-    {
-      "id": "C12",
-      "verdict": "upheld",
-      "note": "pt_filter_map_hc and pt_mapi_hc map ptree A to ptree B (HptTreeOps.v:8-9, 40-41) and pt_map follows (HptTreeOps.v:52-57); pt_generic_merge_hc is over ptree A, ptree B, ptree C (HptCombine.v:32-41); upstream map and filter_map are ... -> t -> t (hptmap_sig.ml:251-257)."
-    },
-    {
-      "id": "C13",
-      "verdict": "upheld",
-      "note": "pt_find returns option V (HptTree.v:54-55); pt_min_binding/pt_max_binding return option (Z * V) (HptTreeOps.v:287-299); upstream find, min_binding and max_binding raise Not_found (hptmap.ml:226-240, 294-304)."
-    },
-    {
-      "id": "C14",
-      "verdict": "upheld",
-      "note": "pt_find k t is pt_find_aux k (encode_key k) t (HptTree.v:54-55); the statements of the stage are written over pt_find."
-    },
-    {
-      "id": "C15",
-      "verdict": "upheld",
-      "note": "pt_find_aux on Leaf k' v tests Z.eqb k k' (HptTree.v:49); pt_find_singleton is as quoted (HptTreeOps.v:326-328)."
-    },
-    {
-      "id": "C16",
-      "verdict": "upheld",
-      "note": "pt_find_aux ignores the prefix argument of Branch (HptTree.v:50-51), so a leaf placed on the wrong side of a non-well-formed branch is not reached; upstream find likewise descends on id land mask only (hptmap.ml:218-240)."
-    },
-    {
-      "id": "C17",
-      "verdict": "upheld",
-      "note": "pt_mem matches pt_find k t against Some _ (HptTree.v:57-61); pt_mem_iff has no premise (HptTreeOps.v:336-337)."
-    },
-    {
-      "id": "C18",
-      "verdict": "upheld",
-      "note": "wf_ne_canonical (HptTree.v:307-310) and wf_ptree_canonical (HptTree.v:414-417) conclude t1 = t2 from equal lookups and well-formedness."
-    },
-    {
-      "id": "C19",
-      "verdict": "upheld",
-      "note": "ptree is inductive with three constructors (HptTree.v:21-24), so every tree has finitely many leaves; no definition denotes a map binding every key."
-    },
-    {
-      "id": "C20",
-      "verdict": "upheld",
-      "note": "pt_find_aux returns None on Empty (HptTree.v:48); pt_find_empty has no premise (HptTreeOps.v:323-324); pt_is_empty_iff assumes wf_ptree t (HptTreeOps.v:345-347)."
-    },
-    {
-      "id": "C21",
-      "verdict": "upheld",
-      "note": "refute_buggy_hptmap_replace states ~ wf_ptree hpt01_m2_buggy, pt_cardinal hpt01_m2_buggy = 0 and pt_is_empty hpt01_m2_buggy = false (NegativeWitnesses.v:75-85); hpt01_m2_buggy is two buggy deletions from {0 -> 10, 1 -> 20} (NegativeWitnesses.v:69-71). The stage states the cardinal, not the lookups, which is what the claim says."
-    },
-    {
-      "id": "C22",
-      "verdict": "upheld",
-      "note": "ps_mem := pt_mem (HptSet.v:26); ps_mem_find_iff (HptSet.v:108-112) is not named by any Print Assumptions line of Extract.v."
-    },
-    {
-      "id": "C23",
-      "verdict": "upheld",
-      "note": "pt_to_list_In_iff assumes wf_ptree t and states In (k, v) (pt_to_list t) <-> pt_find k t = Some v (HptTreeOps.v:408-410)."
-    },
-    {
-      "id": "C24",
-      "verdict": "upheld",
-      "note": "wf_ptree has wf_empty and wf_some (HptTree.v:102-104); wf_ne has only wf_leaf and wf_branch, and wf_ne_not_empty proves ~ wf_ne Empty (HptTree.v:106-109)."
-    },
-    {
-      "id": "C25",
-      "verdict": "upheld",
-      "note": "wf_leaf : forall k v, wf_ne (Leaf k v) (HptTree.v:87)."
-    },
-    {
-      "id": "C26",
-      "verdict": "upheld",
-      "note": "wf_branch requires 0 <= b, 0 <= p and mask_prefix p b = p (HptTree.v:89-91); the upstream comment at hptmap.ml:61-73 assumes Big_Endian.mask p m = p for prefixes."
-    },
-    {
-      "id": "C27",
-      "verdict": "upheld",
-      "note": "HptTree.v:92-95 require wf_ne of both children and ne_bit l < b, ne_bit r < b; ne_bit is -1 on Empty and Leaf and b on Branch (HptTree.v:39-44)."
-    },
-    {
-      "id": "C28",
-      "verdict": "upheld",
-      "note": "HptTree.v:96-99 are the four prefix/bit clauses; ne_prefix is encode_key k on a leaf and p on a branch (HptTree.v:32-37)."
-    },
-    {
-      "id": "C29",
-      "verdict": "upheld",
-      "note": "wf_ne_find_l/wf_ne_find_r (HptTree.v:146-176) conclude match_prefix (encode_key k) p b = true and the bit b value; neither is named by Print Assumptions in Extract.v."
-    },
-    {
-      "id": "C30",
-      "verdict": "upheld",
-      "note": "The cited Print Assumptions lines of Extract.v (16-52) name the wf_ statements of the listed operations; wf_pt_add_hc is stated at HptTree.v:726-727 with premises intern = id and wf_ptree t."
-    },
-    {
-      "id": "C31",
-      "verdict": "upheld",
-      "note": "The lookup statements pt_generic_merge_hc_spec, pt_merge_hc_spec, pt_join_hc_spec, pt_inter_hc_spec, pt_diff_hc_spec, pt_widen_hc_spec, pt_inter_with_shape_spec and pt_diff_with_shape_spec each conclude with a wf_ptree conjunct (HptCombine.v:299-318, 719-729, 766-781, 888-901, 984-989, 1077-1104; HptPredicates.v:27-43); wf_pt_join, wf_pt_inter and wf_pt_diff are audited at Extract.v:58, 61, 64."
-    },
-    {
-      "id": "C32",
-      "verdict": "upheld",
-      "note": "wf_ps_empty, wf_ps_singleton, wf_ps_add, wf_ps_remove, wf_ps_filter, wf_ps_of_list (HptSet.v:127-145) and wf_ps_union/inter/diff (HptSet.v:184-187, 206-209, 228-231); no ps_*_hc form has one."
-    },
-    {
-      "id": "C33",
-      "verdict": "upheld",
-      "note": "pt_find_add_hc, pt_find_remove_hc and pt_find_replace_hc and their pure forms assume wf_ptree t (HptTree.v:739-753, 862-876, 1059-1075); the merge, predicate and comparison statements assume wf_ptree of both inputs (HptCombine.v:299-318, 719-729; HptPredicates.v:735-754, 1013-1023; HptLattice.v:556-621)."
-    },
-    {
-      "id": "C34",
-      "verdict": "upheld",
-      "note": "Read each cited statement: none of the eight has a wf_ptree premise."
-    },
-    {
-      "id": "C35",
-      "verdict": "upheld",
-      "note": "pt_of_list_hc recurses to Empty and adds with pt_add_hc (HptTreeOps.v:311-316); pt_replace_key_hc folds pt_add_with_hc over t starting from Empty (HptPredicates.v:492-512), and wf_pt_replace_key_hc needs only the intern premise (HptPredicates.v:514-537)."
-    },
-    {
-      "id": "C36",
-      "verdict": "upheld",
-      "note": "No HptKeyBits name is in the Print Assumptions block (Extract.v:14-143); the four lemmas are at HptKeyBits.v:22-79, encode_decode_key with premise 0 <= u."
-    },
-    {
-      "id": "C37",
-      "verdict": "upheld",
-      "note": "pt_find_empty, pt_find_singleton, wf_pt_empty and wf_pt_singleton have no premise (HptTreeOps.v:323-334); nothing names pt_singleton_hc outside its definition, Extract.v and HptmapApi.v."
-    },
-    {
-      "id": "C38",
-      "verdict": "upheld",
-      "note": "pt_is_empty_iff at HptTreeOps.v:345-347, audited at Extract.v:43."
-    },
-    {
-      "id": "C39",
-      "verdict": "upheld",
-      "note": "Opened the proof: intros ... Hwf, then destruct t and discriminate/inversion (HptTreeOps.v:364-366); Hwf is never used. The statement still determines pt_is_singleton, so this is not a vacuity."
-    },
-    {
-      "id": "C40",
-      "verdict": "upheld",
-      "note": "pt_find has no statement of its own; wf_ne_canonical and wf_ptree_canonical (Extract.v:14-15) are stated with it; pt_mem_iff (HptTreeOps.v:336-337) has no premise."
-    },
-    {
-      "id": "C41",
-      "verdict": "upheld",
-      "note": "The six lookup statements are the quoted equations (HptTree.v:739-753, 862-876, 1059-1075) with premise wf_ptree t (plus intern = id for _hc)."
-    },
-    {
-      "id": "C42",
-      "verdict": "upheld",
-      "note": "pt_min_binding_spec / pt_max_binding_spec (HptTreeOps.v:480-487, 515-522) are as described, with the order on encode_key."
-    },
-    {
-      "id": "C43",
-      "verdict": "upheld",
-      "note": "wf_pt_filter, pt_find_filter, wf_pt_filter_map and pt_find_filter_map assume wf_ptree t (HptTreeOps.v:113-189); pt_filter_hc_wf_and_find and pt_filter_map_hc_wf_and_find (HptTreeOps.v:59-68, 127-136) are not named in Extract.v."
-    },
-    {
-      "id": "C44",
-      "verdict": "upheld",
-      "note": "pt_find_mapi_hc (premise intern = id only), pt_find_mapi and pt_find_map have no wf premise (HptTreeOps.v:238-262), while wf_pt_mapi_hc, wf_pt_mapi and wf_pt_map assume wf_ptree t (HptTreeOps.v:217-236); pt_map_hc is pt_mapi_hc intern (fun _ v => f v) (HptTreeOps.v:52-54) and no statement names it."
-    },
-    {
-      "id": "C45",
-      "verdict": "upheld",
-      "note": "pt_fold_to_list has no premise (HptTreeOps.v:398-400); a search of the .v files finds pt_fold_rev only in definitions (HptTreeOps.v:273-278, HptSet.v:89) and export lists."
-    },
-    {
-      "id": "C46",
-      "verdict": "upheld",
-      "note": "pt_cardinal_length has no premise (HptTreeOps.v:389-390). The number of bound keys follows only by combining it with pt_to_list_sorted and pt_to_list_In_iff; no statement states it."
-    },
-    {
-      "id": "C47",
-      "verdict": "upheld",
-      "note": "pt_to_list_In_iff (HptTreeOps.v:408-410) and pt_to_list_sorted (HptTreeOps.v:460-461) assume wf_ptree t; sorted_encoded requires encode_key k1 < encode_key k2 between neighbours (HptTreeOps.v:432-438)."
-    },
-    {
-      "id": "C48",
-      "verdict": "upheld",
-      "note": "pt_find_of_list(_hc) equals assoc_find k l (HptTreeOps.v:571-586); assoc_find returns the first binding (HptTreeOps.v:565-569); pt_of_list adds the head last, so it overrides."
-    },
-    {
-      "id": "C49",
-      "verdict": "upheld",
-      "note": "pt_generic_merge_hc_spec premises at HptCombine.v:301-314: intern = id, on_left/on_right preserve wf and realise f_left/f_right on every wf tree, and fast_same results on wf inputs are wf and satisfy merge_spec."
-    },
-    {
-      "id": "C50",
-      "verdict": "upheld",
-      "note": "pt_generic_merge and pt_merge are the _hc forms with fun x => x (HptCombine.v:650-656, 711-717); a search finds no statement naming either."
-    },
-    {
-      "id": "C51",
-      "verdict": "upheld",
-      "note": "pt_merge_hc_spec (HptCombine.v:719-729) has premises intern = id, fast_eq soundness and idempotent = true -> decide_both k v v = Some v; hea_spec at HptCombine.v:677-682."
-    },
-    {
-      "id": "C52",
-      "verdict": "upheld",
-      "note": "pt_join_hc_spec, wf_pt_join and pt_find_join (HptCombine.v:766-847) have the stated equation and premises."
-    },
-    {
-      "id": "C53",
-      "verdict": "upheld",
-      "note": "pt_generic_join_hc is pt_merge_hc with HEA_Traversing actions (HptCombine.v:849-858); no statement names pt_generic_join or pt_generic_join_hc."
-    },
-    {
-      "id": "C54",
-      "verdict": "upheld",
-      "note": "pt_inter_hc_spec, wf_pt_inter and pt_find_inter (HptCombine.v:888-965) as stated."
-    },
-    {
-      "id": "C55",
-      "verdict": "upheld",
-      "note": "pt_diff_hc_spec, wf_pt_diff and pt_find_diff (HptCombine.v:984-1041) have only fast_eq soundness (and intern = id for _hc) beyond wf."
-    },
-    {
-      "id": "C56",
-      "verdict": "upheld",
-      "note": "pt_inter_with_shape_spec and pt_diff_with_shape_spec assume only wf of both inputs (HptCombine.v:1077-1104); no statement names the _hc forms or pt_partition_with_shape(_hc) (HptCombine.v:1045-1075)."
-    },
-    {
-      "id": "C57",
-      "verdict": "upheld",
-      "note": "pt_widen_hc_spec (HptPredicates.v:27-43) has the stated disjunction on shared keys and no premise on widen_val."
-    },
-    {
-      "id": "C58",
-      "verdict": "upheld",
-      "note": "No lookup statement names pt_widen; pt_widen_upper_l/r (HptLattice.v:419-454) have exactly the stated premises."
-    },
-    {
-      "id": "C59",
-      "verdict": "imprecise",
-      "note": "wf_pt_replace_key(_hc) are well-formedness only and have no premise on shape or t (HptPredicates.v:514-537), and no general lookup equation exists. But the audited fixed_hptmap_replace_key_satisfies_spec does give lookups of pt_replace_key results on two fixed inputs (pt_find 2 ... = Some 20 and Some 70), and companion_hptmap_replace_key_values gives their cardinals, so 'no statement gives the lookups of the result' is overstated.",
-      "evidence": [
-        "hptmap-verified/rocq/NegativeWitnesses.v:156-163",
-        "hptmap-verified/rocq/NegativeWitnesses.v:165-170",
-        "hptmap-verified/rocq/Extract.v:136-137"
-      ]
-    },
-    {
-      "id": "C60",
-      "verdict": "upheld",
-      "note": "pt_binary_predicate_spec (HptPredicates.v:735-754) and pred_point_spec (HptPredicates.v:556-579) as stated."
-    },
-    {
-      "id": "C61",
-      "verdict": "upheld",
-      "note": "pt_is_included_iff (HptPredicates.v:1013-1023) as stated; the four order laws are audited at Extract.v:75-78. pt_is_included_antisym and _trans add antisymmetry and transitivity of val_le (HptLattice.v:37, 66)."
-    },
-    {
-      "id": "C62",
-      "verdict": "upheld",
-      "note": "pt_equal_iff (HptPredicates.v:1065-1073) and pt_intersects_iff (HptPredicates.v:1122-1127) as stated."
-    },
-    {
-      "id": "C63",
-      "verdict": "upheld",
-      "note": "pt_compare_eq_iff, pt_compare_antisym and pt_compare_trans (HptLattice.v:556-621) state Eq iff t1 = t2, CompOpp antisymmetry and Lt transitivity; nothing relates pt_compare to lookups or to upstream compare."
-    },
-    {
-      "id": "C64",
-      "verdict": "imprecise",
-      "note": "The laws listed exist, are audited and are proved from the lookup equations (pt_find_join, pt_find_inter, pt_find_diff). The join and inter laws all carry a premise on decide (at least its idempotence, as in pt_join_idem HptLattice.v:146-154 and pt_inter_idem 324-332) and pt_diff_included assumes val_le reflexive (498-506). But 'each with extra premises on decide or val_le' does not hold for pt_diff_self_empty and pt_diff_disjoint, whose only premises are fast_eq soundness and well-formedness; pt_diff has no decide.",
-      "evidence": [
-        "hptmap-verified/rocq/HptLattice.v:471-475",
-        "hptmap-verified/rocq/HptLattice.v:483-487"
-      ]
-    },
-    {
-      "id": "C65",
-      "verdict": "upheld",
-      "note": "HptSet.v:127-182: ps_mem_add and ps_mem_remove are the quoted boolean equations; premises wf_pset s for add, remove and filter; ps_mem_empty and ps_mem_singleton have none."
-    },
-    {
-      "id": "C66",
-      "verdict": "upheld",
-      "note": "HptSet.v:184-246 and 304-358; besides fast_eq soundness every statement also assumes wf_pset of its inputs."
-    },
-    {
-      "id": "C67",
-      "verdict": "upheld",
-      "note": "HptSet.v:248-287 and 360-391 as stated."
-    },
-    {
-      "id": "C68",
-      "verdict": "upheld",
-      "note": "ps_elements_In_iff is membership only (HptSet.v:289-291); wf_ps_of_list is the only statement on ps_of_list (HptSet.v:142)."
-    },
-    {
-      "id": "C69",
-      "verdict": "upheld",
-      "note": "ps_mem := pt_mem (HptSet.v:26); wf_pset_canonical (HptSet.v:114-117) is audited at Extract.v:101."
-    },
-    {
-      "id": "C70",
-      "verdict": "upheld",
-      "note": "No statement in HptSet.v names the listed operations; NegativeWitnesses.v does not import HptSet."
-    },
-    {
-      "id": "C71",
-      "verdict": "upheld",
-      "note": "fixed_hptmap_prefix_match_satisfies_spec and companion_hptmap_pretty_prefix_values (NegativeWitnesses.v:251-265) are the only statements naming pt_comp_prefixes or pt_prefix_match."
-    },
-    {
-      "id": "C72",
-      "verdict": "upheld",
-      "note": "refute_buggy_hptmap_replace, _replace_key, _initial_values and _pretty_prefix (NegativeWitnesses.v:75-94, 149-154, 186-190, 245-249) are closed computations; the HPT-01 one also states ~ wf_ptree."
-    },
-    {
-      "id": "C73",
-      "verdict": "upheld",
-      "note": "Checked every audited _hc statement (add, remove, replace, mapi, of_list, generic_merge, merge, join, inter, diff, widen, replace_key) and the two unaudited filter lemmas: each has forall x, intern x = x."
-    },
-    {
-      "id": "C74",
-      "verdict": "upheld",
-      "note": "The two premises are as quoted in pt_join_hc_spec (HptCombine.v:766-781) and the other merge statements; both implications hold when the callback always returns false."
-    },
-    {
-      "id": "C75",
-      "verdict": "upheld",
-      "note": "Read the premises of pt_join_hc_spec and pt_inter_hc_spec (HptCombine.v:766-781, 888-901), pt_is_included_iff and pt_equal_iff (HptPredicates.v:1013-1023, 1065-1073) and pt_compare_eq_iff (HptLattice.v:556-583). pt_compare_antisym needs only val_cmp v v = Eq and val_cmp antisymmetric (HptLattice.v:588-589), not equality reflection."
-    },
-    {
-      "id": "C76",
-      "verdict": "upheld",
-      "note": "pt_join_comm (HptLattice.v:106), pt_join_assoc (128), pt_join_upper_l/r (203, 226), pt_join_lub (249) and pt_inter_glb (395-396) have these premises."
-    },
-    {
-      "id": "C77",
-      "verdict": "upheld",
-      "note": "Only two Section blocks exist (HptCombine.v:32-648, HptPredicates.v:581-989), with Context and Variable lines only and no Hypothesis. Helper lemmas inside the sections (join_opt_disjoint_spec HptCombine.v:92-110, pred_disjoint_iff HptPredicates.v:643-658) also take premises on the variables, but they are not audited."
-    },
-    {
-      "id": "C78",
-      "verdict": "upheld",
-      "note": "pt_find_aux (HptTree.v:46-52) dispatches on the bit without prefix check and compares keys at the leaf like upstream find (hptmap.ml:226-240)."
-    },
-    {
-      "id": "C79",
-      "verdict": "upheld",
-      "note": "Case by case pt_add_aux (HptTree.v:613-626) matches upstream add (hptmap.ml:789-811), including the join with the new leaf first; the d == d0 Unchanged path is absent."
-    },
-    {
-      "id": "C80",
-      "verdict": "upheld",
-      "note": "join_ne_hc (HptTree.v:442-448) and upstream join (hptmap.ml:773-780): branching bit of p0/p1, prefix masked from the first, first tree right when its bit is set."
-    },
-    {
-      "id": "C81",
-      "verdict": "upheld",
-      "note": "pt_remove_aux (HptTree.v:757-768) uses mk_branch_hc (HptTree.v:431-437); upstream remove (hptmap.ml:828-866) tests Empty explicitly, keeps htr when the child is physically unchanged and returns m on Not_found."
-    },
-    {
-      "id": "C82",
-      "verdict": "upheld",
-      "note": "pt_replace_aux uses mk_branch_hc at branches (HptTree.v:904-908); upstream wraps wrap_Branch p m (add t0) t1 (hptmap.ml:889-892), and the leaf case returns Empty when f (Some d0) = None (hptmap.ml:880); pt_replace_buggy and refute_buggy_hptmap_replace model this (NegativeWitnesses.v:23-56, 75-94)."
-    },
-    {
-      "id": "C83",
-      "verdict": "upheld",
-      "note": "The predicate types differ as stated (HptTreeOps.v:26-35 vs hptmap_sig.ml:248). Upstream filter also returns the original node when both children are physically unchanged (hptmap.ml:939-940), which the Rocq version omits as for filter_map; this does not change the resulting tree."
-    },
-    {
-      "id": "C84",
-      "verdict": "upheld",
-      "note": "pt_filter_map_hc (HptTreeOps.v:8-21) vs upstream filter_map (hptmap.ml:960-974): same cases, without data == data' and tree == tree' checks."
-    },
-    {
-      "id": "C85",
-      "verdict": "upheld",
-      "note": "pt_mapi_hc rebuilds every leaf and branch (HptTreeOps.v:40-47) like from_shape (hptmap.ml:1031-1035); pt_map goes through pt_mapi_hc ignoring the key (HptTreeOps.v:52-57); upstream map keeps htr when data == data' (hptmap.ml:945-958)."
-    },
-    {
-      "id": "C86",
-      "verdict": "upheld",
-      "note": "pt_fold visits l then r and pt_fold_rev r then l (HptTreeOps.v:266-278), as upstream fold/fold_rev (hptmap.ml:320-336); cardinal, min/max_binding, is_empty, is_singleton match hptmap.ml:192-216 and 294-304 apart from option results."
-    },
-    {
-      "id": "C87",
-      "verdict": "upheld",
-      "note": "pt_mem goes through pt_find (HptTree.v:57-61); upstream Hptmap.mem checks match_prefix at each branch (hptmap.ml:279-292); Hptset.mem calls find (hptset.ml:124). On well-formed trees the results agree."
-    },
-    {
-      "id": "C88",
-      "verdict": "upheld",
-      "note": "The four Branch/Branch cases of HptCombine.v:73-87 follow merge_branches (hptmap.ml:1143-1171); b2 <? b1 is Big_Endian.shorter m n = m > n (hptmap.ml:40) with m the first tree's mask."
-    },
-    {
-      "id": "C89",
-      "verdict": "upheld",
-      "note": "Interface differences as stated; upstream rewrap/rejoin skip the Empty tests when increasing (hptmap.ml:1055-1074), while mk_branch_hc and join_opt_hc always test (HptTree.v:431-456)."
-    },
-    {
-      "id": "C90",
-      "verdict": "upheld",
-      "note": "pt_merge_hc fast path is idempotent && fast_eq a b (HptCombine.v:706); upstream merge s t starts with idempotent && s == t (hptmap.ml:1129); apply_hea_hc mirrors decide_none (hptmap.ml:1179-1182)."
-    },
-    {
-      "id": "C91",
-      "verdict": "upheld",
-      "note": "pt_join_hc and pt_inter_hc return a when fast_eq a b and v1 when val_fast_eq v1 v2 (HptCombine.v:753-756, 875-878); upstream join/inter shortcut only through idempotent && s == t and idempotent && leaf == tree (hptmap.ml:1101, 1129) and otherwise call decide (hptmap.ml:1208-1228). Separating input in F3. With both callbacks constant false the Rocq functions call decide on every shared key, so the difference depends on the callbacks passed."
-    },
-    {
-      "id": "C92",
-      "verdict": "upheld",
-      "note": "pt_generic_join_hc uses HEA_Traversing (filter_map) with decide : Z -> option V -> option V -> option V (HptCombine.v:849-858); upstream generic_join uses endo_map and ~increasing:true with decide returning v (hptmap_sig.ml:305-310, hptmap.ml:1197-1206). For a decide that always returns Some the lookups agree; I found no further behavioural difference."
-    },
-    {
-      "id": "C93",
-      "verdict": "upheld",
-      "note": "No diff in hptmap_sig.ml; Hptset.diff is merge ~idempotent:false with Neutral/Absorbing (hptset.ml:188-196); pt_diff_hc returns Empty when fast_eq a b (HptCombine.v:973). For equal inputs upstream also produces Empty after traversal, so the values agree."
-    },
-    {
-      "id": "C94",
-      "verdict": "upheld",
-      "note": "pt_inter_with_shape(_hc)/pt_diff_with_shape(_hc) are pt_generic_merge_hc instances and the partition pairs them (HptCombine.v:1045-1075); upstream merge_with_shape uses find/remove/mem and partition_with_shape returns both in one recursion (hptmap.ml:1232-1319)."
-    },
-    {
-      "id": "C95",
-      "verdict": "upheld",
-      "note": "pt_replace_key(_hc) folds pt_add_with_hc and returns ptree V (HptPredicates.v:492-512); upstream replace_key partitions, uses fold2_join_heterogeneous and join, and returns bool * t (hptmap.ml:1321-1337, hptmap_sig.ml:265-273); no Rocq definition returns the boolean."
-    },
-    {
-      "id": "C96",
-      "verdict": "upheld",
-      "note": "pt_add_with_hc calls combine k v0 v with v0 the accumulated value (HptPredicates.v:492-500); hptmap_sig.ml:265-273 does not fix the order; the witnesses give 10 and -70 for the model and 20 and 70 for pt_replace_key (NegativeWitnesses.v:149-163)."
-    },
-    {
-      "id": "C97",
-      "verdict": "upheld",
-      "note": "Traced both by hand. Model: fold visits 0 -> 30 then 2 -> 100; the second join compares Leaf 2 30 with Leaf 2 100 (Z.compare 30 100 = Lt, no swap) and pt_join calls decide 2 30 100 = -70. Upstream: partition_with_shape gives inter {0 -> 30}, diff {2 -> 100} (hptmap.ml:1286-1290); new_inter {2 -> 30}; join with NoCache (hptmap.ml:383-386) and ~symmetric:true leaves decide_both unswapped (hptmap.ml:1086), add calls decide_both 2 100 tree 30 leaf (hptmap.ml:1104), and join calls decide 2 100 30 = 70 (hptmap.ml:1210). The behaviours differ; see F1."
-    },
-    {
-      "id": "C98",
-      "verdict": "upheld",
-      "note": "Interface as stated; decide_fast is consulted at every call of pt_binary_predicate/go2 (HptPredicates.v:589-594) as aux' does (hptmap.ml:555-559); decide_fast_inclusion and decide_fast_intersection (HptPredicates.v:993-999, 1105-1111) match hptmap.ml:485-491 with fast_eq for ==. The Rocq version calls decide_left/decide_right on subtrees directly, where upstream reaches single-sided subtrees through aux' and decide_fast."
-    },
-    {
-      "id": "C99",
-      "verdict": "upheld",
-      "note": "The case analysis is as stated (HptPredicates.v:598-614 vs hptmap.ml:522-537). I found no input on which the boolean results differ for well-formed trees and a decide_fast meeting the premises of pt_binary_predicate_spec: when the key does not match the prefix, upstream's descent still applies decide_fst once to the leaf and decide_snd to every leaf of the branch. The two differ only in which subtree pairs reach decide_fast and the cache; no fidelity finding."
-    },
-    {
-      "id": "C100",
-      "verdict": "upheld",
-      "note": "pt_equal is pt_binary_predicate with fast_eq as FD_True (HptPredicates.v:1053-1063); upstream Shape.equal is ( == ) (hptmap.ml:152); pt_equal_iff relates it to t1 = t2."
-    },
-    {
-      "id": "C101",
-      "verdict": "upheld",
-      "note": "pt_compare orders Branch/Branch by Z.compare of prefix, then bit, then children (HptPredicates.v:1174-1186); upstream compare_v compares tags (hptmap.ml:164-167), allocated in creation order by wrap_Branch (hptmap.ml:754-763). Separating input in F2."
-    },
-    {
-      "id": "C102",
-      "verdict": "upheld",
-      "note": "ps_elements is map fst (pt_to_list s) (HptSet.v:91-92), increasing in encode_key; Hptset.elements conses during an increasing fold (hptset.ml:111). For {0, 1}: [0; 1] against [1; 0] with ids 0 and 1. No Rocq witness records it; the stage records it in a harness comment and compares after List.rev (diff_harness.ml:430-435); see F8."
-    },
-    {
-      "id": "C103",
-      "verdict": "upheld",
-      "note": "ps_of_list_hc adds k to the set of rest (HptSet.v:94-98); Hptset.of_list folds left (hptset.ml:171). For sets the result does not depend on the order of insertion (wf_pset_canonical), so the two agree on membership. pt_of_list keeps the first binding (HptTreeOps.v:311-316, 565-569)."
-    },
-    {
-      "id": "C104",
-      "verdict": "upheld",
-      "note": "No widen in hptmap_sig.ml; pt_widen_hc (HptPredicates.v:8-18) has the same fast_same, on_left, on_right and decide_both shape as pt_join_hc (HptCombine.v:747-757) with widen_val for decide."
-    },
-    {
-      "id": "C105",
-      "verdict": "upheld",
-      "note": "The tree branches on encode_key k (HptKeyBits.v:16-17), upstream on Key.id (hptmap.ml:226-238); pretty_prefix and find_prefix take (p, m) from the caller (hptmap.ml:1340, 1411) and have no Rocq counterpart."
-    },
-    {
-      "id": "C106",
-      "verdict": "upheld",
-      "note": "encode_key 0 = 0, encode_key (-1) = 1, encode_key 1 = 2; encode_key_nonneg_mono (HptKeyBits.v:91-99) assumes 0 <= k1, 0 <= k2 and is not in the Print Assumptions block; wf_Leaf asserts Key.id k >= 0 upstream (hptmap.ml:745)."
-    },
-    {
-      "id": "C107",
-      "verdict": "upheld",
-      "note": "pt_initial_values_buggy (NegativeWitnesses.v:177-182) is the three-way match of hptmap.ml:662-666 on one inner list; the outer List.map and the added [] (hptmap.ml:657-661) are not modelled; witnesses at NegativeWitnesses.v:186-200."
-    },
-    {
-      "id": "C108",
-      "verdict": "upheld",
-      "note": "pt_pretty_prefix_match_buggy is Z.eqb (Z.land id (Z.lnot (2 * m - 1))) p (NegativeWitnesses.v:214-215), the composition of Big_Endian.mask and match_prefix; comp_prefixes builds (Key.id k1, -1) (hptmap.ml:1373, 1376); lnot (-3) = 2 and 1 land 2 = 0, so the witness value is false."
-    },
-    {
-      "id": "C109",
-      "verdict": "upheld",
-      "note": "pt_comp_prefixes inspects only the roots and returns a value (NegativeWitnesses.v:222-236); upstream comp_prefixes asserts t1 != t2, needs compositional booleans, recurses and raises Found_prefix (hptmap.ml:1366-1409); the Leaf/Branch case is as described."
-    },
-    {
-      "id": "C110",
-      "verdict": "upheld",
-      "note": "The header of HptTree.v:15-19 describes weak-table hash-consing for the adapter; every _hc statement assumes intern = id (e.g. HptTree.v:726-727)."
-    },
-    {
-      "id": "C111",
-      "verdict": "upheld",
-      "note": "HptCombine.v:6-16 names (==) as the intended callback; the premises (e.g. HptCombine.v:766-781) are stated on the callbacks only."
-    },
-    {
-      "id": "C112",
-      "verdict": "upheld",
-      "note": "wf_ptree is an Inductive Prop (HptTree.v:102-104); no exported definition decides it (Extract.v:287-381)."
-    },
-    {
-      "id": "C113",
-      "verdict": "imprecise",
-      "note": "The listed operations lack an audited preservation statement, and the two filter lemmas are as stated. The list leaves out operations in the same position: pt_map_hc (only via pt_mapi_hc after unfolding), pt_merge and pt_generic_merge (only via the _hc statements after unfolding) and pt_widen (only via pt_widen_hc_spec after unfolding), which C44, C50 and C58 themselves note.",
-      "evidence": [
-        "hptmap-verified/rocq/HptTreeOps.v:52-54",
-        "hptmap-verified/rocq/HptCombine.v:650-656",
-        "hptmap-verified/rocq/HptCombine.v:711-717",
-        "hptmap-verified/rocq/HptPredicates.v:20-25"
-      ]
-    },
-    {
-      "id": "C114",
-      "verdict": "upheld",
-      "note": "Extract.v:149-169 as stated."
-    },
-    {
-      "id": "C115",
-      "verdict": "upheld",
-      "note": "Extract.v:2 imports ExtrOcamlBasic; its directives are not in the stage's .v files."
-    },
-    {
-      "id": "C116",
-      "verdict": "upheld",
-      "note": "Extract.v:180-215 inline the listed operations; Z.testbit is the quoted expression (Extract.v:203-204). No .v file of the stage states a property of Zarith_shim."
-    },
-    {
-      "id": "C117",
-      "verdict": "upheld",
-      "note": "Pos.sub (Extract.v:225, 239), N.sub (253), Z.to_pos (217, 283) and Init.Nat.add (284) as stated; pt_cardinal adds with %nat (HptTreeOps.v:284)."
-    },
-    {
-      "id": "C118",
-      "verdict": "upheld",
-      "note": "HptmapApi.v:12-113 defines api_* aliases; the Extraction command (Extract.v:287-381) names HptTree.pt_empty and the other underlying definitions."
-    },
-    {
-      "id": "C119",
-      "verdict": "imprecise",
-      "note": "Most absences hold (no general lookup equation for pt_replace_key, nothing on pt_partition_with_shape, pt_fold_rev or pt_generic_join, no order for ps_elements, no Z-order minimum, no direct cardinal equation, no bound on widening chains). But 'for widening anything beyond pt_widen_upper_l / pt_widen_upper_r' is contradicted by the audited pt_widen_hc_spec, which gives well-formedness and the lookups of pt_widen_hc (and of pt_widen after unfolding), as C57 says.",
-      "evidence": [
-        "hptmap-verified/rocq/HptPredicates.v:27-43",
-        "hptmap-verified/rocq/Extract.v:68"
-      ]
-    },
-    {
-      "id": "C120",
-      "verdict": "upheld",
-      "note": "No statement mentions upstream OCaml; the upstream behaviours appear as pt_replace_buggy, pt_replace_key_buggy, pt_initial_values_buggy and pt_pretty_prefix_match_buggy evaluated on fixed inputs (NegativeWitnesses.v:23-265)."
-    }
-  ],
-  "findings": [
-    {
-      "id": "F1",
-      "kind": "fidelity",
-      "summary": "The HPT-02 model of upstream replace_key (pt_replace_key_buggy via pt_join_buggy_sym_idem) swaps the two joined trees when pt_compare returns Gt, and the stage's comment attributes the argument order to a normalisation by tree comparison. Read at the cited commit, replace_key joins with cache NoCache, for which make_binary_cache applies the function directly, and with ~symmetric:true, under which a leaf/leaf join calls decide with the value of the remaining map first and the renamed value second, whatever their values. The model and those lines agree on the stage's witness inputs (10 and -70) but differ on t = {0 -> 30, 2 -> 100}, shape {0 -> 2}, decide k v1 v2 = v1 - v2: the model gives 2 -> -70 (30 < 100, no swap), the upstream lines give decide 2 100 30 = 70. No theorem or harness check covers this input.",
-      "evidence": [
-        "hptmap-verified/rocq/NegativeWitnesses.v:122-143",
-        "upstream:src/lib/utils/hptmap.ml:1321-1337",
-        "upstream:src/lib/utils/hptmap.ml:383-386",
-        "upstream:src/lib/utils/hptmap.ml:1083-1104",
-        "upstream:src/lib/utils/hptmap.ml:1128-1135",
-        "upstream:src/lib/utils/hptmap.ml:1208-1212",
-        "upstream:src/lib/utils/hptmap.ml:1286-1290",
-        "hptmap-verified/diff/diff_harness.ml:201-216"
-      ],
-      "claims": [
-        "C96",
-        "C97"
-      ]
-    },
-    {
-      "id": "F2",
-      "kind": "fidelity",
-      "summary": "pt_compare (and ps_compare, which is pt_compare with a constant value comparison) orders two branches by prefix, then bit, then children, while upstream compare orders two branches by their tags, which wrap_Branch allocates in creation order. Separating input, by reading, with Key.id the identity: build {0 -> v, 4 -> v} before {0 -> v, 2 -> v}; upstream compare of the second against the first is positive (later tag), while pt_compare gives Lt (equal prefixes 0, bits 2 < 3 on the encoded keys 0, 4 and 0, 8). The README records that no tag is stored but not this consequence, and the harness compares upstream compare with pt_compare only on whether the result is 0.",
-      "evidence": [
-        "hptmap-verified/rocq/HptPredicates.v:1174-1186",
-        "hptmap-verified/rocq/HptSet.v:62-63",
-        "upstream:src/lib/utils/hptmap.ml:154-167",
-        "upstream:src/lib/utils/hptmap.ml:754-763",
-        "hptmap-verified/diff/diff_harness.ml:705-710",
-        "hptmap-verified/README.md:13"
-      ],
-      "claims": [
-        "C63",
-        "C101"
-      ]
-    },
-    {
-      "id": "F3",
-      "kind": "spec_gap",
-      "summary": "No audited statement covers pt_join(_hc) or pt_inter(_hc) when decide is not idempotent: their lookup statements require decide k v v = v (resp. Some v), and pt_generic_merge_hc_spec applies after unfolding only if the fast_eq shortcut meets merge_spec, which for such a decide fails as soon as fast_eq returns true on a tree that binds a key. With the intended physical-equality callbacks the result then depends on sharing: for t1 = t2 the same tree {0 -> 1} and decide k v1 v2 = v1 + v2, pt_join returns {0 -> 1}, as upstream join ~idempotent:true does, while upstream join ~idempotent:false gives {0 -> 2}. The harness routes upstream inter ~idempotent:false to pt_merge, not pt_inter.",
-      "evidence": [
-        "hptmap-verified/rocq/HptCombine.v:747-757",
-        "hptmap-verified/rocq/HptCombine.v:766-781",
-        "hptmap-verified/rocq/HptCombine.v:869-901",
-        "upstream:src/lib/utils/hptmap.ml:1101",
-        "upstream:src/lib/utils/hptmap.ml:1129",
-        "upstream:src/lib/utils/hptmap.ml:1208-1228",
-        "hptmap-verified/diff/diff_harness.ml:585-597"
-      ],
-      "claims": [
-        "C52",
-        "C54",
-        "C91"
-      ]
-    },
-    {
-      "id": "F4",
-      "kind": "spec_gap",
-      "summary": "pt_replace_key and pt_replace_key_hc have no general lookup statement: the audited wf_pt_replace_key(_hc) state well-formedness only, and the only lookups of their results are the closed computations of fixed_hptmap_replace_key_satisfies_spec on two fixed inputs. Which key a binding moves to, and the order in which decide receives the values, are stated by no theorem.",
-      "evidence": [
-        "hptmap-verified/rocq/HptPredicates.v:492-537",
-        "hptmap-verified/rocq/NegativeWitnesses.v:156-163",
-        "hptmap-verified/rocq/Extract.v:69-70"
-      ],
-      "claims": [
-        "C59",
-        "C95",
-        "C96",
-        "C119"
-      ]
-    },
-    {
-      "id": "F5",
-      "kind": "spec_gap",
-      "summary": "Exported operations that no statement names: pt_singleton_hc, pt_fold_rev, pt_partition_with_shape(_hc), pt_inter_with_shape_hc, pt_diff_with_shape_hc, pt_generic_join(_hc) (reachable only by unfolding to pt_merge_hc), and on sets ps_is_empty, ps_is_singleton, ps_compare, ps_cardinal, ps_min_elt, ps_max_elt, ps_fold, ps_fold_rev and every ps_*_hc form; ps_of_list has a well-formedness statement but none on its members.",
-      "evidence": [
-        "hptmap-verified/rocq/HptTree.v:71-73",
-        "hptmap-verified/rocq/HptTreeOps.v:273-278",
-        "hptmap-verified/rocq/HptCombine.v:849-865",
-        "hptmap-verified/rocq/HptCombine.v:1045-1075",
-        "hptmap-verified/rocq/HptSet.v:16-24",
-        "hptmap-verified/rocq/HptSet.v:62-101",
-        "hptmap-verified/rocq/Extract.v:14-143"
-      ],
-      "claims": [
-        "C37",
-        "C45",
-        "C53",
-        "C56",
-        "C68",
-        "C70",
-        "C113"
-      ]
-    },
-    {
-      "id": "F6",
-      "kind": "spec_gap",
-      "summary": "pt_comp_prefixes and pt_prefix_match, exported and named after upstream comp_prefixes, are constrained only by a closed computation on two singletons with key 1 and by a lemma on two singletons with the same key; branch inputs and leaf/branch inputs have no statement.",
-      "evidence": [
-        "hptmap-verified/rocq/NegativeWitnesses.v:217-243",
-        "hptmap-verified/rocq/NegativeWitnesses.v:251-265"
-      ],
-      "claims": [
-        "C71",
-        "C109"
-      ]
-    },
-    {
-      "id": "F7",
-      "kind": "limitation",
-      "summary": "pt_min_binding_spec, pt_max_binding_spec and pt_to_list_sorted order keys by encode_key, not by Z, and the statements say so. For negative keys the minimum binding need not be the least key: with keys -2 and 1 (encoded 3 and 2) pt_min_binding returns key 1. encode_key_nonneg_mono, which gives the Z order for non-negative keys, is not audited.",
-      "evidence": [
-        "hptmap-verified/rocq/HptTreeOps.v:480-487",
-        "hptmap-verified/rocq/HptTreeOps.v:432-438",
-        "hptmap-verified/rocq/HptKeyBits.v:16-17",
-        "hptmap-verified/rocq/HptKeyBits.v:91-99"
-      ],
-      "claims": [
-        "C42",
-        "C47",
-        "C106"
-      ]
-    },
-    {
-      "id": "F8",
-      "kind": "limitation",
-      "summary": "ps_elements returns members in increasing encode_key order while upstream Hptset.elements returns them in decreasing id order; ps_elements_In_iff states membership only. The stage records the order difference in a comment of the differential harness and compares after List.rev, not in a Rocq statement.",
-      "evidence": [
-        "hptmap-verified/rocq/HptSet.v:91-92",
-        "hptmap-verified/rocq/HptSet.v:289-291",
-        "upstream:src/lib/utils/hptset.ml:111",
-        "hptmap-verified/diff/diff_harness.ml:430-435"
-      ],
-      "claims": [
-        "C68",
-        "C102"
-      ]
-    },
-    {
-      "id": "F9",
-      "kind": "digest_error",
-      "summary": "C64 says each listed lattice law carries extra premises on decide or val_le; pt_diff_self_empty and pt_diff_disjoint have no such premise (only fast_eq soundness and well-formedness).",
-      "evidence": [
-        "hptmap-verified/rocq/HptLattice.v:471-475",
-        "hptmap-verified/rocq/HptLattice.v:483-487"
-      ],
-      "claims": [
-        "C64"
-      ]
-    },
-    {
-      "id": "F10",
-      "kind": "digest_error",
-      "summary": "C113's list of results without an audited preservation statement omits pt_map_hc, pt_merge, pt_generic_merge and pt_widen, which, like pt_generic_join, reach a wf statement only after unfolding.",
-      "evidence": [
-        "hptmap-verified/rocq/HptTreeOps.v:52-54",
-        "hptmap-verified/rocq/HptCombine.v:650-656",
-        "hptmap-verified/rocq/HptCombine.v:711-717",
-        "hptmap-verified/rocq/HptPredicates.v:20-25"
-      ],
-      "claims": [
-        "C113"
-      ]
-    },
-    {
-      "id": "F11",
-      "kind": "digest_error",
-      "summary": "C119 says nothing on widening is stated beyond pt_widen_upper_l/r; the audited pt_widen_hc_spec gives well-formedness and the lookups of pt_widen_hc (exact on one-sided keys, a disjunction on shared keys).",
-      "evidence": [
-        "hptmap-verified/rocq/HptPredicates.v:27-43",
-        "hptmap-verified/rocq/Extract.v:68"
-      ],
-      "claims": [
-        "C57",
-        "C119"
-      ]
-    }
-  ],
-  "totals": {
-    "claims": 120,
-    "by_verdict": {
-      "upheld": 115,
-      "refuted": 0,
-      "imprecise": 5,
-      "unverifiable": 0
-    },
-    "findings": 11,
-    "findings_by_kind": {
-      "spec_gap": 4,
-      "vacuity": 0,
-      "fidelity": 2,
-      "limitation": 2,
-      "digest_error": 3
-    }
+ "claims": [
+  {
+   "id": "C1",
+   "note": "HptTree.v:21-24 declares Empty, Leaf : Z -> V -> ptree V and Branch : Z -> Z -> ptree V -> ptree V -> ptree V with no tag; upstream hptmap.ml:105-112 gives Leaf and Branch a tag field.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C2",
+   "note": "Rocq lookup tests Z.testbit u b (HptTree.v:50-51); the upstream comment (hptmap.ml:98-104) describes the mask as a single one bit and find tests id land mask = 0 (hptmap.ml:237-238).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C3",
+   "note": "encode_key is 2k for 0 <= k and -2k-1 otherwise (HptKeyBits.v:16-17); leaves compare with Z.eqb (HptTree.v:49); hptmap.mli:33-34 requires id k >= 0 and equal k1 k2 <==> id k1 = id k2; wrap_Leaf asserts Key.id k >= 0 (hptmap.ml:745).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C4",
+   "note": "mask_prefix and match_prefix at HptKeyBits.v:109-113 match the claim; Big_Endian.mask at hptmap.ml:35-36 and match_prefix at hptmap.ml:74-75 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C5",
+   "note": "branch_bit is Z.log2 (Z.lxor p1 p2) (HptKeyBits.v:115-116); branching_bit or-s right shifts and returns (succ v) lsr 1 (hptmap.ml:43-57).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C6",
+   "note": "Counted the Extraction commands: Extract.v:293-325 lists 32 Frama-C-called identifiers for hptmap_core_rocq.ml (including decide_fast_inclusion and decide_fast_intersection), and ExtractDiff.v:158-254 lists 96 identifiers for hptmap_diff_rocq.ml (adding the pure variants, decode_key, the ps_* set operations and the four *_buggy models). generic_merge is let-bound at hptmap.ml:1038 and is in neither upstream signature.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C7",
+   "note": "pset := ptree unit and every ps_ definition calls a pt_ operation or another ps_ definition built on one (HptSet.v:11-101); Hptset.Make applies Hptmap.Make (X) (Datatype.Unit) (hptset.ml:104).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C8",
+   "note": "pt_singleton_hc applies intern to Leaf k v (HptTree.v:71-73) and pt_add passes fun x => x (HptTree.v:632-633); one small exception in form: pt_singleton is written directly as Leaf k v (HptTree.v:75-76), which is convertible with pt_singleton_hc (fun x => x). Upstream wrap_Leaf/wrap_Branch allocate a tag and merge into PatriciaHashconsTbl (hptmap.ml:742-763).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C9",
+   "note": "The header comment of HptCombine.v:6-16 names fast_eq/val_fast_eq and the adapter's (==); upstream generic_merge tests idempotent && s == t (hptmap.ml:1129).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C10",
+   "note": "A search of the .v files for symmetric, cache, tag and increasing finds only comments (HptPredicates.v:489, NegativeWitnesses.v:13-15, 120-127); upstream Tag_comp (hptmap.ml:80-96) packs tag and compositional boolean and make_unary_cache/make_binary_cache build caches per call (hptmap.ml:362-412).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C11",
+   "note": "None of the listed upstream names appears in Extract.v:293-325. In ExtractDiff.v:158-254, the only exception is NegativeWitnesses.pt_pretty_prefix_match_buggy (ExtractDiff.v:254), which models only the match test inside pretty_prefix (NegativeWitnesses.v:208-215), as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C12",
+   "note": "pt_filter_map_hc and pt_mapi_hc map ptree A to ptree B (HptTreeOps.v:8-9, 40-41) and pt_map follows (HptTreeOps.v:52-57); pt_generic_merge_hc is over ptree A, ptree B, ptree C (HptCombine.v:32-41); upstream map and filter_map are ... -> t -> t (hptmap_sig.ml:251-257).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C13",
+   "note": "pt_find returns option V (HptTree.v:54-55); pt_min_binding/pt_max_binding return option (Z * V) (HptTreeOps.v:287-299); upstream find, min_binding and max_binding raise Not_found (hptmap.ml:226-240, 294-304).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C14",
+   "note": "pt_find k t is pt_find_aux k (encode_key k) t (HptTree.v:54-55); the statements of the stage are written over pt_find.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C15",
+   "note": "pt_find_aux on Leaf k' v tests Z.eqb k k' (HptTree.v:49); pt_find_singleton is as quoted (HptTreeOps.v:326-328).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C16",
+   "note": "pt_find_aux ignores the prefix argument of Branch (HptTree.v:50-51), so a leaf placed on the wrong side of a non-well-formed branch is not reached; upstream find likewise descends on id land mask only (hptmap.ml:218-240).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C17",
+   "note": "pt_mem matches pt_find k t against Some _ (HptTree.v:57-61); pt_mem_iff has no premise (HptTreeOps.v:336-337).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C18",
+   "note": "wf_ne_canonical (HptTree.v:307-310) and wf_ptree_canonical (HptTree.v:414-417) conclude t1 = t2 from equal lookups and well-formedness.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C19",
+   "note": "ptree is inductive with three constructors (HptTree.v:21-24), so every tree has finitely many leaves; no definition denotes a map binding every key.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C20",
+   "note": "pt_find_aux returns None on Empty (HptTree.v:48); pt_find_empty has no premise (HptTreeOps.v:323-324); pt_is_empty_iff assumes wf_ptree t (HptTreeOps.v:345-347).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C21",
+   "note": "refute_buggy_hptmap_replace states ~ wf_ptree hpt01_m2_buggy, pt_cardinal hpt01_m2_buggy = 0 and pt_is_empty hpt01_m2_buggy = false (NegativeWitnesses.v:75-85); hpt01_m2_buggy is two buggy deletions from {0 -> 10, 1 -> 20} (NegativeWitnesses.v:69-71). The stage states the cardinal, not the lookups, which is what the claim says.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C22",
+   "note": "ps_mem := pt_mem (HptSet.v:26); ps_mem_find_iff (HptSet.v:108-112) is not named by any Print Assumptions line of Extract.v.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C23",
+   "note": "pt_to_list_In_iff assumes wf_ptree t and states In (k, v) (pt_to_list t) <-> pt_find k t = Some v (HptTreeOps.v:408-410).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C24",
+   "note": "wf_ptree has wf_empty and wf_some (HptTree.v:102-104); wf_ne has only wf_leaf and wf_branch, and wf_ne_not_empty proves ~ wf_ne Empty (HptTree.v:106-109).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C25",
+   "note": "wf_leaf : forall k v, wf_ne (Leaf k v) (HptTree.v:87).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C26",
+   "note": "wf_branch requires 0 <= b, 0 <= p and mask_prefix p b = p (HptTree.v:89-91); the upstream comment at hptmap.ml:61-73 assumes Big_Endian.mask p m = p for prefixes.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C27",
+   "note": "HptTree.v:92-95 require wf_ne of both children and ne_bit l < b, ne_bit r < b; ne_bit is -1 on Empty and Leaf and b on Branch (HptTree.v:39-44).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C28",
+   "note": "HptTree.v:96-99 are the four prefix/bit clauses; ne_prefix is encode_key k on a leaf and p on a branch (HptTree.v:32-37).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C29",
+   "note": "wf_ne_find_l/wf_ne_find_r (HptTree.v:146-176) conclude match_prefix (encode_key k) p b = true and the bit b value; neither is named by Print Assumptions in Extract.v.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C30",
+   "note": "The cited Print Assumptions lines of Extract.v (16-52) name the wf_ statements of the listed operations; wf_pt_add_hc is stated at HptTree.v:726-727 with premises intern = id and wf_ptree t.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C31",
+   "note": "The lookup statements pt_generic_merge_hc_spec, pt_merge_hc_spec, pt_join_hc_spec, pt_generic_join_hc_spec, pt_inter_hc_spec, pt_diff_hc_spec, pt_widen_hc_spec, pt_inter_with_shape_spec and pt_diff_with_shape_spec each conclude with a wf_ptree conjunct (HptCombine.v:299-318, 719-729, 766-781, 867-879, 914-927, 1010-1020, 1103-1130; HptPredicates.v:27-43); wf_pt_join, wf_pt_inter and wf_pt_diff are audited at Extract.v:58, 62, 65.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C32",
+   "note": "wf_ps_empty, wf_ps_singleton, wf_ps_add, wf_ps_remove, wf_ps_filter, wf_ps_of_list (HptSet.v:127-145) and wf_ps_union/inter/diff (HptSet.v:184-187, 206-209, 228-231); no ps_*_hc form has one.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C33",
+   "note": "pt_find_add_hc, pt_find_remove_hc and pt_find_replace_hc and their pure forms assume wf_ptree t (HptTree.v:739-753, 862-876, 1059-1075); the merge, predicate and comparison statements assume wf_ptree of both inputs (HptCombine.v:299-318, 719-729; HptPredicates.v:735-754, 1013-1023; HptLattice.v:556-621).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C34",
+   "note": "Read each cited statement: none of the eight has a wf_ptree premise.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C35",
+   "note": "pt_of_list_hc recurses to Empty and adds with pt_add_hc (HptTreeOps.v:311-316); pt_replace_key_hc folds pt_add_with_hc over t starting from Empty (HptPredicates.v:492-512), and wf_pt_replace_key_hc needs only the intern premise (HptPredicates.v:514-537).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C36",
+   "note": "No HptKeyBits name is in the Print Assumptions block (Extract.v:14-146); the four lemmas are at HptKeyBits.v:22-79, encode_decode_key with premise 0 <= u.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C37",
+   "note": "pt_find_empty, pt_find_singleton, wf_pt_empty and wf_pt_singleton have no premise (HptTreeOps.v:323-334); nothing names pt_singleton_hc outside its definition, Extract.v and HptmapApi.v.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C38",
+   "note": "pt_is_empty_iff at HptTreeOps.v:345-347, audited at Extract.v:43.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C39",
+   "note": "Opened the proof: intros ... Hwf, then destruct t and discriminate/inversion (HptTreeOps.v:364-366); Hwf is never used. The statement still determines pt_is_singleton, so this is not a vacuity.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C40",
+   "note": "pt_find has no statement of its own; wf_ne_canonical and wf_ptree_canonical (Extract.v:14-15) are stated with it; pt_mem_iff (HptTreeOps.v:336-337) has no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C41",
+   "note": "The six lookup statements are the quoted equations (HptTree.v:739-753, 862-876, 1059-1075) with premise wf_ptree t (plus intern = id for _hc).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C42",
+   "note": "pt_min_binding_spec / pt_max_binding_spec (HptTreeOps.v:480-487, 515-522) are as described, with the order on encode_key.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C43",
+   "note": "wf_pt_filter, pt_find_filter, wf_pt_filter_map and pt_find_filter_map assume wf_ptree t (HptTreeOps.v:113-189); pt_filter_hc_wf_and_find and pt_filter_map_hc_wf_and_find (HptTreeOps.v:59-68, 127-136) are not named in Extract.v.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C44",
+   "note": "pt_find_mapi_hc (premise intern = id only), pt_find_mapi and pt_find_map have no wf premise (HptTreeOps.v:238-262), while wf_pt_mapi_hc, wf_pt_mapi and wf_pt_map assume wf_ptree t (HptTreeOps.v:217-236); pt_map_hc is pt_mapi_hc intern (fun _ v => f v) (HptTreeOps.v:52-54) and no statement names it.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C45",
+   "note": "pt_fold_to_list has no premise (HptTreeOps.v:398-400); a search of the .v files finds pt_fold_rev only in definitions (HptTreeOps.v:273-278, HptSet.v:89) and export lists.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C46",
+   "note": "pt_cardinal_length has no premise (HptTreeOps.v:389-390). The number of bound keys follows only by combining it with pt_to_list_sorted and pt_to_list_In_iff; no statement states it.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C47",
+   "note": "pt_to_list_In_iff (HptTreeOps.v:408-410) and pt_to_list_sorted (HptTreeOps.v:460-461) assume wf_ptree t; sorted_encoded requires encode_key k1 < encode_key k2 between neighbours (HptTreeOps.v:432-438).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C48",
+   "note": "pt_find_of_list(_hc) equals assoc_find k l (HptTreeOps.v:571-586); assoc_find returns the first binding (HptTreeOps.v:565-569); pt_of_list adds the head last, so it overrides.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C49",
+   "note": "pt_generic_merge_hc_spec premises at HptCombine.v:301-314: intern = id, on_left/on_right preserve wf and realise f_left/f_right on every wf tree, and fast_same results on wf inputs are wf and satisfy merge_spec.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C50",
+   "note": "pt_generic_merge and pt_merge are the _hc forms with fun x => x (HptCombine.v:650-656, 711-717); a search finds no statement naming either.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C51",
+   "note": "pt_merge_hc_spec (HptCombine.v:719-729) has premises intern = id, fast_eq soundness and idempotent = true -> decide_both k v v = Some v; hea_spec at HptCombine.v:677-682.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C52",
+   "note": "pt_join_hc_spec, wf_pt_join and pt_find_join (HptCombine.v:766-847) have the stated equation and premises.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C53",
+   "note": "pt_generic_join_hc_spec (HptCombine.v:867-879, audited at Extract.v:60) gives well-formedness and the exact lookup equation under intern = id, fast_eq soundness and idempotence when idempotent = true; pure pt_generic_join (HptCombine.v:860-865) is pt_generic_join_hc (fun x => x) and no statement names it.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C54",
+   "note": "pt_inter_hc_spec, wf_pt_inter and pt_find_inter (HptCombine.v:914-991, Extract.v:61-63) as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C55",
+   "note": "pt_diff_hc_spec, wf_pt_diff and pt_find_diff (HptCombine.v:1010-1067, Extract.v:64-66) have only fast_eq soundness (and intern = id for _hc) beyond wf.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C56",
+   "note": "pt_inter_with_shape_spec and pt_diff_with_shape_spec assume only wf of both inputs (HptCombine.v:1103-1130, Extract.v:67-68); no statement names the _hc forms or pt_partition_with_shape(_hc) (HptCombine.v:1071-1101).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C57",
+   "note": "pt_widen_hc_spec (HptPredicates.v:27-43) has the stated disjunction on shared keys and no premise on widen_val.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C58",
+   "note": "No lookup statement names pt_widen; pt_widen_upper_l/r (HptLattice.v:419-454) have exactly the stated premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "hptmap-verified/rocq/NegativeWitnesses.v:156-163",
+    "hptmap-verified/rocq/NegativeWitnesses.v:165-170",
+    "hptmap-verified/rocq/Extract.v:137-138"
+   ],
+   "id": "C59",
+   "note": "wf_pt_replace_key(_hc) are well-formedness only and have no premise on shape or t (HptPredicates.v:514-537), and no general lookup equation exists. But the audited fixed_hptmap_replace_key_satisfies_spec does give lookups of pt_replace_key results on two fixed inputs (pt_find 2 ... = Some 20 and Some 70), and companion_hptmap_replace_key_values gives their cardinals, so 'no statement gives the lookups of the result' is overstated.",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C60",
+   "note": "pt_binary_predicate_spec (HptPredicates.v:735-754) and pred_point_spec (HptPredicates.v:556-579) as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C61",
+   "note": "pt_is_included_iff (HptPredicates.v:1013-1023) as stated; the four order laws are audited at Extract.v:76-79. pt_is_included_antisym and _trans add antisymmetry and transitivity of val_le (HptLattice.v:37, 66). decide_fast_inclusion (HptPredicates.v:993-999, exported at Extract.v:320) has no standalone theorem and is unfolded at HptPredicates.v:1045.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C62",
+   "note": "pt_equal_iff (HptPredicates.v:1065-1073) and pt_intersects_iff (HptPredicates.v:1122-1127) as stated; decide_fast_intersection (HptPredicates.v:1105-1111, exported at Extract.v:321) has no standalone theorem and is unfolded at HptPredicates.v:1143.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C63",
+   "note": "pt_compare_eq_iff, pt_compare_antisym and pt_compare_trans (HptLattice.v:556-621) state Eq iff t1 = t2, CompOpp antisymmetry and Lt transitivity; nothing relates pt_compare to lookups or to upstream compare.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "hptmap-verified/rocq/HptLattice.v:471-475",
+    "hptmap-verified/rocq/HptLattice.v:483-487"
+   ],
+   "id": "C64",
+   "note": "The laws listed exist, are audited and are proved from the lookup equations (pt_find_join, pt_find_inter, pt_find_diff). The join and inter laws all carry a premise on decide (at least its idempotence, as in pt_join_idem HptLattice.v:146-154 and pt_inter_idem 324-332) and pt_diff_included assumes val_le reflexive (498-506). But 'each with extra premises on decide or val_le' does not hold for pt_diff_self_empty and pt_diff_disjoint, whose only premises are fast_eq soundness and well-formedness; pt_diff has no decide.",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C65",
+   "note": "HptSet.v:127-182: ps_mem_add and ps_mem_remove are the quoted boolean equations; premises wf_pset s for add, remove and filter; ps_mem_empty and ps_mem_singleton have none.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C66",
+   "note": "HptSet.v:184-246 and 304-358; besides fast_eq soundness every statement also assumes wf_pset of its inputs.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C67",
+   "note": "HptSet.v:248-287 and 360-391 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C68",
+   "note": "ps_elements_In_iff is membership only (HptSet.v:289-291); wf_ps_of_list is the only statement on ps_of_list (HptSet.v:142).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C69",
+   "note": "ps_mem := pt_mem (HptSet.v:26); wf_pset_canonical (HptSet.v:114-117) is audited at Extract.v:102.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C70",
+   "note": "No statement in HptSet.v names the listed operations; NegativeWitnesses.v does not import HptSet.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C71",
+   "note": "pt_comp_prefixes_match_iff (NegativeWitnesses.v:274-322, Extract.v:145) and pt_comp_prefixes_self (NegativeWitnesses.v:324-333, Extract.v:146) constrain pt_comp_prefixes and pt_prefix_match for all well-formed trees (empty, leaf and branch), alongside fixed_hptmap_prefix_match_satisfies_spec and companion_hptmap_pretty_prefix_values (NegativeWitnesses.v:251-265, Extract.v:143-144).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C72",
+   "note": "refute_buggy_hptmap_replace, _replace_key, _initial_values and _pretty_prefix (NegativeWitnesses.v:75-94, 149-154, 186-190, 245-249) are closed computations; the HPT-01 one also states ~ wf_ptree.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C73",
+   "note": "Checked every audited _hc statement (add, remove, replace, mapi, of_list, generic_merge, merge, join, generic_join, inter, diff, widen, replace_key) and the two unaudited filter lemmas: each has forall x, intern x = x.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C74",
+   "note": "The two premises are as quoted in pt_join_hc_spec (HptCombine.v:766-781) and the other merge statements; both implications hold when the callback always returns false.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C75",
+   "note": "Read the premises of pt_join_hc_spec and pt_inter_hc_spec (HptCombine.v:766-781, 914-927), pt_is_included_iff and pt_equal_iff (HptPredicates.v:1013-1023, 1065-1073) and pt_compare_eq_iff (HptLattice.v:556-583). pt_compare_antisym needs only val_cmp v v = Eq and val_cmp antisymmetric (HptLattice.v:588-589), not equality reflection.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C76",
+   "note": "pt_join_comm (HptLattice.v:106), pt_join_assoc (128), pt_join_upper_l/r (203, 226), pt_join_lub (249) and pt_inter_glb (395-396) have these premises.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C77",
+   "note": "Only two Section blocks exist (HptCombine.v:32-648, HptPredicates.v:581-989), with Context and Variable lines only and no Hypothesis. Helper lemmas inside the sections (join_opt_disjoint_spec HptCombine.v:92-110, pred_disjoint_iff HptPredicates.v:643-658) also take premises on the variables, but they are not audited.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C78",
+   "note": "pt_find_aux (HptTree.v:46-52) dispatches on the bit without prefix check and compares keys at the leaf like upstream find (hptmap.ml:226-240).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C79",
+   "note": "Case by case pt_add_aux (HptTree.v:613-626) matches upstream add (hptmap.ml:789-811), including the join with the new leaf first; the d == d0 Unchanged path is absent.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C80",
+   "note": "join_ne_hc (HptTree.v:442-448) and upstream join (hptmap.ml:773-780): branching bit of p0/p1, prefix masked from the first, first tree right when its bit is set.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C81",
+   "note": "pt_remove_aux (HptTree.v:757-768) uses mk_branch_hc (HptTree.v:431-437); upstream remove (hptmap.ml:828-866) tests Empty explicitly, keeps htr when the child is physically unchanged and returns m on Not_found.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C82",
+   "note": "pt_replace_aux uses mk_branch_hc at branches (HptTree.v:904-908); upstream wraps wrap_Branch p m (add t0) t1 (hptmap.ml:889-892), and the leaf case returns Empty when f (Some d0) = None (hptmap.ml:880); pt_replace_buggy and refute_buggy_hptmap_replace model this (NegativeWitnesses.v:23-56, 75-94).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C83",
+   "note": "The predicate types differ as stated (HptTreeOps.v:26-35 vs hptmap_sig.ml:248). Upstream filter also returns the original node when both children are physically unchanged (hptmap.ml:939-940), which the Rocq version omits as for filter_map; this does not change the resulting tree.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C84",
+   "note": "pt_filter_map_hc (HptTreeOps.v:8-21) vs upstream filter_map (hptmap.ml:960-974): same cases, without data == data' and tree == tree' checks.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C85",
+   "note": "pt_mapi_hc rebuilds every leaf and branch (HptTreeOps.v:40-47) like from_shape (hptmap.ml:1031-1035); pt_map goes through pt_mapi_hc ignoring the key (HptTreeOps.v:52-57); upstream map keeps htr when data == data' (hptmap.ml:945-958).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C86",
+   "note": "pt_fold visits l then r and pt_fold_rev r then l (HptTreeOps.v:266-278), as upstream fold/fold_rev (hptmap.ml:320-336); cardinal, min/max_binding, is_empty, is_singleton match hptmap.ml:192-216 and 294-304 apart from option results.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C87",
+   "note": "pt_mem goes through pt_find (HptTree.v:57-61); upstream Hptmap.mem checks match_prefix at each branch (hptmap.ml:279-292); Hptset.mem calls find (hptset.ml:124). On well-formed trees the results agree.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C88",
+   "note": "The four Branch/Branch cases of HptCombine.v:73-87 follow merge_branches (hptmap.ml:1143-1171); b2 <? b1 is Big_Endian.shorter m n = m > n (hptmap.ml:40) with m the first tree's mask.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C89",
+   "note": "Interface differences as stated; upstream rewrap/rejoin skip the Empty tests when increasing (hptmap.ml:1055-1074), while mk_branch_hc and join_opt_hc always test (HptTree.v:431-456).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C90",
+   "note": "pt_merge_hc fast path is idempotent && fast_eq a b (HptCombine.v:706); upstream merge s t starts with idempotent && s == t (hptmap.ml:1129); apply_hea_hc mirrors decide_none (hptmap.ml:1179-1182).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C91",
+   "note": "pt_join_hc and pt_inter_hc return a when fast_eq a b and v1 when val_fast_eq v1 v2 (HptCombine.v:753-756, 901-904); upstream join/inter shortcut only through idempotent && s == t and idempotent && leaf == tree (hptmap.ml:1101, 1129) and otherwise call decide (hptmap.ml:1208-1228). Separating input in F3. With both callbacks constant false the Rocq functions call decide on every shared key, so the difference depends on the callbacks passed.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C92",
+   "note": "pt_generic_join_hc uses HEA_Traversing (filter_map) with decide : Z -> option V -> option V -> option V (HptCombine.v:849-858); upstream generic_join uses endo_map and ~increasing:true with decide returning v (hptmap_sig.ml:305-310, hptmap.ml:1197-1206). For a decide that always returns Some the lookups agree; I found no further behavioural difference.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C93",
+   "note": "No diff in hptmap_sig.ml; Hptset.diff is merge ~idempotent:false with Neutral/Absorbing (hptset.ml:188-196); pt_diff_hc returns Empty when fast_eq a b (HptCombine.v:999). For equal inputs upstream also produces Empty after traversal, so the values agree.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C94",
+   "note": "pt_inter_with_shape(_hc)/pt_diff_with_shape(_hc) are pt_generic_merge_hc instances and the partition pairs them (HptCombine.v:1071-1101); upstream merge_with_shape uses find/remove/mem and partition_with_shape returns both in one recursion (hptmap.ml:1232-1319).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C95",
+   "note": "pt_replace_key(_hc) folds pt_add_with_hc and returns ptree V (HptPredicates.v:492-512); upstream replace_key partitions, uses fold2_join_heterogeneous and join, and returns bool * t (hptmap.ml:1321-1337, hptmap_sig.ml:265-273); no Rocq definition returns the boolean.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C96",
+   "note": "pt_add_with_hc calls combine k v0 v with v0 the accumulated value (HptPredicates.v:492-500); hptmap_sig.ml:265-273 does not fix the order; the witnesses give 10 and -70 for the model and 20 and 70 for pt_replace_key (NegativeWitnesses.v:149-163).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C97",
+   "note": "Traced both by hand. Model: fold visits 0 -> 30 then 2 -> 100; the second join compares Leaf 2 30 with Leaf 2 100 (Z.compare 30 100 = Lt, no swap) and pt_join calls decide 2 30 100 = -70. Upstream: partition_with_shape gives inter {0 -> 30}, diff {2 -> 100} (hptmap.ml:1286-1290); new_inter {2 -> 30}; join with NoCache (hptmap.ml:383-386) and ~symmetric:true leaves decide_both unswapped (hptmap.ml:1086), add calls decide_both 2 100 tree 30 leaf (hptmap.ml:1104), and join calls decide 2 100 30 = 70 (hptmap.ml:1210). The behaviours differ; see F1.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C98",
+   "note": "Interface as stated; decide_fast is consulted at every call of pt_binary_predicate/go2 (HptPredicates.v:589-594) as aux' does (hptmap.ml:555-559); decide_fast_inclusion and decide_fast_intersection (HptPredicates.v:993-999, 1105-1111) match hptmap.ml:485-491 with fast_eq for ==. The Rocq version calls decide_left/decide_right on subtrees directly, where upstream reaches single-sided subtrees through aux' and decide_fast.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C99",
+   "note": "The case analysis is as stated (HptPredicates.v:598-614 vs hptmap.ml:522-537). I found no input on which the boolean results differ for well-formed trees and a decide_fast meeting the premises of pt_binary_predicate_spec: when the key does not match the prefix, upstream's descent still applies decide_fst once to the leaf and decide_snd to every leaf of the branch. The two differ only in which subtree pairs reach decide_fast and the cache; no fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C100",
+   "note": "pt_equal is pt_binary_predicate with fast_eq as FD_True (HptPredicates.v:1053-1063); upstream Shape.equal is ( == ) (hptmap.ml:152); pt_equal_iff relates it to t1 = t2.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C101",
+   "note": "pt_compare orders Branch/Branch by Z.compare of prefix, then bit, then children (HptPredicates.v:1174-1186); upstream compare_v compares tags (hptmap.ml:164-167), allocated in creation order by wrap_Branch (hptmap.ml:754-763). Separating input in F2.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C102",
+   "note": "ps_elements is map fst (pt_to_list s) (HptSet.v:91-92), increasing in encode_key; Hptset.elements conses during an increasing fold (hptset.ml:111). For {0, 1}: [0; 1] against [1; 0] with ids 0 and 1. No Rocq witness records it; the stage records it in a harness comment and compares after List.rev (diff_harness.ml:430-435); see F8.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C103",
+   "note": "ps_of_list_hc adds k to the set of rest (HptSet.v:94-98); Hptset.of_list folds left (hptset.ml:171). For sets the result does not depend on the order of insertion (wf_pset_canonical), so the two agree on membership. pt_of_list keeps the first binding (HptTreeOps.v:311-316, 565-569).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C104",
+   "note": "No widen in hptmap_sig.ml; pt_widen_hc (HptPredicates.v:8-18) has the same fast_same, on_left, on_right and decide_both shape as pt_join_hc (HptCombine.v:747-757) with widen_val for decide.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C105",
+   "note": "The tree branches on encode_key k (HptKeyBits.v:16-17), upstream on Key.id (hptmap.ml:226-238); pretty_prefix and find_prefix take (p, m) from the caller (hptmap.ml:1340, 1411) and have no Rocq counterpart.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C106",
+   "note": "encode_key 0 = 0, encode_key (-1) = 1, encode_key 1 = 2; encode_key_nonneg_mono (HptKeyBits.v:91-99) assumes 0 <= k1, 0 <= k2 and is not in the Print Assumptions block; wf_Leaf asserts Key.id k >= 0 upstream (hptmap.ml:745).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C107",
+   "note": "pt_initial_values_buggy (NegativeWitnesses.v:177-182) is the three-way match of hptmap.ml:662-666 on one inner list; the outer List.map and the added [] (hptmap.ml:657-661) are not modelled; witnesses at NegativeWitnesses.v:186-200.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C108",
+   "note": "pt_pretty_prefix_match_buggy is Z.eqb (Z.land id (Z.lnot (2 * m - 1))) p (NegativeWitnesses.v:214-215), the composition of Big_Endian.mask and match_prefix; comp_prefixes builds (Key.id k1, -1) (hptmap.ml:1373, 1376); lnot (-3) = 2 and 1 land 2 = 0, so the witness value is false.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C109",
+   "note": "pt_comp_prefixes inspects only the roots and returns a value (NegativeWitnesses.v:222-236); upstream comp_prefixes asserts t1 != t2, needs compositional booleans, recurses and raises Found_prefix (hptmap.ml:1366-1409); the Leaf/Branch case is as described.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C110",
+   "note": "The header of HptTree.v:15-19 describes weak-table hash-consing for the adapter; every _hc statement assumes intern = id (e.g. HptTree.v:726-727).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C111",
+   "note": "HptCombine.v:6-16 names (==) as the intended callback; the premises (e.g. HptCombine.v:766-781) are stated on the callbacks only.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C112",
+   "note": "wf_ptree is an Inductive Prop (HptTree.v:102-104); no exported definition decides it (Extract.v:293-325, ExtractDiff.v:158-254).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "hptmap-verified/rocq/HptTreeOps.v:52-54",
+    "hptmap-verified/rocq/HptCombine.v:650-656",
+    "hptmap-verified/rocq/HptCombine.v:711-717",
+    "hptmap-verified/rocq/HptPredicates.v:20-25"
+   ],
+   "id": "C113",
+   "note": "The listed operations lack an audited preservation statement (pt_generic_join_hc now has pt_generic_join_hc_spec at HptCombine.v:867-879, leaving pure pt_generic_join), and the two filter lemmas are as stated. The list still leaves out operations in the same position: pt_map_hc (only via pt_mapi_hc after unfolding), pt_merge and pt_generic_merge (only via the _hc statements after unfolding) and pt_widen (only via pt_widen_hc_spec after unfolding), which C44, C50 and C58 themselves note.",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C114",
+   "note": "Extract.v:152-172 and ExtractDiff.v:20-40 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C115",
+   "note": "Extract.v:2 and ExtractDiff.v:10 import ExtrOcamlBasic; its directives are not in the stage's .v files.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C116",
+   "note": "Extract.v:183-218 inline the listed operations; Z.testbit is the quoted expression (Extract.v:206-207). No .v file of the stage states a property of Zarith_shim.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C117",
+   "note": "Pos.sub (Extract.v:228, 242), N.sub (256), Z.to_pos (220, 286) and Init.Nat.add (287) as stated; pt_cardinal adds with %nat (HptTreeOps.v:284).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C118",
+   "note": "HptmapApi.v:12-113 defines api_* aliases; Extract.v:293-325 (32 definitions) and ExtractDiff.v:158-254 (96 definitions) name the underlying definitions.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "hptmap-verified/rocq/HptPredicates.v:27-43",
+    "hptmap-verified/rocq/Extract.v:69"
+   ],
+   "id": "C119",
+   "note": "Most absences hold (no general lookup equation for pt_replace_key, nothing on pt_partition_with_shape, pt_fold_rev or pure pt_generic_join before unfolding, no order for ps_elements, no Z-order minimum, no direct cardinal equation, no bound on widening chains). But 'for widening anything beyond pt_widen_upper_l / pt_widen_upper_r' is contradicted by the audited pt_widen_hc_spec, which gives well-formedness and the lookups of pt_widen_hc (and of pt_widen after unfolding), as C57 says.",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C120",
+   "note": "No statement mentions upstream OCaml; the upstream behaviours appear as pt_replace_buggy, pt_replace_key_buggy, pt_initial_values_buggy and pt_pretty_prefix_match_buggy evaluated on fixed inputs (NegativeWitnesses.v:23-265).",
+   "verdict": "upheld"
   }
+ ],
+ "digest_sha256": "fb8a365637c354fdee0d6fbd14c5d5118a5f82021349af73502df6deb9488d4f",
+ "findings": [
+  {
+   "claims": [
+    "C96",
+    "C97"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/NegativeWitnesses.v:122-143",
+    "upstream:src/lib/utils/hptmap.ml:1321-1337",
+    "upstream:src/lib/utils/hptmap.ml:383-386",
+    "upstream:src/lib/utils/hptmap.ml:1083-1104",
+    "upstream:src/lib/utils/hptmap.ml:1128-1135",
+    "upstream:src/lib/utils/hptmap.ml:1208-1212",
+    "upstream:src/lib/utils/hptmap.ml:1286-1290",
+    "hptmap-verified/diff/diff_harness.ml:204-223"
+   ],
+   "id": "F1",
+   "kind": "fidelity",
+   "summary": "The HPT-02 model of upstream replace_key (pt_replace_key_buggy via pt_join_buggy_sym_idem) swaps the two joined trees when pt_compare returns Gt, and the stage's comment attributes the argument order to a normalisation by tree comparison. Read at the cited commit, replace_key joins with cache NoCache, for which make_binary_cache applies the function directly, and with ~symmetric:true, under which a leaf/leaf join calls decide with the value of the remaining map first and the renamed value second, whatever their values. The model and those lines agree on the stage's witness inputs (10 and -70) but differ on t = {0 -> 30, 2 -> 100}, shape {0 -> 2}, decide k v1 v2 = v1 - v2: the model gives 2 -> -70 (30 < 100, no swap), the upstream lines give decide 2 100 30 = 70. No theorem or harness check covers this input."
+  },
+  {
+   "claims": [
+    "C63",
+    "C101"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptPredicates.v:1174-1186",
+    "hptmap-verified/rocq/HptSet.v:62-63",
+    "upstream:src/lib/utils/hptmap.ml:154-167",
+    "upstream:src/lib/utils/hptmap.ml:754-763",
+    "hptmap-verified/diff/diff_harness.ml:707-711",
+    "hptmap-verified/README.md:13"
+   ],
+   "id": "F2",
+   "kind": "fidelity",
+   "summary": "pt_compare (and ps_compare, which is pt_compare with a constant value comparison) orders two branches by prefix, then bit, then children, while upstream compare orders two branches by their tags, which wrap_Branch allocates in creation order. Separating input, by reading, with Key.id the identity: build {0 -> v, 4 -> v} before {0 -> v, 2 -> v}; upstream compare of the second against the first is positive (later tag), while pt_compare gives Lt (equal prefixes 0, bits 2 < 3 on the encoded keys 0, 4 and 0, 8). The README records that no tag is stored but not this consequence, and the harness compares upstream compare with pt_compare only on whether the result is 0."
+  },
+  {
+   "claims": [
+    "C52",
+    "C54",
+    "C91"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptCombine.v:747-757",
+    "hptmap-verified/rocq/HptCombine.v:766-781",
+    "hptmap-verified/rocq/HptCombine.v:895-927",
+    "upstream:src/lib/utils/hptmap.ml:1101",
+    "upstream:src/lib/utils/hptmap.ml:1129",
+    "upstream:src/lib/utils/hptmap.ml:1208-1228",
+    "hptmap-verified/diff/diff_harness.ml:585-601"
+   ],
+   "id": "F3",
+   "kind": "spec_gap",
+   "summary": "No audited statement covers pt_join(_hc) or pt_inter(_hc) when decide is not idempotent: their lookup statements require decide k v v = v (resp. Some v), and pt_generic_merge_hc_spec applies after unfolding only if the fast_eq shortcut meets merge_spec, which for such a decide fails as soon as fast_eq returns true on a tree that binds a key. With the intended physical-equality callbacks the result then depends on sharing: for t1 = t2 the same tree {0 -> 1} and decide k v1 v2 = v1 + v2, pt_join returns {0 -> 1}, as upstream join ~idempotent:true does, while upstream join ~idempotent:false gives {0 -> 2}. The harness routes upstream inter ~idempotent:false to pt_merge, not pt_inter."
+  },
+  {
+   "claims": [
+    "C59",
+    "C95",
+    "C96",
+    "C119"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptPredicates.v:492-537",
+    "hptmap-verified/rocq/NegativeWitnesses.v:156-163",
+    "hptmap-verified/rocq/Extract.v:70-71"
+   ],
+   "id": "F4",
+   "kind": "spec_gap",
+   "summary": "pt_replace_key and pt_replace_key_hc have no general lookup statement: the audited wf_pt_replace_key(_hc) state well-formedness only, and the only lookups of their results are the closed computations of fixed_hptmap_replace_key_satisfies_spec on two fixed inputs. Which key a binding moves to, and the order in which decide receives the values, are stated by no theorem."
+  },
+  {
+   "claims": [
+    "C37",
+    "C45",
+    "C53",
+    "C56",
+    "C61",
+    "C62",
+    "C68",
+    "C70",
+    "C113"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptTree.v:71-73",
+    "hptmap-verified/rocq/HptTreeOps.v:273-278",
+    "hptmap-verified/rocq/HptCombine.v:860-865",
+    "hptmap-verified/rocq/HptCombine.v:1071-1101",
+    "hptmap-verified/rocq/HptPredicates.v:993-999",
+    "hptmap-verified/rocq/HptPredicates.v:1105-1111",
+    "hptmap-verified/rocq/HptSet.v:16-24",
+    "hptmap-verified/rocq/HptSet.v:62-101",
+    "hptmap-verified/rocq/Extract.v:14-146",
+    "hptmap-verified/rocq/Extract.v:293-325",
+    "hptmap-verified/rocq/ExtractDiff.v:158-254"
+   ],
+   "id": "F5",
+   "kind": "spec_gap",
+   "summary": "Exported operations that no statement names: in Extract.v (hptmap_core_rocq.ml), pt_singleton_hc, pt_inter_with_shape_hc, pt_diff_with_shape_hc, pt_partition_with_shape_hc, and the fast-decision helpers decide_fast_inclusion and decide_fast_intersection (unfolded only inside pt_is_included_iff/pt_intersects_iff; pt_generic_join_hc is now covered by pt_generic_join_hc_spec); additionally in ExtractDiff.v (hptmap_diff_rocq.ml), pt_fold_rev, pt_partition_with_shape, pure pt_generic_join (reachable by unfolding to pt_generic_join_hc), and on sets ps_is_empty, ps_is_singleton, ps_compare, ps_cardinal, ps_min_elt, ps_max_elt, ps_fold, ps_fold_rev and every ps_*_hc form; ps_of_list has a well-formedness statement but none on its members."
+  },
+  {
+   "claims": [
+    "C42",
+    "C47",
+    "C106"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptTreeOps.v:480-487",
+    "hptmap-verified/rocq/HptTreeOps.v:432-438",
+    "hptmap-verified/rocq/HptKeyBits.v:16-17",
+    "hptmap-verified/rocq/HptKeyBits.v:91-99"
+   ],
+   "id": "F7",
+   "kind": "limitation",
+   "summary": "pt_min_binding_spec, pt_max_binding_spec and pt_to_list_sorted order keys by encode_key, not by Z, and the statements say so. For negative keys the minimum binding need not be the least key: with keys -2 and 1 (encoded 3 and 2) pt_min_binding returns key 1. encode_key_nonneg_mono, which gives the Z order for non-negative keys, is not audited."
+  },
+  {
+   "claims": [
+    "C68",
+    "C102"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptSet.v:91-92",
+    "hptmap-verified/rocq/HptSet.v:289-291",
+    "upstream:src/lib/utils/hptset.ml:111",
+    "hptmap-verified/diff/diff_harness.ml:430-437"
+   ],
+   "id": "F8",
+   "kind": "limitation",
+   "summary": "ps_elements returns members in increasing encode_key order while upstream Hptset.elements returns them in decreasing id order; ps_elements_In_iff states membership only. The stage records the order difference in a comment of the differential harness and compares after List.rev, not in a Rocq statement."
+  },
+  {
+   "claims": [
+    "C64"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptLattice.v:471-475",
+    "hptmap-verified/rocq/HptLattice.v:483-487"
+   ],
+   "id": "F9",
+   "kind": "digest_error",
+   "summary": "C64 says each listed lattice law carries extra premises on decide or val_le; pt_diff_self_empty and pt_diff_disjoint have no such premise (only fast_eq soundness and well-formedness)."
+  },
+  {
+   "claims": [
+    "C113"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptTreeOps.v:52-54",
+    "hptmap-verified/rocq/HptCombine.v:650-656",
+    "hptmap-verified/rocq/HptCombine.v:711-717",
+    "hptmap-verified/rocq/HptPredicates.v:20-25"
+   ],
+   "id": "F10",
+   "kind": "digest_error",
+   "summary": "C113's list of results without an audited preservation statement omits pt_map_hc, pt_merge, pt_generic_merge and pt_widen, which, like pure pt_generic_join, reach a wf statement only after unfolding."
+  },
+  {
+   "claims": [
+    "C57",
+    "C119"
+   ],
+   "evidence": [
+    "hptmap-verified/rocq/HptPredicates.v:27-43",
+    "hptmap-verified/rocq/Extract.v:69"
+   ],
+   "id": "F11",
+   "kind": "digest_error",
+   "summary": "C119 says nothing on widening is stated beyond pt_widen_upper_l/r; the audited pt_widen_hc_spec gives well-formedness and the lookups of pt_widen_hc (exact on one-sided keys, a disjunction on shared keys)."
+  }
+ ],
+ "group": "S1",
+ "reviewer_note": "Second reviewer: read the digest, all .v files of the stage (targeted ranges of the larger ones), Extract.v, ExtractDiff.v, parts of diff/diff_harness.ml and README.md, and upstream hptmap.ml, hptmap.mli, hptmap_sig.ml and hptset.ml at 9cc2d1137356293066ac4a708266b283c1e7453f through git show. Refreshed after the Phase 4 S1 Extract.v/ExtractDiff.v split and PR #467 S1 spec-gap theorems (pt_generic_join_hc_spec, pt_comp_prefixes_match_iff, pt_comp_prefixes_self); resolved finding F6 removed. Behaviour comparisons are traced by hand.",
+ "schema_version": 1,
+ "stage": "hptmap-verified",
+ "totals": {
+  "by_verdict": {
+   "imprecise": 4,
+   "refuted": 0,
+   "unverifiable": 0,
+   "upheld": 116
+  },
+  "claims": 120,
+  "findings": 10,
+  "findings_by_kind": {
+   "digest_error": 3,
+   "fidelity": 2,
+   "limitation": 2,
+   "spec_gap": 3,
+   "vacuity": 0
+  }
+ }
 }
+

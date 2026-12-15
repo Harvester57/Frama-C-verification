@@ -1,1158 +1,1167 @@
 {
-  "schema_version": 1,
-  "stage": "octagons-verified",
-  "group": "S2",
-  "digest_sha256": "d39311f1fcf9cccc99541bf1051e013895d7c063a9f418127d6acd5937ead0c4",
-  "reviewer_note": "Second review, written without the first writer's reasoning: I read the stage's Rocq sources (OctTypes, OctDiamond, OctLattice, OctTransfer, OctCexp, OctApi, OctCompCertBridge, NegativeWitnesses, Extract.v), the diff harness, the stage README and TCB audit, IvalLattice.widen, and upstream octagons.ml, ival.ml, int_interval.ml and types/deps.ml at the digest's commit through git show. Rocq and Docker were not run.",
-  "claims": [
-    {
-      "id": "C1",
-      "verdict": "upheld",
-      "note": "octagons.mli 9-13 declares a Leaf domain over Cvalue.V.t and the value registered; octagons.ml 1936-1946 builds and registers it.",
-      "evidence": []
-    },
-    {
-      "id": "C2",
-      "verdict": "upheld",
-      "note": "Each module opens at the cited line of octagons.ml at the commit: Arith 194, Rewriting 263, Diamond 576, Octagons 604, Relations 723, Intervals 764, Deps 954, State 1114, Domain 1571, and each range ends with its module.",
-      "evidence": []
-    },
-    {
-      "id": "C3",
-      "verdict": "upheld",
-      "note": "Extract.v 9-11 imports the eight modules named.",
-      "evidence": []
-    },
-    {
-      "id": "C4",
-      "verdict": "upheld",
-      "note": "OctTypes.v 15-16 defines var_id and zone_id as Z; upstream type at 76-80 and the id 4 * vid + tag at 87-91; no Rocq definition has these constructors.",
-      "evidence": []
-    },
-    {
-      "id": "C5",
-      "verdict": "upheld",
-      "note": "OctTypes.v 116-129: wf_pair is vp_fst < vp_snd, make_pair returns None exactly when x = y (make_pair_none_iff); upstream Pair.make 170-176 asserts the ids differ at 173.",
-      "evidence": []
-    },
-    {
-      "id": "C6",
-      "verdict": "upheld",
-      "note": "OctTypes.v 235-237 and 18-28; upstream kind type at 42 and the diamond record of Ival.t at 550-552.",
-      "evidence": []
-    },
-    {
-      "id": "C7",
-      "verdict": "upheld",
-      "note": "OctTypes.v 363-367 record d_add/d_sub; upstream record { add; sub } at 550-552.",
-      "evidence": []
-    },
-    {
-      "id": "C8",
-      "verdict": "upheld",
-      "note": "oct_state at OctTypes.v 585-590 has os_octs, os_itvs, os_rels, os_deps over the maps at 567-573; upstream State record 1116-1122; oct_ext_state at OctCexp.v 891-897 holds oes_modified, oes_vdeps, oes_rev, oes_top_deps.",
-      "evidence": []
-    },
-    {
-      "id": "C9",
-      "verdict": "upheld",
-      "note": "os_deps is a map to sets of zone ids (OctTypes.v 571, dep_find_set 674-681); oct_vdep 517-521; oes_rev and oes_top_deps in OctCexp.v 891-897; upstream VariableToDeps 815-867 and BaseToVariables 869-952.",
-      "evidence": []
-    },
-    {
-      "id": "C10",
-      "verdict": "upheld",
-      "note": "bit_ranges at OctTypes.v 475, oct_mzone 511-515, bit_ranges_mem None = True at OctCexp.v 57-61; upstream modified : Memory_zone.t at 1120.",
-      "evidence": []
-    },
-    {
-      "id": "C11",
-      "verdict": "upheld",
-      "note": "Upstream environment type at 259 and the env lookup returning (var, ival) at 346-349; oct_cexp nodes carry option oct_val (OctCexp.v 1231-1236), oct_ctyp 1193-1197 has bounds and two flags; no Rocq definition refers to an evaluator.",
-      "evidence": []
-    },
-    {
-      "id": "C12",
-      "verdict": "upheld",
-      "note": "Upstream 19, 25, 31; oct_add_diamond_hc takes saturate (OctLattice.v 994-995), oct_join_hc takes infer_itvs (1139), oct_finalize_recursive_hc takes intraprocedural (OctCexp.v 1715-1719).",
-      "evidence": []
-    },
-    {
-      "id": "C13",
-      "verdict": "upheld",
-      "note": "OctTypes.v 597-616 has 18 fields; oct_hc_default 618-626 uses the identity for every intern and fun _ _ => false for every fast and value equality; comment at 592-596; upstream Hashcons at 166 and PersistentCache at 656-658.",
-      "evidence": []
-    },
-    {
-      "id": "C14",
-      "verdict": "upheld",
-      "note": "check at upstream 1176-1178 is the identity unless debug; mk_variable_builder at 1264; Variable.deps at 67-68; Position.is_local and is_volatile tests at 1784-1787. A search of octagons-verified/rocq/*.v for volatile, is_local and variable_builder finds no match.",
-      "evidence": []
-    },
-    {
-      "id": "C15",
-      "verdict": "upheld",
-      "note": "cval at OctTypes.v 305-307 and gamma_oct_val 337-342 as stated; mismatched kinds give False.",
-      "evidence": []
-    },
-    {
-      "id": "C16",
-      "verdict": "upheld",
-      "note": "gamma_oct_val_rel 354-361: integer case bounds x+y or x-y, float case uses gamma_float_rel.",
-      "evidence": []
-    },
-    {
-      "id": "C17",
-      "verdict": "upheld",
-      "note": "gamma_float_rel 344-352 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C18",
-      "verdict": "upheld",
-      "note": "gamma_fval_real 315-335 with flt_le_R/R_le_flt as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C19",
-      "verdict": "upheld",
-      "note": "gamma_diamond 377-379 is the conjunction of the OpAdd relation on d_add and the OpSub relation on d_sub.",
-      "evidence": []
-    },
-    {
-      "id": "C20",
-      "verdict": "upheld",
-      "note": "gamma_oct 797-801 quantifies over stored entries only.",
-      "evidence": []
-    },
-    {
-      "id": "C21",
-      "verdict": "upheld",
-      "note": "gamma_oct_int at OctLattice.v 3631-3638 gives False for a stored OVFloat interval; gamma_diamond_int at OctDiamond.v 1295-1300 is False unless both components are OVInt.",
-      "evidence": []
-    },
-    {
-      "id": "C22",
-      "verdict": "upheld",
-      "note": "Checked against the definitions: int_only_oct (OctTypes.v 790-792) asks diamond_kind = VKInt and ov_kind = VKInt of stored entries; gamma_oct_int st e forces every stored interval to be OVInt and every stored diamond to have OVInt components, so it implies int_only_oct st. The premise at OctTransfer.v 1032-1035 is therefore implied by the next one, not vacuous. No audited statement states the implication.",
-      "evidence": []
-    },
-    {
-      "id": "C23",
-      "verdict": "upheld",
-      "note": "ov_top 260-264; ov_top_sound at OctDiamond.v 930-931; fval_is_top 251-258 asks the NaN flag and both infinite bounds.",
-      "evidence": []
-    },
-    {
-      "id": "C24",
-      "verdict": "upheld",
-      "note": "oct_top at OctLattice.v 881-882; oct_top_sound 1238 and oct_top_sound_discrete 3651 have no premise.",
-      "evidence": []
-    },
-    {
-      "id": "C25",
-      "verdict": "upheld",
-      "note": "oct_result at OctTypes.v 105-107 and no bottom constant in the stage; ov_narrow at OctDiamond.v 49-62 returns OBot on a kind mismatch.",
-      "evidence": []
-    },
-    {
-      "id": "C26",
-      "verdict": "upheld",
-      "note": "OctCexp.v 51-71 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C27",
-      "verdict": "upheld",
-      "note": "OctCexp.v 1766-1814 as stated. Further conditions not listed: casts also require oct_ctyp_no_wrap (1810-1814), lvalues require the offset value to contain the offset, and the arithmetic case requires a non-pointer result type and an operand of kind VKInt (1781-1782). No constructor yields a float value.",
-      "evidence": []
-    },
-    {
-      "id": "C28",
-      "verdict": "upheld",
-      "note": "OctCexp.v 1757-1762 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C29",
-      "verdict": "upheld",
-      "note": "OctCompCertBridge.v 154-158 and 733-747 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C30",
-      "verdict": "upheld",
-      "note": "wf_oct at OctTypes.v 696-711 has these conjuncts.",
-      "evidence": []
-    },
-    {
-      "id": "C31",
-      "verdict": "upheld",
-      "note": "wf_oct asks rel membership for each stored pair, not that each relation edge has a diamond, and only map well-formedness of os_deps.",
-      "evidence": []
-    },
-    {
-      "id": "C32",
-      "verdict": "upheld",
-      "note": "OctTypes.v 272-276 and 372-375 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C33",
-      "verdict": "upheld",
-      "note": "wf_oct_ext at OctCexp.v 2709-2730 as stated (wf_oct_vdep, omz_covered_in_rev).",
-      "evidence": []
-    },
-    {
-      "id": "C34",
-      "verdict": "upheld",
-      "note": "Only oct_ext_top_wf (2732) and oct_ext_empty_wf (2738) conclude wf_oct_ext; no statement takes it as premise; the other extended-state statements conclude wf_oct or gamma_oct_int of oes_core.",
-      "evidence": []
-    },
-    {
-      "id": "C35",
-      "verdict": "upheld",
-      "note": "wf_oct_hc_hooks at OctTypes.v 628-646; oct_hc_default_wf at 648-652 is not among the Print Assumptions lines.",
-      "evidence": []
-    },
-    {
-      "id": "C36",
-      "verdict": "upheld",
-      "note": "Extract.v 98-136 and 267-301 audit these wf statements and their _hc forms; oct_add_diamond_nosat_wf and oct_add_diamond_nosat_hc_wf are audited too (107, 273) and are not in the list. oct_add_diamond_wf at OctLattice.v 1833-1836 concludes for OVal only.",
-      "evidence": []
-    },
-    {
-      "id": "C37",
-      "verdict": "upheld",
-      "note": "OctTransfer.v 990-992, 1082-1084, 1263-1266 and Extract.v 146-162 (assume_rel, assume_cmp, reduce and the five assignments).",
-      "evidence": []
-    },
-    {
-      "id": "C38",
-      "verdict": "upheld",
-      "note": "OctLattice.v 1276-1277, OctTransfer.v 1731-1732, OctLattice.v 1833-1836, OctTransfer.v 2105-2107 and 2254-2257 take these premises.",
-      "evidence": []
-    },
-    {
-      "id": "C39",
-      "verdict": "upheld",
-      "note": "omz_wf 287-291; omz_of_list_hc_wf 423-424, omz_join_hc_wf 447-449, omz_join_wf 473-474, omz_narrow_hc_wf 514-516.",
-      "evidence": []
-    },
-    {
-      "id": "C40",
-      "verdict": "upheld",
-      "note": "Extract.v 530-667 names 137 OctApi.api_* identifiers; OctApi.v 20-544 are one-line aliases; 19 OctApi theorems at 550-685 restate aliases. Counting statement texts, 71 of the 299 audited statements mention an api_ alias: the 19 OctApi ones, 51 bridge statements and 1 in NegativeWitnesses; the bridge ones are new statements rather than restatements.",
-      "evidence": []
-    },
-    {
-      "id": "C41",
-      "verdict": "upheld",
-      "note": "Header 13-21 counts 71+39+25+14+17+54+8 = 228; the block at 266-337 holds 71 further lines; 299 in all.",
-      "evidence": []
-    },
-    {
-      "id": "C42",
-      "verdict": "upheld",
-      "note": "make_pair_wf, make_pair_spec and make_pair_none_iff at OctTypes.v 131-160; none appears in Extract.v.",
-      "evidence": []
-    },
-    {
-      "id": "C43",
-      "verdict": "upheld",
-      "note": "ov_top_sound_int 834-835, ov_top_sound 930-931, ov_top_sound_rel 938-940 (same cval kind premise).",
-      "evidence": []
-    },
-    {
-      "id": "C44",
-      "verdict": "upheld",
-      "note": "api_ov_is_top and api_ov_kind at OctApi.v 26-30; no Print Assumptions line names ov_is_top or ov_kind statements.",
-      "evidence": []
-    },
-    {
-      "id": "C45",
-      "verdict": "upheld",
-      "note": "ov_singleton_int_sound and ov_range_int_sound are iff statements at OctDiamond.v 917-923; ov_range_int_wf requires mn <= mx at 819-824.",
-      "evidence": []
-    },
-    {
-      "id": "C46",
-      "verdict": "upheld",
-      "note": "ov_singleton_float_wf at 827 and ov_singleton_float_sound at 947-948.",
-      "evidence": []
-    },
-    {
-      "id": "C47",
-      "verdict": "upheld",
-      "note": "Statements at 838-841 and 953-966 conclude from a true answer only.",
-      "evidence": []
-    },
-    {
-      "id": "C48",
-      "verdict": "upheld",
-      "note": "ov_join_wf 754-755, ov_join_sound_int 847-851, general and relational forms 992-1010 with ov_kind v1 = ov_kind v2.",
-      "evidence": []
-    },
-    {
-      "id": "C49",
-      "verdict": "upheld",
-      "note": "ov_narrow_wf 764-766 for an OVal result, ov_narrow_sound_int 856-861, ov_narrow_sound and _rel 1064-1081 with no kind premise.",
-      "evidence": []
-    },
-    {
-      "id": "C50",
-      "verdict": "upheld",
-      "note": "ov_widen_wf 775-776, _sound_int 868-872, general forms 1096-1113 with a same-kind premise; no termination statement.",
-      "evidence": []
-    },
-    {
-      "id": "C51",
-      "verdict": "upheld",
-      "note": "ov_neg_wf 785-786, ov_neg_sound_int 877-880, ov_neg_sound_rel 1151-1155; OctDiamond has no non-relational float statement. The bridge has one: compcert_float_neg_interval_sound (OctCompCertBridge.v 867-876, audited at Extract.v 240) states containment of api_ov_neg on a stored float interval.",
-      "evidence": []
-    },
-    {
-      "id": "C52",
-      "verdict": "upheld",
-      "note": "The OctDiamond statements on ov_add/ov_sub are the four listed. Float addition and subtraction are also constrained by the audited diamond_from_intervals_sound, since diamond_from_intervals is mk_diamond (ov_add v1 v2) (ov_sub v1 v2) (OctDiamond.v 164-165, 1650-1656), and by its bridge form compcert_float_diamond_from_intervals_sound (Extract.v 235); these are proved by applying ov_apply_sound, which agrees with the claim. The bridge statement compcert_float_add_interval_sound is about FvalApi.add, not ov_add.",
-      "evidence": []
-    },
-    {
-      "id": "C53",
-      "verdict": "upheld",
-      "note": "ov_apply_wf 813-814, ov_apply_sound_int 905-910, ov_apply_sound 1168-1174 with a same-kind premise.",
-      "evidence": []
-    },
-    {
-      "id": "C54",
-      "verdict": "upheld",
-      "note": "Statements at 1203-1209, 1308-1309, 1417-1418, 1556-1558 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C55",
-      "verdict": "upheld",
-      "note": "diamond_is_top 134-135; no audited statement names it.",
-      "evidence": []
-    },
-    {
-      "id": "C56",
-      "verdict": "upheld",
-      "note": "diamond_make_wf 1212-1213, _sound_int 1423-1425, _sound 1563-1565.",
-      "evidence": []
-    },
-    {
-      "id": "C57",
-      "verdict": "upheld",
-      "note": "Statements at 1219-1220, 1312-1316, 1431-1436, 1574-1578.",
-      "evidence": []
-    },
-    {
-      "id": "C58",
-      "verdict": "upheld",
-      "note": "diamond_neg_wf 1227-1228, diamond_neg_sound_int 1445-1448; bridge compcert_float_diamond_neg_sound at OctCompCertBridge.v 775-780 covers diamonds of CompCert doubles.",
-      "evidence": []
-    },
-    {
-      "id": "C59",
-      "verdict": "upheld",
-      "note": "Statements at 1324-1329, 1456-1461, 1592-1597 conclude from true only.",
-      "evidence": []
-    },
-    {
-      "id": "C60",
-      "verdict": "upheld",
-      "note": "Statements at the cited lines; general forms 1606-1611 and 1635-1640 take diamond_kind d1 = diamond_kind d2.",
-      "evidence": []
-    },
-    {
-      "id": "C61",
-      "verdict": "upheld",
-      "note": "Statements at 1243-1245, 1350-1357, 1621-1626.",
-      "evidence": []
-    },
-    {
-      "id": "C62",
-      "verdict": "upheld",
-      "note": "Statements at 1269-1270, 1377-1381, 1650-1656 (ov_kind v1 = ov_kind v2).",
-      "evidence": []
-    },
-    {
-      "id": "C63",
-      "verdict": "upheld",
-      "note": "Statements at 1277-1280, 1387-1394, 1662-1667.",
-      "evidence": []
-    },
-    {
-      "id": "C64",
-      "verdict": "upheld",
-      "note": "oct_top_wf 1232, oct_top_sound 1238, oct_top_sound_discrete 3651, no premise.",
-      "evidence": []
-    },
-    {
-      "id": "C65",
-      "verdict": "upheld",
-      "note": "OctApi.v 109-125 aliases; no audited statement names them (oct_related_diamonds_aux_spec exists but is not audited).",
-      "evidence": []
-    },
-    {
-      "id": "C66",
-      "verdict": "upheld",
-      "note": "oct_set_interval_hc_wf/oct_set_interval_wf need wf_oct_val ov (1276-1277); oct_set_interval_hc_sound 1282-1286 and the plain form need gamma_oct_val ov (e v); no discrete form is audited.",
-      "evidence": []
-    },
-    {
-      "id": "C67",
-      "verdict": "upheld",
-      "note": "Statements at 1306-1388 as stated; the _sound_int premises are covered by the _sound form, which has no kind premise.",
-      "evidence": []
-    },
-    {
-      "id": "C68",
-      "verdict": "upheld",
-      "note": "oct_set_deps_wf and oct_set_deps_sound (iff) at 1393-1420; only oct_set_deps_hc_wf is audited for the _hc form (Extract.v 272).",
-      "evidence": []
-    },
-    {
-      "id": "C69",
-      "verdict": "upheld",
-      "note": "oct_add_diamond_hc_wf/oct_add_diamond_wf conclude for OVal with wf_diamond d (1833-1836); _sound_int 1841-1846 and 1891-1896 take int_only_oct and IvalSpec.wf a, s and conclude gamma_oct; _sound 1901-1905 and 1943-1947 take wf_diamond d; nosat forms audited at Extract.v 107-109.",
-      "evidence": []
-    },
-    {
-      "id": "C70",
-      "verdict": "upheld",
-      "note": "oct_add statements at 1952-2015 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C71",
-      "verdict": "upheld",
-      "note": "Statements at 2098-2162 and 3654-3685; the discrete form takes int_only_oct of both states (3654-3658).",
-      "evidence": []
-    },
-    {
-      "id": "C72",
-      "verdict": "upheld",
-      "note": "oct_join statements at 2659-2821 as stated; _sound_int takes int_only_oct of both.",
-      "evidence": []
-    },
-    {
-      "id": "C73",
-      "verdict": "upheld",
-      "note": "oct_widen statements at 2675-2954; no stabilisation statement.",
-      "evidence": []
-    },
-    {
-      "id": "C74",
-      "verdict": "upheld",
-      "note": "oct_narrow statements at 3059-3274 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C75",
-      "verdict": "upheld",
-      "note": "oct_forget_var statements 3431-3458 and discrete 3690-3709 without int_only_oct.",
-      "evidence": []
-    },
-    {
-      "id": "C76",
-      "verdict": "upheld",
-      "note": "oct_kill_zone_sound 3566-3570: e' must agree with e on each variable whose dependency set lacks z; discrete form 3714-3733.",
-      "evidence": []
-    },
-    {
-      "id": "C77",
-      "verdict": "upheld",
-      "note": "oct_kill_zones statements 3573-3625 on gamma_oct; no discrete form is audited.",
-      "evidence": []
-    },
-    {
-      "id": "C78",
-      "verdict": "upheld",
-      "note": "OctTransfer.v 990-992, 1032-1035, 1082-1084, 1123-1126 and OctApi.v 550-557 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C79",
-      "verdict": "upheld",
-      "note": "oct_eval_cmp returns oct_truth, so no wf statement applies; 1176-1180 as stated; bridge statements at OctCompCertBridge.v 810-815 and 1115-1121 cover VKFloat on CompCert doubles.",
-      "evidence": []
-    },
-    {
-      "id": "C80",
-      "verdict": "upheld",
-      "note": "OctTransfer.v 1263-1266 and 1322-1325 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C81",
-      "verdict": "upheld",
-      "note": "oct_assume_rel_hc_wf 1436-1439, _hc_sound_discrete 1472-1477, plain 1464-1467 and 1516-1520 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C82",
-      "verdict": "upheld",
-      "note": "oct_assume_cmp statements 1525-1559 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C83",
-      "verdict": "upheld",
-      "note": "oct_reduce_from_intervals statements 1585-1603 and 1647-1668 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C84",
-      "verdict": "upheld",
-      "note": "oct_assign_unknown statements 1677-1718: discrete and general forms with no int_only_oct premise and any value z or c.",
-      "evidence": []
-    },
-    {
-      "id": "C85",
-      "verdict": "upheld",
-      "note": "oct_assign_const statements 1723-1780; the discrete forms (1737-1741, 1752-1756) take OVInt t and IvalSpec.gamma t z, no int_only_oct and no IvalSpec.wf t.",
-      "evidence": []
-    },
-    {
-      "id": "C86",
-      "verdict": "upheld",
-      "note": "Statements 2223-2270 and 2328-2335 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C87",
-      "verdict": "upheld",
-      "note": "Statements 2064-2118 and 2213-2218 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C88",
-      "verdict": "upheld",
-      "note": "Statements 2357-2402 and 2446-2454 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C89",
-      "verdict": "upheld",
-      "note": "OctCexp.v 22-39 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C90",
-      "verdict": "upheld",
-      "note": "omz_bottom and omz_top at OctCexp.v 51-52; no audited statement names them.",
-      "evidence": []
-    },
-    {
-      "id": "C91",
-      "verdict": "upheld",
-      "note": "omz_join_hc_wf 447-449, omz_join_wf 473-474, omz_join_hc_sound 479-483, omz_join_sound 506-509.",
-      "evidence": []
-    },
-    {
-      "id": "C92",
-      "verdict": "upheld",
-      "note": "Only omz_narrow_hc_wf (514-516) is audited; omz_narrow at 245-246 has none; no membership statement exists.",
-      "evidence": []
-    },
-    {
-      "id": "C93",
-      "verdict": "upheld",
-      "note": "omz_intersects_hc_sound 712-717 and omz_intersects_sound 733-737 conclude true from a common member; nothing about a true answer.",
-      "evidence": []
-    },
-    {
-      "id": "C94",
-      "verdict": "upheld",
-      "note": "omz_is_included_hc and omz_is_included at 270-279; no statement names them.",
-      "evidence": []
-    },
-    {
-      "id": "C95",
-      "verdict": "upheld",
-      "note": "Only omz_of_list_hc_wf (423-424) is audited.",
-      "evidence": []
-    },
-    {
-      "id": "C96",
-      "verdict": "upheld",
-      "note": "oct_ext_top_wf 2732 and oct_ext_empty_wf 2738; no concretisation of oct_ext_state is defined in the stage.",
-      "evidence": []
-    },
-    {
-      "id": "C97",
-      "verdict": "upheld",
-      "note": "Statements at 2744-2779 and 2816-2819 conclude wf_oct of oes_core only; oct_ext_join/widen/narrow at 929-960 are named by no audited statement.",
-      "evidence": []
-    },
-    {
-      "id": "C98",
-      "verdict": "upheld",
-      "note": "No Print Assumptions line names these operations; oct_ext_remove_var_hc_core_wf/_sound (2452-2466) and oct_ext_kill_mzone_hc_core_wf/_sound (2642-2657) are lemmas absent from Extract.v.",
-      "evidence": []
-    },
-    {
-      "id": "C99",
-      "verdict": "upheld",
-      "note": "oct_rewrite_exp_sound 1889-1891 and the OctApi re-export 623-625.",
-      "evidence": []
-    },
-    {
-      "id": "C100",
-      "verdict": "upheld",
-      "note": "oct_rewrite_binop_sound 2015-2019 is audited (Extract.v 173); OctApi has no re-export.",
-      "evidence": []
-    },
-    {
-      "id": "C101",
-      "verdict": "upheld",
-      "note": "oct_make_octagons_sound 2093-2102 and OctApi 628-637.",
-      "evidence": []
-    },
-    {
-      "id": "C102",
-      "verdict": "upheld",
-      "note": "oct_eval_cexp_sound 2273-2277 and OctApi 640-644 as stated.",
-      "evidence": []
-    },
-    {
-      "id": "C103",
-      "verdict": "upheld",
-      "note": "The guard statements 2502-2513 and 2571-2581 hold for every new_v and need no int_only_oct; the branch 1630-1685 has no statement.",
-      "evidence": []
-    },
-    {
-      "id": "C104",
-      "verdict": "upheld",
-      "note": "oct_finalize_recursive_hc_wf/_wf (2670-2684) for any flag; intra soundness 2689-2703 for true only; the false branch 1722-1724 has none.",
-      "evidence": []
-    },
-    {
-      "id": "C105",
-      "verdict": "upheld",
-      "note": "OctApi.v 312-341: api_mk_oct_hc_hooks applies mk_oct_hc_hooks to its 18 arguments; no wf_oct_hc_hooks statement for it.",
-      "evidence": []
-    },
-    {
-      "id": "C106",
-      "verdict": "upheld",
-      "note": "Lemmas at OctTypes.v 444, 459, 501; not audited.",
-      "evidence": []
-    },
-    {
-      "id": "C107",
-      "verdict": "upheld",
-      "note": "omz_eqb_fast 523-531 and OctApi 352-358 take the equalities as arguments; no statement.",
-      "evidence": []
-    },
-    {
-      "id": "C108",
-      "verdict": "upheld",
-      "note": "Lemmas at OctTypes.v 754 and 776; not audited.",
-      "evidence": []
-    },
-    {
-      "id": "C109",
-      "verdict": "upheld",
-      "note": "OctApi.v 366-376 aliases HptSet functions; 543-544 aliases vdeps_list_find (OctCexp.v 759); no statement in the stage.",
-      "evidence": []
-    },
-    {
-      "id": "C110",
-      "verdict": "upheld",
-      "note": "A scan of every theorem whose name or statement involves hooks found none without wf_oct_hc_hooks; Extract.v 6-8 imports HptmapVerified, IvalVerified and FvalVerified modules.",
-      "evidence": []
-    },
-    {
-      "id": "C111",
-      "verdict": "upheld",
-      "note": "Premises read at OctTransfer.v 2446-2454, OctDiamond.v 822-824, OctCexp.v 1789-1803, OctLattice.v 3566-3570.",
-      "evidence": []
-    },
-    {
-      "id": "C112",
-      "verdict": "upheld",
-      "note": "OctCompCertBridge.v 160-165 requires the signed sum in range, 254-259 requires e x <> min_signed, 175-179 concludes after IvalArith.cast 32.",
-      "evidence": []
-    },
-    {
-      "id": "C113",
-      "verdict": "upheld",
-      "note": "OctApi.v 148-149; oct_join_hc at OctLattice.v 1139-1147 merges Patricia trees with its own helper structure; upstream join 1314-1347.",
-      "evidence": []
-    },
-    {
-      "id": "C114",
-      "verdict": "upheld",
-      "note": "NegativeWitnesses.v 77-88, spec 92-103, refutation 161-185 using the first conjunct; upstream sub_delta at 1749 precedes the intersection test at 1753; OctCexp.v 1626-1629 carries the Issue #9 comment. The stage README describes the fixed model as invalidating via oct_kill_zones (README.md:89), while the source forgets x with api_oct_assign_unknown (NegativeWitnesses.v 83-88).",
-      "evidence": []
-    },
-    {
-      "id": "C115",
-      "verdict": "upheld",
-      "note": "Models at 234-242, witness 259-262, refutation 272-298 and fixed theorems 301-320; upstream MinusPP case at 446-449. The fixed theorem is api_oct_assume_rel_sound_discrete applied to the spec premise e p - e q = k * elem_size, and its proof discards the premise elem_size > 0 (305).",
-      "evidence": []
-    },
-    {
-      "id": "C116",
-      "verdict": "upheld",
-      "note": "Models 330-341, spec 344-357, refutation using the second conjunct 369-376; upstream comparison branch at 520-529 lists Lt, Gt, Le, Ge, Eq only.",
-      "evidence": []
-    },
-    {
-      "id": "C117",
-      "verdict": "upheld",
-      "note": "The models are built from api_ functions in NegativeWitnesses.v; diff_probe.ml calls run_framac_eva_octagon at 1451, 1493 and 1529, one C program each.",
-      "evidence": []
-    },
-    {
-      "id": "C118",
-      "verdict": "upheld",
-      "note": "OctTypes.v 126-129 and OctLattice.v 996-997; upstream assertion at 173. The two differ only on x = y, an input upstream rejects by assertion; its callers exclude it (rewrite_binop tests Variable.equal at 405, saturate removes x at 1440), so no further difference was found.",
-      "evidence": []
-    },
-    {
-      "id": "C119",
-      "verdict": "upheld",
-      "note": "Read both: ov_widen passes hints to IvalLattice.widen (OctDiamond.v 64-70); upstream State.widen binds _hints and never uses it (1349), Arith.widen = Ival.widen (203) is called without hint in Diamond.widen (590-591) and Intervals.widen (804). The results differ on non-empty hints: see the fidelity finding.",
-      "evidence": []
-    },
-    {
-      "id": "C120",
-      "verdict": "upheld",
-      "note": "Description holds (OctDiamond.v 167-175, OctLattice.v 972-991, upstream 1413-1435, 1446-1449). No differing input was found: upstream add_octagon saturates with a relation whose other component is top, so the narrow in transitive_relation always has a top side, and Octagons.add (680-684) returns Bottom when a later narrow is empty. Not recorded as a finding.",
-      "evidence": []
-    },
-    {
-      "id": "C121",
-      "verdict": "upheld",
-      "note": "Description holds (OctLattice.v 994-1012; upstream saturate 1437-1453 and add_octagon 1456-1474, which removes the other variable at 1440 and adds the octagon after both passes). A differing output was not constructed; noted only.",
-      "evidence": []
-    },
-    {
-      "id": "C122",
-      "verdict": "upheld",
-      "note": "Read both: oct_add_diamond_nosat_hc returns the state for a top diamond or for a stored diamond that hc_val_eq_diam reports equal (927-938), the latter being a fast path; it has no interval-redundancy test. upstream add_octagon tests is_redundant (1220-1230, 1457) and the saturation add_diamond tests is_redundant_diamond (1401-1403). oct_is_redundant in oct_ext_add_rel_hc (OctCexp.v 1027-1046) matches upstream is_redundant. The difference is a fidelity finding.",
-      "evidence": []
-    },
-    {
-      "id": "C123",
-      "verdict": "upheld",
-      "note": "Description holds (OctLattice.v 1196-1206, OctCexp.v 962-972, upstream 1493-1495, 1030-1032). Upstream's check function verifies that every variable with an octagon or interval has a dependency entry (1176-1216), so the None branch should only meet absent variables, where removing is also a no-op; no differing input was found.",
-      "evidence": []
-    },
-    {
-      "id": "C124",
-      "verdict": "upheld",
-      "note": "Description holds (OctLattice.v 1141-1145, 1155-1158, 1180-1185; upstream 1335-1339, 1374-1378, 1390). Relations are an index of neighbours; upstream saturation skips a neighbour without a diamond (Not_found at 1450-1451), so no difference in stored octagons or intervals was found.",
-      "evidence": []
-    },
-    {
-      "id": "C125",
-      "verdict": "upheld",
-      "note": "Read both: oct_assign_self_shift_hc sets the interval of x to +/- vx - delta when kinds agree and removes it otherwise (OctTransfer.v 908-920); upstream sub_delta removes the interval (1531-1533) and shifts non-top components (1549-1556), which for a top component gives the same top in the model. The interval difference is a fidelity finding.",
-      "evidence": []
-    },
-    {
-      "id": "C126",
-      "verdict": "upheld",
-      "note": "OctTransfer.v 639-680 narrows with interval arithmetic when both intervals are stored, has no overflow test; upstream default at 501, top test 507, narrow 516, may_overflow 517-518; oct_eval_cexp tests top (1521) and overflow (1531). oct_eval_add has no direct upstream counterpart, so no fidelity finding.",
-      "evidence": []
-    },
-    {
-      "id": "C127",
-      "verdict": "upheld",
-      "note": "ov_narrow_or_left at 605-609 returns v1 on OBot, and oct_eval_add/sub return oct_val; upstream extract_expr returns Bottom at 1619-1620. oct_eval_cexp does return Some OBot (1519, 1529, 1556).",
-      "evidence": []
-    },
-    {
-      "id": "C128",
-      "verdict": "upheld",
-      "note": "Read both; the behaviours differ, see the fidelity finding (input: intervals x in [0,1], y in [5,6], no diamond, x < y).",
-      "evidence": []
-    },
-    {
-      "id": "C129",
-      "verdict": "upheld",
-      "note": "OctTransfer.v 704-710; upstream guard at 520-521. oct_eval_cexp returns None for a comparison whose first operand is not integer or pointer (OctCexp.v 1536), so the float path is reached only through api_oct_eval_cmp directly.",
-      "evidence": []
-    },
-    {
-      "id": "C130",
-      "verdict": "upheld",
-      "note": "OctDiamond.v 78-96; upstream 215-222 uses Fval.add/sub Fval.Real. The stage records the resulting precision difference (TCB_AUDIT.md 131-132), so it is not a fidelity finding.",
-      "evidence": []
-    },
-    {
-      "id": "C131",
-      "verdict": "upheld",
-      "note": "OctTransfer.v 816-841 narrows neighbour intervals in the state; upstream reduce_further 1625-1657 returns (expression, value) pairs. The interfaces differ, so outputs are not directly comparable; noted only.",
-      "evidence": []
-    },
-    {
-      "id": "C132",
-      "verdict": "upheld",
-      "note": "OctCexp.v 1435-1445 and 1343-1346 as stated; upstream make_octagons accepts PlusPI/MinusPI at 447, rewrite scales v2 on the left path (364-367) and has no pointer test on the right path (375-381). NegativeWitnesses has no witness for this case.",
-      "evidence": []
-    },
-    {
-      "id": "C133",
-      "verdict": "upheld",
-      "note": "OctCexp.v 1698-1699 comment, definition 1715-1724; upstream finalize_call 1828-1833 ignores _recursion.",
-      "evidence": []
-    },
-    {
-      "id": "C134",
-      "verdict": "imprecise",
-      "note": "oct_ext_reuse_hc (OctCexp.v 1165-1187) has no intraprocedural branch and returns a conflict flag. Upstream reuse returns previous_output when intraprocedural (1922-1925); otherwise it calls interprocedural_reuse, which merges intervals and dependencies and adds each previous diamond, and reports a failure and keeps the accumulator only for a diamond whose addition yields Bottom (1904-1913). The digest's 'otherwise reports a failure and drops the relation' reads as unconditional.",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/octagons.ml:1884-1920",
-        "upstream:plugins/eva/src/domains/octagons.ml:1904-1913",
-        "upstream:plugins/eva/src/domains/octagons.ml:1922-1927"
-      ]
-    },
-    {
-      "id": "C135",
-      "verdict": "upheld",
-      "note": "OctCexp.v 1055-1063 and 899-903; upstream kill 1659-1666 and top/empty 1294-1306.",
-      "evidence": []
-    },
-    {
-      "id": "C136",
-      "verdict": "imprecise",
-      "note": "The key-level shapes match: join intersects keys (vdeps_inter_hc, OctCexp.v 802-808; VariableToDeps.join is inter with Deps.join, 839-845) and narrow unites keys. On a key present in both states the narrow differs: vdeps_union_hc combines the two zones with omz_join (OctCexp.v 791-797, used at 952), while upstream VariableToDeps.narrow decides with Deps.narrow (831-837), i.e. Memory_zone.narrow of data and indirect (deps.ml 115-118). See the fidelity finding.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:791-797",
-        "octagons-verified/rocq/OctCexp.v:946-957",
-        "upstream:plugins/eva/src/domains/octagons.ml:831-837",
-        "upstream:plugins/eva/src/types/deps.ml:115-118",
-        "upstream:plugins/eva/src/domains/octagons.ml:1084-1085"
-      ]
-    },
-    {
-      "id": "C137",
-      "verdict": "upheld",
-      "note": "merge_itvs_join_like_hc and oct_ov_comb_opt drop a top result (OctLattice.v 1118-1130); upstream Intervals.join and widen drop top (793-807).",
-      "evidence": []
-    },
-    {
-      "id": "C138",
-      "verdict": "upheld",
-      "note": "Premises read at the cited lines. int_only_oct of a result is not concluded, but by the definitions (see C22) it follows from the concluded gamma_oct_int of that result, so chaining discrete statements is not blocked; oct_add_int_only (489-496) is not audited.",
-      "evidence": []
-    },
-    {
-      "id": "C139",
-      "verdict": "upheld",
-      "note": "OctTypes.v 592-596 comment and 648-652 lemma; no other hooks are proved well-formed.",
-      "evidence": []
-    },
-    {
-      "id": "C140",
-      "verdict": "upheld",
-      "note": "OctCexp.v 1766-1814; no definition in the stage refers to Eva's evaluation.",
-      "evidence": []
-    },
-    {
-      "id": "C141",
-      "verdict": "upheld",
-      "note": "oct_kill_zone_sound premise at 3566-3570; oct_set_deps_hc 915-925 stores the given list.",
-      "evidence": []
-    },
-    {
-      "id": "C142",
-      "verdict": "upheld",
-      "note": "oct_eval_add_sound_discrete 1032-1035 is over Z; z_cast at 2446-2454; bridge wrap form 175-179.",
-      "evidence": []
-    },
-    {
-      "id": "C143",
-      "verdict": "upheld",
-      "note": "oct_assign_cexp_self_indirect_guard_sound updates only lhs_var (2571-2581); the removal of other variables at 1600-1625 is not described by any audited statement.",
-      "evidence": []
-    },
-    {
-      "id": "C144",
-      "verdict": "upheld",
-      "note": "OctCexp.v 2700-2703: same e before and after; the statement holds for any subst and any post.",
-      "evidence": []
-    },
-    {
-      "id": "C145",
-      "verdict": "upheld",
-      "note": "Extract.v 346-366, 368-407, 408-481, Pos.sub clamp at 424, N.sub clamp at 444, Init.Nat.add at 453.",
-      "evidence": []
-    },
-    {
-      "id": "C146",
-      "verdict": "upheld",
-      "note": "Extract.v 482-528 as stated (finite constructor and match at 486-487). A search of rocq/extracted/octagons_core_rocq.ml finds no 'assert false' and no 'Obj.magic', which agrees with the OctApi header 9-14.",
-      "evidence": []
-    },
-    {
-      "id": "C147",
-      "verdict": "upheld",
-      "note": "diff_probe.ml 11 and the signature 31-107 list 57 operations; the FC module 298-436 calls only Ival, Int_interval and Fval and composes the diamond operations itself (413-435); check_fc is called with ~wf:true ~sound:true for the state operations (1141, 1150, 1237, 1243). See the limitation finding on what the precision counts mean.",
-      "evidence": []
-    },
-    {
-      "id": "C148",
-      "verdict": "upheld",
-      "note": "Every audited statement names Rocq definitions only (Extract.v 25-337); the RNe specification at NegativeWitnesses.v 344-357 is the only precision statement found; no extended-state concretisation.",
-      "evidence": []
-    }
-  ],
-  "findings": [
-    {
-      "id": "F1",
-      "kind": "spec_gap",
-      "summary": "oct_assign_cexp (and its _hc form) has an audited statement only for the branch where lhs_data intersects lhs_indirect. The main branch (self-shift or reset of lhs_var, then the octagons from the rewritten assignment) has none, and the guard statement updates only lhs_var in the environment, so the removal of other variables whose dependencies the write touches is not described.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:1630-1685",
-        "octagons-verified/rocq/OctCexp.v:1600-1625",
-        "octagons-verified/rocq/OctCexp.v:2571-2581",
-        "octagons-verified/rocq/Extract.v:176"
-      ],
-      "claims": [
-        "C103",
-        "C143"
-      ]
-    },
-    {
-      "id": "F2",
-      "kind": "spec_gap",
-      "summary": "oct_finalize_recursive_intra_sound concludes gamma_oct_int of the result for the same environment as pre, for any subst and any post: a function returning pre unchanged would satisfy it. No statement says that the result contains the environments after the call, that the zone killed covers post's modified zone, or that the Issue #32 substitution is needed; the non-intraprocedural branch has no concretisation statement.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:2689-2703",
-        "octagons-verified/rocq/OctCexp.v:1715-1724",
-        "octagons-verified/rocq/OctCexp.v:1698-1699"
-      ],
-      "claims": [
-        "C104",
-        "C133",
-        "C144"
-      ]
-    },
-    {
-      "id": "F3",
-      "kind": "spec_gap",
-      "summary": "The extended state has no concretisation; wf_oct_ext is concluded only of oct_ext_top and oct_ext_empty and is the premise of no statement. oct_ext_kill_mzone_hc, oct_ext_kill_varinfos_hc and the assignment find the variables to remove through the reverse index (rev_candidates_for_shape over oes_rev and oes_top_deps); nothing proves that this index stays complete after any operation, and no audited statement says the kill removes every variable whose dependency zone meets the written zone.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:2720-2738",
-        "octagons-verified/rocq/OctCexp.v:905-909",
-        "octagons-verified/rocq/OctCexp.v:1055-1078",
-        "octagons-verified/rocq/OctCexp.v:1609-1625",
-        "octagons-verified/rocq/Extract.v:325-331"
-      ],
-      "claims": [
-        "C34",
-        "C96",
-        "C97",
-        "C98"
-      ]
-    },
-    {
-      "id": "F4",
-      "kind": "spec_gap",
-      "summary": "oct_cexp_eval_int is a relation over Z in which only the arithmetic case requires the first operand to have kind VKInt: float-typed constants, lvalues, negations and casts receive integer semantics, and float PlusA/MinusA nodes have none. oct_eval_cexp takes the kind from the first operand's type and computes float results for PlusA/MinusA (1514-1534), and oct_rewrite_exp and oct_make_octagons process float nodes. oct_rewrite_exp_sound, oct_make_octagons_sound and oct_eval_cexp_sound therefore say nothing about the float behaviour of these functions.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:1766-1814",
-        "octagons-verified/rocq/OctCexp.v:1782",
-        "octagons-verified/rocq/OctCexp.v:1514-1534",
-        "octagons-verified/rocq/OctCexp.v:2273-2277"
-      ],
-      "claims": [
-        "C27",
-        "C99",
-        "C101",
-        "C102"
-      ]
-    },
-    {
-      "id": "F5",
-      "kind": "spec_gap",
-      "summary": "omz_narrow (and omz_narrow_hc), omz_is_included (and _hc) and omz_of_list have no statement on zone membership; only well-formedness of omz_narrow_hc and omz_of_list_hc is audited.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:229-246",
-        "octagons-verified/rocq/OctCexp.v:270-279",
-        "octagons-verified/rocq/OctCexp.v:194-213",
-        "octagons-verified/rocq/OctCexp.v:423-424",
-        "octagons-verified/rocq/OctCexp.v:514-516"
-      ],
-      "claims": [
-        "C92",
-        "C94",
-        "C95"
-      ]
-    },
-    {
-      "id": "F6",
-      "kind": "fidelity",
-      "summary": "Widening differs from upstream on two inputs. (a) The model applies the caller's hints as thresholds (ov_widen passes them to IvalLattice.widen, oct_widen_hc threads them), while upstream State.widen ignores its hints and Diamond.widen and Intervals.widen call Ival.widen without hint and size, so the threshold set is empty: with hints [1000], x in [0,100] then [0,200], the model gives [0,1000] and upstream [0,+inf). (b) Upstream Ival.widen returns its second argument when the first has at most one element; IvalLattice.widen tests only equality: with empty hints, {0} then [0,1], the model gives [0,+inf) and upstream {0;1}. TCB_AUDIT.md reports ov_widen cases where Frama-C is tighter without naming a cause, and the harness reference passes the hints to Int_interval.widen, so neither difference is recorded.",
-      "evidence": [
-        "octagons-verified/rocq/OctDiamond.v:64-70",
-        "octagons-verified/rocq/OctLattice.v:1152-1161",
-        "upstream:plugins/eva/src/domains/octagons.ml:1349",
-        "upstream:plugins/eva/src/domains/octagons.ml:203",
-        "upstream:plugins/eva/src/domains/octagons.ml:590-591",
-        "upstream:plugins/eva/src/domains/octagons.ml:804",
-        "upstream:src/kernel/services/abstract_interp/ival.ml:286-287",
-        "upstream:src/kernel/services/abstract_interp/ival.ml:302-309",
-        "upstream:src/kernel/services/abstract_interp/int_val.ml:365-372",
-        "upstream:src/kernel/services/abstract_interp/int_interval.ml:318-330",
-        "ival-verified/rocq/IvalLattice.v:471-472",
-        "octagons-verified/diff/diff_probe.ml:373-377",
-        "octagons-verified/TCB_AUDIT.md:130"
-      ],
-      "claims": [
-        "C119"
-      ]
-    },
-    {
-      "id": "F7",
-      "kind": "fidelity",
-      "summary": "The core oct_add/oct_add_diamond and the saturation store octagons that the intervals already imply; upstream add_octagon skips them (is_redundant) and its saturation add_diamond skips redundant diamonds (is_redundant_diamond). Input: intervals x in [0,1] and y in [0,1] stored, add x+y in [0,10]: the model stores the diamond {[0,10], top}, upstream returns the state unchanged. The concretisations agree at that point; the stored states differ, which can change later results after the intervals change. The extended oct_ext_add_rel_hc does test redundancy for the added relation but not for the saturated ones.",
-      "evidence": [
-        "octagons-verified/rocq/OctLattice.v:927-948",
-        "octagons-verified/rocq/OctLattice.v:1018-1020",
-        "octagons-verified/rocq/OctLattice.v:972-992",
-        "upstream:plugins/eva/src/domains/octagons.ml:1220-1230",
-        "upstream:plugins/eva/src/domains/octagons.ml:1401-1404",
-        "upstream:plugins/eva/src/domains/octagons.ml:1456-1459",
-        "octagons-verified/rocq/OctCexp.v:1036-1048"
-      ],
-      "claims": [
-        "C122"
-      ]
-    },
-    {
-      "id": "F8",
-      "kind": "fidelity",
-      "summary": "oct_assign_self_shift keeps a shifted interval for x where upstream sub_delta removes it. Input: x in [0,10] stored, x := x - 1 (neg_x false, delta [1,1]): the model stores x in [-1,9], upstream sub_delta leaves no interval for x. Upstream assign_variable then calls assign_interval (defined at 1712-1727, called at 1752), which, when infer_intervals holds and the assigned value projects to an Ival, stores that projection, top included; oct_assign_cexp_hc replaces the shifted interval only when lhs_val is given, is not top and infer_itvs holds, so with a top or absent lhs_val the model keeps the shifted interval.",
-      "evidence": [
-        "octagons-verified/rocq/OctTransfer.v:908-920",
-        "upstream:plugins/eva/src/domains/octagons.ml:1531-1533",
-        "upstream:plugins/eva/src/domains/octagons.ml:1745-1752",
-        "upstream:plugins/eva/src/domains/octagons.ml:1712-1727",
-        "octagons-verified/rocq/OctCexp.v:1649-1658",
-        "octagons-verified/rocq/OctCexp.v:999-1001"
-      ],
-      "claims": [
-        "C125"
-      ]
-    },
-    {
-      "id": "F9",
-      "kind": "fidelity",
-      "summary": "oct_eval_cexp decides a comparison of two zero-offset integer lvalues from the stored intervals even when no diamond relates them; upstream evaluate_through_octagons uses only the octagons. Input: intervals x in [0,1] and y in [5,6], no diamond, x < y: the model returns Some (OVal 1) through oct_eval_cmp and oct_eval_sub, upstream finds no octagon (Octagons.evaluate gives None), so the evaluation is top and it returns the default (top with all alarms).",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:1539-1550",
-        "octagons-verified/rocq/OctTransfer.v:658-703",
-        "upstream:plugins/eva/src/domains/octagons.ml:520-529",
-        "upstream:plugins/eva/src/domains/octagons.ml:702-715"
-      ],
-      "claims": [
-        "C128"
-      ]
-    },
-    {
-      "id": "F10",
-      "kind": "fidelity",
-      "summary": "Narrowing (and memexec reuse) of the variable dependencies combines the two dependency records of a variable present in both states with omz_join, where upstream VariableToDeps.narrow uses Deps.narrow (Memory_zone.narrow of data and of indirect). Input: variable v registered with data zone {b1} in one state and {b2} in the other: the model keeps {b1, b2}, upstream keeps the narrowed zone; a later kill of b1 removes v in the model and not upstream. The same combination is used by oct_ext_reuse_hc where upstream interprocedural_reuse calls Deps.narrow.",
-      "evidence": [
-        "octagons-verified/rocq/OctCexp.v:791-797",
-        "octagons-verified/rocq/OctCexp.v:946-957",
-        "octagons-verified/rocq/OctCexp.v:1182",
-        "upstream:plugins/eva/src/domains/octagons.ml:831-837",
-        "upstream:plugins/eva/src/domains/octagons.ml:1084-1085",
-        "upstream:plugins/eva/src/domains/octagons.ml:1895",
-        "upstream:plugins/eva/src/types/deps.ml:115-118"
-      ],
-      "claims": [
-        "C136"
-      ]
-    },
-    {
-      "id": "F11",
-      "kind": "limitation",
-      "summary": "The differential harness compares the state operations with no upstream octagon code: the Frama-C track of those operations is recorded with ~wf:true ~sound:true, and compare_exact_prec is called with fc_ok and eq set to true, so every passing model case counts as 'equal'. The diamond operations of the Frama-C reference are compositions written in the harness over Ival/Fval (diamond_transitive returns OBot as the model does; ov_widen passes the hints to Int_interval.widen). Upstream octagons.ml is exercised only through the three C programs. The harness header names Ival/Fval and the C programs as its reference.",
-      "evidence": [
-        "octagons-verified/diff/diff_probe.ml:1-27",
-        "octagons-verified/diff/diff_probe.ml:539-542",
-        "octagons-verified/diff/diff_probe.ml:1139-1142",
-        "octagons-verified/diff/diff_probe.ml:1236-1244",
-        "octagons-verified/diff/diff_probe.ml:373-381",
-        "octagons-verified/diff/diff_probe.ml:413-435",
-        "octagons-verified/diff/diff_probe.ml:1451"
-      ],
-      "claims": [
-        "C147"
-      ]
-    },
-    {
-      "id": "F12",
-      "kind": "limitation",
-      "summary": "The three negative witnesses and their fixes are stated about models assembled in NegativeWitnesses from api_ functions, not about oct_assign_cexp, oct_make_octagons or oct_eval_cexp. fixed_minuspp_scaled_satisfies_spec is api_oct_assume_rel_sound_discrete applied to a specification whose premise is the scaled relation, and its proof discards the premise elem_size > 0. The stage README describes the fixed self-indirect model as invalidating via oct_kill_zones, while the source forgets x with api_oct_assign_unknown.",
-      "evidence": [
-        "octagons-verified/rocq/NegativeWitnesses.v:77-88",
-        "octagons-verified/rocq/NegativeWitnesses.v:234-255",
-        "octagons-verified/rocq/NegativeWitnesses.v:301-307",
-        "octagons-verified/rocq/NegativeWitnesses.v:330-341",
-        "octagons-verified/README.md:89"
-      ],
-      "claims": [
-        "C114",
-        "C115",
-        "C116",
-        "C117"
-      ]
-    },
-    {
-      "id": "F13",
-      "kind": "limitation",
-      "summary": "oct_kill_zone and oct_kill_zones are sound only for environments that agree with e on every variable whose recorded dependency set lacks the zone; the statement states this premise. Nothing in the stage establishes that os_deps is complete: oct_set_deps stores the list it is given, and oct_set_deps_hc has only a well-formedness statement.",
-      "evidence": [
-        "octagons-verified/rocq/OctLattice.v:3566-3570",
-        "octagons-verified/rocq/OctLattice.v:3586-3590",
-        "octagons-verified/rocq/OctLattice.v:915-925",
-        "octagons-verified/rocq/Extract.v:272"
-      ],
-      "claims": [
-        "C68",
-        "C76",
-        "C141"
-      ]
-    },
-    {
-      "id": "F14",
-      "kind": "limitation",
-      "summary": "Extract.v realises the finite constructor of BinarySingleNaN.binary_float and its match function as functions whose body is assert false. The extracted octagons_core_rocq.ml contains no 'assert false', as the OctApi header states, so no extracted code uses them; a change that made extracted code build or match a binary_float would reach them.",
-      "evidence": [
-        "octagons-verified/rocq/Extract.v:482-487",
-        "octagons-verified/rocq/OctApi.v:9-14"
-      ],
-      "claims": [
-        "C146"
-      ]
-    }
-  ],
-  "totals": {
-    "claims": 148,
-    "by_verdict": {
-      "upheld": 146,
-      "refuted": 0,
-      "imprecise": 2,
-      "unverifiable": 0
-    },
-    "findings": 14,
-    "findings_by_kind": {
-      "spec_gap": 5,
-      "vacuity": 0,
-      "fidelity": 5,
-      "limitation": 4,
-      "digest_error": 0
-    }
+ "claims": [
+  {
+   "evidence": [],
+   "id": "C1",
+   "note": "octagons.mli 9-13 declares a Leaf domain over Cvalue.V.t and the value registered; octagons.ml 1936-1946 builds and registers it.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C2",
+   "note": "Each module opens at the cited line of octagons.ml at the commit: Arith 194, Rewriting 263, Diamond 576, Octagons 604, Relations 723, Intervals 764, Deps 954, State 1114, Domain 1571, and each range ends with its module.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C3",
+   "note": "Extract.v 9-11 imports the eight modules named.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C4",
+   "note": "OctTypes.v 15-16 defines var_id and zone_id as Z; upstream type at 76-80 and the id 4 * vid + tag at 87-91; no Rocq definition has these constructors.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C5",
+   "note": "OctTypes.v 116-129: wf_pair is vp_fst < vp_snd, make_pair returns None exactly when x = y (make_pair_none_iff); upstream Pair.make 170-176 asserts the ids differ at 173.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C6",
+   "note": "OctTypes.v 235-237 and 18-28; upstream kind type at 42 and the diamond record of Ival.t at 550-552.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C7",
+   "note": "OctTypes.v 363-367 record d_add/d_sub; upstream record { add; sub } at 550-552.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C8",
+   "note": "oct_state at OctTypes.v 585-590 has os_octs, os_itvs, os_rels, os_deps over the maps at 567-573; upstream State record 1116-1122; oct_ext_state at OctCexp.v 891-897 holds oes_modified, oes_vdeps, oes_rev, oes_top_deps.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C9",
+   "note": "os_deps is a map to sets of zone ids (OctTypes.v 571, dep_find_set 674-681); oct_vdep 517-521; oes_rev and oes_top_deps in OctCexp.v 891-897; upstream VariableToDeps 815-867 and BaseToVariables 869-952.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C10",
+   "note": "bit_ranges at OctTypes.v 475, oct_mzone 511-515, bit_ranges_mem None = True at OctCexp.v 57-61; upstream modified : Memory_zone.t at 1120.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C11",
+   "note": "Upstream environment type at 259 and the env lookup returning (var, ival) at 346-349; oct_cexp nodes carry option oct_val (OctCexp.v 1231-1236), oct_ctyp 1193-1197 has bounds and two flags; no Rocq definition refers to an evaluator.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C12",
+   "note": "Upstream 19, 25, 31; oct_add_diamond_hc takes saturate (OctLattice.v 994-995), oct_join_hc takes infer_itvs (1139), oct_finalize_recursive_hc takes intraprocedural (OctCexp.v 1715-1719), and the three *_cfg_hc wrappers take intra (OctApi.v 748-759).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C13",
+   "note": "OctTypes.v 597-616 has 18 fields; oct_hc_default 618-626 uses the identity for every intern and fun _ _ => false for every fast and value equality; comment at 592-596; upstream Hashcons at 166 and PersistentCache at 656-658.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C14",
+   "note": "check at upstream 1176-1178 is the identity unless debug; mk_variable_builder at 1264; Variable.deps at 67-68; Position.is_local and is_volatile tests at 1784-1787. A search of octagons-verified/rocq/*.v for volatile, is_local and variable_builder finds no match.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C15",
+   "note": "cval at OctTypes.v 305-307 and gamma_oct_val 337-342 as stated; mismatched kinds give False.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C16",
+   "note": "gamma_oct_val_rel 354-361: integer case bounds x+y or x-y, float case uses gamma_float_rel.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C17",
+   "note": "gamma_float_rel 344-352 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C18",
+   "note": "gamma_fval_real 315-335 with flt_le_R/R_le_flt as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C19",
+   "note": "gamma_diamond 377-379 is the conjunction of the OpAdd relation on d_add and the OpSub relation on d_sub.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C20",
+   "note": "gamma_oct 797-801 quantifies over stored entries only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C21",
+   "note": "gamma_oct_int at OctLattice.v 3631-3638 gives False for a stored OVFloat interval; gamma_diamond_int at OctDiamond.v 1295-1300 is False unless both components are OVInt.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C22",
+   "note": "Checked against the definitions: int_only_oct (OctTypes.v 790-792) asks diamond_kind = VKInt and ov_kind = VKInt of stored entries; gamma_oct_int st e forces every stored interval to be OVInt and every stored diamond to have OVInt components, so it implies int_only_oct st. The premise at OctTransfer.v 1032-1035 is therefore implied by the next one, not vacuous. No audited statement states the implication.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C23",
+   "note": "ov_top 260-264; ov_top_sound at OctDiamond.v 930-931; fval_is_top 251-258 asks the NaN flag and both infinite bounds.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C24",
+   "note": "oct_top at OctLattice.v 881-882; oct_top_sound 1238 and oct_top_sound_discrete 3651 have no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C25",
+   "note": "oct_result at OctTypes.v 105-107 and no bottom constant in the stage; ov_narrow at OctDiamond.v 49-62 returns OBot on a kind mismatch.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C26",
+   "note": "OctCexp.v 51-71 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C27",
+   "note": "OctCexp.v 1766-1814 as stated. Further conditions not listed: casts also require oct_ctyp_no_wrap (1810-1814), lvalues require the offset value to contain the offset, and the arithmetic case requires a non-pointer result type and an operand of kind VKInt (1781-1782). No constructor yields a float value.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C28",
+   "note": "OctCexp.v 1757-1762 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C29",
+   "note": "OctCompCertBridge.v 154-158 and 733-747 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C30",
+   "note": "wf_oct at OctTypes.v 696-711 has these conjuncts.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C31",
+   "note": "wf_oct asks rel membership for each stored pair, not that each relation edge has a diamond, and only map well-formedness of os_deps.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C32",
+   "note": "OctTypes.v 272-276 and 372-375 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C33",
+   "note": "wf_oct_ext at OctCexp.v 2709-2730 as stated (wf_oct_vdep, omz_covered_in_rev).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C34",
+   "note": "Only oct_ext_top_wf (2732) and oct_ext_empty_wf (2738) conclude wf_oct_ext; no statement takes it as premise; the other extended-state statements, including the Frama-C-facing fast and cfg wrappers (OctApi.v 718-743, 765-782), conclude wf_oct or gamma_oct_int of oes_core.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C35",
+   "note": "wf_oct_hc_hooks at OctTypes.v 628-646; oct_hc_default_wf at 648-652 is not among the Print Assumptions lines.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C36",
+   "note": "Extract.v 98-136 and 267-301 audit these wf statements and their _hc forms; oct_add_diamond_nosat_wf and oct_add_diamond_nosat_hc_wf are audited too (107, 273) and are not in the list. oct_add_diamond_wf at OctLattice.v 1833-1836 concludes for OVal only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C37",
+   "note": "OctTransfer.v 990-992, 1082-1084, 1263-1266 and Extract.v 146-162 (assume_rel, assume_cmp, reduce and the five assignments).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C38",
+   "note": "OctLattice.v 1276-1277, OctTransfer.v 1731-1732, OctLattice.v 1833-1836, OctTransfer.v 2105-2107 and 2254-2257 take these premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C39",
+   "note": "omz_wf 287-291; omz_of_list_hc_wf 423-424, omz_join_hc_wf 447-449, omz_join_wf 473-474, omz_narrow_hc_wf 514-516.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C40",
+   "note": "Extract.v 548-588 names 40 roots (37 OctApi.api_* plus IvalSpec.make_or_bottom, OctCexp.oct_ctyp_kind, OctCexp.oct_cexp_typ); ExtractDiff.v 217-365 names 148 roots (those 3 plus 145 OctApi.api_*). OctApi.v 20-544 are 137 one-line aliases and 692-759 are 8 Frama-C-facing compositions; 19 OctApi theorems at 550-685 restate aliases and 8 theorems at 695-782 cover the compositions. Counting statement texts, 79 of the 307 audited statements mention an api_ identifier: 19 OctApi restatements, 8 OctApi composition theorems, 51 bridge statements and 1 in NegativeWitnesses.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C41",
+   "note": "Header 13-21 counts 71+39+25+14+17+54+8 = 228; the _hc/extended-state block at 266-337 holds 71 lines and the OctApi compositions block at 339-347 holds 8 lines; 307 Print Assumptions lines in all.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C42",
+   "note": "make_pair_wf, make_pair_spec and make_pair_none_iff at OctTypes.v 131-160; none appears in Extract.v.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C43",
+   "note": "ov_top_sound_int 834-835, ov_top_sound 930-931, ov_top_sound_rel 938-940 (same cval kind premise).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C44",
+   "note": "api_ov_is_top and api_ov_kind at OctApi.v 26-30; no Print Assumptions line names ov_is_top or ov_kind statements.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C45",
+   "note": "ov_singleton_int_sound and ov_range_int_sound are iff statements at OctDiamond.v 917-923; ov_range_int_wf requires mn <= mx at 819-824.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C46",
+   "note": "ov_singleton_float_wf at 827 and ov_singleton_float_sound at 947-948.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C47",
+   "note": "Statements at 838-841 and 953-966 conclude from a true answer only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C48",
+   "note": "ov_join_wf 754-755, ov_join_sound_int 847-851, general and relational forms 992-1010 with ov_kind v1 = ov_kind v2.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C49",
+   "note": "ov_narrow_wf 764-766 for an OVal result, ov_narrow_sound_int 856-861, ov_narrow_sound and _rel 1064-1081 with no kind premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C50",
+   "note": "ov_widen_wf 775-776, _sound_int 868-872, general forms 1096-1113 with a same-kind premise; no termination statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C51",
+   "note": "ov_neg_wf 785-786, ov_neg_sound_int 877-880, ov_neg_sound_rel 1151-1155; OctDiamond has no non-relational float statement. The bridge has one: compcert_float_neg_interval_sound (OctCompCertBridge.v 867-876, audited at Extract.v 240) states containment of api_ov_neg on a stored float interval.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C52",
+   "note": "The OctDiamond statements on ov_add/ov_sub are the four listed. Float addition and subtraction are also constrained by the audited diamond_from_intervals_sound, since diamond_from_intervals is mk_diamond (ov_add v1 v2) (ov_sub v1 v2) (OctDiamond.v 164-165, 1650-1656), and by its bridge form compcert_float_diamond_from_intervals_sound (Extract.v 235); these are proved by applying ov_apply_sound, which agrees with the claim. The bridge statement compcert_float_add_interval_sound is about FvalApi.add, not ov_add.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C53",
+   "note": "ov_apply_wf 813-814, ov_apply_sound_int 905-910, ov_apply_sound 1168-1174 with a same-kind premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C54",
+   "note": "Statements at 1203-1209, 1308-1309, 1417-1418, 1556-1558 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C55",
+   "note": "diamond_is_top 134-135; no audited statement names it.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C56",
+   "note": "diamond_make_wf 1212-1213, _sound_int 1423-1425, _sound 1563-1565.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C57",
+   "note": "Statements at 1219-1220, 1312-1316, 1431-1436, 1574-1578.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C58",
+   "note": "diamond_neg_wf 1227-1228, diamond_neg_sound_int 1445-1448; bridge compcert_float_diamond_neg_sound at OctCompCertBridge.v 775-780 covers diamonds of CompCert doubles.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C59",
+   "note": "Statements at 1324-1329, 1456-1461, 1592-1597 conclude from true only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C60",
+   "note": "Statements at the cited lines; general forms 1606-1611 and 1635-1640 take diamond_kind d1 = diamond_kind d2.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C61",
+   "note": "Statements at 1243-1245, 1350-1357, 1621-1626.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C62",
+   "note": "Statements at 1269-1270, 1377-1381, 1650-1656 (ov_kind v1 = ov_kind v2).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C63",
+   "note": "Statements at 1277-1280, 1387-1394, 1662-1667.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C64",
+   "note": "oct_top_wf 1232, oct_top_sound 1238, oct_top_sound_discrete 3651, no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C65",
+   "note": "OctApi.v 109-125 aliases; no audited statement names them (oct_related_diamonds_aux_spec exists but is not audited).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C66",
+   "note": "oct_set_interval_hc_wf/oct_set_interval_wf need wf_oct_val ov (1276-1277); oct_set_interval_hc_sound 1282-1286 and the plain form need gamma_oct_val ov (e v); no discrete form is audited.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C67",
+   "note": "Statements at 1306-1388 as stated; the _sound_int premises are covered by the _sound form, which has no kind premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C68",
+   "note": "oct_set_deps_wf and oct_set_deps_sound (iff) at 1393-1420; only oct_set_deps_hc_wf is audited for the _hc form (Extract.v 272).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C69",
+   "note": "oct_add_diamond_hc_wf/oct_add_diamond_wf conclude for OVal with wf_diamond d (1833-1836); _sound_int 1841-1846 and 1891-1896 take int_only_oct and IvalSpec.wf a, s and conclude gamma_oct; _sound 1901-1905 and 1943-1947 take wf_diamond d; nosat forms audited at Extract.v 107-109.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C70",
+   "note": "oct_add statements at 1952-2015 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C71",
+   "note": "Statements at 2098-2162 and 3654-3685; the discrete form takes int_only_oct of both states (3654-3658).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C72",
+   "note": "oct_join statements at 2659-2821 as stated; _sound_int takes int_only_oct of both.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C73",
+   "note": "oct_widen statements at 2675-2954; no stabilisation statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C74",
+   "note": "oct_narrow statements at 3059-3274 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C75",
+   "note": "oct_forget_var statements 3431-3458 and discrete 3690-3709 without int_only_oct.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C76",
+   "note": "oct_kill_zone_sound 3566-3570: e' must agree with e on each variable whose dependency set lacks z; discrete form 3714-3733.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C77",
+   "note": "oct_kill_zones statements 3573-3625 on gamma_oct; no discrete form is audited.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C78",
+   "note": "OctTransfer.v 990-992, 1032-1035, 1082-1084, 1123-1126 and OctApi.v 550-557 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C79",
+   "note": "oct_eval_cmp returns oct_truth, so no wf statement applies; 1176-1180 as stated; bridge statements at OctCompCertBridge.v 810-815 and 1115-1121 cover VKFloat on CompCert doubles.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C80",
+   "note": "OctTransfer.v 1263-1266 and 1322-1325 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C81",
+   "note": "oct_assume_rel_hc_wf 1436-1439, _hc_sound_discrete 1472-1477, plain 1464-1467 and 1516-1520 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C82",
+   "note": "oct_assume_cmp statements 1525-1559 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C83",
+   "note": "oct_reduce_from_intervals statements 1585-1603 and 1647-1668 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C84",
+   "note": "oct_assign_unknown statements 1677-1718: discrete and general forms with no int_only_oct premise and any value z or c.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C85",
+   "note": "oct_assign_const statements 1723-1780; the discrete forms (1737-1741, 1752-1756) take OVInt t and IvalSpec.gamma t z, no int_only_oct and no IvalSpec.wf t.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C86",
+   "note": "Statements 2223-2270 and 2328-2335 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C87",
+   "note": "Statements 2064-2118 and 2213-2218 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C88",
+   "note": "Statements 2357-2402 and 2446-2454 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C89",
+   "note": "OctCexp.v 22-39 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C90",
+   "note": "omz_bottom and omz_top at OctCexp.v 51-52; no audited statement names them.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C91",
+   "note": "omz_join_hc_wf 447-449, omz_join_wf 473-474, omz_join_hc_sound 479-483, omz_join_sound 506-509.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C92",
+   "note": "Only omz_narrow_hc_wf (514-516) is audited; omz_narrow at 245-246 has none; no membership statement exists.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C93",
+   "note": "omz_intersects_hc_sound 712-717 and omz_intersects_sound 733-737 conclude true from a common member; nothing about a true answer.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C94",
+   "note": "omz_is_included_hc and omz_is_included at 270-279; no statement names them.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C95",
+   "note": "Only omz_of_list_hc_wf (423-424) is audited.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C96",
+   "note": "oct_ext_top_wf 2732 and oct_ext_empty_wf 2738; no concretisation of oct_ext_state is defined in the stage.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C97",
+   "note": "Statements at 2744-2779 and 2816-2819 conclude wf_oct of oes_core only; oct_ext_join/widen/narrow at 929-960 are named by no audited statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C98",
+   "note": "No Print Assumptions line names these operations; oct_ext_remove_var_hc_core_wf/_sound (2452-2466) and oct_ext_kill_mzone_hc_core_wf/_sound (2642-2657) are lemmas absent from Extract.v.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C99",
+   "note": "oct_rewrite_exp_sound 1889-1891 and the OctApi re-export 623-625.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C100",
+   "note": "oct_rewrite_binop_sound 2015-2019 is audited (Extract.v 173); OctApi has no re-export.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C101",
+   "note": "oct_make_octagons_sound 2093-2102 and OctApi 628-637.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C102",
+   "note": "oct_eval_cexp_sound 2273-2277 and OctApi 640-644 as stated.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C103",
+   "note": "The guard statements 2502-2513 and 2571-2581 hold for every new_v and need no int_only_oct; the branch 1630-1685 has no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C104",
+   "note": "oct_finalize_recursive_hc_wf/_wf (2670-2684) for any flag; intra soundness 2689-2703 for true only; the false branch 1722-1724 has none.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C105",
+   "note": "OctApi.v 312-341: api_mk_oct_hc_hooks applies mk_oct_hc_hooks to its 18 arguments; no wf_oct_hc_hooks statement for it.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C106",
+   "note": "Lemmas at OctTypes.v 444, 459, 501; not audited.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C107",
+   "note": "omz_eqb_fast 523-531 and OctApi 352-358 take the equalities as arguments; no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C108",
+   "note": "Lemmas at OctTypes.v 754 and 776; not audited.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C109",
+   "note": "OctApi.v 366-376 aliases HptSet functions; 543-544 aliases vdeps_list_find (OctCexp.v 759); no statement in the stage.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C110",
+   "note": "A scan of every theorem whose name or statement involves hooks found none without wf_oct_hc_hooks; Extract.v 6-8 imports HptmapVerified, IvalVerified and FvalVerified modules.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C111",
+   "note": "Premises read at OctTransfer.v 2446-2454, OctDiamond.v 822-824, OctCexp.v 1789-1803, OctLattice.v 3566-3570.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C112",
+   "note": "OctCompCertBridge.v 160-165 requires the signed sum in range, 254-259 requires e x <> min_signed, 175-179 concludes after IvalArith.cast 32.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C113",
+   "note": "OctApi.v 148-149; oct_join_hc at OctLattice.v 1139-1147 merges Patricia trees with its own helper structure; upstream join 1314-1347.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C114",
+   "note": "NegativeWitnesses.v 77-88, spec 92-103, refutation 161-185 using the first conjunct; upstream sub_delta at 1749 precedes the intersection test at 1753; OctCexp.v 1626-1629 carries the Issue #9 comment. The stage README describes the fixed model as invalidating via oct_kill_zones (README.md:89), while the source forgets x with api_oct_assign_unknown (NegativeWitnesses.v 83-88).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C115",
+   "note": "Models at 234-242, witness 259-262, refutation 272-298 and fixed theorems 301-320; upstream MinusPP case at 446-449. The fixed theorem is api_oct_assume_rel_sound_discrete applied to the spec premise e p - e q = k * elem_size, and its proof discards the premise elem_size > 0 (305).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C116",
+   "note": "Models 330-341, spec 344-357, refutation using the second conjunct 369-376; upstream comparison branch at 520-529 lists Lt, Gt, Le, Ge, Eq only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C117",
+   "note": "The models are built from api_ functions in NegativeWitnesses.v; diff_probe.ml calls run_framac_eva_octagon at 1451, 1493 and 1529, one C program each.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C118",
+   "note": "OctTypes.v 126-129 and OctLattice.v 996-997; upstream assertion at 173. The two differ only on x = y, an input upstream rejects by assertion; its callers exclude it (rewrite_binop tests Variable.equal at 405, saturate removes x at 1440), so no further difference was found.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C119",
+   "note": "Read both: ov_widen passes hints to IvalLattice.widen (OctDiamond.v 64-70); upstream State.widen binds _hints and never uses it (1349), Arith.widen = Ival.widen (203) is called without hint in Diamond.widen (590-591) and Intervals.widen (804). The results differ on non-empty hints: see the fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C120",
+   "note": "Description holds (OctDiamond.v 167-175, OctLattice.v 972-991, upstream 1413-1435, 1446-1449). No differing input was found: upstream add_octagon saturates with a relation whose other component is top, so the narrow in transitive_relation always has a top side, and Octagons.add (680-684) returns Bottom when a later narrow is empty. Not recorded as a finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C121",
+   "note": "Description holds (OctLattice.v 994-1012; upstream saturate 1437-1453 and add_octagon 1456-1474, which removes the other variable at 1440 and adds the octagon after both passes). A differing output was not constructed; noted only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C122",
+   "note": "Read both: oct_add_diamond_nosat_hc returns the state for a top diamond or for a stored diamond that hc_val_eq_diam reports equal (927-938), the latter being a fast path; it has no interval-redundancy test. upstream add_octagon tests is_redundant (1220-1230, 1457) and the saturation add_diamond tests is_redundant_diamond (1401-1403). oct_is_redundant in oct_ext_add_rel_hc (OctCexp.v 1027-1046) matches upstream is_redundant. The difference is a fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C123",
+   "note": "Description holds (OctLattice.v 1196-1206, OctCexp.v 962-972, upstream 1493-1495, 1030-1032). Upstream's check function verifies that every variable with an octagon or interval has a dependency entry (1176-1216), so the None branch should only meet absent variables, where removing is also a no-op; no differing input was found.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C124",
+   "note": "Description holds (OctLattice.v 1141-1145, 1155-1158, 1180-1185; upstream 1335-1339, 1374-1378, 1390). Relations are an index of neighbours; upstream saturation skips a neighbour without a diamond (Not_found at 1450-1451), so no difference in stored octagons or intervals was found.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C125",
+   "note": "Read both: oct_assign_self_shift_hc sets the interval of x to +/- vx - delta when kinds agree and removes it otherwise (OctTransfer.v 908-920); upstream sub_delta removes the interval (1531-1533) and shifts non-top components (1549-1556), which for a top component gives the same top in the model. The interval difference is a fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C126",
+   "note": "OctTransfer.v 639-680 narrows with interval arithmetic when both intervals are stored, has no overflow test; upstream default at 501, top test 507, narrow 516, may_overflow 517-518; oct_eval_cexp tests top (1521) and overflow (1531). oct_eval_add has no direct upstream counterpart, so no fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C127",
+   "note": "ov_narrow_or_left at 605-609 returns v1 on OBot, and oct_eval_add/sub return oct_val; upstream extract_expr returns Bottom at 1619-1620. oct_eval_cexp does return Some OBot (1519, 1529, 1556).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C128",
+   "note": "Read both; the behaviours differ, see the fidelity finding (input: intervals x in [0,1], y in [5,6], no diamond, x < y).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C129",
+   "note": "OctTransfer.v 704-710; upstream guard at 520-521. oct_eval_cexp returns None for a comparison whose first operand is not integer or pointer (OctCexp.v 1536), so the float path is reached only through api_oct_eval_cmp directly.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C130",
+   "note": "OctDiamond.v 78-96; upstream 215-222 uses Fval.add/sub Fval.Real. The stage records the resulting precision difference (TCB_AUDIT.md 131-132), so it is not a fidelity finding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C131",
+   "note": "OctTransfer.v 816-841 narrows neighbour intervals in the state; upstream reduce_further 1625-1657 returns (expression, value) pairs. The interfaces differ, so outputs are not directly comparable; noted only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C132",
+   "note": "OctCexp.v 1435-1445 and 1343-1346 as stated; upstream make_octagons accepts PlusPI/MinusPI at 447, rewrite scales v2 on the left path (364-367) and has no pointer test on the right path (375-381). NegativeWitnesses has no witness for this case.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C133",
+   "note": "OctCexp.v 1698-1699 comment, definition 1715-1724; upstream finalize_call 1828-1833 ignores _recursion.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/octagons.ml:1884-1920",
+    "upstream:plugins/eva/src/domains/octagons.ml:1904-1913",
+    "upstream:plugins/eva/src/domains/octagons.ml:1922-1927"
+   ],
+   "id": "C134",
+   "note": "oct_ext_reuse_hc (OctCexp.v 1165-1187) has no intraprocedural branch and returns a conflict flag, and api_oct_ext_reuse_cfg_hc (OctApi.v 756-759) adds the intra = true branch returning (previous_output, false). Upstream reuse returns previous_output when intraprocedural (1922-1925); otherwise it calls interprocedural_reuse, which merges intervals and dependencies and adds each previous diamond, and reports a failure and keeps the accumulator only for a diamond whose addition yields Bottom (1904-1913). The digest's 'otherwise reports a failure and drops the relation' reads as unconditional.",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [],
+   "id": "C135",
+   "note": "OctCexp.v 1055-1063 and 899-903; upstream kill 1659-1666 and top/empty 1294-1306.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:791-797",
+    "octagons-verified/rocq/OctCexp.v:946-957",
+    "upstream:plugins/eva/src/domains/octagons.ml:831-837",
+    "upstream:plugins/eva/src/types/deps.ml:115-118",
+    "upstream:plugins/eva/src/domains/octagons.ml:1084-1085"
+   ],
+   "id": "C136",
+   "note": "The key-level shapes match: join intersects keys (vdeps_inter_hc, OctCexp.v 802-808; VariableToDeps.join is inter with Deps.join, 839-845) and narrow unites keys. On a key present in both states the narrow differs: vdeps_union_hc combines the two zones with omz_join (OctCexp.v 791-797, used at 952), while upstream VariableToDeps.narrow decides with Deps.narrow (831-837), i.e. Memory_zone.narrow of data and indirect (deps.ml 115-118). See the fidelity finding.",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [],
+   "id": "C137",
+   "note": "merge_itvs_join_like_hc and oct_ov_comb_opt drop a top result (OctLattice.v 1118-1130); upstream Intervals.join and widen drop top (793-807).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C138",
+   "note": "Premises read at the cited lines. int_only_oct of a result is not concluded, but by the definitions (see C22) it follows from the concluded gamma_oct_int of that result, so chaining discrete statements is not blocked; oct_add_int_only (489-496) is not audited.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C139",
+   "note": "OctTypes.v 592-596 comment and 648-652 lemma; no other hooks are proved well-formed.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C140",
+   "note": "OctCexp.v 1766-1814; no definition in the stage refers to Eva's evaluation.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C141",
+   "note": "oct_kill_zone_sound premise at 3566-3570; oct_set_deps_hc 915-925 stores the given list.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C142",
+   "note": "oct_eval_add_sound_discrete 1032-1035 is over Z; z_cast at 2446-2454; bridge wrap form 175-179.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C143",
+   "note": "oct_assign_cexp_self_indirect_guard_sound updates only lhs_var (2571-2581); the removal of other variables at 1600-1625 is not described by any audited statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C144",
+   "note": "OctCexp.v 2700-2703: same e before and after; the statement holds for any subst and any post.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C145",
+   "note": "Extract.v 356-376, 378-417, 420-489, Pos.sub clamp at 434, N.sub clamp at 454, Init.Nat.add at 463; ExtractDiff.v 28-161 states the same directives.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C146",
+   "note": "Extract.v 492-538 as stated (finite constructor and match at 496-497); ExtractDiff.v 164-210 states the same directives. A search of rocq/extracted/octagons_core_rocq.ml finds no 'assert false' and no 'Obj.magic', which agrees with the OctApi header 9-14.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C147",
+   "note": "diff_probe.ml 11 and the signature 31-107 list 57 operations; the FC module 298-436 calls only Ival, Int_interval and Fval and composes the diamond operations itself (413-435); check_fc is called with ~wf:true ~sound:true for the state operations (1141, 1150, 1237, 1243). See the limitation finding on what the precision counts mean.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C148",
+   "note": "Every audited statement names Rocq definitions only (Extract.v 25-347); the RNe specification at NegativeWitnesses.v 344-357 is the only precision statement found; no extended-state concretisation.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [],
+   "id": "C149",
+   "note": "OctApi.v 692-782 defines the 8 Frama-C-facing compositions and proves the 8 audited theorems (Extract.v 340-347): api_ov_top_int_eq and api_ov_zero_int_eq (695-699), core wf for the three *_fast_hc wrappers with no premise on eq (718-743), api_oct_ext_relate_bases_cfg_hc_intra for intra = true only (761-763), and core wf for filter_bases_cfg_hc and reuse_cfg_hc (765-782). Extract.v 549-551 also names IvalSpec.make_or_bottom, OctCexp.oct_ctyp_kind (OctCexp.v 1208-1209) and OctCexp.oct_cexp_typ (1247-1254), none audited in this stage.",
+   "verdict": "upheld"
   }
+ ],
+ "digest_sha256": "993216e5856c78168432d3ee59497a8949673ad2faa599250368f99a8ca65e93",
+ "findings": [
+  {
+   "claims": [
+    "C103",
+    "C143"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:1630-1685",
+    "octagons-verified/rocq/OctCexp.v:1600-1625",
+    "octagons-verified/rocq/OctCexp.v:2571-2581",
+    "octagons-verified/rocq/Extract.v:176"
+   ],
+   "id": "F1",
+   "kind": "spec_gap",
+   "summary": "oct_assign_cexp (and its _hc form) has an audited statement only for the branch where lhs_data intersects lhs_indirect. The main branch (self-shift or reset of lhs_var, then the octagons from the rewritten assignment) has none, and the guard statement updates only lhs_var in the environment, so the removal of other variables whose dependencies the write touches is not described."
+  },
+  {
+   "claims": [
+    "C104",
+    "C133",
+    "C144"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:2689-2703",
+    "octagons-verified/rocq/OctCexp.v:1715-1724",
+    "octagons-verified/rocq/OctCexp.v:1698-1699"
+   ],
+   "id": "F2",
+   "kind": "spec_gap",
+   "summary": "oct_finalize_recursive_intra_sound concludes gamma_oct_int of the result for the same environment as pre, for any subst and any post: a function returning pre unchanged would satisfy it. No statement says that the result contains the environments after the call, that the zone killed covers post's modified zone, or that the Issue #32 substitution is needed; the non-intraprocedural branch has no concretisation statement."
+  },
+  {
+   "claims": [
+    "C34",
+    "C96",
+    "C97",
+    "C98",
+    "C149"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:2720-2738",
+    "octagons-verified/rocq/OctCexp.v:905-909",
+    "octagons-verified/rocq/OctCexp.v:1055-1078",
+    "octagons-verified/rocq/OctCexp.v:1609-1625",
+    "octagons-verified/rocq/Extract.v:325-331",
+    "octagons-verified/rocq/Extract.v:342-347"
+   ],
+   "id": "F3",
+   "kind": "spec_gap",
+   "summary": "The extended state has no concretisation; wf_oct_ext is concluded only of oct_ext_top and oct_ext_empty and is the premise of no statement (the Frama-C-facing fast and cfg wrappers in OctApi.v likewise conclude wf_oct of oes_core only). oct_ext_kill_mzone_hc, oct_ext_kill_varinfos_hc and the assignment find the variables to remove through the reverse index (rev_candidates_for_shape over oes_rev and oes_top_deps); nothing proves that this index stays complete after any operation, and no audited statement says the kill removes every variable whose dependency zone meets the written zone."
+  },
+  {
+   "claims": [
+    "C27",
+    "C99",
+    "C101",
+    "C102"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:1766-1814",
+    "octagons-verified/rocq/OctCexp.v:1782",
+    "octagons-verified/rocq/OctCexp.v:1514-1534",
+    "octagons-verified/rocq/OctCexp.v:2273-2277"
+   ],
+   "id": "F4",
+   "kind": "spec_gap",
+   "summary": "oct_cexp_eval_int is a relation over Z in which only the arithmetic case requires the first operand to have kind VKInt: float-typed constants, lvalues, negations and casts receive integer semantics, and float PlusA/MinusA nodes have none. oct_eval_cexp takes the kind from the first operand's type and computes float results for PlusA/MinusA (1514-1534), and oct_rewrite_exp and oct_make_octagons process float nodes. oct_rewrite_exp_sound, oct_make_octagons_sound and oct_eval_cexp_sound therefore say nothing about the float behaviour of these functions."
+  },
+  {
+   "claims": [
+    "C92",
+    "C94",
+    "C95"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:229-246",
+    "octagons-verified/rocq/OctCexp.v:270-279",
+    "octagons-verified/rocq/OctCexp.v:194-213",
+    "octagons-verified/rocq/OctCexp.v:423-424",
+    "octagons-verified/rocq/OctCexp.v:514-516"
+   ],
+   "id": "F5",
+   "kind": "spec_gap",
+   "summary": "omz_narrow (and omz_narrow_hc), omz_is_included (and _hc) and omz_of_list have no statement on zone membership; only well-formedness of omz_narrow_hc and omz_of_list_hc is audited."
+  },
+  {
+   "claims": [
+    "C119"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctDiamond.v:64-70",
+    "octagons-verified/rocq/OctLattice.v:1152-1161",
+    "upstream:plugins/eva/src/domains/octagons.ml:1349",
+    "upstream:plugins/eva/src/domains/octagons.ml:203",
+    "upstream:plugins/eva/src/domains/octagons.ml:590-591",
+    "upstream:plugins/eva/src/domains/octagons.ml:804",
+    "upstream:src/kernel/services/abstract_interp/ival.ml:286-287",
+    "upstream:src/kernel/services/abstract_interp/ival.ml:302-309",
+    "upstream:src/kernel/services/abstract_interp/int_val.ml:365-372",
+    "upstream:src/kernel/services/abstract_interp/int_interval.ml:318-330",
+    "ival-verified/rocq/IvalLattice.v:471-472",
+    "octagons-verified/diff/diff_probe.ml:373-377",
+    "octagons-verified/TCB_AUDIT.md:130"
+   ],
+   "id": "F6",
+   "kind": "fidelity",
+   "summary": "Widening differs from upstream on two inputs. (a) The model applies the caller's hints as thresholds (ov_widen passes them to IvalLattice.widen, oct_widen_hc threads them), while upstream State.widen ignores its hints and Diamond.widen and Intervals.widen call Ival.widen without hint and size, so the threshold set is empty: with hints [1000], x in [0,100] then [0,200], the model gives [0,1000] and upstream [0,+inf). (b) Upstream Ival.widen returns its second argument when the first has at most one element; IvalLattice.widen tests only equality: with empty hints, {0} then [0,1], the model gives [0,+inf) and upstream {0;1}. TCB_AUDIT.md reports ov_widen cases where Frama-C is tighter without naming a cause, and the harness reference passes the hints to Int_interval.widen, so neither difference is recorded."
+  },
+  {
+   "claims": [
+    "C122"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctLattice.v:927-948",
+    "octagons-verified/rocq/OctLattice.v:1018-1020",
+    "octagons-verified/rocq/OctLattice.v:972-992",
+    "upstream:plugins/eva/src/domains/octagons.ml:1220-1230",
+    "upstream:plugins/eva/src/domains/octagons.ml:1401-1404",
+    "upstream:plugins/eva/src/domains/octagons.ml:1456-1459",
+    "octagons-verified/rocq/OctCexp.v:1036-1048"
+   ],
+   "id": "F7",
+   "kind": "fidelity",
+   "summary": "The core oct_add/oct_add_diamond and the saturation store octagons that the intervals already imply; upstream add_octagon skips them (is_redundant) and its saturation add_diamond skips redundant diamonds (is_redundant_diamond). Input: intervals x in [0,1] and y in [0,1] stored, add x+y in [0,10]: the model stores the diamond {[0,10], top}, upstream returns the state unchanged. The concretisations agree at that point; the stored states differ, which can change later results after the intervals change. The extended oct_ext_add_rel_hc does test redundancy for the added relation but not for the saturated ones."
+  },
+  {
+   "claims": [
+    "C125"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctTransfer.v:908-920",
+    "upstream:plugins/eva/src/domains/octagons.ml:1531-1533",
+    "upstream:plugins/eva/src/domains/octagons.ml:1745-1752",
+    "upstream:plugins/eva/src/domains/octagons.ml:1712-1727",
+    "octagons-verified/rocq/OctCexp.v:1649-1658",
+    "octagons-verified/rocq/OctCexp.v:999-1001"
+   ],
+   "id": "F8",
+   "kind": "fidelity",
+   "summary": "oct_assign_self_shift keeps a shifted interval for x where upstream sub_delta removes it. Input: x in [0,10] stored, x := x - 1 (neg_x false, delta [1,1]): the model stores x in [-1,9], upstream sub_delta leaves no interval for x. Upstream assign_variable then calls assign_interval (defined at 1712-1727, called at 1752), which, when infer_intervals holds and the assigned value projects to an Ival, stores that projection, top included; oct_assign_cexp_hc replaces the shifted interval only when lhs_val is given, is not top and infer_itvs holds, so with a top or absent lhs_val the model keeps the shifted interval."
+  },
+  {
+   "claims": [
+    "C128"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:1539-1550",
+    "octagons-verified/rocq/OctTransfer.v:658-703",
+    "upstream:plugins/eva/src/domains/octagons.ml:520-529",
+    "upstream:plugins/eva/src/domains/octagons.ml:702-715"
+   ],
+   "id": "F9",
+   "kind": "fidelity",
+   "summary": "oct_eval_cexp decides a comparison of two zero-offset integer lvalues from the stored intervals even when no diamond relates them; upstream evaluate_through_octagons uses only the octagons. Input: intervals x in [0,1] and y in [5,6], no diamond, x < y: the model returns Some (OVal 1) through oct_eval_cmp and oct_eval_sub, upstream finds no octagon (Octagons.evaluate gives None), so the evaluation is top and it returns the default (top with all alarms)."
+  },
+  {
+   "claims": [
+    "C136"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctCexp.v:791-797",
+    "octagons-verified/rocq/OctCexp.v:946-957",
+    "octagons-verified/rocq/OctCexp.v:1182",
+    "upstream:plugins/eva/src/domains/octagons.ml:831-837",
+    "upstream:plugins/eva/src/domains/octagons.ml:1084-1085",
+    "upstream:plugins/eva/src/domains/octagons.ml:1895",
+    "upstream:plugins/eva/src/types/deps.ml:115-118"
+   ],
+   "id": "F10",
+   "kind": "fidelity",
+   "summary": "Narrowing (and memexec reuse) of the variable dependencies combines the two dependency records of a variable present in both states with omz_join, where upstream VariableToDeps.narrow uses Deps.narrow (Memory_zone.narrow of data and of indirect). Input: variable v registered with data zone {b1} in one state and {b2} in the other: the model keeps {b1, b2}, upstream keeps the narrowed zone; a later kill of b1 removes v in the model and not upstream. The same combination is used by oct_ext_reuse_hc where upstream interprocedural_reuse calls Deps.narrow."
+  },
+  {
+   "claims": [
+    "C147"
+   ],
+   "evidence": [
+    "octagons-verified/diff/diff_probe.ml:1-27",
+    "octagons-verified/diff/diff_probe.ml:539-542",
+    "octagons-verified/diff/diff_probe.ml:1139-1142",
+    "octagons-verified/diff/diff_probe.ml:1236-1244",
+    "octagons-verified/diff/diff_probe.ml:373-381",
+    "octagons-verified/diff/diff_probe.ml:413-435",
+    "octagons-verified/diff/diff_probe.ml:1451"
+   ],
+   "id": "F11",
+   "kind": "limitation",
+   "summary": "The differential harness compares the state operations with no upstream octagon code: the Frama-C track of those operations is recorded with ~wf:true ~sound:true, and compare_exact_prec is called with fc_ok and eq set to true, so every passing model case counts as 'equal'. The diamond operations of the Frama-C reference are compositions written in the harness over Ival/Fval (diamond_transitive returns OBot as the model does; ov_widen passes the hints to Int_interval.widen). Upstream octagons.ml is exercised only through the three C programs. The harness header names Ival/Fval and the C programs as its reference."
+  },
+  {
+   "claims": [
+    "C114",
+    "C115",
+    "C116",
+    "C117"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/NegativeWitnesses.v:77-88",
+    "octagons-verified/rocq/NegativeWitnesses.v:234-255",
+    "octagons-verified/rocq/NegativeWitnesses.v:301-307",
+    "octagons-verified/rocq/NegativeWitnesses.v:330-341",
+    "octagons-verified/README.md:89"
+   ],
+   "id": "F12",
+   "kind": "limitation",
+   "summary": "The three negative witnesses and their fixes are stated about models assembled in NegativeWitnesses from api_ functions, not about oct_assign_cexp, oct_make_octagons or oct_eval_cexp. fixed_minuspp_scaled_satisfies_spec is api_oct_assume_rel_sound_discrete applied to a specification whose premise is the scaled relation, and its proof discards the premise elem_size > 0. The stage README describes the fixed self-indirect model as invalidating via oct_kill_zones, while the source forgets x with api_oct_assign_unknown."
+  },
+  {
+   "claims": [
+    "C68",
+    "C76",
+    "C141"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/OctLattice.v:3566-3570",
+    "octagons-verified/rocq/OctLattice.v:3586-3590",
+    "octagons-verified/rocq/OctLattice.v:915-925",
+    "octagons-verified/rocq/Extract.v:272"
+   ],
+   "id": "F13",
+   "kind": "limitation",
+   "summary": "oct_kill_zone and oct_kill_zones are sound only for environments that agree with e on every variable whose recorded dependency set lacks the zone; the statement states this premise. Nothing in the stage establishes that os_deps is complete: oct_set_deps stores the list it is given, and oct_set_deps_hc has only a well-formedness statement."
+  },
+  {
+   "claims": [
+    "C146"
+   ],
+   "evidence": [
+    "octagons-verified/rocq/Extract.v:492-497",
+    "octagons-verified/rocq/ExtractDiff.v:164-169",
+    "octagons-verified/rocq/OctApi.v:9-14"
+   ],
+   "id": "F14",
+   "kind": "limitation",
+   "summary": "Extract.v realises the finite constructor of BinarySingleNaN.binary_float and its match function as functions whose body is assert false. The extracted octagons_core_rocq.ml contains no 'assert false', as the OctApi header states, so no extracted code uses them; a change that made extracted code build or match a binary_float would reach them."
+  }
+ ],
+ "group": "S2",
+ "reviewer_note": "Second review, written without the first writer's reasoning: I read the stage's Rocq sources (OctTypes, OctDiamond, OctLattice, OctTransfer, OctCexp, OctApi, OctCompCertBridge, NegativeWitnesses, Extract.v), the diff harness, the stage README and TCB audit, IvalLattice.widen, and upstream octagons.ml, ival.ml, int_interval.ml and types/deps.ml at the digest's commit through git show. Rocq and Docker were not run.",
+ "schema_version": 1,
+ "stage": "octagons-verified",
+ "totals": {
+  "by_verdict": {
+   "imprecise": 2,
+   "refuted": 0,
+   "unverifiable": 0,
+   "upheld": 147
+  },
+  "claims": 149,
+  "findings": 14,
+  "findings_by_kind": {
+   "digest_error": 0,
+   "fidelity": 5,
+   "limitation": 4,
+   "spec_gap": 5,
+   "vacuity": 0
+  }
+ }
 }

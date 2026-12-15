@@ -1,1595 +1,1602 @@
 {
-  "schema_version": 1,
-  "stage": "inout-sign-verified",
-  "group": "S2",
-  "digest_sha256": "8227ad2527ae255ad0a679474c293db5a8e2a3bf7660b426a590f46d19ffb9d2",
-  "reviewer_note": "Second reviewer: read the stage's Rocq sources, harness files and the cited upstream files at 9cc2d113 through git show, without seeing the first writer's reasoning, and checked each cited line.",
-  "claims": [
-    {
-      "id": "C1",
-      "verdict": "upheld",
-      "note": "The headers name the modelled files (SignValue.v:1-3, SimpleMemory.v:1-3, InoutDomain.v:1-2, HcexprsSpec.v:1-2). At the commit sign_domain.ml:11-24 applies Simple_memory.Make_Domain to Sign_value extended with track_variable, a widen that is the join, and an empty builtin list.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:1-3",
-        "inout-sign-verified/rocq/SimpleMemory.v:1-3",
-        "inout-sign-verified/rocq/InoutDomain.v:1-2",
-        "inout-sign-verified/rocq/HcexprsSpec.v:1-2",
-        "upstream:plugins/eva/src/domains/sign_domain.ml:11-24"
-      ]
-    },
-    {
-      "id": "C2",
-      "verdict": "upheld",
-      "note": "SignValue.v:1 and NegativeWitnesses.v:4-5 name 34.0~beta; diff_report.json:4 holds 35.0~~dev (Bromine). At the commit inout_domain.ml:232-236 is start_call/finalize_call, simple_memory.ml:271-276 is finalize_recursive_call, sign_val.ml:137-141 is logical_or. NegativeWitnesses.v:13 says kernel_base/services/abstract_interp/, the file is under src/kernel/services/abstract_interp/.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:1",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:4-13",
-        "inout-sign-verified/diff/diff_report.json:4",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:232-236",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:271-276",
-        "upstream:src/kernel/services/abstract_interp/sign_val.ml:137-141"
-      ]
-    },
-    {
-      "id": "C3",
-      "verdict": "upheld",
-      "note": "Record sign of three booleans at SignValue.v:22-26 and constants at 28-35; sign_val.ml:9-21 has the same record and constants, sign_value.ml:17 defines empty with all flags false.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:22-35",
-        "upstream:src/kernel/services/abstract_interp/sign_val.ml:9-21",
-        "upstream:plugins/eva/src/values/sign_value.ml:17"
-      ]
-    },
-    {
-      "id": "C4",
-      "verdict": "upheld",
-      "note": "state V := ptree V at SimpleMemory.v:191, sm_top := pt_empty at 206, sign_vops at 1333; upstream includes Hptmap.Make (Base.Base) (Value) at simple_memory.ml:38 and top = empty at 91.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:191",
-        "inout-sign-verified/rocq/SimpleMemory.v:206",
-        "inout-sign-verified/rocq/SimpleMemory.v:1333",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:38",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:91"
-      ]
-    },
-    {
-      "id": "C5",
-      "verdict": "upheld",
-      "note": "sloc and the three address forms at SimpleMemory.v:113-123; upstream add and find fold with fold_topset_ok and catch Error_Top (simple_memory.ml:137-138, 157-161).",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:113-123",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:118-138",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:157-161"
-      ]
-    },
-    {
-      "id": "C6",
-      "verdict": "upheld",
-      "note": "var_info and env at SimpleMemory.v:105-112, covers_base at 148-154 with offsets Some [0] and size_eqb; upstream covers_base at simple_memory.ml:102-114 tests Typ.equal, Ival.is_zero, Z.equal size (Z.succ max) and Value.track_variable; sign_domain.ml:15 tracks integral variables.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:105-154",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:102-114",
-        "upstream:plugins/eva/src/domains/sign_domain.ml:15"
-      ]
-    },
-    {
-      "id": "C7",
-      "verdict": "imprecise",
-      "note": "The record (InoutDomain.v:62-67) matches the four OCaml fields and the zones come from ModelVerified.MemoryZone (line 19). The last clause is contradicted: this stage proves z_narrow_reduce and z_filter_base_keeps, statements about the MemoryZone operations z_narrow and z_filter_base, which are not defined in this stage.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:19",
-        "inout-sign-verified/rocq/InoutDomain.v:152-153",
-        "inout-sign-verified/rocq/InoutDomain.v:366-368"
-      ]
-    },
-    {
-      "id": "C8",
-      "verdict": "upheld",
-      "note": "exp/lval and constants at HcexprsSpec.v:27-46. eva_ast_types.ml:43-79 has typ on UnOp/BinOp, SizeOfArray, Field offsets, a string option on CInt64, and CTopInt, CChr, CEnum constants that the model folds into COther.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:27-46",
-        "upstream:plugins/eva/src/ast/eva_ast_types.ml:43-79"
-      ]
-    },
-    {
-      "id": "C9",
-      "verdict": "upheld",
-      "note": "unop and binop (18 named plus BOther) at SignValue.v:143-148; InoutSignApi.v:44-53 maps codes 0..17 and sends the rest to BOther.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:143-148",
-        "inout-sign-verified/rocq/InoutSignApi.v:44-53"
-      ]
-    },
-    {
-      "id": "C10",
-      "verdict": "upheld",
-      "note": "sign_domain.ml:25-30 selects Cell or Simple, parameters.ml:233-242 defaults to Simple; no stage .v file names the Cell model or bitwise_lsl/lsr (the word Cells at HcexprsSpec.v:288 is about expression cells). sign_val.ml:125-129 and sign_value.ml:71-76, 210-216 hold the left-out functions.",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/sign_domain.ml:25-30",
-        "upstream:plugins/eva/src/parameters.ml:233-242",
-        "upstream:src/kernel/services/abstract_interp/sign_val.ml:125-129",
-        "upstream:plugins/eva/src/values/sign_value.ml:71-76",
-        "upstream:plugins/eva/src/values/sign_value.ml:210-216"
-      ]
-    },
-    {
-      "id": "C11",
-      "verdict": "upheld",
-      "note": "Persistent caches (simple_memory.ml:42-43), widen hints (70-80) and the builtin table (167-173) have no counterpart; SimpleMemory.v:5-10 states the intern/fast_eq callback replacement.",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/simple_memory.ml:42-43",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:70-80",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:167-173",
-        "inout-sign-verified/rocq/SimpleMemory.v:5-10"
-      ]
-    },
-    {
-      "id": "C12",
-      "verdict": "upheld",
-      "note": "effects_assign/effects_assume take zones and the exact flag as arguments (InoutDomain.v:110-118); upstream computes them at inout_domain.ml:152-178 through to_z (217-220).",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:110-118",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:152-178",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:217-220"
-      ]
-    },
-    {
-      "id": "C13",
-      "verdict": "upheld",
-      "note": "hcexprs.ml:145-216 holds HCEToZone and BaseToHCESet with no model; the hashcons table at 74-83 is modelled by the list search of HcexprsSpec.v:192-197.",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/hcexprs.ml:145-216",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:74-83",
-        "inout-sign-verified/rocq/HcexprsSpec.v:192-197"
-      ]
-    },
-    {
-      "id": "C14",
-      "verdict": "upheld",
-      "note": "gamma at SignValue.v:37-38, header 5-9 excludes wrapping, gamma_top at 309 and gamma_empty at 312.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:37-38",
-        "inout-sign-verified/rocq/SignValue.v:309",
-        "inout-sign-verified/rocq/SignValue.v:312"
-      ]
-    },
-    {
-      "id": "C15",
-      "verdict": "upheld",
-      "note": "s_narrow returns None on an all-false conjunction (SignValue.v:53-56), forward_binop gives None for BDiv by s_zerov (170), backward_comp_right uses option (221-224); sign_value.ml:14-17 keeps bottom outside the record.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:53-56",
-        "inout-sign-verified/rocq/SignValue.v:170",
-        "inout-sign-verified/rocq/SignValue.v:221-224",
-        "upstream:plugins/eva/src/values/sign_value.ml:14-17"
-      ]
-    },
-    {
-      "id": "C16",
-      "verdict": "upheld",
-      "note": "api_sign_mem at InoutSignApi.v:86-88, Lemma api_sign_mem_iff at 248; Extract.v:194-202 lists the InoutSignApi theorems without it.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:86-88",
-        "inout-sign-verified/rocq/InoutSignApi.v:248",
-        "inout-sign-verified/rocq/Extract.v:194-202"
-      ]
-    },
-    {
-      "id": "C17",
-      "verdict": "upheld",
-      "note": "cmem := Z -> option Z at SimpleMemory.v:176 and gamma_sm at 203-204 quantifies over bindings and cm b = Some x only.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:176",
-        "inout-sign-verified/rocq/SimpleMemory.v:203-204"
-      ]
-    },
-    {
-      "id": "C18",
-      "verdict": "upheld",
-      "note": "With cm b = None for every b the premise of gamma_sm never holds, so that memory is in every state; gamma_sm_top at 434.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:203-204",
-        "inout-sign-verified/rocq/SimpleMemory.v:434"
-      ]
-    },
-    {
-      "id": "C19",
-      "verdict": "upheld",
-      "note": "write_rel/read_rel at SimpleMemory.v:181-185, precise_access at 156-158, loc_contains at 125-133 as described.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:125-133",
-        "inout-sign-verified/rocq/SimpleMemory.v:156-158",
-        "inout-sign-verified/rocq/SimpleMemory.v:181-185"
-      ]
-    },
-    {
-      "id": "C20",
-      "verdict": "upheld",
-      "note": "Events Read/Write at InoutDomain.v:28-32, op_in at 39-41, gamma_io with four clauses at 73-77.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:28-41",
-        "inout-sign-verified/rocq/InoutDomain.v:73-77"
-      ]
-    },
-    {
-      "id": "C21",
-      "verdict": "upheld",
-      "note": "io_empty_sound at InoutDomain.v:207, io_top_sound with trace_wf (36) at 216; inout_domain.ml:96-101 builds top the same way and narrow at 115-121 always returns a value.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:36",
-        "inout-sign-verified/rocq/InoutDomain.v:207",
-        "inout-sign-verified/rocq/InoutDomain.v:216",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:96-101",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:115-121"
-      ]
-    },
-    {
-      "id": "C22",
-      "verdict": "upheld",
-      "note": "eval over Z -> Z -> value with VUndef defaults, casts as identity and CompCert Float.mul/Float.neg at HcexprsSpec.v:217-274; hashcons_spec at 278-279.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:217-274",
-        "inout-sign-verified/rocq/HcexprsSpec.v:278-279"
-      ]
-    },
-    {
-      "id": "C23",
-      "verdict": "upheld",
-      "note": "deps and agree at HcexprsSpec.v:290-306, hcexprs_deps_frame at 343; no theorem names deps together with the InoutDomain zones.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:290-306",
-        "inout-sign-verified/rocq/HcexprsSpec.v:343"
-      ]
-    },
-    {
-      "id": "C24",
-      "verdict": "upheld",
-      "note": "sign has no invariant (SignValue.v:22-26); wf_irange r := 1 <= ir_bits r at 131.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:22-26",
-        "inout-sign-verified/rocq/SignValue.v:131"
-      ]
-    },
-    {
-      "id": "C25",
-      "verdict": "upheld",
-      "note": "wf_state at SimpleMemory.v:192, callback conditions at 194-201, wf_subst at 1005-1007 as described.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:192-201",
-        "inout-sign-verified/rocq/SimpleMemory.v:1005-1007"
-      ]
-    },
-    {
-      "id": "C26",
-      "verdict": "upheld",
-      "note": "The 13 wf theorems are listed at Extract.v:66-112; all but sm_top_wf take intern_ok, and sm_join_hc_wf, sm_widen_hc_wf and sm_narrow_hc_wf also take feq_ok, vfeq_ok, veqb_ok (SimpleMemory.v:705-707, 740-742, 867-869).",
-      "evidence": [
-        "inout-sign-verified/rocq/Extract.v:66-112",
-        "inout-sign-verified/rocq/SimpleMemory.v:705-707",
-        "inout-sign-verified/rocq/SimpleMemory.v:867-869"
-      ]
-    },
-    {
-      "id": "C27",
-      "verdict": "upheld",
-      "note": "sm_add, sm_remove_loc_fixed, sm_remove_variables are the _hc versions at identity (SimpleMemory.v:253-254, 290-296), intern_ok_id at 382. sm_join (315-320) and sm_narrow (357-362) have no wf theorem (a search finds only sm_narrow_hc_wf at 869); their soundness theorems take wf_state of both inputs (775-789, 902-905).",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:253-254",
-        "inout-sign-verified/rocq/SimpleMemory.v:290-296",
-        "inout-sign-verified/rocq/SimpleMemory.v:315-320",
-        "inout-sign-verified/rocq/SimpleMemory.v:357-362",
-        "inout-sign-verified/rocq/SimpleMemory.v:775-789",
-        "inout-sign-verified/rocq/SimpleMemory.v:902-905"
-      ]
-    },
-    {
-      "id": "C28",
-      "verdict": "upheld",
-      "note": "wf_io at InoutDomain.v:69-71; Extract.v:148-171 names io_empty_wf .. io_rename_wf; io_join_wf, io_narrow_wf, catenate_wf are Lemmas at 178-195; no wf statement for io_assign, io_assume or io_finalize_call_fixed was found.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:69-71",
-        "inout-sign-verified/rocq/Extract.v:148-171",
-        "inout-sign-verified/rocq/InoutDomain.v:178-195"
-      ]
-    },
-    {
-      "id": "C29",
-      "verdict": "imprecise",
-      "note": "The five wf theorems and their premises are as cited, and bind_entries, assign, start_call and finalize_call have only wf statements. But sc_bind_loc_hc also has the soundness statements sc_bind_loc_hc_value_sound and sc_bind_loc_hc_bottom_sound, so 'wf statements only' does not hold of all the orchestration functions (C111 lists them).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:153-157",
-        "inout-sign-verified/rocq/SignCexp.v:167-170"
-      ]
-    },
-    {
-      "id": "C30",
-      "verdict": "imprecise",
-      "note": "The three cited read statements have no wf_state premise and the other memory soundness theorems read do have it. The exception list omits sm_find_sound, a read statement with no wf_state premise (and gamma_sm_top, which has no input state).",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:437-438",
-        "inout-sign-verified/rocq/SimpleMemory.v:434",
-        "inout-sign-verified/rocq/SimpleMemory.v:609-611"
-      ]
-    },
-    {
-      "id": "C31",
-      "verdict": "upheld",
-      "note": "api_sign/api_sign_flags at InoutSignApi.v:22-23; diff_probe.ml:58-59 uses them as to_model/of_model; no theorem names them.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:22-23",
-        "inout-sign-verified/diff/diff_probe.ml:58-59"
-      ]
-    },
-    {
-      "id": "C32",
-      "verdict": "upheld",
-      "note": "api_sign_top is s_top; gamma_top at SignValue.v:309.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:24",
-        "inout-sign-verified/rocq/SignValue.v:309"
-      ]
-    },
-    {
-      "id": "C33",
-      "verdict": "upheld",
-      "note": "s_join_sound_l/_r at SignValue.v:315-319 and s_join_upper, s_join_comm at 349-354, no premise.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:315-319",
-        "inout-sign-verified/rocq/SignValue.v:349-354"
-      ]
-    },
-    {
-      "id": "C34",
-      "verdict": "upheld",
-      "note": "s_narrow_sound (330-331) gives Some r containing a common integer; s_narrow_reduce (338-339) bounds the result by both.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:330-331",
-        "inout-sign-verified/rocq/SignValue.v:338-339"
-      ]
-    },
-    {
-      "id": "C35",
-      "verdict": "upheld",
-      "note": "s_is_included_sound at SignValue.v:321-322 and s_is_included_refl at 346; nothing on a false answer.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:321-322",
-        "inout-sign-verified/rocq/SignValue.v:346"
-      ]
-    },
-    {
-      "id": "C36",
-      "verdict": "upheld",
-      "note": "sign_eqb_eq is a Lemma at SignValue.v:302 and sign_eqb_iff a Lemma at SimpleMemory.v:1335; the SignValue Print Assumptions block (Extract.v:17-63) names neither.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:302",
-        "inout-sign-verified/rocq/SimpleMemory.v:1335",
-        "inout-sign-verified/rocq/Extract.v:17-63"
-      ]
-    },
-    {
-      "id": "C37",
-      "verdict": "upheld",
-      "note": "inject_int_sound and inject_int_exact at SignValue.v:356-364.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:356-364"
-      ]
-    },
-    {
-      "id": "C38",
-      "verdict": "upheld",
-      "note": "neg_unop_sound at SignValue.v:381, no premise.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:381"
-      ]
-    },
-    {
-      "id": "C39",
-      "verdict": "upheld",
-      "note": "api_bitwise_not wraps bitwise_not (Some (mk_irange bits signed)) at InoutSignApi.v:31-32; signed case at SignValue.v:384 and 785-786, unsigned case with wf_irange and 0 <= x <= ir_max at 388-390.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:31-32",
-        "inout-sign-verified/rocq/SignValue.v:384",
-        "inout-sign-verified/rocq/SignValue.v:388-390",
-        "inout-sign-verified/rocq/SignValue.v:785-786"
-      ]
-    },
-    {
-      "id": "C40",
-      "verdict": "upheld",
-      "note": "logical_not_sound at SignValue.v:400-401.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:400-401"
-      ]
-    },
-    {
-      "id": "C41",
-      "verdict": "upheld",
-      "note": "plus_sound at SignValue.v:404, minus_sound at 407-408, forward_binop uses plus v1 (neg_unop v2) at 168.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:404",
-        "inout-sign-verified/rocq/SignValue.v:407-408",
-        "inout-sign-verified/rocq/SignValue.v:168"
-      ]
-    },
-    {
-      "id": "C42",
-      "verdict": "upheld",
-      "note": "mul_sound at SignValue.v:420, no premise.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:420"
-      ]
-    },
-    {
-      "id": "C43",
-      "verdict": "upheld",
-      "note": "cdiv_sound with y <> 0 and Z.quot at SignValue.v:444-445.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:444-445"
-      ]
-    },
-    {
-      "id": "C44",
-      "verdict": "upheld",
-      "note": "cmod_sound with y <> 0 and Z.rem at SignValue.v:461-462; forward_binop gives s_top for BMod (165-177), as sign_value.ml:110.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:461-462",
-        "inout-sign-verified/rocq/SignValue.v:165-177",
-        "upstream:plugins/eva/src/values/sign_value.ml:110"
-      ]
-    },
-    {
-      "id": "C45",
-      "verdict": "upheld",
-      "note": "The three bitwise statements at SignValue.v:475-501 have no premise.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:475-501"
-      ]
-    },
-    {
-      "id": "C46",
-      "verdict": "upheld",
-      "note": "logical_and_sound at SignValue.v:504-505.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:504-505"
-      ]
-    },
-    {
-      "id": "C47",
-      "verdict": "upheld",
-      "note": "logical_or_sound at SignValue.v:511-512 and logical_or_zero_imprecise at 520-521.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:511-512",
-        "inout-sign-verified/rocq/SignValue.v:518-521"
-      ]
-    },
-    {
-      "id": "C48",
-      "verdict": "upheld",
-      "note": "api_forward_binop_sound at InoutSignApi.v:255-257; math_binop is None for BOther (SignValue.v:751); forward_div_by_zero_bottom at 774.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:255-257",
-        "inout-sign-verified/rocq/SignValue.v:751",
-        "inout-sign-verified/rocq/SignValue.v:774"
-      ]
-    },
-    {
-      "id": "C49",
-      "verdict": "upheld",
-      "note": "math_binop at SignValue.v:731-752 as described; no statement about it alone.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:731-752"
-      ]
-    },
-    {
-      "id": "C50",
-      "verdict": "upheld",
-      "note": "api_rewrap_integer_sound with 1 <= bits at InoutSignApi.v:264-265.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:264-265"
-      ]
-    },
-    {
-      "id": "C51",
-      "verdict": "upheld",
-      "note": "wrap_range at SignValue.v:575, wrap_in_range a Lemma at 558, signed_repr_wrap at InoutSignCompCertBridge.v:53.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:575",
-        "inout-sign-verified/rocq/SignValue.v:558",
-        "inout-sign-verified/rocq/InoutSignCompCertBridge.v:53"
-      ]
-    },
-    {
-      "id": "C52",
-      "verdict": "upheld",
-      "note": "forward_cast_sound premises at SignValue.v:587-589; api_forward_cast builds TSInt on both sides (InoutSignApi.v:63-64), so forward_cast_other_sound (604-605) does not apply.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:587-589",
-        "inout-sign-verified/rocq/SignValue.v:604-605",
-        "inout-sign-verified/rocq/InoutSignApi.v:63-64"
-      ]
-    },
-    {
-      "id": "C53",
-      "verdict": "upheld",
-      "note": "The wrapper encodes the outcomes as codes (InoutSignApi.v:66-72); assume_non_zero_sound and assume_non_zero_false_complete are at SignValue.v:610-629.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:66-72",
-        "inout-sign-verified/rocq/SignValue.v:610-629"
-      ]
-    },
-    {
-      "id": "C54",
-      "verdict": "upheld",
-      "note": "backward_comp_right_sound at SignValue.v:633-642; relation decoding at InoutSignApi.v:74-75.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:633-642",
-        "inout-sign-verified/rocq/InoutSignApi.v:74-75"
-      ]
-    },
-    {
-      "id": "C55",
-      "verdict": "upheld",
-      "note": "backward_binop_sound at SignValue.v:689-692 and backward_binop_other at 721-722.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:689-692",
-        "inout-sign-verified/rocq/SignValue.v:721-722"
-      ]
-    },
-    {
-      "id": "C56",
-      "verdict": "upheld",
-      "note": "cmp_value_iff and cmp_value_01 are Lemmas at SignValue.v:667-682.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:667-682"
-      ]
-    },
-    {
-      "id": "C57",
-      "verdict": "upheld",
-      "note": "set_sign at SignValue.v:807-808, sign_of_ival ISet branch at 813, sign_of_ival_sound at 818; gamma_ival_int is defined in cvalue-verified/rocq/CvalTypes.v:220. SignValue.v:12 also loads IvalVerified.IvalSpec, but with Require and no Import, so 'one imported sibling module' holds literally.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:12-13",
-        "inout-sign-verified/rocq/SignValue.v:807-818",
-        "cvalue-verified/rocq/CvalTypes.v:220"
-      ]
-    },
-    {
-      "id": "C58",
-      "verdict": "upheld",
-      "note": "api_reduce_with_ints at InoutSignApi.v:84; reduce_product statements at SignValue.v:847-866 use sign_of_ival, which is set_sign on ISet.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:84",
-        "inout-sign-verified/rocq/SignValue.v:847-866"
-      ]
-    },
-    {
-      "id": "C59",
-      "verdict": "upheld",
-      "note": "api_sign_mem occurs in api_forward_binop_sound and api_rewrap_integer_sound (InoutSignApi.v:255-265).",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:255-265"
-      ]
-    },
-    {
-      "id": "C60",
-      "verdict": "upheld",
-      "note": "The constructors at InoutSignApi.v:94-113 have no statement.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:94-113"
-      ]
-    },
-    {
-      "id": "C61",
-      "verdict": "upheld",
-      "note": "api_sm_binding is pt_find; sm_find_sound at SimpleMemory.v:437-438 is gamma_sm for one binding.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:110",
-        "inout-sign-verified/rocq/SimpleMemory.v:437-438"
-      ]
-    },
-    {
-      "id": "C62",
-      "verdict": "upheld",
-      "note": "sm_top_wf at SimpleMemory.v:368 and gamma_sm_top at 434.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:368",
-        "inout-sign-verified/rocq/SimpleMemory.v:434"
-      ]
-    },
-    {
-      "id": "C63",
-      "verdict": "upheld",
-      "note": "api_sm_add_sound premises at InoutSignApi.v:278-282; sign_add_exact at SimpleMemory.v:1410-1412.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:278-282",
-        "inout-sign-verified/rocq/SimpleMemory.v:1410-1412"
-      ]
-    },
-    {
-      "id": "C64",
-      "verdict": "upheld",
-      "note": "sm_add_hc_sound at SimpleMemory.v:560-565 needs vsound; sign_vsound at 1340; sm_add_hc_wf at 509-510.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:509-510",
-        "inout-sign-verified/rocq/SimpleMemory.v:560-565",
-        "inout-sign-verified/rocq/SimpleMemory.v:1340"
-      ]
-    },
-    {
-      "id": "C65",
-      "verdict": "upheld",
-      "note": "sign_find_sound at SimpleMemory.v:1360-1362 with the cited premises.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1360-1362"
-      ]
-    },
-    {
-      "id": "C66",
-      "verdict": "upheld",
-      "note": "sm_of_list_hc_wf at SimpleMemory.v:371-372; find_sm_of_list_hc and find_sm_of_list are Lemmas at 375-386.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:371-386"
-      ]
-    },
-    {
-      "id": "C67",
-      "verdict": "upheld",
-      "note": "sm_remove_loc_sound at SimpleMemory.v:646-648 (Some result, frame premise); sm_remove_loc_top_raises at 651-652.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:646-652"
-      ]
-    },
-    {
-      "id": "C68",
-      "verdict": "upheld",
-      "note": "sm_remove_loc_fixed_hc_sound (662-670) and sm_remove_loc_fixed_sound (672-675) take the frame premise outside loc_bases; sm_remove_loc_fixed_hc_wf at 655-656.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:655-656",
-        "inout-sign-verified/rocq/SimpleMemory.v:662-675"
-      ]
-    },
-    {
-      "id": "C69",
-      "verdict": "upheld",
-      "note": "loc_bases ATopAll = [] (SimpleMemory.v:628-629), so the frame premise forces cm' = cm; the same premise is in SignCexp.v:167-170 and NegativeWitnesses.v:183-186. The result there is sm_top, which gamma_sm_top covers for any memory, but the remove statements themselves do not.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:628-629",
-        "inout-sign-verified/rocq/SimpleMemory.v:287-289",
-        "inout-sign-verified/rocq/SignCexp.v:167-170",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:183-186"
-      ]
-    },
-    {
-      "id": "C70",
-      "verdict": "upheld",
-      "note": "sm_remove_variables_hc_sound and sm_remove_variables_sound at SimpleMemory.v:681-690, wf at 677-678.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:677-690"
-      ]
-    },
-    {
-      "id": "C71",
-      "verdict": "upheld",
-      "note": "sign_join_sound with wf_state of both inputs at SimpleMemory.v:1365-1367.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1365-1367"
-      ]
-    },
-    {
-      "id": "C72",
-      "verdict": "upheld",
-      "note": "api_sm_join_hc_sound premises at InoutSignApi.v:285-291; sm_join_hc_wf also takes veqb_ok (SimpleMemory.v:705-707).",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:285-291",
-        "inout-sign-verified/rocq/SimpleMemory.v:705-707"
-      ]
-    },
-    {
-      "id": "C73",
-      "verdict": "upheld",
-      "note": "sm_widen_hc is sm_join_hc (SimpleMemory.v:310-313); widen statements at 740-755; no termination statement was found.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:310-313",
-        "inout-sign-verified/rocq/SimpleMemory.v:740-755"
-      ]
-    },
-    {
-      "id": "C74",
-      "verdict": "upheld",
-      "note": "sm_is_included_sound at SimpleMemory.v:811-813 and sm_is_included_top at 831.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:811-813",
-        "inout-sign-verified/rocq/SimpleMemory.v:831"
-      ]
-    },
-    {
-      "id": "C75",
-      "verdict": "upheld",
-      "note": "api_sm_is_included_hc_sound at InoutSignApi.v:294-299.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:294-299"
-      ]
-    },
-    {
-      "id": "C76",
-      "verdict": "upheld",
-      "note": "sign_narrow_sound (SimpleMemory.v:1390-1392) assumes a Some result; no statement concludes anything from None, and by gamma_sm (203-204) every pair of states shares the all-None memory.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1390-1392",
-        "inout-sign-verified/rocq/SimpleMemory.v:203-204"
-      ]
-    },
-    {
-      "id": "C77",
-      "verdict": "upheld",
-      "note": "api_sm_narrow_hc_sound at InoutSignApi.v:303-309 assumes Some; sm_narrow_hc_wf at SimpleMemory.v:867-869.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:303-309",
-        "inout-sign-verified/rocq/SimpleMemory.v:867-869"
-      ]
-    },
-    {
-      "id": "C78",
-      "verdict": "upheld",
-      "note": "sm_filter_shape_hc_sound at SimpleMemory.v:1113-1116, wf at 1109-1110.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1109-1116"
-      ]
-    },
-    {
-      "id": "C79",
-      "verdict": "upheld",
-      "note": "sm_overwrite_shape_hc_sound at SimpleMemory.v:1246-1250 (also intern_ok, feq_ok, wf_pset, wf_state premises); wf at 1236-1238.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1236-1238",
-        "inout-sign-verified/rocq/SimpleMemory.v:1246-1250"
-      ]
-    },
-    {
-      "id": "C80",
-      "verdict": "upheld",
-      "note": "sm_reuse_shape_hc_wf, sm_reuse_shape_hc_sound and sm_reuse_sound at SimpleMemory.v:1265-1286 with the premises of C79.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1265-1286"
-      ]
-    },
-    {
-      "id": "C81",
-      "verdict": "upheld",
-      "note": "sm_start_recursive_call_hc_sound and sm_start_recursive_call_sound at SimpleMemory.v:1049-1081 conclude Some s with the listed premises; _hc_wf at 1040-1042.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1040-1042",
-        "inout-sign-verified/rocq/SimpleMemory.v:1049-1081"
-      ]
-    },
-    {
-      "id": "C82",
-      "verdict": "upheld",
-      "note": "The two finalize statements at SimpleMemory.v:1150-1207 and sm_finalize_recursive_collision_aborts at 1219-1222 are as described. The abort theorem gives None whatever the two values v and v' are, including equal ones (see F6).",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:1150-1207",
-        "inout-sign-verified/rocq/SimpleMemory.v:1219-1222"
-      ]
-    },
-    {
-      "id": "C83",
-      "verdict": "upheld",
-      "note": "The zone wrappers at InoutSignApi.v:166-171 call ModelVerified operations; Extract.v:147-177 names none of them.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:166-171",
-        "inout-sign-verified/rocq/Extract.v:147-177"
-      ]
-    },
-    {
-      "id": "C84",
-      "verdict": "upheld",
-      "note": "api_io/api_io_view at InoutSignApi.v:173-175, no statement.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:173-175"
-      ]
-    },
-    {
-      "id": "C85",
-      "verdict": "upheld",
-      "note": "io_empty_wf at InoutDomain.v:197 and io_empty_sound at 207.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:197",
-        "inout-sign-verified/rocq/InoutDomain.v:207"
-      ]
-    },
-    {
-      "id": "C86",
-      "verdict": "upheld",
-      "note": "io_top_wf at InoutDomain.v:200 and io_top_sound with trace_wf at 216.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:200",
-        "inout-sign-verified/rocq/InoutDomain.v:216"
-      ]
-    },
-    {
-      "id": "C87",
-      "verdict": "upheld",
-      "note": "io_join_sound_l/_r at InoutDomain.v:225-243 with wf_io of both.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:225-243"
-      ]
-    },
-    {
-      "id": "C88",
-      "verdict": "upheld",
-      "note": "io_narrow_sound at InoutDomain.v:251-252.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:251-252"
-      ]
-    },
-    {
-      "id": "C89",
-      "verdict": "upheld",
-      "note": "io_is_included_sound at InoutDomain.v:262-263.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:262-263"
-      ]
-    },
-    {
-      "id": "C90",
-      "verdict": "upheld",
-      "note": "api_catenate_sound at InoutSignApi.v:274-275.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:274-275"
-      ]
-    },
-    {
-      "id": "C91",
-      "verdict": "upheld",
-      "note": "io_assign_sound at InoutDomain.v:329-335 with the listed premises.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:329-335"
-      ]
-    },
-    {
-      "id": "C92",
-      "verdict": "upheld",
-      "note": "io_assume_sound at InoutDomain.v:342-345.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:342-345"
-      ]
-    },
-    {
-      "id": "C93",
-      "verdict": "upheld",
-      "note": "io_remove_variables_sound with the ZTop BSTop exclusion at InoutDomain.v:375-379; io_remove_variables_wf at 392.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:375-379",
-        "inout-sign-verified/rocq/InoutDomain.v:392"
-      ]
-    },
-    {
-      "id": "C94",
-      "verdict": "upheld",
-      "note": "io_finalize_call_upstream_sound_without_args at InoutDomain.v:584-586; refutations at NegativeWitnesses.v:44-45 and 82-83.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:584-586",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:44-45",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:82-83"
-      ]
-    },
-    {
-      "id": "C95",
-      "verdict": "upheld",
-      "note": "api_io_finalize_call at InoutSignApi.v:186-187; the three statements at InoutDomain.v:589-624; ren_ok (449) asks that non-negative keys map to non-negative keys, and no statement derives it for subst_key sub.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:186-187",
-        "inout-sign-verified/rocq/InoutDomain.v:449",
-        "inout-sign-verified/rocq/InoutDomain.v:589-624"
-      ]
-    },
-    {
-      "id": "C96",
-      "verdict": "upheld",
-      "note": "Only refute_inout_entry_initializers (NegativeWitnesses.v:111) names it. Its specification entry_spec (109) asks gamma_io of the empty trace, which by the four clauses of gamma_io constrains only under_outputs.",
-      "evidence": [
-        "inout-sign-verified/rocq/NegativeWitnesses.v:109-115",
-        "inout-sign-verified/rocq/InoutDomain.v:73-77"
-      ]
-    },
-    {
-      "id": "C97",
-      "verdict": "upheld",
-      "note": "io_entry_state_fixed ignores its argument (InoutDomain.v:647); io_entry_state_fixed_sound (649) is proved by io_empty_sound.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:647-650"
-      ]
-    },
-    {
-      "id": "C98",
-      "verdict": "upheld",
-      "note": "Builders at InoutSignApi.v:195-201 have no statement.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:195-201"
-      ]
-    },
-    {
-      "id": "C99",
-      "verdict": "upheld",
-      "note": "float_eq_upstream_zeros at HcexprsSpec.v:185 is the only statement on it.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:185"
-      ]
-    },
-    {
-      "id": "C100",
-      "verdict": "upheld",
-      "note": "hashcons_upstream := hashcons exp_eqb_upstream at HcexprsSpec.v:199.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:199"
-      ]
-    },
-    {
-      "id": "C101",
-      "verdict": "upheld",
-      "note": "exp_eqb_fixed_eq (HcexprsSpec.v:155) and exp_eqb_fixed_refl (181).",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:155",
-        "inout-sign-verified/rocq/HcexprsSpec.v:181"
-      ]
-    },
-    {
-      "id": "C102",
-      "verdict": "upheld",
-      "note": "refute_hcexprs_signed_zero and its companions at NegativeWitnesses.v:130-145.",
-      "evidence": [
-        "inout-sign-verified/rocq/NegativeWitnesses.v:130-145"
-      ]
-    },
-    {
-      "id": "C103",
-      "verdict": "upheld",
-      "note": "api_hashcons_sound (InoutSignApi.v:271) concludes eval of the representative equals eval of the query; hashcons_fixed_same (HcexprsSpec.v:202) shows the representative is the query; hashcons_fixed_idempotent (209-211) is proved by applying hashcons_fixed_same, so it holds of every table (see F2).",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:271",
-        "inout-sign-verified/rocq/HcexprsSpec.v:202-211"
-      ]
-    },
-    {
-      "id": "C104",
-      "verdict": "upheld",
-      "note": "replace_deleted_addrof and replace_keeps_inner_index at HcexprsSpec.v:481-492 are stated for any leq; no soundness statement names replace_upstream.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:481-492"
-      ]
-    },
-    {
-      "id": "C105",
-      "verdict": "upheld",
-      "note": "replace_fixed_sound with the three premises at HcexprsSpec.v:440-446.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:440-446",
-        "inout-sign-verified/rocq/InoutSignApi.v:209-210"
-      ]
-    },
-    {
-      "id": "C106",
-      "verdict": "upheld",
-      "note": "The counts are list lengths (InoutSignApi.v:211-212); syntactic_lvalues_complete (HcexprsSpec.v:373-374) is membership only.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:211-212",
-        "inout-sign-verified/rocq/HcexprsSpec.v:373-374"
-      ]
-    },
-    {
-      "id": "C107",
-      "verdict": "upheld",
-      "note": "The four statements are at SignCexp.v:30-45.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:30-45"
-      ]
-    },
-    {
-      "id": "C108",
-      "verdict": "upheld",
-      "note": "sc_constant_sound at SignCexp.v:54-55.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:54-55"
-      ]
-    },
-    {
-      "id": "C109",
-      "verdict": "upheld",
-      "note": "The three sc_forward_unop statements at SignCexp.v:70-80; the UBNot case unfolds to bitwise_not (63-68).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:63-80"
-      ]
-    },
-    {
-      "id": "C110",
-      "verdict": "upheld",
-      "note": "sc_find_hc_sound at SignCexp.v:111-115 has the premises of sign_find_sound.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:111-115"
-      ]
-    },
-    {
-      "id": "C111",
-      "verdict": "upheld",
-      "note": "sc_bind_loc_hc_wf (141-143), sc_bind_loc_hc_value_sound (153-157) and sc_bind_loc_hc_bottom_sound (167-170).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:141-175"
-      ]
-    },
-    {
-      "id": "C112",
-      "verdict": "upheld",
-      "note": "sc_bind_entries_hc_wf, sc_assign_hc_wf, sc_start_call_hc_wf and sc_finalize_call_hc_wf (SignCexp.v:188-271) are the only statements; the collision flag of start_call/finalize_call is named by none.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:178-271"
-      ]
-    },
-    {
-      "id": "C113",
-      "verdict": "upheld",
-      "note": "The premises are at the cited places: SignValue.v:388-390, 587-589, InoutDomain.v:449 (ren_ok).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:388-390",
-        "inout-sign-verified/rocq/SignValue.v:587-589",
-        "inout-sign-verified/rocq/InoutDomain.v:449"
-      ]
-    },
-    {
-      "id": "C114",
-      "verdict": "upheld",
-      "note": "vsound at SimpleMemory.v:93-99, the narrow-refines premise at 903 discharged by sign_narrow_refines (1345), v_is_included reflexivity at 800, the callback premises at InoutSignApi.v:285-309, sibling imports at SignValue.v:12-13.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:93-99",
-        "inout-sign-verified/rocq/SimpleMemory.v:903",
-        "inout-sign-verified/rocq/SimpleMemory.v:1345",
-        "inout-sign-verified/rocq/InoutSignApi.v:285-309",
-        "inout-sign-verified/rocq/SignValue.v:12-13"
-      ]
-    },
-    {
-      "id": "C115",
-      "verdict": "upheld",
-      "note": "The twelve operators at SignValue.v:67-115 match sign_val.ml:48-141 flag for flag. diff_probe.ml:76-93 compares the nine binary operators on the 64 pairs of sign values; the three unary ones are compared on the 8 values, and bitwise_not only as signed 32-bit. diff_report.json:136 records true.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:67-115",
-        "upstream:src/kernel/services/abstract_interp/sign_val.ml:48-141",
-        "inout-sign-verified/diff/diff_probe.ml:76-93",
-        "inout-sign-verified/diff/diff_report.json:136"
-      ]
-    },
-    {
-      "id": "C116",
-      "verdict": "upheld",
-      "note": "The Sign_value functions at SignValue.v:46-56 and 150-278 follow sign_value.ml:25-45 and 63-208; rel_opposite/rel_symmetric (211-219) match logic_utils.ml:16-30.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:46-56",
-        "inout-sign-verified/rocq/SignValue.v:150-278",
-        "upstream:plugins/eva/src/values/sign_value.ml:25-45",
-        "upstream:plugins/eva/src/values/sign_value.ml:63-208",
-        "upstream:src/kernel/services/ast_queries/logic_utils.ml:16-30"
-      ]
-    },
-    {
-      "id": "C117",
-      "verdict": "upheld",
-      "note": "range_inclusion compares ir_min/ir_max (SignValue.v:133-134), eval_typ.ml:140-145 compares widths by signedness. For widths of at least 1 the two tests agree; they differ only for a width of 0 or less, which wf_irange excludes (for example a signed 0-bit source into unsigned: the model says included, the width test does not). The harness covers widths 8-64 (diff_probe.ml:151-160).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:133-134",
-        "upstream:plugins/eva/src/utils/eval_typ.ml:140-145",
-        "inout-sign-verified/diff/diff_probe.ml:151-160"
-      ]
-    },
-    {
-      "id": "C118",
-      "verdict": "upheld",
-      "note": "scalar_typ at SignValue.v:182-183 against eval_typ.ml:156-159; sign_value.ml:129-131 sends non-integer pairs to top; bitwise_not reads the type at sign_value.ml:85-91, the model takes option irange (SignValue.v:150-156).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:150-156",
-        "inout-sign-verified/rocq/SignValue.v:182-183",
-        "upstream:plugins/eva/src/utils/eval_typ.ml:156-159",
-        "upstream:plugins/eva/src/values/sign_value.ml:85-91",
-        "upstream:plugins/eva/src/values/sign_value.ml:129-131"
-      ]
-    },
-    {
-      "id": "C119",
-      "verdict": "upheld",
-      "note": "add/find/remove by cases at SimpleMemory.v:228-285 against simple_memory.ml:118-161; remove (144-146) has no Error_Top handler; the model gives None and the fixed variant sm_top (287-289); witness sm_remove_top at NegativeWitnesses.v:12, 180-181.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:228-289",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:118-161",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:12",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:180-181"
-      ]
-    },
-    {
-      "id": "C120",
-      "verdict": "upheld",
-      "note": "exact_addr at SimpleMemory.v:135-140 replaces cardinal_zero_or_one (simple_memory.ml:122); no relating theorem was found.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:135-140",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:122"
-      ]
-    },
-    {
-      "id": "C121",
-      "verdict": "upheld",
-      "note": "The combinators are as described (SimpleMemory.v:299-362, simple_memory.ml:50-89). Not mentioned by the claim: join_decide_hc returns v1 when v_eqb v1 v2 before the top test (299-303), which mirrors the idempotent shortcut of upstream Hptmap merges (hptmap.ml:1101, 1129); plain sm_join has no such branch, so api_sm_join drops a key bound to s_top in both inputs where api_sm_join_hc and upstream keep it (no difference under gamma_sm). See F6.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:299-320",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:62-68",
-        "upstream:src/lib/utils/hptmap.ml:1101",
-        "upstream:src/lib/utils/hptmap.ml:1129"
-      ]
-    },
-    {
-      "id": "C122",
-      "verdict": "upheld",
-      "note": "For s1 = s2 binding one base to s_empty, sm_narrow_compat_plain is false (s_narrow s_empty s_empty = None, SignValue.v:53-56), so api_sm_narrow gives None, while sm_narrow_compat_hc accepts by v_eqb and api_sm_narrow_hc gives Some. Upstream narrow calls Hptmap.join with idempotent:true (simple_memory.ml:59), which returns physically equal trees or leaves without calling decide (hptmap.ml:1101, 1129; leaves are hash-consed, 721-728, 742-752), so upstream returns `Value here, as the _hc variant. See F6.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:331-362",
-        "inout-sign-verified/rocq/SignValue.v:53-56",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:50-60",
-        "upstream:src/lib/utils/hptmap.ml:1101",
-        "upstream:src/lib/utils/hptmap.ml:1129"
-      ]
-    },
-    {
-      "id": "C123",
-      "verdict": "upheld",
-      "note": "simple_memory.ml:73-78 needs Base.bits_sizeof in widen; the model's widen is the join (SimpleMemory.v:310-313). covers_base only stores Var bases with a known validity (104), so this review could not build an input on which the two differ; left as a candidate.",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/simple_memory.ml:73-78",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:104",
-        "inout-sign-verified/rocq/SimpleMemory.v:310-313"
-      ]
-    },
-    {
-      "id": "C124",
-      "verdict": "upheld",
-      "note": "simple_memory.ml:45-48 and 252-276 pass assert false; replace_key_hc and sm_disjoint_union_hc return None (SimpleMemory.v:945-953, 970-983); SignCexp turns None into (sm_top, true) (215-229, 247-259); witness at NegativeWitnesses.v:11, 152-160 uses two different values; no start-call witness. Upstream reaches the asserting decide only when the two bindings differ (idempotent shortcut, hptmap.ml:1101, 1129), while the model gives None for any shared key (F6).",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/simple_memory.ml:45-48",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:252-276",
-        "inout-sign-verified/rocq/SimpleMemory.v:945-983",
-        "inout-sign-verified/rocq/SignCexp.v:215-259",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:152-160"
-      ]
-    },
-    {
-      "id": "C125",
-      "verdict": "imprecise",
-      "note": "The model side is right: replace_key_hc flags only a renamed key bound in st and not in the domain of sub (SimpleMemory.v:948-953) and add_renamed_hc keeps the last binding (213-215); wf_subst excludes two origins with one copy (1005-1007). The upstream side is overstated: replace_key joins with idempotent:true (hptmap.ml:1327) and both builds hash-consed singletons (1328, 742-752), so decide is not called when the two bindings carry equal values (1101, 1129); it fires only for different values. Conversely for st = {o -> v, c -> v}, sub = [(o, c)] the model returns None and upstream returns {c -> v} (F6).",
-      "evidence": [
-        "upstream:src/lib/utils/hptmap.ml:1327-1328",
-        "upstream:src/lib/utils/hptmap.ml:1101",
-        "upstream:src/lib/utils/hptmap.ml:1129",
-        "upstream:src/lib/utils/hptmap.ml:742-752",
-        "inout-sign-verified/rocq/SimpleMemory.v:948-953"
-      ]
-    },
-    {
-      "id": "C126",
-      "verdict": "upheld",
-      "note": "transfer_stmt.ml:419 passes Recursion.revert, recursion.ml:123-125 swaps the pairs; sc_finalize_call_hc swaps back (SignCexp.v:253-255) and sm_finalize_recursive_call_shape_hc applies revert_subst (SimpleMemory.v:977-983). Only revert_subst_find/_fst/_snd (1083-1091) exist; no statement that the two swaps cancel.",
-      "evidence": [
-        "upstream:plugins/eva/src/engine/transfer_stmt.ml:419",
-        "upstream:plugins/eva/src/engine/recursion.ml:123-125",
-        "inout-sign-verified/rocq/SignCexp.v:253-255",
-        "inout-sign-verified/rocq/SimpleMemory.v:977-983"
-      ]
-    },
-    {
-      "id": "C127",
-      "verdict": "upheld",
-      "note": "sm_overwrite_shape_hc (SimpleMemory.v:990-1003) removes the shape from on and merges preferring by; simple_memory.ml:315-326 uses decide_both = v2, a traversing decide_left and a neutral decide_right; the results agree key by key.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:990-1003",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:315-326"
-      ]
-    },
-    {
-      "id": "C128",
-      "verdict": "upheld",
-      "note": "sc_bind_entries_hc binds every entry (SignCexp.v:178-186); assume_exp filters by find_loc and cardinal_zero_or_one (simple_memory.ml:216-226); sc_finalize_call_hc has no builtin branch; sign_domain.ml:20 has no builtins.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:178-186",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:216-226",
-        "inout-sign-verified/rocq/SignCexp.v:247-259",
-        "upstream:plugins/eva/src/domains/sign_domain.ml:20"
-      ]
-    },
-    {
-      "id": "C129",
-      "verdict": "upheld",
-      "note": "InoutDomain.v:79-146 follows inout_domain.ml:88-193 with z_narrow for meet (82, 107); inout_domain.ml:212 includes Domain_builder.Complete, whose reuse returns previous_output (domain_builder.ml:79-80), as io_reuse (139-141).",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:79-146",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:88-193",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:212",
-        "upstream:plugins/eva/src/domains/domain_builder.ml:79-80"
-      ]
-    },
-    {
-      "id": "C130",
-      "verdict": "upheld",
-      "note": "Seven WITNESS lines with those classes at NegativeWitnesses.v:7-13.",
-      "evidence": [
-        "inout-sign-verified/rocq/NegativeWitnesses.v:7-13"
-      ]
-    },
-    {
-      "id": "C131",
-      "verdict": "upheld",
-      "note": "refute_inout_call_args at NegativeWitnesses.v:38-54; io_finalize_call_fixed inserts effects_assume args_reads (InoutDomain.v:580-582); the zone is a parameter; upstream finalize_call is catenate pre post (inout_domain.ml:235-236).",
-      "evidence": [
-        "inout-sign-verified/rocq/NegativeWitnesses.v:38-54",
-        "inout-sign-verified/rocq/InoutDomain.v:576-582",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:235-236"
-      ]
-    },
-    {
-      "id": "C132",
-      "verdict": "upheld",
-      "note": "refute_inout_recursive_copies (NegativeWitnesses.v:72-95) passes a renaming that the upstream model ignores, as upstream finalize_call ignores its recursion argument (235-236); io_entry_state_upstream folds catenate (InoutDomain.v:640-644); initialization.ml:105-114 applies single initializers through Transfer_stmt.assign (constant ones too) and 392-396 starts from Domain.empty ().",
-      "evidence": [
-        "inout-sign-verified/rocq/NegativeWitnesses.v:72-115",
-        "inout-sign-verified/rocq/InoutDomain.v:640-644",
-        "upstream:plugins/eva/src/domains/inout_domain.ml:235-236",
-        "upstream:plugins/eva/src/engine/initialization.ml:105-114",
-        "upstream:plugins/eva/src/engine/initialization.ml:392-396"
-      ]
-    },
-    {
-      "id": "C133",
-      "verdict": "upheld",
-      "note": "HcexprsSpec.v:5-12 and 60-63 state the binary64 model of float equality; eva_ast_types.ml:61 has CReal of float * fkind * string option and 79 derives equality.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:5-12",
-        "inout-sign-verified/rocq/HcexprsSpec.v:60-63",
-        "upstream:plugins/eva/src/ast/eva_ast_types.ml:61",
-        "upstream:plugins/eva/src/ast/eva_ast_types.ml:79"
-      ]
-    },
-    {
-      "id": "C134",
-      "verdict": "upheld",
-      "note": "eva_ast_types.ml:48-49 carry typ on UnOp/BinOp, 59 a string option on CInt64, 37 an equal_tag that ignores the type; the model has neither component and eval ignores types (HcexprsSpec.v:256-264). This review did not build an upstream pair separated by these components; left as a candidate.",
-      "evidence": [
-        "upstream:plugins/eva/src/ast/eva_ast_types.ml:37",
-        "upstream:plugins/eva/src/ast/eva_ast_types.ml:48-49",
-        "upstream:plugins/eva/src/ast/eva_ast_types.ml:59",
-        "inout-sign-verified/rocq/HcexprsSpec.v:27-46",
-        "inout-sign-verified/rocq/HcexprsSpec.v:256-264"
-      ]
-    },
-    {
-      "id": "C135",
-      "verdict": "upheld",
-      "note": "replace (HcexprsSpec.v:388-408) follows E.replace (hcexprs.ml:58-71); HCE.replace (108-114) adds the height test; hce_replace (417-430) models it and InoutSignApi.v:207-212 exports only replace_upstream/replace_fixed.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:388-430",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:58-71",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:108-114",
-        "inout-sign-verified/rocq/InoutSignApi.v:207-212"
-      ]
-    },
-    {
-      "id": "C136",
-      "verdict": "upheld",
-      "note": "Model height gives 1 to constants and lvalues (HcexprsSpec.v:410-415); eva_ast_utils.ml:147-166 gives 0 to a constant and 2 to Lval (Var x, NoOffset). Seven UnOp around ELval (LVar x) has model height 8, accepted by hce_replace, and upstream height 9, rejected by HCE.replace (hcexprs.ml:111); eight UnOp around a constant goes the other way. See F8.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:410-430",
-        "upstream:plugins/eva/src/ast/eva_ast_utils.ml:147-166",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:108-114",
-        "inout-sign-verified/rocq/HcexprsSpec.v:495-497"
-      ]
-    },
-    {
-      "id": "C137",
-      "verdict": "upheld",
-      "note": "syntactic_lvalues returns lists (HcexprsSpec.v:352-362); upstream adds to HCESet sets (hcexprs.ml:131-142). For x + x the model read list is [x; x] and api_syntactic_read_count gives 2, upstream's read set has one element. See F7.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:352-362",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:124-142",
-        "inout-sign-verified/rocq/InoutSignApi.v:211-212"
-      ]
-    },
-    {
-      "id": "C138",
-      "verdict": "upheld",
-      "note": "hcexprs.ml:62-63 returns an unequal Lval unchanged; replace_keeps_inner_index at HcexprsSpec.v:488-492 and its comment 485-487.",
-      "evidence": [
-        "upstream:plugins/eva/src/domains/hcexprs.ml:62-63",
-        "inout-sign-verified/rocq/HcexprsSpec.v:485-492"
-      ]
-    },
-    {
-      "id": "C139",
-      "verdict": "upheld",
-      "note": "Follows from C27 and C28 and the callback premises at InoutSignApi.v:285-309.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:285-309"
-      ]
-    },
-    {
-      "id": "C140",
-      "verdict": "upheld",
-      "note": "covers_base, precise_access, write_rel and read_rel at SimpleMemory.v:148-185 read the env.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:148-185"
-      ]
-    },
-    {
-      "id": "C141",
-      "verdict": "upheld",
-      "note": "io_assign_sound premises at InoutDomain.v:329-335; the zones are arguments.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:329-335"
-      ]
-    },
-    {
-      "id": "C142",
-      "verdict": "upheld",
-      "note": "Decoders at InoutSignApi.v:46-53 and 74-75 have catch-all cases.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:46-53",
-        "inout-sign-verified/rocq/InoutSignApi.v:74-75"
-      ]
-    },
-    {
-      "id": "C143",
-      "verdict": "upheld",
-      "note": "Extract.v:267-287 maps positive/Z/N to Zarith_shim.z, nat to int and comparison to int; 289-401 realise standard-library constants (nat operations by OCaml int operations, numeric ones by Zarith_shim); no Extract Constant names a stage definition.",
-      "evidence": [
-        "inout-sign-verified/rocq/Extract.v:267-287",
-        "inout-sign-verified/rocq/Extract.v:289-401"
-      ]
-    },
-    {
-      "id": "C144",
-      "verdict": "upheld",
-      "note": "The three counts and sc_sign_cmp return nat/comparison, extracted to int.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:211-219",
-        "inout-sign-verified/rocq/Extract.v:281-287"
-      ]
-    },
-    {
-      "id": "C145",
-      "verdict": "upheld",
-      "note": "Extract.v:10 says 103 operations and the Extraction command (403-517) names 113 identifiers; the Print Assumptions lines count 228 against 212, and the SignCexp block has 16 lines under a header of 15.",
-      "evidence": [
-        "inout-sign-verified/rocq/Extract.v:10",
-        "inout-sign-verified/rocq/Extract.v:129-145",
-        "inout-sign-verified/rocq/Extract.v:403-517"
-      ]
-    },
-    {
-      "id": "C146",
-      "verdict": "upheld",
-      "note": "diff_report.json:135-142 is the harness record; bridge statements at InoutSignCompCertBridge.v:181-190 (tint), 404-451 (cm_of with Mem.load at offset 0; store and free use blk_injective) and 534-684 (frame facts); gamma_io does not occur in the file.",
-      "evidence": [
-        "inout-sign-verified/diff/diff_report.json:135-142",
-        "inout-sign-verified/rocq/InoutSignCompCertBridge.v:181-190",
-        "inout-sign-verified/rocq/InoutSignCompCertBridge.v:404-451",
-        "inout-sign-verified/rocq/InoutSignCompCertBridge.v:534-684"
-      ]
-    },
-    {
-      "id": "C147",
-      "verdict": "imprecise",
-      "note": "The first three absences hold (C76, C112, no widening termination). The list of completeness or precision results is incomplete: assume_non_zero_false_complete (SignValue.v:623-624), exp_eqb_fixed_refl (HcexprsSpec.v:181), z_narrow_reduce (InoutDomain.v:152-153) and z_rename_under_reduce (532-533) are further such results.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:623-624",
-        "inout-sign-verified/rocq/HcexprsSpec.v:181",
-        "inout-sign-verified/rocq/InoutDomain.v:152-153",
-        "inout-sign-verified/rocq/InoutDomain.v:532-533"
-      ]
-    }
-  ],
-  "findings": [
-    {
-      "id": "F1",
-      "kind": "spec_gap",
-      "summary": "No statement constrains a None (bottom) result of api_sm_narrow or api_sm_narrow_hc: both soundness theorems assume a Some result. Under gamma_sm the memory mapping every base to None is in every state, so no pair of states has an empty common concretisation and the stage's semantics never justifies a None result.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:203-204",
-        "inout-sign-verified/rocq/SimpleMemory.v:348-350",
-        "inout-sign-verified/rocq/SimpleMemory.v:357-362",
-        "inout-sign-verified/rocq/SimpleMemory.v:1390-1392",
-        "inout-sign-verified/rocq/InoutSignApi.v:303-309"
-      ],
-      "claims": [
-        "C18",
-        "C76",
-        "C77",
-        "C147"
-      ]
-    },
-    {
-      "id": "F2",
-      "kind": "vacuity",
-      "summary": "api_hashcons_sound holds of any function that returns its query, and hashcons_fixed returns the query itself (hashcons_fixed_same); hashcons_fixed_idempotent is proved by applying hashcons_fixed_same and holds for every table. No statement constrains the returned table or any sharing of representatives.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:193-211",
-        "inout-sign-verified/rocq/InoutSignApi.v:271"
-      ],
-      "claims": [
-        "C103"
-      ]
-    },
-    {
-      "id": "F3",
-      "kind": "spec_gap",
-      "summary": "For a location with address ATopAll, loc_bases is [], so the frame premise of sm_remove_loc_fixed(_hc)_sound, sc_bind_loc_hc_bottom_sound and fixed_sm_remove_top_satisfies_spec forces cm' = cm: these statements cover no memory change for a top location. The result there is sm_top, which gamma_sm_top covers, but no remove statement says so.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:628-629",
-        "inout-sign-verified/rocq/SimpleMemory.v:662-675",
-        "inout-sign-verified/rocq/SignCexp.v:167-170",
-        "inout-sign-verified/rocq/NegativeWitnesses.v:183-186"
-      ],
-      "claims": [
-        "C68",
-        "C69"
-      ]
-    },
-    {
-      "id": "F4",
-      "kind": "spec_gap",
-      "summary": "sc_bind_entries_hc, sc_assign_hc, sc_start_call_hc and sc_finalize_call_hc have wf statements only: no statement relates their result to concrete memories, and none names the returned collision flag.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:178-271"
-      ],
-      "claims": [
-        "C112",
-        "C147"
-      ]
-    },
-    {
-      "id": "F5",
-      "kind": "spec_gap",
-      "summary": "api_io_finalize_call passes Some (subst_key sub) for a non-empty substitution; io_finalize_call_fixed_rec_sound and io_finalize_call_fixed_no_copies need ren_ok of that renaming (non-negative keys to non-negative keys), and no statement gives it, so the recursive case of the exported wrapper is covered only under an unstated premise.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutSignApi.v:186-187",
-        "inout-sign-verified/rocq/InoutDomain.v:449",
-        "inout-sign-verified/rocq/InoutDomain.v:602-624"
-      ],
-      "claims": [
-        "C95"
-      ]
-    },
-    {
-      "id": "F6",
-      "kind": "fidelity",
-      "summary": "Upstream Make_Memory merges (narrow, disjoint_union, the join inside replace_key) use Hptmap with idempotent:true, which keeps physically equal trees or hash-consed leaves without calling decide; several model functions decide without that shortcut. On s1 = s2 = {b -> s_empty}, api_sm_narrow returns None where upstream narrow returns the state (api_sm_narrow_hc returns Some). On st = {o -> v, c -> v}, sub = [(o, c)], replace_key_hc returns None where upstream replace_key returns {c -> v}; on pre = post = {5 -> v}, withdrawal [5], sub [], sm_finalize_recursive_call returns None where upstream returns {5 -> v}. api_sm_join drops a key bound to s_top in both inputs where upstream and api_sm_join_hc keep it. This review did not establish that Eva produces such states; no stage document records these differences.",
-      "evidence": [
-        "upstream:src/lib/utils/hptmap.ml:1101",
-        "upstream:src/lib/utils/hptmap.ml:1129",
-        "upstream:src/lib/utils/hptmap.ml:721-752",
-        "upstream:src/lib/utils/hptmap.ml:1327-1328",
-        "upstream:plugins/eva/src/domains/simple_memory.ml:45-60",
-        "inout-sign-verified/rocq/SimpleMemory.v:299-320",
-        "inout-sign-verified/rocq/SimpleMemory.v:352-362",
-        "inout-sign-verified/rocq/SimpleMemory.v:945-953",
-        "inout-sign-verified/rocq/SimpleMemory.v:970-983",
-        "inout-sign-verified/rocq/SimpleMemory.v:1219-1222"
-      ],
-      "claims": [
-        "C82",
-        "C121",
-        "C122",
-        "C124",
-        "C125"
-      ]
-    },
-    {
-      "id": "F7",
-      "kind": "fidelity",
-      "summary": "api_syntactic_read_count and api_syntactic_addr_count are lengths of lists that keep repeated lvalues, while upstream syntactic_lvalues gathers HCESet sets: for x + x the model read count is 2 and upstream's read set has one element. The stage does not record this.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:352-362",
-        "inout-sign-verified/rocq/InoutSignApi.v:211-212",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:131-142"
-      ],
-      "claims": [
-        "C106",
-        "C137"
-      ]
-    },
-    {
-      "id": "F8",
-      "kind": "fidelity",
-      "summary": "The height used by hce_replace gives 1 to constants and to every lvalue, where upstream height_exp gives 0 to a constant and 2 to a variable lvalue. Seven UnOp around ELval (LVar x) has model height 8 and is accepted, upstream height 9 and is rejected by HCE.replace; eight UnOp around a constant is rejected by the model and accepted upstream. hce_replace is not exported; hce_replace_height_bound is stated against the model's height. The stage does not record this.",
-      "evidence": [
-        "inout-sign-verified/rocq/HcexprsSpec.v:410-430",
-        "inout-sign-verified/rocq/HcexprsSpec.v:495-497",
-        "upstream:plugins/eva/src/ast/eva_ast_utils.ml:147-166",
-        "upstream:plugins/eva/src/domains/hcexprs.ml:108-114"
-      ],
-      "claims": [
-        "C135",
-        "C136"
-      ]
-    },
-    {
-      "id": "F9",
-      "kind": "digest_error",
-      "summary": "C7 says the stage proves nothing about the MemoryZone operations, but z_narrow_reduce and z_filter_base_keeps are proved in InoutDomain.v about z_narrow and z_filter_base.",
-      "evidence": [
-        "inout-sign-verified/rocq/InoutDomain.v:152-153",
-        "inout-sign-verified/rocq/InoutDomain.v:366-368"
-      ],
-      "claims": [
-        "C7"
-      ]
-    },
-    {
-      "id": "F10",
-      "kind": "digest_error",
-      "summary": "C29 says the SignCexp orchestration functions have wf statements only, but sc_bind_loc_hc also has sc_bind_loc_hc_value_sound and sc_bind_loc_hc_bottom_sound (as C111 states).",
-      "evidence": [
-        "inout-sign-verified/rocq/SignCexp.v:153-157",
-        "inout-sign-verified/rocq/SignCexp.v:167-170"
-      ],
-      "claims": [
-        "C29"
-      ]
-    },
-    {
-      "id": "F11",
-      "kind": "digest_error",
-      "summary": "C30's list of memory statements without a wf_state premise omits sm_find_sound.",
-      "evidence": [
-        "inout-sign-verified/rocq/SimpleMemory.v:437-438"
-      ],
-      "claims": [
-        "C30"
-      ]
-    },
-    {
-      "id": "F12",
-      "kind": "digest_error",
-      "summary": "C125 says upstream's asserting decide also fires when two origins are renamed to one key; with idempotent:true and hash-consed singletons it fires only when the two values differ.",
-      "evidence": [
-        "upstream:src/lib/utils/hptmap.ml:1327-1328",
-        "upstream:src/lib/utils/hptmap.ml:1101",
-        "upstream:src/lib/utils/hptmap.ml:1129"
-      ],
-      "claims": [
-        "C125"
-      ]
-    },
-    {
-      "id": "F13",
-      "kind": "digest_error",
-      "summary": "C147 lists four completeness or precision results; assume_non_zero_false_complete, exp_eqb_fixed_refl, z_narrow_reduce and z_rename_under_reduce are further ones.",
-      "evidence": [
-        "inout-sign-verified/rocq/SignValue.v:623-624",
-        "inout-sign-verified/rocq/HcexprsSpec.v:181",
-        "inout-sign-verified/rocq/InoutDomain.v:152-153",
-        "inout-sign-verified/rocq/InoutDomain.v:532-533"
-      ],
-      "claims": [
-        "C147"
-      ]
-    }
-  ],
-  "totals": {
-    "claims": 147,
-    "by_verdict": {
-      "upheld": 142,
-      "refuted": 0,
-      "imprecise": 5,
-      "unverifiable": 0
-    },
-    "findings": 13,
-    "findings_by_kind": {
-      "spec_gap": 4,
-      "vacuity": 1,
-      "fidelity": 3,
-      "limitation": 0,
-      "digest_error": 5
-    }
+ "claims": [
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:1-3",
+    "inout-sign-verified/rocq/SimpleMemory.v:1-3",
+    "inout-sign-verified/rocq/InoutDomain.v:1-2",
+    "inout-sign-verified/rocq/HcexprsSpec.v:1-2",
+    "upstream:plugins/eva/src/domains/sign_domain.ml:11-24"
+   ],
+   "id": "C1",
+   "note": "The headers name the modelled files (SignValue.v:1-3, SimpleMemory.v:1-3, InoutDomain.v:1-2, HcexprsSpec.v:1-2). At the commit sign_domain.ml:11-24 applies Simple_memory.Make_Domain to Sign_value extended with track_variable, a widen that is the join, and an empty builtin list.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:1",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:4-13",
+    "inout-sign-verified/diff/diff_report.json:4",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:232-236",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:271-276",
+    "upstream:src/kernel/services/abstract_interp/sign_val.ml:137-141"
+   ],
+   "id": "C2",
+   "note": "SignValue.v:1 and NegativeWitnesses.v:4-5 name 34.0~beta; diff_report.json:4 holds 35.0~~dev (Bromine). At the commit inout_domain.ml:232-236 is start_call/finalize_call, simple_memory.ml:271-276 is finalize_recursive_call, sign_val.ml:137-141 is logical_or. NegativeWitnesses.v:13 says kernel_base/services/abstract_interp/, the file is under src/kernel/services/abstract_interp/.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:22-35",
+    "upstream:src/kernel/services/abstract_interp/sign_val.ml:9-21",
+    "upstream:plugins/eva/src/values/sign_value.ml:17"
+   ],
+   "id": "C3",
+   "note": "Record sign of three booleans at SignValue.v:22-26 and constants at 28-35; sign_val.ml:9-21 has the same record and constants, sign_value.ml:17 defines empty with all flags false.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:191",
+    "inout-sign-verified/rocq/SimpleMemory.v:206",
+    "inout-sign-verified/rocq/SimpleMemory.v:1333",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:38",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:91"
+   ],
+   "id": "C4",
+   "note": "state V := ptree V at SimpleMemory.v:191, sm_top := pt_empty at 206, sign_vops at 1333; upstream includes Hptmap.Make (Base.Base) (Value) at simple_memory.ml:38 and top = empty at 91.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:113-123",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:118-138",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:157-161"
+   ],
+   "id": "C5",
+   "note": "sloc and the three address forms at SimpleMemory.v:113-123; upstream add and find fold with fold_topset_ok and catch Error_Top (simple_memory.ml:137-138, 157-161).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:105-154",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:102-114",
+    "upstream:plugins/eva/src/domains/sign_domain.ml:15"
+   ],
+   "id": "C6",
+   "note": "var_info and env at SimpleMemory.v:105-112, covers_base at 148-154 with offsets Some [0] and size_eqb; upstream covers_base at simple_memory.ml:102-114 tests Typ.equal, Ival.is_zero, Z.equal size (Z.succ max) and Value.track_variable; sign_domain.ml:15 tracks integral variables.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:19",
+    "inout-sign-verified/rocq/InoutDomain.v:152-153",
+    "inout-sign-verified/rocq/InoutDomain.v:366-368"
+   ],
+   "id": "C7",
+   "note": "The record (InoutDomain.v:62-67) matches the four OCaml fields and the zones come from ModelVerified.MemoryZone (line 19). The last clause is contradicted: this stage proves z_narrow_reduce and z_filter_base_keeps, statements about the MemoryZone operations z_narrow and z_filter_base, which are not defined in this stage.",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:27-46",
+    "upstream:plugins/eva/src/ast/eva_ast_types.ml:43-79"
+   ],
+   "id": "C8",
+   "note": "exp/lval and constants at HcexprsSpec.v:27-46. eva_ast_types.ml:43-79 has typ on UnOp/BinOp, SizeOfArray, Field offsets, a string option on CInt64, and CTopInt, CChr, CEnum constants that the model folds into COther.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:143-148",
+    "inout-sign-verified/rocq/InoutSignApi.v:44-53"
+   ],
+   "id": "C9",
+   "note": "unop and binop (18 named plus BOther) at SignValue.v:143-148; InoutSignApi.v:44-53 maps codes 0..17 and sends the rest to BOther.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/sign_domain.ml:25-30",
+    "upstream:plugins/eva/src/parameters.ml:233-242",
+    "upstream:src/kernel/services/abstract_interp/sign_val.ml:125-129",
+    "upstream:plugins/eva/src/values/sign_value.ml:71-76",
+    "upstream:plugins/eva/src/values/sign_value.ml:210-216"
+   ],
+   "id": "C10",
+   "note": "sign_domain.ml:25-30 selects Cell or Simple, parameters.ml:233-242 defaults to Simple; no stage .v file names the Cell model or bitwise_lsl/lsr (the word Cells at HcexprsSpec.v:288 is about expression cells). sign_val.ml:125-129 and sign_value.ml:71-76, 210-216 hold the left-out functions.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/simple_memory.ml:42-43",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:70-80",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:167-173",
+    "inout-sign-verified/rocq/SimpleMemory.v:5-10"
+   ],
+   "id": "C11",
+   "note": "Persistent caches (simple_memory.ml:42-43), widen hints (70-80) and the builtin table (167-173) have no counterpart; SimpleMemory.v:5-10 states the intern/fast_eq callback replacement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:110-118",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:152-178",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:217-220"
+   ],
+   "id": "C12",
+   "note": "effects_assign/effects_assume take zones and the exact flag as arguments (InoutDomain.v:110-118); upstream computes them at inout_domain.ml:152-178 through to_z (217-220).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/hcexprs.ml:145-216",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:74-83",
+    "inout-sign-verified/rocq/HcexprsSpec.v:192-197"
+   ],
+   "id": "C13",
+   "note": "hcexprs.ml:145-216 holds HCEToZone and BaseToHCESet with no model; the hashcons table at 74-83 is modelled by the list search of HcexprsSpec.v:192-197.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:37-38",
+    "inout-sign-verified/rocq/SignValue.v:309",
+    "inout-sign-verified/rocq/SignValue.v:312"
+   ],
+   "id": "C14",
+   "note": "gamma at SignValue.v:37-38, header 5-9 excludes wrapping, gamma_top at 309 and gamma_empty at 312.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:53-56",
+    "inout-sign-verified/rocq/SignValue.v:170",
+    "inout-sign-verified/rocq/SignValue.v:221-224",
+    "upstream:plugins/eva/src/values/sign_value.ml:14-17"
+   ],
+   "id": "C15",
+   "note": "s_narrow returns None on an all-false conjunction (SignValue.v:53-56), forward_binop gives None for BDiv by s_zerov (170), backward_comp_right uses option (221-224); sign_value.ml:14-17 keeps bottom outside the record.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:86-88",
+    "inout-sign-verified/rocq/InoutSignApi.v:248",
+    "inout-sign-verified/rocq/Extract.v:195-203"
+   ],
+   "id": "C16",
+   "note": "api_sign_mem at InoutSignApi.v:86-88, Lemma api_sign_mem_iff at 248; Extract.v:195-203 lists the InoutSignApi theorems without it.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:176",
+    "inout-sign-verified/rocq/SimpleMemory.v:203-204"
+   ],
+   "id": "C17",
+   "note": "cmem := Z -> option Z at SimpleMemory.v:176 and gamma_sm at 203-204 quantifies over bindings and cm b = Some x only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:203-204",
+    "inout-sign-verified/rocq/SimpleMemory.v:434"
+   ],
+   "id": "C18",
+   "note": "With cm b = None for every b the premise of gamma_sm never holds, so that memory is in every state; gamma_sm_top at 434.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:125-133",
+    "inout-sign-verified/rocq/SimpleMemory.v:156-158",
+    "inout-sign-verified/rocq/SimpleMemory.v:181-185"
+   ],
+   "id": "C19",
+   "note": "write_rel/read_rel at SimpleMemory.v:181-185, precise_access at 156-158, loc_contains at 125-133 as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:28-41",
+    "inout-sign-verified/rocq/InoutDomain.v:73-77"
+   ],
+   "id": "C20",
+   "note": "Events Read/Write at InoutDomain.v:28-32, op_in at 39-41, gamma_io with four clauses at 73-77.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:36",
+    "inout-sign-verified/rocq/InoutDomain.v:207",
+    "inout-sign-verified/rocq/InoutDomain.v:216",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:96-101",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:115-121"
+   ],
+   "id": "C21",
+   "note": "io_empty_sound at InoutDomain.v:207, io_top_sound with trace_wf (36) at 216; inout_domain.ml:96-101 builds top the same way and narrow at 115-121 always returns a value.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:217-274",
+    "inout-sign-verified/rocq/HcexprsSpec.v:278-279"
+   ],
+   "id": "C22",
+   "note": "eval over Z -> Z -> value with VUndef defaults, casts as identity and CompCert Float.mul/Float.neg at HcexprsSpec.v:217-274; hashcons_spec at 278-279.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:290-306",
+    "inout-sign-verified/rocq/HcexprsSpec.v:343"
+   ],
+   "id": "C23",
+   "note": "deps and agree at HcexprsSpec.v:290-306, hcexprs_deps_frame at 343; no theorem names deps together with the InoutDomain zones.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:22-26",
+    "inout-sign-verified/rocq/SignValue.v:131"
+   ],
+   "id": "C24",
+   "note": "sign has no invariant (SignValue.v:22-26); wf_irange r := 1 <= ir_bits r at 131.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:192-201",
+    "inout-sign-verified/rocq/SimpleMemory.v:1005-1007"
+   ],
+   "id": "C25",
+   "note": "wf_state at SimpleMemory.v:192, callback conditions at 194-201, wf_subst at 1005-1007 as described.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/Extract.v:67-112",
+    "inout-sign-verified/rocq/SimpleMemory.v:705-707",
+    "inout-sign-verified/rocq/SimpleMemory.v:867-869"
+   ],
+   "id": "C26",
+   "note": "The 13 wf theorems are listed at Extract.v:67-112; all but sm_top_wf take intern_ok, and sm_join_hc_wf, sm_widen_hc_wf and sm_narrow_hc_wf also take feq_ok, vfeq_ok, veqb_ok (SimpleMemory.v:705-707, 740-742, 867-869).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:253-254",
+    "inout-sign-verified/rocq/SimpleMemory.v:290-296",
+    "inout-sign-verified/rocq/SimpleMemory.v:315-320",
+    "inout-sign-verified/rocq/SimpleMemory.v:357-362",
+    "inout-sign-verified/rocq/SimpleMemory.v:775-789",
+    "inout-sign-verified/rocq/SimpleMemory.v:902-905"
+   ],
+   "id": "C27",
+   "note": "sm_add, sm_remove_loc_fixed, sm_remove_variables are the _hc versions at identity (SimpleMemory.v:253-254, 290-296), intern_ok_id at 382. sm_join (315-320) and sm_narrow (357-362) have no wf theorem (a search finds only sm_narrow_hc_wf at 869); their soundness theorems take wf_state of both inputs (775-789, 902-905).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:69-71",
+    "inout-sign-verified/rocq/Extract.v:149-172",
+    "inout-sign-verified/rocq/InoutDomain.v:178-195"
+   ],
+   "id": "C28",
+   "note": "wf_io at InoutDomain.v:69-71; Extract.v:149-172 names io_empty_wf .. io_rename_wf; io_join_wf, io_narrow_wf, catenate_wf are Lemmas at 178-195; no wf statement for io_assign, io_assume or io_finalize_call_fixed was found.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:153-157",
+    "inout-sign-verified/rocq/SignCexp.v:167-170"
+   ],
+   "id": "C29",
+   "note": "The five wf theorems and their premises are as cited, and bind_entries, assign, start_call and finalize_call have only wf statements. But sc_bind_loc_hc also has the soundness statements sc_bind_loc_hc_value_sound and sc_bind_loc_hc_bottom_sound, so 'wf statements only' does not hold of all the orchestration functions (C111 lists them).",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:437-438",
+    "inout-sign-verified/rocq/SimpleMemory.v:434",
+    "inout-sign-verified/rocq/SimpleMemory.v:609-611"
+   ],
+   "id": "C30",
+   "note": "The three cited read statements have no wf_state premise and the other memory soundness theorems read do have it. The exception list omits sm_find_sound, a read statement with no wf_state premise (and gamma_sm_top, which has no input state).",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:22-23",
+    "inout-sign-verified/diff/diff_probe.ml:58-59"
+   ],
+   "id": "C31",
+   "note": "api_sign/api_sign_flags at InoutSignApi.v:22-23; diff_probe.ml:58-59 uses them as to_model/of_model; no theorem names them.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:24",
+    "inout-sign-verified/rocq/SignValue.v:309"
+   ],
+   "id": "C32",
+   "note": "api_sign_top is s_top; gamma_top at SignValue.v:309.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:315-319",
+    "inout-sign-verified/rocq/SignValue.v:349-354"
+   ],
+   "id": "C33",
+   "note": "s_join_sound_l/_r at SignValue.v:315-319 and s_join_upper, s_join_comm at 349-354, no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:330-331",
+    "inout-sign-verified/rocq/SignValue.v:338-339"
+   ],
+   "id": "C34",
+   "note": "s_narrow_sound (330-331) gives Some r containing a common integer; s_narrow_reduce (338-339) bounds the result by both.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:321-322",
+    "inout-sign-verified/rocq/SignValue.v:346"
+   ],
+   "id": "C35",
+   "note": "s_is_included_sound at SignValue.v:321-322 and s_is_included_refl at 346; nothing on a false answer.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:302",
+    "inout-sign-verified/rocq/SimpleMemory.v:1335",
+    "inout-sign-verified/rocq/Extract.v:18-64"
+   ],
+   "id": "C36",
+   "note": "sign_eqb_eq is a Lemma at SignValue.v:302 and sign_eqb_iff a Lemma at SimpleMemory.v:1335; the SignValue Print Assumptions block (Extract.v:18-64) names neither.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:356-364"
+   ],
+   "id": "C37",
+   "note": "inject_int_sound and inject_int_exact at SignValue.v:356-364.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:381"
+   ],
+   "id": "C38",
+   "note": "neg_unop_sound at SignValue.v:381, no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:31-32",
+    "inout-sign-verified/rocq/SignValue.v:384",
+    "inout-sign-verified/rocq/SignValue.v:388-390",
+    "inout-sign-verified/rocq/SignValue.v:785-786"
+   ],
+   "id": "C39",
+   "note": "api_bitwise_not wraps bitwise_not (Some (mk_irange bits signed)) at InoutSignApi.v:31-32; signed case at SignValue.v:384 and 785-786, unsigned case with wf_irange and 0 <= x <= ir_max at 388-390.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:400-401"
+   ],
+   "id": "C40",
+   "note": "logical_not_sound at SignValue.v:400-401.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:404",
+    "inout-sign-verified/rocq/SignValue.v:407-408",
+    "inout-sign-verified/rocq/SignValue.v:168"
+   ],
+   "id": "C41",
+   "note": "plus_sound at SignValue.v:404, minus_sound at 407-408, forward_binop uses plus v1 (neg_unop v2) at 168.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:420"
+   ],
+   "id": "C42",
+   "note": "mul_sound at SignValue.v:420, no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:444-445"
+   ],
+   "id": "C43",
+   "note": "cdiv_sound with y <> 0 and Z.quot at SignValue.v:444-445.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:461-462",
+    "inout-sign-verified/rocq/SignValue.v:165-177",
+    "upstream:plugins/eva/src/values/sign_value.ml:110"
+   ],
+   "id": "C44",
+   "note": "cmod_sound with y <> 0 and Z.rem at SignValue.v:461-462; forward_binop gives s_top for BMod (165-177), as sign_value.ml:110.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:475-501"
+   ],
+   "id": "C45",
+   "note": "The three bitwise statements at SignValue.v:475-501 have no premise.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:504-505"
+   ],
+   "id": "C46",
+   "note": "logical_and_sound at SignValue.v:504-505.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:511-512",
+    "inout-sign-verified/rocq/SignValue.v:518-521"
+   ],
+   "id": "C47",
+   "note": "logical_or_sound at SignValue.v:511-512 and logical_or_zero_imprecise at 520-521.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:255-257",
+    "inout-sign-verified/rocq/SignValue.v:751",
+    "inout-sign-verified/rocq/SignValue.v:774"
+   ],
+   "id": "C48",
+   "note": "api_forward_binop_sound at InoutSignApi.v:255-257; math_binop is None for BOther (SignValue.v:751); forward_div_by_zero_bottom at 774.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:731-752"
+   ],
+   "id": "C49",
+   "note": "math_binop at SignValue.v:731-752 as described; no statement about it alone.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:264-265"
+   ],
+   "id": "C50",
+   "note": "api_rewrap_integer_sound with 1 <= bits at InoutSignApi.v:264-265.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:575",
+    "inout-sign-verified/rocq/SignValue.v:558",
+    "inout-sign-verified/rocq/InoutSignCompCertBridge.v:53"
+   ],
+   "id": "C51",
+   "note": "wrap_range at SignValue.v:575, wrap_in_range a Lemma at 558, signed_repr_wrap at InoutSignCompCertBridge.v:53.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:587-589",
+    "inout-sign-verified/rocq/SignValue.v:604-605",
+    "inout-sign-verified/rocq/InoutSignApi.v:63-64"
+   ],
+   "id": "C52",
+   "note": "forward_cast_sound premises at SignValue.v:587-589; api_forward_cast builds TSInt on both sides (InoutSignApi.v:63-64), so forward_cast_other_sound (604-605) does not apply.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:66-72",
+    "inout-sign-verified/rocq/SignValue.v:610-629"
+   ],
+   "id": "C53",
+   "note": "The wrapper encodes the outcomes as codes (InoutSignApi.v:66-72); assume_non_zero_sound and assume_non_zero_false_complete are at SignValue.v:610-629.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:633-642",
+    "inout-sign-verified/rocq/InoutSignApi.v:74-75"
+   ],
+   "id": "C54",
+   "note": "backward_comp_right_sound at SignValue.v:633-642; relation decoding at InoutSignApi.v:74-75.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:689-692",
+    "inout-sign-verified/rocq/SignValue.v:721-722"
+   ],
+   "id": "C55",
+   "note": "backward_binop_sound at SignValue.v:689-692 and backward_binop_other at 721-722.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:667-682"
+   ],
+   "id": "C56",
+   "note": "cmp_value_iff and cmp_value_01 are Lemmas at SignValue.v:667-682.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:12-13",
+    "inout-sign-verified/rocq/SignValue.v:807-818",
+    "cvalue-verified/rocq/CvalTypes.v:220"
+   ],
+   "id": "C57",
+   "note": "set_sign at SignValue.v:807-808, sign_of_ival ISet branch at 813, sign_of_ival_sound at 818; gamma_ival_int is defined in cvalue-verified/rocq/CvalTypes.v:220. SignValue.v:12 also loads IvalVerified.IvalSpec, but with Require and no Import, so 'one imported sibling module' holds literally.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:84",
+    "inout-sign-verified/rocq/SignValue.v:847-866"
+   ],
+   "id": "C58",
+   "note": "api_reduce_with_ints at InoutSignApi.v:84; reduce_product statements at SignValue.v:847-866 use sign_of_ival, which is set_sign on ISet.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:255-265"
+   ],
+   "id": "C59",
+   "note": "api_sign_mem occurs in api_forward_binop_sound and api_rewrap_integer_sound (InoutSignApi.v:255-265).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:94-113"
+   ],
+   "id": "C60",
+   "note": "The constructors at InoutSignApi.v:94-113 have no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:110",
+    "inout-sign-verified/rocq/SimpleMemory.v:437-438"
+   ],
+   "id": "C61",
+   "note": "api_sm_binding is pt_find; sm_find_sound at SimpleMemory.v:437-438 is gamma_sm for one binding.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:368",
+    "inout-sign-verified/rocq/SimpleMemory.v:434"
+   ],
+   "id": "C62",
+   "note": "sm_top_wf at SimpleMemory.v:368 and gamma_sm_top at 434.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:278-282",
+    "inout-sign-verified/rocq/SimpleMemory.v:1410-1412"
+   ],
+   "id": "C63",
+   "note": "api_sm_add_sound premises at InoutSignApi.v:278-282; sign_add_exact at SimpleMemory.v:1410-1412.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:509-510",
+    "inout-sign-verified/rocq/SimpleMemory.v:560-565",
+    "inout-sign-verified/rocq/SimpleMemory.v:1340"
+   ],
+   "id": "C64",
+   "note": "sm_add_hc_sound at SimpleMemory.v:560-565 needs vsound; sign_vsound at 1340; sm_add_hc_wf at 509-510.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1360-1362"
+   ],
+   "id": "C65",
+   "note": "sign_find_sound at SimpleMemory.v:1360-1362 with the cited premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:371-386"
+   ],
+   "id": "C66",
+   "note": "sm_of_list_hc_wf at SimpleMemory.v:371-372; find_sm_of_list_hc and find_sm_of_list are Lemmas at 375-386.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:646-652"
+   ],
+   "id": "C67",
+   "note": "sm_remove_loc_sound at SimpleMemory.v:646-648 (Some result, frame premise); sm_remove_loc_top_raises at 651-652.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:655-656",
+    "inout-sign-verified/rocq/SimpleMemory.v:662-675"
+   ],
+   "id": "C68",
+   "note": "sm_remove_loc_fixed_hc_sound (662-670) and sm_remove_loc_fixed_sound (672-675) take the frame premise outside loc_bases; sm_remove_loc_fixed_hc_wf at 655-656.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:628-629",
+    "inout-sign-verified/rocq/SimpleMemory.v:287-289",
+    "inout-sign-verified/rocq/SignCexp.v:167-170",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:183-186"
+   ],
+   "id": "C69",
+   "note": "loc_bases ATopAll = [] (SimpleMemory.v:628-629), so the frame premise forces cm' = cm; the same premise is in SignCexp.v:167-170 and NegativeWitnesses.v:183-186. The result there is sm_top, which gamma_sm_top covers for any memory, but the remove statements themselves do not.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:677-690"
+   ],
+   "id": "C70",
+   "note": "sm_remove_variables_hc_sound and sm_remove_variables_sound at SimpleMemory.v:681-690, wf at 677-678.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1365-1367"
+   ],
+   "id": "C71",
+   "note": "sign_join_sound with wf_state of both inputs at SimpleMemory.v:1365-1367.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:285-291",
+    "inout-sign-verified/rocq/SimpleMemory.v:705-707"
+   ],
+   "id": "C72",
+   "note": "api_sm_join_hc_sound premises at InoutSignApi.v:285-291; sm_join_hc_wf also takes veqb_ok (SimpleMemory.v:705-707).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:310-313",
+    "inout-sign-verified/rocq/SimpleMemory.v:740-755"
+   ],
+   "id": "C73",
+   "note": "sm_widen_hc is sm_join_hc (SimpleMemory.v:310-313); widen statements at 740-755; no termination statement was found.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:811-813",
+    "inout-sign-verified/rocq/SimpleMemory.v:831"
+   ],
+   "id": "C74",
+   "note": "sm_is_included_sound at SimpleMemory.v:811-813 and sm_is_included_top at 831.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:294-299"
+   ],
+   "id": "C75",
+   "note": "api_sm_is_included_hc_sound at InoutSignApi.v:294-299.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1390-1392",
+    "inout-sign-verified/rocq/SimpleMemory.v:203-204"
+   ],
+   "id": "C76",
+   "note": "sign_narrow_sound (SimpleMemory.v:1390-1392) assumes a Some result; no statement concludes anything from None, and by gamma_sm (203-204) every pair of states shares the all-None memory.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:303-309",
+    "inout-sign-verified/rocq/SimpleMemory.v:867-869"
+   ],
+   "id": "C77",
+   "note": "api_sm_narrow_hc_sound at InoutSignApi.v:303-309 assumes Some; sm_narrow_hc_wf at SimpleMemory.v:867-869.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1109-1116"
+   ],
+   "id": "C78",
+   "note": "sm_filter_shape_hc_sound at SimpleMemory.v:1113-1116, wf at 1109-1110.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1236-1238",
+    "inout-sign-verified/rocq/SimpleMemory.v:1246-1250"
+   ],
+   "id": "C79",
+   "note": "sm_overwrite_shape_hc_sound at SimpleMemory.v:1246-1250 (also intern_ok, feq_ok, wf_pset, wf_state premises); wf at 1236-1238.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1265-1286"
+   ],
+   "id": "C80",
+   "note": "sm_reuse_shape_hc_wf, sm_reuse_shape_hc_sound and sm_reuse_sound at SimpleMemory.v:1265-1286 with the premises of C79.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1040-1042",
+    "inout-sign-verified/rocq/SimpleMemory.v:1049-1081"
+   ],
+   "id": "C81",
+   "note": "sm_start_recursive_call_hc_sound and sm_start_recursive_call_sound at SimpleMemory.v:1049-1081 conclude Some s with the listed premises; _hc_wf at 1040-1042.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:1150-1207",
+    "inout-sign-verified/rocq/SimpleMemory.v:1219-1222"
+   ],
+   "id": "C82",
+   "note": "The two finalize statements at SimpleMemory.v:1150-1207 and sm_finalize_recursive_collision_aborts at 1219-1222 are as described. The abort theorem gives None whatever the two values v and v' are, including equal ones (see F6).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:166-171",
+    "inout-sign-verified/rocq/Extract.v:7",
+    "inout-sign-verified/rocq/Extract.v:434-435",
+    "inout-sign-verified/rocq/Extract.v:148-178"
+   ],
+   "id": "C83",
+   "note": "The zone wrappers at InoutSignApi.v:166-171 call ModelVerified operations, and Extract.v:434-435 extracts IntIntervals.insert_itv and itv_of_list directly from OffsetmapVerified (Extract.v:7); Extract.v:148-178 names none of them.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:173-175"
+   ],
+   "id": "C84",
+   "note": "api_io/api_io_view at InoutSignApi.v:173-175, no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:197",
+    "inout-sign-verified/rocq/InoutDomain.v:207"
+   ],
+   "id": "C85",
+   "note": "io_empty_wf at InoutDomain.v:197 and io_empty_sound at 207.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:200",
+    "inout-sign-verified/rocq/InoutDomain.v:216"
+   ],
+   "id": "C86",
+   "note": "io_top_wf at InoutDomain.v:200 and io_top_sound with trace_wf at 216.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:225-243"
+   ],
+   "id": "C87",
+   "note": "io_join_sound_l/_r at InoutDomain.v:225-243 with wf_io of both.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:251-252"
+   ],
+   "id": "C88",
+   "note": "io_narrow_sound at InoutDomain.v:251-252.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:262-263"
+   ],
+   "id": "C89",
+   "note": "io_is_included_sound at InoutDomain.v:262-263.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:274-275"
+   ],
+   "id": "C90",
+   "note": "api_catenate_sound at InoutSignApi.v:274-275.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:329-335"
+   ],
+   "id": "C91",
+   "note": "io_assign_sound at InoutDomain.v:329-335 with the listed premises.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:342-345"
+   ],
+   "id": "C92",
+   "note": "io_assume_sound at InoutDomain.v:342-345.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:375-379",
+    "inout-sign-verified/rocq/InoutDomain.v:392"
+   ],
+   "id": "C93",
+   "note": "io_remove_variables_sound with the ZTop BSTop exclusion at InoutDomain.v:375-379; io_remove_variables_wf at 392.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:584-586",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:44-45",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:82-83"
+   ],
+   "id": "C94",
+   "note": "io_finalize_call_upstream_sound_without_args at InoutDomain.v:584-586; refutations at NegativeWitnesses.v:44-45 and 82-83.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:186-187",
+    "inout-sign-verified/rocq/InoutDomain.v:449",
+    "inout-sign-verified/rocq/InoutDomain.v:589-624"
+   ],
+   "id": "C95",
+   "note": "api_io_finalize_call at InoutSignApi.v:186-187; the three statements at InoutDomain.v:589-624; ren_ok (449) asks that non-negative keys map to non-negative keys, and no statement derives it for subst_key sub.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/NegativeWitnesses.v:109-115",
+    "inout-sign-verified/rocq/InoutDomain.v:73-77"
+   ],
+   "id": "C96",
+   "note": "Only refute_inout_entry_initializers (NegativeWitnesses.v:111) names it. Its specification entry_spec (109) asks gamma_io of the empty trace, which by the four clauses of gamma_io constrains only under_outputs.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:647-650"
+   ],
+   "id": "C97",
+   "note": "io_entry_state_fixed ignores its argument (InoutDomain.v:647); io_entry_state_fixed_sound (649) is proved by io_empty_sound.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:195-201"
+   ],
+   "id": "C98",
+   "note": "Builders at InoutSignApi.v:195-201 have no statement.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:185"
+   ],
+   "id": "C99",
+   "note": "float_eq_upstream_zeros at HcexprsSpec.v:185 is the only statement on it.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:199"
+   ],
+   "id": "C100",
+   "note": "hashcons_upstream := hashcons exp_eqb_upstream at HcexprsSpec.v:199.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:155",
+    "inout-sign-verified/rocq/HcexprsSpec.v:181"
+   ],
+   "id": "C101",
+   "note": "exp_eqb_fixed_eq (HcexprsSpec.v:155) and exp_eqb_fixed_refl (181).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/NegativeWitnesses.v:130-145"
+   ],
+   "id": "C102",
+   "note": "refute_hcexprs_signed_zero and its companions at NegativeWitnesses.v:130-145.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:271",
+    "inout-sign-verified/rocq/HcexprsSpec.v:202-211"
+   ],
+   "id": "C103",
+   "note": "api_hashcons_sound (InoutSignApi.v:271) concludes eval of the representative equals eval of the query; hashcons_fixed_same (HcexprsSpec.v:202) shows the representative is the query; hashcons_fixed_idempotent (209-211) is proved by applying hashcons_fixed_same, so it holds of every table (see F2).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:481-492"
+   ],
+   "id": "C104",
+   "note": "replace_deleted_addrof and replace_keeps_inner_index at HcexprsSpec.v:481-492 are stated for any leq; no soundness statement names replace_upstream.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:440-446",
+    "inout-sign-verified/rocq/InoutSignApi.v:209-210"
+   ],
+   "id": "C105",
+   "note": "replace_fixed_sound with the three premises at HcexprsSpec.v:440-446.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:211-212",
+    "inout-sign-verified/rocq/HcexprsSpec.v:373-374"
+   ],
+   "id": "C106",
+   "note": "The counts are list lengths (InoutSignApi.v:211-212); syntactic_lvalues_complete (HcexprsSpec.v:373-374) is membership only.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:30-45"
+   ],
+   "id": "C107",
+   "note": "The four statements are at SignCexp.v:30-45.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:54-55"
+   ],
+   "id": "C108",
+   "note": "sc_constant_sound at SignCexp.v:54-55.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:63-80"
+   ],
+   "id": "C109",
+   "note": "The three sc_forward_unop statements at SignCexp.v:70-80; the UBNot case unfolds to bitwise_not (63-68).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:111-115"
+   ],
+   "id": "C110",
+   "note": "sc_find_hc_sound at SignCexp.v:111-115 has the premises of sign_find_sound.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:141-175"
+   ],
+   "id": "C111",
+   "note": "sc_bind_loc_hc_wf (141-143), sc_bind_loc_hc_value_sound (153-157) and sc_bind_loc_hc_bottom_sound (167-170).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:178-271"
+   ],
+   "id": "C112",
+   "note": "sc_bind_entries_hc_wf, sc_assign_hc_wf, sc_start_call_hc_wf and sc_finalize_call_hc_wf (SignCexp.v:188-271) are the only statements; the collision flag of start_call/finalize_call is named by none.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:388-390",
+    "inout-sign-verified/rocq/SignValue.v:587-589",
+    "inout-sign-verified/rocq/InoutDomain.v:449"
+   ],
+   "id": "C113",
+   "note": "The premises are at the cited places: SignValue.v:388-390, 587-589, InoutDomain.v:449 (ren_ok).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:93-99",
+    "inout-sign-verified/rocq/SimpleMemory.v:903",
+    "inout-sign-verified/rocq/SimpleMemory.v:1345",
+    "inout-sign-verified/rocq/InoutSignApi.v:285-309",
+    "inout-sign-verified/rocq/SignValue.v:12-13"
+   ],
+   "id": "C114",
+   "note": "vsound at SimpleMemory.v:93-99, the narrow-refines premise at 903 discharged by sign_narrow_refines (1345), v_is_included reflexivity at 800, the callback premises at InoutSignApi.v:285-309, sibling imports at SignValue.v:12-13.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:67-115",
+    "upstream:src/kernel/services/abstract_interp/sign_val.ml:48-141",
+    "inout-sign-verified/diff/diff_probe.ml:76-93",
+    "inout-sign-verified/diff/diff_report.json:136"
+   ],
+   "id": "C115",
+   "note": "The twelve operators at SignValue.v:67-115 match sign_val.ml:48-141 flag for flag. diff_probe.ml:76-93 compares the nine binary operators on the 64 pairs of sign values; the three unary ones are compared on the 8 values, and bitwise_not only as signed 32-bit. diff_report.json:136 records true.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:46-56",
+    "inout-sign-verified/rocq/SignValue.v:150-278",
+    "upstream:plugins/eva/src/values/sign_value.ml:25-45",
+    "upstream:plugins/eva/src/values/sign_value.ml:63-208",
+    "upstream:src/kernel/services/ast_queries/logic_utils.ml:16-30"
+   ],
+   "id": "C116",
+   "note": "The Sign_value functions at SignValue.v:46-56 and 150-278 follow sign_value.ml:25-45 and 63-208; rel_opposite/rel_symmetric (211-219) match logic_utils.ml:16-30.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:133-134",
+    "upstream:plugins/eva/src/utils/eval_typ.ml:140-145",
+    "inout-sign-verified/diff/diff_probe.ml:151-160"
+   ],
+   "id": "C117",
+   "note": "range_inclusion compares ir_min/ir_max (SignValue.v:133-134), eval_typ.ml:140-145 compares widths by signedness. For widths of at least 1 the two tests agree; they differ only for a width of 0 or less, which wf_irange excludes (for example a signed 0-bit source into unsigned: the model says included, the width test does not). The harness covers widths 8-64 (diff_probe.ml:151-160).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:150-156",
+    "inout-sign-verified/rocq/SignValue.v:182-183",
+    "upstream:plugins/eva/src/utils/eval_typ.ml:156-159",
+    "upstream:plugins/eva/src/values/sign_value.ml:85-91",
+    "upstream:plugins/eva/src/values/sign_value.ml:129-131"
+   ],
+   "id": "C118",
+   "note": "scalar_typ at SignValue.v:182-183 against eval_typ.ml:156-159; sign_value.ml:129-131 sends non-integer pairs to top; bitwise_not reads the type at sign_value.ml:85-91, the model takes option irange (SignValue.v:150-156).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:228-289",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:118-161",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:12",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:180-181"
+   ],
+   "id": "C119",
+   "note": "add/find/remove by cases at SimpleMemory.v:228-285 against simple_memory.ml:118-161; remove (144-146) has no Error_Top handler; the model gives None and the fixed variant sm_top (287-289); witness sm_remove_top at NegativeWitnesses.v:12, 180-181.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:135-140",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:122"
+   ],
+   "id": "C120",
+   "note": "exact_addr at SimpleMemory.v:135-140 replaces cardinal_zero_or_one (simple_memory.ml:122); no relating theorem was found.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:299-320",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:62-68",
+    "upstream:src/lib/utils/hptmap.ml:1101",
+    "upstream:src/lib/utils/hptmap.ml:1129"
+   ],
+   "id": "C121",
+   "note": "The combinators are as described (SimpleMemory.v:299-362, simple_memory.ml:50-89). Not mentioned by the claim: join_decide_hc returns v1 when v_eqb v1 v2 before the top test (299-303), which mirrors the idempotent shortcut of upstream Hptmap merges (hptmap.ml:1101, 1129); plain sm_join has no such branch, so api_sm_join drops a key bound to s_top in both inputs where api_sm_join_hc and upstream keep it (no difference under gamma_sm). See F6.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:331-362",
+    "inout-sign-verified/rocq/SignValue.v:53-56",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:50-60",
+    "upstream:src/lib/utils/hptmap.ml:1101",
+    "upstream:src/lib/utils/hptmap.ml:1129"
+   ],
+   "id": "C122",
+   "note": "For s1 = s2 binding one base to s_empty, sm_narrow_compat_plain is false (s_narrow s_empty s_empty = None, SignValue.v:53-56), so api_sm_narrow gives None, while sm_narrow_compat_hc accepts by v_eqb and api_sm_narrow_hc gives Some. Upstream narrow calls Hptmap.join with idempotent:true (simple_memory.ml:59), which returns physically equal trees or leaves without calling decide (hptmap.ml:1101, 1129; leaves are hash-consed, 721-728, 742-752), so upstream returns `Value here, as the _hc variant. See F6.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/simple_memory.ml:73-78",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:104",
+    "inout-sign-verified/rocq/SimpleMemory.v:310-313"
+   ],
+   "id": "C123",
+   "note": "simple_memory.ml:73-78 needs Base.bits_sizeof in widen; the model's widen is the join (SimpleMemory.v:310-313). covers_base only stores Var bases with a known validity (104), so this review could not build an input on which the two differ; left as a candidate.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/simple_memory.ml:45-48",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:252-276",
+    "inout-sign-verified/rocq/SimpleMemory.v:945-983",
+    "inout-sign-verified/rocq/SignCexp.v:215-259",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:152-160"
+   ],
+   "id": "C124",
+   "note": "simple_memory.ml:45-48 and 252-276 pass assert false; replace_key_hc and sm_disjoint_union_hc return None (SimpleMemory.v:945-953, 970-983); SignCexp turns None into (sm_top, true) (215-229, 247-259); witness at NegativeWitnesses.v:11, 152-160 uses two different values; no start-call witness. Upstream reaches the asserting decide only when the two bindings differ (idempotent shortcut, hptmap.ml:1101, 1129), while the model gives None for any shared key (F6).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:src/lib/utils/hptmap.ml:1327-1328",
+    "upstream:src/lib/utils/hptmap.ml:1101",
+    "upstream:src/lib/utils/hptmap.ml:1129",
+    "upstream:src/lib/utils/hptmap.ml:742-752",
+    "inout-sign-verified/rocq/SimpleMemory.v:948-953"
+   ],
+   "id": "C125",
+   "note": "The model side is right: replace_key_hc flags only a renamed key bound in st and not in the domain of sub (SimpleMemory.v:948-953) and add_renamed_hc keeps the last binding (213-215); wf_subst excludes two origins with one copy (1005-1007). The upstream side is overstated: replace_key joins with idempotent:true (hptmap.ml:1327) and both builds hash-consed singletons (1328, 742-752), so decide is not called when the two bindings carry equal values (1101, 1129); it fires only for different values. Conversely for st = {o -> v, c -> v}, sub = [(o, c)] the model returns None and upstream returns {c -> v} (F6).",
+   "verdict": "imprecise"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/engine/transfer_stmt.ml:419",
+    "upstream:plugins/eva/src/engine/recursion.ml:123-125",
+    "inout-sign-verified/rocq/SignCexp.v:253-255",
+    "inout-sign-verified/rocq/SimpleMemory.v:977-983"
+   ],
+   "id": "C126",
+   "note": "transfer_stmt.ml:419 passes Recursion.revert, recursion.ml:123-125 swaps the pairs; sc_finalize_call_hc swaps back (SignCexp.v:253-255) and sm_finalize_recursive_call_shape_hc applies revert_subst (SimpleMemory.v:977-983). Only revert_subst_find/_fst/_snd (1083-1091) exist; no statement that the two swaps cancel.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:990-1003",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:315-326"
+   ],
+   "id": "C127",
+   "note": "sm_overwrite_shape_hc (SimpleMemory.v:990-1003) removes the shape from on and merges preferring by; simple_memory.ml:315-326 uses decide_both = v2, a traversing decide_left and a neutral decide_right; the results agree key by key.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:178-186",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:216-226",
+    "inout-sign-verified/rocq/SignCexp.v:247-259",
+    "upstream:plugins/eva/src/domains/sign_domain.ml:20"
+   ],
+   "id": "C128",
+   "note": "sc_bind_entries_hc binds every entry (SignCexp.v:178-186); assume_exp filters by find_loc and cardinal_zero_or_one (simple_memory.ml:216-226); sc_finalize_call_hc has no builtin branch; sign_domain.ml:20 has no builtins.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:79-146",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:88-193",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:212",
+    "upstream:plugins/eva/src/domains/domain_builder.ml:79-80"
+   ],
+   "id": "C129",
+   "note": "InoutDomain.v:79-146 follows inout_domain.ml:88-193 with z_narrow for meet (82, 107); inout_domain.ml:212 includes Domain_builder.Complete, whose reuse returns previous_output (domain_builder.ml:79-80), as io_reuse (139-141).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/NegativeWitnesses.v:7-13"
+   ],
+   "id": "C130",
+   "note": "Seven WITNESS lines with those classes at NegativeWitnesses.v:7-13.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/NegativeWitnesses.v:38-54",
+    "inout-sign-verified/rocq/InoutDomain.v:576-582",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:235-236"
+   ],
+   "id": "C131",
+   "note": "refute_inout_call_args at NegativeWitnesses.v:38-54; io_finalize_call_fixed inserts effects_assume args_reads (InoutDomain.v:580-582); the zone is a parameter; upstream finalize_call is catenate pre post (inout_domain.ml:235-236).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/NegativeWitnesses.v:72-115",
+    "inout-sign-verified/rocq/InoutDomain.v:640-644",
+    "upstream:plugins/eva/src/domains/inout_domain.ml:235-236",
+    "upstream:plugins/eva/src/engine/initialization.ml:105-114",
+    "upstream:plugins/eva/src/engine/initialization.ml:392-396"
+   ],
+   "id": "C132",
+   "note": "refute_inout_recursive_copies (NegativeWitnesses.v:72-95) passes a renaming that the upstream model ignores, as upstream finalize_call ignores its recursion argument (235-236); io_entry_state_upstream folds catenate (InoutDomain.v:640-644); initialization.ml:105-114 applies single initializers through Transfer_stmt.assign (constant ones too) and 392-396 starts from Domain.empty ().",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:5-12",
+    "inout-sign-verified/rocq/HcexprsSpec.v:60-63",
+    "upstream:plugins/eva/src/ast/eva_ast_types.ml:61",
+    "upstream:plugins/eva/src/ast/eva_ast_types.ml:79"
+   ],
+   "id": "C133",
+   "note": "HcexprsSpec.v:5-12 and 60-63 state the binary64 model of float equality; eva_ast_types.ml:61 has CReal of float * fkind * string option and 79 derives equality.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/ast/eva_ast_types.ml:37",
+    "upstream:plugins/eva/src/ast/eva_ast_types.ml:48-49",
+    "upstream:plugins/eva/src/ast/eva_ast_types.ml:59",
+    "inout-sign-verified/rocq/HcexprsSpec.v:27-46",
+    "inout-sign-verified/rocq/HcexprsSpec.v:256-264"
+   ],
+   "id": "C134",
+   "note": "eva_ast_types.ml:48-49 carry typ on UnOp/BinOp, 59 a string option on CInt64, 37 an equal_tag that ignores the type; the model has neither component and eval ignores types (HcexprsSpec.v:256-264). This review did not build an upstream pair separated by these components; left as a candidate.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:388-430",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:58-71",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:108-114",
+    "inout-sign-verified/rocq/InoutSignApi.v:207-212"
+   ],
+   "id": "C135",
+   "note": "replace (HcexprsSpec.v:388-408) follows E.replace (hcexprs.ml:58-71); HCE.replace (108-114) adds the height test; hce_replace (417-430) models it and InoutSignApi.v:207-212 exports only replace_upstream/replace_fixed.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:410-430",
+    "upstream:plugins/eva/src/ast/eva_ast_utils.ml:147-166",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:108-114",
+    "inout-sign-verified/rocq/HcexprsSpec.v:495-497"
+   ],
+   "id": "C136",
+   "note": "Model height gives 1 to constants and lvalues (HcexprsSpec.v:410-415); eva_ast_utils.ml:147-166 gives 0 to a constant and 2 to Lval (Var x, NoOffset). Seven UnOp around ELval (LVar x) has model height 8, accepted by hce_replace, and upstream height 9, rejected by HCE.replace (hcexprs.ml:111); eight UnOp around a constant goes the other way. See F8.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:352-362",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:124-142",
+    "inout-sign-verified/rocq/InoutSignApi.v:211-212"
+   ],
+   "id": "C137",
+   "note": "syntactic_lvalues returns lists (HcexprsSpec.v:352-362); upstream adds to HCESet sets (hcexprs.ml:131-142). For x + x the model read list is [x; x] and api_syntactic_read_count gives 2, upstream's read set has one element. See F7.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "upstream:plugins/eva/src/domains/hcexprs.ml:62-63",
+    "inout-sign-verified/rocq/HcexprsSpec.v:485-492"
+   ],
+   "id": "C138",
+   "note": "hcexprs.ml:62-63 returns an unequal Lval unchanged; replace_keeps_inner_index at HcexprsSpec.v:488-492 and its comment 485-487.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:285-309"
+   ],
+   "id": "C139",
+   "note": "Follows from C27 and C28 and the callback premises at InoutSignApi.v:285-309.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:148-185"
+   ],
+   "id": "C140",
+   "note": "covers_base, precise_access, write_rel and read_rel at SimpleMemory.v:148-185 read the env.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:329-335"
+   ],
+   "id": "C141",
+   "note": "io_assign_sound premises at InoutDomain.v:329-335; the zones are arguments.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:46-53",
+    "inout-sign-verified/rocq/InoutSignApi.v:74-75"
+   ],
+   "id": "C142",
+   "note": "Decoders at InoutSignApi.v:46-53 and 74-75 have catch-all cases.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/Extract.v:268-288",
+    "inout-sign-verified/rocq/Extract.v:290-402",
+    "inout-sign-verified/rocq/ExtractDiff.v:24-44",
+    "inout-sign-verified/rocq/ExtractDiff.v:46-158"
+   ],
+   "id": "C143",
+   "note": "Extract.v:268-288 maps positive/Z/N to Zarith_shim.z, nat to int and comparison to int; 290-402 are 104 Extract Inlined Constant directives realising standard-library constants (nat operations by OCaml int operations, numeric ones by Zarith_shim); ExtractDiff.v:24-44 and 46-158 repeat the same directives verbatim; no Extract Constant names a stage definition.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:211-219",
+    "inout-sign-verified/rocq/Extract.v:282-288"
+   ],
+   "id": "C144",
+   "note": "The three counts and sc_sign_cmp return nat/comparison, extracted to int.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/Extract.v:11",
+    "inout-sign-verified/rocq/Extract.v:18-259",
+    "inout-sign-verified/rocq/Extract.v:130-146",
+    "inout-sign-verified/rocq/Extract.v:404-463",
+    "inout-sign-verified/rocq/ExtractDiff.v:6-7",
+    "inout-sign-verified/rocq/ExtractDiff.v:160-290"
+   ],
+   "id": "C145",
+   "note": "Extract.v:11 says 212 theorems (omitting SignCexp) against 228 Print Assumptions lines (18-259), and the SignCexp block at 130-146 has 16 lines under a header of 15. Extract.v:404-463 extracts 42 Frama-C-facing roots (12 SignValue, 2 IntIntervals, 28 InoutSignApi) and ExtractDiff.v:160-290 extracts 127 roots under the same directives (those 42 plus the remaining 85 InoutSignApi operations), auditing no assumptions (6-7).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/diff/diff_report.json:135-142",
+    "inout-sign-verified/rocq/InoutSignCompCertBridge.v:181-190",
+    "inout-sign-verified/rocq/InoutSignCompCertBridge.v:404-451",
+    "inout-sign-verified/rocq/InoutSignCompCertBridge.v:534-684"
+   ],
+   "id": "C146",
+   "note": "diff_report.json:135-142 is the harness record; bridge statements at InoutSignCompCertBridge.v:181-190 (tint), 404-451 (cm_of with Mem.load at offset 0; store and free use blk_injective) and 534-684 (frame facts); gamma_io does not occur in the file.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:623-624",
+    "inout-sign-verified/rocq/HcexprsSpec.v:181",
+    "inout-sign-verified/rocq/InoutDomain.v:152-153",
+    "inout-sign-verified/rocq/InoutDomain.v:532-533"
+   ],
+   "id": "C147",
+   "note": "The first three absences hold (C76, C112, no widening termination). The list of completeness or precision results is incomplete: assume_non_zero_false_complete (SignValue.v:623-624), exp_eqb_fixed_refl (HcexprsSpec.v:181), z_narrow_reduce (InoutDomain.v:152-153) and z_rename_under_reduce (532-533) are further such results.",
+   "verdict": "imprecise"
   }
+ ],
+ "digest_sha256": "66f81b120c02691bd73760f605416096d8009ec8a3c71cd97645c01dcd8c42fb",
+ "findings": [
+  {
+   "claims": [
+    "C18",
+    "C76",
+    "C77",
+    "C147"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:203-204",
+    "inout-sign-verified/rocq/SimpleMemory.v:348-350",
+    "inout-sign-verified/rocq/SimpleMemory.v:357-362",
+    "inout-sign-verified/rocq/SimpleMemory.v:1390-1392",
+    "inout-sign-verified/rocq/InoutSignApi.v:303-309"
+   ],
+   "id": "F1",
+   "kind": "spec_gap",
+   "summary": "No statement constrains a None (bottom) result of api_sm_narrow or api_sm_narrow_hc: both soundness theorems assume a Some result. Under gamma_sm the memory mapping every base to None is in every state, so no pair of states has an empty common concretisation and the stage's semantics never justifies a None result."
+  },
+  {
+   "claims": [
+    "C103"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:193-211",
+    "inout-sign-verified/rocq/InoutSignApi.v:271"
+   ],
+   "id": "F2",
+   "kind": "vacuity",
+   "summary": "api_hashcons_sound holds of any function that returns its query, and hashcons_fixed returns the query itself (hashcons_fixed_same); hashcons_fixed_idempotent is proved by applying hashcons_fixed_same and holds for every table. No statement constrains the returned table or any sharing of representatives."
+  },
+  {
+   "claims": [
+    "C68",
+    "C69"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:628-629",
+    "inout-sign-verified/rocq/SimpleMemory.v:662-675",
+    "inout-sign-verified/rocq/SignCexp.v:167-170",
+    "inout-sign-verified/rocq/NegativeWitnesses.v:183-186"
+   ],
+   "id": "F3",
+   "kind": "spec_gap",
+   "summary": "For a location with address ATopAll, loc_bases is [], so the frame premise of sm_remove_loc_fixed(_hc)_sound, sc_bind_loc_hc_bottom_sound and fixed_sm_remove_top_satisfies_spec forces cm' = cm: these statements cover no memory change for a top location. The result there is sm_top, which gamma_sm_top covers, but no remove statement says so."
+  },
+  {
+   "claims": [
+    "C112",
+    "C147"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:178-271"
+   ],
+   "id": "F4",
+   "kind": "spec_gap",
+   "summary": "sc_bind_entries_hc, sc_assign_hc, sc_start_call_hc and sc_finalize_call_hc have wf statements only: no statement relates their result to concrete memories, and none names the returned collision flag."
+  },
+  {
+   "claims": [
+    "C95"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/InoutSignApi.v:186-187",
+    "inout-sign-verified/rocq/InoutDomain.v:449",
+    "inout-sign-verified/rocq/InoutDomain.v:602-624"
+   ],
+   "id": "F5",
+   "kind": "spec_gap",
+   "summary": "api_io_finalize_call passes Some (subst_key sub) for a non-empty substitution; io_finalize_call_fixed_rec_sound and io_finalize_call_fixed_no_copies need ren_ok of that renaming (non-negative keys to non-negative keys), and no statement gives it, so the recursive case of the exported wrapper is covered only under an unstated premise."
+  },
+  {
+   "claims": [
+    "C82",
+    "C121",
+    "C122",
+    "C124",
+    "C125"
+   ],
+   "evidence": [
+    "upstream:src/lib/utils/hptmap.ml:1101",
+    "upstream:src/lib/utils/hptmap.ml:1129",
+    "upstream:src/lib/utils/hptmap.ml:721-752",
+    "upstream:src/lib/utils/hptmap.ml:1327-1328",
+    "upstream:plugins/eva/src/domains/simple_memory.ml:45-60",
+    "inout-sign-verified/rocq/SimpleMemory.v:299-320",
+    "inout-sign-verified/rocq/SimpleMemory.v:352-362",
+    "inout-sign-verified/rocq/SimpleMemory.v:945-953",
+    "inout-sign-verified/rocq/SimpleMemory.v:970-983",
+    "inout-sign-verified/rocq/SimpleMemory.v:1219-1222"
+   ],
+   "id": "F6",
+   "kind": "fidelity",
+   "summary": "Upstream Make_Memory merges (narrow, disjoint_union, the join inside replace_key) use Hptmap with idempotent:true, which keeps physically equal trees or hash-consed leaves without calling decide; several model functions decide without that shortcut. On s1 = s2 = {b -> s_empty}, api_sm_narrow returns None where upstream narrow returns the state (api_sm_narrow_hc returns Some). On st = {o -> v, c -> v}, sub = [(o, c)], replace_key_hc returns None where upstream replace_key returns {c -> v}; on pre = post = {5 -> v}, withdrawal [5], sub [], sm_finalize_recursive_call returns None where upstream returns {5 -> v}. api_sm_join drops a key bound to s_top in both inputs where upstream and api_sm_join_hc keep it. This review did not establish that Eva produces such states; no stage document records these differences."
+  },
+  {
+   "claims": [
+    "C106",
+    "C137"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:352-362",
+    "inout-sign-verified/rocq/InoutSignApi.v:211-212",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:131-142"
+   ],
+   "id": "F7",
+   "kind": "fidelity",
+   "summary": "api_syntactic_read_count and api_syntactic_addr_count are lengths of lists that keep repeated lvalues, while upstream syntactic_lvalues gathers HCESet sets: for x + x the model read count is 2 and upstream's read set has one element. The stage does not record this."
+  },
+  {
+   "claims": [
+    "C135",
+    "C136"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/HcexprsSpec.v:410-430",
+    "inout-sign-verified/rocq/HcexprsSpec.v:495-497",
+    "upstream:plugins/eva/src/ast/eva_ast_utils.ml:147-166",
+    "upstream:plugins/eva/src/domains/hcexprs.ml:108-114"
+   ],
+   "id": "F8",
+   "kind": "fidelity",
+   "summary": "The height used by hce_replace gives 1 to constants and to every lvalue, where upstream height_exp gives 0 to a constant and 2 to a variable lvalue. Seven UnOp around ELval (LVar x) has model height 8 and is accepted, upstream height 9 and is rejected by HCE.replace; eight UnOp around a constant is rejected by the model and accepted upstream. hce_replace is not exported; hce_replace_height_bound is stated against the model's height. The stage does not record this."
+  },
+  {
+   "claims": [
+    "C7"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/InoutDomain.v:152-153",
+    "inout-sign-verified/rocq/InoutDomain.v:366-368"
+   ],
+   "id": "F9",
+   "kind": "digest_error",
+   "summary": "C7 says the stage proves nothing about the MemoryZone operations, but z_narrow_reduce and z_filter_base_keeps are proved in InoutDomain.v about z_narrow and z_filter_base."
+  },
+  {
+   "claims": [
+    "C29"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/SignCexp.v:153-157",
+    "inout-sign-verified/rocq/SignCexp.v:167-170"
+   ],
+   "id": "F10",
+   "kind": "digest_error",
+   "summary": "C29 says the SignCexp orchestration functions have wf statements only, but sc_bind_loc_hc also has sc_bind_loc_hc_value_sound and sc_bind_loc_hc_bottom_sound (as C111 states)."
+  },
+  {
+   "claims": [
+    "C30"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/SimpleMemory.v:437-438"
+   ],
+   "id": "F11",
+   "kind": "digest_error",
+   "summary": "C30's list of memory statements without a wf_state premise omits sm_find_sound."
+  },
+  {
+   "claims": [
+    "C125"
+   ],
+   "evidence": [
+    "upstream:src/lib/utils/hptmap.ml:1327-1328",
+    "upstream:src/lib/utils/hptmap.ml:1101",
+    "upstream:src/lib/utils/hptmap.ml:1129"
+   ],
+   "id": "F12",
+   "kind": "digest_error",
+   "summary": "C125 says upstream's asserting decide also fires when two origins are renamed to one key; with idempotent:true and hash-consed singletons it fires only when the two values differ."
+  },
+  {
+   "claims": [
+    "C147"
+   ],
+   "evidence": [
+    "inout-sign-verified/rocq/SignValue.v:623-624",
+    "inout-sign-verified/rocq/HcexprsSpec.v:181",
+    "inout-sign-verified/rocq/InoutDomain.v:152-153",
+    "inout-sign-verified/rocq/InoutDomain.v:532-533"
+   ],
+   "id": "F13",
+   "kind": "digest_error",
+   "summary": "C147 lists four completeness or precision results; assume_non_zero_false_complete, exp_eqb_fixed_refl, z_narrow_reduce and z_rename_under_reduce are further ones."
+  }
+ ],
+ "group": "S2",
+ "reviewer_note": "Second reviewer: read the stage's Rocq sources, harness files and the cited upstream files at 9cc2d113 through git show, without seeing the first writer's reasoning, and checked each cited line.",
+ "schema_version": 1,
+ "stage": "inout-sign-verified",
+ "totals": {
+  "by_verdict": {
+   "imprecise": 5,
+   "refuted": 0,
+   "unverifiable": 0,
+   "upheld": 142
+  },
+  "claims": 147,
+  "findings": 13,
+  "findings_by_kind": {
+   "digest_error": 5,
+   "fidelity": 3,
+   "limitation": 0,
+   "spec_gap": 4,
+   "vacuity": 1
+  }
+ }
 }

@@ -70,8 +70,9 @@ not be read from a file is not written.
   (`bitwise-offsm-verified/rocq/OffsmDomain.v:607-635`); the constant `store_redundant = false`
   (`upstream:plugins/eva/src/domains/offsm_domain.ml:12`) is the argument of `bw_cexp_norm_val`
   (`bitwise-offsm-verified/rocq/BitwiseCexp.v:33-39`).
-- [C11] Upstream functions with no operation of that name in the `Extraction` command
-  (`bitwise-offsm-verified/rocq/Extract.v:328-439`): `replace_base`, `resolve_functions`, the `assume_*`
+- [C11] Upstream functions with no operation of that name in either `Extraction` command
+  (`bitwise-offsm-verified/rocq/Extract.v:350-413`,
+  `bitwise-offsm-verified/rocq/ExtractDiff.v:155-288`): `replace_base`, `resolve_functions`, the `assume_*`
   functions and `constant` of `Offsm` (`upstream:plugins/eva/src/values/offsm_value.ml:399-418`); `update`,
   `relate`, `initialize_variable_using_type`, `initialize_variable`, `logic_assign` and
   `start_recursive_call` of `D`, of which `logic_assign` is a `kill` and `start_recursive_call` a
@@ -181,9 +182,15 @@ For each exported operation, one line: the statement audited by `Print Assumptio
 (over-approximation, under-approximation, exact equation, well-formedness only, none), and its premises
 beyond well-formedness.
 
-- [C29] `api_exported_ops` (shape none) is the constant `63` (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:174`), the
-  number of `api_*` definitions: 33 value operations, 22 domain operations and 8 upstream models
-  (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:20-172`). No statement is about it.
+- [C29] `api_exported_ops` (shape none) is the constant `65` (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:174`), the
+  number of `api_*` definitions: 33 value operations, 22 domain operations, 8 upstream models
+  (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:20-172`) and 2 Frama-C-facing compositions
+  (`api_ov_join_fast`, `api_ov_narrow_fast`, `bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:298-304`); no
+  statement is about it. Extraction is split across two files under identical directives: `Extract.v`
+  extracts the 55 roots that Frama-C names (12 `api_*` operations plus direct roots from the stage and
+  sibling theories) to `bitwise_offsm_rocq.ml` (`bitwise-offsm-verified/rocq/Extract.v:350-413`), while
+  `ExtractDiff.v` extracts all 124 roots (every root of `Extract.v`, the remaining operations and
+  `api_exported_ops`) to `bitwise_offsm_diff_rocq.ml` (`bitwise-offsm-verified/rocq/ExtractDiff.v:155-288`).
 - [C30] `api_ov_default`: `ov_default_wf`, `ov_default_size` (`0 <= size`) and `ov_default_sound`, which for
   `0 < size` puts the all-`CB_bit false` word in the concretisation
   (`bitwise-offsm-verified/rocq/OffsmValue.v:132-145`). Over-approximation of one word.
@@ -240,13 +247,20 @@ beyond well-formedness.
 - [C43] `api_ov_join`: `ov_join_wf`, `ov_join_sound_l` and `ov_join_sound_r` (both operands well formed at
   the same `w`), re-exported as `api_ov_join_sound_l`/`_r`
   (`bitwise-offsm-verified/rocq/OffsmValue.v:1938-1967`, `bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:201-210`).
-  Over-approximation (an upper bound); no statement that it is the least one.
+  Over-approximation (an upper bound); no statement that it is the least one. `api_ov_join_fast`
+  (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:298-300`) short-circuits on a caller equality test `eq`
+  before calling `ov_join`: `api_ov_join_fast_sound_l` (no premise on `eq`) and `api_ov_join_fast_sound_r`
+  (premise `forall a b, eq a b = true -> a = b`) (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:306-325`);
+  over-approximation, with no `_wf` statement of its own.
 - [C44] `api_ov_widen`: `ov_widen_wf`, `ov_widen_sound_l`, `ov_widen_sound_r`, over-approximation, the same shape as the join
   (`bitwise-offsm-verified/rocq/OffsmValue.v:1969-1998`). No statement about termination of increasing chains.
 - [C45] `api_ov_narrow`: `ov_narrow_wf` and `ov_narrow_sound`/`api_ov_narrow_sound`: if `cw` is in both
   operands, `ov_narrow` returns some `Value r` that contains `cw`
   (`bitwise-offsm-verified/rocq/OffsmValue.v:2000-2034`, `bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:213-216`).
-  Over-approximation of the intersection.
+  Over-approximation of the intersection. `api_ov_narrow_fast`
+  (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:302-304`) short-circuits on a caller equality test `eq`
+  before calling `ov_narrow`: `api_ov_narrow_fast_sound` (over-approximation of the intersection, no premise
+  on `eq`, `bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:327-336`), with no `_wf` statement of its own.
 - [C46] `api_ov_forward_unop`: `ov_forward_unop_wf` for every operator, and the over-approximation
   `ov_forward_unop_sound` for
   `BwBNot` on `O m` only (`bitwise-offsm-verified/rocq/OffsmValue.v:2062-2074`). `BwNeg` and `BwLNot` return
@@ -308,7 +322,7 @@ beyond well-formedness.
 - [C60] `api_bw_kill_bases`: shape none among audited statements; no Theorem. The Lemmas `bw_kill_bases_hc_wf` and
   `bw_kill_bases_hc_sound` are
   about `bw_kill_bases_hc` (`bitwise-offsm-verified/rocq/OffsmDomain.v:1958-1978`) and have no
-  `Print Assumptions` line (`bitwise-offsm-verified/rocq/Extract.v:77-121`). The sound lemma has the premise
+  `Print Assumptions` line (`bitwise-offsm-verified/rocq/Extract.v:87-131`). The sound lemma has the premise
   `(forall o, gamma_addr addr b o -> Logic.True)`, which every input satisfies
   (`bitwise-offsm-verified/rocq/OffsmDomain.v:1976`).
 - [C61] `api_bw_paste_offsetmap`: shape none among audited statements; no Theorem. The Lemmas `bw_paste_offsetmap_hc_wf` and
@@ -369,10 +383,20 @@ beyond well-formedness.
   `bitwise-offsm-verified/rocq/OffsmDomain.v:2829-2831`, `bitwise-offsm-verified/rocq/OffsmDomain.v:2933-2935`).
 - [C75] `bw_filter_shape_hc` and `bw_overwrite_hc`: well-formedness only (`bw_filter_shape_hc_wf` with
   `wf_pset shape`, `bw_overwrite_hc_wf`) (`bitwise-offsm-verified/rocq/OffsmDomain.v:2751-2779`).
-- [C76] `HptTree.pt_empty`, `HptTree.pt_find`, `HptTreeOps.pt_to_list`, `HptSet.ps_empty`, `HptSet.ps_add`,
-  `HptSet.ps_of_list` are named in the `Extraction` command (`bitwise-offsm-verified/rocq/Extract.v:407-412`)
-  and come from HptmapVerified (`bitwise-offsm-verified/rocq/Extract.v:11-13`); shape none in this stage,
-  which proves nothing about them.
+- [C76] Direct sibling-theory roots in `Extract.v` (`bitwise-offsm-verified/rocq/Extract.v:352-372`,
+  required at `bitwise-offsm-verified/rocq/Extract.v:14-16`, `bitwise-offsm-verified/rocq/Extract.v:27-30`):
+  `HptTree.pt_find`, `pt_empty`, `pt_add`, `HptTreeOps.pt_to_list`, `HptSet.ps_empty`, `ps_add`
+  (HptmapVerified; `HptSet.ps_of_list` is in `ExtractDiff.v` only,
+  `bitwise-offsm-verified/rocq/ExtractDiff.v:239`), `VOrUninit.mk_v_int`, `vou_top`, `vou_is_isotropic`,
+  `OffsetmapSpec.mk_norm_slice`, `slice_restrict`, `om_size`, `om_create_isotropic` (OffsetmapVerified),
+  `IvalSpec.top` (IvalVerified), and `IvalUnified.flt32_to_bits`, `flt32_of_bits`, `flt64_to_bits`,
+  `flt64_of_bits` (CvalueVerified); shape none in this stage, which proves nothing about them. `Extract.v`
+  also names four stage helpers directly (`bitwise-offsm-verified/rocq/Extract.v:374-376`,
+  `bitwise-offsm-verified/rocq/Extract.v:394`): `OffsmValue.ov_map2` (covered on `ov_aux_*` by [C37]),
+  `OffsmValue.ov_sign_bit` (shape none), `OffsmValue.ov_signed_default` (Lemmas
+  `ov_signed_default_wf`/`_size`/`_sound`, not in `Print Assumptions`,
+  `bitwise-offsm-verified/rocq/OffsmValue.v:1599-1623`), and `BitwiseCexp.bw_cexp_is_empty_or_top` (shape
+  none, `bitwise-offsm-verified/rocq/BitwiseCexp.v:348`).
 - [C77] `bw_cexp_is_single_slice` (one-element list test) and `bw_cexp_to_offsm`: shape none, no statement
   (`bitwise-offsm-verified/rocq/BitwiseCexp.v:25-29`, `bitwise-offsm-verified/rocq/BitwiseCexp.v:129-139`).
 - [C78] `bw_cexp_norm_val`: `bw_cexp_norm_val_wf` and `bw_cexp_norm_val_sound` (membership is kept, with no
@@ -611,18 +635,22 @@ beyond well-formedness.
   operations applied to one state use the same `le`. The CompCert bridge uses `cc_le`, not defined in this
   stage (`bitwise-offsm-verified/rocq/BitwiseCompCertBridge.v:367-383`).
 - [C122] `Extract.v` maps `positive`, `Z` and `N` to `Zarith_shim.z`, `nat` to OCaml `int` and `comparison` to
-  `int` with `Eq = 0`, `Lt = -1`, `Gt = 1` (`bitwise-offsm-verified/rocq/Extract.v:214-234`), and loads
-  `ExtrOcamlBasic` and `ExtrOcamlString` (`bitwise-offsm-verified/rocq/Extract.v:8`).
-- [C123] `Extract.v` realises Z, Pos, N and Nat operations by inlined shim calls or OCaml expressions, for
+  `int` with `Eq = 0`, `Lt = -1`, `Gt = 1` (`bitwise-offsm-verified/rocq/Extract.v:227-247`), and loads
+  `ExtrOcamlBasic` and `ExtrOcamlString` (`bitwise-offsm-verified/rocq/Extract.v:11`); `ExtractDiff.v`
+  repeats the same imports and inductive directives (`bitwise-offsm-verified/rocq/ExtractDiff.v:13`,
+  `bitwise-offsm-verified/rocq/ExtractDiff.v:41-61`).
+- [C123] `Extract.v` realises Z, Pos, N and Nat operations by 86 inlined shim calls or OCaml expressions, for
   example `Z.pow` by `Zarith_shim.z_pow`, `Z.shiftl` by `Zarith_shim.z_shiftl` and `Z.testbit` by an expression
-  that returns `false` for a negative index (`bitwise-offsm-verified/rocq/Extract.v:236-326`); no
-  `Extract Constant` names a definition of this stage, and the file states no proof that the shim functions
-  compute the Rocq definitions they replace.
-- [C124] `Print Assumptions` is run on all 167 Theorems of the seven modules and on no Lemma
-  (`bitwise-offsm-verified/rocq/Extract.v:27-205`); the stage contains no `Axiom`, `Parameter`, `Section`
-  hypothesis or `Admitted`. The comment says "all 6 Rocq modules" (`bitwise-offsm-verified/rocq/Extract.v:23`)
-  and the API file announces 34 value operations (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:17`) where
-  33 are defined.
+  that returns `false` for a negative index (`bitwise-offsm-verified/rocq/Extract.v:249-339`), repeated
+  verbatim in `ExtractDiff.v` (`bitwise-offsm-verified/rocq/ExtractDiff.v:63-153`); no `Extract Constant`
+  names a definition of this stage, and neither file states a proof that the shim functions compute the Rocq
+  definitions they replace.
+- [C124] `Print Assumptions` is run on all 170 Theorems of the seven modules and on no Lemma
+  (`bitwise-offsm-verified/rocq/Extract.v:37-218`); `ExtractDiff.v` states no theorem and audits no
+  assumption (`bitwise-offsm-verified/rocq/ExtractDiff.v:10-11`), and the stage contains no `Axiom`,
+  `Parameter`, `Section` hypothesis or `Admitted`. The comment still says "all 6 Rocq modules"
+  (`bitwise-offsm-verified/rocq/Extract.v:33`) and the API file announces 34 value operations
+  (`bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:17`) where 33 are defined.
 - [C125] Absent statements a reader would expect: soundness of `bw_extract_expr`, of `ov_reduced_*`, of
   `bw_start_call`, of `bw_cexp_extract_lval_fold` and `bw_cexp_overwrite_hc`; concrete semantics and
   statements for `BwNeg`, `BwLNot`, shifts inside `ov_forward_binop`, `BwPlusA`, `BwMinusA` and the comparisons

@@ -1,977 +1,947 @@
 {
-  "schema_version": 1,
-  "stage": "model-verified",
-  "group": "S1",
-  "digest_sha256": "b126150fc6009c4ff80e150b0005220c50d256c8b43515bbae6b3ad43a1e56ed",
-  "reviewer_note": "Read the model-verified Rocq sources, Extract.v, README.md, the diff harness, the sibling OffsetmapSlice.v and the cited upstream files at 9cc2d113 through git show; I did not see the digest writer's reasoning.",
-  "claims": [
-    {
-      "id": "C1",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:750-753 defines MBottom/MTop/MMap; upstream lmap.ml:535-538 has Bottom/Top/Map of M.t and lmap.ml:86-87 builds M with Hptmap.Make_with_compositional_bool."
-    },
-    {
-      "id": "C2",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:616-634 lists the seven base_kind constructors and the base_info fields; upstream base.ml:152-158 has Null/Absolute/Var/CLogic_Var/Allocated."
-    },
-    {
-      "id": "C3",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:688-698: variables get vou_uninitialized, NULL/allocated/absolute vou_bottom, Bottom without a size; matches cvalue.ml:973-985."
-    },
-    {
-      "id": "C4",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:806-808 zone type; MemoryZone.v header and memory_zone.ml:26-27 use Make_MapSet_Lattice."
-    },
-    {
-      "id": "C5",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:831-835 and 851-858: addr_bits, addr_bytes synonym, location with size_or_top."
-    },
-    {
-      "id": "C6",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:873-877 four access_kind constructors; locations.ml:15 and 24-28 for the upstream type and base_access."
-    },
-    {
-      "id": "C7",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:886-894 lat_ops fields and 919-926 lmap_bitwise / bit_offsetmap; lmap_bitwise.ml:84 Make_bitwise."
-    },
-    {
-      "id": "C8",
-      "verdict": "upheld",
-      "note": "LmapParam.v:31-47 lmap_state and default_contents with four constructors as lmap.ml:12-16."
-    },
-    {
-      "id": "C9",
-      "verdict": "upheld",
-      "note": "LocationsExt.v:323-355 addr_bits_ext, location_ext, wf/gamma; gamma_loc_ext ignores the size; enumerations at 818-824 take plevel."
-    },
-    {
-      "id": "C10",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:729-744 cstate with cs_live/cs_mem, cs_read/cs_write on one base."
-    },
-    {
-      "id": "C11",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:8-16 header names the three functions as not modelled; addresses.ml:427-445 shows the upstream calls."
-    },
-    {
-      "id": "C12",
-      "verdict": "upheld",
-      "note": "LmapModel.v:15-16 imports OffsetmapVerified; om_update and om_paste_slice are called at 1772-1774 and 2295-2297."
-    },
-    {
-      "id": "C13",
-      "verdict": "upheld",
-      "note": "LmapModel.v:27 model_plevel := 200, used in the update at 1772-1774."
-    },
-    {
-      "id": "C14",
-      "verdict": "upheld",
-      "note": "Searched the extraction list Extract.v:554-729: none of the named functions has a counterpart."
-    },
-    {
-      "id": "C15",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:785-792: False/True/forall b >= 0 gamma_base of find_or_default; negative bases unconstrained."
-    },
-    {
-      "id": "C16",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:776-780: VInvalid branch is True."
-    },
-    {
-      "id": "C17",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:776-783 read; the two conjuncts behave as described for dead allocated bases and Bottom offsetmaps."
-    },
-    {
-      "id": "C18",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:756-761 find_or_default and 688-692 default_value."
-    },
-    {
-      "id": "C19",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:794-798 and LmapModel.v:439-442 state the four facts."
-    },
-    {
-      "id": "C20",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:818-822 gamma_zone and 45-49 bs_mem; origin unused."
-    },
-    {
-      "id": "C21",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:390-391 definitions and 413-416 the two statements."
-    },
-    {
-      "id": "C22",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:845-849 and 867-870: gamma_loc reads only loc_addr."
-    },
-    {
-      "id": "C23",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:660-673 and 1196-1215; loc_bottom uses STop as locations.ml:105-106."
-    },
-    {
-      "id": "C24",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:644-645 in_range and 671-680 gamma_lmb as described."
-    },
-    {
-      "id": "C25",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:801-807."
-    },
-    {
-      "id": "C26",
-      "verdict": "upheld",
-      "note": "LmapParam.v:413-419."
-    },
-    {
-      "id": "C27",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1068-1070, 1105-1110 and 1168-1169 as cited. The CompCert bridge also derives possibly_valid through valid_access_possibly_valid (ModelCompCertBridge.v:1053-1074), so no further link exists."
-    },
-    {
-      "id": "C28",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1134-1150 surely_valid and in_validity_surely; base.ml:384-390 Unknown (_, None, _) case."
-    },
-    {
-      "id": "C29",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1755-1760 and 1950-1955 use gamma_v and valid_access (env_validity env b) o n."
-    },
-    {
-      "id": "C30",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:763-771 wf_model and wf_binding as described."
-    },
-    {
-      "id": "C31",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:677-683 wf_env, quantified on b >= 0 only."
-    },
-    {
-      "id": "C32",
-      "verdict": "upheld",
-      "note": "ModelTypes.v:810-816, 837-843, 860-865."
-    },
-    {
-      "id": "C33",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:30-39 wf_bo, 682-691 wf_lmb/wf_bound; no canonicity clause; bo_canon at 755-757."
-    },
-    {
-      "id": "C34",
-      "verdict": "upheld",
-      "note": "Read the wf statements listed at Extract.v:246-296; none has a wf_env premise."
-    },
-    {
-      "id": "C35",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1130-1131 and 1149-1152."
-    },
-    {
-      "id": "C36",
-      "verdict": "upheld",
-      "note": "LmapBitwiseExt.v:423-428 concludes wf_bo and bo_is_default ... = false."
-    },
-    {
-      "id": "C37",
-      "verdict": "upheld",
-      "note": "Read each cited statement: the named well-formedness premises are absent."
-    },
-    {
-      "id": "C38",
-      "verdict": "upheld",
-      "note": "LmapParam.v:463-468 takes the laws as premises; searched the .v files for the listed keywords at line start and found none; ModelTypes.v:884-885 comment."
-    },
-    {
-      "id": "C39",
-      "verdict": "upheld",
-      "note": "Extract.v:11-15 header and ModelCompCertBridge.v:33-35 (7 Mem.load corollaries, Reals axioms)."
-    },
-    {
-      "id": "C40",
-      "verdict": "upheld",
-      "note": "ModelApi.v:573-585: union exact, inter over-approximation, wf_bs premises."
-    },
-    {
-      "id": "C41",
-      "verdict": "upheld",
-      "note": "ModelApi.v:587-593; no completeness statement found."
-    },
-    {
-      "id": "C42",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:407-438; z_is_top has soundness only."
-    },
-    {
-      "id": "C43",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:447-623 statements and Extract.v:27-39 audit lines."
-    },
-    {
-      "id": "C44",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:749-798."
-    },
-    {
-      "id": "C45",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:821-1010 and Extract.v:45-51, 326-327."
-    },
-    {
-      "id": "C46",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1072-1093."
-    },
-    {
-      "id": "C47",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1165-1248 and the cited audit lines."
-    },
-    {
-      "id": "C48",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1275-1308."
-    },
-    {
-      "id": "C49",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1335-1337 z_link_under: result included in the union only (see F2)."
-    },
-    {
-      "id": "C50",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:663-689 and 736-750."
-    },
-    {
-      "id": "C51",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:781-813."
-    },
-    {
-      "id": "C52",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:828-831: no wf_addr premise, true answer only."
-    },
-    {
-      "id": "C53",
-      "verdict": "upheld",
-      "note": "ModelApi.v:602-604, wf only."
-    },
-    {
-      "id": "C54",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:866-909."
-    },
-    {
-      "id": "C55",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:944-946: offsets o1 and o2 independent; shared base suffices."
-    },
-    {
-      "id": "C56",
-      "verdict": "upheld",
-      "note": "ModelApi.v:606-623 and Extract.v:90-93, 351-354."
-    },
-    {
-      "id": "C57",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1201-1221."
-    },
-    {
-      "id": "C58",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1317-1319."
-    },
-    {
-      "id": "C59",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1375-1379."
-    },
-    {
-      "id": "C60",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1401-1404 and 1439-1444."
-    },
-    {
-      "id": "C61",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1479-1490."
-    },
-    {
-      "id": "C62",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1551-1572: STop branch returns true and the size premise is vacuous."
-    },
-    {
-      "id": "C63",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1635-1638 and 1716-1720."
-    },
-    {
-      "id": "C64",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1674-1677 and 1758-1761: existential over one concretisation (see F3)."
-    },
-    {
-      "id": "C65",
-      "verdict": "upheld",
-      "note": "LocationsExt.v:440-455."
-    },
-    {
-      "id": "C66",
-      "verdict": "upheld",
-      "note": "LocationsExt.v:568-570, 630-634, 771-776 and the audit lines."
-    },
-    {
-      "id": "C67",
-      "verdict": "upheld",
-      "note": "LocationsExt.v:838-841, 922-926, 990-1010."
-    },
-    {
-      "id": "C68",
-      "verdict": "upheld",
-      "note": "LocationsExt.v:876-879 and 966-969 have the existential shape (see F3)."
-    },
-    {
-      "id": "C69",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:164-165, 250-255, 565-567 and Extract.v:147-160."
-    },
-    {
-      "id": "C70",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:322-385."
-    },
-    {
-      "id": "C71",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:586-604; lat_laws at ModelTypes.v:906-917 has no reflexivity law. The boolean instance supplies it separately (bool_incl_refl, LmapBitwise.v:1844)."
-    },
-    {
-      "id": "C72",
-      "verdict": "upheld",
-      "note": "ModelApi.v:625-632."
-    },
-    {
-      "id": "C73",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:789-809: lmb_is_empty is true only on LMBMap []."
-    },
-    {
-      "id": "C74",
-      "verdict": "upheld",
-      "note": "ModelApi.v:634-660."
-    },
-    {
-      "id": "C75",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1599-1600 and the audit lines."
-    },
-    {
-      "id": "C76",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:986-1013."
-    },
-    {
-      "id": "C77",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1074-1104."
-    },
-    {
-      "id": "C78",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1148-1149 and 1286-1329."
-    },
-    {
-      "id": "C79",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1371-1384 and 1470-1477 (monotone g and vle (g default) default)."
-    },
-    {
-      "id": "C80",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1657 loc_zone_wf audited; loc_covers_zone at 1669-1670 is a Lemma with no audit line."
-    },
-    {
-      "id": "C81",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1762-1821 and Extract.v:195-199."
-    },
-    {
-      "id": "C82",
-      "verdict": "imprecise",
-      "note": "The no-statement part holds for api_loc_is_single and api_lmb_loc_exact, but the lists are incomplete: the audited theorem bool_incl_refl (Extract.v:201) also names bool_lat_ops, and the unaudited lemma exact_loc_unique (NegativeWitnesses.v:849-851) also mentions lmb_loc_exact (see F10).",
-      "evidence": [
-        "model-verified/rocq/LmapBitwise.v:1844",
-        "model-verified/rocq/Extract.v:201",
-        "model-verified/rocq/NegativeWitnesses.v:849-851",
-        "model-verified/rocq/ModelApi.v:519-520"
-      ]
-    },
-    {
-      "id": "C83",
-      "verdict": "upheld",
-      "note": "ModelApi.v:211 and 443 define the constants; no theorem statement names them (see F1)."
-    },
-    {
-      "id": "C84",
-      "verdict": "upheld",
-      "note": "ModelApi.v:662-668."
-    },
-    {
-      "id": "C85",
-      "verdict": "upheld",
-      "note": "LmapModel.v:430-458."
-    },
-    {
-      "id": "C86",
-      "verdict": "upheld",
-      "note": "LmapModel.v:384-418."
-    },
-    {
-      "id": "C87",
-      "verdict": "upheld",
-      "note": "LmapModel.v:672-697."
-    },
-    {
-      "id": "C88",
-      "verdict": "upheld",
-      "note": "LmapModel.v:726-757."
-    },
-    {
-      "id": "C89",
-      "verdict": "upheld",
-      "note": "LmapModel.v:882-883 and 911-1003."
-    },
-    {
-      "id": "C90",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1058-1093."
-    },
-    {
-      "id": "C91",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1136-1140, 1192-1196, 1236-1241, 1313-1324: frame-shaped statements with caller-supplied gamma_base."
-    },
-    {
-      "id": "C92",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1690-1760 premises as listed."
-    },
-    {
-      "id": "C93",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1833-1970."
-    },
-    {
-      "id": "C94",
-      "verdict": "upheld",
-      "note": "LmapModel.v:2002-2058."
-    },
-    {
-      "id": "C95",
-      "verdict": "upheld",
-      "note": "LmapModel.v:2222-2250 and 2360-2432."
-    },
-    {
-      "id": "C96",
-      "verdict": "upheld",
-      "note": "LmapParam.v:429-452 exact iff statements."
-    },
-    {
-      "id": "C97",
-      "verdict": "upheld",
-      "note": "LmapParam.v:463-518 with caller-supplied laws."
-    },
-    {
-      "id": "C98",
-      "verdict": "upheld",
-      "note": "LmapParam.v:525-537."
-    },
-    {
-      "id": "C99",
-      "verdict": "upheld",
-      "note": "LmapParam.v:548-566 premise by default_contents mode and 598-683 statements."
-    },
-    {
-      "id": "C100",
-      "verdict": "upheld",
-      "note": "LmapParam.v:716-774."
-    },
-    {
-      "id": "C101",
-      "verdict": "upheld",
-      "note": "LmapParam.v:790-850: premises base_om = Value om and a Value update; oob statement is an equation."
-    },
-    {
-      "id": "C102",
-      "verdict": "upheld",
-      "note": "Searched the .v files: no theorem statement names lm_remove_base_step or lm_filter_base_step; lm_finalize_binding appears only in NegativeWitnesses.v:1157-1161 (see F1)."
-    },
-    {
-      "id": "C103",
-      "verdict": "upheld",
-      "note": "ModelApi.v:693-704 and LmapBitwiseExt.v:273-282."
-    },
-    {
-      "id": "C104",
-      "verdict": "upheld",
-      "note": "LmapBitwiseExt.v:39-74."
-    },
-    {
-      "id": "C105",
-      "verdict": "upheld",
-      "note": "LmapBitwiseExt.v:423-564."
-    },
-    {
-      "id": "C106",
-      "verdict": "upheld",
-      "note": "LmapBitwiseExt.v:577-592."
-    },
-    {
-      "id": "C107",
-      "verdict": "imprecise",
-      "note": "No theorem statement names the six operations, but two of them are definitional aliases of operations with exact specifications: lmb_top_bot_is_bottom is lm_is_bottom and lmb_top_bot_is_empty is lm_is_empty_map (LmapBitwiseExt.v:302-306), specified by lm_is_bottom_spec and lm_is_empty_map_spec (LmapParam.v:435-452). The claim notes the aliasing only for remove_base and filter_base, which unfold to unspecified steps (see F10).",
-      "evidence": [
-        "model-verified/rocq/LmapBitwiseExt.v:302-306",
-        "model-verified/rocq/LmapParam.v:435-452"
-      ]
-    },
-    {
-      "id": "C108",
-      "verdict": "upheld",
-      "note": "LmapParam.v:876-907: only the two compat statements mention gamma_model; the join one uses (fun _ _ => false). Outside LmapParam, compcert_lmap_param_join_sound (ModelCompCertBridge.v:1315-1322) uses the same constant-false m_equal."
-    },
-    {
-      "id": "C109",
-      "verdict": "upheld",
-      "note": "LmapModel.v:4-12 header and 467-477 mm_combine; lmap.ml:221-225 and cvalue.ml:987."
-    },
-    {
-      "id": "C110",
-      "verdict": "upheld",
-      "note": "LmapModel.v:618-626 and lmap.ml:411-466, 725-731 read. README.md:80 and the harness record the totality (diff_probe.ml:3731-3739) and the weak-base validity update (diff_probe.ml:2810-2812); priority, hint and is_widening_convergent are recorded nowhere in the stage (see F6)."
-    },
-    {
-      "id": "C111",
-      "verdict": "upheld",
-      "note": "LmapModel.v:792-804 and 965-968; lmap.ml:692-700."
-    },
-    {
-      "id": "C112",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1036-1047, LmapParam.v:154-162, lmap.ml:703-706, NegativeWitnesses.v:705."
-    },
-    {
-      "id": "C113",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1276-1294 and lmap.ml:645-651 as described. A further difference by reading: with b_from unbound, upstream replace_key modifies nothing and the state is returned unchanged, while the model joins b_from's default (uninitialized for a variable) into b_to. README.md:76 states in general that every LmapModel map operation combines a missing key with its real default, and README.md:168 lists api_m_replace_base among the less precise operations without naming a cause; not raised as a separate finding."
-    },
-    {
-      "id": "C114",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1618-1619; cvalue.ml:1011-1013 and 899-901."
-    },
-    {
-      "id": "C115",
-      "verdict": "imprecise",
-      "note": "The claim places the whole difference outside the upstream precondition and misses one inside it: an empty address ABMap [] with a SValue size has cardinal_zero_or_one true upstream (addresses.ml:157-162, locations.ml:109-110), so the assertion passes and add_binding ~exact:true returns Bottom (lmap.ml:131-166, 662-670), while reduce_applies is false and the model returns the state unchanged (see F4). For the imprecise-location case, the comment at LmapModel.v:1983 indeed does not mention it, but the stage records it in README.md:80 and 137 and in the precondition case precond_cvalue_reduce_imprecise_loc (diff_probe.ml:3740-3750).",
-      "evidence": [
-        "model-verified/rocq/LmapModel.v:1984-1996",
-        "model-verified/README.md:80",
-        "model-verified/README.md:137",
-        "model-verified/diff/diff_probe.ml:3740-3750",
-        "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162",
-        "upstream:src/kernel/services/abstract_interp/locations.ml:109-110",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:131-166",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:662-670",
-        "upstream:src/kernel/services/abstract_interp/cvalue.ml:1028-1030"
-      ]
-    },
-    {
-      "id": "C116",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1780-1799, lmap.ml:144-146 and NegativeWitnesses.v:35-38, 310."
-    },
-    {
-      "id": "C117",
-      "verdict": "imprecise",
-      "note": "The comment is as quoted, but two of the three conditions are enforced elsewhere: om_paste_slice (offsetmap-verified/rocq/OffsetmapSlice.v:204-233) applies eff_exact := exact && negb (is_weak_validity validity) and pastes strongly only for a single offset TrSet [o] (see F11). The remaining difference is when trimming by validity leaves one offset of several: e.g. a single non-weak 32-bit base, destination offsets {0, 1000}, size 8, exact = true gives a strong paste at 0 in the model, while upstream sets exact to false (lmap.ml:471) and pastes weakly (see F5). trim_by_validity (offsetmap-verified/rocq/TrOffset.v:85-108) maps IRange 0 1000 rem 0 modu 1000 on VKnown 0 31 at size 8 to TrSet [0]. Derived by reading, not by a run.",
-      "evidence": [
-        "model-verified/rocq/LmapModel.v:2310-2313",
-        "offsetmap-verified/rocq/OffsetmapSlice.v:204-233",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:471",
-        "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162"
-      ]
-    },
-    {
-      "id": "C118",
-      "verdict": "upheld",
-      "note": "LmapModel.v:2304-2317 and 1496-1498; lmap.ml:484 and 496-505; NegativeWitnesses.v:47-55."
-    },
-    {
-      "id": "C119",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:699-713 and map_lattice.ml:290-298 read; the behaviours differ (old binding {0}, add {8}: the model keeps 0, upstream rebinds to {8}). The harness records the difference (diff_probe.ml:1349-1350), so it is not raised as a finding."
-    },
-    {
-      "id": "C120",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1342-1361 and lmap_bitwise.ml:116-126, 243-249, 279-281 read; the behaviours differ through lmb_is_empty (see F7)."
-    },
-    {
-      "id": "C121",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:910-922 and 1044-1056; lmap_bitwise.ml:261-267 and 287-290; NegativeWitnesses.v:43-46."
-    },
-    {
-      "id": "C122",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1272-1284 and lmap_bitwise.ml:323-330."
-    },
-    {
-      "id": "C123",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1690-1708 and lmap_bitwise.ml:269-277."
-    },
-    {
-      "id": "C124",
-      "verdict": "upheld",
-      "note": "LmapBitwise.v:1111-1137 and lmap_bitwise.ml:305-321."
-    },
-    {
-      "id": "C125",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:671-683 and memory_zone.ml:68-74."
-    },
-    {
-      "id": "C126",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1187-1225 and memory_zone.ml:59."
-    },
-    {
-      "id": "C127",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1031-1041 and map_lattice.ml:398-401."
-    },
-    {
-      "id": "C128",
-      "verdict": "upheld",
-      "note": "MemoryZone.v:1316-1326 and map_lattice.ml:353-358."
-    },
-    {
-      "id": "C129",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1007-1017, base.ml:350-362, NegativeWitnesses.v:963-964."
-    },
-    {
-      "id": "C130",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:979-993 and base.ml:340-348; the file header LocationsSpec.v:13-16 records the zero-size choice."
-    },
-    {
-      "id": "C131",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1054-1066 and base.ml:364-374."
-    },
-    {
-      "id": "C132",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1492-1496 and 1551-1565; locations.ml:275-279, z_or_top.ml:18-19, addresses.ml:285-293."
-    },
-    {
-      "id": "C133",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1255-1315 and 1395-1399 against base.ml:376-396 and locations.ml:71-77, 109-110."
-    },
-    {
-      "id": "C134",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1654-1660 and 1737-1744 against locations.ml:172-192 and 230-233."
-    },
-    {
-      "id": "C135",
-      "verdict": "upheld",
-      "note": "LmapParam.v:303-315 against lmap.ml:92-104."
-    },
-    {
-      "id": "C136",
-      "verdict": "upheld",
-      "note": "LmapParam.v:381-401 and lmap.ml:468-505, 733-741 read; with size 0 and only bases whose default offsetmap is Bottom, upstream returns Bottom and the step keeps the state reachable (see F8)."
-    },
-    {
-      "id": "C137",
-      "verdict": "upheld",
-      "note": "Checked at the commit: lmap.ml:484 sets had_non_bottom, 491 is `in`, 535-538 is the type, 540-545 is equal, 725-731 is widen, 740-741 are in paste_offsetmap."
-    },
-    {
-      "id": "C138",
-      "verdict": "upheld",
-      "note": "lmap_bitwise.ml has 344 lines at the commit; LmapBitwiseExt.v:1-6 and 513-520 cite 361-367."
-    },
-    {
-      "id": "C139",
-      "verdict": "upheld",
-      "note": "NegativeWitnesses.v:18-29 has 12 WITNESS lines and the numbered list ends at 11."
-    },
-    {
-      "id": "C140",
-      "verdict": "upheld",
-      "note": "Extract.v:413-446 audits the 13 refute_buggy_* theorems with fixed_* companions."
-    },
-    {
-      "id": "C141",
-      "verdict": "upheld",
-      "note": "LmapModel.v:1755-1760, 1950-1955, 2244-2250, 2377-2383 premises; wf_env proved only for wenv (NegativeWitnesses.v:95) and eenv (1032)."
-    },
-    {
-      "id": "C142",
-      "verdict": "upheld",
-      "note": "LocationsSpec.v:1317-1319 and ModelCompCertBridge.v:64-69, 1101-1113."
-    },
-    {
-      "id": "C143",
-      "verdict": "upheld",
-      "note": "ModelCompCertBridge.v:27-31 and 57-60."
-    },
-    {
-      "id": "C144",
-      "verdict": "upheld",
-      "note": "Searched the *_under statements: only *_wf and *_sound with the existential shape exist (see F3)."
-    },
-    {
-      "id": "C145",
-      "verdict": "imprecise",
-      "note": "The premise of lmb_add_binding_loc_exact_sound is as described, but weak_sound is not the only statement: the audited fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec (Extract.v:437) proves loc_target_write_spec for lmb_add_binding_loc, i.e. soundness of the exact = true call for one concrete target (b0, o0) of any location, including one with several offsets (NegativeWitnesses.v:838-847, 867-887). Moreover weak_sound speaks about the exact = false call, and connects to the exact call only through lmb_add_binding_loc_not_exact (see F9).",
-      "evidence": [
-        "model-verified/rocq/NegativeWitnesses.v:838-847",
-        "model-verified/rocq/NegativeWitnesses.v:867-887",
-        "model-verified/rocq/Extract.v:437",
-        "model-verified/rocq/LmapBitwise.v:1770-1775"
-      ]
-    },
-    {
-      "id": "C146",
-      "verdict": "upheld",
-      "note": "NegativeWitnesses.v:622-630 and 1076-1082 are closed statements on wenv/p_dst and eenv/e_loc."
-    },
-    {
-      "id": "C147",
-      "verdict": "upheld",
-      "note": "Extract.v:246-258 lists no precision or termination fact for m_join or m_widen; m_is_included_refl and m_add_binding_exact_two_bases_keeps_other concern other operations."
-    },
-    {
-      "id": "C148",
-      "verdict": "upheld",
-      "note": "Extract.v:456-505."
-    },
-    {
-      "id": "C149",
-      "verdict": "upheld",
-      "note": "Extract.v:2, 515, 523, 541, 550."
-    },
-    {
-      "id": "C150",
-      "verdict": "upheld",
-      "note": "Counted the Print Assumptions lines: 44 (326-369), 35 (375-409), 34 (413-446)."
-    }
-  ],
-  "findings": [
-    {
-      "id": "F1",
-      "kind": "spec_gap",
-      "summary": "Several exported operations have no statement that constrains them: api_lm_remove_base_step, api_lm_filter_base_step, api_lmb_top_bot_add_base, api_lmb_top_bot_remove_base, api_lmb_top_bot_filter_base, api_lmb_top_bot_map, api_model_plevel and api_exported_ops; api_lm_finalize_binding is evaluated once in a closed example, and api_loc_is_single and api_lmb_loc_exact appear only as `= false` premises. README.md:68 states that every exported operation has a wf-preservation theorem and a soundness theorem.",
-      "evidence": [
-        "model-verified/rocq/Extract.v:706-712",
-        "model-verified/rocq/Extract.v:722-729",
-        "model-verified/rocq/Extract.v:556",
-        "model-verified/rocq/Extract.v:648",
-        "model-verified/rocq/LmapBitwiseExt.v:326-348",
-        "model-verified/rocq/NegativeWitnesses.v:1157-1161",
-        "model-verified/rocq/LmapBitwise.v:1812-1821",
-        "model-verified/README.md:68"
-      ],
-      "claims": [
-        "C82",
-        "C83",
-        "C102",
-        "C107"
-      ]
-    },
-    {
-      "id": "F2",
-      "kind": "spec_gap",
-      "summary": "z_link is constrained only from above: z_link_under says every bit of the result is in z1 or z2, so a function returning z_bottom would satisfy every statement about it.",
-      "evidence": [
-        "model-verified/rocq/MemoryZone.v:1328-1337"
-      ],
-      "claims": [
-        "C49"
-      ]
-    },
-    {
-      "id": "F3",
-      "kind": "spec_gap",
-      "summary": "The *_under enumerations are bounded above only: each bit of the result lies in the range of SOME concretisation of the location (the zone is inside the union of the accessed ranges). There is no lower bound, so z_bottom satisfies the statements, and nothing says that a bit of the result is covered by EVERY concretisation: for a location {b: {0, 64}} of size 8, a zone with bits 0..7 satisfies the statement although no bit is written by every concretisation.",
-      "evidence": [
-        "model-verified/rocq/LocationsSpec.v:1674-1677",
-        "model-verified/rocq/LocationsSpec.v:1758-1761",
-        "model-verified/rocq/LocationsExt.v:876-879",
-        "model-verified/rocq/LocationsExt.v:966-969"
-      ],
-      "claims": [
-        "C64",
-        "C68",
-        "C144"
-      ]
-    },
-    {
-      "id": "F4",
-      "kind": "fidelity",
-      "summary": "m_reduce_indeterminate_binding / m_reduce_previous_binding on an empty address (ABMap [] with a SValue size): upstream Locations.cardinal_zero_or_one is true for it, so the assertion passes and add_binding ~exact:true returns Bottom; the model's reduce_applies is false and it returns the state unchanged. The stage records only the imprecise-location case (README.md:80, 137; diff_probe.ml:3740-3750). Derived by reading, not by a run.",
-      "evidence": [
-        "model-verified/rocq/LmapModel.v:1984-1996",
-        "upstream:src/kernel/services/abstract_interp/cvalue.ml:1028-1030",
-        "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162",
-        "upstream:src/kernel/services/abstract_interp/locations.ml:109-110",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:131-166",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:662-670",
-        "model-verified/README.md:137"
-      ],
-      "claims": [
-        "C115"
-      ]
-    },
-    {
-      "id": "F5",
-      "kind": "fidelity",
-      "summary": "m_paste_offsetmap after trimming: with destination offsets {0, 1000} on a single non-weak 32-bit base, size 8 and exact = true, om_paste_slice trims to the one valid offset and pastes strongly at 0, while upstream computes exact && cardinal_zero_or_one = false before trimming and pastes weakly. The model result is the more precise one; the stage comment names only the single-base condition. Derived by reading, not by a run.",
-      "evidence": [
-        "model-verified/rocq/LmapModel.v:2299-2313",
-        "offsetmap-verified/rocq/OffsetmapSlice.v:214-219",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:471",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:481-482"
-      ],
-      "claims": [
-        "C117"
-      ]
-    },
-    {
-      "id": "F6",
-      "kind": "fidelity",
-      "summary": "m_widen has no priority or hint argument: upstream M.widen with a non-empty priority set widens only the changed widening-convergent priority bases and keeps m2's offsetmaps for every other base, and passes per-base hints to Offsetmap.widen, while the model widens every base with om_widen. The stage records the totality and the weak-base validity update, not these two arguments.",
-      "evidence": [
-        "model-verified/rocq/LmapModel.v:618-626",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:411-439",
-        "model-verified/README.md:80"
-      ],
-      "claims": [
-        "C110"
-      ]
-    },
-    {
-      "id": "F7",
-      "kind": "fidelity",
-      "summary": "lmb_add_base and lmb_filter_base store bindings as given, while upstream add_base and filter_base go through LBase.add, which drops a binding equal to the default. The comment at LmapBitwise.v:1342 says 'binding stored as given' and the one at 753-754 says bo_canon mirrors the LBase.add override; neither says that the two differ here or what follows. Example by reading: add_base b (an offsetmap equal to the default) on the empty map, then is_empty: the model answers false (lmb_is_empty is true only on LMBMap []), upstream true (is_empty is equality with empty). The harness compares these operations by concretisation only (diff_probe.ml:2259-2273); README.md:168 lists api_lmb_is_empty as less precise in 31 cases and README.md:170 names no cause for them.",
-      "evidence": [
-        "model-verified/rocq/LmapBitwise.v:789-790",
-        "model-verified/rocq/LmapBitwise.v:1343-1361",
-        "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:118-125",
-        "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:203",
-        "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:243-249",
-        "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:279-281",
-        "model-verified/diff/diff_probe.ml:2259-2273",
-        "model-verified/README.md:168"
-      ],
-      "claims": [
-        "C120"
-      ]
-    },
-    {
-      "id": "F8",
-      "kind": "fidelity",
-      "summary": "lm_paste_offsetmap_step returns (true, LMKeep) for size 0 before looking at base_om: a 0-bit paste whose targets are only bases with a Bottom default offsetmap (invalid validity, unbound) leaves the state reachable, whereas upstream returns the accumulator for each such base without setting had_non_bottom and paste_offsetmap then returns Bottom. The comment records the 0-bit handling in general but not this case, and the harness checks the 0-bit step on the model side only (diff_probe.ml:3394-3401).",
-      "evidence": [
-        "model-verified/rocq/LmapParam.v:381-401",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:474-478",
-        "upstream:src/kernel/services/abstract_interp/lmap.ml:733-741",
-        "upstream:src/kernel/services/abstract_interp/cvalue.ml:973-985",
-        "model-verified/diff/diff_probe.ml:3394-3401"
-      ],
-      "claims": [
-        "C136"
-      ]
-    },
-    {
-      "id": "F9",
-      "kind": "digest_error",
-      "summary": "C145 says only lmb_add_binding_loc_weak_sound speaks about a single concrete write at one offset of a location with several offsets. The audited fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec proves loc_target_write_spec for lmb_add_binding_loc: soundness of the exact = true call for one concrete target (b0, o0) of any well-formed location of known size.",
-      "evidence": [
-        "model-verified/rocq/NegativeWitnesses.v:838-847",
-        "model-verified/rocq/NegativeWitnesses.v:867-887",
-        "model-verified/rocq/Extract.v:437"
-      ],
-      "claims": [
-        "C145"
-      ]
-    },
-    {
-      "id": "F10",
-      "kind": "digest_error",
-      "summary": "Two statement lists of section 4 are incomplete: C82 omits the audited bool_incl_refl, which names bool_lat_ops, and the unaudited exact_loc_unique, which names lmb_loc_exact; C107 says none for lmb_top_bot_is_bottom and lmb_top_bot_is_empty, which are definitional aliases of lm_is_bottom and lm_is_empty_map, both with exact specifications.",
-      "evidence": [
-        "model-verified/rocq/LmapBitwise.v:1844",
-        "model-verified/rocq/Extract.v:201",
-        "model-verified/rocq/NegativeWitnesses.v:849-851",
-        "model-verified/rocq/LmapBitwiseExt.v:302-306",
-        "model-verified/rocq/LmapParam.v:435-452"
-      ],
-      "claims": [
-        "C82",
-        "C107"
-      ]
-    },
-    {
-      "id": "F11",
-      "kind": "digest_error",
-      "summary": "C117 presents the at-most-one-offset and non-weak-base conditions as missing from m_paste_offsetmap, but the per-base om_paste_slice it calls already pastes strongly only for a single trimmed offset of a non-weak base; the difference that remains is a location with several offsets of which trimming keeps one (F5).",
-      "evidence": [
-        "offsetmap-verified/rocq/OffsetmapSlice.v:204-233",
-        "model-verified/rocq/LmapModel.v:2295-2297"
-      ],
-      "claims": [
-        "C117"
-      ]
-    }
-  ],
-  "totals": {
-    "claims": 150,
-    "by_verdict": {
-      "upheld": 145,
-      "refuted": 0,
-      "imprecise": 5,
-      "unverifiable": 0
-    },
-    "findings": 11,
-    "findings_by_kind": {
-      "spec_gap": 3,
-      "vacuity": 0,
-      "fidelity": 5,
-      "limitation": 0,
-      "digest_error": 3
-    }
+ "claims": [
+  {
+   "id": "C1",
+   "note": "ModelTypes.v:750-753 defines MBottom/MTop/MMap; upstream lmap.ml:535-538 has Bottom/Top/Map of M.t and lmap.ml:86-87 builds M with Hptmap.Make_with_compositional_bool.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C2",
+   "note": "ModelTypes.v:616-634 lists the seven base_kind constructors and the base_info fields; upstream base.ml:152-158 has Null/Absolute/Var/CLogic_Var/Allocated.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C3",
+   "note": "ModelTypes.v:688-698: variables get vou_uninitialized, NULL/allocated/absolute vou_bottom, Bottom without a size; matches cvalue.ml:973-985.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C4",
+   "note": "ModelTypes.v:806-808 zone type; MemoryZone.v header and memory_zone.ml:26-27 use Make_MapSet_Lattice.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C5",
+   "note": "ModelTypes.v:831-835 and 851-858: addr_bits, addr_bytes synonym, location with size_or_top.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C6",
+   "note": "ModelTypes.v:873-877 four access_kind constructors; locations.ml:15 and 24-28 for the upstream type and base_access.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C7",
+   "note": "ModelTypes.v:886-894 lat_ops fields and 919-926 lmap_bitwise / bit_offsetmap; lmap_bitwise.ml:84 Make_bitwise.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C8",
+   "note": "LmapParam.v:31-47 lmap_state and default_contents with four constructors as lmap.ml:12-16.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C9",
+   "note": "LocationsExt.v:323-355 addr_bits_ext, location_ext, wf/gamma; gamma_loc_ext ignores the size; enumerations at 818-824 take plevel.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C10",
+   "note": "ModelTypes.v:729-744 cstate with cs_live/cs_mem, cs_read/cs_write on one base.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C11",
+   "note": "LocationsSpec.v:8-16 header names the three functions as not modelled; addresses.ml:427-445 shows the upstream calls.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C12",
+   "note": "LmapModel.v:15-16 imports OffsetmapVerified; om_update and om_paste_slice are called at 1772-1774 and 2295-2297.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C13",
+   "note": "LmapModel.v:27 model_plevel := 200, used in the update at 1772-1774.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C14",
+   "note": "Extract.v:619-688 exports 57 Frama-C-facing operations and ExtractDiff.v:126-302 exports 168 identifiers (167 operations plus api_exported_ops) under identical directives; none of the named upstream functions has a counterpart in either list.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C15",
+   "note": "ModelTypes.v:785-792: False/True/forall b >= 0 gamma_base of find_or_default; negative bases unconstrained.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C16",
+   "note": "ModelTypes.v:776-780: VInvalid branch is True.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C17",
+   "note": "ModelTypes.v:776-783 read; the two conjuncts behave as described for dead allocated bases and Bottom offsetmaps.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C18",
+   "note": "ModelTypes.v:756-761 find_or_default and 688-692 default_value.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C19",
+   "note": "ModelTypes.v:794-798 and LmapModel.v:439-442 state the four facts.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C20",
+   "note": "ModelTypes.v:818-822 gamma_zone and 45-49 bs_mem; origin unused.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C21",
+   "note": "MemoryZone.v:390-391 definitions and 413-416 the two statements.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C22",
+   "note": "ModelTypes.v:845-849 and 867-870: gamma_loc reads only loc_addr.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C23",
+   "note": "LocationsSpec.v:660-673 and 1199-1218; loc_bottom uses STop as locations.ml:105-106.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C24",
+   "note": "LmapBitwise.v:644-645 in_range and 671-680 gamma_lmb as described.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C25",
+   "note": "LmapBitwise.v:801-807.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C26",
+   "note": "LmapParam.v:413-419.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C27",
+   "note": "LocationsSpec.v:1068-1070, 1105-1110 and 1168-1169 as cited. The CompCert bridge also derives possibly_valid through valid_access_possibly_valid (ModelCompCertBridge.v:1053-1074), so no further link exists.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C28",
+   "note": "LocationsSpec.v:1134-1150 surely_valid and in_validity_surely; base.ml:384-390 Unknown (_, None, _) case.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C29",
+   "note": "LmapModel.v:1755-1760 and 1950-1955 use gamma_v and valid_access (env_validity env b) o n.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C30",
+   "note": "ModelTypes.v:763-771 wf_model and wf_binding as described.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C31",
+   "note": "ModelTypes.v:677-683 wf_env, quantified on b >= 0 only.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C32",
+   "note": "ModelTypes.v:810-816, 837-843, 860-865.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C33",
+   "note": "LmapBitwise.v:30-39 wf_bo, 682-691 wf_lmb/wf_bound; no canonicity clause; bo_canon at 755-757.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C34",
+   "note": "Read the wf statements listed at Extract.v:254-304; none has a wf_env premise.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C35",
+   "note": "LmapModel.v:1130-1131 and 1149-1152.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C36",
+   "note": "LmapBitwiseExt.v:423-428 concludes wf_bo and bo_is_default ... = false.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C37",
+   "note": "Read each cited statement: the named well-formedness premises are absent.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C38",
+   "note": "LmapParam.v:463-468 takes the laws as premises; searched the .v files for the listed keywords at line start and found none; ModelTypes.v:884-885 comment.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C39",
+   "note": "Extract.v:11-15 header and ModelCompCertBridge.v:33-35 (7 Mem.load corollaries, Reals axioms).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C40",
+   "note": "ModelApi.v:573-585: union exact, inter over-approximation, wf_bs premises.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C41",
+   "note": "ModelApi.v:587-593; no completeness statement found.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C42",
+   "note": "MemoryZone.v:407-438; z_is_top has soundness only.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C43",
+   "note": "MemoryZone.v:447-623 statements and Extract.v:27-39 audit lines.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C44",
+   "note": "MemoryZone.v:749-798.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C45",
+   "note": "MemoryZone.v:821-1010 and Extract.v:45-51, 338-339.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C46",
+   "note": "MemoryZone.v:1072-1093.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C47",
+   "note": "MemoryZone.v:1165-1248 and the cited audit lines.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C48",
+   "note": "MemoryZone.v:1275-1308.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C49",
+   "note": "MemoryZone.v:1335-1337 z_link_under (re-exported as api_z_link_under at ModelApi.v:719-723, Extract.v:382): result included in the union only (see F2).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C50",
+   "note": "LocationsSpec.v:663-689 and 736-750.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C51",
+   "note": "LocationsSpec.v:781-813.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C52",
+   "note": "LocationsSpec.v:828-831: no wf_addr premise, true answer only.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C53",
+   "note": "ModelApi.v:602-604, wf only.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C54",
+   "note": "LocationsSpec.v:866-909.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C55",
+   "note": "LocationsSpec.v:944-946: offsets o1 and o2 independent; shared base suffices.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C56",
+   "note": "ModelApi.v:606-623 and Extract.v:90-93, 363-366.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C57",
+   "note": "LocationsSpec.v:1204-1225.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C58",
+   "note": "LocationsSpec.v:1320-1322.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C59",
+   "note": "LocationsSpec.v:1196-1197 (proj_size_top_zero, Extract.v:119) and 1378-1382.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C60",
+   "note": "LocationsSpec.v:1404-1407 and 1442-1447.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C61",
+   "note": "LocationsSpec.v:1482-1493.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C62",
+   "note": "LocationsSpec.v:1554-1575: STop branch returns true and the size premise is vacuous.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C63",
+   "note": "LocationsSpec.v:1638-1641 and 1719-1723.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C64",
+   "note": "LocationsSpec.v:1677-1680 and 1761-1764: existential over one concretisation (see F3).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C65",
+   "note": "LocationsExt.v:440-455.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C66",
+   "note": "LocationsExt.v:568-570, 630-634, 771-776, ModelApi.v:725-761 and the audit lines Extract.v:126-135, 377, 383-387.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C67",
+   "note": "LocationsExt.v:838-841, 922-926, 990-1010, ModelApi.v:770-775 and Extract.v:136-137, 140-145, 378, 389.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C68",
+   "note": "LocationsExt.v:876-879 and 966-969 (re-exported at ModelApi.v:763-768, 777-783) have the existential shape (see F3).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C69",
+   "note": "LmapBitwise.v:164-165, 250-255, 565-567, ModelApi.v:785-792, 804-816 and Extract.v:148-161, 391-392, 395-396.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C70",
+   "note": "LmapBitwise.v:322-385, ModelApi.v:794-802 and Extract.v:154-157, 393-394.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C71",
+   "note": "LmapBitwise.v:586-604 and ModelApi.v:818-821 (Extract.v:397); lat_laws at ModelTypes.v:906-917 has no reflexivity law. The boolean instance supplies it separately (bool_incl_refl, LmapBitwise.v:1858).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C72",
+   "note": "ModelApi.v:625-632.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C73",
+   "note": "LmapBitwise.v:789-809: lmb_is_empty is true only on LMBMap [].",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C74",
+   "note": "ModelApi.v:634-660.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C75",
+   "note": "LmapBitwise.v:1599-1600 and the audit lines.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C76",
+   "note": "LmapBitwise.v:986-1013.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C77",
+   "note": "LmapBitwise.v:1074-1104.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C78",
+   "note": "LmapBitwise.v:1148-1149 and 1286-1329.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C79",
+   "note": "LmapBitwise.v:1371-1384 and 1470-1477 (monotone g and vle (g default) default).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C80",
+   "note": "LmapBitwise.v:1657 loc_zone_wf audited; loc_covers_zone at 1669-1670 is a Lemma with no audit line.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C81",
+   "note": "LmapBitwise.v:1776-1835 and Extract.v:196-200.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C82",
+   "note": "api_lmb_loc_exact (Extract.v:638) now has the exact iff specification lmb_loc_exact_spec (LmapBitwise.v:1717-1729, Extract.v:201) and api_lmb_loc_exact_spec (ModelApi.v:837-841, Extract.v:401). api_loc_is_single and api_bool_lat_ops (diff-only in ExtractDiff.v:215-218) have no standalone theorem, and the refreshed claim accurately lists bool_incl_refl (LmapBitwise.v:1858, Extract.v:203) and exact_loc_unique (NegativeWitnesses.v:849-851) (see F1).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C83",
+   "note": "ModelApi.v:211 and 443 define the constants, exported only in ExtractDiff.v:128, 221; no theorem statement names them (see F1).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C84",
+   "note": "ModelApi.v:662-668.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C85",
+   "note": "LmapModel.v:430-458.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C86",
+   "note": "LmapModel.v:384-418.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C87",
+   "note": "LmapModel.v:672-697.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C88",
+   "note": "LmapModel.v:726-757.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C89",
+   "note": "LmapModel.v:882-883 and 911-1003.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C90",
+   "note": "LmapModel.v:1058-1093.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C91",
+   "note": "LmapModel.v:1136-1140, 1192-1196, 1236-1241, 1313-1324: frame-shaped statements with caller-supplied gamma_base.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C92",
+   "note": "LmapModel.v:1690-1760 premises as listed.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C93",
+   "note": "LmapModel.v:1833-1970.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C94",
+   "note": "LmapModel.v:2002-2058.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C95",
+   "note": "LmapModel.v:2222-2250 and 2360-2432.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C96",
+   "note": "LmapParam.v:429-452 and ModelApi.v:920-931 (Extract.v:309-312, 413-415) exact iff statements.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C97",
+   "note": "LmapParam.v:463-518 and ModelApi.v:933-971 (Extract.v:313-317, 416-420) with caller-supplied laws.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C98",
+   "note": "LmapParam.v:525-537 and ModelApi.v:973-986 (Extract.v:318, 421).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C99",
+   "note": "LmapParam.v:548-566 premise by default_contents mode and 598-683, ModelApi.v:988-1069 statements.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C100",
+   "note": "LmapParam.v:716-774 and ModelApi.v:1071-1088, 1104-1124.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C101",
+   "note": "LmapParam.v:790-869 and ModelApi.v:1126-1165: premises base_om = Value om and a Value update; oob and size <= 0 statements (lm_paste_offsetmap_step_size_nonpos / api_lm_paste_offsetmap_step_size_nonpos, Extract.v:330, 433) are exact equations.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C102",
+   "note": "LmapParam.v:871-895 and ModelApi.v:1090-1102, 1167-1169 (audited at Extract.v:331-333, 427-428, 434) state and prove lm_remove_base_step_sound, lm_filter_base_step_sound and lm_finalize_binding_spec (and their api_* re-exports), alongside NegativeWitnesses.v:1157-1161 (Extract.v:511).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C103",
+   "note": "ModelApi.v:693-704 and LmapBitwiseExt.v:273-282.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C104",
+   "note": "LmapBitwiseExt.v:39-74 and ModelApi.v:823-835 (Extract.v:216-220, 398-400).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C105",
+   "note": "LmapBitwiseExt.v:423-564 and ModelApi.v:843-866 (Extract.v:224-229, 381, 402-404).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C106",
+   "note": "LmapBitwiseExt.v:577-592 and ModelApi.v:877-890 (Extract.v:230-231, 407-408).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C107",
+   "note": "LmapBitwiseExt.v:599-648 and ModelApi.v:868-875, 892-918 (audited at Extract.v:232-237, 405-406, 409-412) prove exact specs for lmb_top_bot_is_bottom and lmb_top_bot_is_empty and soundness theorems for lmb_top_bot_add_base, lmb_top_bot_remove_base, lmb_top_bot_filter_base and lmb_top_bot_map.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C108",
+   "note": "LmapParam.v:915-946: only the two compat statements mention gamma_model; the join one uses (fun _ _ => false). Outside LmapParam, compcert_lmap_param_join_sound (ModelCompCertBridge.v:1315-1322) uses the same constant-false m_equal.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C109",
+   "note": "LmapModel.v:4-12 header and 467-477 mm_combine; lmap.ml:221-225 and cvalue.ml:987.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C110",
+   "note": "LmapModel.v:618-626 and lmap.ml:411-466, 725-731 read. README.md:80 and the harness record the totality (diff_probe.ml:3731-3739) and the weak-base validity update (diff_probe.ml:2810-2812); priority, hint and is_widening_convergent are recorded nowhere in the stage (see F6).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C111",
+   "note": "LmapModel.v:792-804 and 965-968; lmap.ml:692-700.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C112",
+   "note": "LmapModel.v:1036-1047, LmapParam.v:154-162, lmap.ml:703-706, NegativeWitnesses.v:705.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C113",
+   "note": "LmapModel.v:1276-1294 and lmap.ml:645-651 as described. A further difference by reading: with b_from unbound, upstream replace_key modifies nothing and the state is returned unchanged, while the model joins b_from's default (uninitialized for a variable) into b_to. README.md:76 states in general that every LmapModel map operation combines a missing key with its real default, and README.md:168 lists api_m_replace_base among the less precise operations without naming a cause; not raised as a separate finding.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C114",
+   "note": "LmapModel.v:1618-1619; cvalue.ml:1011-1013 and 899-901.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "model-verified/rocq/LmapModel.v:1984-1996",
+    "model-verified/README.md:80",
+    "model-verified/README.md:137",
+    "model-verified/diff/diff_probe.ml:3740-3750",
+    "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162",
+    "upstream:src/kernel/services/abstract_interp/locations.ml:109-110",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:131-166",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:662-670",
+    "upstream:src/kernel/services/abstract_interp/cvalue.ml:1028-1030"
+   ],
+   "id": "C115",
+   "note": "The claim places the whole difference outside the upstream precondition and misses one inside it: an empty address ABMap [] with a SValue size has cardinal_zero_or_one true upstream (addresses.ml:157-162, locations.ml:109-110), so the assertion passes and add_binding ~exact:true returns Bottom (lmap.ml:131-166, 662-670), while reduce_applies is false and the model returns the state unchanged (see F4). For the imprecise-location case, the comment at LmapModel.v:1983 indeed does not mention it, but the stage records it in README.md:80 and 137 and in the precondition case precond_cvalue_reduce_imprecise_loc (diff_probe.ml:3740-3750).",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C116",
+   "note": "LmapModel.v:1780-1799, lmap.ml:144-146 and NegativeWitnesses.v:35-38, 310.",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "model-verified/rocq/LmapModel.v:2310-2313",
+    "offsetmap-verified/rocq/OffsetmapSlice.v:204-233",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:471",
+    "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162"
+   ],
+   "id": "C117",
+   "note": "The comment is as quoted, but two of the three conditions are enforced elsewhere: om_paste_slice (offsetmap-verified/rocq/OffsetmapSlice.v:204-233) applies eff_exact := exact && negb (is_weak_validity validity) and pastes strongly only for a single offset TrSet [o] (see F11). The remaining difference is when trimming by validity leaves one offset of several: e.g. a single non-weak 32-bit base, destination offsets {0, 1000}, size 8, exact = true gives a strong paste at 0 in the model, while upstream sets exact to false (lmap.ml:471) and pastes weakly (see F5). trim_by_validity (offsetmap-verified/rocq/TrOffset.v:85-108) maps IRange 0 1000 rem 0 modu 1000 on VKnown 0 31 at size 8 to TrSet [0]. Derived by reading, not by a run.",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C118",
+   "note": "LmapModel.v:2304-2317 and 1496-1498; lmap.ml:484 and 496-505; NegativeWitnesses.v:47-55.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C119",
+   "note": "LocationsSpec.v:699-713 and map_lattice.ml:290-298 read; the behaviours differ (old binding {0}, add {8}: the model keeps 0, upstream rebinds to {8}). The harness records the difference (diff_probe.ml:1349-1350), so it is not raised as a finding.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C120",
+   "note": "LmapBitwise.v:1342-1361 and lmap_bitwise.ml:116-126, 243-249, 279-281 read; the behaviours differ through lmb_is_empty (see F7).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C121",
+   "note": "LmapBitwise.v:910-922 and 1044-1056; lmap_bitwise.ml:261-267 and 287-290; NegativeWitnesses.v:43-46.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C122",
+   "note": "LmapBitwise.v:1272-1284 and lmap_bitwise.ml:323-330.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C123",
+   "note": "LmapBitwise.v:1690-1708 and lmap_bitwise.ml:269-277.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C124",
+   "note": "LmapBitwise.v:1111-1137 and lmap_bitwise.ml:305-321.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C125",
+   "note": "MemoryZone.v:671-683 and memory_zone.ml:68-74.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C126",
+   "note": "MemoryZone.v:1187-1225 and memory_zone.ml:59.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C127",
+   "note": "MemoryZone.v:1031-1041 and map_lattice.ml:398-401.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C128",
+   "note": "MemoryZone.v:1316-1326 and map_lattice.ml:353-358.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C129",
+   "note": "LocationsSpec.v:1007-1017, base.ml:350-362, NegativeWitnesses.v:963-964.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C130",
+   "note": "LocationsSpec.v:979-993 and base.ml:340-348; the file header LocationsSpec.v:13-16 records the zero-size choice.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C131",
+   "note": "LocationsSpec.v:1054-1066 and base.ml:364-374.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C132",
+   "note": "LocationsSpec.v:1495-1499 and 1554-1568; locations.ml:275-279, z_or_top.ml:18-19, addresses.ml:285-293.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C133",
+   "note": "LocationsSpec.v:1258-1318 and 1398-1402 against base.ml:376-396 and locations.ml:71-77, 109-110.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C134",
+   "note": "LocationsSpec.v:1657-1663 and 1740-1747 against locations.ml:172-192 and 230-233.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C135",
+   "note": "LmapParam.v:303-315 against lmap.ml:92-104.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C136",
+   "note": "LmapParam.v:381-401 and lmap.ml:468-505, 733-741 read; with size 0 and only bases whose default offsetmap is Bottom, upstream returns Bottom and the step keeps the state reachable (see F8).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C137",
+   "note": "Checked at the commit: lmap.ml:484 sets had_non_bottom, 491 is `in`, 535-538 is the type, 540-545 is equal, 725-731 is widen, 740-741 are in paste_offsetmap.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C138",
+   "note": "lmap_bitwise.ml has 344 lines at the commit; LmapBitwiseExt.v:1-6 and 513-520 cite 361-367.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C139",
+   "note": "NegativeWitnesses.v:18-29 has 12 WITNESS lines and the numbered list ends at 11.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C140",
+   "note": "Extract.v:478-511 audits the 13 refute_buggy_* theorems with fixed_* companions.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C141",
+   "note": "LmapModel.v:1755-1760, 1950-1955, 2244-2250, 2377-2383 premises; wf_env proved only for wenv (NegativeWitnesses.v:95) and eenv (1032).",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C142",
+   "note": "LocationsSpec.v:1320-1322 and ModelCompCertBridge.v:64-69, 1101-1113.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C143",
+   "note": "ModelCompCertBridge.v:27-31 and 57-60.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C144",
+   "note": "Searched the *_under statements: only *_wf and *_sound with the existential shape exist (see F3).",
+   "verdict": "upheld"
+  },
+  {
+   "evidence": [
+    "model-verified/rocq/NegativeWitnesses.v:838-847",
+    "model-verified/rocq/NegativeWitnesses.v:867-887",
+    "model-verified/rocq/Extract.v:502",
+    "model-verified/rocq/LmapBitwise.v:1784-1789"
+   ],
+   "id": "C145",
+   "note": "The premise of lmb_add_binding_loc_exact_sound is as described, but weak_sound is not the only statement: the audited fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec (Extract.v:502) proves loc_target_write_spec for lmb_add_binding_loc, i.e. soundness of the exact = true call for one concrete target (b0, o0) of any location, including one with several offsets (NegativeWitnesses.v:838-847, 867-887). Moreover weak_sound speaks about the exact = false call, and connects to the exact call only through lmb_add_binding_loc_not_exact (see F9).",
+   "verdict": "imprecise"
+  },
+  {
+   "id": "C146",
+   "note": "NegativeWitnesses.v:622-630 and 1076-1082 are closed statements on wenv/p_dst and eenv/e_loc.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C147",
+   "note": "Extract.v:254-266 lists no precision or termination fact for m_join or m_widen; m_is_included_refl and m_add_binding_exact_two_bases_keeps_other concern other operations.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C148",
+   "note": "Extract.v:521-570 and ExtractDiff.v:28-77.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C149",
+   "note": "Extract.v:2, 580, 588, 606, 615 and ExtractDiff.v:11, 87, 95, 113, 122.",
+   "verdict": "upheld"
+  },
+  {
+   "id": "C150",
+   "note": "Counted all 470 Print Assumptions lines in Extract.v: 52 LocationsSpec (68-119), 66 LmapBitwise (148-213), 22 LmapBitwiseExt (216-237), 27 LmapParam (309-335), 97 ModelApi (338-434), 35 ModelCompCertBridge (440-474), 34 NegativeWitnesses (478-511), matching all seven stale comment counts.",
+   "verdict": "upheld"
   }
+ ],
+ "digest_sha256": "25447e69233525d5c629c190996bf1e2bc4278eeda475802543f83226a626779",
+ "findings": [
+  {
+   "claims": [
+    "C82",
+    "C83"
+   ],
+   "evidence": [
+    "model-verified/rocq/ExtractDiff.v:128",
+    "model-verified/rocq/ExtractDiff.v:215",
+    "model-verified/rocq/ExtractDiff.v:221",
+    "model-verified/rocq/LmapBitwise.v:1826-1835",
+    "model-verified/README.md:68"
+   ],
+   "id": "F1",
+   "kind": "spec_gap",
+   "summary": "PR #468 closed the spec gaps on all Frama-C-facing operations (Extract.v:624-688), adding audited theorems for api_lm_remove_base_step, api_lm_filter_base_step, api_lm_finalize_binding, api_lmb_top_bot_* and api_lmb_loc_exact. Three differential-only exports in ExtractDiff.v still have no standalone theorem constraining them: api_model_plevel, api_exported_ops, and api_loc_is_single (which appears in lmb_loc_exact_spec and as a `= false` premise of lmb_add_binding_loc_not_single). README.md:68 states that every exported operation has a wf-preservation theorem and a soundness theorem."
+  },
+  {
+   "claims": [
+    "C49"
+   ],
+   "evidence": [
+    "model-verified/rocq/MemoryZone.v:1328-1337"
+   ],
+   "id": "F2",
+   "kind": "spec_gap",
+   "summary": "z_link is constrained only from above: z_link_under says every bit of the result is in z1 or z2, so a function returning z_bottom would satisfy every statement about it."
+  },
+  {
+   "claims": [
+    "C64",
+    "C68",
+    "C144"
+   ],
+   "evidence": [
+    "model-verified/rocq/LocationsSpec.v:1677-1680",
+    "model-verified/rocq/LocationsSpec.v:1761-1764",
+    "model-verified/rocq/LocationsExt.v:876-879",
+    "model-verified/rocq/LocationsExt.v:966-969"
+   ],
+   "id": "F3",
+   "kind": "spec_gap",
+   "summary": "The *_under enumerations are bounded above only: each bit of the result lies in the range of SOME concretisation of the location (the zone is inside the union of the accessed ranges). There is no lower bound, so z_bottom satisfies the statements, and nothing says that a bit of the result is covered by EVERY concretisation: for a location {b: {0, 64}} of size 8, a zone with bits 0..7 satisfies the statement although no bit is written by every concretisation."
+  },
+  {
+   "claims": [
+    "C115"
+   ],
+   "evidence": [
+    "model-verified/rocq/LmapModel.v:1984-1996",
+    "upstream:src/kernel/services/abstract_interp/cvalue.ml:1028-1030",
+    "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162",
+    "upstream:src/kernel/services/abstract_interp/locations.ml:109-110",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:131-166",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:662-670",
+    "model-verified/README.md:137"
+   ],
+   "id": "F4",
+   "kind": "fidelity",
+   "summary": "m_reduce_indeterminate_binding / m_reduce_previous_binding on an empty address (ABMap [] with a SValue size): upstream Locations.cardinal_zero_or_one is true for it, so the assertion passes and add_binding ~exact:true returns Bottom; the model's reduce_applies is false and it returns the state unchanged. The stage records only the imprecise-location case (README.md:80, 137; diff_probe.ml:3740-3750). Derived by reading, not by a run."
+  },
+  {
+   "claims": [
+    "C117"
+   ],
+   "evidence": [
+    "model-verified/rocq/LmapModel.v:2299-2313",
+    "offsetmap-verified/rocq/OffsetmapSlice.v:214-219",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:471",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:481-482"
+   ],
+   "id": "F5",
+   "kind": "fidelity",
+   "summary": "m_paste_offsetmap after trimming: with destination offsets {0, 1000} on a single non-weak 32-bit base, size 8 and exact = true, om_paste_slice trims to the one valid offset and pastes strongly at 0, while upstream computes exact && cardinal_zero_or_one = false before trimming and pastes weakly. The model result is the more precise one; the stage comment names only the single-base condition. Derived by reading, not by a run."
+  },
+  {
+   "claims": [
+    "C110"
+   ],
+   "evidence": [
+    "model-verified/rocq/LmapModel.v:618-626",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:411-439",
+    "model-verified/README.md:80"
+   ],
+   "id": "F6",
+   "kind": "fidelity",
+   "summary": "m_widen has no priority or hint argument: upstream M.widen with a non-empty priority set widens only the changed widening-convergent priority bases and keeps m2's offsetmaps for every other base, and passes per-base hints to Offsetmap.widen, while the model widens every base with om_widen. The stage records the totality and the weak-base validity update, not these two arguments."
+  },
+  {
+   "claims": [
+    "C120"
+   ],
+   "evidence": [
+    "model-verified/rocq/LmapBitwise.v:789-790",
+    "model-verified/rocq/LmapBitwise.v:1343-1361",
+    "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:118-125",
+    "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:203",
+    "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:243-249",
+    "upstream:src/kernel/services/abstract_interp/lmap_bitwise.ml:279-281",
+    "model-verified/diff/diff_probe.ml:2259-2273",
+    "model-verified/README.md:168"
+   ],
+   "id": "F7",
+   "kind": "fidelity",
+   "summary": "lmb_add_base and lmb_filter_base store bindings as given, while upstream add_base and filter_base go through LBase.add, which drops a binding equal to the default. The comment at LmapBitwise.v:1342 says 'binding stored as given' and the one at 753-754 says bo_canon mirrors the LBase.add override; neither says that the two differ here or what follows. Example by reading: add_base b (an offsetmap equal to the default) on the empty map, then is_empty: the model answers false (lmb_is_empty is true only on LMBMap []), upstream true (is_empty is equality with empty). The harness compares these operations by concretisation only (diff_probe.ml:2259-2273); README.md:168 lists api_lmb_is_empty as less precise in 31 cases and README.md:170 names no cause for them."
+  },
+  {
+   "claims": [
+    "C136"
+   ],
+   "evidence": [
+    "model-verified/rocq/LmapParam.v:381-401",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:474-478",
+    "upstream:src/kernel/services/abstract_interp/lmap.ml:733-741",
+    "upstream:src/kernel/services/abstract_interp/cvalue.ml:973-985",
+    "model-verified/diff/diff_probe.ml:3394-3401"
+   ],
+   "id": "F8",
+   "kind": "fidelity",
+   "summary": "lm_paste_offsetmap_step returns (true, LMKeep) for size 0 before looking at base_om: a 0-bit paste whose targets are only bases with a Bottom default offsetmap (invalid validity, unbound) leaves the state reachable, whereas upstream returns the accumulator for each such base without setting had_non_bottom and paste_offsetmap then returns Bottom. The comment records the 0-bit handling in general but not this case, and the harness checks the 0-bit step on the model side only (diff_probe.ml:3394-3401)."
+  },
+  {
+   "claims": [
+    "C145"
+   ],
+   "evidence": [
+    "model-verified/rocq/NegativeWitnesses.v:838-847",
+    "model-verified/rocq/NegativeWitnesses.v:867-887",
+    "model-verified/rocq/Extract.v:502"
+   ],
+   "id": "F9",
+   "kind": "digest_error",
+   "summary": "C145 says only lmb_add_binding_loc_weak_sound speaks about a single concrete write at one offset of a location with several offsets. The audited fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec proves loc_target_write_spec for lmb_add_binding_loc: soundness of the exact = true call for one concrete target (b0, o0) of any well-formed location of known size."
+  },
+  {
+   "claims": [
+    "C117"
+   ],
+   "evidence": [
+    "offsetmap-verified/rocq/OffsetmapSlice.v:204-233",
+    "model-verified/rocq/LmapModel.v:2295-2297"
+   ],
+   "id": "F11",
+   "kind": "digest_error",
+   "summary": "C117 presents the at-most-one-offset and non-weak-base conditions as missing from m_paste_offsetmap, but the per-base om_paste_slice it calls already pastes strongly only for a single trimmed offset of a non-weak base; the difference that remains is a location with several offsets of which trimming keeps one (F5)."
+  }
+ ],
+ "group": "S1",
+ "reviewer_note": "Read the model-verified Rocq sources, Extract.v, ExtractDiff.v, README.md, the diff harness, the sibling OffsetmapSlice.v and the cited upstream files at 9cc2d113 through git show; refreshed after Phase 4 S1 (PR #468) closed the Frama-C-facing spec gaps (proj_size_top_zero, lmb_loc_exact_spec, lm_paste_offsetmap_step_size_nonpos, lm_finalize_binding_spec, lm_remove_base_step_sound, lm_filter_base_step_sound, lmb_top_bot_*_spec/_sound, and 53 ModelApi re-exports) and split Extract.v (57 Frama-C-facing roots) from ExtractDiff.v (168 roots). F10 was removed from findings and F1 narrowed to diff-only exports, leaving F1-F9 and F11.",
+ "schema_version": 1,
+ "stage": "model-verified",
+ "totals": {
+  "by_verdict": {
+   "imprecise": 3,
+   "refuted": 0,
+   "unverifiable": 0,
+   "upheld": 147
+  },
+  "claims": 150,
+  "findings": 10,
+  "findings_by_kind": {
+   "digest_error": 2,
+   "fidelity": 5,
+   "limitation": 0,
+   "spec_gap": 3,
+   "vacuity": 0
+  }
+ }
 }
+

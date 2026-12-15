@@ -20,9 +20,12 @@ not be read from a file is not written.
   `ival-verified/rocq/IvalSpec.v:13-18` `upstream:src/kernel/services/abstract_interp/int_interval.ml:128-131`
 - [C3] Only the interval layer is modelled. Upstream `Int_val.t` is `Set of Int_set.t | Itv of Int_interval.t`
   and `Ival.t` is `Bottom | Int of Int_val.t | Float of Fval.t`; every operation named in the `Extraction`
-  command takes or returns `itv` values (alone or inside `or_bottom`, `option` or a pair), or a `truth`,
-  and no Rocq definition models `Int_set`, `Fval` or the `Ival` sum.
-  `ival-verified/rocq/Extract.v:299-344` `upstream:src/kernel/services/abstract_interp/int_val.ml:20-22`
+  commands of `Extract.v` (34 operations linked by Frama-C) and `ExtractDiff.v` (46 operations linked by the
+  differential harness, adding the 12 operations no Frama-C file calls) takes or returns `itv` values (alone
+  or inside `or_bottom`, `option` or a pair), or a `truth` (`forward_comp` in `ExtractDiff.v`), and no Rocq
+  definition models `Int_set`, `Fval` or the `Ival` sum.
+  `ival-verified/rocq/Extract.v:303-342` `ival-verified/rocq/ExtractDiff.v:1-6`
+  `ival-verified/rocq/ExtractDiff.v:120-166` `upstream:src/kernel/services/abstract_interp/int_val.ml:20-22`
   `upstream:src/kernel/services/abstract_interp/ival.ml:38-41`
 - [C4] `relation` (`Lt | Le | Gt | Ge | Eq | Ne`) stands for the `Cil_types` relation that upstream
   `forward_comp` matches on (`Rle`, `Rge`, `Rlt`, `Rgt`, `Req`, `Rneq`), and `truth` (`True | False | Unknown`)
@@ -117,7 +120,7 @@ not be read from a file is not written.
   `ival-verified/rocq/IvalBitwise.v:375-376` `ival-verified/rocq/IvalBitwise.v:883-884`
   `ival-verified/rocq/IvalBitwise.v:987-988` `ival-verified/rocq/IvalBitwise.v:1187-1188`
   `ival-verified/rocq/IvalBitwise.v:1775-1776` `ival-verified/rocq/IvalExtended.v:328-329`
-  `ival-verified/rocq/IvalExtended.v:844-845` `ival-verified/rocq/IvalExtended.v:1100-1101`
+  `ival-verified/rocq/IvalExtended.v:844-845` `ival-verified/rocq/IvalExtended.v:1126-1127`
 - [C26] Preservation under a size premise `1 <= size`: `cast_wf` and `bitwise_unsigned_not_wf`;
   `inject_range_wf` assumes `a <= b` when both bounds are finite; `make_or_bottom_wf` assumes `0 < m`,
   `0 <= r < m` and congruent bounds. `ival-verified/rocq/IvalArith.v:1283-1284`
@@ -128,13 +131,15 @@ not be read from a file is not written.
   `ival-verified/rocq/IvalArith.v:954-955` `ival-verified/rocq/IvalArith.v:1020-1021`
   `ival-verified/rocq/IvalArith.v:1059-1060` `ival-verified/rocq/IvalArith.v:1174-1175`
 - [C28] Statements of the form "wf inputs and result `Value t` (or `Some`) imply `wf t`": `narrow_wf`,
-  `backward_comp_left_wf`, `backward_mult_int_left_wf`, `shift_left_wf`, `shift_right_wf`, `add_under_wf`,
-  `scale_div_under_wf`, `reduce_sign_wf`, `reduce_bit_wf`, `subdivide_wf`.
-  `ival-verified/rocq/IvalLattice.v:223-224` `ival-verified/rocq/IvalBackward.v:288-289`
-  `ival-verified/rocq/IvalBackward.v:517-520` `ival-verified/rocq/IvalBitwise.v:1368-1369`
-  `ival-verified/rocq/IvalBitwise.v:1625-1626` `ival-verified/rocq/IvalExtended.v:437-440`
-  `ival-verified/rocq/IvalExtended.v:922-925` `ival-verified/rocq/IvalReduce.v:37-40`
-  `ival-verified/rocq/IvalReduce.v:344-347` `ival-verified/rocq/IvalExtended.v:1286-1289`
+  `diff_if_one_wf` (from `wf l` only), `backward_comp_left_wf`, `backward_mult_int_left_wf`,
+  `shift_left_wf`, `shift_right_wf`, `add_under_wf`, `scale_div_under_wf`, `reduce_sign_wf`,
+  `reduce_bit_wf`, `subdivide_wf`.
+  `ival-verified/rocq/IvalLattice.v:223-224` `ival-verified/rocq/IvalBackward.v:189-190`
+  `ival-verified/rocq/IvalBackward.v:288-289` `ival-verified/rocq/IvalBackward.v:517-520`
+  `ival-verified/rocq/IvalBitwise.v:1368-1369` `ival-verified/rocq/IvalBitwise.v:1625-1626`
+  `ival-verified/rocq/IvalExtended.v:437-440` `ival-verified/rocq/IvalExtended.v:922-925`
+  `ival-verified/rocq/IvalReduce.v:37-40` `ival-verified/rocq/IvalReduce.v:344-347`
+  `ival-verified/rocq/IvalExtended.v:1312-1315`
 - [C29] The audited `*_sound` statements over `itv` inputs assume `wf` of those inputs (for example
   `add_sound`, `is_included_sound`); the exceptions read are `mem_iff` (audited, no `wf` premise) and the
   unaudited lemmas `forward_le_sound` and `div_range_sound`, which carry no `wf` premise either. No
@@ -201,67 +206,75 @@ beyond well-formedness.
 - [C47] `forward_comp`: only `forward_comp_sound`, which states that `True` implies `eval_rel op x y` and
   `False` implies its negation (soundness of the definite answers); no `wf` statement is needed since the
   result is a `truth`. `ival-verified/rocq/Extract.v:56` `ival-verified/rocq/IvalBackward.v:127-131`
-- [C48] `backward_comp_left`: `backward_comp_left_wf`; `backward_comp_left_sound` is an over-approximation of
-  the left values `x` related by `op` to some `y` of the right operand, with a `Value` result.
-  `ival-verified/rocq/Extract.v:57-58` `ival-verified/rocq/IvalBackward.v:301-304`
+- [C48] `backward_comp_left` and `diff_if_one`: `backward_comp_left_wf` and `backward_comp_left_sound`
+  (over-approximation of the left values `x` related by `op` to some `y` of the right operand, with a
+  `Value` result); `diff_if_one_wf` (from `wf l` only) and `diff_if_one_sound` (over-approximation of
+  the left values `x` distinct from some `y` of `r`, with a `Value` result).
+  `ival-verified/rocq/Extract.v:57-58` `ival-verified/rocq/Extract.v:61-62`
+  `ival-verified/rocq/IvalBackward.v:189-190` `ival-verified/rocq/IvalBackward.v:248-251`
+  `ival-verified/rocq/IvalBackward.v:301-304`
 - [C49] `backward_mult_int_left`: `backward_mult_int_left_wf` (for `Value (Some t)`);
   `backward_mult_int_left_sound` is an over-approximation of the `l` with `l * r` in `result` for some `r`
   in `right`, where `Bottom` is `False` and `Value None` is no information.
   `ival-verified/rocq/Extract.v:59-60` `ival-verified/rocq/IvalBackward.v:517-520`
   `ival-verified/rocq/IvalBackward.v:580-587`
 - [C50] `bitwise_signed_not`: over-approximation of `Z.lnot x`; `bitwise_unsigned_not`: over-approximation of
-  `z_cast size false (Z.lnot x)` under `1 <= size`. `ival-verified/rocq/Extract.v:62-65`
+  `z_cast size false (Z.lnot x)` under `1 <= size`. `ival-verified/rocq/Extract.v:64-67`
   `ival-verified/rocq/IvalBitwise.v:382-383` `ival-verified/rocq/IvalBitwise.v:404-407`
 - [C51] `bitwise_and`, `bitwise_or`, `bitwise_xor`: `*_wf` and over-approximations of `Z.land`, `Z.lor`,
-  `Z.lxor` on all of `Z`, with no sign or width premise. `ival-verified/rocq/Extract.v:66-71`
+  `Z.lxor` on all of `Z`, with no sign or width premise. `ival-verified/rocq/Extract.v:68-73`
   `ival-verified/rocq/IvalBitwise.v:898-900` `ival-verified/rocq/IvalBitwise.v:994-996`
   `ival-verified/rocq/IvalBitwise.v:1202-1204`
 - [C52] `shift_left`, `shift_right`: `*_wf` for `Value` results; `*_sound` are over-approximations of
   `Z.shiftl x y` and `Z.shiftr x y` under the premise `0 <= y`, with a `Value` result.
-  `ival-verified/rocq/Extract.v:72-75` `ival-verified/rocq/IvalBitwise.v:1402-1405`
+  `ival-verified/rocq/Extract.v:74-77` `ival-verified/rocq/IvalBitwise.v:1402-1405`
   `ival-verified/rocq/IvalBitwise.v:1681-1684`
 - [C53] `extract_bits`: `extract_bits_wf`; `extract_bits_sound` is an over-approximation of
-  `z_extract_bits start stop x` under `0 <= start` and `start <= stop`. `ival-verified/rocq/Extract.v:76-77`
+  `z_extract_bits start stop x` under `0 <= start` and `start <= stop`. `ival-verified/rocq/Extract.v:78-79`
   `ival-verified/rocq/IvalBitwise.v:1795-1798`
 - [C54] `wf_bool`: `wf_bool_iff`, an exact characterisation of `wf`; it is the only exported operation whose
-  only statement is about well-formedness. `ival-verified/rocq/Extract.v:79`
+  only statement is about well-formedness. `ival-verified/rocq/Extract.v:81`
   `ival-verified/rocq/IvalExtended.v:37`
 - [C55] `make_or_bottom`: `make_or_bottom_wf` and `make_or_bottom_sound` (exact equivalence), both under
-  `0 < m`, `0 <= r < m` and bounds congruent to `r`. `ival-verified/rocq/Extract.v:80-81`
+  `0 < m`, `0 <= r < m` and bounds congruent to `r`. `ival-verified/rocq/Extract.v:82-83`
   `ival-verified/rocq/IvalExtended.v:47-78`
 - [C56] `cardinal`: `cardinal_bounded_exact` (a `Some c` answer gives `1 <= c` and a duplicate-free list of
   length `c` whose members are exactly `gamma t`) and `cardinal_none_unbounded` (a `None` answer gives,
-  for every `n`, `n` distinct members). `ival-verified/rocq/Extract.v:82-83`
+  for every `n`, `n` distinct members). `ival-verified/rocq/Extract.v:84-85`
   `ival-verified/rocq/IvalExtended.v:127-134` `ival-verified/rocq/IvalExtended.v:175-182`
 - [C57] `cardinal_zero_or_one`: `cardinal_zero_or_one_spec` (exact: `true` iff any two members are equal) and
-  `cardinal_zero_or_one_iff_cardinal_one`. `ival-verified/rocq/Extract.v:84-85`
+  `cardinal_zero_or_one_iff_cardinal_one`. `ival-verified/rocq/Extract.v:86-87`
   `ival-verified/rocq/IvalExtended.v:218-221` `ival-verified/rocq/IvalExtended.v:261-263`
 - [C58] `intersects`: `intersects_iff`, exact (`true` iff a common member exists).
-  `ival-verified/rocq/Extract.v:86` `ival-verified/rocq/IvalExtended.v:288-290`
+  `ival-verified/rocq/Extract.v:88` `ival-verified/rocq/IvalExtended.v:288-290`
 - [C59] `link`: `link_wf`; `link_sound` is an under-approximation of the union (every member of the result
-  is in one operand). `ival-verified/rocq/Extract.v:87-88` `ival-verified/rocq/IvalExtended.v:370-372`
+  is in one operand). `ival-verified/rocq/Extract.v:89-90` `ival-verified/rocq/IvalExtended.v:370-372`
 - [C60] `add_under`: `add_under_wf`; `add_under_sound` is an under-approximation (every member `z` of a
-  `Value` result is `x + y` for some members). `ival-verified/rocq/Extract.v:89-90`
+  `Value` result is `x + y` for some members). `ival-verified/rocq/Extract.v:91-92`
   `ival-verified/rocq/IvalExtended.v:459-463`
 - [C61] `scale_div`: `scale_div_wf` (no premise on `f`); `scale_div_sound` is an over-approximation of
-  `div_op pos x f` under `f <> 0`. `ival-verified/rocq/Extract.v:91-92`
+  `div_op pos x f` under `f <> 0`. `ival-verified/rocq/Extract.v:93-94`
   `ival-verified/rocq/IvalExtended.v:891-893`
 - [C62] `scale_div_under`: `scale_div_under_wf`; `scale_div_under_sound` is an under-approximation (every
-  member of a `Value` result is `div_op pos x f` for a member `x`) under `f <> 0`.
-  `ival-verified/rocq/Extract.v:93-94` `ival-verified/rocq/IvalExtended.v:939-943`
+  member of a `Value` result is `div_op pos x f` for a member `x`) under `f <> 0`; `scale_div_under_exact`
+  states `scale_div_under pos f t = Value (scale_div pos f t)` under `f <> 0` and
+  `scale_div_exact_cond pos f t = true` (no `wf` premise); and `scale_div_under_complete` gives a `Value`
+  result covering every `div_op pos x f` under `wf t`, `f <> 0` and `scale_div_exact_cond pos f t = true`.
+  `ival-verified/rocq/Extract.v:95-98` `ival-verified/rocq/IvalExtended.v:922-925`
+  `ival-verified/rocq/IvalExtended.v:939-943` `ival-verified/rocq/IvalExtended.v:998-1022`
 - [C63] `scale_rem`: `scale_rem_wf`; `scale_rem_sound` is an over-approximation of `rem_op pos x f` under
-  `f <> 0`. `ival-verified/rocq/Extract.v:95-96` `ival-verified/rocq/IvalExtended.v:1197-1199`
+  `f <> 0`. `ival-verified/rocq/Extract.v:99-100` `ival-verified/rocq/IvalExtended.v:1223-1225`
 - [C64] `subdivide`: `subdivide_wf`, `subdivide_cover` (exact: the two halves cover `gamma t`),
   `subdivide_disjoint`, and `subdivide_none_iff` (`None` iff unbounded or at most one member).
-  `ival-verified/rocq/Extract.v:97-100` `ival-verified/rocq/IvalExtended.v:1310-1313`
-  `ival-verified/rocq/IvalExtended.v:1338-1341` `ival-verified/rocq/IvalExtended.v:1356-1358`
+  `ival-verified/rocq/Extract.v:101-104` `ival-verified/rocq/IvalExtended.v:1336-1339`
+  `ival-verified/rocq/IvalExtended.v:1364-1367` `ival-verified/rocq/IvalExtended.v:1382-1384`
 - [C65] `reduce_sign`: `reduce_sign_wf`, `reduce_sign_exact` (exact: membership in the result iff member of
   `t` with `x < 0` for `b = true`, `0 <= x` for `b = false`), `reduce_sign_sound` and `reduce_sign_subset`.
-  `ival-verified/rocq/Extract.v:102-105` `ival-verified/rocq/IvalReduce.v:55-61`
+  `ival-verified/rocq/Extract.v:106-109` `ival-verified/rocq/IvalReduce.v:55-61`
   `ival-verified/rocq/IvalReduce.v:118-134`
 - [C66] `reduce_bit`: `reduce_bit_wf`; `reduce_bit_sound` is an over-approximation under the premise
   `Z.testbit x i = b`; `reduce_bit_subset` states only that the result is included in `t`.
-  `ival-verified/rocq/Extract.v:106-108` `ival-verified/rocq/IvalReduce.v:361-368`
+  `ival-verified/rocq/Extract.v:110-112` `ival-verified/rocq/IvalReduce.v:361-368`
   `ival-verified/rocq/IvalReduce.v:473-476`
 - [C67] Input-restricting premises: `yv <> 0` (div, ediv, c_rem); `f <> 0` (scale_div, scale_div_under,
   scale_rem); `1 <= size` (cast, bitwise_unsigned_not); `0 <= y` (shifts); `0 <= start <= stop`
@@ -272,7 +285,8 @@ beyond well-formedness.
 - [C68] No statement depends on a section assumption: a search of the `.v` files for `Section`,
   `Hypothesis`, `Variable`, `Context`, `Axiom`, `Parameter` and `Admitted` found no declaration (the only
   hit is the word "Axiom" in the comment of Extract.v), and Extract.v issues `Print Assumptions` on each
-  audited statement (this digest did not run them). `ival-verified/rocq/Extract.v:9-193`
+  audited statement (this digest did not run them). `ival-verified/rocq/Extract.v:9-197`
+  `ival-verified/rocq/ExtractDiff.v:1-6`
 - [C69] The one property of another component taken as a premise is `op_four_corners op` in
   `div_generic_sound`; `div_sound` and `ediv_sound` discharge it with `quot_four_corners` and
   `ediv_eucl_four_corners`. `ival-verified/rocq/IvalArith.v:800-805` `ival-verified/rocq/IvalArith.v:844-848`
@@ -350,7 +364,7 @@ beyond well-formedness.
 - [C84] `scale_rem` is a transcription except the `f = 0` case returning `top` (upstream asserts `f <> 0`)
   and the monotonicity test, which divides with `div_op` (`Z.quot` for `pos = false`) where upstream
   writes `Z.div`.
-  `ival-verified/rocq/IvalExtended.v:1005-1030`
+  `ival-verified/rocq/IvalExtended.v:1031-1056`
   `upstream:src/kernel/services/abstract_interp/int_interval.ml:607-635`
 - [C85] `cast` is a paraphrase: the high-bits test is `Z.div (x + mask) factor` (resp. `Z.div x factor`)
   where upstream masks with `Z.logand ... (Z.neg factor)`; Rocq adds a `size <= 0` case returning `top`,
@@ -486,7 +500,7 @@ beyond well-formedness.
   `Can_not_subdiv`, and `wf_bool` returns `false` on `min > max` where upstream `check` accepts it.
   Upstream `intersects` also answers `true` at once when its two arguments are physically equal
   (`v1 == v2`), a shortcut Rocq `intersects` lacks; the two can differ only on a value with no member.
-  `ival-verified/rocq/IvalExtended.v:1271-1284`
+  `ival-verified/rocq/IvalExtended.v:1297-1310`
   `upstream:src/kernel/services/abstract_interp/int_interval.ml:775-782` `ival-verified/rocq/IvalExtended.v:32-35`
   `upstream:src/kernel/services/abstract_interp/int_interval.ml:102-106`
   `upstream:src/kernel/services/abstract_interp/int_interval.ml:366-367` `ival-verified/rocq/IvalExtended.v:282-286`
@@ -508,28 +522,32 @@ beyond well-formedness.
   only: `div_sound`, `ediv_sound` and `c_rem_sound` still cover the non-zero members of a divisor interval
   that contains 0. `ival-verified/rocq/IvalArith.v:1221` `ival-verified/rocq/IvalExtended.v:556`
   `ival-verified/rocq/IvalExtended.v:572` `ival-verified/rocq/IvalBitwise.v:1756`
-  `ival-verified/rocq/IvalExtended.v:844-845` `ival-verified/rocq/IvalExtended.v:1100-1101`
+  `ival-verified/rocq/IvalExtended.v:844-845` `ival-verified/rocq/IvalExtended.v:1126-1127`
   `ival-verified/rocq/IvalBitwise.v:1775-1776` `ival-verified/rocq/IvalArith.v:958-961`
-- [C111] The `Extract Inductive` directives of Extract.v map `positive`, `Z` and `N` to `Zarith_shim.z`,
-  `nat` to OCaml `int`, and `comparison` to `int`; Extract.v also imports `ExtrOcamlBasic` (not read here).
-  No directive of Extract.v names `itv`, `or_bottom`, `relation` or `truth`, so the extracted file declares
-  its own types for them, which an adapter must convert to and from the upstream types.
-  `ival-verified/rocq/Extract.v:2` `ival-verified/rocq/Extract.v:200-220`
+- [C111] The `Extract Inductive` directives of `Extract.v` (duplicated verbatim in `ExtractDiff.v`) map
+  `positive`, `Z` and `N` to `Zarith_shim.z`, `nat` to OCaml `int`, and `comparison` to `int`; both files
+  also import `ExtrOcamlBasic` (not read here). No directive of `Extract.v` or `ExtractDiff.v` names `itv`,
+  `or_bottom`, `relation` or `truth` (the latter two appear in `ExtractDiff.v`'s output only), so the
+  extracted files declare their own types for them, which an adapter must convert to and from the upstream
+  types. `ival-verified/rocq/Extract.v:2` `ival-verified/rocq/Extract.v:204-224`
+  `ival-verified/rocq/ExtractDiff.v:9` `ival-verified/rocq/ExtractDiff.v:21-41`
 - [C112] `Z` arithmetic, division, remainder, gcd/lcm, power, bit operations and comparisons are realised by
   inlined `Zarith_shim` functions, among them `Z.div` as `z_fdiv`, `Z.modulo` as `z_fmod`, `Z.quot` as
-  `z_quot` and `Z.rem` as `z_rem`. `ival-verified/rocq/Extract.v:222-249`
+  `z_quot` and `Z.rem` as `z_rem`. `ival-verified/rocq/Extract.v:226-253`
+  `ival-verified/rocq/ExtractDiff.v:43-70`
 - [C113] `ediv_eucl` and `erem_eucl` are realised as `Zarith_shim.z_ediv` and `z_erem`, so the extracted code
   does not run the Rocq bodies; agreement with them, including the divisor-zero case where the Rocq
   definitions return `0` and `a`, is not established by any statement in the `.v` files.
-  `ival-verified/rocq/Extract.v:250-251` `ival-verified/rocq/IvalSpec.v:64-72`
+  `ival-verified/rocq/Extract.v:254-255` `ival-verified/rocq/ExtractDiff.v:71-72`
+  `ival-verified/rocq/IvalSpec.v:64-72`
 - [C114] Stdlib helpers on `positive`, `N` and `Z` are realised by OCaml expressions over the shim, for
   example `Pos.sub` as `max 1 (a - b)`, `N.sub` as `max 0 (a - b)` and `Z.of_N` as the identity; no
   statement in the `.v` files relates these expressions to the Rocq definitions.
-  `ival-verified/rocq/Extract.v:256-297`
+  `ival-verified/rocq/Extract.v:260-301` `ival-verified/rocq/ExtractDiff.v:77-118`
 - [C115] The extracted functions apply `Z.modulo`/`Z.div` to `t.(modu)` (for example `mem`, `round_up_to_r`);
   on a non-wf record with `modu = 0` the behaviour is that of `z_fmod`/`z_fdiv`, which no statement covers.
   `ival-verified/rocq/IvalSpec.v:381-384` `ival-verified/rocq/IvalSpec.v:183-184`
-  `ival-verified/rocq/Extract.v:236-237`
+  `ival-verified/rocq/Extract.v:240-241` `ival-verified/rocq/ExtractDiff.v:57-58`
 - [C116] Absent statement: `join` is introduced as the least upper bound, but only `join_sound`
   (over-approximation) is stated; no minimality statement. `ival-verified/rocq/IvalLattice.v:87`
   `ival-verified/rocq/IvalLattice.v:148-150`
@@ -537,23 +555,29 @@ beyond well-formedness.
   for `is_included` (a `false` answer), and no statement that `forward_comp` answers `Unknown` only when
   both outcomes are possible. `ival-verified/rocq/IvalLattice.v:585-587` `ival-verified/rocq/IvalSpec.v:515-518`
   `ival-verified/rocq/IvalBackward.v:127-131`
-- [C118] Absent statements: nothing states when `complement_under`, `add_under` or `scale_div_under` return
-  `Bottom`, and `link` returns `t1` unchanged when its conditions fail, so the under-approximation
-  statements hold also of results smaller than the exact sets.
+- [C118] Absent statements: nothing states when `complement_under` or `add_under` return `Bottom`, and
+  `link` returns `t1` unchanged when its conditions fail, so their under-approximation statements hold also
+  of results smaller than the exact sets. For `scale_div_under`, `scale_div_under_exact` and
+  `scale_div_under_complete` now rule out `Bottom` whenever `f <> 0` and
+  `scale_div_exact_cond pos f t = true`, leaving only the `scale_div_exact_cond = false` case unconstrained.
   `ival-verified/rocq/IvalArith.v:1191-1194` `ival-verified/rocq/IvalExtended.v:315-326`
   `ival-verified/rocq/IvalExtended.v:427-435` `ival-verified/rocq/IvalExtended.v:571-582`
+  `ival-verified/rocq/IvalExtended.v:998-1022`
 - [C119] Absent statement: `reduce_bit_subset` states inclusion in `t` but not that the result excludes
   values whose bit `i` differs from `b`. `ival-verified/rocq/IvalReduce.v:473-476`
 - [C120] No statement relates any Rocq function to the upstream OCaml text; fidelity rests on reading and on
-  the differential harness, whose module binds the first 32 exported operations (`top` through
-  `extract_bits`) and has no binding for `wf_bool`, `make_or_bottom`, `cardinal`, `cardinal_zero_or_one`,
-  `intersects`, `link`, `add_under`, `scale_div`, `scale_div_under`, `scale_rem`, `subdivide`,
-  `reduce_sign` or `reduce_bit`. `ival-verified/diff/diff_probe.ml:184-256` `ival-verified/rocq/Extract.v:299-344`
+  the differential harness, which links the 46-operation `ival_diff_rocq.ml` (`ExtractDiff.v`; Frama-C links
+  the 34-operation `ival_core_rocq.ml` of `Extract.v`). Its `FC` module binds 32 operations (`top` through
+  `extract_bits`) and has no binding for `diff_if_one`, `wf_bool` (called only in `run_conversion_round_trips`),
+  `make_or_bottom`, `cardinal`, `cardinal_zero_or_one`, `intersects`, `link`, `add_under`, `scale_div`,
+  `scale_div_under`, `scale_rem`, `subdivide`, `reduce_sign` or `reduce_bit`.
+  `ival-verified/diff/diff_probe.ml:184-256` `ival-verified/diff/diff_probe.ml:2002-2046`
+  `ival-verified/rocq/Extract.v:303-342` `ival-verified/rocq/ExtractDiff.v:120-166`
 - [C121] The harness calls upstream `extract_bits` with `~size:64` (the Rocq `extract_bits` has no size
   argument) and converts singleton `Ival` results to `rem = 0`, `modu = 1`, so these normalisations sit
   between the extracted code and upstream in the comparisons that go through `of_fc_ival`.
   `ival-verified/diff/diff_probe.ml:158-169` `ival-verified/diff/diff_probe.ml:254-255`
-  `ival-verified/rocq/Extract.v:331` `ival-verified/rocq/IvalBitwise.v:1755`
+  `ival-verified/rocq/ExtractDiff.v:153` `ival-verified/rocq/IvalBitwise.v:1755`
 - [C122] Premises that the proof text does not mention after introducing them: `wf t` in
   `complement_under_sound` (introduced as `_`), `wf r` in `diff_if_one_sound` (introduced as `_`),
   `Hwf1`/`Hwf2` in `c_rem_sound`, and `0 <= i < 32` in `compcert_int_reduce_bit_unsigned_sound`.

@@ -82,8 +82,9 @@ not be read from a file is not written.
   indirect_zone_of_lval (`upstream:plugins/eva/src/domains/symbolic_locs.ml:357-374`,
   `upstream:plugins/eva/src/ast/eva_ast_deps.ml:31-68`). The Rocq counterparts expr_zone and indirect_zone
   take a location oracle loc (`symbolic-locs-verified/rocq/SymLocTypes.v:710-733`); neither is named in the
-  Extraction command (`symbolic-locs-verified/rocq/Extract.v:457-578`), so every zone the extracted code
-  stores is given by its caller.
+  Extraction command of `Extract.v` (`symbolic-locs-verified/rocq/Extract.v:471-505`) or `ExtractDiff.v`
+  (`symbolic-locs-verified/rocq/ExtractDiff.v:222-353`), so every zone the extracted code stores is given by
+  its caller.
 - [C13] Parts of upstream D with no Rocq model: get_locs and get_val
   (`upstream:plugins/eva/src/domains/symbolic_locs.ml:459-473`), the reductness, initialized and escaping
   filter of update (`upstream:plugins/eva/src/domains/symbolic_locs.ml:484-486`), top_query and the alarm
@@ -92,15 +93,20 @@ not be read from a file is not written.
   (`upstream:plugins/eva/src/domains/symbolic_locs.ml:602`), and initialize_variable_using_type and
   initialize_variable (`upstream:plugins/eva/src/domains/symbolic_locs.ml:614-615`). The Rocq files mention
   alarms only in comments (`symbolic-locs-verified/rocq/SymLocDomain.v:132-133`).
-- [C14] The extracted interface is the api_* definitions of SymLocApi.v
-  (`symbolic-locs-verified/rocq/SymLocApi.v:1-6`), listed one by one, 121 names, in the Extraction command
-  (`symbolic-locs-verified/rocq/Extract.v:456-578`). Six of them, the *_upstream names, model the upstream
-  behaviour rather than the verified domain (`symbolic-locs-verified/rocq/SymLocApi.v:174-186`).
+- [C14] Extraction is split into two files under identical directives: `Extract.v` exports the 34 Frama-C-facing
+  roots (5 `SymLocTypes` hash/equality helpers and 29 `SymLocApi.api_*` operations,
+  `symbolic-locs-verified/rocq/Extract.v:461-505`), while `ExtractDiff.v` exports all 131 roots for the
+  differential harness (the same 5 `SymLocTypes` helpers plus all 126 `SymLocApi.api_*` definitions,
+  `symbolic-locs-verified/rocq/SymLocApi.v:1-6`, `symbolic-locs-verified/rocq/SymLocApi.v:412-435`,
+  `symbolic-locs-verified/rocq/ExtractDiff.v:219-353`). Six of the differential-only names, the `*_upstream`
+  definitions, model the upstream behaviour rather than the verified domain
+  (`symbolic-locs-verified/rocq/SymLocApi.v:174-186`, `symbolic-locs-verified/rocq/ExtractDiff.v:308-313`).
 - [C15] SymLocCompCertBridge.v defines its own state clight_sl_state, a list of Clight expressions with
   abstract values, and its own concretisation clight_gamma over Clight.eval_expr
   (`symbolic-locs-verified/rocq/SymLocCompCertBridge.v:580-589`); the name SymLocTypes occurs in that file
   only in the Require of line 32 (`symbolic-locs-verified/rocq/SymLocCompCertBridge.v:32`). No theorem
-  relates sl_state, raw_eval or cmem to Clight, so the bridge says nothing about the 121 extracted operations.
+  relates sl_state, raw_eval or cmem to Clight, so the bridge says nothing about the extracted operations
+  (34 roots in `Extract.v`, 131 in `ExtractDiff.v`).
 
 ## 2. Concretisation
 
@@ -357,8 +363,8 @@ beyond well-formedness.
 - [C77] api_leave_scope_upstream, api_free_upstream, api_start_call_upstream, api_finalize_call_upstream,
   api_reuse_upstream, api_widen_upstream (`symbolic-locs-verified/rocq/SymLocApi.v:174-186`): no soundness
   statement, by design (comment at lines 174-175). Five of them are the subject of refute_* theorems
-  (`symbolic-locs-verified/rocq/Extract.v:233-255`); api_widen_upstream only of a companion instance
-  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:494-497`). Shape: none (negative statements only).
+  (`symbolic-locs-verified/rocq/Extract.v:238-260`); api_widen_upstream only of a companion instance
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:506-509`). Shape: none (negative statements only).
 - [C78] api_hc_default (`symbolic-locs-verified/rocq/SymLocApi.v:192`): no audited statement.
   sl_hc_default_wf is a Lemma (`symbolic-locs-verified/rocq/SymLocTypes.v:2292-2295`), absent from the Print
   Assumptions list of SymLocTypes (`symbolic-locs-verified/rocq/Extract.v:22-42`).
@@ -449,6 +455,14 @@ beyond well-formedness.
   (`symbolic-locs-verified/rocq/SymLocTypes.v:440-441`); the recursion statements take the engine's base
   substitution to be an involution that fixes the bases outside D
   (`symbolic-locs-verified/rocq/SymLocDomain.v:406-409`, `symbolic-locs-verified/rocq/SymLocApi.v:356`).
+- [C135] Frama-C-facing compositions (`symbolic-locs-verified/rocq/SymLocApi.v:412-485`, audited at
+  `symbolic-locs-verified/rocq/Extract.v:196-200`, extracted at `symbolic-locs-verified/rocq/Extract.v:501-505`
+  and `symbolic-locs-verified/rocq/ExtractDiff.v:349-353`): `api_join_hc_fast` and `api_widen_hc_fast`
+  short-circuit on a caller-supplied `eq s1 s2` and have `api_join_hc_fast_sound_l`/`_r` and
+  `api_widen_hc_fast_sound_l`/`_r` (over-approximation; the `_r` theorems add the premise that `eq a b = true`
+  implies equal `sl_values` and `sl_zones`); `api_extract_opt` wraps `sl_extract` for `option sym_expr` with
+  `api_extract_opt_sound` (over-approximation when returning `Some v`); `api_expr_fkind` (extracts `TyFloat`
+  from `expr_ty`) and `api_zone_top` (`ZTop CvalTypes.BSTop 0`) have no standalone theorem.
 
 ## 5. Fidelity to upstream
 
@@ -490,39 +504,42 @@ beyond well-formedness.
   (`symbolic-locs-verified/rocq/SymLocDomain.v:1023-1026`, `upstream:plugins/eva/src/domains/symbolic_locs.ml:583-586`).
   The verified sl_reuse replays only bindings whose zone and value bases lie in B
   (`symbolic-locs-verified/rocq/SymLocDomain.v:873-901`).
-- [C104] memexec_merge_crash: reuse_total_spec (`symbolic-locs-verified/rocq/NegativeWitnesses.v:190-193`)
-  is refuted (`symbolic-locs-verified/rocq/NegativeWitnesses.v:207-211`) through sl_merge_upstream returning
+- [C104] memexec_merge_crash: reuse_total_spec (`symbolic-locs-verified/rocq/NegativeWitnesses.v:193-202`,
+  requiring `exists s, reuse B cur prev = Some s` with soundness of `s` on `st_out`, proved for `sl_reuse` by
+  `fixed_memexec_merge_crash_satisfies_spec` via `sl_reuse_sound` at
+  `symbolic-locs-verified/rocq/NegativeWitnesses.v:203-210`) is refuted for `sl_reuse_upstream`
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:219-223`) through sl_merge_upstream returning
   None when a key is bound in both states (`symbolic-locs-verified/rocq/SymLocDomain.v:1005-1021`), the model
   of K2V.merge, whose decide function is assert false
   (`upstream:plugins/eva/src/domains/symbolic_locs.ml:59-63`, `upstream:plugins/eva/src/domains/symbolic_locs.ml:425-429`).
-- [C105] free_dangling: free_sound_spec (`symbolic-locs-verified/rocq/NegativeWitnesses.v:221-224`) is
-  refuted for sl_free_upstream, the identity (`symbolic-locs-verified/rocq/NegativeWitnesses.v:230-238`,
+- [C105] free_dangling: free_sound_spec (`symbolic-locs-verified/rocq/NegativeWitnesses.v:233-236`) is
+  refuted for sl_free_upstream, the identity (`symbolic-locs-verified/rocq/NegativeWitnesses.v:242-250`,
   `symbolic-locs-verified/rocq/SymLocDomain.v:384-386`); upstream v_deps marks Allocated bases with "TODO:
   handle free" (`upstream:plugins/eva/src/domains/symbolic_locs.ml:220`). The text of module D
   (`upstream:plugins/eva/src/domains/symbolic_locs.ml:432-621`) defines no function named free; what the
   Domain_builder.Complete included at line 450 provides was not read.
 - [C106] recursive_finalize_stale and recursive_start_stale: refute_recursive_finalize_stale and
-  refute_recursive_start_stale (`symbolic-locs-verified/rocq/NegativeWitnesses.v:333-343`,
-  `symbolic-locs-verified/rocq/NegativeWitnesses.v:366-379`) are about sl_finalize_call_upstream, which
+  refute_recursive_start_stale (`symbolic-locs-verified/rocq/NegativeWitnesses.v:345-355`,
+  `symbolic-locs-verified/rocq/NegativeWitnesses.v:378-391`) are about sl_finalize_call_upstream, which
   returns post, and sl_start_call_upstream, which uses the syntactic index only
   (`symbolic-locs-verified/rocq/SymLocDomain.v:675-683`, `symbolic-locs-verified/rocq/SymLocDomain.v:716-718`);
   these mirror finalize_call and start_recursive_call (`upstream:plugins/eva/src/domains/symbolic_locs.ml:538-547`,
   `upstream:plugins/eva/src/domains/symbolic_locs.ml:343-349`).
 - [C107] leave_scope_syntactic (precond): refute_leave_scope_syntactic
-  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:405-416`) is about sl_leave_scope_upstream =
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:417-428`) is about sl_leave_scope_upstream =
   sl_remove_by_syn (`symbolic-locs-verified/rocq/SymLocDomain.v:364-367`), the model of
   `upstream:plugins/eva/src/domains/symbolic_locs.ml:455-457`. The comment says that the upstream behaviour
   is sound only because the engine re-evaluates the address with the main memory domain
-  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:389-394`); that assumption is in a comment, not in a
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:401-406`); that assumption is in a comment, not in a
   statement.
 - [C108] assign_self_reference (precond): the refuted function sl_store_value_unguarded
-  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:445-447`, `symbolic-locs-verified/rocq/NegativeWitnesses.v:458-478`)
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:457-459`, `symbolic-locs-verified/rocq/NegativeWitnesses.v:470-490`)
   lacks the intersection guard; it is defined only in NegativeWitnesses.v and is not extracted. Upstream
   add_lv has the guard (`upstream:plugins/eva/src/domains/symbolic_locs.ml:361-364`), so this entry records
   why the guard is needed, not a behaviour of upstream.
 - [C109] widen_orphan_zone (cand): companion_widen_orphan_zone_upstream
-  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:494-497`) shows the model of Memory.widen leaving a zone
-  for a key with no value; the comment says this is not a soundness defect (lines 489-493). The model keeps
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:506-509`) shows the model of Memory.widen leaving a zone
+  for a key with no value; the comment says this is not a soundness defect (lines 501-505). The model keeps
   the zones and indexes of the second state (`symbolic-locs-verified/rocq/SymLocDomain.v:1028-1037`), as
   upstream does (`upstream:plugins/eva/src/domains/symbolic_locs.ml:311-314`).
 - [C110] The catalogue names the upstream file src/plugins/eva/domains/symbolic_locs.ml
@@ -554,11 +571,13 @@ beyond well-formedness.
   the value binding of a key whose joined value is CVTop and, independently, the zone binding of a key
   whose joined zone is ZTop (`symbolic-locs-verified/rocq/SymLocState.v:646-671`), so a key may keep a zone
   with no value; the comment of NegativeWitnesses.v says the verified sl_widen prunes both maps
-  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:492-493`). It unions the indexes of the original inputs
+  (`symbolic-locs-verified/rocq/NegativeWitnesses.v:504-505`). It unions the indexes of the original inputs
   (`symbolic-locs-verified/rocq/SymLocState.v:672-677`); upstream keeps the V.join result whatever it is
   (`upstream:plugins/eva/src/domains/symbolic_locs.ml:29-36`) and unions the indexes after removing the keys
   present in only one input (`upstream:plugins/eva/src/domains/symbolic_locs.ml:301-308`). Upstream also
-  returns m1 when values and zones are equal (line 299), a test the Rocq join does not make.
+  returns m1 when values and zones are equal (line 299), a test `sl_join_hc` does not make; the Frama-C-facing
+  wrapper `api_join_hc_fast` adds a caller-supplied equality shortcut
+  (`symbolic-locs-verified/rocq/SymLocApi.v:412-414`).
 - [C115] Candidate (widening hints): sl_widen and its upstream model both pass the caller's sc and hints to
   cv_widen (`symbolic-locs-verified/rocq/SymLocState.v:1004-1006`,
   `symbolic-locs-verified/rocq/SymLocDomain.v:1030-1034`); upstream Memory.widen ignores its _wh argument and
@@ -570,7 +589,9 @@ beyond well-formedness.
   upstream keeps those of m2 (`symbolic-locs-verified/rocq/SymLocState.v:1002-1006`). The upstream model
   sl_widen_upstream does not reproduce the early return of m1 when values and zones are equal
   (`symbolic-locs-verified/rocq/SymLocDomain.v:1030-1037`,
-  `upstream:plugins/eva/src/domains/symbolic_locs.ml:312-313`).
+  `upstream:plugins/eva/src/domains/symbolic_locs.ml:312-313`), while the Frama-C-facing wrapper
+  `api_widen_hc_fast` adds a caller-supplied equality shortcut on the verified side
+  (`symbolic-locs-verified/rocq/SymLocApi.v:416-418`).
 - [C116] Candidate (indexed bases): upstream indexes syntactically only non-global variables
   (`upstream:plugins/eva/src/domains/symbolic_locs.ml:125-132`) and, for values, only non-global Var and
   Allocated bases, not Null, Absolute or CLogic_Var (`upstream:plugins/eva/src/domains/symbolic_locs.ml:214-226`);
@@ -609,9 +630,10 @@ beyond well-formedness.
   and recomputes the lvalue's zone from the valuation's get_locs in add_lv, then joins it with the
   indirect zone (`upstream:plugins/eva/src/domains/symbolic_locs.ml:358-367`). The two coincide when the
   caller passes for z_lv the zone of the store's location and the valuation agrees with it.
-- [C122] Candidate (float eliminator): Extract.v realises BinarySingleNaN.binary_float as the OCaml float type
-  with its eliminator replaced by a function that always returns Float_shim.f_nan
-  (`symbolic-locs-verified/rocq/Extract.v:393-398`); an extracted pattern match on a binary_float would not
+- [C122] Candidate (float eliminator): Extract.v (and identically ExtractDiff.v) realises
+  BinarySingleNaN.binary_float as the OCaml float type with its eliminator replaced by a function that always
+  returns Float_shim.f_nan (`symbolic-locs-verified/rocq/Extract.v:398-403`,
+  `symbolic-locs-verified/rocq/ExtractDiff.v:156-161`); an extracted pattern match on a binary_float would not
   compute its Rocq definition. Whether the extracted code of this stage reaches such a match was not checked.
 
 ## 6. Limits of what is proved
@@ -648,23 +670,25 @@ beyond well-formedness.
 - [C129] For reuse the caller must pass a B such that the new output agrees with the new input outside B and
   with the cached output on B (base_frame and bases_agree, `symbolic-locs-verified/rocq/SymLocApi.v:369-373`);
   the previous output need only satisfy wf_bindings, as a filter result does.
-- [C130] Extraction realisations: positive, Z and N become Zarith_shim.z, and nat and comparison become the
-  OCaml int (`symbolic-locs-verified/rocq/Extract.v:265-285`); Z.div and Z.modulo are realised by z_fdiv and
-  z_fmod, Z.quot and Z.rem by z_quot and z_rem (`symbolic-locs-verified/rocq/Extract.v:301-304`); Pos.sub and
-  N.sub are realised as subtraction truncated with max 1 and max 0 (`symbolic-locs-verified/rocq/Extract.v:336`,
-  `symbolic-locs-verified/rocq/Extract.v:355`); float primitives map to Float_shim and the bit-pattern
-  conversions to Int32 and Int64 code (`symbolic-locs-verified/rocq/Extract.v:411-454`). These realisations
+- [C130] Extraction realisations (`Extract.v`, identical in `ExtractDiff.v`,
+  `symbolic-locs-verified/rocq/ExtractDiff.v:28-217`): positive, Z and N become Zarith_shim.z, and nat and
+  comparison become the OCaml int (`symbolic-locs-verified/rocq/Extract.v:270-290`); Z.div and Z.modulo are
+  realised by z_fdiv and z_fmod, Z.quot and Z.rem by z_quot and z_rem
+  (`symbolic-locs-verified/rocq/Extract.v:306-309`); Pos.sub and N.sub are realised as subtraction truncated
+  with max 1 and max 0 (`symbolic-locs-verified/rocq/Extract.v:341`,
+  `symbolic-locs-verified/rocq/Extract.v:360`); float primitives map to Float_shim and the bit-pattern
+  conversions to Int32 and Int64 code (`symbolic-locs-verified/rocq/Extract.v:416-459`). These realisations
   are outside the Rocq statements; api_sym_expr_cmp and api_state_cmp return an OCaml int through the
   comparison realisation.
 - [C131] Extract.v states that each audited theorem is closed or uses the four standard Stdlib.Reals axioms,
   with the CompCert Events parameters allowed in SymLocCompCertBridge.v only
-  (`symbolic-locs-verified/rocq/Extract.v:13-19`); it lists 222 theorems
-  (`symbolic-locs-verified/rocq/Extract.v:22-256`).
+  (`symbolic-locs-verified/rocq/Extract.v:13-19`); it lists 227 theorems
+  (`symbolic-locs-verified/rocq/Extract.v:22-261`).
 - [C132] Absent statements a reader might expect: that join and widen are upper bounds for is_included; that
   is_included is complete; that extract returns Some for a key bound in a well-formed state; that iterated
   widening terminates; that state_cmp is a total order consistent with state_hash; that lowering preserves
   evaluation (C94). None of these is among the audited names
-  (`symbolic-locs-verified/rocq/Extract.v:45-195`).
+  (`symbolic-locs-verified/rocq/Extract.v:45-200`).
 - [C133] The differential harness's checks of the upstream OCaml lattice cover only top and empty, which its
   report gives as the only states buildable without running an analysis
   (`symbolic-locs-verified/diff/diff_report.json:1`).

@@ -103,7 +103,7 @@ not be read from a file is not written.
   (`inout-sign-verified/rocq/SignValue.v:221-224`).
 - [C16] `api_sign_mem s z` is the boolean test of `gamma` (`inout-sign-verified/rocq/InoutSignApi.v:86-88`); its
   equivalence with `gamma` is the `Lemma api_sign_mem_iff` (`inout-sign-verified/rocq/InoutSignApi.v:248`), which
-  the `Print Assumptions` list does not name (`inout-sign-verified/rocq/Extract.v:194-202`).
+  the `Print Assumptions` list does not name (`inout-sign-verified/rocq/Extract.v:195-203`).
 - [C17] The concrete memory is `cmem := Z -> option Z`, at most one integer per base
   (`inout-sign-verified/rocq/SimpleMemory.v:176`). `gamma_sm g st cm` requires `g v x` for every binding
   `b -> v` of `st` and every `cm b = Some x` (`inout-sign-verified/rocq/SimpleMemory.v:203-204`): an unbound base
@@ -155,7 +155,7 @@ not be read from a file is not written.
   `sm_add_hc_wf`, `sm_remove_loc_fixed_hc_wf`, `sm_remove_variables_hc_wf`, `sm_join_hc_wf`, `sm_widen_hc_wf`,
   `sm_narrow_hc_wf`, `sm_start_recursive_call_hc_wf`, `sm_filter_shape_hc_wf`,
   `sm_finalize_recursive_call_shape_hc_wf`, `sm_overwrite_shape_hc_wf`, `sm_reuse_shape_hc_wf`
-  (`inout-sign-verified/rocq/Extract.v:66-112`). All but `sm_top_wf` take `intern_ok`; the join, widen and
+  (`inout-sign-verified/rocq/Extract.v:67-112`). All but `sm_top_wf` take `intern_ok`; the join, widen and
   narrow ones also take `feq_ok`, `vfeq_ok` and `veqb_ok` (`inout-sign-verified/rocq/SimpleMemory.v:705-707`,
   `inout-sign-verified/rocq/SimpleMemory.v:867-869`).
 - [C27] `sm_add`, `sm_remove_loc_fixed` and `sm_remove_variables` are their `_hc` versions applied to the identity
@@ -167,7 +167,7 @@ not be read from a file is not written.
   `inout-sign-verified/rocq/SimpleMemory.v:902-905`).
 - [C28] The inout invariant `wf_io` is `wf_zone` of the four zones (`inout-sign-verified/rocq/InoutDomain.v:69-71`).
   Audited: `io_empty_wf`, `io_top_wf`, `effects_assign_wf`, `effects_assume_wf`, `io_remove_variables_wf`,
-  `io_rename_wf` (`inout-sign-verified/rocq/Extract.v:148-171`). `io_join_wf`, `io_narrow_wf` and `catenate_wf` are
+  `io_rename_wf` (`inout-sign-verified/rocq/Extract.v:149-172`). `io_join_wf`, `io_narrow_wf` and `catenate_wf` are
   proved as `Lemma`s not named in the `Print Assumptions` list (`inout-sign-verified/rocq/InoutDomain.v:178-195`);
   `io_assign`, `io_assume` and `io_finalize_call_fixed` have no wf statement of their own.
 - [C29] The SignCexp orchestration functions have wf statements only: `sc_bind_loc_hc_wf`,
@@ -201,7 +201,7 @@ not be read from a file is not written.
 - [C36] `api_sign_eqb` (`inout-sign-verified/rocq/InoutSignApi.v:28`): no audited statement. Its specification is the
   `Lemma sign_eqb_eq` (`inout-sign-verified/rocq/SignValue.v:302`) and the `Lemma sign_eqb_iff`
   (`inout-sign-verified/rocq/SimpleMemory.v:1335`), neither named by `Print Assumptions`
-  (`inout-sign-verified/rocq/Extract.v:17-63`).
+  (`inout-sign-verified/rocq/Extract.v:18-64`).
 - [C37] `api_inject_int` (`inout-sign-verified/rocq/InoutSignApi.v:29`): `inject_int_sound`, `i` is in
   `inject_int i`, and `inject_int_exact`, every integer of the result has the sign of `i`
   (`inout-sign-verified/rocq/SignValue.v:356-364`); exact.
@@ -361,8 +361,9 @@ not be read from a file is not written.
   gives `None` when `post` still binds a withdrawn base bound in `pre` (`inout-sign-verified/rocq/SimpleMemory.v:1219-1222`).
 - [C83] Zone helpers `api_zone_bottom`, `api_zone_top`, `api_zone_var` (a whole-base zone), `api_zone_join`,
   `api_zone_mem_base`, `api_zone_is_included` (`inout-sign-verified/rocq/InoutSignApi.v:166-171`) wrap
-  ModelVerified operations; no theorem in this stage's `Print Assumptions` list names them
-  (`inout-sign-verified/rocq/Extract.v:147-177`).
+  ModelVerified operations, and `IntIntervals.insert_itv`, `IntIntervals.itv_of_list` are extracted directly
+  from OffsetmapVerified (`inout-sign-verified/rocq/Extract.v:7`, `inout-sign-verified/rocq/Extract.v:434-435`);
+  no theorem in this stage's `Print Assumptions` list names them (`inout-sign-verified/rocq/Extract.v:148-178`).
 - [C84] `api_io` and `api_io_view` (`inout-sign-verified/rocq/InoutSignApi.v:173-175`): constructor and projection,
   no statement.
 - [C85] `api_io_empty` (`inout-sign-verified/rocq/InoutSignApi.v:176`): `io_empty_wf` and `io_empty_sound`
@@ -599,16 +600,22 @@ not be read from a file is not written.
 - [C142] Integer codes are decoded without a failure case: unknown operator codes become `BOther` and unknown
   relation codes become `!=` (`inout-sign-verified/rocq/InoutSignApi.v:46-53`, `inout-sign-verified/rocq/InoutSignApi.v:74-75`).
 - [C143] Extraction replaces `positive`, `Z` and `N` by `Zarith_shim.z`, `nat` by OCaml `int`, and `comparison` by
-  `int` (0, -1, 1) (`inout-sign-verified/rocq/Extract.v:267-287`); standard-library numeric constants are realised by
-  `Zarith_shim` functions, with `Z.div`/`Z.modulo` as floor and `Z.quot`/`Z.rem` as truncation
-  (`inout-sign-verified/rocq/Extract.v:289-401`). No stage definition is realised by an `Extract Constant`.
+  `int` (0, -1, 1) (`inout-sign-verified/rocq/Extract.v:268-288`); 104 `Extract Inlined Constant` directives realise
+  standard-library numeric constants by `Zarith_shim` functions, with `Z.div`/`Z.modulo` as floor and `Z.quot`/`Z.rem`
+  as truncation (`inout-sign-verified/rocq/Extract.v:290-402`). `ExtractDiff.v` repeats the same directives verbatim
+  (`inout-sign-verified/rocq/ExtractDiff.v:24-44`, `inout-sign-verified/rocq/ExtractDiff.v:46-158`). No stage
+  definition is realised by an `Extract Constant`.
 - [C144] Through these replacements `api_sc_sign_code`, `api_syntactic_read_count` and `api_syntactic_addr_count`
   return OCaml `int`, and `api_sc_sign_cmp` returns an `int` (`inout-sign-verified/rocq/InoutSignApi.v:211-219`,
-  `inout-sign-verified/rocq/Extract.v:281-287`).
-- [C145] The counts in `Extract.v` comments disagree with its lists: "103 operations" above an `Extraction` command
-  naming 113 identifiers, and "212 theorems" for 228 `Print Assumptions` lines, the SignCexp header saying 15 for 16
-  lines (`inout-sign-verified/rocq/Extract.v:10`, `inout-sign-verified/rocq/Extract.v:129-145`,
-  `inout-sign-verified/rocq/Extract.v:403-517`).
+  `inout-sign-verified/rocq/Extract.v:282-288`).
+- [C145] Theorem counts in `Extract.v` comments disagree with its lists: line 11 says "212 theorems" (omitting
+  SignCexp) for 228 `Print Assumptions` lines (`inout-sign-verified/rocq/Extract.v:18-259`), and the SignCexp header
+  says 15 for 16 lines (`inout-sign-verified/rocq/Extract.v:11`, `inout-sign-verified/rocq/Extract.v:130-146`).
+  Extraction is split across two files with accurate counts: `Extract.v` extracts 42 Frama-C-facing roots to
+  `inout_sign_core_rocq.ml` (12 `SignValue` constants and functions, 2 `IntIntervals` functions and 28 `InoutSignApi`
+  operations; `inout-sign-verified/rocq/Extract.v:404-463`), and `ExtractDiff.v` extracts 127 roots under the same
+  directives to `inout_sign_diff_rocq.ml` (every root of `Extract.v` plus the remaining 85 `InoutSignApi` operations;
+  `inout-sign-verified/rocq/ExtractDiff.v:160-290`, auditing no assumptions, `inout-sign-verified/rocq/ExtractDiff.v:6-7`).
 - [C146] No statement relates the model to upstream OCaml: agreement is tested by the harness only
   (`inout-sign-verified/diff/diff_report.json:135-142`). The CompCert bridge states sign transfer at 32-bit signed
   `int` (`inout-sign-verified/rocq/InoutSignCompCertBridge.v:181-190`), sign memory against `Mem.load` at offset 0

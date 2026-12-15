@@ -57,8 +57,9 @@ not be read from a file is not written.
 - [C12] Upstream fixes `infer_intervals = true` and `saturate_octagons = true` and reads `intraprocedural` from a parameter
   (`upstream:plugins/eva/src/domains/octagons.ml:19`, `upstream:plugins/eva/src/domains/octagons.ml:25`,
   `upstream:plugins/eva/src/domains/octagons.ml:31`); in Rocq they are boolean arguments `infer_itvs`, `saturate` and
-  `intraprocedural` (`octagons-verified/rocq/OctLattice.v:994-995`, `octagons-verified/rocq/OctLattice.v:1139`,
-  `octagons-verified/rocq/OctCexp.v:1715-1719`).
+  `intraprocedural` (or `intra` in the three Frama-C-facing `*_cfg_hc` wrappers)
+  (`octagons-verified/rocq/OctLattice.v:994-995`, `octagons-verified/rocq/OctLattice.v:1139`,
+  `octagons-verified/rocq/OctCexp.v:1715-1719`, `octagons-verified/rocq/OctApi.v:748-759`).
 - [C13] Hash-consing and physical equality are modelled by a record of 18 hooks; the default sets every `intern` to the
   identity and every fast equality to `false`, and a comment says the OCaml adapter supplies weak hash-consing and `(==)`
   (`octagons-verified/rocq/OctTypes.v:592-626`). Upstream uses `State_builder.Hashcons` and Hptmap caches
@@ -127,13 +128,14 @@ not be read from a file is not written.
   (`octagons-verified/rocq/OctCexp.v:2709-2730`).
 - [C34] `wf_oct_ext` is proved of `oct_ext_top` and `oct_ext_empty` only (`octagons-verified/rocq/OctCexp.v:2732`,
   `octagons-verified/rocq/OctCexp.v:2738`); no other audited statement concludes `wf_oct_ext`. The statements on other
-  extended-state operations conclude properties of `oes_core` (`wf_oct`, `gamma_oct_int`)
-  (`octagons-verified/rocq/OctCexp.v:2744-2779`, `octagons-verified/rocq/OctCexp.v:2816-2819`,
-  `octagons-verified/rocq/OctCexp.v:2502-2513`).
+  extended-state operations, including the Frama-C-facing fast and cfg wrappers, conclude properties of `oes_core`
+  (`wf_oct`, `gamma_oct_int`) (`octagons-verified/rocq/OctCexp.v:2744-2779`, `octagons-verified/rocq/OctCexp.v:2816-2819`,
+  `octagons-verified/rocq/OctCexp.v:2502-2513`, `octagons-verified/rocq/OctApi.v:718-743`,
+  `octagons-verified/rocq/OctApi.v:765-782`).
 - [C35] `wf_oct_hc_hooks` requires every `intern` hook to be the identity, every fast map equality to imply equal lookups,
   and every value equality to imply Leibniz equality (`octagons-verified/rocq/OctTypes.v:628-646`); the default hooks
   satisfy it by the lemma `oct_hc_default_wf` (`octagons-verified/rocq/OctTypes.v:648-652`), which is not among the
-  `Print Assumptions` lines (`octagons-verified/rocq/Extract.v:25-337`).
+  `Print Assumptions` lines (`octagons-verified/rocq/Extract.v:25-347`).
 - [C36] Core operations with an audited preservation statement: `oct_top_wf`, `oct_set_interval_wf`, `oct_narrow_interval_wf`,
   `oct_set_deps_wf`, `oct_add_diamond_wf`, `oct_add_wf`, `oct_join_wf`, `oct_widen_wf`, `oct_narrow_wf`,
   `oct_forget_var_wf`, `oct_kill_zone_wf`, `oct_kill_zones_wf`, and the `_hc` forms of all of them except `oct_top` (`octagons-verified/rocq/Extract.v:98-131`,
@@ -159,12 +161,19 @@ For each exported operation, one line: the statement audited by `Print Assumptio
 (over-approximation, under-approximation, exact equation, well-formedness only, none), and its premises
 beyond well-formedness.
 
-- [C40] The Extraction command names 137 identifiers, all `OctApi.api_*` (`octagons-verified/rocq/Extract.v:530-667`); each is a
-  definitional alias of a function of another module (`octagons-verified/rocq/OctApi.v:20-544`). Most audited statements
-  are about the aliased function; 19 restate an alias by name (`octagons-verified/rocq/OctApi.v:550-685`).
-- [C41] `Extract.v` holds 299 `Print Assumptions` lines (`octagons-verified/rocq/Extract.v:25-337`); its header comment counts
-  228 theorems over seven files and does not count the block of `_hc` and extended-state statements
-  (`octagons-verified/rocq/Extract.v:13-21`, `octagons-verified/rocq/Extract.v:266-337`).
+- [C40] Extraction is split into two files under the same directives: `Extract.v` extracts `octagons_core_rocq.ml` with
+  40 Frama-C-facing roots (37 `OctApi.api_*` operations plus `IvalSpec.make_or_bottom`, `OctCexp.oct_ctyp_kind` and
+  `OctCexp.oct_cexp_typ`) (`octagons-verified/rocq/Extract.v:540-588`), while `ExtractDiff.v` extracts `octagons_diff_rocq.ml`
+  for the differential harness with 148 roots (all 40 roots of `Extract.v` plus 108 further `OctApi.api_*` operations, 145
+  `OctApi.api_*` in all) (`octagons-verified/rocq/ExtractDiff.v:212-365`). The first 137 `OctApi.api_*` are definitional
+  aliases of functions in other modules (`octagons-verified/rocq/OctApi.v:20-544`), and 8 further Frama-C-facing definitions
+  are constants or wrappers around `oct_ext_*_hc` (`octagons-verified/rocq/OctApi.v:692-759`). Most audited statements are
+  about the aliased functions; 19 restate an alias by name (`octagons-verified/rocq/OctApi.v:550-685`) and 8 cover the 8
+  Frama-C-facing compositions (`octagons-verified/rocq/OctApi.v:695-782`).
+- [C41] `Extract.v` holds 307 `Print Assumptions` lines (`octagons-verified/rocq/Extract.v:25-347`); its header comment counts
+  228 theorems over seven files and does not count the 71-line block of `_hc` and extended-state statements or the 8-line
+  block of `OctApi` Frama-C-facing compositions (`octagons-verified/rocq/Extract.v:13-21`,
+  `octagons-verified/rocq/Extract.v:266-337`, `octagons-verified/rocq/Extract.v:339-347`).
 - [C42] `api_make_pair`: none audited. The lemmas `make_pair_wf`, `make_pair_spec` and `make_pair_none_iff` give an exact
   description but are not in `Print Assumptions` (`octagons-verified/rocq/OctTypes.v:131-160`).
 - [C43] `api_ov_top`: `ov_top_sound_int`, `ov_top_sound`, `ov_top_sound_rel`; over-approximation (every value of the kind);
@@ -386,6 +395,17 @@ beyond well-formedness.
 - [C112] The CompCert bridge adds `Int`/`Int64` statements: the no-overflow forms require the mathematical result to lie in
   range (for example `octagons-verified/rocq/OctCompCertBridge.v:160-165`, `octagons-verified/rocq/OctCompCertBridge.v:254-259`),
   and the wrap forms state containment after `IvalArith.cast 32` (`octagons-verified/rocq/OctCompCertBridge.v:175-179`).
+- [C149] Frama-C-facing compositions and non-`OctApi` roots of `Extract.v`: `api_ov_top_int` and `api_ov_zero_int` have exact
+  equations `api_ov_top_int_eq` and `api_ov_zero_int_eq` (`octagons-verified/rocq/OctApi.v:692-699`);
+  `api_oct_ext_join_fast_hc`, `api_oct_ext_widen_fast_hc` and `api_oct_ext_narrow_fast_hc` (short-circuiting on a caller
+  state equality `eq`) have core well-formedness only (`wf_oct` of `oes_core`, taking `wf_oct_hc_hooks hc` and `wf_oct` of
+  both cores, with no premise on `eq`) (`octagons-verified/rocq/OctApi.v:703-743`); `api_oct_ext_relate_bases_cfg_hc` has the
+  exact equation `api_oct_ext_relate_bases_cfg_hc_intra` (`Some api_ps_empty` when `intra = true`, none for `intra = false`)
+  (`octagons-verified/rocq/OctApi.v:748-750`, `octagons-verified/rocq/OctApi.v:761-763`); `api_oct_ext_filter_bases_cfg_hc`
+  and `api_oct_ext_reuse_cfg_hc` have core well-formedness only (`octagons-verified/rocq/OctApi.v:752-759`,
+  `octagons-verified/rocq/OctApi.v:765-782`); `IvalSpec.make_or_bottom`, `OctCexp.oct_ctyp_kind` and `OctCexp.oct_cexp_typ`
+  have no audited statement in this stage (`octagons-verified/rocq/Extract.v:549-551`,
+  `octagons-verified/rocq/OctCexp.v:1208-1209`, `octagons-verified/rocq/OctCexp.v:1247-1254`).
 
 ## 5. Fidelity to upstream
 
@@ -487,9 +507,10 @@ beyond well-formedness.
   it in `pre` or joins it with `pre`'s `modified` (`octagons-verified/rocq/OctCexp.v:1715-1724`); upstream `finalize_call`
   ignores its recursion argument and uses `post.modified` as is (`upstream:plugins/eva/src/domains/octagons.ml:1828-1833`).
 - [C134] Candidate: `oct_ext_reuse_hc` has no intraprocedural branch and returns a conflict flag on bottom
-  (`octagons-verified/rocq/OctCexp.v:1165-1187`); upstream `reuse` returns `previous_output` when intraprocedural and otherwise
-  reports a failure and drops the relation (`upstream:plugins/eva/src/domains/octagons.ml:1904-1913`,
-  `upstream:plugins/eva/src/domains/octagons.ml:1922-1925`).
+  (`octagons-verified/rocq/OctCexp.v:1165-1187`) (the Frama-C-facing wrapper `api_oct_ext_reuse_cfg_hc` adds the
+  intraprocedural branch returning `(previous_output, false)`, `octagons-verified/rocq/OctApi.v:756-759`); upstream `reuse`
+  returns `previous_output` when intraprocedural and otherwise reports a failure and drops the relation
+  (`upstream:plugins/eva/src/domains/octagons.ml:1904-1913`, `upstream:plugins/eva/src/domains/octagons.ml:1922-1925`).
 - [C135] Transcriptions read on both sides: `oct_ext_kill_mzone_hc` returns top on `OMZTop` and joins the zone into `modified`
   (`octagons-verified/rocq/OctCexp.v:1055-1063`) as upstream `kill` does (`upstream:plugins/eva/src/domains/octagons.ml:1659-1666`);
   `oct_ext_top` and `oct_ext_empty` differ only in `modified`, as upstream `top` and `empty` do
@@ -529,19 +550,20 @@ beyond well-formedness.
 - [C144] `oct_finalize_recursive_intra_sound` keeps the environment of `pre` unchanged (`octagons-verified/rocq/OctCexp.v:2700-2703`):
   it says the result is weaker than `pre`, not that it contains the state after the call.
 - [C145] `Extract.v` realises `positive`, `Z` and `N` as `Zarith_shim.z`, `nat` and `comparison` as OCaml `int`, and `Z`
-  operations and `IvalSpec.ediv_eucl`/`erem_eucl` by `Zarith_shim` functions (`octagons-verified/rocq/Extract.v:346-366`,
-  `octagons-verified/rocq/Extract.v:368-407`). It also realises `Pos`, `N` and `Z` operations by `Zarith_shim` expressions,
+  operations and `IvalSpec.ediv_eucl`/`erem_eucl` by `Zarith_shim` functions (`octagons-verified/rocq/Extract.v:356-376`,
+  `octagons-verified/rocq/Extract.v:378-417`). It also realises `Pos`, `N` and `Z` operations by `Zarith_shim` expressions,
   with `Pos.sub` and `N.sub` written as subtraction clamped at 1 and 0, and `Init.Nat.add` as OCaml `(+)`
-  (`octagons-verified/rocq/Extract.v:408-481`, `octagons-verified/rocq/Extract.v:424`, `octagons-verified/rocq/Extract.v:444`,
-  `octagons-verified/rocq/Extract.v:453`).
+  (`octagons-verified/rocq/Extract.v:420-489`, `octagons-verified/rocq/Extract.v:434`, `octagons-verified/rocq/Extract.v:454`,
+  `octagons-verified/rocq/Extract.v:463`). `ExtractDiff.v` states the same directives (`octagons-verified/rocq/ExtractDiff.v:28-161`).
 - [C146] `Extract.v` realises `BinarySingleNaN.binary_float` as OCaml `float` with the finite constructor and the match function
   written as functions whose body is `assert false`, `mode` as `Float_shim.rmode`, and the `FvalFloat.flt_*` primitives by
-  `Float_shim` functions (`octagons-verified/rocq/Extract.v:482-528`); the `OctApi` header says the extracted OCaml has no
-  `assert false` (`octagons-verified/rocq/OctApi.v:9-14`). This digest did not read the extracted file.
+  `Float_shim` functions (`octagons-verified/rocq/Extract.v:492-538`); `ExtractDiff.v` states the same directives
+  (`octagons-verified/rocq/ExtractDiff.v:164-210`). The `OctApi` header says the extracted OCaml has no `assert false`
+  (`octagons-verified/rocq/OctApi.v:9-14`). This digest did not read the extracted file.
 - [C147] The harness compares the 57 core operations (`octagons-verified/diff/diff_probe.ml:11`, `octagons-verified/diff/diff_probe.ml:31-107`);
   its Frama-C reference wraps only `Ival`/`Fval` value operations (`octagons-verified/diff/diff_probe.ml:298-436`), and for the
   state operations the Frama-C track is recorded with `~wf:true ~sound:true` (`octagons-verified/diff/diff_probe.ml:1139-1244`).
 - [C148] Absent: any statement that relates a Rocq function to the upstream OCaml function it models; fidelity rests on reading
-  (every audited statement names only Rocq definitions: `octagons-verified/rocq/Extract.v:25-337`). Absent too: precision
+  (every audited statement names only Rocq definitions: `octagons-verified/rocq/Extract.v:25-347`). Absent too: precision
   statements other than the `RNe` specification
   (`octagons-verified/rocq/NegativeWitnesses.v:344-357`), and any statement on the extended state's concrete meaning (C96).
