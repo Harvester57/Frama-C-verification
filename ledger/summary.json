@@ -3063,14 +3063,14 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 155,
+  "called_not_exported": 152,
   "classes": {
-   "A1": 161,
+   "A1": 156,
    "A2": 57,
-   "B": 520,
-   "C": 2544,
+   "B": 491,
+   "C": 2440,
    "D": 0,
-   "unmeasured": 194
+   "unmeasured": 333
   },
   "counted_under_another_name": 53,
   "coverage": {
@@ -3235,26 +3235,30 @@
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 161
+    "default": 156
    },
    "A2": {
     "opt_in_callers": 57
    },
    "B": {
-    "hand_written_beside": 520
+    "hand_written_beside": 491
    },
    "C": {
     "absent": 81,
     "every_application_not_live": 45,
-    "not_called": 2418
+    "not_called": 2314
    },
    "unmeasured": {
-    "constant": 194
+    "constant": 192,
+    "not_measured": 141
    }
   },
-  "single_input": 97,
+  "single_input": 91,
   "stages_in_the_fork": 48,
-  "stages_stale": [],
+  "stages_stale": [
+   "kernel-spec-verified",
+   "kernel-stdlib-aux-verified"
+  ],
   "taken_on": {
    "coverage": "2026-12-12",
    "wiring": "2026-12-12"
@@ -3325,19 +3329,19 @@
  },
  "operations": {
   "liveness_class": {
-   "A1": 161,
+   "A1": 156,
    "A2": 57,
-   "B": 520,
-   "C": 2544,
+   "B": 491,
+   "C": 2440,
    "D": 0,
-   "unmeasured": 194
+   "unmeasured": 333
   },
-  "roots": 4021,
+  "roots": 4022,
   "roots_not_in_interface": 0,
   "rule": "identifiers named in each stage's `Extraction \"...\"` command (rocq/Extract.v)",
   "self_reported_exported_operations": {
    "stages_reporting": 45,
-   "sum": 3612
+   "sum": 3613
   },
   "stages_without_extraction_command": [],
   "upstream_model_roots": 545
@@ -3350,8 +3354,8 @@
    "FunctionalExtensionality.functional_extensionality_dep": 45,
    "ProofIrrelevance.proof_irrelevance": 2
   },
-  "audited": 8974,
-  "closed": 7521,
+  "audited": 8981,
+  "closed": 7528,
   "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
   "stages_auditing_fewer_theorems_than_reported": [
    "fval-verified"
@@ -3374,7 +3378,7 @@
   ],
   "stdlib_reals_and_compcert": 193,
   "stdlib_reals_only": 1260,
-  "theorems_reported": 8870,
+  "theorems_reported": 8877,
   "unexpected": 0
  },
  "replay": {
@@ -3383,7 +3387,8 @@
     "days": [
      "2026-12-12",
      "2026-12-13",
-     "2026-12-14"
+     "2026-12-14",
+     "2026-12-15"
     ],
     "frama_c": [
      "35.0~~dev (Bromine)"
@@ -3415,7 +3420,8 @@
    "proof": {
     "days": [
      "2026-12-12",
-     "2026-12-14"
+     "2026-12-14",
+     "2026-12-15"
     ],
     "frama_c": [],
     "images": {
@@ -3505,19 +3511,19 @@
   "by_kind": {
    "Corollary": 35,
    "Example": 12,
-   "Lemma": 7112,
+   "Lemma": 7142,
    "Remark": 1,
-   "Theorem": 8848
+   "Theorem": 8855
   },
   "files": 506,
-  "lines": 391586,
-  "no_quantifier_or_binder": 1735,
+  "lines": 392602,
+  "no_quantifier_or_binder": 1737,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {
    "Context": 7,
    "Hypothesis": 21,
-   "Variable": 67
+   "Variable": 69
   },
-  "total": 16008
+  "total": 16045
  }
 }

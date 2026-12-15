@@ -2083,7 +2083,7 @@
      "`#388`",
      "`KSA_POSIX_04`",
      "`pthread.h`, `signal.h`",
-     "`pthread_cond_wait`/`pthread_mutex_lock` error returns and state assigns; `pthread_once` inline callback invocation without unsound `assigns`; `pthread_sigmask` `NULL` set handling",
+     "`pthread_cond_wait`/`pthread_mutex_lock` error returns and state assigns; `pthread_once` inline callback invocation without unsound `assigns`; `pthread_sigmask` result `0` or `EINVAL`, the one error POSIX lists",
      "`refute_buggy_ksa_posix_04_pthread_signal` / `fixed_ksa_posix_04_pthread_signal_satisfies_spec`"
     ],
     [

@@ -480,7 +480,7 @@ print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 Rdefinit
 PY
 
 CURRENT_GATE=5
-echo "[5/6] Compiling Zarith shim + extracted OCaml + 34-op KERNEL_SPEC_CORE interface & smoke tests..."
+echo "[5/6] Compiling Zarith shim + extracted OCaml + 35-op KERNEL_SPEC_CORE interface & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f "$EXTRACTED_ML" "$TMP_COMPILE/kernel_spec_core_rocq.ml"
 cp -f "${EXTRACTED_ML%.ml}.mli" "$TMP_COMPILE/kernel_spec_core_rocq.mli"
@@ -492,7 +492,7 @@ KERNEL_SPEC_CORE = """
 api_local_status api_reduce api_merge api_merge_upstream api_consolidate
 api_consolidate_upstream api_dump api_classify api_classify_upstream api_rsev
 api_proxy api_proxy_upstream api_ghost_check api_ghost_check_upstream
-api_ghost_exec api_ghost_erase api_ghost_eval api_ghost_agree_on
+api_ghost_check_term api_ghost_exec api_ghost_erase api_ghost_eval api_ghost_agree_on
 api_infer_assigns api_infer_assigns_upstream api_populate_assigns
 api_populate_assigns_upstream api_populate_allocates
 api_populate_allocates_upstream api_covers api_asm_assigns
@@ -560,6 +560,18 @@ let () =
   check "erased terminates" (not (is_none (api_ghost_exec fe 3 (api_ghost_erase ps) m0)));
   let ok = SSeq (SGhost (SInstr (ISet (LVar (z 2), GConst (z 5)))), SInstr (ISet (LVar (z 1), GConst (z 3)))) in
   check "ghost ok" (api_ghost_check gi [] ok);
+  let tfe_spin = [ { gft_id = z 7; gft_body = SWhile (GConst (z 1), SSkip); gft_has_decreases = false; gft_terminates_ok = true } ] in
+  check "term spin rejects" (not (api_ghost_check_term gi tfe_spin ps));
+  let tfe_unann_rec = [ { gft_id = z 8; gft_body = SInstr (ICall (z 8)); gft_has_decreases = false; gft_terminates_ok = true } ] in
+  check "term unann rec rejects" (not (api_ghost_check_term gi tfe_unann_rec (SGhost (SInstr (ICall (z 8))))));
+  let tfe_tf = [ { gft_id = z 10; gft_body = SWhileVar (z 1, GVar (z 2), SInstr (ISet (LVar (z 2), GConst (z 0)))); gft_has_decreases = false; gft_terminates_ok = false } ] in
+  check "term false rejects" (not (api_ghost_check_term gi tfe_tf (SGhost (SInstr (ICall (z 10))))));
+  let tfe_verker = [
+    { gft_id = z 10; gft_body = SWhileVar (z 1, GVar (z 2), SInstr (ISet (LVar (z 2), GConst (z 0)))); gft_has_decreases = false; gft_terminates_ok = true };
+    { gft_id = z 11; gft_body = SIf (GVar (z 2), SSeq (SInstr (ISet (LVar (z 2), GConst (z 0))), SInstr (ICall (z 11))), SSkip); gft_has_decreases = true; gft_terminates_ok = true };
+    { gft_id = z 12; gft_body = SSeq (SInstr (ICall (z 10)), SInstr (ICall (z 11))); gft_has_decreases = false; gft_terminates_ok = true };
+  ] in
+  check "term verker lemma accepts" (api_ghost_check_term gi tfe_verker (SGhost (SInstr (ICall (z 12)))));
   (match api_ghost_exec [] 5 ok m0, api_ghost_exec [] 5 (api_ghost_erase ok) m0 with
    | Some m1, Some m2 -> check "erasure agree" (api_ghost_agree_on gi [ z 1; z 2; z 3 ] m1 m2)
    | _ -> check "ghost ok exec" false);

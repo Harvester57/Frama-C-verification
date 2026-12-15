@@ -977,13 +977,22 @@ Proof.
   exact (frame_sound_mono actual _ s1 s2 Hsub Hfs).
 Qed.
 
-(** *** P4: pthread_sigmask non-negative errno return (signal.h:275-289) *)
+(** *** P4: pthread_sigmask non-negative errno return (signal.h:275-289)
+
+    POSIX.1-2017 and POSIX.1-2024 ([pthread_sigmask]): on success the
+    function returns 0, otherwise the corresponding error number; the only
+    error listed is [EINVAL] ("shall fail if" [how] is not one of the defined
+    values). [EFAULT] is a Linux system-call error that POSIX does not list,
+    and the contract's [requires] clauses already rule out an invalid [set] or
+    [oldset] address. Frama-C's libc names [EFAULT] as [__FC_EFAULT], which
+    not every machdep defines, so a contract that mentions it does not type
+    under such a machdep. *)
 
 Definition pthread_sigmask_post_upstream (res : Z) : bool :=
   Z.eqb res 0 || Z.eqb res (-1).
 
 Definition pthread_sigmask_errors_verified : list Z :=
-  [0; EINVAL; EFAULT].
+  [0; EINVAL].
 
 Definition pthread_sigmask_post_verified (res : Z) : bool :=
   z_mem res pthread_sigmask_errors_verified.
@@ -1003,8 +1012,8 @@ Proof.
   intros res H.
   unfold pthread_sigmask_post_verified, pthread_sigmask_errors_verified in H.
   apply z_mem_iff in H.
-  unfold EINVAL, EFAULT in H.
-  destruct H as [<- | [<- | [<- | []]]]; lia.
+  unfold EINVAL in H.
+  destruct H as [<- | [<- | []]]; lia.
 Qed.
 
 Theorem pthread_sigmask_verified_sound : forall res,
@@ -1013,6 +1022,19 @@ Theorem pthread_sigmask_verified_sound : forall res,
 Proof.
   intros res Hin. unfold pthread_sigmask_post_verified.
   apply z_mem_iff. exact Hin.
+Qed.
+
+(** The verified post-condition admits exactly the POSIX results: 0 and
+    [EINVAL]. In particular it does not admit [EFAULT]. *)
+Theorem pthread_sigmask_verified_posix_only :
+  (forall res, pthread_sigmask_post_verified res = true <-> res = 0 \/ res = EINVAL) /\
+  pthread_sigmask_post_verified EFAULT = false.
+Proof.
+  split; [| reflexivity].
+  intro res. unfold pthread_sigmask_post_verified, pthread_sigmask_errors_verified.
+  rewrite z_mem_iff. simpl. split.
+  - intros [<- | [<- | []]]; auto.
+  - intros [-> | ->]; auto.
 Qed.
 
 (** ** 6. KSA-POSIX-05 (#389): sys/{msg,stat,wait,sendfile,resource}.h and __fc_select.h *)

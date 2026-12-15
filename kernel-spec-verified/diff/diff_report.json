@@ -7,8 +7,8 @@
  "seed": 42,
  "jobs": 4,
  "extracted_sha256": {
-  "extracted/kernel_spec_core_rocq.ml": "d47e966c5b1fdb0a6e591c99e081ee4ead0ba363ad338a7ac7f664dc4786a81b",
-  "extracted/kernel_spec_core_rocq.mli": "7c93d916ce2a451070b88d9abe18d8ba65935259b94427ed9cf007b9a3ca3530",
+  "extracted/kernel_spec_core_rocq.ml": "8b7de150c68a035367e246f267ba464faf0e1e572b393bd06a309119fff1ba6b",
+  "extracted/kernel_spec_core_rocq.mli": "bc13ca125010b15a4d9a24e75da45d44fb7e330a4580f55226e38fa2edd4a1ad",
   "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
  },
  "status": "passed",
@@ -1549,8 +1549,8 @@
   "E": {
    "part": "E_extracted_differential",
    "passed": true,
-   "ops_declared": 34,
-   "ops_exercised": 34,
+   "ops_declared": 35,
+   "ops_exercised": 35,
    "op_calls": {
     "api_local_status": 4912,
     "api_reduce": 8498,
@@ -1566,6 +1566,7 @@
     "api_proxy_upstream": 2003,
     "api_ghost_check": 9179,
     "api_ghost_check_upstream": 6670,
+    "api_ghost_check_term": 4,
     "api_ghost_exec": 28858,
     "api_ghost_erase": 14429,
     "api_ghost_eval": 1501,
@@ -1587,7 +1588,7 @@
     "api_ext_bits": 14606,
     "api_q12": 12048
    },
-   "checks": 6784,
+   "checks": 6788,
    "failures": [],
    "oracle_records_checked": 1062,
    "model_cases_evaluated": 1355,
@@ -2495,7 +2496,7 @@
   "seeded_programs": 48,
   "live_probe_consolidation_queries": 842,
   "live_probe_literals": 481,
-  "extracted_checks": 6784,
+  "extracted_checks": 6788,
   "mutants_caught": 10,
   "model_vs_live_mismatches": 0
  },

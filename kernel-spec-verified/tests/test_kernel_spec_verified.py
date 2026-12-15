@@ -88,6 +88,10 @@ CITED_THEOREMS = {
         "ghost_terminates",
         "ghost_erasure_sound",
         "ghost_check_refines_upstream",
+        "ghost_term_frame",
+        "ghost_term_terminates",
+        "ghost_erasure_term_sound",
+        "ghost_check_implies_term",
     ],
     "SpecPopulate.v": [
         "inferred_assigns_sound",
@@ -261,7 +265,7 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == 34
+    assert len(mli_vals) == 35
     assert len([op for op in mli_vals if op.endswith("_upstream")]) == 10
 
 
@@ -292,11 +296,11 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 73
-    assert total_lems == rep["lemma_count"] == 62
-    assert rep["total_proved_statements"] == 135
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 79
+    assert total_lems == rep["lemma_count"] == 92
+    assert rep["total_proved_statements"] == 171
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 47
+    assert rep["closed_under_global_context_count"] == 53
     assert rep["stdlib_reals_only_count"] == 24
     assert rep["stdlib_reals_and_compcert_count"] == 2
     assert all(t.startswith("KernelSpecCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
@@ -305,8 +309,8 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
         for name in CITED_THEOREMS[fname]:
             assert f"{Path(fname).stem}.{name}" in closed, f"{name} is not closed under the global context"
 
-    assert rep["exported_operations_count"] == 34
-    assert rep["verified_operations_count"] == 24
+    assert rep["exported_operations_count"] == 35
+    assert rep["verified_operations_count"] == 25
     assert rep["upstream_operations_count"] == 10
 
     assert rep["extracted_sha256"]["extracted/kernel_spec_core_rocq.ml"] == _sha256(EXTRACTED_ML)
@@ -390,7 +394,7 @@ def test_diff_report_five_parts_passed() -> None:
 
     e = parts["E"]
     assert e["failures"] == [] and e["checks"] > 0
-    assert e["ops_exercised"] == e["ops_declared"] == 34
+    assert e["ops_exercised"] == e["ops_declared"] == 35
     assert e["op_calls"]["api_ghost_eval"] >= 500
     assert e["op_calls"]["api_dump"] >= 100
     assert e["op_calls"]["api_classify"] >= 100

@@ -54,6 +54,7 @@ let ops_declared = [
   "api_local_status"; "api_reduce"; "api_merge"; "api_merge_upstream"; "api_consolidate";
   "api_consolidate_upstream"; "api_dump"; "api_classify"; "api_classify_upstream"; "api_rsev";
   "api_proxy"; "api_proxy_upstream"; "api_ghost_check"; "api_ghost_check_upstream";
+  "api_ghost_check_term";
   "api_ghost_exec"; "api_ghost_erase"; "api_ghost_eval"; "api_ghost_agree_on";
   "api_infer_assigns"; "api_infer_assigns_upstream"; "api_populate_assigns";
   "api_populate_assigns_upstream"; "api_populate_allocates"; "api_populate_allocates_upstream";
@@ -78,6 +79,7 @@ let api_proxy a = hit "api_proxy"; K.api_proxy a
 let api_proxy_upstream a = hit "api_proxy_upstream"; K.api_proxy_upstream a
 let api_ghost_check a b c = hit "api_ghost_check"; K.api_ghost_check a b c
 let api_ghost_check_upstream a b c = hit "api_ghost_check_upstream"; K.api_ghost_check_upstream a b c
+let api_ghost_check_term a b c = hit "api_ghost_check_term"; K.api_ghost_check_term a b c
 let api_ghost_exec a b c d = hit "api_ghost_exec"; K.api_ghost_exec a b c d
 let api_ghost_erase a = hit "api_ghost_erase"; K.api_ghost_erase a
 let api_ghost_eval a b = hit "api_ghost_eval"; K.api_ghost_eval a b
@@ -258,6 +260,21 @@ let () =
   check "w spin v rejects" (not (api_ghost_check gi_x fe_spin prog_spin));
   check "w spin diverges" (api_ghost_exec fe_spin 50 prog_spin m0 = None);
   check "w spin erased terminates" (api_ghost_exec fe_spin 50 (api_ghost_erase prog_spin) m0 <> None);
+  let tfe_spin = [ { gft_id = z 7; gft_body = SWhile (GConst Z.one, SSkip); gft_has_decreases = false; gft_terminates_ok = true } ] in
+  let tfe_unann_rec = [ { gft_id = z 8; gft_body = SInstr (ICall (z 8)); gft_has_decreases = false; gft_terminates_ok = true } ] in
+  let tfe_unann_mut = [
+    { gft_id = z 8; gft_body = SInstr (ICall (z 9)); gft_has_decreases = true; gft_terminates_ok = true };
+    { gft_id = z 9; gft_body = SInstr (ICall (z 8)); gft_has_decreases = false; gft_terminates_ok = true };
+  ] in
+  let tfe_verker = [
+    { gft_id = z 10; gft_body = SWhileVar (z 1, GVar (z 2), SInstr (ISet (LVar (z 2), GConst Z.zero))); gft_has_decreases = false; gft_terminates_ok = true };
+    { gft_id = z 11; gft_body = SIf (GVar (z 2), SSeq (SInstr (ISet (LVar (z 2), GConst Z.zero)), SInstr (ICall (z 11))), SSkip); gft_has_decreases = true; gft_terminates_ok = true };
+    { gft_id = z 12; gft_body = SSeq (SInstr (ICall (z 10)), SInstr (ICall (z 11))); gft_has_decreases = false; gft_terminates_ok = true };
+  ] in
+  check "w term spin rejects" (not (api_ghost_check_term gi_x tfe_spin prog_spin));
+  check "w term unann rec rejects" (not (api_ghost_check_term gi_x tfe_unann_rec (SGhost (SInstr (ICall (z 8))))));
+  check "w term unann mutual rejects" (not (api_ghost_check_term gi_x tfe_unann_mut (SGhost (SInstr (ICall (z 8))))));
+  check "w term verker accepts" (api_ghost_check_term gi_x tfe_verker (SGhost (SInstr (ICall (z 12)))));
   check "w nan up false" (api_value2acsl_upstream (IFloat (bits_one, bits_one, true)) = PFalse);
   check "w nan in gamma" (api_in_gamma (IFloat (bits_one, bits_one, true)) (VF bits_nan));
   check "w nan v holds" (api_eval_pred (api_value2acsl (IFloat (bits_one, bits_one, true))) (VF bits_nan));
@@ -879,7 +896,7 @@ let rec chk_mut gi fe = function
   | SGhost a -> chk_g_mut gi fe a
   | SSeq (a, b) -> chk_mut gi fe a && chk_mut gi fe b
   | SIf (e, a, b) -> (not (K.reads_ghost gi e)) && chk_mut gi fe a && chk_mut gi fe b
-  | SWhile (e, b) -> (not (K.reads_ghost gi e)) && chk_mut gi fe b
+  | SWhile (e, b) | SWhileVar (_, e, b) -> (not (K.reads_ghost gi e)) && chk_mut gi fe b
 and chk_g_mut gi fe = function
   | SSkip -> true
   | SInstr (IBuiltin _) -> true
@@ -889,7 +906,7 @@ and chk_g_mut gi fe = function
   | SInstr (ICall g) -> (match K.gf_find fe g with Some b -> K.ghost_leaf gi b | None -> false)
   | SGhost a -> chk_g_mut gi fe a
   | SSeq (a, b) | SIf (_, a, b) -> chk_g_mut gi fe a && chk_g_mut gi fe b
-  | SWhile _ -> false
+  | SWhile _ | SWhileVar _ -> false
 
 let v2a_mut f = function IFloat _ as a -> f a | a -> api_value2acsl a
 let mutants = [

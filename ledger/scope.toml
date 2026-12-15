@@ -1111,7 +1111,7 @@ model = "Alarm sets given as a default status plus an association list from alar
 
 [[stage]]
 dir = "kernel-spec-verified"
-model = "A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term."
+model = "A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check, a termination-aware ghost check over ghost functions that records their loop-variant and decreases annotations, and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term."
   [[stage.type]]
   name = "cstatus"
   file = "rocq/KernelSpecTypes.v"
@@ -1132,6 +1132,10 @@ model = "A property database of entries (identifier, kind, emissions) with a con
   text = "Ghost-language expressions are constants, variables, a dereference of a variable and addition, over a memory that maps each location to an integer."
   file = "rocq/KernelSpecTypes.v"
   at = "gexpr"
+  [[stage.bound]]
+  text = "The termination-aware ghost check records only that a loop variant or a decreases clause is present; its termination and erasure theorems take the proof obligations of those annotations (a variant non-negative and decreasing at each iteration, a decreases measure decreasing at each recursive call) as premises, which the model does not discharge."
+  file = "rocq/GhostNonInterference.v"
+  at = "term_obligations"
   [[stage.bound]]
   text = "Prototype parameter types are int, char, void, pointer and struct, a struct being described only by whether it has a pointer field."
   file = "rocq/KernelSpecTypes.v"

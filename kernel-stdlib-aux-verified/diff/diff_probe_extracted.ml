@@ -987,8 +987,10 @@ let witnesses () =
     && not (api_posix_pthread_mutex_lock_post_upstream eOWNERDEAD)
     && api_zone_mem (z 77) (z 0) (api_posix_pthread_once_assigns (z 10) cb_zone)
     && not (api_zone_mem (z 77) (z 0) (api_posix_pthread_once_assigns_upstream (z 10)))
-    && api_posix_pthread_sigmask_post eFAULT
-    && not (api_posix_pthread_sigmask_post_upstream eFAULT)
+    && api_posix_pthread_sigmask_post eINVAL
+    && not (api_posix_pthread_sigmask_post_upstream eINVAL)
+    && not (api_posix_pthread_sigmask_post (z 14))
+    && not (api_posix_pthread_sigmask_post (z (-1)))
   in
   let posix05 =
     api_zone_mem (z 100) (z 8) (api_posix_msgrcv_assigns (z 100) (z 4))

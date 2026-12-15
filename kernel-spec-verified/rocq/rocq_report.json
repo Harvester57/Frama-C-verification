@@ -13,10 +13,10 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 20.664,
+  "build_time_seconds": 18.399,
   "kernel_spec_build_warning_count": 1,
   "admitted_count": 0,
-  "section_scoped_declarations": 16,
+  "section_scoped_declarations": 18,
   "zero_custom_axioms": true,
   "zero_compcert_parameters_core": true,
   "zero_obj_magic": true,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_spec_core_rocq.ml": "d47e966c5b1fdb0a6e591c99e081ee4ead0ba363ad338a7ac7f664dc4786a81b",
-    "extracted/kernel_spec_core_rocq.mli": "7c93d916ce2a451070b88d9abe18d8ba65935259b94427ed9cf007b9a3ca3530"
+    "extracted/kernel_spec_core_rocq.ml": "8b7de150c68a035367e246f267ba464faf0e1e572b393bd06a309119fff1ba6b",
+    "extracted/kernel_spec_core_rocq.mli": "bc13ca125010b15a4d9a24e75da45d44fb7e330a4580f55226e38fa2edd4a1ad"
   },
-  "exported_operations_count": 34,
-  "verified_operations_count": 24,
+  "exported_operations_count": 35,
+  "verified_operations_count": 25,
   "upstream_operations_count": 10,
-  "assumptions_checked": 73,
-  "closed_under_global_context_count": 47,
+  "assumptions_checked": 79,
+  "closed_under_global_context_count": 53,
   "stdlib_reals_only_count": 24,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -69,7 +69,7 @@
       "reals_compcert": 0
     },
     "GhostNonInterference.v": {
-      "closed": 4,
+      "closed": 8,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -84,7 +84,7 @@
       "reals_compcert": 0
     },
     "NegativeWitnesses.v": {
-      "closed": 25,
+      "closed": 27,
       "reals": 9,
       "reals_compcert": 0
     },
@@ -109,6 +109,10 @@
     "GhostNonInterference.ghost_terminates",
     "GhostNonInterference.ghost_erasure_sound",
     "GhostNonInterference.ghost_check_refines_upstream",
+    "GhostNonInterference.ghost_term_frame",
+    "GhostNonInterference.ghost_term_terminates",
+    "GhostNonInterference.ghost_erasure_term_sound",
+    "GhostNonInterference.ghost_check_implies_term",
     "SpecPopulate.inferred_assigns_sound",
     "SpecPopulate.populate_assigns_sound",
     "SpecPopulate.allocates_sound",
@@ -133,6 +137,8 @@
     "NegativeWitnesses.refute_buggy_ghost_nonterm_call",
     "NegativeWitnesses.fixed_ghost_nonterm_call_satisfies_spec",
     "NegativeWitnesses.companion_ghost_nonterm_call_rejected",
+    "NegativeWitnesses.companion_ghost_nonterm_call_term_checker",
+    "NegativeWitnesses.companion_ghost_nonterm_call_verker_erasure",
     "NegativeWitnesses.refute_buggy_infer_assigns_ptr_to_ptr",
     "NegativeWitnesses.fixed_infer_assigns_ptr_to_ptr_satisfies_spec",
     "NegativeWitnesses.companion_infer_assigns_ptr_to_ptr_values",
@@ -173,24 +179,24 @@
     "KernelSpecCompCertBridge.bridge_ghost_erasure_sound",
     "KernelSpecCompCertBridge.bridge_consolidation_clight"
   ],
-  "theorem_count": 73,
-  "lemma_count": 62,
-  "total_proved_statements": 135,
+  "theorem_count": 79,
+  "lemma_count": 92,
+  "total_proved_statements": 171,
   "theorems_by_file": {
     "KernelSpecTypes.v": 0,
     "PropertyConsolidation.v": 10,
-    "GhostNonInterference.v": 4,
+    "GhostNonInterference.v": 8,
     "SpecPopulate.v": 5,
     "ReducValue2Acsl.v": 8,
     "KernelSpecApi.v": 0,
-    "NegativeWitnesses.v": 34,
+    "NegativeWitnesses.v": 36,
     "KernelSpecCompCertBridge.v": 12,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "KernelSpecTypes.v": 0,
     "PropertyConsolidation.v": 21,
-    "GhostNonInterference.v": 20,
+    "GhostNonInterference.v": 50,
     "SpecPopulate.v": 5,
     "ReducValue2Acsl.v": 2,
     "KernelSpecApi.v": 0,
@@ -198,22 +204,22 @@
     "KernelSpecCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3114,
+  "rocq_loc_total": 4107,
   "rocq_loc_by_file": {
-    "KernelSpecTypes.v": 276,
+    "KernelSpecTypes.v": 298,
     "PropertyConsolidation.v": 772,
-    "GhostNonInterference.v": 524,
+    "GhostNonInterference.v": 1418,
     "SpecPopulate.v": 250,
     "ReducValue2Acsl.v": 307,
-    "KernelSpecApi.v": 63,
-    "NegativeWitnesses.v": 360,
+    "KernelSpecApi.v": 65,
+    "NegativeWitnesses.v": 428,
     "KernelSpecCompCertBridge.v": 291,
-    "Extract.v": 271
+    "Extract.v": 278
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_spec_core_rocq.ml": 2069,
-    "extracted/kernel_spec_core_rocq.mli": 586
+    "extracted/kernel_spec_core_rocq.ml": 2226,
+    "extracted/kernel_spec_core_rocq.mli": 625
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -342,7 +348,9 @@
         "fixed_ghost_nonterm_call_satisfies_spec"
       ],
       "companions": [
-        "companion_ghost_nonterm_call_rejected"
+        "companion_ghost_nonterm_call_rejected",
+        "companion_ghost_nonterm_call_term_checker",
+        "companion_ghost_nonterm_call_verker_erasure"
       ]
     },
     {

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 113.587,
+  "build_time_seconds": 40.184,
   "ksa_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_stdlib_aux_core_rocq.ml": "e31f6d7860168f1482524ce6511b8e046447427675388c9ddb4e6b2bc94868e9",
-    "extracted/kernel_stdlib_aux_core_rocq.mli": "bc969844e59632ee4de74e606d79df23489fcf5de9a5109f14ec229b98e30a7e"
+    "extracted/kernel_stdlib_aux_core_rocq.ml": "83628c36888d767137d87367815f733265d8c9be3b184fca0117d9e341ddc3f5",
+    "extracted/kernel_stdlib_aux_core_rocq.mli": "d916d5b250388634f16b6f8f8a60b17ae34300127f288c75f4eb5205257e9cf9"
   },
   "exported_operations_count": 203,
   "verified_operations_count": 116,
   "upstream_operations_count": 87,
-  "assumptions_checked": 412,
-  "closed_under_global_context_count": 386,
+  "assumptions_checked": 413,
+  "closed_under_global_context_count": 387,
   "stdlib_reals_only_count": 24,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -108,7 +108,7 @@
       "reals_compcert": 0
     },
     "KsaLibcPosix.v": {
-      "closed": 69,
+      "closed": 70,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -383,6 +383,7 @@
     "KsaLibcPosix.pthread_sigmask_upstream_unsound_einval",
     "KsaLibcPosix.pthread_sigmask_verified_nonneg",
     "KsaLibcPosix.pthread_sigmask_verified_sound",
+    "KsaLibcPosix.pthread_sigmask_verified_posix_only",
     "KsaLibcPosix.msgrcv_upstream_unsound_mtext_offset",
     "KsaLibcPosix.msgrcv_verified_covers_mtype_and_mtext",
     "KsaLibcPosix.msgrcv_verified_frame_sound",
@@ -546,9 +547,9 @@
     "KsaCompCertBridge.bridge_undef_seq_clight_bigstep_assign_frame",
     "KsaCompCertBridge.bridge_dangling_else_clight_bigstep"
   ],
-  "theorem_count": 412,
+  "theorem_count": 413,
   "lemma_count": 104,
-  "total_proved_statements": 516,
+  "total_proved_statements": 517,
   "theorems_by_file": {
     "KsaBase.v": 13,
     "KsaVariadic.v": 70,
@@ -558,7 +559,7 @@
     "KsaPrinting.v": 18,
     "KsaLibcCore.v": 20,
     "KsaLibcMath.v": 52,
-    "KsaLibcPosix.v": 69,
+    "KsaLibcPosix.v": 70,
     "NegativeWitnesses.v": 76,
     "KsaApi.v": 26,
     "KsaCompCertBridge.v": 29,
@@ -579,7 +580,7 @@
     "KsaCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14651,
+  "rocq_loc_total": 14674,
   "rocq_loc_by_file": {
     "KsaBase.v": 390,
     "KsaVariadic.v": 1398,
@@ -589,16 +590,16 @@
     "KsaPrinting.v": 1251,
     "KsaLibcCore.v": 1402,
     "KsaLibcMath.v": 1493,
-    "KsaLibcPosix.v": 1319,
+    "KsaLibcPosix.v": 1341,
     "NegativeWitnesses.v": 1487,
     "KsaApi.v": 992,
     "KsaCompCertBridge.v": 1125,
-    "Extract.v": 800
+    "Extract.v": 801
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_stdlib_aux_core_rocq.ml": 12531,
-    "extracted/kernel_stdlib_aux_core_rocq.mli": 2386
+    "extracted/kernel_stdlib_aux_core_rocq.ml": 12526,
+    "extracted/kernel_stdlib_aux_core_rocq.mli": 2384
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

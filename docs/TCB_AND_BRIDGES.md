@@ -45,7 +45,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 34 | **`Cil_core`** | [`../cil-verified/TCB_AUDIT.md`](../cil-verified/TCB_AUDIT.md) | 121 | 121 | 86 | 32 | 3 | 0 | same | 607 |
 | 35 | **`Rte_core`** | [`../rte-verified/TCB_AUDIT.md`](../rte-verified/TCB_AUDIT.md) | 80 | 80 | 19 | 57 | 4 | 0 | same | 607 |
 | 36 | **`EvaGlue_core`** | [`../eva-glue-verified/TCB_AUDIT.md`](../eva-glue-verified/TCB_AUDIT.md) | 95 | 95 | 82 | 11 | 2 | 0 | differs in 2 files | 121 |
-| 37 | **`KernelSpec_core`** | [`../kernel-spec-verified/TCB_AUDIT.md`](../kernel-spec-verified/TCB_AUDIT.md) | 73 | 73 | 47 | 24 | 2 | 0 | same | 121 |
+| 37 | **`KernelSpec_core`** | [`../kernel-spec-verified/TCB_AUDIT.md`](../kernel-spec-verified/TCB_AUDIT.md) | 79 | 79 | 53 | 24 | 2 | 0 | same | 121 |
 | 38 | **`WpVc_core`** | [`../wp-vc-verified/TCB_AUDIT.md`](../wp-vc-verified/TCB_AUDIT.md) | 81 | 81 | 76 | 4 | 1 | 0 | same | 121 |
 | 39 | **`WpRegionWhy3_core`** | [`../wp-region-why3-verified/TCB_AUDIT.md`](../wp-region-why3-verified/TCB_AUDIT.md) | 147 | 147 | 142 | 5 | 0 | 0 | same | 121 |
 | 40 | **`AcslTyping_core`** | [`../acsl-typing-verified/TCB_AUDIT.md`](../acsl-typing-verified/TCB_AUDIT.md) | 109 | 109 | 103 | 6 | 0 | 0 | same | 121 |
@@ -56,10 +56,10 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 45 | **`Parser_core`** | [`../parser-verified/TCB_AUDIT.md`](../parser-verified/TCB_AUDIT.md) | 213 | 213 | 206 | 7 | 0 | 0 | same | 121 |
 | 46 | **`SpecializedPlugins_core`** | [`../specialized-plugins-verified/TCB_AUDIT.md`](../specialized-plugins-verified/TCB_AUDIT.md) | 212 | 212 | 203 | 4 | 5 | 0 | differs in 6 files | 121 |
 | 47 | **`Hptmap_core`** | [`../hptmap-verified/TCB_AUDIT.md`](../hptmap-verified/TCB_AUDIT.md) | 130 | 130 | 130 | n/r | n/r | 0 | same | 121 |
-| 48 | **`KernelStdlibAux_core`** | [`../kernel-stdlib-aux-verified/TCB_AUDIT.md`](../kernel-stdlib-aux-verified/TCB_AUDIT.md) | 412 | 412 | 386 | 24 | 2 | 0 | same | 121 |
+| 48 | **`KernelStdlibAux_core`** | [`../kernel-stdlib-aux-verified/TCB_AUDIT.md`](../kernel-stdlib-aux-verified/TCB_AUDIT.md) | 413 | 413 | 387 | 24 | 2 | 0 | same | 121 |
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 172 | 172 | 159 | 13 | 0 | 0 | differs in 1 file | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
-| | **Sum** | | `8,870` | `8,974` | `7,521` | `1,260` | `193` | `0` | `3` reports differ | |
+| | **Sum** | | `8,877` | `8,981` | `7,528` | `1,260` | `193` | `0` | `3` reports differ | |
 
 How to read the relayed columns:
 
@@ -93,7 +93,7 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 <!-- BEGIN GENERATED: self-reports (python tools/ledger/render_docs.py) -->
 ### Counts stated by the stage reports
 
-The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,612` against `4,021` extraction roots. The `21` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
+The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,613` against `4,022` extraction roots. The `21` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
@@ -127,8 +127,8 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
-| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12`, `2026-12-14` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-12`, `2026-12-13`, `2026-12-14` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12`, `2026-12-14`, `2026-12-15` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
+| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-12`, `2026-12-13`, `2026-12-14`, `2026-12-15` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -203,26 +203,26 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
-| A1 | `161` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
+| A1 | `156` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
 | A2 | `57` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `520` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `2,544` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| B | `491` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| C | `2,440` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
-| - | `194` | Not classified: constants, which a call counter cannot see. |
+| - | `333` | Not classified: constants, which a call counter cannot see; operations of a stage whose extracted files are not those measured. |
 
-Of the class C operations, `2,418` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `2,314` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `48` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
 
 What the classes do not say:
 
 - They describe what the fork's assessment and the upstream test suites exercise, not every program.
 - Only calls that cross the interface of an extracted module are counted. An operation that runs only as a helper of another function of its module reads as not called, and so does one whose work another module's copy of the same definition does at run time.
 - A1 and A2 say that no branch of a calling function bypasses the extracted code. A hand-written function applied to an extracted result still derives from it: they do not say that no hand-written logic surrounds the call.
-- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `97` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
+- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `91` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
 - Models of upstream behaviour (extraction roots whose name contains `upstream` or `buggy`) are not classified; `0` of them are called by an analysis.
 
-`53` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `155` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
+`53` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `152` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
 
 | # | Core | Stage operations | A1 | A2 | B | C | D | Not classified | Same arguments in every call | Called, not exported |
 | :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -262,7 +262,7 @@ What the classes do not say:
 | 34 | `Cil_core` | 36 | 1 | 0 | 6 | 29 | 0 | 0 | 1 | 8 |
 | 35 | `Rte_core` | 35 | 0 | 0 | 7 | 26 | 0 | 2 | 0 | 1 |
 | 36 | `EvaGlue_core` | 48 | 0 | 0 | 3 | 41 | 0 | 4 | 1 | 1 |
-| 37 | `KernelSpec_core` | 24 | 0 | 0 | 8 | 16 | 0 | 0 | 2 | 2 |
+| 37 | `KernelSpec_core` (files changed since the measurement) | 25 | 0 | 0 | 0 | 0 | 0 | 25 | 0 | 0 |
 | 38 | `WpVc_core` | 52 | 0 | 0 | 8 | 44 | 0 | 0 | 5 | 3 |
 | 39 | `WpRegionWhy3_core` | 37 | 1 | 0 | 10 | 26 | 0 | 0 | 3 | 2 |
 | 40 | `AcslTyping_core` | 39 | 1 | 0 | 3 | 35 | 0 | 0 | 0 | 7 |
@@ -273,7 +273,7 @@ What the classes do not say:
 | 45 | `Parser_core` | 56 | 6 | 0 | 26 | 23 | 0 | 1 | 4 | 3 |
 | 46 | `SpecializedPlugins_core` | 64 | 1 | 0 | 10 | 53 | 0 | 0 | 27 | 3 |
 | 47 | `Hptmap_core` | 90 | 8 | 0 | 24 | 56 | 0 | 2 | 0 | 3 |
-| 48 | `KernelStdlibAux_core` | 116 | 5 | 0 | 21 | 88 | 0 | 2 | 4 | 1 |
+| 48 | `KernelStdlibAux_core` (files changed since the measurement) | 116 | 0 | 0 | 0 | 0 | 0 | 116 | 0 | 0 |
 | 49 | `WpGap_core` | 33 | 0 | 0 | 4 | 28 | 0 | 1 | 0 | 9 |
 | 50 | `EvaGap_core` | 135 | 5 | 0 | 32 | 98 | 0 | 0 | 8 | 0 |
 <!-- END GENERATED: liveness -->
