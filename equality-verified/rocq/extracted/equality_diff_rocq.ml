@@ -4112,3 +4112,16 @@ let api_eqd_leave_scope_fast_hc h z0 s =
   if eqs_is_empty s.eds_eqs
   then s
   else eqd_prune_empty_deps (eqd_leave_scope_hc h z0 s)
+
+(** val api_eqd_assume_eq_hc_opt :
+    eq_hc_hooks -> (((sym_expr * sym_expr) * bool) * (sym_expr * zone) list)
+    option -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_assume_eq_hc_opt h o s =
+  match o with
+  | Some p ->
+    let (p0, ds) = p in
+    let (p1, nsz) = p0 in
+    let (e1, e2) = p1 in
+    eqd_assume_eq_hc h e1 e2 nsz (eq_register_deps_hc h ds s)
+  | None -> s

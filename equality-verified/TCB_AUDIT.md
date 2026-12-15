@@ -18,7 +18,7 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 2. `clean_build`: `dune build` of the six sibling theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) and of `EqualityVerified` from scratch (about `110` seconds on the development machine; the equality theory emits two warnings, `extraction-default-directory`, one for `Extract.v` and one for `ExtractDiff.v`).
 3. `assumption_audit`: every theorem is under `Print Assumptions` in `Extract.v` and falls in one of the three allowed classes.
 4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive in the two extracted modules; both are identical to the committed files; `Extract.v` and `ExtractDiff.v` state the same directives, every root of `Extract.v` is a root of `ExtractDiff.v`, and every block of `equality_core_rocq` appears verbatim in `equality_diff_rocq`.
-5. `ocaml_compile_and_smoke`: both modules compile against the shim, the 36 values of `equality_core_rocq` are checked against a typed signature, the 137 `api_*` values of `equality_diff_rocq` against `EqApi.v`, and a smoke test runs on `equality_diff_rocq` across verified operations and all four upstream bug models.
+5. `ocaml_compile_and_smoke`: both modules compile against the shim, the 36 values of `equality_core_rocq` are checked against a typed signature, the 138 `api_*` values of `equality_diff_rocq` against `EqApi.v`, and a smoke test runs on `equality_diff_rocq` across verified operations and all four upstream bug models.
 6. `negative_witnesses_and_report`: the `WITNESS` catalogue of `NegativeWitnesses.v` is checked against the theorem names and against [`./diff/diff_report.json`](./diff/diff_report.json) (every entry of class `bug` must be confirmed live in the diff report), and [`./rocq/rocq_report.json`](./rocq/rocq_report.json) is written.
 
 ### 1.3 Files
@@ -29,21 +29,21 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 3,958 | 91 | 77 | Equivalence classes (`eq_class`), Patricia partitions (`eq_set`), reverse base-to-expression index (`eq_rev_index`), `O(|affected| log N)` indexed partition kill (`eqs_kill_zone_indexed_hc` proved equal to `eqs_kill_zone_hc`), parametric `*_hc`/`*_fast` lattice laws |
 | [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 3,265 | 78 | 48 | Equality domain operations, single-pass `pt_generic_merge_hc` `rev_join_hc`, indexed `eqd_kill_zone_hc`, incremental `eqd_add_dep_hc` (re-indexing only affected base candidates on zone growth), `O(1)`/`post`-dep-preserving `eqd_concat_hc`, `eqd_prune_empty_deps`, call/scope/recursion lifecycle, `relate`, and 6 `_upstream` bug models |
 | [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | 955 | 11 | 13 | Typed `eq_cexp`/`eq_clval` AST, bit-exact float keying (#117), `AddrOf`/`StartOf` deps (#21), incremental `eq_register_deps_hc`, and scope sentinels |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 1,015 | 71 | 0 | Exported non-dependent API (137 `api_*` values) and soundness/equivalence theorems |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 1,075 | 75 | 0 | Exported non-dependent API (138 `api_*` values) and soundness/equivalence theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,755 | 42 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 668 | 17 | 1 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 544 | 0 | 0 | Assumption audit, OCaml extraction directives, extraction of `equality_core_rocq` (the 36 values Frama-C names) |
-| [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | 312 | 0 | 0 | Extraction of `equality_diff_rocq` (144 roots: the 137 operations of the differential harness and the 7 other roots of `Extract.v`), same directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 548 | 0 | 0 | Assumption audit, OCaml extraction directives, extraction of `equality_core_rocq` (the 36 values Frama-C names) |
+| [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | 313 | 0 | 0 | Extraction of `equality_diff_rocq` (145 roots: the 138 operations of the differential harness and the 7 other roots of `Extract.v`), same directives |
 
-Total: `14,250` lines, `319` Theorems, `236` Lemmas, `555` proved statements, `0` `Admitted`.
+Total: `14,315` lines, `323` Theorems, `236` Lemmas, `559` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `319` theorems are audited; `unexpected_axioms` is empty.
+All `323` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `287` | Every theorem of `EqTypes.v` (`9`), `EqPartition.v` (`91`), `EqDomain.v` (`78`), `EqCexp.v` (`11`), `EqApi.v` (`71`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
+| Closed under the global context | `291` | Every theorem of `EqTypes.v` (`9`), `EqPartition.v` (`91`), `EqDomain.v` (`78`), `EqCexp.v` (`11`), `EqApi.v` (`75`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `20` | Bridge theorems over `Floats`, `Cop.sem_cmp`, `Mem.store` / `Mem.load`, and `Clight.eval_expr` |
 | Those 4 axioms plus CompCert's two `Events` parameters | `12` | Bridge theorems over `ClightBigstep.exec_stmt` (`bridge_sassign_sound`, `bridge_stmt_*`, `bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`) |
 
@@ -70,7 +70,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts the 36 values that a Frama-C file names (29 `EqApi.api_*` operations, `EqTypes.unop_tag`, `EqTypes.binop_tag`, `IntIntervals.insert_itv`, `IntIntervals.itv_of_list`, `MemoryZone.z_bottom`, `MemoryZone.z_top` and `MemoryZone.z_join`) to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`2,903` lines) and its `.mli` (`761` lines): this is the module Frama-C links. [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) states the same directives and extracts 144 roots, the 137 `EqApi.api_*` values and the 7 other roots of `Extract.v` (so every root of `Extract.v`), to [`./rocq/extracted/equality_diff_rocq.ml`](./rocq/extracted/equality_diff_rocq.ml) (`4,114` lines) and its `.mli` (`1,187` lines), which the differential harness links. Gate 4 and the test suite check the hygiene properties of both modules and that a fresh extraction is byte-identical to the committed one; gate 4 also checks that both files state the same directives, that every root of `Extract.v` is a root of `ExtractDiff.v`, and that every block of `equality_core_rocq.{ml,mli}` appears verbatim in `equality_diff_rocq.{ml,mli}`, so the code Frama-C links is code the harness runs.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts the 36 values that a Frama-C file names (29 `EqApi.api_*` operations, `EqTypes.unop_tag`, `EqTypes.binop_tag`, `IntIntervals.insert_itv`, `IntIntervals.itv_of_list`, `MemoryZone.z_bottom`, `MemoryZone.z_top` and `MemoryZone.z_join`) to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`2,909` lines) and its `.mli` (`761` lines): this is the module Frama-C links. [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) states the same directives and extracts 145 roots, the 138 `EqApi.api_*` values and the 7 other roots of `Extract.v` (so every root of `Extract.v`), to [`./rocq/extracted/equality_diff_rocq.ml`](./rocq/extracted/equality_diff_rocq.ml) (`4,127` lines) and its `.mli` (`1,191` lines), which the differential harness links. Gate 4 and the test suite check the hygiene properties of both modules and that a fresh extraction is byte-identical to the committed one; gate 4 also checks that both files state the same directives, that every root of `Extract.v` is a root of `ExtractDiff.v`, and that every block of `equality_core_rocq.{ml,mli}` appears verbatim in `equality_diff_rocq.{ml,mli}`, so the code Frama-C links is code the harness runs.
 
 ### 2.2 Shim
 

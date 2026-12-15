@@ -924,6 +924,17 @@ Definition api_eqd_leave_scope_fast_hc (h : eq_hc_hooks) (z : zone) (s : eq_doma
   : eq_domain_state :=
   if eqs_is_empty (eds_eqs s) then s else eqd_prune_empty_deps (eqd_leave_scope_hc h z s).
 
+(** An equality assumption: [Some (e1, e2, nsz, ds)] registers the dependencies
+    [ds] of the two keys, then assumes [e1 = e2] under the signed-zero flag [nsz];
+    [None], for a condition the caller does not encode, returns the state as it is. *)
+Definition api_eqd_assume_eq_hc_opt (h : eq_hc_hooks)
+    (o : option (sym_expr * sym_expr * bool * list (sym_expr * zone)))
+    (s : eq_domain_state) : eq_domain_state :=
+  match o with
+  | None => s
+  | Some (e1, e2, nsz, ds) => eqd_assume_eq_hc h e1 e2 nsz (eq_register_deps_hc h ds s)
+  end.
+
 Theorem api_eqd_join_fast_hc_sound_l : forall h eq s1 s2 st,
   wf_hc_hooks h -> wf_eq_domain_state s1 -> wf_eq_domain_state s2 ->
   gamma_eq_domain s1 st ->
@@ -1012,4 +1023,53 @@ Proof.
   destruct (eqs_is_empty (eds_eqs s)) eqn:E.
   - apply eqs_is_empty_iff in E. split; [rewrite E; apply eqs_empty_sound | exact Hd].
   - exact (api_eqd_kill_prune_hc_sound h KDeleted z s st1 st2 Hh Hw Hz Hg Hd Ha).
+Qed.
+
+Theorem api_eqd_assume_eq_hc_opt_none : forall h s,
+  api_eqd_assume_eq_hc_opt h None s = s.
+Proof. reflexivity. Qed.
+
+Theorem api_eqd_assume_eq_hc_opt_some : forall h e1 e2 nsz ds s,
+  api_eqd_assume_eq_hc_opt h (Some (e1, e2, nsz, ds)) s =
+  api_eqd_assume_eq_hc h e1 e2 nsz (api_eq_register_deps_hc h ds s).
+Proof. reflexivity. Qed.
+
+Theorem api_eqd_assume_eq_hc_opt_none_sound : forall h s st,
+  gamma_eq_domain s st ->
+  gamma_eq_domain (api_eqd_assume_eq_hc_opt h None s) st.
+Proof. intros h s st Hg. exact Hg. Qed.
+
+(** The premises of [api_eqd_add_dep_hc_sound] for the registered dependencies
+    (the partition of [s] holds, the dependency map after registration is sound),
+    then those of [api_eqd_assume_eq_hc_sound] for the two keys. *)
+Theorem api_eqd_assume_eq_hc_opt_some_sound : forall h e1 e2 nsz ds s st v1 v2,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  Forall (fun p => wf_zone (snd p)) ds ->
+  gamma_eq_set (eds_eqs s) st ->
+  dep_map_sound (eds_deps (api_eq_register_deps_hc h ds s)) st ->
+  eval_sym_expr st e1 = Some v1 ->
+  eval_sym_expr st e2 = Some v2 ->
+  cval_has_ty v1 (expr_ty e1) ->
+  cval_has_ty v2 (expr_ty e2) ->
+  cval_c99_eq v1 v2 = Some true ->
+  (nsz = true ->
+   match v1, v2 with
+   | CVFloat a d1, CVFloat b d2 =>
+       ~ (ieee_is_zero a d1 = true /\ ieee_is_zero b d2 = true /\ a <> b)
+   | _, _ => True
+   end) ->
+  gamma_eq_domain (api_eqd_assume_eq_hc_opt h (Some (e1, e2, nsz, ds)) s) st.
+Proof.
+  intros h e1 e2 nsz ds s st v1 v2 Hh Hw Hds Hge Hdm H1 H2 Ht1 Ht2 Hc Hz.
+  assert (Heqs : forall l s', eds_eqs (eq_register_deps_hc h l s') = eds_eqs s').
+  { intros l. unfold eq_register_deps_hc.
+    induction l as [| [k z] tl IH]; intros s'; simpl; [reflexivity |].
+    rewrite IH. unfold eqd_add_dep_hc. destruct (dep_find k (eds_deps s')); [| reflexivity].
+    destruct (hc_fast_eq_zone h z0 (hc_intern_zone h z) || zone_eqb z0 (hc_intern_zone h z));
+      reflexivity. }
+  assert (Hg : gamma_eq_domain (eq_register_deps_hc h ds s) st).
+  { split; [rewrite Heqs; exact Hge | exact Hdm]. }
+  exact (eqd_assume_eq_hc_sound h e1 e2 nsz (eq_register_deps_hc h ds s) st v1 v2 Hh
+           (eq_register_deps_hc_wf h ds s Hh Hw Hds) Hg H1 H2 Ht1 Ht2 Hc Hz).
 Qed.

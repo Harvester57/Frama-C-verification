@@ -8,7 +8,7 @@ From EqualityVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the equality files.        *)
-(** EqTypes (9), EqPartition (91), EqDomain (78), EqCexp (11), EqApi (71), EqCompCertBridge (42), NegativeWitnesses (17) = 319 theorems.
+(** EqTypes (9), EqPartition (91), EqDomain (78), EqCexp (11), EqApi (75), EqCompCertBridge (42), NegativeWitnesses (17) = 323 theorems.
     Classes: every theorem outside EqCompCertBridge.v must print
     "Closed under the global context"; EqCompCertBridge.v theorems may
     only use the 4 standard Stdlib.Reals axioms and CompCert Events
@@ -199,7 +199,7 @@ Print Assumptions EqDomain.eqd_finalize_recursive_call_sound.
 Print Assumptions EqDomain.eqd_relate_wf.
 Print Assumptions EqDomain.eqd_relate_sound.
 
-(* EqApi (71 theorems) *)
+(* EqApi (75 theorems) *)
 Print Assumptions EqApi.api_eq_pair_sound.
 Print Assumptions EqApi.api_eq_add_sound.
 Print Assumptions EqApi.api_eq_remove_sound.
@@ -271,6 +271,10 @@ Print Assumptions EqApi.api_eqd_narrow_fast_hc_sound.
 Print Assumptions EqApi.api_eqd_kill_prune_hc_sound.
 Print Assumptions EqApi.api_eqd_enter_scope_fast_hc_sound.
 Print Assumptions EqApi.api_eqd_leave_scope_fast_hc_sound.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_none.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_some.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_none_sound.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_some_sound.
 
 (* EqCexp (11 theorems) *)
 Print Assumptions EqCexp.eq_sentinel_wf.
@@ -501,7 +505,7 @@ Extract Inlined Constant Init.Nat.max => "Stdlib.max".
    MemoryZone.z_bottom, MemoryZone.z_top and MemoryZone.z_join (with which the
    adapter builds zones). The differential harness links equality_diff_rocq.ml, extracted by
    ExtractDiff.v under the same directives, which names every root of this file and
-   adds the 108 EqApi operations no Frama-C file names (144 roots): the type and
+   adds the 109 EqApi operations no Frama-C file names (145 roots): the type and
    expression builders, the dependency-map, class, partition and reverse-index
    operations, the state accessors, the domain operations the adapter does not call,
    and the _upstream variants. *)
@@ -525,7 +529,6 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_eqd_prune_empty_deps
   EqApi.api_eqd_is_included_hc
   EqApi.api_eqd_assign_hc
-  EqApi.api_eqd_assume_eq_hc
   EqApi.api_eqd_find_equivalents
   EqApi.api_eqd_start_call_hc
   EqApi.api_eqd_finalize_call_hc
@@ -541,4 +544,5 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_eqd_narrow_fast_hc
   EqApi.api_eqd_kill_prune_hc
   EqApi.api_eqd_enter_scope_fast_hc
-  EqApi.api_eqd_leave_scope_fast_hc.
+  EqApi.api_eqd_leave_scope_fast_hc
+  EqApi.api_eqd_assume_eq_hc_opt.

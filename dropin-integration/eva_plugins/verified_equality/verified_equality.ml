@@ -470,22 +470,24 @@ module Make (Context : Domain.Context) (Value : Domain.Value with type context =
             | _ -> ps, st) ([], state) call.Eval.arguments
     in List.rev ps, st
 
+  (* The equality the core assumes, or [None]; the core returns the state for [None]. *)
   let assume ~pos:_ expr positive valuation state =
-    match positive, (expr : Eva_ast.exp).node with
-    | true, Eva_ast.BinOp (Eva_ast.Eq, e1, e2, _) | false, Eva_ast.BinOp (Eva_ast.Ne, e1, e2, _) ->
-      let comparable, no_zero_conflict = cvalue_facts valuation e1 e2 in
-      if not comparable || valuation.Abstract_domain.is_volatile (`Expr e1) || valuation.Abstract_domain.is_volatile (`Expr e2)
-         || not (Ast_types.C.is_scalar e1.typ)
-         || (expr_singleton_loc valuation e1 && expr_singleton valuation e2)
-         || (expr_singleton_loc valuation e2 && expr_singleton valuation e1)
-      then `Value state
-      else
-        let zlv = lval_zone valuation in
-        (match encode_exp zlv (Eva_ast.const_fold e1), encode_exp zlv (Eva_ast.const_fold e2) with
-         | Some (k1, d1), Some (k2, d2) ->
-           `Value (C.api_eqd_assume_eq_hc hooks k1 k2 no_zero_conflict (C.api_eq_register_deps_hc hooks (d1 @ d2) state))
-         | _ -> `Value state)
-    | _ -> `Value state
+    let o = match positive, (expr : Eva_ast.exp).node with
+      | true, Eva_ast.BinOp (Eva_ast.Eq, e1, e2, _) | false, Eva_ast.BinOp (Eva_ast.Ne, e1, e2, _) ->
+        let comparable, no_zero_conflict = cvalue_facts valuation e1 e2 in
+        if not comparable || valuation.Abstract_domain.is_volatile (`Expr e1) || valuation.Abstract_domain.is_volatile (`Expr e2)
+           || not (Ast_types.C.is_scalar e1.typ)
+           || (expr_singleton_loc valuation e1 && expr_singleton valuation e2)
+           || (expr_singleton_loc valuation e2 && expr_singleton valuation e1)
+        then None
+        else
+          let zlv = lval_zone valuation in
+          (match encode_exp zlv (Eva_ast.const_fold e1), encode_exp zlv (Eva_ast.const_fold e2) with
+           | Some (k1, d1), Some (k2, d2) -> Some (((k1, k2), no_zero_conflict), d1 @ d2)
+           | _ -> None)
+      | _ -> None
+    in
+    B.to_value (C.api_eqd_assume_eq_hc_opt hooks o state)
 
   let subst_of (r : Eval.recursion) = List.map (fun (a, b) -> (G.zid_of_varinfo a, G.zid_of_varinfo b)) r.Eval.substitution
 
@@ -496,14 +498,13 @@ module Make (Context : Domain.Context) (Value : Domain.Value with type context =
       B.to_value (C.api_eqd_prune_empty_deps
           (C.api_eqd_start_recursive_call_hc hooks mode (subst_of r) (G.zids_of_hptset r.Eval.base_withdrawal) state))
     | None ->
-      match mode with
-      | C.CallISEmpty -> `Value empty_state
-      | C.CallISFormals ->
-        let formals, st = formals_of valuation call empty_state in
-        B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks C.CallISFormals formals st))
-      | C.CallISCaller ->
-        let formals, st = formals_of valuation call state in
-        B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks C.CallISCaller formals st))
+      (* CallISEmpty keeps the deps of its input state, here those of empty_state. *)
+      let formals, st = match mode with
+        | C.CallISEmpty -> [], empty_state
+        | C.CallISFormals -> formals_of valuation call empty_state
+        | C.CallISCaller -> formals_of valuation call state
+      in
+      B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks mode formals st))
 
   let finalize_call ~pos:_ (call : (_, _) Eval.call) recursion ~pre ~post =
     let mode = call_init_state call.Eval.kf in

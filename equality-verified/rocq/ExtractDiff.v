@@ -160,11 +160,11 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_sh
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 
-(* EQUALITY_DIFF: the 137 EqApi operations the differential harness runs, and the
+(* EQUALITY_DIFF: the 138 EqApi operations the differential harness runs, and the
    seven other roots of Extract.v (EqTypes.unop_tag, EqTypes.binop_tag,
    IntIntervals.insert_itv, IntIntervals.itv_of_list, MemoryZone.z_bottom,
    MemoryZone.z_top, MemoryZone.z_join), so that every root of Extract.v is a root
-   here (144 roots). *)
+   here (145 roots). *)
 Extraction "equality_diff_rocq.ml"
   EqTypes.unop_tag
   EqTypes.binop_tag
@@ -309,4 +309,5 @@ Extraction "equality_diff_rocq.ml"
   EqApi.api_eqd_narrow_fast_hc
   EqApi.api_eqd_kill_prune_hc
   EqApi.api_eqd_enter_scope_fast_hc
-  EqApi.api_eqd_leave_scope_fast_hc.
+  EqApi.api_eqd_leave_scope_fast_hc
+  EqApi.api_eqd_assume_eq_hc_opt.

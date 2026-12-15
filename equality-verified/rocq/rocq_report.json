@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 110.453,
+  "build_time_seconds": 85.364,
   "equality_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,14 +27,14 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/equality_core_rocq.ml": "aaa403f94adc69f73cd2d4246362292a5c45d048050951740de94a5c2eed0bcb",
-    "extracted/equality_core_rocq.mli": "953837f42e7d4283fe007c13cdd959a5f2b2ead98f201b0d898615b75c3190dd",
-    "extracted/equality_diff_rocq.ml": "f5bdc485f3f62148ca6fdfb458ef87346f5a3c1e5586de25a93e16cbc9a6f830",
-    "extracted/equality_diff_rocq.mli": "a50a44cb2a16c4c71244295440466143315133edbe0e45135932851a8b6ab505"
+    "extracted/equality_core_rocq.ml": "9b50e13651f5f00a8a3d9dfb757702445e57e6cfc0b7b2dc0dd8d2d73e613d91",
+    "extracted/equality_core_rocq.mli": "f60d3e398cbb4fd17a6e4266b90ef6d9772fbe0880bf2f4f246a9b5ff0fcbcda",
+    "extracted/equality_diff_rocq.ml": "d8d0b49ca0343ff116e707f0f13e48a077123d662d27153c66636d58dc1b58ea",
+    "extracted/equality_diff_rocq.mli": "cc53b141d4f03e7c14e2f00b51b82999550ac37722e7fbe1a184411cd78d7b19"
   },
-  "exported_operations_count": 144,
-  "assumptions_checked": 319,
-  "closed_under_global_context_count": 287,
+  "exported_operations_count": 145,
+  "assumptions_checked": 323,
+  "closed_under_global_context_count": 291,
   "stdlib_reals_only_count": 20,
   "stdlib_reals_and_compcert_count": 12,
   "allowed_stdlib_reals_axioms": [
@@ -74,7 +74,7 @@
       "reals_compcert": 0
     },
     "EqApi.v": {
-      "closed": 71,
+      "closed": 75,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -344,6 +344,10 @@
     "EqApi.api_eqd_kill_prune_hc_sound",
     "EqApi.api_eqd_enter_scope_fast_hc_sound",
     "EqApi.api_eqd_leave_scope_fast_hc_sound",
+    "EqApi.api_eqd_assume_eq_hc_opt_none",
+    "EqApi.api_eqd_assume_eq_hc_opt_some",
+    "EqApi.api_eqd_assume_eq_hc_opt_none_sound",
+    "EqApi.api_eqd_assume_eq_hc_opt_some_sound",
     "EqCexp.eq_sentinel_wf",
     "EqCexp.eq_sentinel_mem",
     "EqCexp.eq_sentinel_disjoint_nonneg",
@@ -419,15 +423,15 @@
     "EqCompCertBridge.bridge_example1_transitive_eq",
     "EqCompCertBridge.bridge_example2_memory_sassign"
   ],
-  "theorem_count": 319,
+  "theorem_count": 323,
   "lemma_count": 236,
-  "total_proved_statements": 555,
+  "total_proved_statements": 559,
   "theorems_by_file": {
     "EqTypes.v": 9,
     "EqPartition.v": 91,
     "EqDomain.v": 78,
     "EqCexp.v": 11,
-    "EqApi.v": 71,
+    "EqApi.v": 75,
     "EqCompCertBridge.v": 42,
     "NegativeWitnesses.v": 17,
     "Extract.v": 0,
@@ -444,24 +448,24 @@
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 14250,
+  "rocq_loc_total": 14315,
   "rocq_loc_by_file": {
     "EqTypes.v": 1778,
     "EqPartition.v": 3958,
     "EqDomain.v": 3265,
     "EqCexp.v": 955,
-    "EqApi.v": 1015,
+    "EqApi.v": 1075,
     "EqCompCertBridge.v": 1755,
     "NegativeWitnesses.v": 668,
-    "Extract.v": 544,
-    "ExtractDiff.v": 312
+    "Extract.v": 548,
+    "ExtractDiff.v": 313
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/equality_core_rocq.ml": 2903,
+    "extracted/equality_core_rocq.ml": 2909,
     "extracted/equality_core_rocq.mli": 761,
-    "extracted/equality_diff_rocq.ml": 4114,
-    "extracted/equality_diff_rocq.mli": 1187
+    "extracted/equality_diff_rocq.ml": 4127,
+    "extracted/equality_diff_rocq.mli": 1191
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -669,7 +673,7 @@
     "mli": 277
   },
   "frama_c_facing_operations": 36,
-  "diff_harness_operations": 144,
+  "diff_harness_operations": 145,
   "extracted_files": [
     "extracted/equality_core_rocq.ml",
     "extracted/equality_core_rocq.mli",

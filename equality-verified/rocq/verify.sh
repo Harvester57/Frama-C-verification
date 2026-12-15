@@ -605,8 +605,6 @@ EQUALITY_CORE_SIG = """module type EQUALITY_CORE = sig
   val api_eqd_is_included_hc : eq_hc_hooks -> eq_domain_state -> eq_domain_state -> bool
   val api_eqd_assign_hc :
     eq_hc_hooks -> sym_expr -> sym_expr -> zone -> eq_domain_state -> eq_domain_state
-  val api_eqd_assume_eq_hc :
-    eq_hc_hooks -> sym_expr -> sym_expr -> bool -> eq_domain_state -> eq_domain_state
   val api_eqd_find_equivalents : sym_expr -> eq_domain_state -> sym_expr list
   val api_eqd_start_call_hc :
     eq_hc_hooks -> call_init_mode -> ((sym_expr * sym_expr) * zone) list -> eq_domain_state ->
@@ -637,6 +635,9 @@ EQUALITY_CORE_SIG = """module type EQUALITY_CORE = sig
   val api_eqd_kill_prune_hc : eq_hc_hooks -> kill_type -> zone -> eq_domain_state -> eq_domain_state
   val api_eqd_enter_scope_fast_hc : eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
   val api_eqd_leave_scope_fast_hc : eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_assume_eq_hc_opt :
+    eq_hc_hooks -> (((sym_expr * sym_expr) * bool) * (sym_expr * zone) list) option ->
+    eq_domain_state -> eq_domain_state
 end
 
 (* What Frama-C links: the 36 values of Extract.v. *)
@@ -687,6 +688,7 @@ api_eqd_finalize_recursive_call_upstream
 api_eqs_union_upstream api_eqs_choose_upstream
 api_eqd_join_fast_hc api_eqd_widen_fast_hc api_eqd_narrow_fast_hc api_eqd_kill_prune_hc
 api_eqd_enter_scope_fast_hc api_eqd_leave_scope_fast_hc
+api_eqd_assume_eq_hc_opt
 """.split()
 
 SMOKE = r"""

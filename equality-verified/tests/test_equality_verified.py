@@ -211,21 +211,22 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqd_finalize_recursive_call_upstream",
     "api_eqs_union_upstream",
     "api_eqs_choose_upstream",
-    # 6 decisions the verified-equality adapter took natively: join/widen/narrow shortcut on equal states,
-    # kill then prune, enter/leave scope on an empty partition
+    # 7 decisions the verified-equality adapter took natively: join/widen/narrow shortcut on equal states,
+    # kill then prune, enter/leave scope on an empty partition, assume on an encoded equality or the identity
     "api_eqd_join_fast_hc",
     "api_eqd_widen_fast_hc",
     "api_eqd_narrow_fast_hc",
     "api_eqd_kill_prune_hc",
     "api_eqd_enter_scope_fast_hc",
     "api_eqd_leave_scope_fast_hc",
+    "api_eqd_assume_eq_hc_opt",
 )
 
 # The values of the extracted module that a Frama-C file names
 # (dropin-integration/eva_plugins/verified_equality/verified_equality.ml), as qualified roots of
 # rocq/Extract.v, extracted to equality_core_rocq.ml; the OCaml name of a root is the last component of its
-# name. rocq/ExtractDiff.v extracts equality_diff_rocq.ml under the same directives: its 144 roots are the 7
-# roots below that are not EqApi operations and the 137 operations of REQUIRED_EQUALITY_OPS that the
+# name. rocq/ExtractDiff.v extracts equality_diff_rocq.ml under the same directives: its 145 roots are the 7
+# roots below that are not EqApi operations and the 138 operations of REQUIRED_EQUALITY_OPS that the
 # differential harness runs, so every root of Extract.v is one of them.
 FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
     "EqTypes.unop_tag",
@@ -247,7 +248,6 @@ FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
     "EqApi.api_eqd_prune_empty_deps",
     "EqApi.api_eqd_is_included_hc",
     "EqApi.api_eqd_assign_hc",
-    "EqApi.api_eqd_assume_eq_hc",
     "EqApi.api_eqd_find_equivalents",
     "EqApi.api_eqd_start_call_hc",
     "EqApi.api_eqd_finalize_call_hc",
@@ -264,6 +264,7 @@ FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
     "EqApi.api_eqd_kill_prune_hc",
     "EqApi.api_eqd_enter_scope_fast_hc",
     "EqApi.api_eqd_leave_scope_fast_hc",
+    "EqApi.api_eqd_assume_eq_hc_opt",
 )
 FRAMA_C_FACING_VALUES: tuple[str, ...] = tuple(root.rsplit(".", 1)[1] for root in FRAMA_C_FACING_ROOTS)
 NON_API_CORE_ROOTS: tuple[str, ...] = tuple(r for r in FRAMA_C_FACING_ROOTS if not r.startswith("EqApi."))
@@ -609,9 +610,9 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     ):
         assert rdata[flag] is True, f"rocq_report.json: {flag} is not true"
     assert rdata["unexpected_axioms"] == []
-    # The roots of ExtractDiff.v: the 137 EqApi operations and the 7 other roots of Extract.v.
-    assert rdata["exported_operations_count"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 144
-    assert rdata["diff_harness_operations"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 144
+    # The roots of ExtractDiff.v: the 138 EqApi operations and the 7 other roots of Extract.v.
+    assert rdata["exported_operations_count"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 145
+    assert rdata["diff_harness_operations"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 145
     assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 36
     assert rdata["extraction_directives_identical"] is True
     assert isinstance(rdata["extraction_directive_count"], int) and rdata["extraction_directive_count"] > 0
@@ -983,7 +984,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 319
+    assert total == len(theorems) == 323
 
 
 @pytest.mark.unit
@@ -1035,7 +1036,7 @@ def test_extracted_ocaml_hygiene(module: str) -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 137
+    assert len(REQUIRED_EQUALITY_OPS) == 138
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -1078,7 +1079,7 @@ def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> 
     assert core == list(FRAMA_C_FACING_ROOTS)
     assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 36
     assert diff == [*NON_API_CORE_ROOTS, *(f"EqApi.{op}" for op in REQUIRED_EQUALITY_OPS)]
-    assert len(diff) == len(set(diff)) == 144
+    assert len(diff) == len(set(diff)) == 145
     # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
     assert set(core) <= set(diff)
 
@@ -1122,10 +1123,10 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 319
+    assert rdata["theorem_count"] == 323
     assert rdata["lemma_count"] == 236
-    assert rdata["total_proved_statements"] == 555
-    assert rdata["closed_under_global_context_count"] == 287
+    assert rdata["total_proved_statements"] == 559
+    assert rdata["closed_under_global_context_count"] == 291
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17
