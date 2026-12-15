@@ -6407,6 +6407,27 @@ mutation run of cvalue-verified is made again: a9d59319d12f is then soundness-br
 naming api_iv_link (iv_link_sound restated over it) kills it.
 """
 
+[[followup]]
+id = "model-api-z-link-is-not-declared-an-under-approximation"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_link"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["713a6665beb4"]
+what = """
+z_link under-approximates the union (z_link_under, MemoryZone.v:1335-1337; SPEC_DIGEST C49), but
+neither z_link nor api_z_link is in the stage's definitions_that_under_approximate of
+tools/specreview/mutation.toml. So the run classes the survivor 713a6665beb4, whose body returns
+ZTop BSTop 0, as precision and counts it as explained, while a top result breaks an
+under-approximation: the same mutant of z_link (e084ee1d7378) is killed by z_link_under. No statement
+names api_z_link (ModelApi.v:59, Extract.v:580).
+"""
+closes_when = """
+z_link and api_z_link are declared under-approximating in tools/specreview/mutation.toml and the mutation
+run of model-verified is made again: 713a6665beb4 is then soundness-breaking, and a statement naming
+api_z_link (z_link_under restated over it) kills it.
+"""
 # Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
 # (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
 # one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the
