@@ -667,3 +667,118 @@ Proof.
   rewrite (gauges_assign_cexp_hc_eq h cfg s d ce Hh Hwf).
   exact (gauges_assign_cexp_sound cfg s cs d ce env' Hcfg Hwf Hce Hg Hpost).
 Qed.
+
+(** ========================================================================= *)
+(** 10. Frama-C-facing compositions of the checked entry points               *)
+(** ========================================================================= *)
+
+(** Join and widening that first apply the caller's equality test: when
+    [eq s1 s2] holds the two states are the same and the result is [s1]. *)
+Definition api_gauges_join_fast_hc (h : gauges_hc_hooks)
+    (eq : gstate_ext -> gstate_ext -> bool) (s1 s2 : gstate_ext) : gstate_ext :=
+  if eq s1 s2 then s1 else gauges_join_checked_hc h s1 s2.
+
+Definition api_gauges_widen_fast_hc (h : gauges_hc_hooks)
+    (eq : gstate_ext -> gstate_ext -> bool) (stmt : loop_id)
+    (s1 s2 : gstate_ext) : gstate_ext :=
+  if eq s1 s2 then s1 else gauges_widen_checked_hc h stmt s1 s2.
+
+(** Assume a list of facts in order; [None] is bottom. *)
+Fixpoint gauges_assume_list (s : gstate_ext) (facts : list (base_id * gval))
+  : option gstate_ext :=
+  match facts with
+  | [] => Some s
+  | (b, v) :: tl =>
+      match gauges_assume_checked s b v with
+      | None => None
+      | Some s' => gauges_assume_list s' tl
+      end
+  end.
+
+Definition api_gauges_assume_list (s : gstate_ext) (facts : list (base_id * gval))
+  : option gstate_ext :=
+  gauges_assume_list s facts.
+
+(** Assume the facts of the valuation, then assign [ce] to [d]. *)
+Definition api_gauges_assume_assign_hc (h : gauges_hc_hooks) (cfg : gconfig)
+    (s : gstate_ext) (facts : list (base_id * gval)) (d : gdest) (ce : gauge_cexp)
+  : option gstate_ext :=
+  match gauges_assume_list s facts with
+  | None => None
+  | Some s' => Some (gauges_assign_cexp_hc h cfg s' d ce)
+  end.
+
+(** Value of a location that may not be a tracked variable: [None] when it is
+    not one, or when the state holds nothing for it. *)
+Definition api_gauges_eval_opt_var (s : gstate_ext) (ob : option base_id) : option gval :=
+  match ob with
+  | None => None
+  | Some b => gauges_eval_var_checked s b
+  end.
+
+Theorem api_gauges_join_fast_hc_sound : forall h eq s1 s2 cs,
+  wf_gauges_hc_hooks h -> (forall a b, eq a b = true -> a = b) ->
+  wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  (gamma_gstate_ext s1 cs \/ gamma_gstate_ext s2 cs) ->
+  gamma_gstate_ext (api_gauges_join_fast_hc h eq s1 s2) cs.
+Proof.
+  intros h eq s1 s2 cs Hh Heq H1 H2 Hg. unfold api_gauges_join_fast_hc.
+  destruct (eq s1 s2) eqn:E.
+  - apply Heq in E. subst s2. destruct Hg as [Hg | Hg]; exact Hg.
+  - exact (api_gauges_join_checked_hc_sound h s1 s2 cs Hh H1 H2 Hg).
+Qed.
+
+Theorem api_gauges_widen_fast_hc_sound : forall h eq stmt s1 s2 cs,
+  wf_gauges_hc_hooks h -> (forall a b, eq a b = true -> a = b) ->
+  wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  (gamma_gstate_ext s1 cs \/ gamma_gstate_ext s2 cs) ->
+  gamma_gstate_ext (api_gauges_widen_fast_hc h eq stmt s1 s2) cs.
+Proof.
+  intros h eq stmt s1 s2 cs Hh Heq H1 H2 Hg. unfold api_gauges_widen_fast_hc.
+  destruct (eq s1 s2) eqn:E.
+  - apply Heq in E. subst s2. destruct Hg as [Hg | Hg]; exact Hg.
+  - exact (api_gauges_widen_checked_hc_sound h stmt s1 s2 cs Hh H1 H2 Hg).
+Qed.
+
+Theorem api_gauges_assume_list_sound : forall facts s cs,
+  wf_gstate_ext s -> gamma_gstate_ext s cs ->
+  (forall b v, In (b, v) facts -> wf_gv v /\ gamma_gv v (gc_env cs b)) ->
+  exists s', api_gauges_assume_list s facts = Some s' /\
+             wf_gstate_ext s' /\ gamma_gstate_ext s' cs.
+Proof.
+  unfold api_gauges_assume_list.
+  induction facts as [| [b v] tl IH]; intros s cs Hwf Hg Hf; simpl.
+  - exists s. split; [reflexivity | split; assumption].
+  - destruct (Hf b v (or_introl eq_refl)) as [Hwv Hgv].
+    destruct (gauges_assume_checked_sound s cs b v Hwf Hwv Hg Hgv) as [s1 [E [Hwf1 Hg1]]].
+    rewrite E. apply IH; [exact Hwf1 | exact Hg1 |].
+    intros b' v' Hin. apply Hf. right. exact Hin.
+Qed.
+
+Theorem api_gauges_assume_assign_hc_sound : forall h cfg s cs facts d ce env',
+  wf_gauges_hc_hooks h -> cfg_wf cfg -> wf_gstate_ext s -> gauge_cexp_wf ce ->
+  gamma_gstate_ext s cs ->
+  (forall b v, In (b, v) facts -> wf_gv v /\ gamma_gv v (gc_env cs b)) ->
+  gdest_post cfg d (lower_gauge_cexp ce) (gc_env cs) env' ->
+  exists s', api_gauges_assume_assign_hc h cfg s facts d ce = Some s' /\
+    wf_gstate_ext s' /\ gamma_gstate_ext s' (mk_gcs env' (gc_lams cs)).
+Proof.
+  intros h cfg s cs facts d ce env' Hh Hcfg Hwf Hce Hg Hf Hpost.
+  destruct (api_gauges_assume_list_sound facts s cs Hwf Hg Hf) as [s1 [E [Hwf1 Hg1]]].
+  unfold api_gauges_assume_list in E.
+  unfold api_gauges_assume_assign_hc. rewrite E.
+  eexists. split; [reflexivity |].
+  exact (api_gauges_assign_cexp_hc_sound h cfg s1 cs d ce env' Hh Hcfg Hwf1 Hce Hg1 Hpost).
+Qed.
+
+Theorem api_gauges_eval_opt_var_sound : forall s cs ob v,
+  wf_gstate_ext s -> gamma_gstate_ext s cs ->
+  api_gauges_eval_opt_var s ob = Some v ->
+  exists b, ob = Some b /\ wf_gv v /\ gamma_gv v (gc_env cs b).
+Proof.
+  intros s cs [b|] v Hwf Hg Hv; [| discriminate].
+  exists b. split; [reflexivity |].
+  destruct s as [| gs]; [discriminate |].
+  destruct Hwf as [Hwfg _].
+  exact (api_eval_var_sound gs cs b v Hwfg Hg Hv).
+Qed.

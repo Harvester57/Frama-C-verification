@@ -1066,3 +1066,23 @@ val api_gauges_start_call_checked_hc :
 val api_gauges_assign_cexp_hc :
   gauges_hc_hooks -> gconfig -> gstate_ext -> gdest -> gauge_cexp ->
   gstate_ext
+
+val api_gauges_join_fast_hc :
+  gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> gstate_ext ->
+  gstate_ext -> gstate_ext
+
+val api_gauges_widen_fast_hc :
+  gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> loop_id ->
+  gstate_ext -> gstate_ext -> gstate_ext
+
+val gauges_assume_list :
+  gstate_ext -> (base_id0 * gval) list -> gstate_ext option
+
+val api_gauges_assume_list :
+  gstate_ext -> (base_id0 * gval) list -> gstate_ext option
+
+val api_gauges_assume_assign_hc :
+  gauges_hc_hooks -> gconfig -> gstate_ext -> (base_id0 * gval) list -> gdest
+  -> gauge_cexp -> gstate_ext option
+
+val api_gauges_eval_opt_var : gstate_ext -> base_id0 option -> gval option

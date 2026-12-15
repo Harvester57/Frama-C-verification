@@ -8,8 +8,8 @@ From GaugesVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the gauges files.         *)
-(** GaugesTypes (0), GaugesBounds (122), GaugesLattice (48), GaugesTransfer (40), GaugesCexp (25), GaugesApi (29), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
-(** = 379 theorems.
+(** GaugesTypes (0), GaugesBounds (122), GaugesLattice (48), GaugesTransfer (40), GaugesCexp (25), GaugesApi (34), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
+(** = 384 theorems.
     Classes: every theorem of the types, bounds, lattice, transfer and API
     files and the pure [Integers] theorems of the bridge must print
     "Closed under the global context"; bridge theorems over [Values],
@@ -267,6 +267,11 @@ Print Assumptions GaugesApi.api_gauges_inc_checked_hc_sound.
 Print Assumptions GaugesApi.api_gauges_leave_loop_checked_hc_sound.
 Print Assumptions GaugesApi.api_gauges_kill_pset_checked_hc_sound.
 Print Assumptions GaugesApi.api_gauges_assign_cexp_hc_sound.
+Print Assumptions GaugesApi.api_gauges_join_fast_hc_sound.
+Print Assumptions GaugesApi.api_gauges_widen_fast_hc_sound.
+Print Assumptions GaugesApi.api_gauges_assume_list_sound.
+Print Assumptions GaugesApi.api_gauges_assume_assign_hc_sound.
+Print Assumptions GaugesApi.api_gauges_eval_opt_var_sound.
 
 (* GaugesCexp (25 theorems) *)
 Print Assumptions GaugesCexp.canon_amap_find.
@@ -686,4 +691,9 @@ Extraction "gauges_core_rocq.ml"
   GaugesApi.api_gauges_kill_bases_checked_hc
   GaugesApi.api_gauges_kill_pset_checked_hc
   GaugesApi.api_gauges_start_call_checked_hc
-  GaugesApi.api_gauges_assign_cexp_hc.
+  GaugesApi.api_gauges_assign_cexp_hc
+  GaugesApi.api_gauges_join_fast_hc
+  GaugesApi.api_gauges_widen_fast_hc
+  GaugesApi.api_gauges_assume_list
+  GaugesApi.api_gauges_assume_assign_hc
+  GaugesApi.api_gauges_eval_opt_var.
