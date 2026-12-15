@@ -94,6 +94,8 @@ Print Assumptions scale_div_wf.
 Print Assumptions scale_div_sound.
 Print Assumptions scale_div_under_wf.
 Print Assumptions scale_div_under_sound.
+Print Assumptions scale_div_under_exact.
+Print Assumptions scale_div_under_complete.
 Print Assumptions scale_rem_wf.
 Print Assumptions scale_rem_sound.
 Print Assumptions subdivide_wf.

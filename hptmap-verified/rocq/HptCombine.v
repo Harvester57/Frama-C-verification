@@ -864,6 +864,32 @@ Definition pt_generic_join {V : Type}
     (t1 t2 : ptree V) : ptree V :=
   pt_generic_join_hc (fun x => x) fast_eq idempotent decide t1 t2.
 
+Theorem pt_generic_join_hc_spec : forall {V : Type} (intern : ptree V -> ptree V)
+    (fast_eq : ptree V -> ptree V -> bool) (idempotent : bool)
+    (decide : Z -> option V -> option V -> option V),
+  (forall x, intern x = x) ->
+  (forall a b, fast_eq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  (idempotent = true -> forall k v, decide k (Some v) (Some v) = Some v) ->
+  forall t1 t2, wf_ptree t1 -> wf_ptree t2 ->
+    wf_ptree (pt_generic_join_hc intern fast_eq idempotent decide t1 t2) /\
+    forall k, pt_find k (pt_generic_join_hc intern fast_eq idempotent decide t1 t2) =
+              match pt_find k t1, pt_find k t2 with
+              | None, None => None
+              | o1, o2 => decide k o1 o2
+              end.
+Proof.
+  intros V intern fast_eq idempotent decide Hintern Hfeq Hidem t1 t2 H1 H2.
+  unfold pt_generic_join_hc.
+  destruct (pt_merge_hc_spec intern fast_eq idempotent
+              (fun k v1 v2 => decide k (Some v1) (Some v2))
+              (HEA_Traversing (fun k v1 => decide k (Some v1) None))
+              (HEA_Traversing (fun k v2 => decide k None (Some v2)))
+              Hintern Hfeq Hidem t1 t2 H1 H2) as [Hwf Hfind].
+  split; [exact Hwf |].
+  intro k. rewrite Hfind. unfold merge_spec, hea_spec.
+  destruct (pt_find k t1), (pt_find k t2); reflexivity.
+Qed.
+
 (** ** Pointwise Intersection / Narrow ([pt_inter_hc] / [pt_inter]) *)
 
 Definition pt_inter_hc {V : Type} (intern : ptree V -> ptree V)

@@ -39,9 +39,11 @@ Print Assumptions IntIntervals.itv_from_ival_size_under_wf.
 Print Assumptions IntIntervals.itv_from_ival_size_sound.
 Print Assumptions IntIntervals.itv_from_ival_size_under_sound.
 
-(* TrOffset.v (9 theorems) *)
+(* TrOffset.v (11 theorems) *)
 Print Assumptions TrOffset.size_from_validity_nonneg.
 Print Assumptions TrOffset.size_from_validity_bounds.
+Print Assumptions TrOffset.size_from_validity_empty.
+Print Assumptions TrOffset.size_from_validity_exact.
 Print Assumptions TrOffset.trim_by_validity_invalid.
 Print Assumptions TrOffset.trim_by_validity_empty.
 Print Assumptions TrOffset.trim_by_validity_bot.
@@ -254,6 +256,10 @@ Print Assumptions VOrUninitFlags.vou_flags_proj_extract_bits.
 Print Assumptions VOrUninitFlags.vou_flags_proj_shift_bits.
 Print Assumptions VOrUninitFlags.vou_flags_proj_merge_distinct_bits.
 Print Assumptions VOrUninitFlags.vou_flags_proj_anisotropic_cast.
+Print Assumptions VOrUninitFlags.vou_flags_uninitialized_proj.
+Print Assumptions VOrUninitFlags.vou_flags_uninitialized_sound.
+Print Assumptions VOrUninitFlags.vou_flags_top_proj.
+Print Assumptions VOrUninitFlags.vou_flags_top_sound.
 
 (* IntIntervalsExt.v (19 theorems) *)
 Print Assumptions IntIntervalsExt.itv_inject_itv_wf.
@@ -285,6 +291,7 @@ Print Assumptions OffsetmapParam.om_realign_self.
 Print Assumptions OffsetmapParam.om_is_above_zero_l.
 Print Assumptions OffsetmapParam.om_is_above_zero_r.
 Print Assumptions OffsetmapParam.om_is_above_adjacent_antisym.
+Print Assumptions OffsetmapParam.om_normalize_rem_modu_spec.
 Print Assumptions OffsetmapParam.om_copy_node_params_spec.
 Print Assumptions OffsetmapParam.om_subspan_params_spec.
 Print Assumptions OffsetmapParam.om_are_mergeable_nodes_sound.
@@ -306,9 +313,11 @@ Print Assumptions OffsetmapParamOps.om_update_under_approx_overlap.
 Print Assumptions OffsetmapParamOps.om_update_under_approx_exact_iff.
 Print Assumptions OffsetmapParamOps.om_update_under_approx_false_exact.
 Print Assumptions OffsetmapParamOps.om_copy_slice_plan_sound.
+Print Assumptions OffsetmapParamOps.om_copy_slice_plan_zero.
 Print Assumptions OffsetmapParamOps.om_paste_slice_plan_bottom_safe.
 Print Assumptions OffsetmapParamOps.om_paste_slice_plan_invalid_bottom.
 Print Assumptions OffsetmapParamOps.om_paste_slice_plan_sound.
+Print Assumptions OffsetmapParamOps.om_paste_slice_plan_exact_flag.
 
 (* OffsetmapParamInst.v (3 theorems) *)
 Print Assumptions OffsetmapParamInst.vou_v_sem_canon_laws.

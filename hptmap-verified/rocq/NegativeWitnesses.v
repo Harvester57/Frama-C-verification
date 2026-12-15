@@ -263,3 +263,71 @@ Proof.
   intros V k v1 v2. unfold pt_comp_prefixes, pt_singleton.
   rewrite Z.eqb_refl. simpl. apply Z.eqb_refl.
 Qed.
+
+Definition pt_root_prefix {V : Type} (t : ptree V) : pt_prefix :=
+  match t with
+  | Empty => Prefix_Empty
+  | Leaf k _ => Prefix_Leaf k
+  | Branch p b _ _ => Prefix_Branch p b
+  end.
+
+Theorem pt_comp_prefixes_match_iff : forall {V : Type} (t1 t2 : ptree V) k,
+  wf_ptree t1 -> wf_ptree t2 ->
+  pt_prefix_match k (pt_comp_prefixes t1 t2) =
+  (pt_prefix_match k (pt_root_prefix t1) && pt_prefix_match k (pt_root_prefix t2)).
+Proof.
+  intros V t1 t2 k H1 H2.
+  destruct H1 as [| t1 H1]; [reflexivity |].
+  destruct H2 as [| t2 H2]; [destruct t1; simpl; try rewrite andb_false_r; reflexivity |].
+  destruct H1 as [k1 v1 | p1 b1 l1 r1 Hb1 Hp1 Hmp1 _ _ _ _ _ _ _ _];
+  destruct H2 as [k2 v2 | p2 b2 l2 r2 Hb2 Hp2 Hmp2 _ _ _ _ _ _ _ _]; simpl.
+  - destruct (Z.eqb_spec k1 k2) as [-> | Hneq]; simpl.
+    + rewrite andb_diag. reflexivity.
+    + destruct (Z.eqb_spec k k1) as [-> | _]; [| reflexivity].
+      destruct (Z.eqb_spec k1 k2); [contradiction | reflexivity].
+  - destruct (match_prefix (encode_key k1) p2 b2) eqn:Hm1; simpl.
+    + destruct (Z.eqb_spec k k1) as [-> | _]; [rewrite Hm1; reflexivity | reflexivity].
+    + destruct (Z.eqb_spec k k1) as [-> | _]; [rewrite Hm1; reflexivity | reflexivity].
+  - destruct (match_prefix (encode_key k2) p1 b1) eqn:Hm2; simpl.
+    + destruct (Z.eqb_spec k k2) as [-> | _]; [rewrite Hm2; reflexivity | rewrite andb_false_r; reflexivity].
+    + destruct (Z.eqb_spec k k2) as [-> | _]; [rewrite Hm2; reflexivity | rewrite andb_false_r; reflexivity].
+  - destruct (Z.eqb_spec b1 b2) as [-> | Hbneq]; simpl.
+    + destruct (Z.eqb_spec p1 p2) as [-> | Hpneq]; simpl.
+      * rewrite andb_diag. reflexivity.
+      * rewrite Z.ltb_irrefl; simpl.
+        destruct (match_prefix (encode_key k) p1 b2) eqn:Hm1; [| reflexivity].
+        destruct (match_prefix (encode_key k) p2 b2) eqn:Hm2; [| reflexivity].
+        rewrite match_prefix_iff in Hm1, Hm2. congruence.
+    + destruct (Z.ltb_spec b2 b1) as [Hlt21 | Hge12]; simpl.
+      * destruct (match_prefix p2 p1 b1) eqn:Hp21; simpl.
+        -- destruct (match_prefix (encode_key k) p2 b2) eqn:Hmk2.
+           ++ rewrite (match_prefix_trans_higher (encode_key k) p2 p1 b2 b1 Hb2 Hlt21 Hmk2 Hp21).
+              reflexivity.
+           ++ rewrite andb_false_r. reflexivity.
+        -- replace (b1 <? b2) with false by (symmetry; apply Z.ltb_ge; lia). simpl.
+           destruct (match_prefix (encode_key k) p2 b2) eqn:Hmk2.
+           ++ rewrite (match_prefix_not_both (encode_key k) p2 p1 b2 b1 Hb2 Hlt21 Hmk2 Hp21).
+              reflexivity.
+           ++ rewrite andb_false_r. reflexivity.
+      * assert (Hlt12 : b1 < b2) by lia.
+        replace (b1 <? b2) with true by (symmetry; apply Z.ltb_lt; exact Hlt12). simpl.
+        destruct (match_prefix p1 p2 b2) eqn:Hp12; simpl.
+        -- destruct (match_prefix (encode_key k) p1 b1) eqn:Hmk1.
+           ++ rewrite (match_prefix_trans_higher (encode_key k) p1 p2 b1 b2 Hb1 Hlt12 Hmk1 Hp12).
+              reflexivity.
+           ++ reflexivity.
+        -- destruct (match_prefix (encode_key k) p1 b1) eqn:Hmk1; [| reflexivity].
+           rewrite (match_prefix_not_both (encode_key k) p1 p2 b1 b2 Hb1 Hlt12 Hmk1 Hp12).
+           reflexivity.
+Qed.
+
+Theorem pt_comp_prefixes_self : forall {V : Type} (t : ptree V),
+  wf_ptree t ->
+  pt_comp_prefixes t t = pt_root_prefix t.
+Proof.
+  intros V t Hwf.
+  destruct Hwf as [| t Hwf]; [reflexivity |].
+  destruct Hwf as [k v | p b l r Hb Hp Hmp _ _ _ _ _ _ _ _]; simpl.
+  - rewrite Z.eqb_refl. reflexivity.
+  - rewrite !Z.eqb_refl. reflexivity.
+Qed.
