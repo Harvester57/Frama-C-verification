@@ -4069,3 +4069,46 @@ let api_eqs_union_upstream =
 
 let api_eqs_choose_upstream =
   eqs_choose_upstream
+
+(** val api_eqd_join_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_join_fast_hc h eq s1 s2 =
+  if eq s1 s2 then s1 else eqd_join_hc h s1 s2
+
+(** val api_eqd_widen_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_widen_fast_hc h eq s1 s2 =
+  if eq s1 s2 then s1 else eqd_widen_hc h s1 s2
+
+(** val api_eqd_narrow_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_narrow_fast_hc h eq s1 s2 =
+  if eq s1 s2 then s1 else eqd_narrow_hc h s1 s2
+
+(** val api_eqd_kill_prune_hc :
+    eq_hc_hooks -> kill_type -> zone -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_kill_prune_hc h kt z0 s =
+  eqd_prune_empty_deps (eqd_kill_zone_hc h kt z0 s)
+
+(** val api_eqd_enter_scope_fast_hc :
+    eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_enter_scope_fast_hc h z0 s =
+  if eqs_is_empty s.eds_eqs
+  then s
+  else eqd_prune_empty_deps (eqd_enter_scope_hc h z0 s)
+
+(** val api_eqd_leave_scope_fast_hc :
+    eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_leave_scope_fast_hc h z0 s =
+  if eqs_is_empty s.eds_eqs
+  then s
+  else eqd_prune_empty_deps (eqd_leave_scope_hc h z0 s)

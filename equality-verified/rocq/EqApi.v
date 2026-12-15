@@ -878,3 +878,129 @@ Theorem api_eq_encode_cexp_deps_complete : forall e k ds,
   api_eq_encode_cexp e = Some (k, ds) ->
   forall sub, In sub (lval_subexprs k) -> exists z, In (sub, z) ds.
 Proof. exact eq_encode_cexp_deps_complete. Qed.
+
+(** ========================================================================= *)
+(** Frama-C-facing compositions                                               *)
+(** ========================================================================= *)
+
+(** Join, widening and narrowing that first apply the caller's state equality
+    test. The right-hand join and widening statements ask that the test imply
+    equality. *)
+Definition api_eqd_join_fast_hc (h : eq_hc_hooks)
+    (eq : eq_domain_state -> eq_domain_state -> bool) (s1 s2 : eq_domain_state)
+  : eq_domain_state :=
+  if eq s1 s2 then s1 else eqd_join_hc h s1 s2.
+
+Definition api_eqd_widen_fast_hc (h : eq_hc_hooks)
+    (eq : eq_domain_state -> eq_domain_state -> bool) (s1 s2 : eq_domain_state)
+  : eq_domain_state :=
+  if eq s1 s2 then s1 else eqd_widen_hc h s1 s2.
+
+Definition api_eqd_narrow_fast_hc (h : eq_hc_hooks)
+    (eq : eq_domain_state -> eq_domain_state -> bool) (s1 s2 : eq_domain_state)
+  : eq_domain_state :=
+  if eq s1 s2 then s1 else eqd_narrow_hc h s1 s2.
+
+(** A kill followed by the canonicalisation of empty partitions. *)
+Definition api_eqd_kill_prune_hc (h : eq_hc_hooks) (kt : kill_type) (z : zone)
+    (s : eq_domain_state) : eq_domain_state :=
+  eqd_prune_empty_deps (eqd_kill_zone_hc h kt z s).
+
+(** Scope entry and exit; a state whose partition is empty is returned as it is. *)
+Definition api_eqd_enter_scope_fast_hc (h : eq_hc_hooks) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  if eqs_is_empty (eds_eqs s) then s else eqd_prune_empty_deps (eqd_enter_scope_hc h z s).
+
+Definition api_eqd_leave_scope_fast_hc (h : eq_hc_hooks) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  if eqs_is_empty (eds_eqs s) then s else eqd_prune_empty_deps (eqd_leave_scope_hc h z s).
+
+Theorem api_eqd_join_fast_hc_sound_l : forall h eq s1 s2 st,
+  wf_hc_hooks h -> wf_eq_domain_state s1 -> wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain (api_eqd_join_fast_hc h eq s1 s2) st.
+Proof.
+  intros h eq s1 s2 st Hh H1 H2 Hg. unfold api_eqd_join_fast_hc.
+  destruct (eq s1 s2); [exact Hg | exact (eqd_join_hc_sound_l h s1 s2 st Hh H1 H2 Hg)].
+Qed.
+
+Theorem api_eqd_join_fast_hc_sound_r : forall h eq s1 s2 st,
+  (forall a b, eq a b = true -> a = b) ->
+  wf_hc_hooks h -> wf_eq_domain_state s1 -> wf_eq_domain_state s2 ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_join_fast_hc h eq s1 s2) st.
+Proof.
+  intros h eq s1 s2 st Heq Hh H1 H2 Hg. unfold api_eqd_join_fast_hc.
+  destruct (eq s1 s2) eqn:E.
+  - rewrite (Heq s1 s2 E). exact Hg.
+  - exact (eqd_join_hc_sound_r h s1 s2 st Hh H1 H2 Hg).
+Qed.
+
+Theorem api_eqd_widen_fast_hc_sound_l : forall h eq s1 s2 st,
+  wf_hc_hooks h -> wf_eq_domain_state s1 -> wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain (api_eqd_widen_fast_hc h eq s1 s2) st.
+Proof.
+  intros h eq s1 s2 st Hh H1 H2 Hg. unfold api_eqd_widen_fast_hc, eqd_widen_hc.
+  destruct (eq s1 s2); [exact Hg | exact (eqd_join_hc_sound_l h s1 s2 st Hh H1 H2 Hg)].
+Qed.
+
+Theorem api_eqd_widen_fast_hc_sound_r : forall h eq s1 s2 st,
+  (forall a b, eq a b = true -> a = b) ->
+  wf_hc_hooks h -> wf_eq_domain_state s1 -> wf_eq_domain_state s2 ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_widen_fast_hc h eq s1 s2) st.
+Proof.
+  intros h eq s1 s2 st Heq Hh H1 H2 Hg. unfold api_eqd_widen_fast_hc, eqd_widen_hc.
+  destruct (eq s1 s2) eqn:E.
+  - rewrite (Heq s1 s2 E). exact Hg.
+  - exact (eqd_join_hc_sound_r h s1 s2 st Hh H1 H2 Hg).
+Qed.
+
+Theorem api_eqd_narrow_fast_hc_sound : forall h eq s1 s2 st,
+  wf_hc_hooks h -> wf_eq_domain_state s1 -> wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st -> gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_narrow_fast_hc h eq s1 s2) st.
+Proof.
+  intros h eq s1 s2 st Hh H1 H2 Hg1 Hg2. unfold api_eqd_narrow_fast_hc.
+  destruct (eq s1 s2); [exact Hg1 | exact (eqd_narrow_hc_sound h s1 s2 st Hh H1 H2 Hg1 Hg2)].
+Qed.
+
+Theorem api_eqd_kill_prune_hc_sound : forall h kt z s st1 st2,
+  wf_hc_hooks h -> wf_eq_domain_state s -> wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_kill_prune_hc h kt z s) st2.
+Proof.
+  intros h kt z s st1 st2 Hh Hw Hz Hg Hd Ha. unfold api_eqd_kill_prune_hc.
+  apply eqd_prune_empty_deps_sound.
+  - apply eqd_kill_zone_hc_wf; assumption.
+  - exact (eqd_kill_zone_hc_sound h kt z s st1 st2 Hh Hw Hz Hg Hd Ha).
+Qed.
+
+Theorem api_eqd_enter_scope_fast_hc_sound : forall h z s st1 st2,
+  wf_hc_hooks h -> wf_eq_domain_state s -> wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_enter_scope_fast_hc h z s) st2.
+Proof.
+  intros h z s st1 st2 Hh Hw Hz Hg Hd Ha. unfold api_eqd_enter_scope_fast_hc.
+  destruct (eqs_is_empty (eds_eqs s)) eqn:E.
+  - apply eqs_is_empty_iff in E. split; [rewrite E; apply eqs_empty_sound | exact Hd].
+  - exact (api_eqd_kill_prune_hc_sound h KDeleted z s st1 st2 Hh Hw Hz Hg Hd Ha).
+Qed.
+
+Theorem api_eqd_leave_scope_fast_hc_sound : forall h z s st1 st2,
+  wf_hc_hooks h -> wf_eq_domain_state s -> wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_leave_scope_fast_hc h z s) st2.
+Proof.
+  intros h z s st1 st2 Hh Hw Hz Hg Hd Ha. unfold api_eqd_leave_scope_fast_hc.
+  destruct (eqs_is_empty (eds_eqs s)) eqn:E.
+  - apply eqs_is_empty_iff in E. split; [rewrite E; apply eqs_empty_sound | exact Hd].
+  - exact (api_eqd_kill_prune_hc_sound h KDeleted z s st1 st2 Hh Hw Hz Hg Hd Ha).
+Qed.

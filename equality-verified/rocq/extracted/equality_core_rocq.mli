@@ -1164,3 +1164,24 @@ val api_eqd_finalize_recursive_call_upstream :
 val api_eqs_union_upstream : eq_set -> eq_set -> eq_set
 
 val api_eqs_choose_upstream : eq_domain_state -> eq_class option
+
+val api_eqd_join_fast_hc :
+  eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
+
+val api_eqd_widen_fast_hc :
+  eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
+
+val api_eqd_narrow_fast_hc :
+  eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
+
+val api_eqd_kill_prune_hc :
+  eq_hc_hooks -> kill_type -> zone -> eq_domain_state -> eq_domain_state
+
+val api_eqd_enter_scope_fast_hc :
+  eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
+
+val api_eqd_leave_scope_fast_hc :
+  eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state

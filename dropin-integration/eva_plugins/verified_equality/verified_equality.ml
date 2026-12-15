@@ -371,6 +371,9 @@ let encode_lval zlv lv =
 
 (* State & Eva Domain *)
 
+(* Eva's answer for the extracted related-base set: no base, or every base. *)
+let relate_result = function C.BSFin [] -> Base.SetLattice.empty | _ -> Base.SetLattice.top
+
 let empty_state : C.eq_domain_state = { C.api_eqd_empty with C.eds_modified = z_bottom_hc }
 let top_state : C.eq_domain_state = { C.api_eqd_top with C.eds_modified = z_top_hc }
 
@@ -389,9 +392,10 @@ module Internal = struct
   type state = t
   let name = "verified-equality" and top = top_state
   let is_included a b = a == b || C.api_eqd_is_included_hc hooks a b
-  let join a b = if a == b then a else C.api_eqd_join_hc hooks a b
-  let widen _kf _stmt a b = if a == b then a else C.api_eqd_widen_hc hooks a b
-  let narrow a b = `Value (if a == b then a else C.api_eqd_narrow_hc hooks a b)
+  (* The equal-state shortcut is the core's ([api_eqd_*_fast_hc]). *)
+  let join a b = C.api_eqd_join_fast_hc hooks ( == ) a b
+  let widen _kf _stmt a b = C.api_eqd_widen_fast_hc hooks ( == ) a b
+  let narrow a b = B.to_value (C.api_eqd_narrow_fast_hc hooks ( == ) a b)
 end
 module Store = Domain_builder.Complete (Internal)
 
@@ -426,7 +430,7 @@ module Make (Context : Domain.Context) (Value : Domain.Value with type context =
     if C.api_eqs_is_empty state.C.eds_eqs then []
     else match encode_exp no_zone expr with None -> []
     | Some (key, _) -> List.filter_map (fun k -> match eva_exp_of k with Some e when not (Eva_ast.Exp.equal e expr) -> Some (e, value) | _ -> None) (C.api_eqd_find_equivalents key state)
-  let kill kt z state = C.api_eqd_prune_empty_deps (C.api_eqd_kill_zone_hc hooks kt (zone_of z) state)
+  let kill kt z state = C.api_eqd_kill_prune_hc hooks kt (zone_of z) state
   let find_val valuation e = match valuation.Abstract_domain.find e with `Top -> Value.top | `Value r -> Lattice_bounds.Bottom.non_bottom r.Eval.value.Eval.v
   let cvalue_facts = match get_cvalue with
     | None -> fun _ _ _ -> false, false
@@ -443,18 +447,17 @@ module Make (Context : Domain.Context) (Value : Domain.Value with type context =
   let assign ~pos:_ (lv : _ Eval.left_value) rhs value valuation state =
     let left_loc = Precise_locs.imprecise_location lv.Eval.lloc in
     let wz = zone_of (Locations.enumerate_valid_bits Locations.Write left_loc) in
-    let killed () = `Value (C.api_eqd_prune_empty_deps (C.api_eqd_kill_zone_hc hooks C.KModified wz state)) in
     let lval = lv.Eval.lval in
     if not (Ast_types.C.is_scalar lval.typ) || indeterminate_copy value
        || valuation.Abstract_domain.is_volatile (`Lval lval) || valuation.Abstract_domain.is_volatile (`Expr rhs)
        || (is_singleton (Eval.value_assigned value) && Locations.cardinal_zero_or_one left_loc)
-    then killed ()
+    then B.to_value (C.api_eqd_kill_prune_hc hooks C.KModified wz state)
     else
       let zlv = lval_zone valuation in
       match encode_lval zlv lval, encode_exp zlv (Eva_ast.const_fold rhs) with
       | Some (lk, ld), Some (rk, rd) ->
-        `Value (C.api_eqd_prune_empty_deps (C.api_eqd_assign_hc hooks lk rk wz (C.api_eq_register_deps_hc hooks (ld @ rd) state)))
-      | _ -> killed ()
+        B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_assign_hc hooks lk rk wz (C.api_eq_register_deps_hc hooks (ld @ rd) state)))
+      | _ -> B.to_value (C.api_eqd_kill_prune_hc hooks C.KModified wz state)
 
   let formals_of valuation (call : (_, _) Eval.call) state =
     let zlv = lval_zone valuation in
@@ -490,24 +493,24 @@ module Make (Context : Domain.Context) (Value : Domain.Value with type context =
     let mode = call_init_state call.Eval.kf in
     match recursion with
     | Some r ->
-      `Value (C.api_eqd_prune_empty_deps
+      B.to_value (C.api_eqd_prune_empty_deps
           (C.api_eqd_start_recursive_call_hc hooks mode (subst_of r) (G.zids_of_hptset r.Eval.base_withdrawal) state))
     | None ->
       match mode with
       | C.CallISEmpty -> `Value empty_state
       | C.CallISFormals ->
         let formals, st = formals_of valuation call empty_state in
-        `Value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks C.CallISFormals formals st))
+        B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks C.CallISFormals formals st))
       | C.CallISCaller ->
         let formals, st = formals_of valuation call state in
-        `Value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks C.CallISCaller formals st))
+        B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_start_call_hc hooks C.CallISCaller formals st))
 
   let finalize_call ~pos:_ (call : (_, _) Eval.call) recursion ~pre ~post =
     let mode = call_init_state call.Eval.kf in
     match recursion with
-    | None -> `Value (C.api_eqd_prune_empty_deps (C.api_eqd_finalize_call_hc hooks mode pre post))
+    | None -> B.to_value (C.api_eqd_prune_empty_deps (C.api_eqd_finalize_call_hc hooks mode pre post))
     | Some r ->
-      `Value (C.api_eqd_prune_empty_deps
+      B.to_value (C.api_eqd_prune_empty_deps
           (C.api_eqd_finalize_recursive_call_hc hooks mode (subst_of r) (G.zids_of_hptset r.Eval.base_withdrawal) pre post))
 
   let show_expr _valuation state fmt expr =
@@ -515,16 +518,13 @@ module Make (Context : Domain.Context) (Value : Domain.Value with type context =
       Stdlib.Option.iter (fun (k, _) -> Stdlib.Option.iter (pretty_class fmt) (C.api_eqs_find k state.C.eds_eqs)) (encode_exp no_zone expr)
 
   let logic_assign _assigns loc state = kill C.KModified (B.write_zone_of_ploc loc) state
-  let enter_scope _kind vars state =
-    if C.api_eqs_is_empty state.C.eds_eqs then state
-    else C.api_eqd_prune_empty_deps (C.api_eqd_enter_scope_hc hooks (zone_of_vars vars) state)
-  let leave_scope _kf vars state =
-    if C.api_eqs_is_empty state.C.eds_eqs then state
-    else C.api_eqd_prune_empty_deps (C.api_eqd_leave_scope_hc hooks (zone_of_vars vars) state)
+  (* The empty-partition shortcut is the core's ([api_eqd_*_scope_fast_hc]). *)
+  let enter_scope _kind vars state = C.api_eqd_enter_scope_fast_hc hooks (zone_of_vars vars) state
+  let leave_scope _kf vars state = C.api_eqd_leave_scope_fast_hc hooks (zone_of_vars vars) state
   let empty () = empty_state
   let initialize_variable _ _ ~initialized:_ _ state = state
   let initialize_variable_using_type _ _ state = state
-  let relate _bases state = match C.api_eqd_relate state with C.BSFin [] -> Base.SetLattice.empty | _ -> Base.SetLattice.top
+  let relate _bases state = relate_result (C.api_eqd_relate state)
   let overwrite bases ~on ~by:_ = kill C.KModified (Memory_zone.of_bases bases) on
 end
 

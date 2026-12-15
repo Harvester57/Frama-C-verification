@@ -8,7 +8,7 @@ From EqualityVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the equality files.        *)
-(** EqTypes (8), EqPartition (91), EqDomain (76), EqCexp (11), EqApi (61), EqCompCertBridge (42), NegativeWitnesses (17) = 306 theorems.
+(** EqTypes (8), EqPartition (91), EqDomain (76), EqCexp (11), EqApi (69), EqCompCertBridge (42), NegativeWitnesses (17) = 314 theorems.
     Classes: every theorem outside EqCompCertBridge.v must print
     "Closed under the global context"; EqCompCertBridge.v theorems may
     only use the 4 standard Stdlib.Reals axioms and CompCert Events
@@ -196,7 +196,7 @@ Print Assumptions EqDomain.eqd_finalize_recursive_call_sound.
 Print Assumptions EqDomain.eqd_relate_wf.
 Print Assumptions EqDomain.eqd_relate_sound.
 
-(* EqApi (61 theorems) *)
+(* EqApi (69 theorems) *)
 Print Assumptions EqApi.api_eq_pair_sound.
 Print Assumptions EqApi.api_eq_add_sound.
 Print Assumptions EqApi.api_eq_remove_sound.
@@ -258,6 +258,14 @@ Print Assumptions EqApi.api_eqd_relate_sound.
 Print Assumptions EqApi.api_eq_encode_cexp_sound.
 Print Assumptions EqApi.api_eq_encode_float_signed_zero_distinct.
 Print Assumptions EqApi.api_eq_encode_cexp_deps_complete.
+Print Assumptions EqApi.api_eqd_join_fast_hc_sound_l.
+Print Assumptions EqApi.api_eqd_join_fast_hc_sound_r.
+Print Assumptions EqApi.api_eqd_widen_fast_hc_sound_l.
+Print Assumptions EqApi.api_eqd_widen_fast_hc_sound_r.
+Print Assumptions EqApi.api_eqd_narrow_fast_hc_sound.
+Print Assumptions EqApi.api_eqd_kill_prune_hc_sound.
+Print Assumptions EqApi.api_eqd_enter_scope_fast_hc_sound.
+Print Assumptions EqApi.api_eqd_leave_scope_fast_hc_sound.
 
 (* EqCexp (11 theorems) *)
 Print Assumptions EqCexp.eq_sentinel_wf.
@@ -613,4 +621,10 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_eqd_finalize_call_upstream
   EqApi.api_eqd_finalize_recursive_call_upstream
   EqApi.api_eqs_union_upstream
-  EqApi.api_eqs_choose_upstream.
+  EqApi.api_eqs_choose_upstream
+  EqApi.api_eqd_join_fast_hc
+  EqApi.api_eqd_widen_fast_hc
+  EqApi.api_eqd_narrow_fast_hc
+  EqApi.api_eqd_kill_prune_hc
+  EqApi.api_eqd_enter_scope_fast_hc
+  EqApi.api_eqd_leave_scope_fast_hc.
