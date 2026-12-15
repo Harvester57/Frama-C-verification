@@ -50,7 +50,7 @@ Two extraction commands share one set of directives:
 
 [`./rocq/verify.sh`](./rocq/verify.sh) checks that both files state the same extraction directives, that every definition of `ival_core_rocq.{ml,mli}` appears verbatim in `ival_diff_rocq.{ml,mli}` (so the harness runs the code Frama-C links), and the signatures of both modules.
 
-**Conversions.** `int_interval.ml` keeps Frama-C's record `{min; max; rem; modu}` (its `Datatype`, hashing and `-save`/`-load` representation) and converts to and from the core's `itv` by copying the four fields. [`./diff/diff_probe.ml`](./diff/diff_probe.ml) checks both round trips on grid, random and computed values (`conversion_round_trips` in [`./diff/diff_report.json`](./diff/diff_report.json)); the core side is checked with `wf_bool`, whose relation to the well-formedness predicate is `wf_bool_iff` in [`./rocq/IvalExtended.v`](./rocq/IvalExtended.v).
+**Conversions.** `int_interval.ml` keeps Frama-C's record `{min; max; rem; modu}` (its `Datatype`, hashing and `-save`/`-load` representation) and converts to and from the core's `itv` by copying the four fields. [`./diff/diff_probe.ml`](./diff/diff_probe.ml) checks both round trips on grid, random and computed values (`conversion_round_trips` in [`./diff/diff_report.json`](./diff/diff_report.json)); the core side is checked with `wf_bool`, whose relation to the well-formedness predicate is `wf_bool_iff` in [`./rocq/IvalExtended.v`](./rocq/IvalExtended.v). No Rocq statement relates Frama-C's record to `itv`: Frama-C's types are outside the model, and the round trips are the evidence for the conversion.
 
 **Native paths that remain (named limitations).**
 
