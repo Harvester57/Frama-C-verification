@@ -1,0 +1,2110 @@
+{
+  "schema_version": 1,
+  "stage": "cvalue-verified",
+  "group": "S1",
+  "digest_sha256": "ac9f457b7fece540f364f6a1c256582c766f681127dacbb3f0a2da39a566855a",
+  "reviewer_note": "I read the Rocq sources, Extract.v, diff/ and README of cvalue-verified and the upstream OCaml at 9cc2d113 through git show, checked each claim against them, and did not see the first writer's reasoning; I did not run Rocq or Docker.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:176-180 defines ISet, IFloat32, IFloat64, ITop; upstream ival.ml:38-41 has Bottom | Int | Float and int_val.ml:20-22 has Set | Itv.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:176-180",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:38-41",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:20-22"
+      ]
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "The comment at CvalTypes.v:171-172 names ISet [] the bottom and IvalUnified.v:112 defines iv_bottom as ISet [].",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:171-172",
+        "cvalue-verified/rocq/IvalUnified.v:112"
+      ]
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "int_set is list Z, wf_int_set takes sc, default_small_cardinal is 8 (CvalTypes.v:161-166); CvalApi.v:18 sets sc_default to it.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:161-166",
+        "cvalue-verified/rocq/CvalApi.v:18"
+      ]
+    },
+    {
+      "id": "C4",
+      "verdict": "imprecise",
+      "note": "True of the CvalApiExt operations whose definitions use sc (api_iv_join_v2, api_cv_backward_comp_int_left_v2 and others), but not of every operation: api_ival_cardinal, api_ival_cardinal_zero_or_one, api_cv_contains_zero_v2, api_cv_cardinal_zero_or_one_v2, api_cv_intersects_v2 and api_cv_forward_comp_int_v2 take no sc. Related findings: F40.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApiExt.v:135-154",
+        "cvalue-verified/rocq/CvalApiExt.v:19-20"
+      ]
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:233-260 gives base_id, base_null = 0, base_set BSTop | BSFin and cval CVTop | CVMap; upstream cvalue.ml:47-49 includes Addresses.Bytes, whose lattice is built at addresses.ml:59-61.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:233-260",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:47-49",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:59-61"
+      ]
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "cscalar at CvalTypes.v:202-205 and cval_conc with the five constructors at CvalTypes.v:285-290.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:202-205",
+        "cvalue-verified/rocq/CvalTypes.v:285-290"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "A search of CvalTypes.v, CvalApi.v and CvalApiExt.v for validity/base_env finds only CvalTypes.v:235 and CvalApi.v:179.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:235",
+        "cvalue-verified/rocq/CvalApi.v:179-181"
+      ]
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "ival.ml:33-36 documents sharing of small numbers and top, ival.ml:117-118 uses physical equality; IvalUnified.v:143-158 matches ISet [], ISet [0] and ITop bounds 0..0 structurally.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:33-36",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:117-118",
+        "cvalue-verified/rocq/IvalUnified.v:143-158"
+      ]
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "ival.ml:81 and 286 take integer and float hints with an optional size; IvalUnified.v:778 takes list Z and lines 791-794 widen floats with [].",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:81",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:286",
+        "cvalue-verified/rocq/IvalUnified.v:778",
+        "cvalue-verified/rocq/IvalUnified.v:791-794"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "Extract.v:847-1018 is one Extraction command listing the CvalApi groups and the CvalApiExt groups.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:847-1018"
+      ]
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "CvalApi.v:172-204 wraps assume_*, forward_*, rewrap_integer, reinterpret and backward_*; the upstream definitions exist at cvalue_forward.ml:213, 223, 258, 276, 362, 369, 414, 444, 483, 521, 534 and cvalue_backward.ml:245, 324, 365. CvalApi also wraps assume_comparable (upstream cvalue_forward.ml:175), which the list omits.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApi.v:172-204",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:414",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:534",
+        "upstream:plugins/eva/src/values/cvalue_backward.ml:245",
+        "upstream:plugins/eva/src/values/cvalue_backward.ml:365"
+      ]
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "CvalLattice.v imports CvalTypes and CvalSpec only and defines its own iv_* (union up to sc, else range hulls); cv_join uses it at line 934; api_iv_join uses IvalUnified.iv_join (CvalApi.v:49), which applies is_promote_or_set (IvalUnified.v:510-521).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:3-5",
+        "cvalue-verified/rocq/CvalLattice.v:44-58",
+        "cvalue-verified/rocq/CvalLattice.v:934",
+        "cvalue-verified/rocq/IvalUnified.v:510-521",
+        "cvalue-verified/rocq/CvalApi.v:49"
+      ]
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "api_cv_add_untyped and api_cv_cast_int_to_int (CvalApi.v:138, 141-142) and the v2 versions (CvalApiExt.v:162-172) have different bodies (CvalPointerArith.v vs CvalExt.v).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApi.v:138",
+        "cvalue-verified/rocq/CvalApiExt.v:162-172"
+      ]
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "All extracted identifiers at Extract.v:847-1018 are api_* names. Note: CvalOffsetmapBridge.v models a cval_or_uninit layer with theorems audited at Extract.v:415-468, but none of it is extracted.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:847-1018",
+        "cvalue-verified/rocq/Extract.v:415-468"
+      ]
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:207-209: ISet s, CSInt z is In z s.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:207-209"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:210-211: In 0 s and f = flt_pos_zero.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:210-211"
+      ]
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:212-213 and the catch-all at 217.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:212-217"
+      ]
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:214-216; iv_top is ITop IvalSpec.top (IvalUnified.v:118).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:214-216",
+        "cvalue-verified/rocq/IvalUnified.v:118"
+      ]
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:220-227.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:220-227"
+      ]
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:294-298: the CCInt, CCFloat32 and CCFloat64 branches of CVTop are True whatever bs is.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:294-298"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:247-254 (base_set_mem, BSTop gives 0 < b) and 299-300.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:247-254",
+        "cvalue-verified/rocq/CvalTypes.v:299-300"
+      ]
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:302-318 look up base_null; None gives False.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:302-318"
+      ]
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:319-325: 0 < b and lookup at b; CCGarbled False.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:319-325"
+      ]
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:112 and 223; CvalSpec.v:961 and 1093.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:112",
+        "cvalue-verified/rocq/IvalUnified.v:223",
+        "cvalue-verified/rocq/CvalSpec.v:961",
+        "cvalue-verified/rocq/CvalSpec.v:1093"
+      ]
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "cv_is_bottom (CvalSpec.v:988-992) is true only on CVMap []; with C20 a CVTop (BSFin []) holds every integer and float.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:988-992"
+      ]
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:963-965 and cv_top_sound at 1099-1105 (garbled needs wf_base_set, line 1102).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:963-965",
+        "cvalue-verified/rocq/CvalSpec.v:1099-1105"
+      ]
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:106-113.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:106-113"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "cv_forward_comp_int_sound (CvalPointerArith.v:997-1004) maps CTUnknown to True; iv_forward_comp_int_sound (IvalUnified.v:1322-1326) is two implications on integer members.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:997-1004",
+        "cvalue-verified/rocq/IvalUnified.v:1322-1326"
+      ]
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:165-166.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:165-166"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:182-188 has no singleton-to-ISet clause; CvalForwardBackward.v:774 builds ITop (IvalSpec.inject_singleton 0).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:182-188",
+        "cvalue-verified/rocq/CvalForwardBackward.v:774"
+      ]
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:241-245.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:241-245"
+      ]
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "addresses.ml:66-69 states the Top invariant; cv_map_bases keeps keys > 0 (CvalSpec.v:554-563) and cv_topify_with_origin uses it (CvalSpec.v:1047-1052); no such clause in wf_cval.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:66-69",
+        "cvalue-verified/rocq/CvalSpec.v:554-563",
+        "cvalue-verified/rocq/CvalSpec.v:1047-1052"
+      ]
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:271-275 and 190-200; addresses.ml:70 states the no-bottom-binding invariant.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:271-275",
+        "cvalue-verified/rocq/CvalTypes.v:190-200",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:70"
+      ]
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "CvalTypes.v:277-283.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:277-283"
+      ]
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "iv_bottom_wf 0 <= sc (IvalUnified.v:220), iv_zero_wf 1 <= sc (226), cv_singleton_zero_wf and cv_inject_int_wf 1 <= sc (CvalSpec.v:1127, 1141), iv_narrow_wf 0 <= sc (628-630), sc_default_nonneg (CvalApi.v:20-21).",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:220",
+        "cvalue-verified/rocq/IvalUnified.v:226",
+        "cvalue-verified/rocq/CvalSpec.v:1127",
+        "cvalue-verified/rocq/CvalSpec.v:1141",
+        "cvalue-verified/rocq/IvalUnified.v:628-630",
+        "cvalue-verified/rocq/CvalApi.v:20-21"
+      ]
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:523-525 and 798-800 assume = Some v; CvalPointerArith.v:1253-1256 assumes = CVVal (Some cv).",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:523-525",
+        "cvalue-verified/rocq/IvalUnified.v:798-800",
+        "cvalue-verified/rocq/CvalPointerArith.v:1253-1256"
+      ]
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "The six statements have no wf premise on their input; cv_anisotropic_cast_v2_sound_int (CvalExt.v:1917-1919) has only the gamma premise.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:345-346",
+        "cvalue-verified/rocq/IvalUnified.v:379-381",
+        "cvalue-verified/rocq/CvalSpec.v:1254-1255",
+        "cvalue-verified/rocq/CvalExt.v:1917-1919"
+      ]
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "The CvalApi corollaries (CvalApi.v:210-267) take wf_cval sc_default for each input; the _wf theorems only cover values built by the modelled operations.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApi.v:210-212",
+        "cvalue-verified/rocq/CvalApi.v:226-231"
+      ]
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "Holds of the api_* definitions; the eight api_*_sound theorems of CvalApi.v:210-267 are also api_* names but are statements, which the digest lists separately in C91.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApi.v:49",
+        "cvalue-verified/rocq/CvalApi.v:210-267"
+      ]
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "Extract.v:61-68; iv_zero_sound_int (IvalUnified.v:229) and iv_one_sound_int (235) are iff on integers.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:61-68",
+        "cvalue-verified/rocq/IvalUnified.v:229"
+      ]
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "Extract.v:69-74 and the cited statements.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:247-248",
+        "cvalue-verified/rocq/IvalUnified.v:259-260",
+        "cvalue-verified/rocq/IvalUnified.v:279-281"
+      ]
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:303-308.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:303-308"
+      ]
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "Extract.v:77-78 audits only the _wf statements; iv_inject_float32 is IFloat32 fv (IvalUnified.v:137-141), so a soundness statement would be definitional. Upstream inject_float maps exactly +0.0 to integer zero (ival.ml:65-68) while the model keeps IFloat32 [+0,+0]; the stage records this representation difference (TCB_AUDIT.md:126).",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:77-78",
+        "cvalue-verified/rocq/IvalUnified.v:137-141",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:65-68",
+        "cvalue-verified/TCB_AUDIT.md:126"
+      ]
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "iv_is_bottom_spec is an iff under wf (IvalUnified.v:327-329); iv_is_zero_sound is one direction (345-346).",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:327-329",
+        "cvalue-verified/rocq/IvalUnified.v:345-346"
+      ]
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "No theorem names iv_is_int or iv_is_float; Extract.v:61-153 has no such line. Related findings: F30.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:61-153",
+        "cvalue-verified/rocq/CvalApi.v:41-42"
+      ]
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:356-359, 367-370, 379-381 are integer-only one-direction statements.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:356-359",
+        "cvalue-verified/rocq/IvalUnified.v:379-381"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:395-397.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:395-397"
+      ]
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:451-454 is stated for the true answer only. Related findings: F32.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:451-454"
+      ]
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "iv_join returns None on mixed kinds (IvalUnified.v:520) and the statements assume Some (542-545, 825-828). Related findings: F32.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:520",
+        "cvalue-verified/rocq/IvalUnified.v:542-545"
+      ]
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:664-667.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:664-667"
+      ]
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "The six are iv_binop_int instances (IvalUnified.v:946-953, 976-983); iv_add_int_sound (1078-1081) and iv_bitwise_and_sound (1192-1195) are integer-member over-approximations. Related findings: F12.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:946-953",
+        "cvalue-verified/rocq/IvalUnified.v:976-983",
+        "cvalue-verified/rocq/IvalUnified.v:1078-1081"
+      ]
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1120-1123 (Z.quot) and 1146-1149 (Z.rem), premise y <> 0.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1120-1123",
+        "cvalue-verified/rocq/IvalUnified.v:1146-1149"
+      ]
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1173-1176.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1173-1176"
+      ]
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1239-1242 and 1253-1256.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1239-1242",
+        "cvalue-verified/rocq/IvalUnified.v:1253-1256"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1279-1282 and 1306-1309, premise 0 <= y.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1279-1282"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1322-1326; iv_backward_comp_int_left_wf/_sound (1390-1392, 1411-1414) need 0 <= sc.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1411-1414"
+      ]
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1463-1470: CVBot False, CVVal None True, CVVal (Some v) contains x.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1463-1470"
+      ]
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:2272-2274 (and the f64 twin).",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:2272-2274"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:2626-2631 has exactly these premises plus wf_ival.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:2626-2631"
+      ]
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:2716-2721.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:2716-2721"
+      ]
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:2781-2783 uses mode_NE.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:2781-2783"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:2954-2958 and 3250-3253 have the stated exists-Some shape.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:2954-2958",
+        "cvalue-verified/rocq/IvalUnified.v:3250-3253"
+      ]
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "Extract.v:170-189; cv_inject_ptr_sound at CvalSpec.v:1241-1244.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:170-189",
+        "cvalue-verified/rocq/CvalSpec.v:1241-1244"
+      ]
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1254-1264.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1254-1264"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1276-1281: the first disjunct is v = CVTop for some bs, org, true of every CVTop; cv_is_isotropic answers true on every CVTop (1004). Related findings: F11.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1276-1281",
+        "cvalue-verified/rocq/CvalSpec.v:1002-1004"
+      ]
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1307-1309, 1381-1384; all one-direction.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1307-1309",
+        "cvalue-verified/rocq/CvalSpec.v:1381-1384"
+      ]
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1409-1412, 1437-1441 (the int statement needs p base_null = true at 1450-1454), 1476-1480.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1437-1441",
+        "cvalue-verified/rocq/CvalSpec.v:1476-1480"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1525-1530; Extract.v:208-209 lists only these two.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1525-1530"
+      ]
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:965-968, 1051-1053, 1142-1143 (cv_narrow_wf needs 0 <= sc though cv_narrow takes no sc), 1155-1157, 1234-1236.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1142-1143",
+        "cvalue-verified/rocq/CvalLattice.v:1234-1236"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:1414-1417.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1414-1417"
+      ]
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:1458-1463 is for le = true only.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1458-1463"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:1514-1518.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1514-1518"
+      ]
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:1377 defines merge_neutral_element as cv_singleton_zero; 1612-1615 states Z.lor.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1377",
+        "cvalue-verified/rocq/CvalLattice.v:1612-1615"
+      ]
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:448-451, 511-514, 555-558 (factor 1); no statement with two pointer operands in Extract.v:236-239. Related findings: F34.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:448-451",
+        "cvalue-verified/rocq/CvalPointerArith.v:555-558"
+      ]
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:641-645, 676-680, 710-714, each with factor <> 0.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:641-645",
+        "cvalue-verified/rocq/CvalPointerArith.v:710-714"
+      ]
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:757-761 and 775-779.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:757-761",
+        "cvalue-verified/rocq/CvalPointerArith.v:775-779"
+      ]
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:794-882: cv_lift_* instances with integer-member statements; div/c_rem need z2 <> 0, shifts 0 <= z2, bitwise_not Z.lnot.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:807-819",
+        "cvalue-verified/rocq/CvalPointerArith.v:879-882"
+      ]
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:997-1004 and 1049-1053.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:997-1004",
+        "cvalue-verified/rocq/CvalPointerArith.v:1049-1053"
+      ]
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:1098-1102 for the true variant; names at Extract.v:268-275.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:1098-1102"
+      ]
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:1253-1256 and 1277-1284.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:1277-1284"
+      ]
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "Statements at the cited lines; non_zero, bounded, aligned, comparable assume 0 <= sc, not_nan and pointer do not. Related findings: F8, F9.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:652-654",
+        "cvalue-verified/rocq/CvalForwardBackward.v:1236-1239"
+      ]
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "P_bounded (CvalForwardBackward.v:535-542), P_pointer (748-755), P_aligned (867-875) read as stated. Related findings: F9.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:535-542",
+        "cvalue-verified/rocq/CvalForwardBackward.v:748-755",
+        "cvalue-verified/rocq/CvalForwardBackward.v:867-875"
+      ]
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:1092-1109.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1092-1109"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "rewrap_integer statements at CvalForwardBackward.v:1589-1603; forward_unop at 1607-1639. Related findings: F2, F5.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1580-1603"
+      ]
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:1777-1783 and CvalApi.v:226-231. eval_binop_int wraps the result to the ikind (1785-1797). Related findings: F1.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1777-1797",
+        "cvalue-verified/rocq/CvalApi.v:226-231"
+      ]
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:1982-1993 (mode_NE) and 2040-2045, 2069-2074 (CCInt 1/0 from flt_rel_eval).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1982-1993",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2069-2074"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "forward_cast_wf has 0 <= sc (CvalForwardBackward.v:2152-2153); f32_to_int has the three premises (2284-2289); no CTPtr statement among Extract.v:305-312. Related findings: F6, F33.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2152-2153",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2284-2289"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "reinterpret_sound_f32_to_int (CvalForwardBackward.v:2407-2412) has 0 <= sc, 1 <= ik_size, the bit range and flt32_of_bits b = f; reinterpret_sound_ptr at 2451-2454.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2407-2412"
+      ]
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "Names at Extract.v:319-340; backward_unop_sound_neg_int (2586-2590) and backward_cast_sound_int_to_int (3452-3456) have the exists-Some shape.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2586-2590",
+        "cvalue-verified/rocq/CvalForwardBackward.v:3452-3456"
+      ]
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:2973-2981.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2973-2981"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "Extract.v:343-350 and CvalApi.v:210-267.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:343-350"
+      ]
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "IntValExt.v:431-434 (Some only) and the int_v2 pair; iv_join_int_v2 maps None to iv_top.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:431-434",
+        "cvalue-verified/rocq/IntValExt.v:485-489"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "IntValExt.v:576-577 defines iv_diff as iv_diff_if_one; 626-630 is integer-only.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:576-577",
+        "cvalue-verified/rocq/IntValExt.v:626-630"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "IntValExt.v:722-726 and 861-864 (Some only).",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:861-864"
+      ]
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "IntValExt.v:913-920 needs ival_is_int_only; IvalExt.v:805 defines ival_cardinal as iv_cardinal.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:913-920",
+        "cvalue-verified/rocq/IvalExt.v:805"
+      ]
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "IntValExt.v:938-941.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:938-941"
+      ]
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "IntValExt.v:1147-1150: a result member is a member of v1 or v2.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:1147-1150"
+      ]
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "IntValExt.v:1230-1233 and 1446-1449.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:1230-1233",
+        "cvalue-verified/rocq/IntValExt.v:1446-1449"
+      ]
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "add_singleton, neg, abs, scale statements at IntValExt.v:1294-1296, 1321-1323, 1348-1350, 1379-1381; scale_div and scale_rem need f <> 0 (1413-1415, 1479-1481).",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:1294-1296",
+        "cvalue-verified/rocq/IntValExt.v:1413-1415",
+        "cvalue-verified/rocq/IntValExt.v:1479-1481"
+      ]
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "IntValExt.v:1508-1513 (integer members only).",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:1508-1513"
+      ]
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "IntValExt.v:1561-1565, 1601-1605, 1633-1638.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:1561-1565",
+        "cvalue-verified/rocq/IntValExt.v:1633-1638"
+      ]
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "IntValExt.v:1818-1824.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:1818-1824"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "add/sub/mul_v2 statements at IntValExt.v:1889-1892, 1931-1934, 1966-1969; iv_div_v2 and iv_ediv_v2 are iv_div_generic_v2 (2064-2065) with sound at 2085-2089; c_rem_v2 at 2156-2160.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:2064-2065",
+        "cvalue-verified/rocq/IntValExt.v:2085-2089",
+        "cvalue-verified/rocq/IntValExt.v:2156-2160"
+      ]
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "iv_shift_aux_v2_wf (IntValExt.v:2268-2270) and the two sound statements (2348-2352, 2407-2411).",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:2348-2352",
+        "cvalue-verified/rocq/IntValExt.v:2407-2411"
+      ]
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "IntValBitwise.v:1716-1746.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValBitwise.v:1716-1746"
+      ]
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "IvalExt.v:76-78 (0 <= sc), 141-144, 261-264.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalExt.v:141-144",
+        "cvalue-verified/rocq/IvalExt.v:261-264"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "IvalExt.v:457-512, 660-716, 748-753, 815-845.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalExt.v:473-477",
+        "cvalue-verified/rocq/IvalExt.v:815-818"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "CvalExt.v:76-79 and 92-97 (premise f b iv = false).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:92-97"
+      ]
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "No line of Extract.v:593-628 names cv_cardinal_zero_or_one_v2 (CvalExt.v:158-164). Related findings: F30.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:158-164"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "CvalExt.v:205-208; forward_comp statements at 381-385 (CCInt pair) and 451-455 (same base) only. Related findings: F35.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:205-208",
+        "cvalue-verified/rocq/CvalExt.v:381-385",
+        "cvalue-verified/rocq/CvalExt.v:451-455"
+      ]
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "diff_if_one statements at CvalExt.v:591-594, 612-615; backward_comp_int_left_v2_sound_int needs 1 <= sc (780-784).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:780-784"
+      ]
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "CvalExt.v:928-932 and 953-956; the proof of the latter goes through cv_topify_with_origin_sound.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:953-956"
+      ]
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1226-1229, 1280-1283; only cv_add_untyped_under_wf (1407-1409). Related findings: F31.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1407-1409"
+      ]
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1523-1526 gives o1 - o2; Extract.v:612-613 lists no integer statement. Related findings: F36.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1523-1526"
+      ]
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1640-1643 and the and/xor twins (1701-1704).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1640-1643"
+      ]
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1750-1758; the statement is about snd of the pair. Integer members outside [0, 2^size) are not covered.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1750-1758"
+      ]
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1820-1824 and 1867-1870 (z1 + z2).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1820-1824",
+        "cvalue-verified/rocq/CvalExt.v:1867-1870"
+      ]
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1890-1895 and 1917-1919 (no wf premise, CCInt only).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1890-1895",
+        "cvalue-verified/rocq/CvalExt.v:1917-1919"
+      ]
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "My search of cvalue-verified/rocq/*.v for those keywords at line start found nothing; the Extract.v audit comment (14-21) says what the claim says. The clause about not running Print Assumptions describes the writer's process and cannot be checked from the sources.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:14-21"
+      ]
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "cv_forward_eq_int_v2 (CvalExt.v:350-353) and cv_forward_rel_int_v2 (355-372) follow cvalue.ml:362-398: equal-and-cardinal then intersects; lonely keys of one base via the ival comparison; unsigned distinct bases decided by singleton zero.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:350-379",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:362-398"
+      ]
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1103-1141 against cvalue.ml:488-516: same factor -1 / 1 / other split and topify fallback; the bottom guard at 1104 has no upstream counterpart.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1103-1141",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:488-516"
+      ]
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1849-1855, 1882-1888, 1907-1908 against cvalue.ml:624-646.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1849-1855",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:624-646"
+      ]
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "CvalExt.v:873-884 against cvalue.ml:419-431. The missing is_imprecise disjunct makes no behaviour difference: is_imprecise is true only on Top (cvalue.ml:71-74), and the CVTop case is returned unchanged at CvalExt.v:876, as upstream does for Top.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:873-884",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:419-431",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:71-74"
+      ]
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1009-1010 comment, 1024-1033 is_intersects; int_val.ml:549 tests intersects i2 i2; NegativeWitnesses.v:146 and 182-194 as stated. The stage records this as a defect.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1024-1033",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:547-550",
+        "cvalue-verified/rocq/NegativeWitnesses.v:182-194"
+      ]
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "Comments at NegativeWitnesses.v:143-146, 222-225, 472-475 assert faithfulness; the refute theorems refute stage-written specs.",
+      "evidence": [
+        "cvalue-verified/rocq/NegativeWitnesses.v:143-146",
+        "cvalue-verified/rocq/NegativeWitnesses.v:472-475"
+      ]
+    },
+    {
+      "id": "C126",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:225-231 and 250-269.",
+      "evidence": [
+        "cvalue-verified/rocq/NegativeWitnesses.v:225-231",
+        "cvalue-verified/rocq/NegativeWitnesses.v:250-269"
+      ]
+    },
+    {
+      "id": "C127",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:304-325, 343-376 (spec at 354 expects CVTop (BSFin []) 0), 394-427 (spec at 404-405 expects ITop [0..255]).",
+      "evidence": [
+        "cvalue-verified/rocq/NegativeWitnesses.v:354",
+        "cvalue-verified/rocq/NegativeWitnesses.v:404-405"
+      ]
+    },
+    {
+      "id": "C128",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:447-461, 489-512 (504), 555-577 (569). The backward spec is checked against fixed_backward_binop_cmp_int, a copy defined in NegativeWitnesses.v:536-547, not against CvalForwardBackward.backward_binop. Related findings: F13.",
+      "evidence": [
+        "cvalue-verified/rocq/NegativeWitnesses.v:536-547",
+        "cvalue-verified/rocq/NegativeWitnesses.v:569"
+      ]
+    },
+    {
+      "id": "C129",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:688-725 (spec requires OINone at 699), 767-790, 806, 826.",
+      "evidence": [
+        "cvalue-verified/rocq/NegativeWitnesses.v:688-725",
+        "cvalue-verified/rocq/NegativeWitnesses.v:826"
+      ]
+    },
+    {
+      "id": "C130",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1002-1008 gives ival_is_zero_b (ITop top) for cv_top_int, false; cvalue.ml:80-83 answers true when is_topint. Input cv_top_int. Related findings: F14.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1002-1008",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:80-83"
+      ]
+    },
+    {
+      "id": "C131",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1047-1052 vs addresses.ml:178-185, 201-206. Input cv_singleton_zero: Rocq CVTop (BSFin []) org, upstream returns the value. Related findings: F15.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1047-1052",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:178-185"
+      ]
+    },
+    {
+      "id": "C132",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1037-1045 vs addresses.ml:220-221. Input b = 0, CVMap [(5, ISet [0])]: Rocq false, upstream true. Related findings: F16.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1037-1045",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:220-221"
+      ]
+    },
+    {
+      "id": "C133",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1010-1018 reads the null entry only; cvalue.ml:85-93 also answers true for a non-valid offset of another base, scaled to bits; CvalExt.v:65-74 passes the unscaled offset. Related findings: F17.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1010-1018",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:85-93"
+      ]
+    },
+    {
+      "id": "C134",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:385-396 vs cvalue.ml:419-431. Input CVMap [(5, ISet [0])], size 8: Rocq unchanged, upstream topifies. Related findings: F18.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:385-396",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:419-431"
+      ]
+    },
+    {
+      "id": "C135",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:362-383 vs addresses.ml:117-128 (add_int i1 (scale (-factor) i2)). Input ptr(5,{8}) and ptr(5,{4}), factor 2: Rocq {2}, upstream {0}. Related findings: F3, F19.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:362-383",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:117-128"
+      ]
+    },
+    {
+      "id": "C136",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1443-1447 vs addresses.ml:130-141. Input CVTop (BSFin [7]) and CVMap [(5, ISet [0])]: Rocq iv_top, upstream Ival.bottom. Related findings: F20.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1443-1447",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:130-141"
+      ]
+    },
+    {
+      "id": "C137",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:1379-1393 uses bitwise_or on two integer null entries and topifies other operands; upstream merge_distinct_bits is add_untyped ~factor:1 (cvalue.ml:631). The v2 variant adds (CvalExt.v:1867-1870). Input ptr(5,{0}) and {8}: Rocq a garbled CVTop, upstream ptr(5,{8}). Related findings: F29.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1379-1393",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:631",
+        "cvalue-verified/rocq/CvalExt.v:1867-1870"
+      ]
+    },
+    {
+      "id": "C138",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:1335-1347 vs cvalue.ml:645-646. Input CVMap [(0, ITop [0..255])], size 8: upstream top_int, Rocq the value. Related findings: F21.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1335-1347",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:645-646"
+      ]
+    },
+    {
+      "id": "C139",
+      "verdict": "upheld",
+      "note": "CvalPointerArith.v:802, CvalApi.v:151, CvalForwardBackward.v:1628 vs cvalue.ml:579-583. An interface difference: through forward_unop on CTInt the rewrap gives the same singleton results as upstream bitwise_not with ~signed:false; no differing input found on comparable calls.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:802",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:579-583"
+      ]
+    },
+    {
+      "id": "C140",
+      "verdict": "upheld",
+      "note": "CvalSpec.v:1063-1084 vs addresses.ml:240-255, 272-283. Input CVMap [(5, ISet [0]); (6, ISet [1;5])], replace 5 by 6: Rocq offset is an ITop hull containing 2, upstream Ival.join gives {0,1,5}. Related findings: F22.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1063-1084",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:272-283"
+      ]
+    },
+    {
+      "id": "C141",
+      "verdict": "upheld",
+      "note": "CvalExt.v:158-164 vs addresses.ml:157-162. Input a single binding at a weak base with offset {0}: Rocq true, upstream false. Related findings: F23.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:158-164",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162"
+      ]
+    },
+    {
+      "id": "C142",
+      "verdict": "upheld",
+      "note": "CvalLattice.v:951-963 vs addresses.ml:324-344 read as stated; I did not construct a differing input, so no finding.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:951-963",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:324-344"
+      ]
+    },
+    {
+      "id": "C143",
+      "verdict": "imprecise",
+      "note": "The iv_widen and upstream parts hold (input {5} then {1,5}: upstream {1,5}, iv_widen a widened ITop). The last sentence is overstated: iv_widen_full returns v2 only when iv_is_included v1 v2 also holds (IntValExt.v:779-781), so on {5} then {1,2} it widens where upstream returns {1,2}; on inputs with v1 included in v2 it has the shortcut. Related findings: F24, F41.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:779-781",
+        "cvalue-verified/rocq/IvalUnified.v:782-784",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:287",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:365-366"
+      ]
+    },
+    {
+      "id": "C144",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:781 vs ival.ml:287-290. Input ISet [1;2] and ISet []: Rocq Some {1,2}, upstream Bottom. Related findings: F25.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:781",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:287-290"
+      ]
+    },
+    {
+      "id": "C145",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:444-448 vs ival.ml:413-414. Input IFloat32 [1.0,1.0] against iv_top: Rocq false, upstream true. Related findings: F26.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:444-448",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:413-414"
+      ]
+    },
+    {
+      "id": "C146",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:510-521 vs ival.ml:372-376. Input ISet [0] and IFloat32 [1.0,1.0]: Rocq None, upstream the float [0.0,1.0]. The stage records that upstream's join is tighter on int-versus-float unions (TCB_AUDIT.md:125), so this is not listed as a fidelity finding.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:510-521",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:372-376",
+        "cvalue-verified/TCB_AUDIT.md:125"
+      ]
+    },
+    {
+      "id": "C147",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:166-170 vs ival.ml:142-144. The stage's TCB_AUDIT.md:126 records the +0.0 versus {0} classification difference for is_float.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:166-170",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:142-144",
+        "cvalue-verified/TCB_AUDIT.md:126"
+      ]
+    },
+    {
+      "id": "C148",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:1021 vs ival.ml:729-731. Related findings: F27.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1021",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:729-731"
+      ]
+    },
+    {
+      "id": "C149",
+      "verdict": "imprecise",
+      "note": "Rocq side holds (IvalUnified.v:898-904, 997-1007). Upstream Ival.mul first returns v2 when v1 is integer one and zero when either operand is integer zero (ival.ml:557-559), so it does not return top on every float operand; and bitwise_int returns top also on a Bottom operand (ival.ml:968-971), where iv_binop_int returns iv_bottom (898). Related findings: F12, F42.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:556-563",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:968-971",
+        "cvalue-verified/rocq/IvalUnified.v:898"
+      ]
+    },
+    {
+      "id": "C150",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:613-616 vs ival.ml:350-351; IvalExt.v:62-63 keeps the float against top. Input IFloat32 [1.0,1.0] against iv_top: iv_narrow gives bottom, upstream the float. The stage records int-versus-float differences of api_iv_narrow (TCB_AUDIT.md:123), so this is not listed as a fidelity finding.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:613-616",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:350-351",
+        "cvalue-verified/rocq/IvalExt.v:62-63",
+        "cvalue-verified/TCB_AUDIT.md:123"
+      ]
+    },
+    {
+      "id": "C151",
+      "verdict": "imprecise",
+      "note": "The Rocq side holds (IvalExt.v:60-73). The upstream side is overstated: Fval.narrow f zeros can be bottom, and inject_float turns exactly [+0.0,+0.0] into integer zero (ival.ml:65-68), so upstream returns bottom, integer zero or a float. The case {-0.0} against {0} is the defect the stage records (README.md:84, NegativeWitnesses.v:225-231). Related findings: F39.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:65-68",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:353-357",
+        "cvalue-verified/rocq/IvalExt.v:60-73"
+      ]
+    },
+    {
+      "id": "C152",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:192-210 and CvalSpec.v:866-885, 1033 read as stated; int_val.ml:246-248 is false on Itv. Upstream canonicalises singleton intervals to sets, so the ITop case is not reached from upstream-built values; no finding.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:192-210",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:246-248"
+      ]
+    },
+    {
+      "id": "C153",
+      "verdict": "imprecise",
+      "note": "The Rocq cases hold (CvalForwardBackward.v:1911-1951, 179-193) but the contrast is incomplete. For an integer null entry without 0, upstream project_ival succeeds and Ival.project_float stops at assert false; it does not topify. Not mentioned: a CVTop operand gives a float result in Rocq (line 181), and a map with a float null entry plus other bases is computed from the null entry alone, where upstream topifies the join. Related findings: F4, F38.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:179-193",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:53-59",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:134-140",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:444-447"
+      ]
+    },
+    {
+      "id": "C154",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:2104-2106 vs cvalue_forward.ml:540. Input {300} cast from int32 to unsigned 8-bit: Rocq {44}, upstream {300}. Related findings: F7.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2104-2106",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:540"
+      ]
+    },
+    {
+      "id": "C155",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:1736, 1745-1750 vs cvalue_forward.ml:419, 439-442. For BMinusA I found no input on which the two differ apart from the rewrap of the result; the rewrap and the BMinusPP division do differ. Related findings: F1, F3.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1736",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:439-442"
+      ]
+    },
+    {
+      "id": "C156",
+      "verdict": "upheld",
+      "note": "CvalForwardBackward.v:757-782 and 977-992 vs cvalue_forward.ml:258-274, 276-290. Input CVMap [(5, ISet [1000])] for a 4-byte base 5: Rocq TTrue, upstream reduces the offset to nothing and answers False. I built no differing input for assume_aligned. Related findings: F10.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:757-782",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:258-274"
+      ]
+    },
+    {
+      "id": "C157",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1715-1723 vs cvalue.ml:585. An interface difference; with le = true the index handling matches upstream, so no finding.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1715-1723",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:585"
+      ]
+    },
+    {
+      "id": "C158",
+      "verdict": "upheld",
+      "note": "CvalExt.v:1788-1800 vs cvalue.ml:604-622. Input {1} with offset 5000: Rocq cv_top_int, upstream {2^5000}. Related findings: F28.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1788-1800",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:604-613"
+      ]
+    },
+    {
+      "id": "C159",
+      "verdict": "upheld",
+      "note": "The digest has no branch-level comparison of the backward functions; the cited lines are the definitions. The clause about what the writer read cannot be checked from the sources.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/cvalue_backward.ml:245",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2707"
+      ]
+    },
+    {
+      "id": "C160",
+      "verdict": "upheld",
+      "note": "CvalApiExt.v:159-160 takes sc; CvalExt.v:780-781 needs 1 <= sc.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApiExt.v:159-160",
+        "cvalue-verified/rocq/CvalExt.v:780-781"
+      ]
+    },
+    {
+      "id": "C161",
+      "verdict": "upheld",
+      "note": "iv_binop_int_sound is on gamma_ival_int (IvalUnified.v:922-929); the catch-all at CvalTypes.v:217 makes floats have no integer member; line 903 returns iv_bottom.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:922-929",
+        "cvalue-verified/rocq/CvalTypes.v:217",
+        "cvalue-verified/rocq/IvalUnified.v:903"
+      ]
+    },
+    {
+      "id": "C162",
+      "verdict": "upheld",
+      "note": "cv_lift_binop_itv and friends (CvalPointerArith.v:147-185) fall back to cv_topify_pair or cv_topify_with_origin.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:147-185"
+      ]
+    },
+    {
+      "id": "C163",
+      "verdict": "upheld",
+      "note": "IvalUnified.v:542-545 and CvalPointerArith.v:1280-1283.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:542-545",
+        "cvalue-verified/rocq/CvalPointerArith.v:1280-1283"
+      ]
+    },
+    {
+      "id": "C164",
+      "verdict": "upheld",
+      "note": "A search for iff statements in IvalUnified.v, CvalSpec.v and CvalLattice.v finds iv_is_bottom_spec and iv_project_small_set_sound among predicates; cv_is_included_sound and cv_is_bottom_sound are one direction.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:965-968",
+        "cvalue-verified/rocq/IvalUnified.v:327-329"
+      ]
+    },
+    {
+      "id": "C165",
+      "verdict": "upheld",
+      "note": "cv_join_sound (CvalLattice.v:1051-1053) only requires membership; cv_top holds every member (CvalSpec.v:1099-1105).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1051-1053",
+        "cvalue-verified/rocq/CvalSpec.v:1099-1105"
+      ]
+    },
+    {
+      "id": "C166",
+      "verdict": "upheld",
+      "note": "mode_NE in IvalUnified.v:2781-2783 and CvalForwardBackward.v:1982-1993; no other rounding mode appears in the audited statements I read.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:2781-2783"
+      ]
+    },
+    {
+      "id": "C167",
+      "verdict": "upheld",
+      "note": "CvalApiExt.v:143-145, CvalApi.v:115-118, 179-181 take the callbacks as arguments.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApiExt.v:143-145",
+        "cvalue-verified/rocq/CvalApi.v:179-181"
+      ]
+    },
+    {
+      "id": "C168",
+      "verdict": "upheld",
+      "note": "Extract.v:647-667 and 683-686.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:647-667",
+        "cvalue-verified/rocq/Extract.v:683-686"
+      ]
+    },
+    {
+      "id": "C169",
+      "verdict": "upheld",
+      "note": "Extract.v:780-792, 798-826 read as stated. The same directive also maps the finite constructor and the case analysis of binary_float to functions returning Float_shim.f_nan (780-785); the definitions I found that build or match finite floats (FvalFloat flt_max_fin, flt_min_sub; IvalUnified flt_floor_to_Z, flt_ceil_to_Z) are replaced by inlined constants, so I found no extracted use of that stub; I did not read the extracted OCaml.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:780-785",
+        "cvalue-verified/rocq/Extract.v:801-802",
+        "cvalue-verified/rocq/Extract.v:838-845",
+        "cvalue-verified/rocq/IvalUnified.v:3003-3027"
+      ]
+    },
+    {
+      "id": "C170",
+      "verdict": "upheld",
+      "note": "Extract.v:830-837 realizes the bit conversions with Int32/Int64; IvalUnified.v:1488-1504 uses b32_canon_nan / b64_canon_nan.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:830-837",
+        "cvalue-verified/rocq/IvalUnified.v:1488-1504"
+      ]
+    },
+    {
+      "id": "C171",
+      "verdict": "upheld",
+      "note": "Extract.v:838-845.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:838-845"
+      ]
+    },
+    {
+      "id": "C172",
+      "verdict": "upheld",
+      "note": "No audited statement about iv_is_int, iv_is_float, cv_cardinal_zero_or_one_v2; cv_add_untyped_under has only _wf (Extract.v:611); iv_inject_float32/64 only _wf (77-78). Related findings: F30, F31.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:611",
+        "cvalue-verified/rocq/Extract.v:77-78"
+      ]
+    },
+    {
+      "id": "C173",
+      "verdict": "upheld",
+      "note": "A search for CCGarbled in the Rocq sources finds it only in gamma, cv_top_sound, cv_is_arithmetic_sound and the assume predicates; integer-set float members exist (CvalTypes.v:210-216) and iv_binop_int_sound is integer-only. Related findings: F37.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:210-216",
+        "cvalue-verified/rocq/IvalUnified.v:922-929"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "forward_binop_int applies rewrap_integer to every arithmetic result (eval_binop_int wraps to the ikind), while upstream forward_binop_int returns the unbounded result and leaves overflow to its caller. Input BPlusA on unsigned 8-bit {200} and {100}: Rocq {44}, upstream {300}. The differential harness applies rewrap_integer to the upstream side before comparing (diff_probe.ml:776-777).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1735-1744",
+        "cvalue-verified/rocq/CvalForwardBackward.v:1785-1797",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:412-419",
+        "cvalue-verified/diff/diff_probe.ml:776-777"
+      ],
+      "claims": [
+        "C85",
+        "C155"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "forward_unop UNeg on CTInt applies rewrap_integer; upstream forward_uneg returns Ival.neg_int unwrapped (its comment leaves overflow to the caller). Input signed 8-bit {-128}: Rocq {-128}, upstream {128}.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1613",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:467-477"
+      ],
+      "claims": [
+        "C84"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "forward_binop_int BMinusPP divides the same-base offset difference with C truncation (IvalArith.div, stated as Z.quot), while upstream forward_minus_pp uses scale_div ~pos:true, which is Euclidean division. Input ptr(5,{1}) minus ptr(5,{4}) with factor 2: Rocq Z.quot(-3,2) = -1, upstream Z.ediv(-3,2) = -2.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1753",
+        "cvalue-verified/rocq/CvalPointerArith.v:369-376",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:388-401",
+        "upstream:src/kernel/services/abstract_interp/int_set.ml:657-661"
+      ],
+      "claims": [
+        "C135",
+        "C155"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "fidelity",
+      "summary": "forward_binop_float reads only the null entry: a CVTop operand is read as a top float and a map with a float null entry plus other bases is computed from the null entry alone, while upstream project_float raises Not_based_on_null in both cases and topifies the join. Input BPlusA on CVMap [(0, IFloat32 {1.0}); (5, ISet [0])] and {1.0}: Rocq the float {2.0}, upstream a garbled mix.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:179-193",
+        "cvalue-verified/rocq/CvalForwardBackward.v:1911-1932",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:444-447",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:53-59",
+        "upstream:src/kernel/services/abstract_interp/map_lattice.ml:408-410"
+      ],
+      "claims": [
+        "C153"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "fidelity",
+      "summary": "forward_unop UNeg on CTFloat reads only the null entry (cv_extract_f32/f64), while upstream forward_uneg topifies when project_float raises Not_based_on_null. Input CVMap [(0, IFloat32 {1.0}); (5, ISet [0])]: Rocq the float {-1.0}, upstream topify of the value.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:1614-1623",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:469-481"
+      ],
+      "claims": [
+        "C84"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "fidelity",
+      "summary": "forward_cast from a float type to a pointer type returns cv_top, while upstream applies cast_float_to_int with the pointer's integer range. Input float {1.0} cast to a pointer type: Rocq cv_top, upstream {1}.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2149",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:537"
+      ],
+      "claims": [
+        "C87"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "fidelity",
+      "summary": "forward_cast between integer or pointer types applies rewrap_integer for an integer destination, while upstream returns the value unchanged. Input {300} cast from int32 to unsigned 8-bit: Rocq {44}, upstream {300}.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:2104-2106",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:540"
+      ],
+      "claims": [
+        "C154"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "fidelity",
+      "summary": "assume_not_nan answers TTrue for a map without a null entry or with a non-NaN null float next to other bases, while upstream answers Unknown v when project_float raises Not_based_on_null. Input CVMap [(5, ISet [0])]: Rocq TTrue, upstream Unknown v. The Rocq function also has no assume_finite mode: for {+inf} with assume_finite upstream answers False, Rocq TTrue.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:610-616",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:223-232"
+      ],
+      "claims": [
+        "C81"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "vacuity",
+      "summary": "P_not_nan p is True for every member that is not a float of format p (integers, pointers, garbled mixes, floats of the other format), so assume_not_nan_sound accepts TTrue on such values whatever they hold; the function answers TTrue for a binary64 NaN null entry checked at Single (and the reverse).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:603-608",
+        "cvalue-verified/rocq/CvalForwardBackward.v:617-619",
+        "cvalue-verified/rocq/CvalForwardBackward.v:633-636"
+      ],
+      "claims": [
+        "C81",
+        "C82"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "fidelity",
+      "summary": "assume_pointer answers TTrue on any map without a null entry and takes no base validity, while upstream reduces each base to its nearly valid offsets. Input CVMap [(5, ISet [1000])] for a 4-byte base 5: Rocq TTrue, upstream reduces the offset set to nothing and answers False.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalForwardBackward.v:757-782",
+        "cvalue-verified/rocq/CvalApi.v:176",
+        "upstream:plugins/eva/src/values/cvalue_forward.ml:250-274"
+      ],
+      "claims": [
+        "C156"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "vacuity",
+      "summary": "cv_is_isotropic_spec concludes a disjunction whose first disjunct holds of every CVTop, so the statement says nothing about the answer on CVTop values; cv_is_isotropic answers true on every CVTop.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1276-1281",
+        "cvalue-verified/rocq/CvalSpec.v:1004"
+      ],
+      "claims": [
+        "C65"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "fidelity",
+      "summary": "iv_binop_int (iv_mul and the bitwise operations) returns iv_bottom on a float or bottom operand. Upstream Ival.mul returns v2 when v1 is integer one and zero when either operand is integer zero before looking at floats, and bitwise_int returns top on a float or Bottom operand. Inputs: iv_mul {0} and IFloat32 {1.0}: Rocq bottom, upstream {0}; iv_bitwise_and ISet [] and {1}: Rocq bottom, upstream top.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:894-905",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:556-563",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:968-971"
+      ],
+      "claims": [
+        "C51",
+        "C149"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "limitation",
+      "summary": "The negative witness on backward_binop is checked against fixed_backward_binop_cmp_int, a copy defined in NegativeWitnesses.v whose comment calls it the integer-comparison branch of backward_binop; no theorem relates it to the extracted CvalForwardBackward.backward_binop, whose branch has the same text.",
+      "evidence": [
+        "cvalue-verified/rocq/NegativeWitnesses.v:533-547",
+        "cvalue-verified/rocq/NegativeWitnesses.v:579-580",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2823-2834"
+      ],
+      "claims": [
+        "C128"
+      ]
+    },
+    {
+      "id": "F14",
+      "kind": "fidelity",
+      "summary": "cv_is_isotropic answers false on cv_top_int, upstream is_isotropic answers true on a value that is_topint. Input cv_top_int.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1002-1008",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:80-83"
+      ],
+      "claims": [
+        "C130"
+      ]
+    },
+    {
+      "id": "F15",
+      "kind": "fidelity",
+      "summary": "cv_topify_with_origin turns every non-empty map into a CVTop and relabels a CVTop's origin; upstream returns top, zero and bottom unchanged and gives top_int for maps on no base or NULL only. Input cv_singleton_zero: Rocq CVTop (BSFin []) org, upstream the value itself.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1047-1052",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:178-185",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:201-206"
+      ],
+      "claims": [
+        "C131"
+      ]
+    },
+    {
+      "id": "F16",
+      "kind": "fidelity",
+      "summary": "cv_may_reach base_null on a map answers by lookup; upstream may_reach answers true for the null base. Input b = 0 and CVMap [(5, ISet [0])]: Rocq false, upstream true.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1037-1045",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:220-221"
+      ],
+      "claims": [
+        "C132"
+      ]
+    },
+    {
+      "id": "F17",
+      "kind": "fidelity",
+      "summary": "v1 cv_contains_zero reads only the null entry; upstream contains_zero also answers true when a non-null base's offset is not valid. Input CVMap [(5, ISet [1000])] for a 4-byte base 5: Rocq false, upstream true.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1010-1018",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:85-93"
+      ],
+      "claims": [
+        "C133"
+      ]
+    },
+    {
+      "id": "F18",
+      "kind": "fidelity",
+      "summary": "v1 cv_cast_int_to_int casts the null entry and keeps pointer entries for any positive size; upstream to_int topifies into a garbled mix when the size is below the pointer size and a precise pointer part exists. Input CVMap [(5, ISet [0])], size 8: Rocq unchanged, upstream topified.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:385-396",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:419-431"
+      ],
+      "claims": [
+        "C134"
+      ]
+    },
+    {
+      "id": "F19",
+      "kind": "fidelity",
+      "summary": "v1 cv_sub_untyped_pointwise computes Z.quot (o1 - o2) factor and returns a cval; upstream sub_untyped_pointwise returns an Ival.t computed as o1 + (-factor) * o2 over shared bases. Input ptr(5,{8}) and ptr(5,{4}), factor 2: Rocq {2}, upstream {0}.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalPointerArith.v:362-383",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:117-128"
+      ],
+      "claims": [
+        "C135"
+      ]
+    },
+    {
+      "id": "F20",
+      "kind": "fidelity",
+      "summary": "cv_sub_untyped_pointwise_v2 returns iv_top when either side is a CVTop; upstream returns Ival.bottom for Top (Set s) against a map with no base of s nor NULL. Input CVTop (BSFin [7]) and CVMap [(5, ISet [0])]: Rocq iv_top, upstream bottom.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1443-1447",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:130-141"
+      ],
+      "claims": [
+        "C136"
+      ]
+    },
+    {
+      "id": "F21",
+      "kind": "fidelity",
+      "summary": "v1 cv_anisotropic_cast keeps or topifies by kind and size, upstream anisotropic_cast returns top_int when all_values ~size holds. Input CVMap [(0, ITop [0..255])], size 8: Rocq the value, upstream top_int.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1335-1347",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:645-646"
+      ],
+      "claims": [
+        "C138"
+      ]
+    },
+    {
+      "id": "F22",
+      "kind": "fidelity",
+      "summary": "cv_replace_base joins colliding offsets as an ITop of their range hulls, upstream uses Ival.join. Input CVMap [(5, ISet [0]); (6, ISet [1;5])], replace 5 by 6: Rocq an ITop hull that contains 2, upstream {0,1,5}.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalSpec.v:1076-1081",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:272-283"
+      ],
+      "claims": [
+        "C140"
+      ]
+    },
+    {
+      "id": "F23",
+      "kind": "fidelity",
+      "summary": "cv_cardinal_zero_or_one_v2 answers on a single binding without a weak-base test; upstream cardinal_zero_or_one requires the base not to be weak. Input a single binding at a weak base with offset {0}: Rocq true, upstream false.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:158-164",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:157-162"
+      ],
+      "claims": [
+        "C141"
+      ]
+    },
+    {
+      "id": "F24",
+      "kind": "fidelity",
+      "summary": "IvalUnified.iv_widen (api_iv_widen) on two ISets widens range hulls unless s2 is a subset of s1; upstream Ival.widen and Int_val.widen return t2 when t1 equals t2 or has at most one element. Input {5} then {1,5}: Rocq a widened ITop, upstream {1,5}. TCB_AUDIT.md reports upstream tighter on 108 api_iv_widen sweep cases and names threshold heuristics as the cause, not this shortcut.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:782-784",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:287",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:365-366",
+        "cvalue-verified/TCB_AUDIT.md:125"
+      ],
+      "claims": [
+        "C143"
+      ]
+    },
+    {
+      "id": "F25",
+      "kind": "fidelity",
+      "summary": "IvalUnified.iv_widen v1 (ISet []) returns Some v1, upstream Ival.widen t1 Bottom returns Bottom. Input ISet [1;2] and ISet []: Rocq {1,2}, upstream Bottom.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:781",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:287-290"
+      ],
+      "claims": [
+        "C144"
+      ]
+    },
+    {
+      "id": "F26",
+      "kind": "fidelity",
+      "summary": "IvalUnified.iv_is_included on a float against an ITop requires 0 in it and the float to be +0.0 only; upstream answers equal t2 top. Input IFloat32 [1.0,1.0] against iv_top: Rocq false, upstream true.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:444-448",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:413-414"
+      ],
+      "claims": [
+        "C145"
+      ]
+    },
+    {
+      "id": "F27",
+      "kind": "fidelity",
+      "summary": "iv_forward_comp_int answers CTUnknown on a bottom operand, upstream Ival.forward_comp_int raises Error_Bottom. Input ISet [] and ISet [1].",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:1021",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:729-731"
+      ],
+      "claims": [
+        "C148"
+      ]
+    },
+    {
+      "id": "F28",
+      "kind": "fidelity",
+      "summary": "cv_shift_bits_v2 scales the null entry only for 0 <= offset <= 4096 and otherwise returns cv_top_int; upstream scales by 2^offset and returns top_int only on Z.Overflow. Input {1} with offset 5000: Rocq cv_top_int, upstream {2^5000}.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1792-1796",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:604-613"
+      ],
+      "claims": [
+        "C158"
+      ]
+    },
+    {
+      "id": "F29",
+      "kind": "fidelity",
+      "summary": "v1 cv_merge_distinct_bits combines two integer null entries with IvalBitwise.bitwise_or and topifies any other operands, while upstream merge_distinct_bits is add_untyped with factor 1, which shifts a pointer by an integer. Input ptr(5,{0}) and {8}: Rocq a garbled CVTop, upstream ptr(5,{8}). On overlapping integer bits ({1} and {1}, outside the operation's usual use) Rocq gives a range containing 1, upstream {2}. TCB_AUDIT.md reports precision differences for api_cv_merge_distinct_bits in both directions and attributes them to a different mechanism.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalLattice.v:1379-1393",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:624-631",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:499-507",
+        "cvalue-verified/TCB_AUDIT.md:124-125"
+      ],
+      "claims": [
+        "C137"
+      ]
+    },
+    {
+      "id": "F30",
+      "kind": "spec_gap",
+      "summary": "api_iv_is_int, api_iv_is_float and api_cv_cardinal_zero_or_one_v2 have no audited statement at all; any boolean function would pass the audit.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApi.v:41-42",
+        "cvalue-verified/rocq/CvalExt.v:158-164",
+        "cvalue-verified/rocq/Extract.v:61-153",
+        "cvalue-verified/rocq/Extract.v:593-628"
+      ],
+      "claims": [
+        "C45",
+        "C109",
+        "C172"
+      ]
+    },
+    {
+      "id": "F31",
+      "kind": "spec_gap",
+      "summary": "api_cv_add_untyped_under has only a well-formedness statement; nothing says its result is an under-approximation of the sum.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1407-1409",
+        "cvalue-verified/rocq/Extract.v:611"
+      ],
+      "claims": [
+        "C113",
+        "C172"
+      ]
+    },
+    {
+      "id": "F32",
+      "kind": "spec_gap",
+      "summary": "The None result of iv_join and iv_widen and the false answer of iv_is_included carry no statement, so a function returning None or false everywhere would satisfy the audited statements.",
+      "evidence": [
+        "cvalue-verified/rocq/IvalUnified.v:451-454",
+        "cvalue-verified/rocq/IvalUnified.v:542-545",
+        "cvalue-verified/rocq/IvalUnified.v:825-828"
+      ],
+      "claims": [
+        "C48",
+        "C49"
+      ]
+    },
+    {
+      "id": "F33",
+      "kind": "spec_gap",
+      "summary": "forward_cast to or from a pointer type (CTPtr) has no direction statement; only forward_cast_wf covers those branches.",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:305-312",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2149",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2152-2153"
+      ],
+      "claims": [
+        "C87"
+      ]
+    },
+    {
+      "id": "F34",
+      "kind": "spec_gap",
+      "summary": "cv_add_untyped with two pointer operands has no soundness statement (the audited cases are int+int, ptr+int and int+ptr with factor 1).",
+      "evidence": [
+        "cvalue-verified/rocq/Extract.v:236-239",
+        "cvalue-verified/rocq/CvalPointerArith.v:448-451",
+        "cvalue-verified/rocq/CvalPointerArith.v:555-558"
+      ],
+      "claims": [
+        "C74"
+      ]
+    },
+    {
+      "id": "F35",
+      "kind": "spec_gap",
+      "summary": "cv_forward_comp_int_v2 has statements for two integers and for two pointers on one base only; comparing an integer with a pointer, or pointers on different bases, is unconstrained.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:381-385",
+        "cvalue-verified/rocq/CvalExt.v:451-455",
+        "cvalue-verified/rocq/CvalExt.v:362-369"
+      ],
+      "claims": [
+        "C110"
+      ]
+    },
+    {
+      "id": "F36",
+      "kind": "spec_gap",
+      "summary": "cv_sub_untyped_pointwise_v2 has a soundness statement only for two pointers on one base; integer operands are unconstrained.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalExt.v:1523-1526",
+        "cvalue-verified/rocq/Extract.v:612-613"
+      ],
+      "claims": [
+        "C114"
+      ]
+    },
+    {
+      "id": "F37",
+      "kind": "spec_gap",
+      "summary": "No statement covers CCGarbled members for the arithmetic and cast operations, nor the +0.0 float members that gamma_ival gives integer sets containing 0, for iv_add_int and its siblings.",
+      "evidence": [
+        "cvalue-verified/rocq/CvalTypes.v:210-216",
+        "cvalue-verified/rocq/IvalUnified.v:922-929"
+      ],
+      "claims": [
+        "C173"
+      ]
+    },
+    {
+      "id": "F38",
+      "kind": "digest_error",
+      "summary": "C153 contrasts Rocq's cv_bottom for an integer null entry without 0 with an upstream topify, but upstream reaches Ival.project_float and stops at assert false there; it also omits the CVTop and mixed-map cases recorded in the forward_binop_float finding.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:53-69",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:134-140",
+        "cvalue-verified/rocq/CvalForwardBackward.v:181"
+      ],
+      "claims": [
+        "C153"
+      ]
+    },
+    {
+      "id": "F39",
+      "kind": "digest_error",
+      "summary": "C151 says upstream returns a float value; Ival.narrow returns bottom when Fval.narrow f zeros is bottom and integer zero when it is exactly +0.0 (inject_float).",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:353-357",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:65-68"
+      ],
+      "claims": [
+        "C151"
+      ]
+    },
+    {
+      "id": "F40",
+      "kind": "digest_error",
+      "summary": "C4 says every CvalApiExt operation takes sc as an argument; several do not (api_ival_cardinal, api_ival_cardinal_zero_or_one, api_cv_contains_zero_v2, api_cv_cardinal_zero_or_one_v2, api_cv_intersects_v2, api_cv_forward_comp_int_v2).",
+      "evidence": [
+        "cvalue-verified/rocq/CvalApiExt.v:135-154"
+      ],
+      "claims": [
+        "C4"
+      ]
+    },
+    {
+      "id": "F41",
+      "kind": "digest_error",
+      "summary": "C143 says iv_widen_full has upstream's equal-or-cardinal-one shortcut; it returns v2 only when iv_is_included v1 v2 also holds, so on {5} then {1,2} it widens where upstream returns {1,2}.",
+      "evidence": [
+        "cvalue-verified/rocq/IntValExt.v:778-781",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:287"
+      ],
+      "claims": [
+        "C143"
+      ]
+    },
+    {
+      "id": "F42",
+      "kind": "digest_error",
+      "summary": "C149 says upstream Ival.mul returns top on a float operand; it first returns v2 when v1 is integer one and zero when either operand is integer zero, and bitwise_int also returns top on a Bottom operand.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:556-563",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:968-971"
+      ],
+      "claims": [
+        "C149"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 173,
+    "by_verdict": {
+      "upheld": 168,
+      "refuted": 0,
+      "imprecise": 5,
+      "unverifiable": 0
+    },
+    "findings": 42,
+    "findings_by_kind": {
+      "spec_gap": 8,
+      "vacuity": 2,
+      "fidelity": 26,
+      "limitation": 1,
+      "digest_error": 5
+    }
+  }
+}

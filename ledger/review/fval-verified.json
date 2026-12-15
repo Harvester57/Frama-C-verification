@@ -1,0 +1,806 @@
+{
+  "schema_version": 1,
+  "stage": "fval-verified",
+  "group": "S1",
+  "digest_sha256": "411d51137ea6b42360adcc01ef70e5975c25760d06be8a20495d85fbdc3216a9",
+  "reviewer_note": "Second reviewer: read the stage's Rocq sources (rocq/*.v, Extract.v), diff/diff_probe.ml and diff_report.json, the README, and the upstream OCaml and C stubs at 9cc2d1137356293066ac4a708266b283c1e7453f through git show; nothing was built or run, and the first writer's reasoning was not seen.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "fval.ml:135 is `include Float_interval.Make (Fc_float)`; float_interval.ml:113-120 defines FRange.t = Itv of F.t * F.t * bool | NaN with the invariant comment at 115-117."
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:11-13 defines fval with FNaN and FItv lo hi has_nan over flt prec emax."
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:38 defines flt as BinarySingleNaN.binary_float; flt_nan is @B754_nan with no argument (204-205); Extract.v:371-376 maps it to float. Upstream `type t = float` is at fc_float.ml:34; the cited 65-68 show the float -> float signatures of the comparisons."
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:8-22 has fprec = Single | Double, prec_of 24/53, emax_of 128/1024; FvalApi.v:14-20 header says Long_Double and Real fall back; fc_float.ml:39-41 lists Long_Double and Real as not exact."
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:18-28 defines or_bottom and truth as stated."
+    },
+    {
+      "id": "C6",
+      "verdict": "imprecise",
+      "note": "The 54 names (Extract.v:482-535) and the cast dispatch are right, but the exception list is incomplete: FvalApi.widen_hints types the hints at Double for every p and calls FvalExt.widen_hints, which itself matches on p (Single -> widen_hints_single, Double -> FvalLattice.widen); it is not one generic definition instantiated at prec_of p.",
+      "evidence": [
+        "fval-verified/rocq/FvalApi.v:320-323",
+        "fval-verified/rocq/FvalExt.v:397-407"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "Each listed name has a definition in the cited upstream ranges and a same-named FvalApi definition."
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "FvalApi.v:310-318 calls FvalExt.flt_next_frama / flt_prev_frama; the comment at FvalExt.v:149-154 names fval.ml:99-132, the module-local F of fval.ml (which maps zeros to +/-min subnormal and raises Invalid_NaN), not Fc_float.next_float."
+    },
+    {
+      "id": "C9",
+      "verdict": "imprecise",
+      "note": "The Rocq signature is as stated (FvalCast.v:652-653), but the upstream pairing is off: cast_float_to_int_non_nan takes a (min, max) pair of float bounds, not an Ival.t (ival.ml:766); only the wrapper Ival.cast_float_to_int takes and returns an Ival.t (ival.ml:794-799), and its `None, _ -> bottom` arm is what Rocq's `FNaN => Bottom` matches. The stage's differential probe compares the Rocq function with Ival.cast_float_to_int (diff_probe.ml:412-414).",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:766",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:794-799",
+        "fval-verified/rocq/FvalCast.v:656-657",
+        "fval-verified/diff/diff_probe.ml:412-414"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "float_interval.ml:827-846 defines approx, exp, log, log10; none of them, nor the other transcendental operations, is in the Extraction list Extract.v:482-535."
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:73-77 returns Bottom on a NaN bound or not (lo <= hi); float_interval.ml:124-128 calls Kernel.fatal on the same inputs; fval.ml:148-158 adds check_representability for Single, absent in Rocq."
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "FvalLattice.v:225-263 search a list and skip NaN hints; fc_float.ml:108-120 use Datatype.Float.Set.find_first_opt / find_last_opt."
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:42-43 defines the six relations; float_interval.ml:516-527 matches Rle, Rge, Rlt, Rgt, Req, Rneq."
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:38-44 read; the match is as stated."
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:376-379 read."
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:313-350 ranks NaN lowest, then -inf, negative finites, -0, +0, positive finites, +inf. Upstream's bit-pattern total_compare (floating_point.c:115-133) instead puts a sign-clear NaN above +inf; Rocq has one NaN only."
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "B754_nan takes no argument (FvalFloat.v:204-205), and gamma FNaN x is flt_is_nan x = true (FvalSpec.v:40)."
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "A search of rocq/*.v for Definition/Fixpoint names containing gamma found FvalSpec.v:38, FvalCompCertBridge.v:32 and :35 only (the bridge ones are gamma composed with Binary.B2BSN); in_z_ranges is FvalBits.v:126. inject_bottom_spec also characterises when Bottom is returned; the claim says 'such as', so it stands."
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:79-80 and the top_sound statement read."
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:82-84 and top_finite_sound read."
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "Read is_finite_sound (FvalSpec.v:412-418), is_infinite_sound (458-464), is_not_nan_sound (495-500), is_negative_sound (508-514) and forward_comp_sound (FvalBackward.v:458-465); each has `Unknown => Logic.True`."
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "wf_nonempty is a Lemma at FvalSpec.v:46-48 and does not appear in Extract.v:19-50."
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "The four statements are iff with the stated right-hand sides."
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:69-71: `if flt_is_nan x then FNaN`."
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:32-36 and FvalFloat.v:376-379 read."
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "wf has no clause on has_nan; Extract.v:371 maps binary_float to float for every precision."
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "All ten statements found at the cited lines."
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "join_wf, narrow_wf (on a Value), widen_wf with Hprec Hmax as arguments (FvalLattice.v:395-396)."
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "neg_wf and abs_wf carry 1 < prec < emax premises; the others take Hprec Hmax as arguments."
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:1308-1311 and 1325-1328 assume wf left and wf right only; the other five are at the cited lines."
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "FvalApi.v:254-255 and 274-275 dispatch over the four pairs; FvalExt.v:536-537 and 777-780 read."
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "FvalCast.v:571-583 builds FItv lo hi false with no order test; the premise is at 586-589. Upstream cast_int_to_float ends in FRange.inject min max (float_interval.ml:1119), which calls Kernel.fatal when F.compare b e > 0 (124-127)."
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "add_sound, narrow_sound and backward_add_sound (with wf result at FvalBackward.v:1907) read; no statement in the sources speaks of callers of the extracted code."
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "Each named statement read; none has a wf premise (cast_int_to_float_sound has no abstract input)."
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "FvalBits.v:428-431 (premise wf v) states min_int <= fst <= snd <= max_int for every pair; disjointness is the separate theorem at 469-470 (and 712-713)."
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "FvalCast.v:685-687 read; the only premise is the equation on the result."
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "FvalApi.v:29-30 types nan at Double; nan_sound is an iff with flt_is_nan."
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "Statements read; premises 1 < prec and prec < emax."
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "singleton_sound is an iff y = x."
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "inject_wf, inject_sound and inject_bottom_spec read."
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "Statements read."
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "is_included_sound and is_included_complete read; together they give the stated iff for wf inputs."
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "A case-insensitive search of rocq/*.v for 'least' found only the comment FvalLattice.v:66 'Join (least upper bound)'; no theorem states it."
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "narrow_sound and narrow_complete read; together an exact meet on wf inputs."
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "widen_sound has wf premises only; no termination or stabilisation statement found."
+    },
+    {
+      "id": "C46",
+      "verdict": "imprecise",
+      "note": "Right for is_finite, is_infinite and is_not_nan (False branch is the negation of the True property), and is_not_nan_sound has no premise. For is_negative the False branch is 'non-NaN and sign clear' (FvalSpec.v:512), which is stronger than the negation of the True branch (it also excludes NaN); C47 states this correctly.",
+      "evidence": [
+        "fval-verified/rocq/FvalSpec.v:511-512"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:134-142 and 508-514 read; -0 and -inf have the sign bit set, +0 does not."
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:535-635 read; contains_non_zero_sound uses the NaN as a witness when the nan flag is set."
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "neg_sound / abs_sound read with 1 < prec < emax premises; FvalApi.neg is typed at Double, FvalApi.abs takes p."
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "floor..round soundness is stated against the stage's flt_floor..flt_round."
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "sqrt_sound is against flt_sqrt mode_NE."
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "The four soundness statements use mode_NE only."
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:458-465 read; FvalApi.v:153-155 types forward_comp at Double."
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "flt_rel_eval (FvalFloat.v:816-838) returns true on an unordered pair only for Ne; Bcompare gives Eq on two zeros."
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:1003-1007 and 1020-1024 read; only the left operand is returned."
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "backward_is_nan_sound (FvalBackward.v:1096-1099) has no wf premise; the other two assume wf v; FvalApi.backward_is_nan is typed at Double."
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:1906-1912 and 1932-1938 read."
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "FvalApi.v:239-272 read; forward_cast_sound has no wf premise."
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "FvalApi.v:284-286 read."
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "FvalCast.v:585-603 read."
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "FvalCast.v:710-718 read."
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "FvalExt.v:21-24 read; the premises also include 1 < prec < emax."
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "FvalExt.v:75-140 read; the spec theorems speak of bounds only, and the FNaN cases hold by computation."
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "The audited FvalExt theorems (Extract.v:148-159) are point equations, finite_gt / finite_lt and adjacency, all with a finite or specific argument; none takes a NaN."
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "FvalExt.v:471-505 and 536-557 read; all five are audited at Extract.v:160-164."
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "FvalExt.v:777-820 read."
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "FvalBits.v:507-510 and 750-753 read."
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:24-28 and FvalApi.v:50-51 read."
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "A search of rocq/*.v for those keywords found only the word in the comment Extract.v:11 (verify.sh also mentions them; it is not a .v file)."
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "Extract.v:14-15 read."
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "Extract.v:34-39 and 105-124 audit them; none is in the Extraction list."
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "FvalCompCertBridge.v:32-36 and the theorem list 536-1155 read."
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "FvalCompCertBridge.v:592-598 and 692-707 use FvalArith.neg and FvalBackward.forward_comp at prec_of Single."
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "FvalCompCertBridge.v:865-913 read."
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "Extract.v:128 says 10 over 12 entries (129-140); 185 says 48 over 54 entries (186-239); the bridge header 7-19 sums 14+6+4+8+16 = 48; the six more are FvalCompCertBridge.v:1087-1155 (four bit, two subdivide)."
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "FvalLattice.v:8-17 against float_interval.ml:297-303."
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "FvalLattice.v:68-75 against float_interval.ml:305-311."
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "For wf inputs max lo <= min hi is equivalent to b2 <= e1 && b1 <= e2."
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "Each predicate compared with float_interval.ml:350-443 (is_finite 428-435, is_infinite 421-426, is_negative 437-443, is_singleton 399-401)."
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "Compared on [-0,-0], [-1,-0], [-0,+0], [+0,1]; same answers for wf inputs."
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:1049-1087 against float_interval.ml:445-478. For Single and Double the dropped test changes nothing: narrow of top_finite with a singleton infinity is already Bottom."
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:276-315 against float_interval.ml:498-534."
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "FvalExt.v:59-73 against float_interval.ml:480-492; Extract.v:266-268 maps comparison to 0 / -1 / 1."
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:507-532 against float_interval.ml:130-134 and 538-573; round_to_precision acts only for Single (fc_float.ml:43-48). For single-representable bounds the rounding is the identity, so a difference needs a Single interval holding non-representable doubles."
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:518-521 and 534-537 against float_interval.ml:551-560 and 576-583; is_exact holds for Single and Double (fc_float.ml:39-41)."
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "Right at the level of the finite function. The Ne finite case is reached only through backward_comp_with_nan (left_true Ne, left_false Eq), which returns v1 unchanged when v2 contains NaN (FvalBackward.v:577; float_interval.ml:621-622), so the ignored flag is always false there. With the flag false, flt_ieee_eqb b2 e2 and upstream's is_a_zero / is_singleton lead to the same backward_lt / backward_gt calls (checked [-0,+0], [-0,-0], [+0,+0], a non-zero singleton). No behaviour difference found through the exported functions."
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "float_interval.ml:101-109 replace the wrong-signed zero first; Fc_float.next_float maps -0 to 0. (fc_float.ml:92-97); FvalFloat.v:994-1018 read."
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "FvalArith.v:60-102 and 200-223 against float_interval.ml:659-681; abs compared on [-0,-0], [-1,-0], [-0,+0], [+0,1], [-inf,-inf]: same results."
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "FvalArith.v:285-296 against float_interval.ml:850-860; upstream uses IEEE tests (lt_ieee, ge_ieee) that agree with the Rocq total-order tests on -0 and +0."
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "Definitions read; no theorem in the sources relates the Rocq add, mul, div to the upstream algorithm."
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "FvalArith.v:626-628 and float_interval.ml:746-747."
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "FvalCast.v:11-31 and float_interval.ml:1081-1085 (rounds both bounds with Near to dst, ignores src)."
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "FvalCast.v:199-214 against float_interval.ml:130-134 and 1088-1093."
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "FvalCast.v:216-245 against float_interval.ml:1094-1102; NegativeWitnesses.v:155-243 read."
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "FvalBackward.v:1223-1280 against float_interval.ml:773-817: upstream backward_add (809-812) returns left', right' without narrowing; NegativeWitnesses.v:407-571 read."
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "Statement read as worded. The open point is decidable from upstream: float_compare_total (floating_point.c:115-133) orders by bit pattern, so a NaN with the sign bit set compares below -inf and Cmp.le b e holds, after which FRange.inject reaches Kernel.fatal; a NaN with the sign bit clear compares above +inf and the branch gives Bottom. Which NaN (-inf) - (-inf) yields is up to the hardware; diff_report.json records the Kernel.fatal abort with '-nan .. inf'. The Rocq order has one NaN below everything, which corresponds to the sign-set case. Decided by reading, not executed."
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "FvalCast.v:571-583; fc_float.ml:54-56 runs Z.to_float under the rounding mode, then of_float rounds to Single; NegativeWitnesses.v:582-662 read."
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "FvalBits.v:68-122 against float_interval.ml:248-251 and 1124-1156 (split_by_sign uses the total order in both)."
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "FvalExt.v:575-621 and 818-820 against float_interval.ml:1168-1227. The two midpoints also differ on ordinary inputs (finding F1)."
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "Holds by reading: Double [1e308, 1.5e308]: upstream avg gives +inf, so midpoint = smid = +inf, the pair becomes (+inf, e) and `Cmp.le e midpoint` raises Can_not_subdiv; Rocq computes b +DN ((e -DN b) /DN 2) = 1.25e308 and returns two pieces. The mirrored negative input raises upstream too."
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "Holds by reading: Double widen of [0,0] into [0, max_fin] with no hint: upstream widen_up keeps max_float (fc_float.ml:111), Rocq widen_up_bound gives +inf since max_fin < max_fin is false (FvalLattice.v:339-340)."
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "The open point is decidable from upstream: round_to_single_precision is the stub round_to_single (floating_point.ml:27), a double-to-float conversion (floating_point.c:87, 95) run under the mode set by with_rounding_mode (fc_float.ml:18-30, 43-48). DBL_MAX rounded upward to binary32 overflows to +inf, -DBL_MAX downward to -inf, so upstream's Single default is +/-inf, while Rocq gives +/-FLT_MAX for a bound strictly inside. Example: Single widen of [0,0] into [0,1], no hint: upstream [0, +inf], Rocq [0, 3.4028235e38]. Decided by reading, not executed."
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "FvalLattice.v:343-361 against float_interval.ml:315-324."
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "FvalExt.v:156-164 call flt_next / flt_prev, which return NaN on NaN (FvalFloat.v:994-1004); fval.ml:99-101 raise Invalid_NaN; fval.mli:42-48 restrict to non-NaN."
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "FvalSpec.v:69-77 against float_interval.ml:213-217 (singleton x = FRange.inject x x) and fval.ml:148-158."
+    },
+    {
+      "id": "C106",
+      "verdict": "imprecise",
+      "note": "The Rocq cases are right (FvalCast.v:654, 664, 668), but upstream `range` does test the order: range = inject_range (ival.ml:770), inject_range = inject_top (240), and inject_top returns bottom when min > max (216-218). So the a > b case gives Bottom on both sides. The remaining cases (size <= 0, the orderings marked assert false) are reachable only with size <= 0 or a non-wf argument, since truncation is monotone on wf bounds.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:216-218",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:240",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:770",
+        "fval-verified/rocq/FvalCast.v:664"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "Extract.v:389-417 read; no .v file names Float_shim. float_shim.ml itself was not read (outside the listed sources)."
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "Extract.v:371-376 read."
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:313-316 is a comment; Extract.v:398 realizes flt_total_compare by Float_shim.f_total_compare; no theorem names the shim."
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "Extract.v:248-268, 315, 333, 348 read (Pos.div2 is also clamped, line 322)."
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "Extract.v:420-423 read; FvalBits.v:15-28 encode NaN through BSN2B with payload 2^22 / 2^51 and sign false."
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "Extract.v:385-387 and 409-414; FvalFloat.v:1339 `IRM_Round => if Z.leb d (2 * r) then q + 1 else q` on the magnitude."
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "A search of rocq/*.v for Zfloor, Zceil, Znearest, Ztrunc and for *spec, *correct, *B2R, *real lemmas on these names found nothing. Besides monotonicity there are structural lemmas (NaN, sign, infinity and zero preservation, negation symmetry: FvalFloat.v:1421-1454, 1591), none about real-valued rounding."
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "The cited statements use mode_NE; neg, abs and floor..round take no mode; float_interval.ml:734 uses Near for exact precisions."
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "FvalApi.v:22-23, 53-107, 153-155, 181-184, 299-308 read."
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "FvalFloat.v:8-10 and FvalApi.v:14-20 read."
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "Extract.v:88-102 lists no inclusion statement for the backward operators; the soundness statements keep the satisfying x only."
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "Unknown => Logic.True in the truth statements; no least-join or termination statement found by search."
+    },
+    {
+      "id": "C119",
+      "verdict": "imprecise",
+      "note": "Right for the backward_cast d2s, backward_add and backward_sub refutations (operators quantified, *_flocq instantiating with flt_conv / flt_sub). Overstated as a description of all of them: refute_buggy_double_round_int_to_single quantifies no operator; it is stated on buggy_cast_int_to_float_single, fixed to flt_of_Z and flt_conv.",
+      "evidence": [
+        "fval-verified/rocq/NegativeWitnesses.v:584-589",
+        "fval-verified/rocq/NegativeWitnesses.v:637-638"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "subdivide splits at different points than upstream, on ordinary inputs and on overflow. Double [1, 1+3*2^-52]: upstream averages with round-to-nearest (2+3*2^-52 rounds to 2+4*2^-52) and returns [1, 1+2^-51] and [1+3*2^-52, 1+3*2^-52]; Rocq rounds down and returns [1, 1+2^-52] and [1+2^-51, 1+3*2^-52]. Double [1e308, 1.5e308]: upstream raises Can_not_subdiv, Rocq returns two pieces. The FvalExt comment says the function matches upstream while naming the different midpoint formula, and the differential probe does not test subdivide. Decided by reading, not executed.",
+      "evidence": [
+        "fval-verified/rocq/FvalExt.v:567-572",
+        "fval-verified/rocq/FvalExt.v:584-592",
+        "fval-verified/rocq/FvalExt.v:612-620",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:1168-1172",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:1185-1190",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:1213-1222"
+      ],
+      "claims": [
+        "C99",
+        "C100"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "Double widening without a hint: a bound equal to +/-max_fin widens to +/-inf in Rocq and stays +/-max_float upstream. Example: widen of [0,0] into [0, max_fin]: upstream [0, max_fin], Rocq [0, +inf]. The README and diff_report.json record only aggregate widen counts (702 equal, 56 tighter in Rocq, 26 tighter upstream), not this case.",
+      "evidence": [
+        "fval-verified/rocq/FvalLattice.v:332-341",
+        "upstream:src/kernel/services/abstract_interp/fc_float.ml:108-113",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:315-321",
+        "fval-verified/README.md:79",
+        "fval-verified/diff/diff_report.json:1"
+      ],
+      "claims": [
+        "C101"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "Single widening without a hint: upstream rounds DBL_MAX upward to binary32, which gives +inf (and -inf downward), so its default is +/-inf; Rocq (FvalApi.widen at Single and widen_hints_single) uses +/-FLT_MAX for a bound strictly inside. Example: widen of [0,0] into [0,1]: upstream [0, +inf], Rocq [0, 3.4028235e38]. The stage records the hint rounding choice and aggregate widen counts, not this default. Decided by reading, not executed.",
+      "evidence": [
+        "fval-verified/rocq/FvalLattice.v:332-341",
+        "fval-verified/rocq/FvalExt.v:370-374",
+        "upstream:src/kernel/services/abstract_interp/fc_float.ml:18-30",
+        "upstream:src/kernel/services/abstract_interp/fc_float.ml:43-48",
+        "upstream:src/kernel/services/abstract_interp/fc_float.ml:108-113",
+        "upstream:src/lib/floating_point/floating_point.ml:27",
+        "upstream:src/lib/floating_point/floating_point.c:87",
+        "upstream:src/lib/floating_point/floating_point.c:95"
+      ],
+      "claims": [
+        "C102"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "fidelity",
+      "summary": "On inputs outside upstream's accepted domain, upstream aborts or raises while the Rocq functions return a value: inject (Bottom) and singleton of NaN (FNaN) where FRange.inject calls Kernel.fatal; cast_int_to_float with lo > hi (an FItv with lo > hi, not wf) where FRange.inject calls Kernel.fatal; no representability check at Single where Fval.inject calls Kernel.fatal; widen of FItv with FNaN (FItv lo1 hi1 true) and of non-included arguments where upstream has assert false / assert; next_float_frama / prev_float_frama of NaN (NaN) where Fval.F raises Invalid_NaN. No stage file records these.",
+      "evidence": [
+        "fval-verified/rocq/FvalSpec.v:69-77",
+        "fval-verified/rocq/FvalCast.v:571-583",
+        "fval-verified/rocq/FvalLattice.v:343-361",
+        "fval-verified/rocq/FvalExt.v:156-164",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:124-128",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:215-217",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:315-324",
+        "upstream:src/kernel/services/abstract_interp/float_interval.ml:1106-1119",
+        "upstream:src/kernel/services/abstract_interp/fval.ml:99-101",
+        "upstream:src/kernel/services/abstract_interp/fval.ml:148-158",
+        "upstream:src/kernel/services/abstract_interp/fval.mli:42-48"
+      ],
+      "claims": [
+        "C11",
+        "C32",
+        "C103",
+        "C104",
+        "C105"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "spec_gap",
+      "summary": "No statement constrains precision: every truth-valued statement accepts Unknown, the backward operators are only required to keep the satisfying x (returning the input or top satisfies them), no statement says join is least, and none says widening terminates. Precision is checked only empirically by the differential probe.",
+      "evidence": [
+        "fval-verified/rocq/FvalSpec.v:412-418",
+        "fval-verified/rocq/FvalBackward.v:458-465",
+        "fval-verified/rocq/FvalBackward.v:1003-1007",
+        "fval-verified/rocq/FvalLattice.v:88-91",
+        "fval-verified/rocq/FvalLattice.v:420-422",
+        "fval-verified/rocq/Extract.v:88-102"
+      ],
+      "claims": [
+        "C21",
+        "C117",
+        "C118"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "next_float_frama / prev_float_frama on a NaN argument: no audited theorem covers this case.",
+      "evidence": [
+        "fval-verified/rocq/FvalExt.v:156-164",
+        "fval-verified/rocq/Extract.v:148-159"
+      ],
+      "claims": [
+        "C64"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "spec_gap",
+      "summary": "flt_floor, flt_ceil, flt_trunc and flt_round are related to no real-valued rounding; floor..round soundness is stated against these definitions, which extraction replaces with Float_shim functions.",
+      "evidence": [
+        "fval-verified/rocq/FvalFloat.v:1331-1372",
+        "fval-verified/rocq/FvalFloat.v:1738-1752",
+        "fval-verified/rocq/Extract.v:409-414"
+      ],
+      "claims": [
+        "C50",
+        "C112",
+        "C113"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "spec_gap",
+      "summary": "The extracted flt_* primitives (constants, tests, comparisons, next/prev, arithmetic, conversions, rounding to integral, truncation) are realized by Float_shim functions, and no statement in the .v sources relates those realizations to the Rocq definitions the theorems are about.",
+      "evidence": [
+        "fval-verified/rocq/Extract.v:389-417",
+        "fval-verified/rocq/FvalFloat.v:313-316"
+      ],
+      "claims": [
+        "C107",
+        "C109"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "digest_error",
+      "summary": "C106 says upstream calls `range` without an order test; range is inject_range, which is inject_top, which returns bottom when min > max, as the Rocq `if Z.leb a b ... else Bottom` does.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:216-218",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:240",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:770",
+        "fval-verified/rocq/FvalCast.v:664"
+      ],
+      "claims": [
+        "C106"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "digest_error",
+      "summary": "C9 pairs the Rocq cast_float_to_int with Ival.cast_float_to_int_non_nan and says upstream takes an Ival.t; that function takes a pair of float bounds, and the Ival.t wrapper is Ival.cast_float_to_int, whose NaN case the Rocq function also has and which the differential probe uses.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/ival.ml:766",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:794-799",
+        "fval-verified/diff/diff_probe.ml:412-414"
+      ],
+      "claims": [
+        "C9"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 119,
+    "by_verdict": {
+      "upheld": 114,
+      "refuted": 0,
+      "imprecise": 5,
+      "unverifiable": 0
+    },
+    "findings": 10,
+    "findings_by_kind": {
+      "spec_gap": 4,
+      "vacuity": 0,
+      "fidelity": 4,
+      "limitation": 0,
+      "digest_error": 2
+    }
+  }
+}
