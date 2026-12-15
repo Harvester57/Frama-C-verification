@@ -282,6 +282,2217 @@ the prefix of the inner root, which 536f0e14949e and ba5d103d8bae break. Or pt_c
 the exported operations.
 """
 
+[[followup]]
+id = "model-proj-size-top-is-not-pinned"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LocationsSpec.proj_size"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["681162c9f340"]
+what = """
+proj_size (LocationsSpec.v:1190-1194) maps an STop location size to the access size 0, as upstream
+Locations.project_size; the mutant maps it to 1 and builds with every proof unchanged, because every
+statement about the operations that call it (loc_valid_part_sound, loc_valid_part_ext_sound,
+loc_enumerate_valid_bits_sound, loc_enumerate_valid_bits_ext_sound; SPEC_DIGEST C59, C63, C66, C67) uses
+possibly_valid at `proj_size (loc_size l)` and so moves with it. With size 1 these operations drop
+offsets that are valid for an empty access: for a location of size STop with offsets {0} on a VEmpty
+base, loc_valid_part keeps offset 0 in the original and nothing in the mutant.
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a statement that loc_valid_part (and loc_enumerate_valid_bits, with their ext
+versions) of a location of size STop keeps every offset that is possibly_valid for an access of size 0,
+written with the literal 0 rather than proj_size, or an audited equation proj_size STop = 0.
+"""
+
+[[followup]]
+id = "model-lm-remove-base-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapParam.lm_remove_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["8fcca8dc4ba3"]
+what = """
+lm_remove_base_step (LmapParam.v:317-321) is reached by the exported api_lm_remove_base_step and
+api_lmb_top_bot_remove_base, but no statement names it or them (SPEC_DIGEST C102, C107; review finding
+F1). Its body replaced by the identity on the state builds with every proof unchanged; on st = LMMap m
+with m_remove m <> m, the mutant keeps the removed base's old contents instead of its default.
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a soundness statement for lm_remove_base_step conditional on a caller-supplied law
+of m_remove (a state agreeing outside the base, with the default contents at the base, stays in the
+concretisation), in the shape of lm_add_base_step_sound. Or lm_remove_base_step leaves the code that the
+exported operations reach.
+"""
+
+[[followup]]
+id = "model-lm-filter-base-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapParam.lm_filter_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["22d816ffa3eb"]
+what = """
+lm_filter_base_step (LmapParam.v:324-331) is reached by the exported api_lm_filter_base_step and
+api_lmb_top_bot_filter_base, but no statement names it or them (SPEC_DIGEST C102, C107; review finding
+F1). Its body replaced by the identity on the state builds with every proof unchanged; on st = LMMap m
+with m_filter m <> m, the mutant keeps the dropped bases' old contents instead of their defaults.
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a soundness statement for lm_filter_base_step conditional on a caller-supplied law
+of m_filter, in the shape of lm_add_base_step_sound. Or lm_filter_base_step leaves the code that the
+exported operations reach.
+"""
+
+[[followup]]
+id = "model-lm-finalize-binding-true-is-not-stated"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapParam.lm_finalize_binding"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["16a37c629d7f"]
+what = """
+lm_finalize_binding (LmapParam.v:404-405) is exported through api_lm_finalize_binding; its only statement
+is the closed example fixed_lmap_paste_offsetmap_oob_bottom (had_nb = false gives LMBottom; SPEC_DIGEST
+C102, review finding F1). Its body replaced by LMBottom builds with every proof unchanged:
+lm_finalize_binding true m gives LMBottom instead of LMMap m, so a paste that wrote a base would make the
+state unreachable.
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance `lm_finalize_binding true m = LMMap m`, or a soundness statement for the paste
+driver that ends with lm_finalize_binding. Or lm_finalize_binding leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-lm-paste-offsetmap-step-size-zero-is-not-stated"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapParam.lm_paste_offsetmap_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["b0985691a2bc"]
+what = """
+lm_paste_offsetmap_step (LmapParam.v:385-401) is exported through api_lm_paste_offsetmap_step; its
+statements lm_paste_offsetmap_step_sound and lm_paste_offsetmap_step_oob_preserves_bottom both assume 0 <
+size (SPEC_DIGEST C101), so the zero-size branch has none (review finding F8, C136). Removing the `size
+<=? 0` guard builds with every proof unchanged: with size 0, base_om = Value om, a slice paste that is
+Bottom and had_nb = false, the mutant returns (false, LMKeep) instead of (true, LMKeep), and the paste
+then ends in LMBottom, which upstream (had_non_bottom set for every Value base) does not give.
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a statement of the zero-size step (size <= 0 gives (true, LMKeep), or at least
+had_nb = true for a Value base), or lm_paste_offsetmap_step_sound without the premise 0 < size. Or
+lm_paste_offsetmap_step leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-lmb-top-bot-add-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapBitwiseExt.lmb_top_bot_add_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["a04a54cd7388"]
+what = """
+lmb_top_bot_add_base (LmapBitwiseExt.v:327) is exported through api_lmb_top_bot_add_base, but no
+statement names it or the wrapper (SPEC_DIGEST C107, review finding F1). Its body replaced by the
+identity on the state (a04a54cd7388) builds with every proof unchanged: on an LMMap state where the
+per-map operation changes the map, the added base keeps its previous contents instead of the given ones
+(compare lmb_add_base_sound, C79).
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a soundness statement for lmb_top_bot_add_base conditional on a caller-supplied law
+of the per-map operation, in the shape of lmb_top_bot_join_sound. Or lmb_top_bot_add_base leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "model-lmb-top-bot-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapBitwiseExt.lmb_top_bot_filter_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["5a4580d04e3e"]
+what = """
+lmb_top_bot_filter_base (LmapBitwiseExt.v:339) is exported through api_lmb_top_bot_filter_base, but no
+statement names it or the wrapper (SPEC_DIGEST C107, review finding F1). Its body replaced by the
+identity on the state (5a4580d04e3e) builds with every proof unchanged: on an LMMap state where the
+per-map operation changes the map, the filtered-out bases keep their old contents instead of their
+defaults (compare lmb_filter_base_sound, C79).
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a soundness statement for lmb_top_bot_filter_base conditional on a caller-supplied
+law of the per-map operation, in the shape of lmb_top_bot_join_sound. Or lmb_top_bot_filter_base leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "model-lmb-top-bot-remove-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapBitwiseExt.lmb_top_bot_remove_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["4744fb8fdd4f"]
+what = """
+lmb_top_bot_remove_base (LmapBitwiseExt.v:335) is exported through api_lmb_top_bot_remove_base, but no
+statement names it or the wrapper (SPEC_DIGEST C107, review finding F1). Its body replaced by the
+identity on the state (4744fb8fdd4f) builds with every proof unchanged: on an LMMap state where the
+per-map operation changes the map, the removed base keeps its old contents instead of its default
+(compare lmb_remove_base_sound, C79).
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a soundness statement for lmb_top_bot_remove_base conditional on a caller-supplied
+law of the per-map operation, in the shape of lmb_top_bot_join_sound. Or lmb_top_bot_remove_base leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "model-lmb-top-bot-map-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapBitwiseExt.lmb_top_bot_map"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["b1f1b1b55a80"]
+what = """
+lmb_top_bot_map (LmapBitwiseExt.v:343) is exported through api_lmb_top_bot_map, but no statement names it
+or the wrapper (SPEC_DIGEST C107, review finding F1). Its body replaced by the identity on the state
+(b1f1b1b55a80) builds with every proof unchanged: on an LMMap state where the per-map operation changes
+the map, every base keeps its old values instead of their images (compare lmb_map_sound, C79).
+"""
+closes_when = """
+A statement of model-verified fails on the mutant and the mutation run of model-verified reports it
+killed: for instance a soundness statement for lmb_top_bot_map conditional on a caller-supplied law of
+the per-map operation, in the shape of lmb_top_bot_join_sound. Or lmb_top_bot_map leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-lmb-top-bot-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapBitwiseExt.lmb_top_bot_is_bottom"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["66c4fd4e7bd1", "3d890476c21d"]
+what = """
+lmb_top_bot_is_bottom (LmapBitwiseExt.v:302-303) is exported through api_lmb_top_bot_is_bottom and is
+defined as lm_is_bottom, which has an exact specification, but no statement names it (SPEC_DIGEST C107,
+review finding F10). Its body replaced by true (66c4fd4e7bd1) or false (3d890476c21d) builds with every
+proof unchanged: LMTop is reported bottom, or LMBottom reachable.
+"""
+closes_when = """
+A statement of model-verified fails on both mutants and the mutation run of model-verified reports them
+killed: for instance `lmb_top_bot_is_bottom st = true <-> st = LMBottom`, the specification of
+lm_is_bottom restated over the alias. Or lmb_top_bot_is_bottom leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-lmb-top-bot-is-empty-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "LmapBitwiseExt.lmb_top_bot_is_empty"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["9d02c671d9c0", "d9a4e373f9f6"]
+what = """
+lmb_top_bot_is_empty (LmapBitwiseExt.v:305-306) is exported through api_lmb_top_bot_is_empty and is
+defined as lm_is_empty_map, which has an exact specification, but no statement names it (SPEC_DIGEST
+C107, review finding F10). Its body replaced by true (9d02c671d9c0) or false (d9a4e373f9f6) builds with
+every proof unchanged: LMTop is reported empty, or an empty map non-empty.
+"""
+closes_when = """
+A statement of model-verified fails on both mutants and the mutation run of model-verified reports them
+killed: for instance the specification of lm_is_empty_map restated over lmb_top_bot_is_empty. Or
+lmb_top_bot_is_empty leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-exported-ops-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_exported_ops"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["7e67e4ef1e54"]
+what = """
+api_exported_ops (ModelApi.v:443) is exported and is checked against the extracted signature by the host
+only (verify.sh, tests/test_model_verified.py, diff_probe.ml); no Rocq statement names it (SPEC_DIGEST
+C83, review finding F1). The constant changed to 167 builds with every proof unchanged.
+"""
+closes_when = """
+A check that the mutation run executes fails on the mutant and the run reports it killed: for instance a
+Rocq statement `api_exported_ops = 166` tied to the export list, or the mutation run counting the host
+signature check. Or api_exported_ops leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_top"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["fbf53ac17f08"]
+what = """
+api_z_top (ModelApi.v:37) is exported (Extract.v) and wraps MemoryZone.z_top, but no statement names it;
+z_top_wf and z_top_full (SPEC_DIGEST C42) speak of MemoryZone.z_top only. So the mutated body
+(fbf53ac17f08) builds with every proof unchanged. The mutant returns ZMap [], the empty zone, in place of
+the zone of every bit.
+"""
+closes_when = """
+A statement of model-verified that names api_z_top fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_top_full (every bit of every base b >= 0 is in the
+zone), stated over api_z_top as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_z_top leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_is_bottom"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["bb0943ee0225", "7a5f91db9790"]
+what = """
+api_z_is_bottom (ModelApi.v:38) is exported (Extract.v) and wraps MemoryZone.z_is_bottom, but no
+statement names it; z_is_bottom_sound and z_is_bottom_complete (SPEC_DIGEST C42) speak of
+MemoryZone.z_is_bottom only. So the mutated body (bb0943ee0225, 7a5f91db9790) builds with every proof
+unchanged. The constant true reports a zone with bits as empty; the constant false reports ZMap [] as
+non-empty.
+"""
+closes_when = """
+A statement of model-verified that names api_z_is_bottom fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance z_is_bottom_sound and z_is_bottom_complete, stated over
+api_z_is_bottom as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_is_bottom
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-is-top-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_is_top"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["3b9bea496bf0"]
+what = """
+api_z_is_top (ModelApi.v:39) is exported (Extract.v) and wraps MemoryZone.z_is_top, but no statement
+names it; z_is_top_sound (SPEC_DIGEST C42) speak of MemoryZone.z_is_top only. So the mutated body
+(3b9bea496bf0) builds with every proof unchanged. The constant true reports every zone, ZMap [] included,
+as the full zone.
+"""
+closes_when = """
+A statement of model-verified that names api_z_is_top fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_is_top_sound (a true answer gives every bit of every
+base b >= 0), stated over api_z_is_top as the api_*_sound re-exports of ModelApi.v state other wrappers.
+Or api_z_is_top leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-inject-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_inject"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["e92a6c4147e6"]
+what = """
+api_z_inject (ModelApi.v:40) is exported (Extract.v) and wraps MemoryZone.z_inject, but no statement
+names it; z_inject_iff (SPEC_DIGEST C43) speak of MemoryZone.z_inject only. So the mutated body
+(e92a6c4147e6) builds with every proof unchanged. The mutant returns the empty zone for every injection.
+"""
+closes_when = """
+A statement of model-verified that names api_z_inject fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_inject_iff, stated over api_z_inject as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_z_inject leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-add-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_add"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["45dbd5d3cdcd", "876a589c56af"]
+what = """
+api_z_add (ModelApi.v:41) is exported (Extract.v) and wraps MemoryZone.z_add, but no statement names it;
+z_add_map_iff and z_add_sound (SPEC_DIGEST C43) speak of MemoryZone.z_add only. So the mutated body
+(45dbd5d3cdcd, 876a589c56af) builds with every proof unchanged. The mutants return ZMap [] (45dbd5d3cdcd)
+or the zone unchanged (876a589c56af); both miss the added bits.
+"""
+closes_when = """
+A statement of model-verified that names api_z_add fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance z_add_sound (the added bits and the old ones are in the
+result), stated over api_z_add as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_z_add leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-find-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_find"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["d19f8fa738d7"]
+what = """
+api_z_find (ModelApi.v:43) is exported (Extract.v) and wraps MemoryZone.z_find, but no statement names
+it; z_find_map_iff and z_find_sound (SPEC_DIGEST C43) speak of MemoryZone.z_find only. So the mutated
+body (d19f8fa738d7) builds with every proof unchanged. The mutant answers IItvBot, no bit, for every
+base.
+"""
+closes_when = """
+A statement of model-verified that names api_z_find fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_find_sound, stated over api_z_find as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_z_find leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-mem-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_mem_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["aa3308733810", "68986b77318a"]
+what = """
+api_z_mem_base (ModelApi.v:44) is exported (Extract.v) and wraps MemoryZone.z_mem_base, but no statement
+names it; z_mem_base_map_iff, z_mem_base_top_iff and z_mem_base_sound (SPEC_DIGEST C43) speak of
+MemoryZone.z_mem_base only. So the mutated body (aa3308733810, 68986b77318a) builds with every proof
+unchanged. The constants true and false give wrong exact answers (a base absent from ZMap [] reported
+present; a present base reported absent).
+"""
+closes_when = """
+A statement of model-verified that names api_z_mem_base fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance z_mem_base_map_iff, stated over api_z_mem_base as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_mem_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-z-get-bases-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_get_bases"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["b447ca1e617c"]
+what = """
+api_z_get_bases (ModelApi.v:45) is exported (Extract.v) and wraps MemoryZone.z_get_bases, but no
+statement names it; z_get_bases_sound (SPEC_DIGEST C43) speak of MemoryZone.z_get_bases only. So the
+mutated body (b447ca1e617c) builds with every proof unchanged. The mutant answers the empty base set
+BSFin [] for every zone.
+"""
+closes_when = """
+A statement of model-verified that names api_z_get_bases fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_get_bases_sound, stated over api_z_get_bases as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_get_bases leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-z-of-bases-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_of_bases"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["650cad06e10e"]
+what = """
+api_z_of_bases (ModelApi.v:46) is exported (Extract.v) and wraps MemoryZone.z_of_bases, but no statement
+names it; z_of_bases_iff, z_of_bases_covering and z_of_bases_precise (SPEC_DIGEST C44) speak of
+MemoryZone.z_of_bases only. So the mutated body (650cad06e10e) builds with every proof unchanged. The
+mutant returns the empty zone for every base list.
+"""
+closes_when = """
+A statement of model-verified that names api_z_of_bases fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_of_bases_iff, stated over api_z_of_bases as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_of_bases leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-z-narrow-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_narrow"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["a4f070ff2fd6"]
+what = """
+api_z_narrow (ModelApi.v:50) is exported (Extract.v) and wraps MemoryZone.z_narrow, but no statement
+names it; z_narrow_wf and z_narrow_sound (SPEC_DIGEST C45) speak of MemoryZone.z_narrow only. So the
+mutated body (a4f070ff2fd6) builds with every proof unchanged. The mutant returns the empty zone,
+dropping the bits common to both arguments.
+"""
+closes_when = """
+A statement of model-verified that names api_z_narrow fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance z_narrow_sound (a bit of both zones is in the result),
+stated over api_z_narrow as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_z_narrow leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-diff-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_diff"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["bec8949ee1b1", "b09ce7b1b8f7"]
+what = """
+api_z_diff (ModelApi.v:51) is exported (Extract.v) and wraps MemoryZone.z_diff, but no statement names
+it; z_diff_sound and z_diff_reduce (SPEC_DIGEST C46) speak of MemoryZone.z_diff only. So the mutated body
+(bec8949ee1b1, b09ce7b1b8f7) builds with every proof unchanged. The mutants return ZMap [] (bec8949ee1b1)
+or z2 (b09ce7b1b8f7); both drop the bits of z1 outside z2.
+"""
+closes_when = """
+A statement of model-verified that names api_z_diff fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance z_diff_sound (a bit of z1 outside z2 is in the result),
+stated over api_z_diff as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_diff
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-intersects-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_intersects"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["852843bbab3d", "474f9277a496"]
+what = """
+api_z_intersects (ModelApi.v:52) is exported (Extract.v) and wraps MemoryZone.z_intersects, but no
+statement names it; z_intersects_sound and z_intersects_map_iff (SPEC_DIGEST C47) speak of
+MemoryZone.z_intersects only. So the mutated body (852843bbab3d, 474f9277a496) builds with every proof
+unchanged. The constant true reports disjoint zones as intersecting; the constant false reports zones
+with a common bit as disjoint.
+"""
+closes_when = """
+A statement of model-verified that names api_z_intersects fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance z_intersects_map_iff and z_intersects_sound, stated over
+api_z_intersects as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_intersects
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-z-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_z_filter_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["6b0c7d047ceb", "cb2250144d14"]
+what = """
+api_z_filter_base (ModelApi.v:57) is exported (Extract.v) and wraps MemoryZone.z_filter_base, but no
+statement names it; z_filter_base_sound, z_filter_base_reduce and the exact z_filter_base_fin_iff /
+z_filter_base_map_iff (SPEC_DIGEST C48) speak of MemoryZone.z_filter_base only. So the mutated body
+(6b0c7d047ceb, cb2250144d14) builds with every proof unchanged. The mutants return z unchanged
+(6b0c7d047ceb, keeping the dropped bases) or ZMap [] (cb2250144d14, dropping the kept ones).
+"""
+closes_when = """
+A statement of model-verified that names api_z_filter_base fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance z_filter_base_map_iff, stated over api_z_filter_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_z_filter_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-ab-add-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_ab_add"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["41134c10230e"]
+what = """
+api_ab_add (ModelApi.v:68) is exported (Extract.v) and wraps LocationsSpec.ab_add, but no statement names
+it; ab_add_keep and ab_add_new (SPEC_DIGEST C50) speak of LocationsSpec.ab_add only. So the mutated body
+(41134c10230e) builds with every proof unchanged. The mutant returns the address unchanged, without the
+added offsets.
+"""
+closes_when = """
+A statement of model-verified that names api_ab_add fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance ab_add_new (the added offsets are in the result), stated
+over api_ab_add as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_ab_add leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "model-api-ab-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_ab_filter_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["d109ea9576c4"]
+what = """
+api_ab_filter_base (ModelApi.v:70) is exported (Extract.v) and wraps LocationsSpec.ab_filter_base, but no
+statement names it; ab_filter_base_exact, ab_filter_base_sound and ab_filter_base_reduce (SPEC_DIGEST
+C51) speak of LocationsSpec.ab_filter_base only. So the mutated body (d109ea9576c4) builds with every
+proof unchanged. The mutant returns the address unchanged, keeping the bases that the filter drops.
+"""
+closes_when = """
+A statement of model-verified that names api_ab_filter_base fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance ab_filter_base_exact, stated over api_ab_filter_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_ab_filter_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-ab-cardinal-zero-or-one-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_ab_cardinal_zero_or_one"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["9b6ac03e2259"]
+what = """
+api_ab_cardinal_zero_or_one (ModelApi.v:72) is exported (Extract.v) and wraps
+LocationsSpec.ab_cardinal_zero_or_one, but no statement names it; ab_cardinal_zero_or_one_sound
+(SPEC_DIGEST C52) speak of LocationsSpec.ab_cardinal_zero_or_one only. So the mutated body (9b6ac03e2259)
+builds with every proof unchanged. The constant true claims a single non-weak target for every address,
+which would allow a strong update through an imprecise address.
+"""
+closes_when = """
+A statement of model-verified that names api_ab_cardinal_zero_or_one fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance ab_cardinal_zero_or_one_sound, stated over
+api_ab_cardinal_zero_or_one as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_ab_cardinal_zero_or_one leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-ab-intersects-false-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_ab_intersects"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["337839319b1f"]
+what = """
+api_ab_intersects (ModelApi.v:80) is exported (Extract.v) and wraps LocationsSpec.ab_intersects, but no
+statement names it; ab_intersects_sound (SPEC_DIGEST C55) speak of LocationsSpec.ab_intersects only. So
+the mutated body (337839319b1f) builds with every proof unchanged. The constant false reports addresses
+that share a base as disjoint.
+"""
+closes_when = """
+A statement of model-verified that names api_ab_intersects fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance ab_intersects_sound, stated over api_ab_intersects as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_ab_intersects leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-loc-cardinal-zero-or-one-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_cardinal_zero_or_one"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["ad6923ded246"]
+what = """
+api_loc_cardinal_zero_or_one (ModelApi.v:102) is exported (Extract.v) and wraps
+LocationsSpec.loc_cardinal_zero_or_one, but no statement names it; loc_cardinal_zero_or_one_sound
+(SPEC_DIGEST C60) speak of LocationsSpec.loc_cardinal_zero_or_one only. So the mutated body
+(ad6923ded246) builds with every proof unchanged. The constant true claims a single non-weak target for
+every location, which would allow a strong update through an imprecise location.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_cardinal_zero_or_one fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_cardinal_zero_or_one_sound, stated
+over api_loc_cardinal_zero_or_one as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_loc_cardinal_zero_or_one leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-cardinal-zero-or-one-ext-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_cardinal_zero_or_one_ext"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["4102b6e2625b"]
+what = """
+api_loc_cardinal_zero_or_one_ext (ModelApi.v:285) is exported (Extract.v) and wraps
+LocationsExt.loc_cardinal_zero_or_one_ext, but no statement names it; loc_cardinal_zero_or_one_ext_sound
+(SPEC_DIGEST C66) speak of LocationsExt.loc_cardinal_zero_or_one_ext only. So the mutated body
+(4102b6e2625b) builds with every proof unchanged. The constant true claims a single non-weak target for
+every location, which would allow a strong update through an imprecise location.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_cardinal_zero_or_one_ext fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_cardinal_zero_or_one_ext_sound, stated
+over api_loc_cardinal_zero_or_one_ext as the api_*_sound re-exports of ModelApi.v state other wrappers.
+Or api_loc_cardinal_zero_or_one_ext leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-valid-cardinal-zero-or-one-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_valid_cardinal_zero_or_one"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["7d4516cd5aed", "b3506bbde639"]
+what = """
+api_loc_valid_cardinal_zero_or_one (ModelApi.v:105) is exported (Extract.v) and wraps
+LocationsSpec.loc_valid_cardinal_zero_or_one, but no statement names it;
+loc_valid_cardinal_zero_or_one_sound (SPEC_DIGEST C60) speak of
+LocationsSpec.loc_valid_cardinal_zero_or_one only. So the mutated body (7d4516cd5aed, b3506bbde639)
+builds with every proof unchanged. The mutants return for_writing (7d4516cd5aed) or true (b3506bbde639);
+both claim a single valid non-weak target for a location with several, which would allow a strong update
+through it.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_valid_cardinal_zero_or_one fails on the mutants, and the
+mutation run of model-verified reports them killed: for instance loc_valid_cardinal_zero_or_one_sound,
+stated over api_loc_valid_cardinal_zero_or_one as the api_*_sound re-exports of ModelApi.v state other
+wrappers. Or api_loc_valid_cardinal_zero_or_one leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-valid-cardinal-zero-or-one-ext-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_valid_cardinal_zero_or_one_ext"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["77b4fcd2abff", "854e8651c5a1"]
+what = """
+api_loc_valid_cardinal_zero_or_one_ext (ModelApi.v:288) is exported (Extract.v) and wraps
+LocationsExt.loc_valid_cardinal_zero_or_one_ext, but no statement names it;
+loc_valid_cardinal_zero_or_one_ext_sound (SPEC_DIGEST C66) speak of
+LocationsExt.loc_valid_cardinal_zero_or_one_ext only. So the mutated body (77b4fcd2abff, 854e8651c5a1)
+builds with every proof unchanged. The mutants return for_writing (77b4fcd2abff) or true (854e8651c5a1);
+both claim a single valid non-weak target for a location with several, which would allow a strong update
+through it.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_valid_cardinal_zero_or_one_ext fails on the mutants, and
+the mutation run of model-verified reports them killed: for instance
+loc_valid_cardinal_zero_or_one_ext_sound, stated over api_loc_valid_cardinal_zero_or_one_ext as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_loc_valid_cardinal_zero_or_one_ext
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-bits-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_bits"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["3ea9d470c73a"]
+what = """
+api_loc_enumerate_bits (ModelApi.v:111) is exported (Extract.v) and wraps
+LocationsSpec.loc_enumerate_bits, but no statement names it; loc_enumerate_bits_sound (SPEC_DIGEST C63)
+speak of LocationsSpec.loc_enumerate_bits only. So the mutated body (3ea9d470c73a) builds with every
+proof unchanged. The mutant returns the empty zone for every location.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_bits fails on the mutant, and the mutation run
+of model-verified reports it killed: for instance loc_enumerate_bits_sound, stated over
+api_loc_enumerate_bits as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_loc_enumerate_bits leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-valid-bits-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_valid_bits"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["c58490cc8113"]
+what = """
+api_loc_enumerate_valid_bits (ModelApi.v:115) is exported (Extract.v) and wraps
+LocationsSpec.loc_enumerate_valid_bits, but no statement names it; loc_enumerate_valid_bits_sound
+(SPEC_DIGEST C63) speak of LocationsSpec.loc_enumerate_valid_bits only. So the mutated body
+(c58490cc8113) builds with every proof unchanged. The mutant returns the empty zone for every location.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_valid_bits fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_enumerate_valid_bits_sound, stated
+over api_loc_enumerate_valid_bits as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_loc_enumerate_valid_bits leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-valid-bits-ext-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_valid_bits_ext"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["5bcffd0cb49b"]
+what = """
+api_loc_enumerate_valid_bits_ext (ModelApi.v:301) is exported (Extract.v) and wraps
+LocationsExt.loc_enumerate_valid_bits_ext, but no statement names it; loc_enumerate_valid_bits_ext_sound
+(SPEC_DIGEST C67) speak of LocationsExt.loc_enumerate_valid_bits_ext only. So the mutated body
+(5bcffd0cb49b) builds with every proof unchanged. The mutant returns the empty zone for every location.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_valid_bits_ext fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_enumerate_valid_bits_ext_sound, stated
+over api_loc_enumerate_valid_bits_ext as the api_*_sound re-exports of ModelApi.v state other wrappers.
+Or api_loc_enumerate_valid_bits_ext leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-bits-under-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_bits_under"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["88e8263530c9"]
+what = """
+api_loc_enumerate_bits_under (ModelApi.v:112) is exported (Extract.v) and wraps
+LocationsSpec.loc_enumerate_bits_under, but no statement names it; loc_enumerate_bits_under_sound
+(SPEC_DIGEST C64; review finding F3 on its missing lower bound) speak of
+LocationsSpec.loc_enumerate_bits_under only. So the mutated body (88e8263530c9) builds with every proof
+unchanged. The mutant returns ZTop BSTop 0, every bit of every base, where an under-approximation must
+stay within the bits the location accesses.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_bits_under fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_enumerate_bits_under_sound, stated
+over api_loc_enumerate_bits_under as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_loc_enumerate_bits_under leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-bits-under-ext-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_bits_under_ext"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["b832faf68d12"]
+what = """
+api_loc_enumerate_bits_under_ext (ModelApi.v:298) is exported (Extract.v) and wraps
+LocationsExt.loc_enumerate_bits_under_ext, but no statement names it; loc_enumerate_bits_under_ext_sound
+(SPEC_DIGEST C68; review finding F3 on its missing lower bound) speak of
+LocationsExt.loc_enumerate_bits_under_ext only. So the mutated body (b832faf68d12) builds with every
+proof unchanged. The mutant returns ZTop BSTop 0, every bit of every base, where an under-approximation
+must stay within the bits the location accesses.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_bits_under_ext fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_enumerate_bits_under_ext_sound, stated
+over api_loc_enumerate_bits_under_ext as the api_*_sound re-exports of ModelApi.v state other wrappers.
+Or api_loc_enumerate_bits_under_ext leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-valid-bits-under-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_valid_bits_under"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["7155d6debe7f"]
+what = """
+api_loc_enumerate_valid_bits_under (ModelApi.v:118) is exported (Extract.v) and wraps
+LocationsSpec.loc_enumerate_valid_bits_under, but no statement names it;
+loc_enumerate_valid_bits_under_sound (SPEC_DIGEST C64; review finding F3 on its missing lower bound)
+speak of LocationsSpec.loc_enumerate_valid_bits_under only. So the mutated body (7155d6debe7f) builds
+with every proof unchanged. The mutant returns ZTop BSTop 0, every bit of every base, where an
+under-approximation must stay within the bits the location accesses.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_valid_bits_under fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance loc_enumerate_valid_bits_under_sound,
+stated over api_loc_enumerate_valid_bits_under as the api_*_sound re-exports of ModelApi.v state other
+wrappers. Or api_loc_enumerate_valid_bits_under leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-enumerate-valid-bits-under-ext-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_enumerate_valid_bits_under_ext"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["168bcd4cbb80"]
+what = """
+api_loc_enumerate_valid_bits_under_ext (ModelApi.v:304) is exported (Extract.v) and wraps
+LocationsExt.loc_enumerate_valid_bits_under_ext, but no statement names it;
+loc_enumerate_valid_bits_under_ext_sound (SPEC_DIGEST C68; review finding F3 on its missing lower bound)
+speak of LocationsExt.loc_enumerate_valid_bits_under_ext only. So the mutated body (168bcd4cbb80) builds
+with every proof unchanged. The mutant returns ZTop BSTop 0, every bit of every base, where an
+under-approximation must stay within the bits the location accesses.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_enumerate_valid_bits_under_ext fails on the mutant, and
+the mutation run of model-verified reports it killed: for instance
+loc_enumerate_valid_bits_under_ext_sound, stated over api_loc_enumerate_valid_bits_under_ext as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_loc_enumerate_valid_bits_under_ext
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-zone-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_zone"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["153f269e3da8"]
+what = """
+api_loc_zone (ModelApi.v:197) is exported (Extract.v) and wraps LmapBitwise.loc_zone, but no statement
+names it; loc_zone_wf and the unaudited Lemma loc_covers_zone (SPEC_DIGEST C80) speak of
+LmapBitwise.loc_zone only. So the mutated body (153f269e3da8) builds with every proof unchanged. The
+mutant returns the empty zone for every location.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_zone fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance loc_covers_zone (every bit the location covers is in the
+zone), stated over api_loc_zone as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_loc_zone leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-is-single-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_is_single"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["9435b6225f54"]
+what = """
+api_loc_is_single (ModelApi.v:198) is exported (Extract.v) and wraps LmapBitwise.loc_is_single, but no
+statement names it; lmb_add_binding_loc_not_single (premise `= false`) and the unaudited lemmas
+lmb_loc_exact_single and single_zone_covers (SPEC_DIGEST C82, review finding F1) speak of
+LmapBitwise.loc_is_single only. So the mutated body (9435b6225f54) builds with every proof unchanged. The
+constant true reports every location, one with several offsets included, as a single target.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_is_single fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance a statement that a true answer means one base, one offset
+and a known size (any two concretisations coincide), or single_zone_covers, stated over api_loc_is_single
+as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_loc_is_single leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-loc-exact-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_loc_exact"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["bac2ee060d08"]
+what = """
+api_lmb_loc_exact (ModelApi.v:199) is exported (Extract.v) and wraps LmapBitwise.lmb_loc_exact, but no
+statement names it; lmb_add_binding_loc_not_exact (premise `= false`) and the unaudited lemmas
+lmb_loc_exact_single and exact_loc_unique (SPEC_DIGEST C82, review findings F1 and F10) speak of
+LmapBitwise.lmb_loc_exact only. So the mutated body (bac2ee060d08) builds with every proof unchanged. The
+constant true reports every location as an exact target, which would allow a strong update through an
+imprecise location.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_loc_exact fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance exact_loc_unique (a true answer means any two
+concretisations coincide), stated over api_lmb_loc_exact as the api_*_sound re-exports of ModelApi.v
+state other wrappers. Or api_lmb_loc_exact leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-loc-memb-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_memb"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["fc3d035dd772", "4c3ac3b66b36"]
+what = """
+api_loc_memb (ModelApi.v:195) is exported (Extract.v) and wraps LmapBitwise.loc_memb, but no statement
+names it; loc_memb_spec (SPEC_DIGEST C75) speak of LmapBitwise.loc_memb only. So the mutated body
+(fc3d035dd772, 4c3ac3b66b36) builds with every proof unchanged. The constants true and false give wrong
+exact answers on uncovered and covered bits.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_memb fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance loc_memb_spec, stated over api_loc_memb as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_loc_memb leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-loc-overlaps-ext-false-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_loc_overlaps_ext"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["798edfc9ff4c", "a85b153c8efc"]
+what = """
+api_loc_overlaps_ext (ModelApi.v:293) is exported (Extract.v) and wraps LocationsExt.loc_overlaps_ext,
+but no statement names it; loc_overlaps_ext_sound (SPEC_DIGEST C66) speak of
+LocationsExt.loc_overlaps_ext only. So the mutated body (798edfc9ff4c, a85b153c8efc) builds with every
+proof unchanged. The mutants return false (798edfc9ff4c) or partial (a85b153c8efc); both report two
+overlapping accesses as disjoint when partial = false.
+"""
+closes_when = """
+A statement of model-verified that names api_loc_overlaps_ext fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance loc_overlaps_ext_sound, stated over
+api_loc_overlaps_ext as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_loc_overlaps_ext leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-bo-map-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_map"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["4ecbc35d0ae0"]
+what = """
+api_bo_map (ModelApi.v:129) is exported (Extract.v) and wraps LmapBitwise.bo_map, but no statement names
+it; bo_get_map (SPEC_DIGEST C69) speak of LmapBitwise.bo_map only. So the mutated body (4ecbc35d0ae0)
+builds with every proof unchanged. The mutant returns the offsetmap unchanged instead of its image by g.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_map fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance bo_get_map, stated over api_bo_map as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_bo_map leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-bo-add-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_add"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["5c69768285d0"]
+what = """
+api_bo_add (ModelApi.v:132) is exported (Extract.v) and wraps LmapBitwise.bo_add, but no statement names
+it; bo_get_add (SPEC_DIGEST C69) speak of LmapBitwise.bo_add only. So the mutated body (5c69768285d0)
+builds with every proof unchanged. The mutant returns the offsetmap unchanged, without the written value.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_add fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance bo_get_add, stated over api_bo_add as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_bo_add leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-bo-add-iset-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_add_iset"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["e4e516239211"]
+what = """
+api_bo_add_iset (ModelApi.v:143) is exported (Extract.v) and wraps LmapBitwise.bo_add_iset, but no
+statement names it; bo_get_add_iset (SPEC_DIGEST C69) speak of LmapBitwise.bo_add_iset only. So the
+mutated body (e4e516239211) builds with every proof unchanged. The mutant returns the offsetmap
+unchanged, without the written value.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_add_iset fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance bo_get_add_iset, stated over api_bo_add_iset as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_bo_add_iset leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-bo-join-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_join"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["642dc2c499e3", "28d93782139b"]
+what = """
+api_bo_join (ModelApi.v:146) is exported (Extract.v) and wraps LmapBitwise.bo_join, but no statement
+names it; bo_get_join (SPEC_DIGEST C69) speak of LmapBitwise.bo_join only. So the mutated body
+(642dc2c499e3, 28d93782139b) builds with every proof unchanged. The mutants return one argument (bo1 or
+bo2) instead of the join, which loses the values of the other.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_join fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance bo_get_join, stated over api_bo_join as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_bo_join leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-bo-is-included-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_is_included"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["c078a3cceaac"]
+what = """
+api_bo_is_included (ModelApi.v:148) is exported (Extract.v) and wraps LmapBitwise.bo_is_included, but no
+statement names it; bo_is_included_sound and bo_is_included_refl (SPEC_DIGEST C71) speak of
+LmapBitwise.bo_is_included only. So the mutated body (c078a3cceaac) builds with every proof unchanged.
+The constant true reports every pair of offsetmaps as included.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_is_included fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance bo_is_included_sound, stated over api_bo_is_included as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_bo_is_included leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-bo-is-same-value-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_is_same_value"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["4d412871103e"]
+what = """
+api_bo_is_same_value (ModelApi.v:401) is exported (Extract.v) and wraps LmapBitwiseExt.bo_is_same_value,
+but no statement names it; bo_is_same_value_sound, bo_is_same_value_default_eq and
+bo_is_same_value_create (SPEC_DIGEST C104) speak of LmapBitwiseExt.bo_is_same_value only. So the mutated
+body (4d412871103e) builds with every proof unchanged. The constant true reports every offsetmap as
+holding v everywhere.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_is_same_value fails on the mutant, and the mutation run
+of model-verified reports it killed: for instance bo_is_same_value_sound, stated over
+api_bo_is_same_value as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_bo_is_same_value leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-bo-is-single-interval-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_bo_is_single_interval"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["1df95027739f", "a631500a6087"]
+what = """
+api_bo_is_single_interval (ModelApi.v:397) is exported (Extract.v) and wraps
+LmapBitwiseExt.bo_is_single_interval, but no statement names it; bo_is_single_interval_iff (SPEC_DIGEST
+C104) speak of LmapBitwiseExt.bo_is_single_interval only. So the mutated body (1df95027739f,
+a631500a6087) builds with every proof unchanged. The constants true and false give wrong exact answers on
+offsetmaps of several segments and of one.
+"""
+closes_when = """
+A statement of model-verified that names api_bo_is_single_interval fails on the mutants, and the mutation
+run of model-verified reports them killed: for instance bo_is_single_interval_iff, stated over
+api_bo_is_single_interval as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_bo_is_single_interval leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_is_bottom"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["593845a9b75e", "5a4a6f6eb5f7"]
+what = """
+api_lmb_is_bottom (ModelApi.v:158) is exported (Extract.v) and wraps LmapBitwise.lmb_is_bottom, but no
+statement names it; lmb_is_bottom_spec (SPEC_DIGEST C73) speak of LmapBitwise.lmb_is_bottom only. So the
+mutated body (593845a9b75e, 5a4a6f6eb5f7) builds with every proof unchanged. The constants true and false
+give wrong exact answers on LMBMap [] and LMBBottom.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_is_bottom fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance lmb_is_bottom_spec, stated over api_lmb_is_bottom as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_is_bottom leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-is-empty-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_is_empty"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["9f048559b75a", "cd7e327ea621"]
+what = """
+api_lmb_is_empty (ModelApi.v:160) is exported (Extract.v) and wraps LmapBitwise.lmb_is_empty, but no
+statement names it; lmb_is_empty_spec (SPEC_DIGEST C73) speak of LmapBitwise.lmb_is_empty only. So the
+mutated body (9f048559b75a, cd7e327ea621) builds with every proof unchanged. The constants true and false
+give wrong exact answers on LMBTop and LMBMap [].
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_is_empty fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance lmb_is_empty_spec, stated over api_lmb_is_empty as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_is_empty leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-is-included-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_is_included"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["386cf28800f8"]
+what = """
+api_lmb_is_included (ModelApi.v:183) is exported (Extract.v) and wraps LmapBitwise.lmb_is_included, but
+no statement names it; lmb_is_included_sound and lmb_is_included_refl (SPEC_DIGEST C78) speak of
+LmapBitwise.lmb_is_included only. So the mutated body (386cf28800f8) builds with every proof unchanged.
+The constant true reports every pair of maps as included.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_is_included fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance lmb_is_included_sound, stated over api_lmb_is_included as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_is_included leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-is-included-base-step-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_is_included_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["13096a93020e"]
+what = """
+api_lmb_is_included_base_step (ModelApi.v:407) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_is_included_base_step, but no statement names it; lmb_is_included_base_step_sound
+(SPEC_DIGEST C105) speak of LmapBitwiseExt.lmb_is_included_base_step only. So the mutated body
+(13096a93020e) builds with every proof unchanged. The constant true reports every pair of per-base
+offsetmaps as included.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_is_included_base_step fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance lmb_is_included_base_step_sound, stated
+over api_lmb_is_included_base_step as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_is_included_base_step leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-add-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_add_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["1b0eacfc2768"]
+what = """
+api_lmb_add_base (ModelApi.v:186) is exported (Extract.v) and wraps LmapBitwise.lmb_add_base, but no
+statement names it; lmb_add_base_sound (SPEC_DIGEST C79, C81) speak of LmapBitwise.lmb_add_base only. So
+the mutated body (1b0eacfc2768) builds with every proof unchanged. The mutant returns the map unchanged.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_add_base fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance lmb_add_base_sound, stated over api_lmb_add_base as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_add_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-remove-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_remove_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["0d7ff73e0982"]
+what = """
+api_lmb_remove_base (ModelApi.v:188) is exported (Extract.v) and wraps LmapBitwise.lmb_remove_base, but
+no statement names it; lmb_remove_base_sound (SPEC_DIGEST C79, C81) speak of LmapBitwise.lmb_remove_base
+only. So the mutated body (0d7ff73e0982) builds with every proof unchanged. The mutant returns the map
+unchanged.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_remove_base fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance lmb_remove_base_sound, stated over api_lmb_remove_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_remove_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_filter_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["51d24d4bb67c"]
+what = """
+api_lmb_filter_base (ModelApi.v:191) is exported (Extract.v) and wraps LmapBitwise.lmb_filter_base, but
+no statement names it; lmb_filter_base_sound (SPEC_DIGEST C79, C81) speak of LmapBitwise.lmb_filter_base
+only. So the mutated body (51d24d4bb67c) builds with every proof unchanged. The mutant returns the map
+unchanged.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_filter_base fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance lmb_filter_base_sound, stated over api_lmb_filter_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_filter_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-map-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_map"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["9f24e22b52c6"]
+what = """
+api_lmb_map (ModelApi.v:193) is exported (Extract.v) and wraps LmapBitwise.lmb_map, but no statement
+names it; lmb_map_sound and lmb_map_sound_frame (SPEC_DIGEST C79, C81) speak of LmapBitwise.lmb_map only.
+So the mutated body (9f24e22b52c6) builds with every proof unchanged. The mutant returns the map
+unchanged.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_map fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance lmb_map_sound and lmb_map_sound_frame, stated over
+api_lmb_map as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lmb_map leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-add-binding-loc-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_add_binding_loc"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["4d382ccc93d1"]
+what = """
+api_lmb_add_binding_loc (ModelApi.v:202) is exported (Extract.v) and wraps
+LmapBitwise.lmb_add_binding_loc, but no statement names it; lmb_add_binding_loc_weak_sound and
+lmb_add_binding_loc_exact_sound (SPEC_DIGEST C79, C81) speak of LmapBitwise.lmb_add_binding_loc only. So
+the mutated body (4d382ccc93d1) builds with every proof unchanged. The mutant returns the map unchanged.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_add_binding_loc fails on the mutant, and the mutation
+run of model-verified reports it killed: for instance lmb_add_binding_loc_weak_sound and
+lmb_add_binding_loc_exact_sound, stated over api_lmb_add_binding_loc as the api_*_sound re-exports of
+ModelApi.v state other wrappers. Or api_lmb_add_binding_loc leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-add-binding-base-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_add_binding_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["ea6ab60fdb63"]
+what = """
+api_lmb_add_binding_base_step (ModelApi.v:410) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_add_binding_base_step, but no statement names it; lmb_add_binding_base_step_sound
+(SPEC_DIGEST C105) speak of LmapBitwiseExt.lmb_add_binding_base_step only. So the mutated body
+(ea6ab60fdb63) builds with every proof unchanged. The mutant returns the per-base offsetmap unchanged,
+without the written value.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_add_binding_base_step fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance lmb_add_binding_base_step_sound, stated
+over api_lmb_add_binding_base_step as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_add_binding_base_step leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-find-base-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_find_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["72c07dcb4920"]
+what = """
+api_lmb_find_base_step (ModelApi.v:413) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_find_base_step, but no statement names it; lmb_find_base_step_sound (SPEC_DIGEST C105)
+speak of LmapBitwiseExt.lmb_find_base_step only. So the mutated body (72c07dcb4920) builds with every
+proof unchanged. The mutant returns the accumulator and ignores the values of the base.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_find_base_step fails on the mutant, and the mutation run
+of model-verified reports it killed: for instance lmb_find_base_step_sound, stated over
+api_lmb_find_base_step as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_find_base_step leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-add-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_add_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["f2fd95a839ee"]
+what = """
+api_lmb_top_bot_add_base (ModelApi.v:427) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_top_bot_add_base, but no statement names it; no statement (SPEC_DIGEST C107, review
+finding F1); none speak of LmapBitwiseExt.lmb_top_bot_add_base only. So the mutated body (f2fd95a839ee)
+builds with every proof unchanged. The mutant returns the state unchanged, skipping the per-map
+operation.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_add_base fails on the mutant, and the mutation
+run of model-verified reports it killed: for instance a soundness statement for lmb_top_bot_add_base
+conditional on a caller-supplied law of the per-map operation, in the shape of lmb_top_bot_join_sound,
+stated over api_lmb_top_bot_add_base as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_top_bot_add_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_filter_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["7b0c8b76cc87"]
+what = """
+api_lmb_top_bot_filter_base (ModelApi.v:433) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_top_bot_filter_base, but no statement names it; no statement (SPEC_DIGEST C107, review
+finding F1); none speak of LmapBitwiseExt.lmb_top_bot_filter_base only. So the mutated body
+(7b0c8b76cc87) builds with every proof unchanged. The mutant returns the state unchanged, skipping the
+per-map operation.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_filter_base fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance a soundness statement for
+lmb_top_bot_filter_base conditional on a caller-supplied law of the per-map operation, in the shape of
+lmb_top_bot_join_sound, stated over api_lmb_top_bot_filter_base as the api_*_sound re-exports of
+ModelApi.v state other wrappers. Or api_lmb_top_bot_filter_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-remove-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_remove_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["c342fbf9f472"]
+what = """
+api_lmb_top_bot_remove_base (ModelApi.v:430) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_top_bot_remove_base, but no statement names it; no statement (SPEC_DIGEST C107, review
+finding F1); none speak of LmapBitwiseExt.lmb_top_bot_remove_base only. So the mutated body
+(c342fbf9f472) builds with every proof unchanged. The mutant returns the state unchanged, skipping the
+per-map operation.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_remove_base fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance a soundness statement for
+lmb_top_bot_remove_base conditional on a caller-supplied law of the per-map operation, in the shape of
+lmb_top_bot_join_sound, stated over api_lmb_top_bot_remove_base as the api_*_sound re-exports of
+ModelApi.v state other wrappers. Or api_lmb_top_bot_remove_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-map-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_map"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["4504d3c3bcfb"]
+what = """
+api_lmb_top_bot_map (ModelApi.v:436) is exported (Extract.v) and wraps LmapBitwiseExt.lmb_top_bot_map,
+but no statement names it; no statement (SPEC_DIGEST C107, review finding F1); none speak of
+LmapBitwiseExt.lmb_top_bot_map only. So the mutated body (4504d3c3bcfb) builds with every proof
+unchanged. The mutant returns the state unchanged, skipping the per-map operation.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_map fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance a soundness statement for lmb_top_bot_map conditional on a
+caller-supplied law of the per-map operation, in the shape of lmb_top_bot_join_sound, stated over
+api_lmb_top_bot_map as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_top_bot_map leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_is_bottom"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["8f90e6ad7e3c", "2981ff94a276"]
+what = """
+api_lmb_top_bot_is_bottom (ModelApi.v:415) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_top_bot_is_bottom, but no statement names it; no statement names the alias;
+lm_is_bottom_spec (SPEC_DIGEST C96, C107, review finding F10) speak of
+LmapBitwiseExt.lmb_top_bot_is_bottom only. So the mutated body (8f90e6ad7e3c, 2981ff94a276) builds with
+every proof unchanged. The constants true and false give wrong exact answers on LMTop and LMBottom.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_is_bottom fails on the mutants, and the mutation
+run of model-verified reports them killed: for instance lm_is_bottom_spec, stated over
+api_lmb_top_bot_is_bottom as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_top_bot_is_bottom leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-is-empty-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_is_empty"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["119a041f4f8a", "21d1928bbaab"]
+what = """
+api_lmb_top_bot_is_empty (ModelApi.v:418) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_top_bot_is_empty, but no statement names it; no statement names the alias;
+lm_is_empty_map_spec (SPEC_DIGEST C96, C107, review finding F10) speak of
+LmapBitwiseExt.lmb_top_bot_is_empty only. So the mutated body (119a041f4f8a, 21d1928bbaab) builds with
+every proof unchanged. The constants true and false give wrong exact answers on LMTop and on an empty
+map.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_is_empty fails on the mutants, and the mutation
+run of model-verified reports them killed: for instance lm_is_empty_map_spec, stated over
+api_lmb_top_bot_is_empty as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_top_bot_is_empty leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-is-included-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_is_included"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["2aeb772fafe5"]
+what = """
+api_lmb_top_bot_is_included (ModelApi.v:424) is exported (Extract.v) and wraps
+LmapBitwiseExt.lmb_top_bot_is_included, but no statement names it; lmb_top_bot_is_included_sound
+(SPEC_DIGEST C106) speak of LmapBitwiseExt.lmb_top_bot_is_included only. So the mutated body
+(2aeb772fafe5) builds with every proof unchanged. The constant true reports every pair of states as
+included.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_is_included fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance lmb_top_bot_is_included_sound, stated over
+api_lmb_top_bot_is_included as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_top_bot_is_included leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lmb-top-bot-join-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lmb_top_bot_join"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["bf9bba6eeb5e", "ea87b5863be6"]
+what = """
+api_lmb_top_bot_join (ModelApi.v:421) is exported (Extract.v) and wraps LmapBitwiseExt.lmb_top_bot_join,
+but no statement names it; lmb_top_bot_join_sound (SPEC_DIGEST C106) speak of
+LmapBitwiseExt.lmb_top_bot_join only. So the mutated body (bf9bba6eeb5e, ea87b5863be6) builds with every
+proof unchanged. The mutants return one argument instead of the join, losing the states of the other.
+"""
+closes_when = """
+A statement of model-verified that names api_lmb_top_bot_join fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance lmb_top_bot_join_sound, stated over
+api_lmb_top_bot_join as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lmb_top_bot_join leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_top"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["a455326c201d"]
+what = """
+api_m_top (ModelApi.v:215) is exported (Extract.v) and wraps LmapModel.m_top, but no statement names it;
+m_top_wf and m_top_sound (SPEC_DIGEST C85) speak of LmapModel.m_top only. So the mutated body
+(a455326c201d) builds with every proof unchanged. The mutant returns MBottom, the empty state, in place
+of the state of every memory.
+"""
+closes_when = """
+A statement of model-verified that names api_m_top fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance m_top_sound, stated over api_m_top as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_m_top leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-empty-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_empty"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["3ee2ee01bfa4"]
+what = """
+api_m_empty (ModelApi.v:216) is exported (Extract.v) and wraps LmapModel.m_empty, but no statement names
+it; m_empty_wf and m_empty_gamma (SPEC_DIGEST C85) speak of LmapModel.m_empty only. So the mutated body
+(3ee2ee01bfa4) builds with every proof unchanged. The mutant returns MBottom in place of the state where
+every base holds its default contents.
+"""
+closes_when = """
+A statement of model-verified that names api_m_empty fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance m_empty_gamma, stated over api_m_empty as the api_*_sound
+re-exports of ModelApi.v state other wrappers. Or api_m_empty leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-is-reachable-false-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_is_reachable"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["94ec78b39ddd"]
+what = """
+api_m_is_reachable (ModelApi.v:217) is exported (Extract.v) and wraps LmapModel.m_is_reachable, but no
+statement names it; m_is_reachable_sound (SPEC_DIGEST C85) speak of LmapModel.m_is_reachable only. So the
+mutated body (94ec78b39ddd) builds with every proof unchanged. The constant false reports every state as
+unreachable, which lets a caller drop it.
+"""
+closes_when = """
+A statement of model-verified that names api_m_is_reachable fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance m_is_reachable_sound, stated over api_m_is_reachable as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_is_reachable leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-is-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_is_top"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["3c00aff6c16b", "202a975c4891"]
+what = """
+api_m_is_top (ModelApi.v:218) is exported (Extract.v) and wraps LmapModel.m_is_top, but no statement
+names it; m_is_top_spec (SPEC_DIGEST C85) speak of LmapModel.m_is_top only. So the mutated body
+(3c00aff6c16b, 202a975c4891) builds with every proof unchanged. The constants true and false give wrong
+exact answers.
+"""
+closes_when = """
+A statement of model-verified that names api_m_is_top fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_is_top_spec, stated over api_m_is_top as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_is_top leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-is-empty-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_is_empty"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["9e296e19fb85", "cf3ce79e826c"]
+what = """
+api_m_is_empty (ModelApi.v:219) is exported (Extract.v) and wraps LmapModel.m_is_empty, but no statement
+names it; m_is_empty_spec (SPEC_DIGEST C85) speak of LmapModel.m_is_empty only. So the mutated body
+(9e296e19fb85, cf3ce79e826c) builds with every proof unchanged. The constants true and false give wrong
+exact answers.
+"""
+closes_when = """
+A statement of model-verified that names api_m_is_empty fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_is_empty_spec, stated over api_m_is_empty as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_is_empty leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-widen-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_widen"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["06b4665faa91", "237627262e7b", "5dda6ba50130"]
+what = """
+api_m_widen (ModelApi.v:226) is exported (Extract.v) and wraps LmapModel.m_widen, but no statement names
+it; m_widen_wf, m_widen_sound_l and m_widen_sound_r (SPEC_DIGEST C87) speak of LmapModel.m_widen only. So
+the mutated body (06b4665faa91, 237627262e7b, 5dda6ba50130) builds with every proof unchanged. The
+mutants return MBottom, st1 or st2, each losing the states of an argument.
+"""
+closes_when = """
+A statement of model-verified that names api_m_widen fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_widen_sound_l and m_widen_sound_r, stated over
+api_m_widen as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_widen leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-narrow-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_narrow"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["7b281922d2f9"]
+what = """
+api_m_narrow (ModelApi.v:230) is exported (Extract.v) and wraps LmapModel.m_narrow, but no statement
+names it; m_narrow_wf and m_narrow_sound (SPEC_DIGEST C89) speak of LmapModel.m_narrow only. So the
+mutated body (7b281922d2f9) builds with every proof unchanged. The mutant returns MBottom, dropping the
+states common to both arguments.
+"""
+closes_when = """
+A statement of model-verified that names api_m_narrow fails on the mutant, and the mutation run of
+model-verified reports it killed: for instance m_narrow_sound, stated over api_m_narrow as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_narrow leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-merge-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_merge"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["f658b7860a75", "61adba085b2f", "77ad82c33a72"]
+what = """
+api_m_merge (ModelApi.v:232) is exported (Extract.v) and wraps LmapModel.m_merge, but no statement names
+it; m_merge_wf, m_merge_sound_frame and m_merge_sound (SPEC_DIGEST C90) speak of LmapModel.m_merge only.
+So the mutated body (f658b7860a75, 61adba085b2f, 77ad82c33a72) builds with every proof unchanged. The
+mutants return MBottom, into or t; each loses states that the merge must keep.
+"""
+closes_when = """
+A statement of model-verified that names api_m_merge fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_merge_sound_frame, stated over api_m_merge as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_merge leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-add-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_add_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["086dbd1915a9", "a43a77af33e7"]
+what = """
+api_m_add_base (ModelApi.v:233) is exported (Extract.v) and wraps LmapModel.m_add_base, but no statement
+names it; m_add_base_sound and the matching *_wf (SPEC_DIGEST C91) speak of LmapModel.m_add_base only. So
+the mutated body (086dbd1915a9, a43a77af33e7) builds with every proof unchanged. The mutants return
+MBottom (086dbd1915a9) or the state unchanged (a43a77af33e7); both lose the states after the operation.
+"""
+closes_when = """
+A statement of model-verified that names api_m_add_base fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_add_base_sound, stated over api_m_add_base as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_add_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-add-base-value-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_add_base_value"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["c908603c7403", "a672a05cca1b"]
+what = """
+api_m_add_base_value (ModelApi.v:236) is exported (Extract.v) and wraps LmapModel.m_add_base_value, but
+no statement names it; m_add_base_value_sound and the matching *_wf (SPEC_DIGEST C91) speak of
+LmapModel.m_add_base_value only. So the mutated body (c908603c7403, a672a05cca1b) builds with every proof
+unchanged. The mutants return MBottom (c908603c7403) or the state unchanged (a672a05cca1b); both lose the
+states after the operation.
+"""
+closes_when = """
+A statement of model-verified that names api_m_add_base_value fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance m_add_base_value_sound, stated over
+api_m_add_base_value as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_m_add_base_value leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-remove-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_remove_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["dc8b126ecfde", "f37ac297b58c"]
+what = """
+api_m_remove_base (ModelApi.v:238) is exported (Extract.v) and wraps LmapModel.m_remove_base, but no
+statement names it; m_remove_base_sound and the matching *_wf (SPEC_DIGEST C91) speak of
+LmapModel.m_remove_base only. So the mutated body (dc8b126ecfde, f37ac297b58c) builds with every proof
+unchanged. The mutants return MBottom (dc8b126ecfde) or the state unchanged (f37ac297b58c); both lose the
+states after the operation.
+"""
+closes_when = """
+A statement of model-verified that names api_m_remove_base fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_remove_base_sound, stated over api_m_remove_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_remove_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-filter-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_filter_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["081822ddfe5a", "36733bf8b213"]
+what = """
+api_m_filter_base (ModelApi.v:239) is exported (Extract.v) and wraps LmapModel.m_filter_base, but no
+statement names it; m_filter_base_sound and the matching *_wf (SPEC_DIGEST C91) speak of
+LmapModel.m_filter_base only. So the mutated body (081822ddfe5a, 36733bf8b213) builds with every proof
+unchanged. The mutants return MBottom (081822ddfe5a) or the state unchanged (36733bf8b213); both lose the
+states after the operation.
+"""
+closes_when = """
+A statement of model-verified that names api_m_filter_base fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_filter_base_sound, stated over api_m_filter_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_filter_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-remove-variables-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_remove_variables"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["a6c5e19db0f9", "58a4f5823b0f"]
+what = """
+api_m_remove_variables (ModelApi.v:241) is exported (Extract.v) and wraps LmapModel.m_remove_variables,
+but no statement names it; m_remove_variables_sound and the matching *_wf (SPEC_DIGEST C91) speak of
+LmapModel.m_remove_variables only. So the mutated body (a6c5e19db0f9, 58a4f5823b0f) builds with every
+proof unchanged. The mutants return MBottom (a6c5e19db0f9) or the state unchanged (58a4f5823b0f); both
+lose the states after the operation.
+"""
+closes_when = """
+A statement of model-verified that names api_m_remove_variables fails on the mutants, and the mutation
+run of model-verified reports them killed: for instance m_remove_variables_sound, stated over
+api_m_remove_variables as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_m_remove_variables leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-replace-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_replace_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["bc6f21347d8c", "8792f4b35d78"]
+what = """
+api_m_replace_base (ModelApi.v:243) is exported (Extract.v) and wraps LmapModel.m_replace_base, but no
+statement names it; m_replace_base_sound and the matching *_wf (SPEC_DIGEST C91) speak of
+LmapModel.m_replace_base only. So the mutated body (bc6f21347d8c, 8792f4b35d78) builds with every proof
+unchanged. The mutants return MBottom (bc6f21347d8c) or the state unchanged (8792f4b35d78); both lose the
+states after the operation.
+"""
+closes_when = """
+A statement of model-verified that names api_m_replace_base fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance m_replace_base_sound, stated over api_m_replace_base as
+the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_m_replace_base leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-m-add-indeterminate-binding-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_add_indeterminate_binding"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["0829bd78a976", "548c8d33fd48"]
+what = """
+api_m_add_indeterminate_binding (ModelApi.v:252) is exported (Extract.v) and wraps
+LmapModel.m_add_indeterminate_binding, but no statement names it; m_add_indeterminate_binding_sound,
+_sound_top_size and the exact equations (SPEC_DIGEST C93) speak of LmapModel.m_add_indeterminate_binding
+only. So the mutated body (0829bd78a976, 548c8d33fd48) builds with every proof unchanged. The mutants
+return MBottom or the state unchanged; both lose the state after the write.
+"""
+closes_when = """
+A statement of model-verified that names api_m_add_indeterminate_binding fails on the mutants, and the
+mutation run of model-verified reports them killed: for instance m_add_indeterminate_binding_sound,
+stated over api_m_add_indeterminate_binding as the api_*_sound re-exports of ModelApi.v state other
+wrappers. Or api_m_add_indeterminate_binding leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-reduce-indeterminate-binding-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_reduce_indeterminate_binding"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["0169a148485e"]
+what = """
+api_m_reduce_indeterminate_binding (ModelApi.v:258) is exported (Extract.v) and wraps
+LmapModel.m_reduce_indeterminate_binding, but no statement names it; m_reduce_indeterminate_binding_sound
+and the matching *_wf (SPEC_DIGEST C94) speak of LmapModel.m_reduce_indeterminate_binding only. So the
+mutated body (0169a148485e) builds with every proof unchanged. The mutant returns MBottom, dropping the
+states that agree with v.
+"""
+closes_when = """
+A statement of model-verified that names api_m_reduce_indeterminate_binding fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance m_reduce_indeterminate_binding_sound,
+stated over api_m_reduce_indeterminate_binding as the api_*_sound re-exports of ModelApi.v state other
+wrappers. Or api_m_reduce_indeterminate_binding leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-m-reduce-previous-binding-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_m_reduce_previous_binding"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["965d3997fd88"]
+what = """
+api_m_reduce_previous_binding (ModelApi.v:261) is exported (Extract.v) and wraps
+LmapModel.m_reduce_previous_binding, but no statement names it; m_reduce_previous_binding_sound and the
+matching *_wf (SPEC_DIGEST C94) speak of LmapModel.m_reduce_previous_binding only. So the mutated body
+(965d3997fd88) builds with every proof unchanged. The mutant returns MBottom, dropping the states that
+agree with v.
+"""
+closes_when = """
+A statement of model-verified that names api_m_reduce_previous_binding fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance m_reduce_previous_binding_sound, stated
+over api_m_reduce_previous_binding as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_m_reduce_previous_binding leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-is-top-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_is_top"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["036941c8320e", "9bbb35b7759a"]
+what = """
+api_lm_is_top (ModelApi.v:311) is exported (Extract.v) and wraps LmapParam.lm_is_top, but no statement
+names it; lm_is_top_spec (SPEC_DIGEST C96) speak of LmapParam.lm_is_top only. So the mutated body
+(036941c8320e, 9bbb35b7759a) builds with every proof unchanged. The constants true and false give wrong
+exact answers.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_is_top fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance lm_is_top_spec, stated over api_lm_is_top as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lm_is_top leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lm-is-bottom-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_is_bottom"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["658894ac3e12", "f175c2a634d9"]
+what = """
+api_lm_is_bottom (ModelApi.v:313) is exported (Extract.v) and wraps LmapParam.lm_is_bottom, but no
+statement names it; lm_is_bottom_spec (SPEC_DIGEST C96) speak of LmapParam.lm_is_bottom only. So the
+mutated body (658894ac3e12, f175c2a634d9) builds with every proof unchanged. The constants true and false
+give wrong exact answers.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_is_bottom fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance lm_is_bottom_spec, stated over api_lm_is_bottom as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lm_is_bottom leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lm-is-reachable-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_is_reachable"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["bed1c25981d9", "1b4a45d2db50"]
+what = """
+api_lm_is_reachable (ModelApi.v:315) is exported (Extract.v) and wraps LmapParam.lm_is_reachable, but no
+statement names it; lm_is_reachable_spec (SPEC_DIGEST C96) speak of LmapParam.lm_is_reachable only. So
+the mutated body (bed1c25981d9, 1b4a45d2db50) builds with every proof unchanged. The constants true and
+false give wrong exact answers.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_is_reachable fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance lm_is_reachable_spec, stated over api_lm_is_reachable
+as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lm_is_reachable leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-is-empty-map-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_is_empty_map"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["34d428768f0a", "cd0015cfa7df"]
+what = """
+api_lm_is_empty_map (ModelApi.v:318) is exported (Extract.v) and wraps LmapParam.lm_is_empty_map, but no
+statement names it; lm_is_empty_map_spec (SPEC_DIGEST C96) speak of LmapParam.lm_is_empty_map only. So
+the mutated body (34d428768f0a, cd0015cfa7df) builds with every proof unchanged. The constants true and
+false give wrong exact answers.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_is_empty_map fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance lm_is_empty_map_spec, stated over api_lm_is_empty_map
+as the api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lm_is_empty_map leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-join-top-bot-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_join_top_bot"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["af388affe62d", "f1d9a820108c"]
+what = """
+api_lm_join_top_bot (ModelApi.v:321) is exported (Extract.v) and wraps LmapParam.lm_join_top_bot, but no
+statement names it; lm_join_top_bot_sound (SPEC_DIGEST C97) speak of LmapParam.lm_join_top_bot only. So
+the mutated body (af388affe62d, f1d9a820108c) builds with every proof unchanged. The mutants return one
+argument, losing the states of the other.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_join_top_bot fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance lm_join_top_bot_sound, stated over
+api_lm_join_top_bot as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_join_top_bot leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-widen-top-bot-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_widen_top_bot"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["405538fb4b19", "8cbabe546c31"]
+what = """
+api_lm_widen_top_bot (ModelApi.v:330) is exported (Extract.v) and wraps LmapParam.lm_widen_top_bot, but
+no statement names it; lm_widen_top_bot_sound (SPEC_DIGEST C97) speak of LmapParam.lm_widen_top_bot only.
+So the mutated body (405538fb4b19, 8cbabe546c31) builds with every proof unchanged. The mutants return
+one argument, losing the states of the other.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_widen_top_bot fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance lm_widen_top_bot_sound, stated over
+api_lm_widen_top_bot as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_widen_top_bot leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-merge-top-bot-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_merge_top_bot"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["2d68b14f0fd6", "9d08ce481699"]
+what = """
+api_lm_merge_top_bot (ModelApi.v:333) is exported (Extract.v) and wraps LmapParam.lm_merge_top_bot, but
+no statement names it; lm_merge_top_bot_sound (SPEC_DIGEST C97) speak of LmapParam.lm_merge_top_bot only.
+So the mutated body (2d68b14f0fd6, 9d08ce481699) builds with every proof unchanged. The mutants return
+into or t instead of the merge.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_merge_top_bot fails on the mutants, and the mutation run
+of model-verified reports them killed: for instance lm_merge_top_bot_sound, stated over
+api_lm_merge_top_bot as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_merge_top_bot leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-is-included-top-bot-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_is_included_top_bot"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["8d2529f984f9"]
+what = """
+api_lm_is_included_top_bot (ModelApi.v:324) is exported (Extract.v) and wraps
+LmapParam.lm_is_included_top_bot, but no statement names it; lm_is_included_top_bot_sound (SPEC_DIGEST
+C97) speak of LmapParam.lm_is_included_top_bot only. So the mutated body (8d2529f984f9) builds with every
+proof unchanged. The constant true reports every pair of states as included.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_is_included_top_bot fails on the mutant, and the mutation
+run of model-verified reports it killed: for instance lm_is_included_top_bot_sound, stated over
+api_lm_is_included_top_bot as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_is_included_top_bot leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-decide-join-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_decide_join_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["818c0c6d0cf3", "3c7b80477a90"]
+what = """
+api_lm_decide_join_base (ModelApi.v:342) is exported (Extract.v) and wraps LmapParam.lm_decide_join_base,
+but no statement names it; lm_decide_join_base_sound (SPEC_DIGEST C99) speak of
+LmapParam.lm_decide_join_base only. So the mutated body (818c0c6d0cf3, 3c7b80477a90) builds with every
+proof unchanged. The mutants return one argument, losing the values of the other.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_decide_join_base fails on the mutants, and the mutation
+run of model-verified reports them killed: for instance lm_decide_join_base_sound, stated over
+api_lm_decide_join_base as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_decide_join_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-decide-widen-base-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_decide_widen_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["d0cb115e1052", "385189015e53"]
+what = """
+api_lm_decide_widen_base (ModelApi.v:356) is exported (Extract.v) and wraps
+LmapParam.lm_decide_widen_base, but no statement names it; lm_decide_widen_base_sound (SPEC_DIGEST C99)
+speak of LmapParam.lm_decide_widen_base only. So the mutated body (d0cb115e1052, 385189015e53) builds
+with every proof unchanged. The mutants return one argument, losing the values of the other.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_decide_widen_base fails on the mutants, and the mutation
+run of model-verified reports them killed: for instance lm_decide_widen_base_sound, stated over
+api_lm_decide_widen_base as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_decide_widen_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-decide-is-included-base-true-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_decide_is_included_base"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["fc4ad87e8bf0"]
+what = """
+api_lm_decide_is_included_base (ModelApi.v:346) is exported (Extract.v) and wraps
+LmapParam.lm_decide_is_included_base, but no statement names it; lm_decide_is_included_base_sound
+(SPEC_DIGEST C99) speak of LmapParam.lm_decide_is_included_base only. So the mutated body (fc4ad87e8bf0)
+builds with every proof unchanged. The constant true reports every pair of per-base offsetmaps as
+included.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_decide_is_included_base fails on the mutant, and the
+mutation run of model-verified reports it killed: for instance lm_decide_is_included_base_sound, stated
+over api_lm_decide_is_included_base as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_decide_is_included_base leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-find-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_find_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["38494b17b131", "c9c93f7eca79"]
+what = """
+api_lm_find_step (ModelApi.v:370) is exported (Extract.v) and wraps LmapParam.lm_find_step, but no
+statement names it; lm_find_step_sound (SPEC_DIGEST C100) speak of LmapParam.lm_find_step only. So the
+mutated body (38494b17b131, c9c93f7eca79) builds with every proof unchanged. The mutants return Bottom or
+the accumulator, losing the value read in the base.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_find_step fails on the mutants, and the mutation run of
+model-verified reports them killed: for instance lm_find_step_sound, stated over api_lm_find_step as the
+api_*_sound re-exports of ModelApi.v state other wrappers. Or api_lm_find_step leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "model-api-lm-copy-offsetmap-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_copy_offsetmap_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["50644b3dc165", "dcfafdfc1930"]
+what = """
+api_lm_copy_offsetmap_step (ModelApi.v:374) is exported (Extract.v) and wraps
+LmapParam.lm_copy_offsetmap_step, but no statement names it; lm_copy_offsetmap_step_sound (SPEC_DIGEST
+C100) speak of LmapParam.lm_copy_offsetmap_step only. So the mutated body (50644b3dc165, dcfafdfc1930)
+builds with every proof unchanged. The mutants return the base offsetmap instead of its slice, or the
+accumulator, losing the copied slice.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_copy_offsetmap_step fails on the mutants, and the
+mutation run of model-verified reports them killed: for instance lm_copy_offsetmap_step_sound, stated
+over api_lm_copy_offsetmap_step as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_copy_offsetmap_step leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-remove-base-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_remove_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["0929845e1ca1"]
+what = """
+api_lm_remove_base_step (ModelApi.v:363) is exported (Extract.v) and wraps LmapParam.lm_remove_base_step,
+but no statement names it; no statement (SPEC_DIGEST C102, review finding F1); none speak of
+LmapParam.lm_remove_base_step only. So the mutated body (0929845e1ca1) builds with every proof unchanged.
+The mutant returns the state unchanged, skipping the per-map operation.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_remove_base_step fails on the mutant, and the mutation
+run of model-verified reports it killed: for instance a soundness statement for lm_remove_base_step
+conditional on a caller-supplied law of the per-map operation, in the shape of lm_add_base_step_sound,
+stated over api_lm_remove_base_step as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_remove_base_step leaves the exported operations.
+"""
+
+[[followup]]
+id = "model-api-lm-filter-base-step-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+definition = "ModelApi.api_lm_filter_base_step"
+report = "ledger/review/mutation/model-verified.json"
+survivors = ["ba7e340d1836"]
+what = """
+api_lm_filter_base_step (ModelApi.v:366) is exported (Extract.v) and wraps LmapParam.lm_filter_base_step,
+but no statement names it; no statement (SPEC_DIGEST C102, review finding F1); none speak of
+LmapParam.lm_filter_base_step only. So the mutated body (ba7e340d1836) builds with every proof unchanged.
+The mutant returns the state unchanged, skipping the per-map operation.
+"""
+closes_when = """
+A statement of model-verified that names api_lm_filter_base_step fails on the mutant, and the mutation
+run of model-verified reports it killed: for instance a soundness statement for lm_filter_base_step
+conditional on a caller-supplied law of the per-map operation, in the shape of lm_add_base_step_sound,
+stated over api_lm_filter_base_step as the api_*_sound re-exports of ModelApi.v state other wrappers. Or
+api_lm_filter_base_step leaves the exported operations.
+"""
+
 # Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
 # (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
 # one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the
