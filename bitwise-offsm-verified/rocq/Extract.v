@@ -1,9 +1,12 @@
 (** * Extract: Trusted-Code-Base Audit and OCaml Extraction
 
     Checks [Print Assumptions] across every [Theorem] in the
-    [BitwiseOffsm] verification stack and extracts [BitwiseOffsmApi] to
-    [bitwise_offsm_rocq.{ml,mli}] mapped onto [Zarith_shim] and native OCaml
-    primitives. *)
+    [BitwiseOffsm] verification stack and extracts the values that Frama-C
+    names to [bitwise_offsm_rocq.{ml,mli}], mapped onto [Zarith_shim] and
+    native OCaml primitives. The differential harness links
+    [bitwise_offsm_diff_rocq.{ml,mli}], extracted by [ExtractDiff.v] under the
+    same directives from every root of this file and the operations no
+    Frama-C file names. *)
 
 From Stdlib Require Extraction ExtrOcamlBasic ExtrOcamlString.
 From Stdlib Require Import ZArith.
@@ -18,6 +21,13 @@ From BitwiseOffsmVerified Require BitwiseCexp.
 From BitwiseOffsmVerified Require BitwiseOffsmApi.
 From BitwiseOffsmVerified Require BitwiseCompCertBridge.
 From BitwiseOffsmVerified Require NegativeWitnesses.
+(* The libraries above already load the four below. Required last, they leave
+   the load order, and with it the order and the clash suffixes (or_bottom0,
+   top0) of the extracted definitions, as the libraries above set them. *)
+From IvalVerified Require IvalSpec.
+From OffsetmapVerified Require VOrUninit.
+From OffsetmapVerified Require OffsetmapSpec.
+From CvalueVerified Require IvalUnified.
 
 (** ========================================================================= *)
 (** Print Assumptions audit: EVERY Theorem across all 6 Rocq modules          *)
@@ -328,117 +338,76 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 
+(* BITWISE_OFFSM_CORE: the 55 values of the extracted module that a Frama-C file
+   names: the verified-bitwise adapter
+   (dropin-integration/eva_plugins/verified_bitwise/verified_bitwise.ml) and Eva's
+   offsm_domain.ml and offsm_value.ml, which the fork routes through this module.
+   Several are definitions of the sibling theories or of the stage that no
+   BitwiseOffsmApi operation wraps. The differential harness links
+   bitwise_offsm_diff_rocq.ml, extracted by ExtractDiff.v under the same
+   directives, which names every root of this file and adds the operations no
+   Frama-C file names (124 roots). *)
 Extraction "bitwise_offsm_rocq.ml"
-  (* Single source of truth for the operation count *)
-  BitwiseOffsmApi.api_exported_ops
-  (* Offsm_value: 33 operations *)
-  BitwiseOffsmApi.api_ov_default
-  BitwiseOffsmApi.api_ov_inject
-  BitwiseOffsmApi.api_ov_basic_copy
-  BitwiseOffsmApi.api_ov_basic_paste
-  BitwiseOffsmApi.api_ov_basic_find
-  BitwiseOffsmApi.api_ov_basic_add
-  BitwiseOffsmApi.api_ov_read_bit
-  BitwiseOffsmApi.api_ov_explode
-  BitwiseOffsmApi.api_ov_bitwise_or
-  BitwiseOffsmApi.api_ov_bitwise_and
-  BitwiseOffsmApi.api_ov_bitwise_xor
-  BitwiseOffsmApi.api_ov_bnot
-  BitwiseOffsmApi.api_ov_shift
-  BitwiseOffsmApi.api_ov_cast
-  BitwiseOffsmApi.api_ov_top
-  BitwiseOffsmApi.api_ov_is_included
-  BitwiseOffsmApi.api_ov_join
-  BitwiseOffsmApi.api_ov_widen
-  BitwiseOffsmApi.api_ov_narrow
-  BitwiseOffsmApi.api_ov_forward_unop
-  BitwiseOffsmApi.api_ov_forward_binop
-  BitwiseOffsmApi.api_ov_forward_cast
-  BitwiseOffsmApi.api_ov_backward_unop
-  BitwiseOffsmApi.api_ov_backward_binop
-  BitwiseOffsmApi.api_ov_backward_cast
-  BitwiseOffsmApi.api_ov_to_offsm
-  BitwiseOffsmApi.api_ov_strengthen_v
-  BitwiseOffsmApi.api_ov_reduced_unop
-  BitwiseOffsmApi.api_ov_reduced_binop
-  BitwiseOffsmApi.api_ov_reduced_cast
-  BitwiseOffsmApi.api_ov_float32_bits_to_offsm
-  BitwiseOffsmApi.api_ov_float64_bits_to_offsm
-  BitwiseOffsmApi.api_ov_bool_cast_fixed
-  (* Offsm_domain: 22 operations *)
-  BitwiseOffsmApi.api_bw_bottom
-  BitwiseOffsmApi.api_bw_top
-  BitwiseOffsmApi.api_bw_empty
-  BitwiseOffsmApi.api_bw_join
-  BitwiseOffsmApi.api_bw_widen
-  BitwiseOffsmApi.api_bw_is_included
-  BitwiseOffsmApi.api_bw_narrow
-  BitwiseOffsmApi.api_bw_kill_bases
-  BitwiseOffsmApi.api_bw_paste_offsetmap
-  BitwiseOffsmApi.api_bw_kill
-  BitwiseOffsmApi.api_bw_store
-  BitwiseOffsmApi.api_bw_assign
-  BitwiseOffsmApi.api_bw_find_loc
-  BitwiseOffsmApi.api_bw_extract_lval
-  BitwiseOffsmApi.api_bw_extract_expr
-  BitwiseOffsmApi.api_bw_assume
-  BitwiseOffsmApi.api_bw_filter_base
-  BitwiseOffsmApi.api_bw_remove_variables
-  BitwiseOffsmApi.api_bw_enter_scope
-  BitwiseOffsmApi.api_bw_leave_scope
-  BitwiseOffsmApi.api_bw_start_call
-  BitwiseOffsmApi.api_bw_finalize_call
-  (* Parametric hash-consed Patricia-tree domain operations and helpers *)
-  OffsmDomain.bw_join_hc
-  OffsmDomain.bw_widen_hc
-  OffsmDomain.bw_is_included_hc
-  OffsmDomain.bw_narrow_hc
-  OffsmDomain.bw_kill_bases_hc
-  OffsmDomain.bw_paste_offsetmap_hc
-  OffsmDomain.bw_kill_hc
-  OffsmDomain.bw_store_hc
-  OffsmDomain.bw_assign_hc
-  OffsmDomain.bw_assume_hc
-  OffsmDomain.bw_filter_base_hc
-  OffsmDomain.bw_filter_shape_hc
-  OffsmDomain.bw_overwrite_hc
-  OffsmDomain.bw_remove_variables_hc
-  OffsmDomain.bw_enter_scope_hc
-  OffsmDomain.bw_leave_scope_hc
-  OffsmDomain.bw_start_call_hc
-  OffsmDomain.bw_finalize_call_hc
-  HptTree.pt_empty
+  (* HptmapVerified: Patricia trees and sets *)
   HptTree.pt_find
+  HptTree.pt_empty
+  HptTree.pt_add
   HptTreeOps.pt_to_list
   HptSet.ps_empty
   HptSet.ps_add
-  HptSet.ps_of_list
-  (* BitwiseCexp: verified expression/cast/reduced-product & comparison/hash helpers *)
-  BitwiseCexp.bw_cexp_is_single_slice
-  BitwiseCexp.bw_cexp_norm_val
+  (* OffsetmapVerified: bit values and offsetmaps *)
+  VOrUninit.mk_v_int
+  VOrUninit.vou_top
+  VOrUninit.vou_is_isotropic
+  OffsetmapSpec.mk_norm_slice
+  OffsetmapSpec.slice_restrict
+  OffsetmapSpec.om_size
+  OffsetmapSpec.om_create_isotropic
+  (* IvalVerified: the top interval *)
+  IvalSpec.top
+  (* CvalueVerified: float bit patterns *)
+  IvalUnified.flt32_to_bits
+  IvalUnified.flt32_of_bits
+  IvalUnified.flt64_to_bits
+  IvalUnified.flt64_of_bits
+  (* OffsmValue: offsetmap helpers of Eva's offsm_value.ml *)
+  OffsmValue.ov_map2
+  OffsmValue.ov_sign_bit
+  OffsmValue.ov_signed_default
+  (* OffsmDomain: parametric hash-consed domain operations *)
+  OffsmDomain.bw_join_hc
+  OffsmDomain.bw_widen_hc
+  OffsmDomain.bw_is_included_hc
+  OffsmDomain.bw_kill_hc
+  OffsmDomain.bw_filter_shape_hc
+  OffsmDomain.bw_enter_scope_hc
+  OffsmDomain.bw_leave_scope_hc
+  (* BitwiseCexp: expression, cast, reduced-product, comparison and hash helpers *)
   BitwiseCexp.bw_cexp_inject_int
   BitwiseCexp.bw_cexp_forward_cast
-  BitwiseCexp.bw_cexp_to_offsm
   BitwiseCexp.bw_cexp_reduced_unop_plan
   BitwiseCexp.bw_cexp_reduced_binop_prep
   BitwiseCexp.bw_cexp_reduced_binop_finish
   BitwiseCexp.bw_cexp_rewrap_integer
   BitwiseCexp.bw_cexp_reduced_cast_finish
   BitwiseCexp.bw_cexp_store_loc_hc
+  BitwiseCexp.bw_cexp_is_empty_or_top
   BitwiseCexp.bw_cexp_extract_lval_fold
   BitwiseCexp.bw_cexp_overwrite_hc
   BitwiseCexp.bw_cmp_offsm
   BitwiseCexp.bw_cmp_offsm_or_top
   BitwiseCexp.bw_hash_offsm
   BitwiseCexp.bw_hash_offsm_or_top
-  (* Upstream bug models: 8 operations *)
-  BitwiseOffsmApi.api_ov_merge_split_rem_upstream
-  BitwiseOffsmApi.api_ov_read_bit_upstream
-  BitwiseOffsmApi.api_ov_signed_default_upstream
-  BitwiseOffsmApi.api_ov_bnot_float_upstream
-  BitwiseOffsmApi.api_ov_merge_mismatch_upstream
-  BitwiseOffsmApi.api_ov_reduced_shift_upstream
-  BitwiseOffsmApi.api_bw_store_top_size_upstream
-  BitwiseOffsmApi.api_bw_store_size0_garbled_upstream
+  (* BitwiseOffsmApi: 12 operations *)
+  BitwiseOffsmApi.api_ov_inject
+  BitwiseOffsmApi.api_ov_read_bit
+  BitwiseOffsmApi.api_ov_top
+  BitwiseOffsmApi.api_ov_is_included
+  BitwiseOffsmApi.api_ov_forward_unop
+  BitwiseOffsmApi.api_ov_forward_binop
+  BitwiseOffsmApi.api_bw_bottom
+  BitwiseOffsmApi.api_bw_top
+  BitwiseOffsmApi.api_bw_empty
+  BitwiseOffsmApi.api_bw_store
   BitwiseOffsmApi.api_ov_join_fast
   BitwiseOffsmApi.api_ov_narrow_fast.

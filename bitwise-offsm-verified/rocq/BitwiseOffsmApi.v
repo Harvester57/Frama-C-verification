@@ -171,7 +171,7 @@ Definition api_bw_store_size0_garbled_upstream (env : model_env) (le exact : boo
   (dst : location) (v : offsm_or_top) (st : bw_state) : bw_state :=
   bw_store_size0_garbled_upstream env le exact dst v st.
 
-Definition api_exported_ops : Z := 63.
+Definition api_exported_ops : Z := 65.
 
 (** ========================================================================= *)
 (** Section 4: Top-level soundness re-exports                                 *)
