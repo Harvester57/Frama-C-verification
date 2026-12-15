@@ -202,6 +202,7 @@ concretisation = [
 iv_add_under = "IntValExt.iv_add_under_sound"
 iv_scale_div_under = "IntValExt.iv_scale_div_under_sound"
 iv_complement_under = "IntValExt.iv_complement_under_sound"
+iv_link = "IntValExt.iv_link_sound"
 
 [stages.cvalue-verified.direction_undeclared]
 cv_map_shift_under = "CvalExt.v has cv_map_shift_under_keys_sub and cv_map_shift_under_wf about it, and no statement about the values of the result"
@@ -257,6 +258,7 @@ loc_enumerate_bits_under_ext = "LocationsExt.loc_enumerate_bits_under_ext_sound"
 loc_enumerate_valid_bits_under_ext = "LocationsExt.loc_enumerate_valid_bits_under_ext_sound"
 ab_to_bytes_under = "LocationsSpec.ab_to_bytes_under_sound"
 ii_div8_under = "LocationsSpec.ii_div8_under_sound"
+z_link = "MemoryZone.z_link_under"
 
 [[stages.model-verified.must_be_killed]]
 definition = "api_bs_included"

@@ -6400,6 +6400,9 @@ survivor a9d59319d12f, whose body returns ITop IvalSpec.top, is classed precisio
 explained, while a top result breaks an under-approximation (iv_link_sound restated over the wrapper
 fails on it); and the ISet nil mutant, a sound under-approximation, is classed soundness-breaking.
 No statement names api_iv_link (cvalue-apiext readings of its three other survivors).
+Declared on 2026-12-15: `iv_link = "IntValExt.iv_link_sound"` in the `under` rules of cvalue-verified in
+tools/specreview/mutation.toml, which the wrapper takes its direction from. The committed report
+was made under the earlier rules; it is listed in ledger/review/stale.toml until the run is made again.
 """
 closes_when = """
 iv_link and api_iv_link are declared under-approximating in tools/specreview/mutation.toml and the
@@ -6422,6 +6425,9 @@ tools/specreview/mutation.toml. So the run classes the survivor 713a6665beb4, wh
 ZTop BSTop 0, as precision and counts it as explained, while a top result breaks an
 under-approximation: the same mutant of z_link (e084ee1d7378) is killed by z_link_under. No statement
 names api_z_link (ModelApi.v:59, Extract.v:580).
+Declared on 2026-12-15: `z_link = "MemoryZone.z_link_under"` in the `under` rules of model-verified in
+tools/specreview/mutation.toml, which the wrapper takes its direction from. The committed report
+was made under the earlier rules; it is listed in ledger/review/stale.toml until the run is made again.
 """
 closes_when = """
 z_link and api_z_link are declared under-approximating in tools/specreview/mutation.toml and the mutation

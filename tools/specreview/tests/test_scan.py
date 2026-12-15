@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ledger"))
 import ledgerlib  # noqa: E402
 import scan  # noqa: E402
+import testing  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -356,6 +357,10 @@ def test_a_pending_fix_names_a_source_fix_about_its_statement(stage: Path) -> No
 
 
 def test_the_committed_scan_is_current_and_counts_what_the_ledger_counts() -> None:
+    # The scan reads every stage, and the ledger's summary is refreshed on main: as for the generated
+    # blocks (tools/ledger/testing.py), a feature branch that changes a stage cannot satisfy this.
+    if not testing.enforced_here():
+        pytest.skip("the scan is refreshed and checked on main and align/* branches")
     data = scan.build()
     committed = ledgerlib.REPO_ROOT / scan.OUTPUT
     assert committed.exists(), "run `python tools/specreview/scan.py`"

@@ -55,3 +55,59 @@ def test_the_table_has_one_row_per_item_of_the_exit_gate() -> None:
         "Positive witnesses",
         "SPEC_DIGEST.md reviews of the shortlist (S1, S2, S3)",
     ]
+
+
+M = f"{gate.MUTATION_DIR}/x-verified.json"
+P = f"{gate.POSITIVE_DIR}/x-verified.json"
+States = dict[str, tuple[list[str], list[str]]]
+ENTRY = '[[stale]]\nreport = "{report}"\nlogged = 2026-12-15\nwhy = "the rules changed"\nuntil = "{until}"\n'
+
+
+def stale_list(tmp_path: Path, *entries: str) -> Path:
+    path = tmp_path / gate.STALE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(entries), encoding="utf-8")
+    return tmp_path
+
+
+def test_a_stale_report_must_be_listed_where_staleness_is_enforced(tmp_path: Path) -> None:
+    states: States = {M: (["made with other versions of the tool's files or of the stage's rules"], []), P: ([], [])}
+    root = stale_list(tmp_path)
+    problems, notes = gate.check_reports(root, True, states)
+    assert len(problems) == 1 and problems[0].startswith(M) and "not listed" in problems[0]
+    problems, notes = gate.check_reports(root, False, states)
+    assert problems == [] and len(notes) == 1 and "not listed" in notes[0]
+    root = stale_list(tmp_path, ENTRY.format(report=M, until="the run is made again"))
+    assert gate.check_reports(root, True, states) == ([], [])
+
+
+def test_a_listed_report_that_is_current_fails_where_staleness_is_enforced(tmp_path: Path) -> None:
+    states: States = {M: ([], []), P: ([], [])}
+    root = stale_list(tmp_path, ENTRY.format(report=M, until="the run is made again"))
+    problems, _ = gate.check_reports(root, True, states)
+    assert len(problems) == 1 and "but current: remove the entry" in problems[0]
+    assert gate.check_reports(root, False, states)[0] == []
+
+
+def test_a_report_that_is_not_whole_and_a_bad_entry_fail_on_every_branch(tmp_path: Path) -> None:
+    states: States = {M: ([], ["totals do not follow from the mutants"]), P: (["the sources of the stage changed"], [])}
+    root = stale_list(
+        tmp_path,
+        ENTRY.format(report=P, until=""),
+        ENTRY.format(report=P, until="the run is made again"),
+        ENTRY.format(report="ledger/review/mutation/y-verified.json", until="the run is made again"),
+    )
+    for enforce in (True, False):
+        problems, _ = gate.check_reports(root, enforce, states)
+        assert f"{M}: totals do not follow from the mutants" in problems
+        assert any("has no until" in p for p in problems)
+        assert any("is listed 2 times" in p for p in problems)
+        assert any("y-verified.json is not a committed" in p for p in problems)
+
+
+def test_the_table_counts_a_stale_s1_report_as_one_to_run_again() -> None:
+    states = gate.report_states(ledgerlib.REPO_ROOT)
+    stale = gate.stale_reports(states, gate.MUTATION_DIR)
+    row = gate.mutation_rows(ledgerlib.REPO_ROOT, states)[0]
+    assert row["detail"]["stale"] == [s for s in stale if s in gate.S1]
+    assert row["met"] is (not row["detail"]["missing"] and not row["detail"]["stale"])

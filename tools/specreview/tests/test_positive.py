@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import gate  # noqa: E402
 import ledgerlib  # noqa: E402
 import positive  # noqa: E402
+import testing  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -74,5 +75,7 @@ def test_every_s1_stage_has_rules_and_its_pool_files_exist() -> None:
         assert rules.get("values_from"), f"{stage}: say where the pool's values come from"
 
 
-def test_the_committed_reports_are_current() -> None:
-    assert positive.check(ledgerlib.REPO_ROOT) == 0
+def test_the_committed_reports_are_whole_and_each_stale_one_is_listed() -> None:
+    """As for the mutation reports: `positive.py --check` stays strict, the gate splits whole from current."""
+    problems, _ = gate.check_reports(ledgerlib.REPO_ROOT, testing.enforced_here())
+    assert [p for p in problems if gate.POSITIVE_DIR in p] == []
