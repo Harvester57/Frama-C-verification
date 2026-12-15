@@ -1,0 +1,1508 @@
+{
+  "schema_version": 1,
+  "stage": "symbolic-locs-verified",
+  "group": "S2",
+  "digest_sha256": "45c56a39aab7ed3fe41c13e0ecd107cf9c988cdb51d3cf278c503f3949191358",
+  "reviewer_note": "Second reviewer: read the stage's Rocq sources, Extract.v, the extracted file, README.md, TCB_AUDIT.md, diff_report.json and the cited sibling CvalTypes.v/CvalLattice.v, and the upstream OCaml at commit 9cc2d1137356293066ac4a708266b283c1e7453f through git show; the first writer's reasoning was not seen.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "SymLocTypes.v:1-2, SymLocState.v:3 and SymLocDomain.v:4 name Frama-C 34.0~beta (symbolic_locs.ml and hcexprs.ml at SymLocTypes.v:2). At the pinned commit symbolic_locs.mli:12-16 exports D (value Cvalue.V.t, location Precise_locs.precise_location) and registered. Line 1 of diff_report.json holds frama_c_version \"35.0~~dev (Bromine)\".",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:1",
+        "symbolic-locs-verified/rocq/SymLocState.v:3",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:4",
+        "upstream:plugins/eva/src/domains/symbolic_locs.mli:12",
+        "symbolic-locs-verified/diff/diff_report.json:1"
+      ]
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "Upstream type memory has values, zones, deps, syntactic_deps (lines 147-155); sl_state has sl_values, sl_zones, sl_deps, sl_syn.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:147",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2303"
+      ]
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "Line 23 is Hptmap.Make (K.HCE) (V); B2K and K2Z at 141-142; HCEToZone includes Hptmap.Make (HCE) (Memory_zone) at hcexprs.ml:149; BaseToHCESet at 187-189. kmap, bmap and sl_hc_hooks are at the cited lines. Upstream trees are indexed by the hash-cons id (State_builder.Hashcons, id at state_builder.ml:1136), the Rocq kmap by sym_expr_hash.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:23",
+        "upstream:plugins/eva/src/domains/hcexprs.ml:149",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:1555",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2011",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2261"
+      ]
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "hcexprs.ml:13 defines E of Exp.t | LV of Lval.t; of_exp maps an Lval node to of_lval (line 89) and the only hashcons (E ...) in hcexprs.ml and symbolic_locs.ml is the non-Lval branch at line 90. HCE.hashcons is exported through include S (line 83); callers outside these two files were not searched. sym_expr has the eight constructors and is_lval is true on ELVar and ELMem only.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/hcexprs.ml:13",
+        "upstream:plugins/eva/src/domains/hcexprs.ml:89",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:52",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:62"
+      ]
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "scalar_ty is TyInt bits signed | TyFloat is_double | TyPtr with no pointee; the raw field and index offsets appear only in the lowering input and coffset turns them into pointer arithmetic.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:37",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:476"
+      ]
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "unop and binop as stated; sl_raw_binop (322-328) has no shift and lower_arith_binop (379-396) produces no BShl/BShr. eva_ast_deps.ml:39-42 handles StartOf and SizeOfArray, which have no sym_expr constructor.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:42",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:322",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:379",
+        "upstream:plugins/eva/src/ast/eva_ast_deps.ml:39"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "aval/conc/gamma_aval/wf_aval abbreviations at 430-441; wf_state requires is_cvmap (2319); sl_add_key_hc returns s for a non-CVMap value or non-ZMap zone (298-305); sl_widen_upstream kadds cv_widen with no test (SymLocDomain.v:1034). cvalue.mli:21-31 includes Addresses.Bytes, whose type is Top | Map (addresses.mli:48-51).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:430",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2319",
+        "symbolic-locs-verified/rocq/SymLocState.v:298",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:1034",
+        "upstream:src/kernel/services/abstract_interp/addresses.mli:48"
+      ]
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "cmem has a cell function and a liveness flag; cell is None on a dead base; cm_write updates one cell and cm_kill clears the liveness of a list of bases.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:517",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:524",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:527"
+      ]
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "raw_eval wraps integer constants, reads cell (vid, 0) for ELVar, one cell at the pointer for ELMem, ignores vol, gives CCPtr vid 0 for EAddrOf (ELVar vid) with no liveness test and None for EAddrOf of a non-lvalue; eval_addr as stated.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:536",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:573"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "Read eval_unop/eval_binop/eval_cast and conc_eq: wrap_int on integer results, Z.quot/Z.rem with None on zero, unscaled pointer offset arithmetic, conc_eq None across bases and for floats, shifts and float arithmetic None.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:459",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:467"
+      ]
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "sl_scale multiplies in TyInt 64 true after a cast of the index; PlusPI/MinusPI lowering uses it; field offsets add bit_offset / 8 and reject bitfields and unaligned offsets.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:347",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:422",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:480"
+      ]
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "symbolic_locs.ml:360 and 373 call Eva_ast.PreciseDepsOf.indirect_zone_of_lval and zone_of_exp; eva_ast_deps.ml:31-68 is the body of the MakeDepsOf functor that PreciseDepsOf instantiates at lines 85-88. expr_zone and indirect_zone (SymLocTypes.v:710-733) are not in the Extraction list.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:360",
+        "upstream:plugins/eva/src/ast/eva_ast_deps.ml:85",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:710",
+        "symbolic-locs-verified/rocq/Extract.v:457"
+      ]
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "get_locs 460-465, get_val 467-473, the reductness/initialized/escaping match 484-486, top_query 549, extract alarm sets 556-564, relate 576, project 602, initialize_* 614-615 have no Rocq counterpart (no definition named project, relate or initialize in rocq/*.v). The word alarm occurs only in comments (SymLocDomain.v:133, SymLocTypes.v:599, 889, SymLocCompCertBridge.v:605).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:459",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:549",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:133"
+      ]
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "SymLocApi.v:1-6 says every api_* definition is extracted; Extract.v:456-578 names 121 identifiers; the six *_upstream names are at SymLocApi.v:174-186 under a comment that they model upstream code.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:1",
+        "symbolic-locs-verified/rocq/Extract.v:456",
+        "symbolic-locs-verified/rocq/SymLocApi.v:174"
+      ]
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "clight_sl_state is a list of (Clight expr * cval) and clight_gamma goes through Clight.eval_expr (580-589). A search of the bridge for SymLocTypes, raw_eval and cmem finds only the Require at line 32.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocCompCertBridge.v:32",
+        "symbolic-locs-verified/rocq/SymLocCompCertBridge.v:580"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "gamma_state quantifies over k, v, z with kfind in both sl_values and sl_zones; indexes are not read.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2329"
+      ]
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "key_valid is raw_eval st k = Some c with gamma_aval v c and nd st c, plus footprint z k st; footprint quantifies over memories that agree_on z.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:888",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:638",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:629"
+      ]
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "nd requires cm_live of the pointed base for CCPtr and is True in the remaining branch (line 603).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:598"
+      ]
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "sl_top is four empty maps and sl_empty := sl_top (SymLocState.v:25-28); sl_top_sound at line 44 is forall st. Upstream top is four empty maps (199-204), empty_map = top (206), D.empty returns it (452).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:25",
+        "symbolic-locs-verified/rocq/SymLocState.v:44",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:199",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:452"
+      ]
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "sl_state has four map fields and no flag; a search for bottom in rocq/*.v finds only zone bottoms (z_bottom, api_zone_bottom). Upstream narrow returns `Value m1 (316-317); sl_narrow returns s1.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2303",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:317",
+        "symbolic-locs-verified/rocq/SymLocState.v:1053"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "Comment on sl_top and the upstream comments on K2V.join (line 30) and K2V.is_included state that a missing key is top.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:25",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:30",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:67"
+      ]
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "Checked the relations at the cited lines and the API theorems 284-374: memory kept for update/add_key/filter/rebuild/extract, cm_write for store and valued assign, cm_kill for leave_scope/free, quantified st' otherwise.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:629",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:895",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:933",
+        "symbolic-locs-verified/rocq/SymLocApi.v:284"
+      ]
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "entry_sound is key_valid of the entry's fields; entry_wf is wf_aval sc and wf_zone.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:71"
+      ]
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "The cited lines apply cv_join_sound, cv_widen_sound, cv_is_included_sound, z_join_sound, z_is_included_sound and z_intersects_sound.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:980",
+        "symbolic-locs-verified/rocq/SymLocState.v:1031",
+        "symbolic-locs-verified/rocq/SymLocState.v:446"
+      ]
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "gamma_state_volatile_stable has the premises described (no zone covers a volatile cell, changes only on volatile cells, same liveness).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2335"
+      ]
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "wf_state has eight conjuncts: wf_kmap x2, wf_bmap x2, the value clause (wf_aval, is_cvmap, not volatile, has a zone), the zone clause (wf_zone, is_zmap), the deps clause and the syn clause.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2313"
+      ]
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "Comment at 2310-2312 says the indexes may contain more; upstream invariant comment 156-158 says values and zones have exactly the same keys; wf_state 2318-2321 requires a zone for each value key and no value for a zone key.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2310",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:156",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2318"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "wf_kmap and wf_bmap as stated.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:1604",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2060"
+      ]
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "The Print Assumptions lists at the cited Extract.v ranges contain the *_wf theorems named, with the premises described (sl_add_key_wf at SymLocState.v:354-356).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:45",
+        "symbolic-locs-verified/rocq/Extract.v:104",
+        "symbolic-locs-verified/rocq/SymLocState.v:354"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "The _hc wf theorems carry wf_sl_hc_hooks h; wf_sl_hc_hooks has the identity intern clauses, fast-eq implies equal lookups, val-eq implies equality.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2275"
+      ]
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "sl_filter_hc builds bempty bempty indexes (743-744); wf_bindings (726-732) omits the index clauses; sl_filter_hc_bindings and sl_filter_bindings preserve it; sl_rebuild_wf at 833.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:739",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:726",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:833"
+      ]
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "sl_sorted is ksorted of the two key maps; sl_update_sound uses it; preservation lemmas at 1138-1166.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:1135",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:104"
+      ]
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "sl_find_sound's premise is wf_state 0 s \\/ exists zone (line 48). With sc = 0, wf_int_set 0 needs length <= 0 (cvalue-verified/rocq/CvalTypes.v:165-166), so that disjunct holds only of states whose stored integer sets are empty; the zone disjunct follows from wf_state sc for any sc (SymLocTypes.v:2318-2320).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:47",
+        "cvalue-verified/rocq/CvalTypes.v:165"
+      ]
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "Lines 22-39 are one-line wrappers of constructors; no theorem names them.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:22"
+      ]
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "raw_eval_lval is in the SymLocTypes Print Assumptions list and states the cell equation under is_lval lv = true.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:29",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:585"
+      ]
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "No statement about expr_ty or expr_is_volatile alone; used by wf_state 2319 and sl_add_key_hc 296; the EAddrOf case recurses only into an ELMem pointer.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:97",
+        "symbolic-locs-verified/rocq/SymLocState.v:296"
+      ]
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "The order theorems are at 269-370 and listed in Extract.v:23-28.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:269",
+        "symbolic-locs-verified/rocq/Extract.v:23"
+      ]
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "No theorem names sym_expr_hash or key_vars on their own; they occur in wf_kmap and the syn clause of wf_state.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:1606",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2325"
+      ]
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "No statement; api_conc_view maps CCGarbled to (4, (0, 0)) at line 66.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:57",
+        "symbolic-locs-verified/rocq/SymLocApi.v:66"
+      ]
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "The two theorems are closed equalities on the bit patterns 0 and 2^63 (2^31).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:606"
+      ]
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "Two closed instances; wrap_int returns its input when bits <= 0 (line 446).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:446",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:619"
+      ]
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "Wrappers of the concrete semantics with no statement of their own.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:70"
+      ]
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "api_mem_make_cell states the lookup equation for api_mem_make with no premise.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:270",
+        "symbolic-locs-verified/rocq/SymLocApi.v:77"
+      ]
+    },
+    {
+      "id": "C44",
+      "verdict": "imprecise",
+      "note": "No statement is about these operations alone (apart from C35 and C43), but the list of statements that use them as the concrete side is incomplete: api_assign_lval_hc_value_sound uses api_eval_addr and api_mem_write (lines 391, 396) and api_logic_assign_dispatch_free_hc_sound uses api_mem_kill (line 402).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:391",
+        "symbolic-locs-verified/rocq/SymLocApi.v:396",
+        "symbolic-locs-verified/rocq/SymLocApi.v:402"
+      ]
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "No Theorem or Lemma names api_aval_ints or api_aval_ptr; both build CVMap literals, ints under base 0, and api_aval_ints takes the list as given (see F5).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:99",
+        "symbolic-locs-verified/rocq/SymLocApi.v:100"
+      ]
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "No statement; api_zone_range has no lo <= hi test. wf_itvs_single needs lo <= hi (SymLocsCexp.v:630).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:107",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:630"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "api_top_wf is forall sc; api_top_sound is forall st.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:278"
+      ]
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "api_empty := sl_empty := sl_top; no theorem names it.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:117",
+        "symbolic-locs-verified/rocq/SymLocState.v:28"
+      ]
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "sl_find_sound has the premises and conclusion stated; listed at Extract.v:47.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:47",
+        "symbolic-locs-verified/rocq/Extract.v:47"
+      ]
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "No statement for the five observers; api_cardinal is Z.of_nat (kcardinal (sl_values s)).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:119",
+        "symbolic-locs-verified/rocq/SymLocApi.v:121"
+      ]
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "api_add_key_sound premises are wf_kmap x2, gamma_state, key_valid; sl_add_key_wf needs wf_aval and wf_zone.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:290",
+        "symbolic-locs-verified/rocq/SymLocState.v:354"
+      ]
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "sl_remove_key_wf and sl_remove_key_sound at the cited lines.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:175",
+        "symbolic-locs-verified/rocq/SymLocState.v:198"
+      ]
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "api_kill_sound premises wf_state, wf_zone, gamma, agree_outside, live_same.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:295"
+      ]
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "sl_remove_bases_sound quantifies over st' with base_frame D st st'.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:536"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "sl_prune_sound and sl_prune_keeps_only at 623-629.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:623"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "api_join_sound_l/_r with wf_state sc of both inputs and the same sc.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:301"
+      ]
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "api_widen_sound_l/_r for every hints list; no termination statement in the audited list.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:311"
+      ]
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "sl_narrow_sound takes gamma of both inputs; the result is s1, so the second premise is not needed by the conclusion (harmless).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:1059",
+        "symbolic-locs-verified/rocq/SymLocState.v:1053"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "api_is_included_sound: true answer and gamma s1 st imply gamma s2 st; sl_is_included_top at 1127.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:321",
+        "symbolic-locs-verified/rocq/SymLocState.v:1127"
+      ]
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "api_entry is the val_entry constructor; no theorem.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:142"
+      ]
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "Two syntactic theorems; the predicate arguments are free parameters.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:59"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "api_update_sound premises sl_sorted, Forall entry_sound, gamma_state; sl_update_wf needs Forall entry_wf.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:327",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:94"
+      ]
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "sl_assume is sl_update on the entries; no condition argument.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:118"
+      ]
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "api_extract_sound (284-287): wf_state sc, gamma; Some v implies the membership; nothing for None.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:284"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "sl_store_value_sound has the premises listed, conclusion in cm_write st b p c, for any exact.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:223"
+      ]
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "sl_store_indeterminate_sound quantifies over st' with agree_outside z_lv and live_same.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:265"
+      ]
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "api_assign_value_sound fixes ov = Some v, volatile = false, scalar = true (line 340); sl_assign_invalidate_sound covers the other cases.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:332",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:290"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "sl_logic_assign_sound is the kill statement.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:315"
+      ]
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "sl_enter_scope_sound as stated. The operation itself differs from upstream enter_scope (see F1).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:342"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "api_leave_scope_sound and api_free_sound conclude in api_mem_kill vars st (resp. bs).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:344"
+      ]
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "sl_overwrite_sound has base_frame bs st st' and live_same st st'.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:396"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "sl_start_call_sound (None) in the same memory; api_start_recursive_call_sound (361-367) adds entry_wf, involutive, the fixed-point premise and base_frame D (cm_rename sg st) st'.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:653",
+        "symbolic-locs-verified/rocq/SymLocApi.v:361"
+      ]
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "sl_finalize_call_sound for None (post returned); api_finalize_recursive_call_sound with the renaming premises.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:702",
+        "symbolic-locs-verified/rocq/SymLocApi.v:354"
+      ]
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "sl_filter_sound premises wf_kmap x2 and gamma; sl_filter_bindings for wf_bindings.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:798",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:784"
+      ]
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "sl_rebuild_sound has no wf premise; sl_rebuild_wf from wf_bindings. The operation drops zone-only keys (see F2).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:861",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:833"
+      ]
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "api_reuse_sound premises as listed (369-373).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:369"
+      ]
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "Six *_upstream names with no soundness theorem; five refute_* theorems in the NW block of Extract.v; sl_widen_upstream appears only in companion_widen_orphan_zone_upstream.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:174",
+        "symbolic-locs-verified/rocq/Extract.v:233",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:494"
+      ]
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "sl_hc_default_wf is a Lemma (2292-2295) and is not in the SymLocTypes Print Assumptions block.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2292",
+        "symbolic-locs-verified/rocq/Extract.v:22"
+      ]
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "The _hc theorems are listed at Extract.v:48-75; sl_remove_key_hc_sound needs wf_kmap; no keeps_only theorem for prune_hc (only sl_prune_keeps_only).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:48",
+        "symbolic-locs-verified/rocq/SymLocState.v:181"
+      ]
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "api_join_hc_sound_l, sl_join_hc_sound_r, sl_widen_hc_sound_l/_r at the cited lines, with wf_sl_hc_hooks.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:376",
+        "symbolic-locs-verified/rocq/SymLocState.v:988",
+        "symbolic-locs-verified/rocq/SymLocState.v:1025"
+      ]
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "api_is_included_hc_sound as C59 plus wf_sl_hc_hooks.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:381"
+      ]
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "sl_update_hc_sound premises wf_sl_hc_hooks, wf_state, entry_wf, entry_sound, gamma_state.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:49"
+      ]
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "No Theorem or Lemma names sl_assume_hc or api_assume_hc; its body is sl_update_hc (SymLocsCexp.v:35-36).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:35"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "sl_store_value_hc_wf (98) and sl_store_value_hc_sound (125) as C65 plus the hooks premise.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:98",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:125"
+      ]
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "No theorem names sl_store_indeterminate_hc or sl_logic_assign_hc; both are sl_kill_hc.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:73",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:201"
+      ]
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "sl_assign_lval_hc with Some lv calls sl_assign_hc (line 94); no theorem names api_assign_hc.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:93"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "Value theorem for Some lv, Some v, volatile false, scalar true; invalidate theorem for the other cases; wf theorem.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:387",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:181",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:110"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "The free theorem fixes is_free = true. With free_bases = None the premise on bs is true for every bs and the result is sl_top, whose gamma holds of every memory, so the statement is immediate there but not vacuous. The is_free = false branch (sl_kill_hc) has no theorem naming it.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:399",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:220",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:225"
+      ]
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "No theorem names the three _hc scope functions; all are sl_remove_bases_hc.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:204",
+        "symbolic-locs-verified/rocq/SymLocState.v:523"
+      ]
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "No theorem names sl_overwrite_hc; it is sl_remove_by_deps_hc, covered by sl_remove_by_deps_hc_sound.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:213",
+        "symbolic-locs-verified/rocq/SymLocState.v:559"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "sl_start_call_hc_wf and sl_start_recursive_call_hc_sound (Some D); None returns sl_update_hc.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:263",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:250"
+      ]
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "sl_finalize_call_hc_wf and sl_finalize_recursive_call_hc_sound; None returns post.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:289",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:258"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "The six theorems are at the cited lines.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:767",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:822",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:921"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "The theorems at SymLocsCexp.v:532-602 are syntactic; sl_cexp (330-345) has no evaluation function in the stage.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:532",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:330"
+      ]
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "zone_of_bit_entries_wf for the fold; zone_of_bit_entry_sound for one entry with Some rs and 0 <= b; b < 0 gives z_bottom (615). byte_of_bit_mono (665) is an arithmetic fact; nothing states soundness of the fold.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:654",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:671",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:615"
+      ]
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "Only sl_state_cmp_refl (887) and sl_state_eqb_refl (903) exist; the other lemmas in that section are refl lemmas.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:887",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:903"
+      ]
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "No theorem names sl_state_hash or sl_values_sorted; the consistency claim is only in the comment at 820.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:820"
+      ]
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "Hooks are a record supplied by the caller; gamma_aval/wf_aval are the CvalTypes definitions; the recursion statements take involutive sg and the fixed-point premise.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:2261",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:440",
+        "symbolic-locs-verified/rocq/SymLocApi.v:356"
+      ]
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "add_key catches Error_Top (246-250) as sl_add_key_hc's CVMap/ZMap test does; fold_overwritten returns top on Error_Top (337-340) as sl_kill_hc does for a non-ZMap zone; candidates come from deps under the written bases, filtered by zone intersection (324-336).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:250",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:340",
+        "symbolic-locs-verified/rocq/SymLocState.v:394"
+      ]
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "Checked update (495-497), store_value (502-511 with add_lv 357-367), overwrite (607-611), is_included (208-210, hcexprs.ml:151-159) and interesting_exp (104-123). sl_store_value also tests negb (is_lval lv) (SymLocDomain.v:157), which has no upstream counterpart because the upstream argument is always an lvalue.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:495",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:506",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:157",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:27"
+      ]
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "cardinal_zero_or_one at 506, is_volatile at 529, is_scalar at 519 and the zone computations at 359-360 become parameters. Whether the adapter computes them the same way is outside these sources.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:506",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:529",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:165"
+      ]
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "Eight WITNESS lines at 18-25 with the classes stated; naming scheme at 6-12. Checked the fixed_* theorems: six (stale_reuse 128, free_dangling 226, recursive_finalize 329, recursive_start 358, leave_scope 401, assign_self_reference 441) restate the *_sound theorems over all inputs; fixed_memexec_merge_crash_satisfies_spec (195-197) holds whatever function is wrapped in Some (F15). Refutations are concrete instances.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:18",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:6",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:195"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "refute_memexec_stale_reuse is about sl_reuse_upstream = merge (diff B cur) (sl_rebuild prev) (SymLocDomain.v:1024-1026), the transcription of D.reuse (583-586). fixed_memexec_stale_reuse_satisfies_spec (NW:128) holds for every input. sl_reuse_upstream uses the Rocq sl_rebuild, which differs from upstream rebuild on zone-only keys (F2).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:169",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:1026",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:583"
+      ]
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "sl_merge_upstream returns None when a value key of t is bound in into; K2V.merge decide is assert false (62). The positive counterpart fixed_memexec_merge_crash_satisfies_spec is true by the type of sl_reuse (F15).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:207",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:1008",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:62"
+      ]
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "sl_free_upstream is the identity; line 220 carries the TODO; D (432-621) defines no free; line 450 includes Domain_builder.Complete (Memory).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:230",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:384",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:220",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:450"
+      ]
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "sl_finalize_call_upstream returns post (finalize_call 547); sl_start_call_upstream uses the syntactic index, as start_recursive_call calls remove_variables over syntactic_deps (343-349, 538-540).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:675",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:716",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:346"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "sl_leave_scope_upstream = sl_remove_by_syn; the engine assumption is only in the comment at 389-394.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:405",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:366",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:389"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "sl_store_value_unguarded is defined at NW:445-447 and is not in the Extraction list; upstream add_lv has the intersection guard at 361-364.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:445",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:361"
+      ]
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "companion_widen_orphan_zone_upstream is a vm_compute instance; sl_widen_upstream keeps sl_zones/deps/syn of s2, like {m2 with values = ...} at line 314. The last sentence of the comment (verified sl_widen prunes both maps) does not hold in every case (F3).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:494",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:1030",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:314"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "imprecise",
+      "note": "The path and the start lines are right, but the list of ranges that run past their function is incomplete: 357-372 runs past add_lv (ends 367) into add_exp (369-372), and 407-414 runs past filter (ends 411) into the comment of diff (413-414), besides 425-432 and 583-605.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:18",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:24",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:367",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:371",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:411",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:413"
+      ]
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "Upstream enter_scope is the identity (454); sl_enter_scope is sl_remove_bases (335-336), which gathers keys from both indexes. The behaviours differ on a concrete input, recorded as F1; no WITNESS line covers it.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:454",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:335",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:18"
+      ]
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "sl_add_key_hc tests expr_is_volatile (296); upstream add_key (246-250) has no test; the only volatility test is at 529. README.md:72 states that volatile lvalues are never recorded, so the stage states the rule.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:296",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:529",
+        "symbolic-locs-verified/README.md:72"
+      ]
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "Line 170 sends volatile || negb scalar to the indeterminate path for both Some and None; upstream tests is_scalar only in store_copy (519). Whether the adapter passes scalar = true for Assign is not decidable from these sources.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:170",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:519",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:534"
+      ]
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "aval_combine_opt drops a CVTop join, zone_combine_opt drops a ZTop join, independently (646-671); indexes are klist_union of the inputs (672-677). Upstream join keeps Some (V.join) (35), removes one-sided keys then unions (301-308), and returns m1 on equality (299). The orphan-zone case occurs on a concrete input (F3).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:646",
+        "symbolic-locs-verified/rocq/SymLocState.v:663",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:35",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:299"
+      ]
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "sl_widen_hc passes sc and hints to cv_widen; upstream widen ignores _wh (311) and calls V.widen v1 v2 (42); addresses.mli:59 shows the optional ?size ?hint. Zones are joined in sl_widen_hc where upstream keeps m2's; the comment at SymLocState.v:1002-1003 states the joined zones. sl_widen_upstream has no early return.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:1004",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:311",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:42",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:1030"
+      ]
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "vars_to_bases filters vglob (130); v_deps keeps non-global Var and Allocated (219-222); key_vars and aval_base_list keep every id and base; cvalue.mli:23-26 says NULL holds integers. On the same arguments the results differ: with ELVar g bound for a global g, leave_scope [g] drops the key in Rocq, while upstream remove_variables finds nothing under g in syntactic_deps. Not recorded as a finding: the upstream comment at line 129 says globals never go out of scope, so such a list is outside what upstream expects, and what the adapter passes was not read; the removal through the deps index is the difference the leave_scope_syntactic stem records.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:130",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:219",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:823",
+        "upstream:src/kernel/services/abstract_interp/cvalue.mli:23"
+      ]
+    },
+    {
+      "id": "C117",
+      "verdict": "imprecise",
+      "note": "Skipping a value key with no zone is right, but the two do not differ only on ill-formed input. wf_bindings (726-732) allows a zone binding with no value binding; sl_rebuild iterates over value keys only, from sl_top (804-817), so it drops such a zone, while upstream rebuild keeps values and zones and recomputes only the indexes (264-265; add_deps 233-242 writes only deps and syntactic_deps). Input: sl_values empty, sl_zones = {k -> wf ZMap z}. See F2.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:726",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:810",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:264",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:242"
+      ]
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "sl_reuse_list_hc replays a binding only under zone_within and aval_within B (889-890); api_aval_ints uses base 0; upstream merges all of rebuild previous_output. README.md:77 states that sl_reuse may keep fewer keys than upstream.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:889",
+        "symbolic-locs-verified/rocq/SymLocApi.v:99",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:585",
+        "symbolic-locs-verified/README.md:77"
+      ]
+    },
+    {
+      "id": "C119",
+      "verdict": "imprecise",
+      "note": "hcexprs.ml:41-45 is the compare of the inner datatype E. HCE is State_builder.Hashcons(E) included at hcexprs.ml:74-83, whose compare is Datatype.Int.compare on the hash-cons ids (state_builder.ml:1087) and whose hash is the id (1089); HCE does not redefine compare (hcexprs.ml:84-115). So upstream keys are ordered by creation id, not LV before E. The rest holds: sl_state_cmp compares value and zone lists (810-815), Memory.compare compares K2V then K2Z (182-184), sl_state_hash mixes value key hashes only (821-824), upstream hashes both (193).",
+      "evidence": [
+        "upstream:src/lib/project/state_builder.ml:1087",
+        "upstream:src/lib/project/state_builder.ml:1089",
+        "upstream:plugins/eva/src/domains/hcexprs.ml:83",
+        "upstream:plugins/eva/src/domains/hcexprs.ml:41"
+      ]
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "Upstream logic_assign kills the location (618-620); the dispatch returns sl_top or sl_free_hc when is_free. The comment at 216-217 presents the Frees dispatch as moving the \"[#59] dispatch\" into Rocq, and the free_dangling stem (NW:20) records that upstream does not handle free.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:618",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:216",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:20"
+      ]
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "sl_store_value kills z_lv and binds with z_join z_lv z_ind; upstream kills with the store's location (503-505) and add_lv recomputes z_lv from get_locs (359). Agreement depends on the caller's z_lv, not decidable here.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:155",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:505",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:359"
+      ]
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "Extract.v:393-398 realises the eliminator as a constant f_nan function. A search of rocq/extracted/symbolic_locs_core_rocq.ml finds no occurrence of f_nan, B754_ or binary_float, so no extracted match goes through that eliminator.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:393"
+      ]
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "entry_sound is key_valid (SymLocDomain.v:81-82), premise of update/assume/assign/start_call statements; no extracted operation produces it; expr_zone_footprint and indirect_zone_addr_footprint take loc_sound.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:81",
+        "symbolic-locs-verified/rocq/SymLocApi.v:327",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:792",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:735"
+      ]
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "The store premises at SymLocApi.v:336-339 are caller obligations.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:336"
+      ]
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "ELMem reads one cell; cm_write changes one cell; no access width in cmem.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:541",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:527"
+      ]
+    },
+    {
+      "id": "C126",
+      "verdict": "upheld",
+      "note": "wrap_int at 443-453; upstream comment 551-554 gives the reason for Alarmset.none (559, 564); api_extract_sound states membership only.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:445",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:551",
+        "symbolic-locs-verified/rocq/SymLocApi.v:284"
+      ]
+    },
+    {
+      "id": "C127",
+      "verdict": "upheld",
+      "note": "Upstream match requires initialized true and escaping false (484-485); nd only tests liveness of a pointed base.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:485",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:598"
+      ]
+    },
+    {
+      "id": "C128",
+      "verdict": "upheld",
+      "note": "The comment at SymLocDomain.v:632-635 describes rec_bases; the renaming premises are parameters of the statements.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:632",
+        "symbolic-locs-verified/rocq/SymLocApi.v:354"
+      ]
+    },
+    {
+      "id": "C129",
+      "verdict": "upheld",
+      "note": "api_reuse_sound takes base_frame B st_in st_out and bases_agree B st_out0 st_out, and wf_bindings prev.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:369"
+      ]
+    },
+    {
+      "id": "C130",
+      "verdict": "upheld",
+      "note": "Realisation directives at the cited Extract.v lines match the description.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:265",
+        "symbolic-locs-verified/rocq/Extract.v:301",
+        "symbolic-locs-verified/rocq/Extract.v:336",
+        "symbolic-locs-verified/rocq/Extract.v:355",
+        "symbolic-locs-verified/rocq/Extract.v:411"
+      ]
+    },
+    {
+      "id": "C131",
+      "verdict": "upheld",
+      "note": "Header 13-19 states the axiom policy; the Print Assumptions blocks hold 20+55+43+25+22+33+24 = 222 names.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:13",
+        "symbolic-locs-verified/rocq/Extract.v:23"
+      ]
+    },
+    {
+      "id": "C132",
+      "verdict": "upheld",
+      "note": "No audited name states join/widen upper bounds for is_included, completeness of is_included, Some for a bound key, widening termination, a total order or hash consistency, or evaluation preservation of the lowering.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/Extract.v:45"
+      ]
+    },
+    {
+      "id": "C133",
+      "verdict": "upheld",
+      "note": "part_d_lattice_laws in diff_report.json line 1 checks top and empty only, with a note that they are the only states buildable without an analysis; README.md:214 says the same.",
+      "evidence": [
+        "symbolic-locs-verified/diff/diff_report.json:1",
+        "symbolic-locs-verified/README.md:214"
+      ]
+    },
+    {
+      "id": "C134",
+      "verdict": "upheld",
+      "note": "bridge_stmt_sassign premises include sem_cast identity (933), load_result identity (934) and disjointness of kept keys and of lv from the written chunk (929-932); none of these occurs in api_assign_value_sound.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocCompCertBridge.v:922",
+        "symbolic-locs-verified/rocq/SymLocApi.v:332"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "sl_enter_scope (= sl_remove_bases) removes every key indexed under an entering base, in sl_syn or sl_deps; upstream D.enter_scope returns the state unchanged. Input: a state binding ELMem (ELVar p) whose zone contains a cell of local x (p holding &x), then enter_scope [x]: the model drops the key, upstream keeps it. The model is less precise there. The comment at SymLocDomain.v:334 states the model's rule without naming a difference from upstream, and no WITNESS stem or README section records it (README.md:76 lists leave_scope, free and the call functions only).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:334",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:335",
+        "symbolic-locs-verified/rocq/SymLocState.v:459",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:454",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:18",
+        "symbolic-locs-verified/README.md:76"
+      ],
+      "claims": [
+        "C111",
+        "C69"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "sl_rebuild rebuilds both key maps from sl_top through sl_add_key_hc over the value keys, so a key bound only in sl_zones is dropped; upstream Memory.rebuild keeps values and zones and recomputes only deps and syntactic_deps. wf_bindings allows such keys, and both the verified sl_combine_hc (F3) and the upstream widening (companion_widen_orphan_zone_upstream) produce them: values = {}, zones = {k -> wf ZMap z} gives sl_top in Rocq and keeps the zone upstream (visible through api_find_zone and is_included). sl_reuse_upstream inherits this through sl_rebuild. The digest's C117 says the two differ only on ill-formed input.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:804",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:726",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:254",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:242",
+        "symbolic-locs-verified/rocq/SymLocDomain.v:1026",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:494"
+      ],
+      "claims": [
+        "C117",
+        "C75",
+        "C103"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "The verified join and widen (sl_combine_hc) drop the value binding of a key whose cv_join/cv_widen is CVTop while keeping its zone when z_join is a ZMap. Input (sc >= 1): s1 binds k to CVMap [(0, ISet [1])], s2 binds k to CVMap [(0, IFloat64 f)] with FvalSpec.wf f, both with the same ZMap zone; both values are wf_cval (a non-integer ival is allowed under base 0). iv_join and iv_widen return None on that pair, cv_map_merge_opt propagates None, and cv_join and cv_widen return CVTop, so the join and the widening both have a zone for k and no value. Upstream join keeps k bound to V.join v1 v2 with its zone. The stage says the opposite for widen: the sl_widen_hc comment says values and zones keep the same keys, and NegativeWitnesses.v says the verified sl_widen prunes both maps.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocState.v:646",
+        "symbolic-locs-verified/rocq/SymLocState.v:653",
+        "symbolic-locs-verified/rocq/SymLocState.v:1002",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:492",
+        "cvalue-verified/rocq/CvalLattice.v:57",
+        "cvalue-verified/rocq/CvalLattice.v:115",
+        "cvalue-verified/rocq/CvalLattice.v:583",
+        "cvalue-verified/rocq/CvalLattice.v:936",
+        "cvalue-verified/rocq/CvalLattice.v:961",
+        "cvalue-verified/rocq/CvalTypes.v:271",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:35"
+      ],
+      "claims": [
+        "C114",
+        "C109",
+        "C115"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "digest_error",
+      "summary": "C119 says upstream HCE compare puts every LV before every E, citing hcexprs.ml:41-45. That is the compare of the inner datatype E; HCE is State_builder.Hashcons(E), whose compare and hash are on the hash-cons id.",
+      "evidence": [
+        "upstream:src/lib/project/state_builder.ml:1087",
+        "upstream:src/lib/project/state_builder.ml:1089",
+        "upstream:plugins/eva/src/domains/hcexprs.ml:76"
+      ],
+      "claims": [
+        "C119"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "spec_gap",
+      "summary": "The exported value and zone builders have no statement: api_aval_ints wraps the list as given in ISet, so an unsorted list, a repeated element or more than sc elements gives a value that is not wf_aval sc (wf_int_set needs sorted_strict and length <= sc), and api_zone_range with lo > hi gives an interval list that wf_itvs_single does not cover. wf_aval and wf_zone are premises of the preservation statements (for example sl_add_key_wf).",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:99",
+        "symbolic-locs-verified/rocq/SymLocApi.v:107",
+        "cvalue-verified/rocq/CvalTypes.v:165",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:630",
+        "symbolic-locs-verified/rocq/SymLocState.v:354"
+      ],
+      "claims": [
+        "C45",
+        "C46"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "Exported observers have no statement: api_find_zone, api_keys, api_cardinal, api_deps_of, api_syn_of, api_conc_view, api_sym_expr_hash, api_key_vars and api_values_sorted.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocApi.v:46",
+        "symbolic-locs-verified/rocq/SymLocApi.v:57",
+        "symbolic-locs-verified/rocq/SymLocApi.v:119",
+        "symbolic-locs-verified/rocq/SymLocApi.v:264"
+      ],
+      "claims": [
+        "C38",
+        "C39",
+        "C50",
+        "C97"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "spec_gap",
+      "summary": "api_state_cmp and api_state_eqb have reflexivity only (no antisymmetry, transitivity, or eqb = true implies equal states); api_state_hash has no statement, its consistency with sl_state_cmp is a comment.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:807",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:820",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:887",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:903"
+      ],
+      "claims": [
+        "C96",
+        "C97",
+        "C132"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "spec_gap",
+      "summary": "The lowering functions have only syntactic statements; sl_cexp has no evaluation in the stage, so nothing relates a lowered key's raw_eval to the source expression.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:330",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:532",
+        "symbolic-locs-verified/rocq/SymLocApi.v:253"
+      ],
+      "claims": [
+        "C94",
+        "C132"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "spec_gap",
+      "summary": "api_zone_of_bit_entries (the fold over entries) has a well-formedness statement only; soundness is proved for the one-entry helper with Some ranges and b >= 0.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:627",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:654",
+        "symbolic-locs-verified/rocq/SymLocsCexp.v:671"
+      ],
+      "claims": [
+        "C95"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "limitation",
+      "summary": "Every zone and every update entry is supplied by the caller: entry_sound (key_valid, including the footprint) and the store premises are caller obligations, and expr_zone/indirect_zone are not extracted. README.md:13 states that the entries are supplied by the caller.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:81",
+        "symbolic-locs-verified/rocq/SymLocApi.v:327",
+        "symbolic-locs-verified/rocq/SymLocApi.v:336",
+        "symbolic-locs-verified/rocq/Extract.v:457",
+        "symbolic-locs-verified/README.md:13"
+      ],
+      "claims": [
+        "C12",
+        "C123",
+        "C124"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "limitation",
+      "summary": "The CompCert bridge is about its own clight_sl_state and clight_gamma; no theorem relates sl_state, raw_eval or cmem to Clight, so it says nothing about the extracted operations. README.md:87 and TCB_AUDIT.md:53 describe the bridge state as clight_sl_state.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocCompCertBridge.v:580",
+        "symbolic-locs-verified/rocq/SymLocCompCertBridge.v:922",
+        "symbolic-locs-verified/README.md:87",
+        "symbolic-locs-verified/TCB_AUDIT.md:53"
+      ],
+      "claims": [
+        "C15",
+        "C134"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "limitation",
+      "summary": "The differential lattice checks of upstream (Part D) cover top and empty only; README.md:214 says so.",
+      "evidence": [
+        "symbolic-locs-verified/diff/diff_report.json:1",
+        "symbolic-locs-verified/README.md:214"
+      ],
+      "claims": [
+        "C133"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "spec_gap",
+      "summary": "The concrete memory has no access width: a key reads one cell and a write changes one cell, so no statement covers multi-byte accesses or a write that overlaps part of a key's bytes.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocTypes.v:527",
+        "symbolic-locs-verified/rocq/SymLocTypes.v:541"
+      ],
+      "claims": [
+        "C125"
+      ]
+    },
+    {
+      "id": "F14",
+      "kind": "limitation",
+      "summary": "sl_reuse replays a cached binding only when all bases of its zone and value are in B; integer values built with base 0 are replayed only when 0 is in B, so reuse keeps fewer keys than upstream. README.md:77 states that sl_reuse may keep fewer keys than upstream reuse.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/SymLocDomain.v:889",
+        "symbolic-locs-verified/rocq/SymLocApi.v:99",
+        "symbolic-locs-verified/README.md:77",
+        "upstream:plugins/eva/src/domains/symbolic_locs.ml:585"
+      ],
+      "claims": [
+        "C118"
+      ]
+    },
+    {
+      "id": "F15",
+      "kind": "vacuity",
+      "summary": "fixed_memexec_merge_crash_satisfies_spec is stated for fun B cur prev => Some (sl_reuse B cur prev) and proved by discarding both well-formedness premises and discriminate: it holds for any function wrapped in Some, so it says nothing about sl_reuse beyond its return type. The header presents fixed_* theorems as the positive counterpart proved for the verified operation.",
+      "evidence": [
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:190",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:195",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:197",
+        "symbolic-locs-verified/rocq/NegativeWitnesses.v:10"
+      ],
+      "claims": [
+        "C104",
+        "C102"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 134,
+    "by_verdict": {
+      "upheld": 130,
+      "refuted": 0,
+      "imprecise": 4,
+      "unverifiable": 0
+    },
+    "findings": 15,
+    "findings_by_kind": {
+      "spec_gap": 6,
+      "vacuity": 1,
+      "fidelity": 3,
+      "limitation": 4,
+      "digest_error": 1
+    }
+  }
+}
