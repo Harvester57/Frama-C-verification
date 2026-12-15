@@ -4,29 +4,29 @@ This note audits the live Frama-C wiring of Part 2 of [`../../../specialized-plu
 
 ## 1. OCaml Call-Site Routing (`patches/specialized_analysis.patch`)
 
-All 19 defects (`SP-18`--`SP-36`, `#359`--`#377`) route directly through `Frama_c_verified_v5_cores.Specialized_plugins_core_rocq` (`65` distinct Rocq symbols across `20` files in `plugins/{inout,callgraph,loop_analysis,nonterm,volatile,security_slicing,constant_propagation}/src/`):
+All 19 defects (`SP-18`--`SP-36`, `#359`--`#377`) were routed through `Frama_c_verified_v5_cores.Specialized_plugins_core_rocq` when this layer was built (`65` distinct Rocq symbols across `20` files in `plugins/{inout,callgraph,loop_analysis,nonterm,volatile,security_slicing,constant_propagation}/src/`). Since then the dummy-glue call sites that `ledger/wiring_audit.json` flags have been removed from the patch: each row lists the symbols the patch still uses, and a row whose symbols were all removed reads "none: fix informed by a verified model".
 
 | Issue | Defect ID | Plugin & file(s) | Routed `Specialized_plugins_core_rocq` symbol(s) |
 | :--- | :--- | :--- | :--- |
-| `#359` | `SP-18` | `inout/src/operational_inputs.ml` | `api_inout_nonterm_subcall`, `os_over_in`, `os_nonterm_in`, `z_mem` |
-| `#360` | `SP-19` | `inout/src/operational_inputs.ml` | `api_inout_compound_init`, `if_target`, `os_over_in`, `z_mem` |
-| `#361` | `SP-20` | `inout/src/operational_inputs.ml` | `api_inout_add_out`, `api_inout_asm`, `os_under_out`, `asm_outs`, `z_mem` |
-| `#362` | `SP-21` | `inout/src/derefs.ml` | `api_inout_derefs`, `DSReadMem`, `z_mem` |
-| `#363` | `SP-22` | `callgraph/src/subgraph.{ml,mli}`, `services.ml` | `api_cg_subgraph`, `api_cg_service_roots`, `dg_nodes`, `z_mem` |
-| `#364` | `SP-23` | `callgraph/src/uses.ml`, `register.ml` | `api_cg_nb_calls`, `dg_nodes` |
-| `#365` | `SP-24` | `loop_analysis/src/loop_analysis.ml` | `api_loop_not_cond`, `RLt`, `RLe`, `RGt`, `RGe` |
-| `#366` | `SP-25` | `loop_analysis/src/loop_analysis.ml` | `api_loop_store_transfer`, `vi_id`, `LICall`, `ACAffine`, `ACUnknown` |
-| `#367` | `SP-26` | `loop_analysis/src/loop_analysis.ml` | `api_loop_bound_compute`, `ls_width`, `W32`, `RGt` |
+| `#359` | `SP-18` | `inout/src/operational_inputs.ml` | none: fix informed by a verified model |
+| `#360` | `SP-19` | `inout/src/operational_inputs.ml` | none: fix informed by a verified model |
+| `#361` | `SP-20` | `inout/src/operational_inputs.ml` | none: fix informed by a verified model |
+| `#362` | `SP-21` | `inout/src/derefs.ml` | none: fix informed by a verified model |
+| `#363` | `SP-22` | `callgraph/src/subgraph.{ml,mli}`, `services.ml` | none: fix informed by a verified model |
+| `#364` | `SP-23` | `callgraph/src/uses.ml`, `register.ml` | none: fix informed by a verified model |
+| `#365` | `SP-24` | `loop_analysis/src/loop_analysis.ml` | none: fix informed by a verified model |
+| `#366` | `SP-25` | `loop_analysis/src/loop_analysis.ml` | none: fix informed by a verified model |
+| `#367` | `SP-26` | `loop_analysis/src/loop_analysis.ml` | none: fix informed by a verified model |
 | `#368` | `SP-27` | `loop_analysis/src/region_analysis.ml` | `api_region_compile_preds`, `api_region_compile_fuel`, `dg_nodes` |
-| `#369` | `SP-28` | `nonterm/src/nonterm_run.ml` | `api_nonterm_analyze`, `ntn_id`, `NTGoto`, `nt_nodes` |
+| `#369` | `SP-28` | `nonterm/src/nonterm_run.ml` | none: fix informed by a verified model |
 | `#370` | `SP-29` | `nonterm/src/nonterm_run.ml` | `api_nonterm_call_status`, `NTCNonTerm` |
-| `#371` | `SP-30` | `volatile/src/register.ml` | `api_vol_match_lpath`, `VPVar`, `VPDeref`, `VBTInt`, `vqt_const`, `vb_path` |
-| `#372` | `SP-31` | `volatile/src/register.ml` | `api_vol_rewrite_instr`, `VILocalInitAssign`, `VRHookWrite` |
-| `#373` | `SP-32` | `security_slicing/src/components.ml` | `api_sec_slice_fwd`, `api_sec_slice_bwd`, `ipdg_nodes`, `PdgExact`, `ie_src`, `EDAddr`, `z_mem` |
-| `#374` | `SP-33` | `security_slicing/src/components.ml` | `api_sec_handle_top`, `PdgTop`, `SecSlice` |
-| `#375` | `SP-34` | `constant_propagation/src/api.ml` | `api_cp_fold_expr`, `CPEVar`, `CPEConst`, `CPInt` |
+| `#371` | `SP-30` | `volatile/src/register.ml` | none: fix informed by a verified model |
+| `#372` | `SP-31` | `volatile/src/register.ml` | none: fix informed by a verified model |
+| `#373` | `SP-32` | `security_slicing/src/components.ml` | none: fix informed by a verified model |
+| `#374` | `SP-33` | `security_slicing/src/components.ml` | none: fix informed by a verified model |
+| `#375` | `SP-34` | `constant_propagation/src/api.ml` | none: fix informed by a verified model |
 | `#376` | `SP-35` | `constant_propagation/src/api.ml` | `api_cp_format_float`, `CFLHexExact`, `CFLDecTrunc`, `CFLInvalidInf` |
-| `#377` | `SP-36` | `constant_propagation/src/api.ml` | `api_cp_guard_fold`, `CPNoFold`, `CPInt` |
+| `#377` | `SP-36` | `constant_propagation/src/api.ml` | none: fix informed by a verified model |
 
 ## 2. TCB Boundaries
 

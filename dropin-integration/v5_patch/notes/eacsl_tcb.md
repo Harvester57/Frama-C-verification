@@ -4,18 +4,18 @@ This note audits the live Frama-C wiring of [`../../../eacsl-verified/README.md`
 
 ## 1. OCaml Call-Site Routing (`patches/eacsl_ocaml.patch`)
 
-Every OCaml E-ACSL defect in Stage 33 routes directly through `Frama_c_verified_v5_cores.Eacsl_core_rocq` (`27` distinct Rocq symbols across `plugins/e-acsl/src/`):
+Every OCaml E-ACSL defect in Stage 33 was routed through `Frama_c_verified_v5_cores.Eacsl_core_rocq` when this layer was built (`27` distinct Rocq symbols across `plugins/e-acsl/src/`). Since then the dummy-glue call sites that `ledger/wiring_audit.json` flags have been removed from the patch: each row lists the symbols the patch still uses, and a row whose symbols were all removed reads "none: fix informed by a verified model".
 
 | Issue | Defect | Upstream file(s) | Routed `Eacsl_core_rocq` symbol(s) |
 | :--- | :--- | :--- | :--- |
-| `#182` | `bug_float_literal_trunc` | `plugins/e-acsl/src/code_generator/literal_observer.ml`, `translate_terms.ml` | `api_emit_literal`, `api_c_feq`, `LReal` |
-| `#184` | `bug_tif_register_unguarded` | `plugins/e-acsl/src/code_generator/translate_terms.ml` | `regs_term`, `TIf`, `TDeref`, `TInt`, `ELoad` |
-| `#185` | `bug_range_size_stale_n2` | `plugins/e-acsl/src/code_generator/memory_translate.ml` | `range_size_types`, `ilo`, `CInt` |
-| `#186` | `bug_quantif_guard_stale_bound` | `plugins/e-acsl/src/code_generator/loops.ml`, `translate_utils.ml`, `gmp.ml` | `quantif_guard_types`, `operand_ok`, `type_of_itv` |
-| `#187` | `bug_real_cast_arith_crash` | `plugins/e-acsl/src/code_generator/translate_terms.ml` | `real_binop_type`, `RealQ` |
+| `#182` | `bug_float_literal_trunc` | `plugins/e-acsl/src/code_generator/literal_observer.ml`, `translate_terms.ml` | `api_emit_literal`, `api_c_feq` |
+| `#184` | `bug_tif_register_unguarded` | `plugins/e-acsl/src/code_generator/translate_terms.ml` | none: fix informed by a verified model |
+| `#185` | `bug_range_size_stale_n2` | `plugins/e-acsl/src/code_generator/memory_translate.ml` | `CInt` |
+| `#186` | `bug_quantif_guard_stale_bound` | `plugins/e-acsl/src/code_generator/loops.ml`, `translate_utils.ml`, `gmp.ml` | `type_of_itv` |
+| `#187` | `bug_real_cast_arith_crash` | `plugins/e-acsl/src/code_generator/translate_terms.ml` | none: fix informed by a verified model |
 | `#188` | `bug_ull_bitfield_gmp_crash` | `plugins/e-acsl/src/code_generator/gmp.ml` | `gmp_init_verified`, `LvBitfield`, `LvVar`, `LvField`, `ImportFromTemp`, `ImportFromAddress` |
 | `#189` | `bug_rem_int_min_overflow` | `plugins/e-acsl/src/analyses/interval.ml`, `typing.ml` | `rem_type`, `type_of_itv` |
-| `#191` | `bug_exists_conjunct_dropped` | `plugins/e-acsl/src/analyses/bound_variables.ml` | `conjoin_opt`, `PAnd`, `PTrue`, `PFalse` |
+| `#191` | `bug_exists_conjunct_dropped` | `plugins/e-acsl/src/analyses/bound_variables.ml` | none: fix informed by a verified model |
 
 ## 2. C Runtime 1-to-1 Theorem Correspondence (`patches/eacsl_runtime.patch`)
 
