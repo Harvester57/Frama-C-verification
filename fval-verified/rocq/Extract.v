@@ -478,6 +478,13 @@ Extraction Inline
   FvalBits.bits_of_float32_list
   FvalBits.bits_of_float64_list.
 
+(* The operations Frama-C calls (dropin-integration/kernel_v11_patch: float_interval.ml,
+   fval.ml, ival.ml), with the casts forward_cast_d2s and forward_cast_id and the
+   binary64 parameters default_prec and default_emax that Fc_verified.forward_cast
+   applies. The differential harness links fval_diff_rocq.ml, extracted by
+   ExtractDiff.v under the same directives, which adds the operations no Frama-C
+   file calls: widen (Frama-C calls widen_hints), forward_cast (Frama-C calls the
+   two casts above) and cast_float_to_int (Ival routes it to Cvalue_core). *)
 Extraction "fval_core_rocq.ml"
   FvalApi.nan
   FvalApi.pos_infinity
@@ -489,7 +496,6 @@ Extraction "fval_core_rocq.ml"
   FvalApi.is_included
   FvalApi.join
   FvalApi.narrow
-  FvalApi.widen
   FvalApi.is_finite
   FvalApi.is_infinite
   FvalApi.is_not_nan
@@ -520,10 +526,12 @@ Extraction "fval_core_rocq.ml"
   FvalApi.backward_is_nan
   FvalApi.backward_add
   FvalApi.backward_sub
-  FvalApi.forward_cast
+  FvalCast.forward_cast_d2s
+  FvalCast.forward_cast_id
+  FvalApi.default_prec
+  FvalApi.default_emax
   FvalApi.backward_cast
   FvalApi.cast_int_to_float
-  FvalApi.cast_float_to_int
   FvalApi.is_singleton
   FvalApi.has_greater_min_bound
   FvalApi.has_smaller_max_bound
