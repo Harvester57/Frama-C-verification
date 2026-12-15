@@ -1311,3 +1311,17 @@ val api_state_eqb : sl_state -> sl_state -> bool
 val api_state_hash : sl_state -> Zarith_shim.z
 
 val api_values_sorted : sl_state -> (sym_expr * cval) list
+
+val api_join_fast_hc :
+  sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> sl_state
+  -> sl_state -> sl_state
+
+val api_widen_fast_hc :
+  sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z ->
+  Zarith_shim.z list -> sl_state -> sl_state -> sl_state
+
+val api_expr_fkind : sym_expr -> bool option
+
+val api_extract_opt : sym_expr option -> sl_state -> cval option
+
+val api_zone_top : zone

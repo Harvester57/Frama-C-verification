@@ -5103,3 +5103,36 @@ let api_state_hash =
 
 let api_values_sorted =
   sl_values_sorted
+
+(** val api_join_fast_hc :
+    sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> sl_state
+    -> sl_state -> sl_state **)
+
+let api_join_fast_hc h eq sc s1 s2 =
+  if eq s1 s2 then s1 else sl_join_hc h sc s1 s2
+
+(** val api_widen_fast_hc :
+    sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z ->
+    Zarith_shim.z list -> sl_state -> sl_state -> sl_state **)
+
+let api_widen_fast_hc h eq sc hints s1 s2 =
+  if eq s1 s2 then s1 else sl_widen_hc h sc hints s1 s2
+
+(** val api_expr_fkind : sym_expr -> bool option **)
+
+let api_expr_fkind e =
+  match expr_ty e with
+  | TyFloat d -> Some d
+  | _ -> None
+
+(** val api_extract_opt : sym_expr option -> sl_state -> cval option **)
+
+let api_extract_opt k s =
+  match k with
+  | Some k' -> sl_extract k' s
+  | None -> None
+
+(** val api_zone_top : zone **)
+
+let api_zone_top =
+  ZTop (BSTop, Zarith_shim.z_zero)

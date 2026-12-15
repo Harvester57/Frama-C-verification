@@ -12,7 +12,7 @@ From SymbolicLocsVerified Require
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of the symbolic-locations files.     *)
-(** SymLocTypes (20), SymLocState (55), SymLocDomain (43), SymLocsCexp (25), SymLocApi (22), SymLocCompCertBridge (33), NegativeWitnesses (24) = 222 theorems.
+(** SymLocTypes (20), SymLocState (55), SymLocDomain (43), SymLocsCexp (25), SymLocApi (27), SymLocCompCertBridge (33), NegativeWitnesses (24) = 227 theorems.
     Classes: a theorem is closed under the global context, or uses only the
     4 standard Stdlib.Reals axioms that the Flocq-based concretization of
     abstract values brings in; SymLocCompCertBridge.v may also use the
@@ -170,7 +170,7 @@ Print Assumptions SymLocsCexp.zone_of_bit_entry_sound.
 Print Assumptions SymLocsCexp.sl_state_cmp_refl.
 Print Assumptions SymLocsCexp.sl_state_eqb_refl.
 
-(* SymLocApi (22 theorems) *)
+(* SymLocApi (27 theorems) *)
 Print Assumptions SymLocApi.api_mem_make_cell.
 Print Assumptions SymLocApi.api_top_wf.
 Print Assumptions SymLocApi.api_top_sound.
@@ -193,6 +193,11 @@ Print Assumptions SymLocApi.api_join_hc_sound_l.
 Print Assumptions SymLocApi.api_is_included_hc_sound.
 Print Assumptions SymLocApi.api_assign_lval_hc_value_sound.
 Print Assumptions SymLocApi.api_logic_assign_dispatch_free_hc_sound.
+Print Assumptions SymLocApi.api_join_fast_hc_sound_l.
+Print Assumptions SymLocApi.api_join_fast_hc_sound_r.
+Print Assumptions SymLocApi.api_widen_fast_hc_sound_l.
+Print Assumptions SymLocApi.api_widen_fast_hc_sound_r.
+Print Assumptions SymLocApi.api_extract_opt_sound.
 
 (* SymLocCompCertBridge (33 theorems) *)
 Print Assumptions SymLocCompCertBridge.conc_of_val_int_signed.
@@ -575,4 +580,9 @@ Extraction "symbolic_locs_core_rocq.ml"
   SymLocApi.api_state_cmp
   SymLocApi.api_state_eqb
   SymLocApi.api_state_hash
-  SymLocApi.api_values_sorted.
+  SymLocApi.api_values_sorted
+  SymLocApi.api_join_fast_hc
+  SymLocApi.api_widen_fast_hc
+  SymLocApi.api_expr_fkind
+  SymLocApi.api_extract_opt
+  SymLocApi.api_zone_top.

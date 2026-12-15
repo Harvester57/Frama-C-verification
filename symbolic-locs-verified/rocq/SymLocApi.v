@@ -401,3 +401,85 @@ Theorem api_logic_assign_dispatch_free_hc_sound : forall h sc free_bases bs z s 
   (forall bs', free_bases = Some bs' -> forall b, In b bs -> In b bs') ->
   gamma_state (api_logic_assign_dispatch_hc h true free_bases z s) (api_mem_kill bs st).
 Proof. exact sl_logic_assign_dispatch_free_hc_sound. Qed.
+
+(** ========================================================================= *)
+(** Frama-C-facing compositions of the entry points above                      *)
+(** ========================================================================= *)
+
+(** Join and widening that first apply the caller's equality test.  The
+    right-hand soundness theorems ask that the test imply equal value and
+    zone maps, the two maps [gamma_state] reads. *)
+Definition api_join_fast_hc (h : sl_hc_hooks) (eq : sl_state -> sl_state -> bool)
+    (sc : Z) (s1 s2 : sl_state) : sl_state :=
+  if eq s1 s2 then s1 else sl_join_hc h sc s1 s2.
+
+Definition api_widen_fast_hc (h : sl_hc_hooks) (eq : sl_state -> sl_state -> bool)
+    (sc : Z) (hints : list Z) (s1 s2 : sl_state) : sl_state :=
+  if eq s1 s2 then s1 else sl_widen_hc h sc hints s1 s2.
+
+(** Floating-point kind of a key's type: [Some is_double] for a float key. *)
+Definition api_expr_fkind (e : sym_expr) : option bool :=
+  match expr_ty e with
+  | TyFloat d => Some d
+  | _ => None
+  end.
+
+(** [api_extract] for a key that may be missing: [None] when there is none. *)
+Definition api_extract_opt (k : option sym_expr) (s : sl_state) : option aval :=
+  match k with
+  | None => None
+  | Some k' => sl_extract k' s
+  end.
+
+(** The zone of every base, the representation of a top memory zone. *)
+Definition api_zone_top : zone := ZTop CvalTypes.BSTop 0.
+
+Theorem api_join_fast_hc_sound_l : forall h eq sc s1 s2 st,
+  wf_sl_hc_hooks h -> wf_state sc s1 -> wf_state sc s2 ->
+  gamma_state s1 st -> gamma_state (api_join_fast_hc h eq sc s1 s2) st.
+Proof.
+  intros h eq sc s1 s2 st Hh H1 H2 Hg. unfold api_join_fast_hc.
+  destruct (eq s1 s2); [exact Hg | exact (sl_join_hc_sound_l h sc s1 s2 st Hh H1 H2 Hg)].
+Qed.
+
+Theorem api_join_fast_hc_sound_r : forall h eq sc s1 s2 st,
+  wf_sl_hc_hooks h ->
+  (forall a b, eq a b = true -> sl_values a = sl_values b /\ sl_zones a = sl_zones b) ->
+  wf_state sc s1 -> wf_state sc s2 ->
+  gamma_state s2 st -> gamma_state (api_join_fast_hc h eq sc s1 s2) st.
+Proof.
+  intros h eq sc s1 s2 st Hh Heq H1 H2 Hg. unfold api_join_fast_hc.
+  destruct (eq s1 s2) eqn:E.
+  - destruct (Heq s1 s2 E) as [Hv Hz]. unfold gamma_state in *. rewrite Hv, Hz. exact Hg.
+  - exact (sl_join_hc_sound_r h sc s1 s2 st Hh H1 H2 Hg).
+Qed.
+
+Theorem api_widen_fast_hc_sound_l : forall h eq sc hints s1 s2 st,
+  wf_sl_hc_hooks h -> wf_state sc s1 -> wf_state sc s2 ->
+  gamma_state s1 st -> gamma_state (api_widen_fast_hc h eq sc hints s1 s2) st.
+Proof.
+  intros h eq sc hints s1 s2 st Hh H1 H2 Hg. unfold api_widen_fast_hc.
+  destruct (eq s1 s2); [exact Hg | exact (sl_widen_hc_sound_l h sc hints s1 s2 st Hh H1 H2 Hg)].
+Qed.
+
+Theorem api_widen_fast_hc_sound_r : forall h eq sc hints s1 s2 st,
+  wf_sl_hc_hooks h ->
+  (forall a b, eq a b = true -> sl_values a = sl_values b /\ sl_zones a = sl_zones b) ->
+  wf_state sc s1 -> wf_state sc s2 ->
+  gamma_state s2 st -> gamma_state (api_widen_fast_hc h eq sc hints s1 s2) st.
+Proof.
+  intros h eq sc hints s1 s2 st Hh Heq H1 H2 Hg. unfold api_widen_fast_hc.
+  destruct (eq s1 s2) eqn:E.
+  - destruct (Heq s1 s2 E) as [Hv Hz]. unfold gamma_state in *. rewrite Hv, Hz. exact Hg.
+  - exact (sl_widen_hc_sound_r h sc hints s1 s2 st Hh H1 H2 Hg).
+Qed.
+
+Theorem api_extract_opt_sound : forall sc s st k v,
+  wf_state sc s -> gamma_state s st ->
+  api_extract_opt k s = Some v ->
+  exists k' c, k = Some k' /\ api_raw_eval st k' = Some c /\ gamma_aval v c /\ nd st c.
+Proof.
+  intros sc s st [k'|] v Hwf Hg Hv; [| discriminate].
+  destruct (api_extract_sound sc s st k' v Hwf Hg Hv) as [c Hc].
+  exists k', c. split; [reflexivity | exact Hc].
+Qed.
