@@ -323,7 +323,7 @@ module Domain = struct
         if d_int then warn wkey_sf_direct "direct";
         if c_int then warn wkey_sf_indirect "indirect"
       end;
-      `Value (C.api_mt_assign_hc hc postdom st_id info deps state)
+      B.to_value (C.api_mt_assign_hc hc postdom st_id info deps state)
 
   let assume ~pos exp _b valuation state =
     match Position.stmt pos with
@@ -334,7 +334,7 @@ module Domain = struct
       if secure_flow_analysis () && C.api_mt_assume_interference_hc hc postdom st_id exp_zone state then
         Self.warning ~wkey:wkey_sf_assume ~loc:(Position.loc pos) ~once:true
           "@[<hv 2>non-interference violation on condition involving@ @[<hov>{%a}@]" Memory_zone.pretty exp_mz;
-      `Value (C.api_mt_assume_hc hc postdom st_id exp_zone state)
+      B.to_value (C.api_mt_assume_hc hc postdom st_id exp_zone state)
 
   let start_call ~pos (call : (location, value) Eval.call) (recursion : Eval.recursion option) valuation state =
     let stmt = Position.Local.stmt pos and to_loc = loc_of_lval valuation in
