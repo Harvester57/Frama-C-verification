@@ -334,3 +334,241 @@ Definition bits_of_float32_list
 Definition bits_of_float64_list
   (v : fval (prec_of Double) (emax_of Double)) : list (Z * Z) :=
   FvalBits.bits_of_float64_list v.
+
+(** ========================================================================= *)
+(** Direct specification theorems for exported FvalApi wrappers               *)
+(** ========================================================================= *)
+
+Theorem api_inject_bottom_spec : forall p has_nan
+  (lo hi : flt (prec_of p) (emax_of p)),
+  inject p has_nan lo hi = Bottom <->
+  (flt_is_nan (prec_of p) (emax_of p) lo = true \/
+   flt_is_nan (prec_of p) (emax_of p) hi = true \/
+   flt_lt hi lo).
+Proof.
+  intros p has_nan lo hi. unfold inject.
+  exact (FvalSpec.inject_bottom_spec (prec_of p) (emax_of p) has_nan lo hi
+           (prec_of_gt_1 p) (prec_of_lt_emax p)).
+Qed.
+
+Theorem api_inject_sound : forall p has_nan
+  (lo hi : flt (prec_of p) (emax_of p)) v x,
+  inject p has_nan lo hi = Value v ->
+  (gamma v x <->
+   ((flt_is_nan (prec_of p) (emax_of p) x = true /\ has_nan = true) \/
+    (flt_is_nan (prec_of p) (emax_of p) x = false /\ flt_le lo x /\ flt_le x hi))).
+Proof.
+  intros p has_nan lo hi v x Hv. unfold inject in Hv.
+  exact (FvalSpec.inject_sound (prec_of p) (emax_of p) has_nan lo hi v x
+           (prec_of_gt_1 p) (prec_of_lt_emax p) Hv).
+Qed.
+
+Theorem api_is_included_iff : forall v1 v2,
+  wf v1 -> wf v2 ->
+  (is_included v1 v2 = true <-> forall x, gamma v1 x -> gamma v2 x).
+Proof.
+  intros v1 v2 H1 H2. unfold is_included. split.
+  - exact (FvalLattice.is_included_sound default_prec default_emax v1 v2
+             (prec_of_gt_1 Double) (prec_of_lt_emax Double) H1 H2).
+  - exact (FvalLattice.is_included_complete default_prec default_emax v1 v2
+             (prec_of_gt_1 Double) (prec_of_lt_emax Double) H1 H2).
+Qed.
+
+Theorem api_join_sound : forall v1 v2 x,
+  wf v1 -> wf v2 ->
+  (gamma v1 x \/ gamma v2 x) ->
+  gamma (join v1 v2) x.
+Proof.
+  intros v1 v2 x H1 H2 Hx. unfold join.
+  exact (FvalLattice.join_sound default_prec default_emax v1 v2
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) H1 H2 x Hx).
+Qed.
+
+Theorem api_narrow_sound : forall v1 v2 x,
+  wf v1 -> wf v2 ->
+  gamma v1 x -> gamma v2 x ->
+  exists v, narrow v1 v2 = Value v /\ gamma v x.
+Proof.
+  intros v1 v2 x H1 H2 Hx1 Hx2. unfold narrow.
+  exact (FvalLattice.narrow_sound default_prec default_emax v1 v2
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) H1 H2 x Hx1 Hx2).
+Qed.
+
+Theorem api_contains_a_zero_sound : forall v,
+  wf v ->
+  (contains_a_zero v = true <->
+   (gamma v (flt_neg_zero default_prec default_emax) \/
+    gamma v (flt_pos_zero default_prec default_emax))).
+Proof.
+  intros v Hwf. unfold contains_a_zero.
+  exact (FvalSpec.contains_a_zero_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_contains_pos_zero_sound : forall v,
+  wf v ->
+  (contains_pos_zero v = true <->
+   gamma v (flt_pos_zero default_prec default_emax)).
+Proof.
+  intros v Hwf. unfold contains_pos_zero.
+  exact (FvalSpec.contains_pos_zero_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_contains_neg_zero_sound : forall v,
+  wf v ->
+  (contains_neg_zero v = true <->
+   gamma v (flt_neg_zero default_prec default_emax)).
+Proof.
+  intros v Hwf. unfold contains_neg_zero.
+  exact (FvalSpec.contains_neg_zero_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_contains_non_zero_sound : forall v,
+  wf v ->
+  (contains_non_zero v = true <->
+   (exists x, gamma v x /\
+     x <> flt_neg_zero default_prec default_emax /\
+     x <> flt_pos_zero default_prec default_emax)).
+Proof.
+  intros v Hwf. unfold contains_non_zero.
+  exact (FvalSpec.contains_non_zero_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_contains_pos_infinity_sound : forall v,
+  wf v ->
+  (contains_pos_infinity v = true <->
+   gamma v (flt_pos_inf default_prec default_emax)).
+Proof.
+  intros v Hwf. unfold contains_pos_infinity.
+  exact (FvalSpec.contains_pos_infinity_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_contains_neg_infinity_sound : forall v,
+  wf v ->
+  (contains_neg_infinity v = true <->
+   gamma v (flt_neg_inf default_prec default_emax)).
+Proof.
+  intros v Hwf. unfold contains_neg_infinity.
+  exact (FvalSpec.contains_neg_infinity_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_contains_nan_sound : forall v,
+  contains_nan v = true <->
+  gamma v (flt_nan default_prec default_emax).
+Proof.
+  intros v. unfold contains_nan.
+  exact (FvalSpec.contains_nan_sound default_prec default_emax v).
+Qed.
+
+Theorem api_floor_sound : forall p v x,
+  wf v -> gamma v x ->
+  gamma (floor p v)
+    (flt_floor (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) x).
+Proof.
+  intros p v x Hwf Hx. unfold floor.
+  exact (FvalArith.floor_sound (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) v Hwf x Hx).
+Qed.
+
+Theorem api_ceil_sound : forall p v x,
+  wf v -> gamma v x ->
+  gamma (ceil p v)
+    (flt_ceil (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) x).
+Proof.
+  intros p v x Hwf Hx. unfold ceil.
+  exact (FvalArith.ceil_sound (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) v Hwf x Hx).
+Qed.
+
+Theorem api_trunc_sound : forall p v x,
+  wf v -> gamma v x ->
+  gamma (trunc p v)
+    (flt_trunc (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) x).
+Proof.
+  intros p v x Hwf Hx. unfold trunc.
+  exact (FvalArith.trunc_sound (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) v Hwf x Hx).
+Qed.
+
+Theorem api_round_sound : forall p v x,
+  wf v -> gamma v x ->
+  gamma (round p v)
+    (flt_round (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) x).
+Proof.
+  intros p v x Hwf Hx. unfold round.
+  exact (FvalArith.round_sound (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) v Hwf x Hx).
+Qed.
+
+Theorem api_backward_is_finite_sound : forall p positive v x,
+  wf v -> gamma v x ->
+  flt_is_finite (prec_of p) (emax_of p) x = positive ->
+  exists v', backward_is_finite p positive v = Value v' /\ gamma v' x.
+Proof.
+  intros p positive v x Hwf Hx Hfin. unfold backward_is_finite.
+  exact (FvalBackward.backward_is_finite_sound (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) positive v x Hwf Hx Hfin).
+Qed.
+
+Theorem api_backward_is_infinite_sound : forall p positive v x,
+  wf v -> gamma v x ->
+  flt_is_inf (prec_of p) (emax_of p) x = positive ->
+  exists v', backward_is_infinite p positive v = Value v' /\ gamma v' x.
+Proof.
+  intros p positive v x Hwf Hx Hinf. unfold backward_is_infinite.
+  exact (FvalBackward.backward_is_infinite_sound (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) positive v x Hwf Hx Hinf).
+Qed.
+
+Theorem api_backward_is_nan_sound : forall positive v x,
+  gamma v x ->
+  flt_is_nan default_prec default_emax x = positive ->
+  exists v', backward_is_nan positive v = Value v' /\ gamma v' x.
+Proof.
+  intros positive v x Hx Hnan. unfold backward_is_nan.
+  exact (FvalBackward.backward_is_nan_sound default_prec default_emax
+           positive v x Hx Hnan).
+Qed.
+
+Theorem api_is_singleton_sound : forall v,
+  wf v ->
+  (is_singleton v = true <-> exists x, forall y, gamma v y <-> y = x).
+Proof.
+  intros v Hwf. unfold is_singleton.
+  exact (FvalExt.is_singleton_sound default_prec default_emax v
+           (prec_of_gt_1 Double) (prec_of_lt_emax Double) Hwf).
+Qed.
+
+Theorem api_next_float_frama_finite_gt : forall p x,
+  flt_is_finite (prec_of p) (emax_of p) x = true ->
+  flt_lt x (next_float_frama p x) /\
+  flt_ieee_compare (prec_of p) (emax_of p) x (next_float_frama p x) = Some Datatypes.Lt.
+Proof.
+  intros p x Hfin. unfold next_float_frama.
+  exact (FvalExt.flt_next_frama_finite_gt (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) x Hfin).
+Qed.
+
+Theorem api_prev_float_frama_finite_lt : forall p x,
+  flt_is_finite (prec_of p) (emax_of p) x = true ->
+  flt_lt (prev_float_frama p x) x /\
+  flt_ieee_compare (prec_of p) (emax_of p) (prev_float_frama p x) x = Some Datatypes.Lt.
+Proof.
+  intros p x Hfin. unfold prev_float_frama.
+  exact (FvalExt.flt_prev_frama_finite_lt (prec_of p) (emax_of p)
+           (prec_of_gt_1 p) (prec_of_lt_emax p) x Hfin).
+Qed.
+
+Theorem api_widen_hints_sound : forall p hints v1 v2 x,
+  wf v1 -> wf v2 ->
+  (gamma v1 x \/ gamma v2 x) ->
+  gamma (widen_hints p hints v1 v2) x.
+Proof.
+  intros p hints v1 v2 x H1 H2 Hx. unfold widen_hints.
+  exact (FvalExt.widen_hints_sound p hints v1 v2 x H1 H2 Hx).
+Qed.

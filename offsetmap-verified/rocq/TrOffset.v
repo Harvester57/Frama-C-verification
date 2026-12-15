@@ -138,6 +138,29 @@ Proof.
     inversion Hsz; inversion Hb; subst. lia.
 Qed.
 
+Theorem size_from_validity_empty :
+  size_from_validity VEmpty = Value 0.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem size_from_validity_exact : forall val sz vmin vmax,
+  size_from_validity val = Value sz ->
+  validity_bounds val = Some (vmin, vmax) ->
+  sz = vmax + 1.
+Proof.
+  intros [| | lo hi | lo kh mh | w ma mxa] sz vmin vmax Hsz Hb; simpl in *; try discriminate.
+  - destruct (0 <=? hi + 1); [| discriminate].
+    destruct (lo <=? hi); [| discriminate].
+    inversion Hsz; inversion Hb; subst; reflexivity.
+  - destruct (0 <=? mh + 1); [| discriminate].
+    destruct (lo <=? mh); [| discriminate].
+    inversion Hsz; inversion Hb; subst; reflexivity.
+  - destruct (0 <=? mxa + 1); [| discriminate].
+    destruct (0 <=? mxa); [| discriminate].
+    inversion Hsz; inversion Hb; subst; reflexivity.
+Qed.
+
 Theorem trim_by_validity_invalid : forall iv size,
   trim_by_validity iv size VInvalid = TrInvalid.
 Proof.

@@ -995,6 +995,32 @@ Proof.
   exists (q * m + r0). split; [exact Hx_in | unfold r0, s in *; lia].
 Qed.
 
+Theorem scale_div_under_exact : forall pos f t,
+  f <> 0 ->
+  scale_div_exact_cond pos f t = true ->
+  scale_div_under pos f t = Value (scale_div pos f t).
+Proof.
+  intros pos f t Hf Hcond.
+  unfold scale_div_under, scale_div.
+  destruct (Z.eqb_spec f 0) as [-> | _]; [lia |].
+  rewrite Hcond.
+  destruct (Z.gtb f 0); reflexivity.
+Qed.
+
+Theorem scale_div_under_complete : forall pos f t,
+  wf t -> f <> 0 ->
+  scale_div_exact_cond pos f t = true ->
+  exists res,
+    scale_div_under pos f t = Value res /\
+    forall x, gamma t x -> gamma res (div_op pos x f).
+Proof.
+  intros pos f t Hwf Hf Hcond.
+  exists (scale_div pos f t).
+  split.
+  - exact (scale_div_under_exact pos f t Hf Hcond).
+  - intros x Hx. exact (scale_div_sound pos f t Hwf Hf x Hx).
+Qed.
+
 (** ========================================================================= *)
 (** 7. Constant remainder: [scale_rem].                                       *)
 (** ========================================================================= *)
