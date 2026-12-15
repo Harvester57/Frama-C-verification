@@ -7,7 +7,10 @@
 # OffsetmapVerified and CvalueVerified.  Six gates; any failure exits non-zero
 # and leaves a rocq_report.json with "status": "failed".  The source tree is
 # only written in rocq_report.json (gate 6); extracted/ is compared, never
-# rewritten.
+# rewritten.  Extract.v extracts what Frama-C links (gauges_core_rocq: the
+# values a Frama-C file names); ExtractDiff.v extracts what the differential
+# harness links (gauges_diff_rocq: those and the operations no Frama-C file
+# names), under the same directives.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,6 +33,7 @@ ROCQ_FILES=(
   GaugesCompCertBridge.v
   NegativeWitnesses.v
   Extract.v
+  ExtractDiff.v
 )
 
 GATE_NAMES=(
@@ -51,12 +55,13 @@ TMP_COMPILE="$(mktemp -d)"
 HOLES_JSON="$(mktemp)"
 ASSUMP_JSON="$(mktemp)"
 EXTRACT_JSON="$(mktemp)"
+PARITY_JSON="$(mktemp)"
 SIG_OUT="$(mktemp)"
 CURRENT_GATE=0
 finish() {
   rc=$?
   rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$HOLES_JSON" "$ASSUMP_JSON" \
-    "$EXTRACT_JSON" "$SIG_OUT"
+    "$EXTRACT_JSON" "$PARITY_JSON" "$SIG_OUT"
   if [ "$rc" -ne 0 ]; then
     name="setup"
     if [ "$CURRENT_GATE" -ge 1 ]; then
@@ -196,7 +201,7 @@ copy_theory_no_extract() {
   for f in "$src"/*.v; do
     local base
     base="$(basename "$f")"
-    if [ "$base" != "Extract.v" ]; then
+    if [ "$base" != "Extract.v" ] && [ "$base" != "ExtractDiff.v" ]; then
       cp -f "$f" "$dst/$base"
     fi
   done
@@ -269,7 +274,7 @@ if dups:
 
 theorems = []
 for fname in rocq_files:
-    if fname == "Extract.v":
+    if fname in ("Extract.v", "ExtractDiff.v"):
         continue
     text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
     mod = fname[:-2]
@@ -318,7 +323,7 @@ FILE_MAX_CLASS = {
 }
 RANK = {"closed": 0, "reals": 1, "reals_compcert": 2}
 for fname in rocq_files:
-    if fname != "Extract.v" and fname[:-2] not in FILE_MAX_CLASS:
+    if fname not in ("Extract.v", "ExtractDiff.v") and fname[:-2] not in FILE_MAX_CLASS:
         sys.exit(f"ERROR: no assumption class declared for {fname}")
 
 # Parse the Print Assumptions outputs, in order.  Inside an "Axioms:" block
@@ -440,20 +445,28 @@ print(
 PY
 
 CURRENT_GATE=4
-echo "[4/6] Checking the fresh extraction: zero Obj.magic / assert false / == / mutable refs, identical to extracted/..."
+echo "[4/6] Checking the fresh extractions: zero Obj.magic / assert false / == / mutable refs, identical to extracted/, Extract.v/ExtractDiff.v parity..."
+# Extract.v extracts what Frama-C links (gauges_core_rocq); ExtractDiff.v extracts what the
+# differential harness links (gauges_diff_rocq): the same values and the operations no Frama-C
+# file names.
 EXTRACTED_ML="$(find "$BUILD_DIR/default" -name gauges_core_rocq.ml | head -n 1)"
-if [ -z "$EXTRACTED_ML" ] || [ ! -f "${EXTRACTED_ML%.ml}.mli" ]; then
-  echo "ERROR: extraction did not produce gauges_core_rocq.ml/.mli"
-  exit 1
-fi
-python3 - "$EXTRACT_JSON" "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" <<'PY'
+EXTRACTED_DIFF_ML="$(find "$BUILD_DIR/default" -name gauges_diff_rocq.ml | head -n 1)"
+for fresh in "$EXTRACTED_ML" "$EXTRACTED_DIFF_ML"; do
+  if [ -z "$fresh" ] || [ ! -f "${fresh%.ml}.mli" ]; then
+    echo "ERROR: extraction did not produce gauges_core_rocq.ml/.mli and gauges_diff_rocq.ml/.mli"
+    exit 1
+  fi
+done
+python3 - "$EXTRACT_JSON" "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" \
+  "$EXTRACTED_DIFF_ML" "${EXTRACTED_DIFF_ML%.ml}.mli" <<'PY'
 import hashlib, json, pathlib, re, sys
 
+EXPECTED = ("gauges_core_rocq.ml", "gauges_core_rocq.mli", "gauges_diff_rocq.ml", "gauges_diff_rocq.mli")
 sha = {}
-for src_s, dst_s in [
-    (sys.argv[2], "extracted/gauges_core_rocq.ml"),
-    (sys.argv[3], "extracted/gauges_core_rocq.mli"),
-]:
+for src_s, name in zip(sys.argv[2:6], EXPECTED):
+    dst_s = f"extracted/{name}"
+    if pathlib.Path(src_s).name != name:
+        sys.exit(f"ERROR: fresh extraction {src_s} is not {name}")
     fresh = pathlib.Path(src_s).read_bytes()
     dst = pathlib.Path(dst_s)
     if not dst.is_file():
@@ -480,26 +493,170 @@ for src_s, dst_s in [
         if "Float_shim" in text:
             sys.exit(f"ERROR: Found a reference to Float_shim in {dst_s}")
     sha[dst_s] = hashlib.sha256(fresh).hexdigest()
-extras = sorted(p.name for p in pathlib.Path("extracted").iterdir()
-                if p.name not in ("gauges_core_rocq.ml", "gauges_core_rocq.mli"))
+extras = sorted(p.name for p in pathlib.Path("extracted").iterdir() if p.name not in EXPECTED)
 if extras:
     sys.exit(f"ERROR: unexpected files in extracted/: {extras}")
 pathlib.Path(sys.argv[1]).write_text(json.dumps(sha) + chr(10), encoding="utf-8", newline=chr(10))
 print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 float primitives; fresh "
-      "extraction byte-identical to extracted/gauges_core_rocq.{ml,mli} (LF).")
+      "extractions byte-identical to extracted/gauges_{core,diff}_rocq.{ml,mli} (LF).")
 PY
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
+
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def directives(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", text, re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", strip_coq_comments(pathlib.Path("ExtractDiff.v").read_text(encoding="utf-8")), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+def split_blocks(text):
+    lines = []
+    for line in text.split("\n"):
+        # A module header and its closing line are blocks of their own: two extractions of
+        # the same module (Pos, Coq_Pos, N, Coq_N, Z) keep the items each needs.
+        if re.match(r"^\s*(module \w+ [=:]|struct|sig|end)\s*$", line):
+            lines += ["", line, ""]
+        else:
+            lines.append(line)
+    return [b.strip("\n") for b in "\n".join(lines).split("\n\n") if b.strip()]
+
+# Every block of the core module appears verbatim in the diff module: the code Frama-C links is
+# the code the differential harness runs.
+shared = {}
+for ext in ("ml", "mli"):
+    core = split_blocks(pathlib.Path(f"extracted/gauges_core_rocq.{ext}").read_text(encoding="utf-8"))
+    diff = set(split_blocks(pathlib.Path(f"extracted/gauges_diff_rocq.{ext}").read_text(encoding="utf-8")))
+    missing = [b.splitlines()[0] for b in core if b not in diff]
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of gauges_core_rocq.{ext} are not in gauges_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+
+def roots(name):
+    # The roots are everything after the file name of the last command (qualified names such as
+    # GaugesApi.api_gb_make included), up to its final period.
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    found = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    if len(found) != 1:
+        sys.exit(f"ERROR: {name} must hold exactly one Extraction command")
+    body = text[text.index(found[0]) + len(found[0]):].strip()
+    if not body.endswith("."):
+        sys.exit(f"ERROR: the Extraction command of {name} must end the file")
+    names = body[:-1].split()
+    if len(set(names)) != len(names):
+        sys.exit(f"ERROR: duplicate root in {name}")
+    return names
+
+core_roots, diff_roots = roots("Extract.v"), roots("ExtractDiff.v")
+# The harness module names every root of the module Frama-C links.
+not_in_diff = [r for r in core_roots if r not in diff_roots]
+if not_in_diff:
+    sys.exit(f"ERROR: roots of Extract.v that are not roots of ExtractDiff.v: {not_in_diff}")
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_roots": core_roots,
+    "core_operations": len(core_roots),
+    "diff_operations": len(diff_roots),
+    "diff_api_operations": sum(1 for r in diff_roots if r.startswith("GaugesApi.api_")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of gauges_core_rocq found verbatim in gauges_diff_rocq; "
+      f"{len(core_roots)} roots in Extract.v, all among the {len(diff_roots)} of ExtractDiff.v.")
+PARITY
 
 CURRENT_GATE=5
-echo "[5/6] Compiling Zarith shim + extracted OCaml + GAUGES_CORE interface & smoke tests..."
+echo "[5/6] Compiling Zarith shim + both extractions + GAUGES_CORE / GAUGES_DIFF interfaces & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f "$EXTRACTED_ML" "$TMP_COMPILE/gauges_core_rocq.ml"
 cp -f "${EXTRACTED_ML%.ml}.mli" "$TMP_COMPILE/gauges_core_rocq.mli"
+cp -f "$EXTRACTED_DIFF_ML" "$TMP_COMPILE/gauges_diff_rocq.ml"
+cp -f "${EXTRACTED_DIFF_ML%.ml}.mli" "$TMP_COMPILE/gauges_diff_rocq.mli"
 
-python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/gauges_core_rocq.mli" GaugesApi.v <<'PY'
-import pathlib, re, sys
+python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/gauges_diff_rocq.mli" GaugesApi.v \
+  "$TMP_COMPILE/gauges_core_rocq.mli" "$PARITY_JSON" <<'PY'
+import json, pathlib, re, sys
 
-# The GAUGES_CORE interface: every api_* definition of GaugesApi.v.
-GAUGES_CORE = """
+# What Frama-C links: the 35 values of Gauges_core_rocq that a Frama-C file names
+# (dropin-integration/eva_plugins/verified_gauges/verified_gauges.ml), with the types of the
+# extracted interface. base_null0 is GaugesTypes.base_null (CvalTypes.base_null is extracted too).
+GAUGES_CORE_SIG = """module type GAUGES_CORE = sig
+  open Gauges_core_rocq
+  val base_null0 : base_id0
+  val api_gb_equal : gbounds -> gbounds -> bool
+  val api_gv_base : gval -> base_id0
+  val api_gv_itv : gval -> itv
+  val api_state_values : gstate -> (base_id0 * gval) list
+  val api_state_loops : gstate -> (loop_id * iter_info) list
+  val api_config_make : bool -> bool -> Zarith_shim.z -> gconfig
+  val api_typ_int : Zarith_shim.z -> bool -> gtyp
+  val api_typ_ptr : gtyp
+  val api_typ_other : gtyp
+  val api_dest_var : base_id0 -> gdest
+  val api_dest_bases : base_id0 list -> gdest
+  val api_dest_top : gdest
+  val api_gauges_ext_top : gstate_ext
+  val api_gauges_ext_empty : gstate_ext
+  val api_gauges_narrow_checked : gstate_ext -> gstate_ext -> gstate_ext
+  val api_gauges_enter_loop_checked : loop_id -> gstate_ext -> gstate_ext * bool
+  val api_gauges_top_preserve_loops : gstate_ext -> gstate_ext
+  val api_gauges_gv_make_checked : bool -> base_id0 -> itv -> gval option
+  val api_mk_gauges_hc_hooks :
+    (gval ptree -> gval ptree) -> (gval ptree -> gval ptree -> bool) -> (gval -> gval -> bool) ->
+    (gbounds ptree -> gbounds ptree) -> (gbounds ptree -> gbounds ptree -> bool) ->
+    (gbounds -> gbounds -> bool) -> gauges_hc_hooks
+  val api_gv_eqb : gval -> gval -> bool
+  val api_mc_cardinal : gbounds amap -> int
+  val api_ps_empty : pset
+  val api_ps_of_list_hc : (pset -> pset) -> base_id0 list -> pset
+  val api_gauges_is_included_checked_hc : gauges_hc_hooks -> gstate_ext -> gstate_ext -> bool
+  val api_gauges_inc_checked_hc : gauges_hc_hooks -> gstate_ext -> gstate_ext
+  val api_gauges_leave_loop_checked_hc : gauges_hc_hooks -> loop_id -> gstate_ext -> gstate_ext
+  val api_gauges_kill_bases_checked_hc : gauges_hc_hooks -> base_id0 list -> gstate_ext -> gstate_ext
+  val api_gauges_kill_pset_checked_hc : gauges_hc_hooks -> pset -> gstate_ext -> gstate_ext
+  val api_gauges_start_call_checked_hc : gauges_hc_hooks -> (base_id0 * gval option) list -> gstate_ext
+  val api_gauges_join_fast_hc :
+    gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> gstate_ext -> gstate_ext -> gstate_ext
+  val api_gauges_widen_fast_hc :
+    gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> loop_id -> gstate_ext -> gstate_ext ->
+    gstate_ext
+  val api_gauges_assume_list : gstate_ext -> (base_id0 * gval) list -> gstate_ext option
+  val api_gauges_assume_assign_hc :
+    gauges_hc_hooks -> gconfig -> gstate_ext -> (base_id0 * gval) list -> gdest -> gauge_cexp ->
+    gstate_ext option
+  val api_gauges_eval_opt_var : gstate_ext -> base_id0 option -> gval option
+end
+
+(* What Frama-C links: the 35 values of Extract.v. *)
+module Core_check : GAUGES_CORE = Gauges_core_rocq
+"""
+
+# What the differential harness links (Gauges_diff_rocq, ExtractDiff.v): every api_* definition
+# of GaugesApi.v.
+GAUGES_DIFF = """
 api_gb_make api_gb_lo api_gb_hi api_gb_zero api_gb_singleton api_gb_inject_range
 api_gb_enlarge api_gb_equal api_gb_is_included api_gb_delta api_gb_join api_gb_add
 api_gb_narrow api_gb_succ api_gb_neg api_gb_mul_ct api_gb_mul api_gb_widen
@@ -532,14 +689,16 @@ api_gauges_is_included_checked_hc api_gauges_join_checked_hc api_gauges_widen_ch
 api_gauges_inc_checked_hc api_gauges_leave_loop_checked_hc
 api_gauges_kill_bases_checked_hc api_gauges_kill_pset_checked_hc
 api_gauges_start_call_checked_hc api_gauges_assign_cexp_hc
+api_gauges_join_fast_hc api_gauges_widen_fast_hc api_gauges_assume_list
+api_gauges_assume_assign_hc api_gauges_eval_opt_var
 """.split()
 
 SMOKE = r"""
-(* Gauges_core_rocq defines its own modules Z, Pos, ...: alias Zarith before
+(* Gauges_diff_rocq defines its own modules Z, Pos, ...: alias Zarith before
    opening it. *)
 module BigZ = Z
 
-open Gauges_core_rocq
+open Gauges_diff_rocq
 
 let z = BigZ.of_int
 let some n = Some (z n)
@@ -754,48 +913,74 @@ let () =
      = api_gauges_leave_loop_checked loop gs_j1);
   check "gv_eqb reflexive" (api_gv_eqb (ivar 3) (ivar 3) && not (api_gv_eqb (ivar 3) (ivar 4)));
 
+  ignore Core_check.api_gauges_ext_empty;
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
-  print_endline "OCaml GAUGES_CORE interface + smoke checks passed."
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int __CORE_VALS__);
+  print_endline "OCaml GAUGES_CORE and GAUGES_DIFF interfaces + smoke checks passed."
 """
 
-sig_names = GAUGES_CORE
+sig_names = GAUGES_DIFF
 mli = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 mli_names = re.findall(r"^val\s+(api_\w+)\s*:", mli, re.M)
 api_v = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
 def_names = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", api_v, re.M)
 if len(set(sig_names)) != len(sig_names):
-    sys.exit("ERROR: duplicate api_* value in GAUGES_CORE")
+    sys.exit("ERROR: duplicate api_* value in GAUGES_DIFF")
 if len(set(mli_names)) != len(mli_names):
     sys.exit("ERROR: duplicate api_* value in the extracted interface")
 if set(sig_names) != set(mli_names):
     sys.exit(
-        "ERROR: GAUGES_CORE drifted from the extracted interface: "
+        "ERROR: GAUGES_DIFF drifted from the extracted interface of gauges_diff_rocq: "
         f"missing {sorted(set(mli_names) - set(sig_names))}, "
         f"extra {sorted(set(sig_names) - set(mli_names))}"
     )
 if set(def_names) != set(sig_names) or len(def_names) != len(sig_names):
     sys.exit(
-        "ERROR: the api_* definitions of GaugesApi.v differ from GAUGES_CORE: "
+        "ERROR: the api_* definitions of GaugesApi.v differ from GAUGES_DIFF: "
         f"{sorted(set(def_names) ^ set(sig_names))}"
     )
-# The exported operation count is the number of api_* values of the
-# extracted interface (= GaugesApi.v = GAUGES_CORE, checked above).
-code = SMOKE.replace("__API_VALS__", str(len(mli_names)))
+
+# GAUGES_CORE names exactly the roots of Extract.v (GaugesTypes.base_null is extracted as
+# base_null0), and the core interface declares each of them.
+core_names = re.findall(r"^  val\s+([a-z_][A-Za-z0-9_']*)\s*:", GAUGES_CORE_SIG, re.M)
+core_roots = json.loads(pathlib.Path(sys.argv[5]).read_text(encoding="utf-8"))["core_roots"]
+expected = ["base_null0" if r == "GaugesTypes.base_null" else r.split(".")[-1] for r in core_roots]
+if sorted(core_names) != sorted(expected) or len(set(core_names)) != len(core_names):
+    sys.exit(
+        "ERROR: GAUGES_CORE and the roots of Extract.v differ: "
+        f"{sorted(set(core_names) ^ set(expected))}"
+    )
+if any(not (r == "GaugesTypes.base_null" or r.startswith("GaugesApi.api_")) for r in core_roots):
+    sys.exit(f"ERROR: Extract.v names a root outside GaugesApi.api_* and GaugesTypes.base_null: {core_roots}")
+if not set(n for n in expected if n.startswith("api_")) <= set(sig_names):
+    sys.exit("ERROR: a root of Extract.v is not an operation of GAUGES_DIFF")
+core_mli = pathlib.Path(sys.argv[4]).read_text(encoding="utf-8")
+core_mli_names = set(re.findall(r"^val\s+([a-z_][A-Za-z0-9_']*)\s*:", core_mli, re.M))
+absent = sorted(set(core_names) - core_mli_names)
+if absent:
+    sys.exit(f"ERROR: the extracted gauges_core_rocq.mli does not declare {absent}")
+
+# The exported operation count is the number of api_* values of the extracted
+# interface of the diff module (= GaugesApi.v = GAUGES_DIFF, checked above).
+code = GAUGES_CORE_SIG + SMOKE.replace("__API_VALS__", str(len(mli_names))).replace(
+    "__CORE_VALS__", str(len(core_names)))
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
-print(f"  GAUGES_CORE declares {len(sig_names)} api_* values (= GaugesApi.v = extracted interface).")
+print(f"  GAUGES_DIFF declares {len(sig_names)} api_* values (= GaugesApi.v = gauges_diff_rocq.mli); "
+      f"GAUGES_CORE declares the {len(core_names)} roots of Extract.v.")
 PY
 
 (
   cd "$TMP_COMPILE"
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml gauges_core_rocq.mli gauges_core_rocq.ml sig_check.ml -o sig_check
+    zarith_shim.ml gauges_core_rocq.mli gauges_core_rocq.ml gauges_diff_rocq.mli gauges_diff_rocq.ml \
+    sig_check.ml -o sig_check
   ./sig_check
 ) | tee "$SIG_OUT"
 
 CURRENT_GATE=6
 echo "[6/6] Checking the negative-witness catalogue against diff_report.json and writing rocq_report.json..."
 python3 - "$BUILD_SECONDS" "$HOLES_JSON" "$ASSUMP_JSON" "$EXTRACT_JSON" "$SIG_OUT" "$DIFF_REPORT" \
-  "$BUILD_LOG" "${ROCQ_FILES[@]}" <<'PY'
+  "$BUILD_LOG" "$PARITY_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 def strip_coq_comments(text: str) -> str:
@@ -825,12 +1010,23 @@ extract_sha = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
 sig_out = pathlib.Path(sys.argv[5]).read_text(encoding="utf-8")
 diff_path = pathlib.Path(sys.argv[6])
 build_log = pathlib.Path(sys.argv[7]).read_text(encoding="utf-8", errors="replace")
-rocq_files = sys.argv[8:]
+parity = json.loads(pathlib.Path(sys.argv[8]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[9:]
 
 m = re.search(r"^API_EXPORTED_OPS=(\d+)$", sig_out, re.M)
 if not m or "smoke checks passed" not in sig_out:
     sys.exit("ERROR: sig_check did not report the exported operations and a passed smoke test")
-exported_ops = int(m.group(1))
+# The api_* values of gauges_diff_rocq.mli are the GaugesApi roots of ExtractDiff.v. The exported
+# operations are all the roots of ExtractDiff.v (those and GaugesTypes.base_null), which name every
+# root of Extract.v (gate 4): tools/ledger counts the distinct roots of every Extraction command.
+api_vals = int(m.group(1))
+if api_vals != parity["diff_api_operations"]:
+    sys.exit(f"ERROR: {api_vals} api_* values in gauges_diff_rocq.mli, "
+             f"{parity['diff_api_operations']} GaugesApi roots in ExtractDiff.v")
+exported_ops = parity["diff_operations"]
+fm = re.search(r"^FRAMA_C_FACING_OPS=(\d+)$", sig_out, re.M)
+if not fm or int(fm.group(1)) != parity["core_operations"]:
+    sys.exit("ERROR: sig_check did not check the roots of Extract.v against GAUGES_CORE")
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -848,6 +1044,8 @@ ocaml_files = [
     "zarith_shim.ml",
     "extracted/gauges_core_rocq.ml",
     "extracted/gauges_core_rocq.mli",
+    "extracted/gauges_diff_rocq.ml",
+    "extracted/gauges_diff_rocq.mli",
 ]
 ocaml_loc = {f: len(pathlib.Path(f).read_text(encoding="utf-8").splitlines()) for f in ocaml_files}
 
@@ -1183,9 +1381,16 @@ report = {
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
     "smoke_test_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/gauges_core_rocq.ml",
         "extracted/gauges_core_rocq.mli",
+        "extracted/gauges_diff_rocq.ml",
+        "extracted/gauges_diff_rocq.mli",
         "zarith_shim.ml",
     ],
 }

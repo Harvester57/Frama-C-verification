@@ -565,133 +565,46 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 
-(* GAUGES_CORE: 125 operations. *)
+(* GAUGES_CORE: the 35 values of the extracted module that a Frama-C file names
+   (dropin-integration/eva_plugins/verified_gauges/verified_gauges.ml): 34 GaugesApi
+   operations and GaugesTypes.base_null, which extraction names base_null0 because
+   CvalTypes.base_null is extracted too. The differential harness links
+   gauges_diff_rocq.ml, extracted by ExtractDiff.v under the same directives, which
+   names every root of this file and adds the 96 operations no Frama-C file names
+   (131 roots): the model's constructors and accessors, the unchecked lattice and
+   transfer functions, the checked operations the adapter does not call, and the
+   _upstream variants. *)
 Extraction "gauges_core_rocq.ml"
-  GaugesApi.api_gb_make
-  GaugesApi.api_gb_lo
-  GaugesApi.api_gb_hi
-  GaugesApi.api_gb_zero
-  GaugesApi.api_gb_singleton
-  GaugesApi.api_gb_inject_range
-  GaugesApi.api_gb_enlarge
+  GaugesTypes.base_null
   GaugesApi.api_gb_equal
-  GaugesApi.api_gb_is_included
-  GaugesApi.api_gb_delta
-  GaugesApi.api_gb_join
-  GaugesApi.api_gb_add
-  GaugesApi.api_gb_narrow
-  GaugesApi.api_gb_succ
-  GaugesApi.api_gb_neg
-  GaugesApi.api_gb_mul_ct
-  GaugesApi.api_gb_mul
-  GaugesApi.api_gb_widen
-  GaugesApi.api_gb_to_itv
-  GaugesApi.api_gb_from_itv
-  GaugesApi.api_gb_classify_sign
-  GaugesApi.api_div_towards_minus_infty
-  GaugesApi.api_div_towards_plus_infty
-  GaugesApi.api_gb_backward_nb
-  GaugesApi.api_gv_make
   GaugesApi.api_gv_base
   GaugesApi.api_gv_itv
-  GaugesApi.api_gv_of_int
-  GaugesApi.api_gv_of_itv
-  GaugesApi.api_gv_add
-  GaugesApi.api_gv_neg
-  GaugesApi.api_gv_scale
-  GaugesApi.api_gv_shift
-  GaugesApi.api_gv_project_int
-  GaugesApi.api_gauge_make
-  GaugesApi.api_gauge_ct_part
-  GaugesApi.api_gauge_coeffs
-  GaugesApi.api_gauge_ct
-  GaugesApi.api_gauge_neg
-  GaugesApi.api_gauge_mul_ct
-  GaugesApi.api_gauge_mul
-  GaugesApi.api_gauge_add
-  GaugesApi.api_gauge_sub
-  GaugesApi.api_iter_precise
-  GaugesApi.api_iter_multiple
-  GaugesApi.api_state_make
   GaugesApi.api_state_values
   GaugesApi.api_state_loops
-  GaugesApi.api_empty
-  GaugesApi.api_top
-  GaugesApi.api_find_value
-  GaugesApi.api_coeffs_of
-  GaugesApi.api_extract_gauge
-  GaugesApi.api_eval_gauge
-  GaugesApi.api_store_gauge
-  GaugesApi.api_kill_base
   GaugesApi.api_config_make
-  GaugesApi.api_config_default
   GaugesApi.api_typ_int
   GaugesApi.api_typ_ptr
   GaugesApi.api_typ_other
-  GaugesApi.api_exp_leaf
-  GaugesApi.api_exp_var
-  GaugesApi.api_exp_cast
-  GaugesApi.api_exp_neg
-  GaugesApi.api_exp_bin
-  GaugesApi.api_fits_in_type
-  GaugesApi.api_fits_in_type_upstream
-  GaugesApi.api_gauge_from_state_upstream
-  GaugesApi.api_translate_exp
-  GaugesApi.api_translate_exp_upstream
   GaugesApi.api_dest_var
   GaugesApi.api_dest_bases
   GaugesApi.api_dest_top
-  GaugesApi.api_assign
-  GaugesApi.api_assign_upstream
-  GaugesApi.api_kill_list
-  GaugesApi.api_eval_var
-  GaugesApi.api_backward_loop
-  GaugesApi.api_assume
-  GaugesApi.api_bind_arg
-  GaugesApi.api_start_call
-  GaugesApi.api_enter_loop
-  GaugesApi.api_inc
-  GaugesApi.api_leave_loop
-  GaugesApi.api_join
-  GaugesApi.api_join_upstream
-  GaugesApi.api_is_included
-  GaugesApi.api_widen
-  GaugesApi.api_widen_upstream
-  GaugesApi.api_narrow
-  GaugesApi.api_kill_bases
   GaugesApi.api_gauges_ext_top
   GaugesApi.api_gauges_ext_empty
-  GaugesApi.api_gauges_canon_state
-  GaugesApi.api_gauges_is_included_checked
-  GaugesApi.api_gauges_join_checked
-  GaugesApi.api_gauges_widen_checked
   GaugesApi.api_gauges_narrow_checked
   GaugesApi.api_gauges_enter_loop_checked
-  GaugesApi.api_gauges_leave_loop_checked
-  GaugesApi.api_gauges_inc_checked
-  GaugesApi.api_gauges_kill_bases_checked
   GaugesApi.api_gauges_top_preserve_loops
-  GaugesApi.api_gauges_eval_var_checked
-  GaugesApi.api_gauges_assume_checked
-  GaugesApi.api_gauges_start_call_checked
   GaugesApi.api_gauges_gv_make_checked
-  GaugesApi.api_gauges_translate_cexp
-  GaugesApi.api_gauges_assign_cexp
   GaugesApi.api_mk_gauges_hc_hooks
   GaugesApi.api_gv_eqb
   GaugesApi.api_mc_cardinal
-  GaugesApi.api_mc_to_list
   GaugesApi.api_ps_empty
   GaugesApi.api_ps_of_list_hc
   GaugesApi.api_gauges_is_included_checked_hc
-  GaugesApi.api_gauges_join_checked_hc
-  GaugesApi.api_gauges_widen_checked_hc
   GaugesApi.api_gauges_inc_checked_hc
   GaugesApi.api_gauges_leave_loop_checked_hc
   GaugesApi.api_gauges_kill_bases_checked_hc
   GaugesApi.api_gauges_kill_pset_checked_hc
   GaugesApi.api_gauges_start_call_checked_hc
-  GaugesApi.api_gauges_assign_cexp_hc
   GaugesApi.api_gauges_join_fast_hc
   GaugesApi.api_gauges_widen_fast_hc
   GaugesApi.api_gauges_assume_list
