@@ -31,12 +31,20 @@ checker and extraction rely on, and what remains outside the formal boundary.
   unbounded integers and keeping `zarith_shim.ml` identical repo-wide).
 - **Extraction hygiene**: Gate 4 of [./verify.sh](./verify.sh) checks that
   freshly extracted
-  [./rocq/extracted/hptmap_core_rocq.ml](./rocq/extracted/hptmap_core_rocq.ml)
-  and
+  [./rocq/extracted/hptmap_core_rocq.ml](./rocq/extracted/hptmap_core_rocq.ml),
   [./rocq/extracted/hptmap_core_rocq.mli](./rocq/extracted/hptmap_core_rocq.mli)
-  are byte-identical to the committed files and contain zero `Obj.magic`,
-  zero `assert false`, zero `==`, zero mutable references (`ref`, `:=`,
-  `mutable`), zero `Rdefinitions`, and zero `Classical`.
+  (from [./rocq/Extract.v](./rocq/Extract.v), linked by Frama-C),
+  [./rocq/extracted/hptmap_diff_rocq.ml](./rocq/extracted/hptmap_diff_rocq.ml)
+  and
+  [./rocq/extracted/hptmap_diff_rocq.mli](./rocq/extracted/hptmap_diff_rocq.mli)
+  (from [./rocq/ExtractDiff.v](./rocq/ExtractDiff.v), linked by the
+  differential harness) are byte-identical to the committed files and contain
+  zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references
+  (`ref`, `:=`, `mutable`), zero `Rdefinitions`, and zero `Classical`. It also
+  checks that both `.v` files state the same extraction directives and that
+  every definition of `hptmap_core_rocq.{ml,mli}` appears verbatim in
+  `hptmap_diff_rocq.{ml,mli}`, so the harness runs the definitions Frama-C
+  links.
 
 ## 2. Axiom Audit Summary
 
