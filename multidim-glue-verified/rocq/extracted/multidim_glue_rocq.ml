@@ -5577,3 +5577,32 @@ let api_glue_cexp_init_var_hc =
 
 let api_glue_cexp_init_var_type_hc =
   md_cexp_init_var_type_hc
+
+(** val api_glue_cm_join_fast_hc :
+    cm_hc -> (cm_state -> cm_state -> bool) -> cfg -> bioracle -> cm_state ->
+    cm_state -> cm_state **)
+
+let api_glue_cm_join_fast_hc hc eq c bo st1 st2 =
+  if eq st1 st2 then st1 else cm_join_hc hc c bo st1 st2
+
+(** val api_glue_cm_widen_fast_hc :
+    cm_hc -> (cm_state -> cm_state -> bool) -> cfg -> bioracle -> (base_id0 ->
+    Zarith_shim.z list) -> cm_state -> cm_state -> cm_state **)
+
+let api_glue_cm_widen_fast_hc hc eq c bo hints st1 st2 =
+  if eq st1 st2 then st1 else cm_widen_hc hc c bo hints st1 st2
+
+(** val api_glue_cm_narrow_fast_hc :
+    cm_hc -> (cm_state -> cm_state -> bool) -> cm_state -> cm_state ->
+    cm_state **)
+
+let api_glue_cm_narrow_fast_hc hc eq st1 st2 =
+  if eq st1 st2 then st1 else cm_narrow_hc hc st1 st2
+
+(** val api_glue_cexp_cloc_of_mem_opt :
+    comp_env -> (base_id0 -> mtyp option) -> oracle -> mtyp -> mbound option
+    -> md_raw_offset -> (base_id0*itv option) list option -> cloc option **)
+
+let api_glue_cexp_cloc_of_mem_opt env0 btf o ty idx off = function
+| Some es -> md_cexp_cloc_of_mem_raw env0 btf o ty idx off es
+| None -> None

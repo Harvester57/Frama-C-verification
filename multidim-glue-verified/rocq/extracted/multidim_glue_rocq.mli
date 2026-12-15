@@ -1628,3 +1628,18 @@ val api_glue_cexp_init_var_hc :
 val api_glue_cexp_init_var_type_hc :
   cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle ->
   base_id0 -> mtyp -> cm_state -> cm_state
+
+val api_glue_cm_join_fast_hc :
+  cm_hc -> (cm_state -> cm_state -> bool) -> cfg -> bioracle -> cm_state ->
+  cm_state -> cm_state
+
+val api_glue_cm_widen_fast_hc :
+  cm_hc -> (cm_state -> cm_state -> bool) -> cfg -> bioracle -> (base_id0 ->
+  Zarith_shim.z list) -> cm_state -> cm_state -> cm_state
+
+val api_glue_cm_narrow_fast_hc :
+  cm_hc -> (cm_state -> cm_state -> bool) -> cm_state -> cm_state -> cm_state
+
+val api_glue_cexp_cloc_of_mem_opt :
+  comp_env -> (base_id0 -> mtyp option) -> oracle -> mtyp -> mbound option ->
+  md_raw_offset -> (base_id0*itv option) list option -> cloc option

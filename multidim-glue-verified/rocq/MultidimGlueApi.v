@@ -246,3 +246,83 @@ Definition api_glue_cexp_init_var_hc :
 Definition api_glue_cexp_init_var_type_hc :
   cm_hc -> cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
   base_id -> mtyp -> cm_state -> cm_state := md_cexp_init_var_type_hc.
+
+(** ========================================================================= *)
+(** Frama-C-facing compositions of the entry points above                      *)
+(** ========================================================================= *)
+
+(** Join, widening and narrowing that first apply the caller's equality test.
+    The right-hand soundness theorems ask that the test imply equality. *)
+Definition api_glue_cm_join_fast_hc (hc : cm_hc) (eq : cm_state -> cm_state -> bool)
+    (c : cfg) (bo : bioracle) (st1 st2 : cm_state) : cm_state :=
+  if eq st1 st2 then st1 else cm_join_hc hc c bo st1 st2.
+
+Definition api_glue_cm_widen_fast_hc (hc : cm_hc) (eq : cm_state -> cm_state -> bool)
+    (c : cfg) (bo : bioracle) (hints : base_id -> list Z) (st1 st2 : cm_state) : cm_state :=
+  if eq st1 st2 then st1 else cm_widen_hc hc c bo hints st1 st2.
+
+Definition api_glue_cm_narrow_fast_hc (hc : cm_hc) (eq : cm_state -> cm_state -> bool)
+    (st1 st2 : cm_state) : cm_state :=
+  if eq st1 st2 then st1 else cm_narrow_hc hc st1 st2.
+
+(** [api_glue_cexp_cloc_of_mem_raw] for a pointer whose bases may be unknown:
+    [None] (no location) when they are. *)
+Definition api_glue_cexp_cloc_of_mem_opt (env : comp_env) (btf : base_id -> option mtyp)
+    (o : oracle) (ty : mtyp) (idx : option mbound) (off : md_raw_offset)
+    (entries : option (list (base_id * option IvalSpec.itv))) : option cloc :=
+  match entries with
+  | None => None
+  | Some es => md_cexp_cloc_of_mem_raw env btf o ty idx off es
+  end.
+
+Theorem api_glue_cm_join_fast_hc_sound_l : forall hc eq e c bo st1 st2 cs,
+  cm_hc_spec hc -> wf_cm_state st1 -> wf_cm_state st2 ->
+  oracle_sound (bo SLeft) e -> gamma_cm e st1 cs ->
+  gamma_cm e (api_glue_cm_join_fast_hc hc eq c bo st1 st2) cs.
+Proof.
+  intros hc eq e c bo st1 st2 cs Hhc Hw1 Hw2 Ho Hg. unfold api_glue_cm_join_fast_hc.
+  destruct (eq st1 st2); [exact Hg | exact (cm_join_hc_sound_l hc e c bo st1 st2 cs Hhc Hw1 Hw2 Ho Hg)].
+Qed.
+
+Theorem api_glue_cm_join_fast_hc_sound_r : forall hc eq e c bo st1 st2 cs,
+  cm_hc_spec hc -> (forall a b, eq a b = true -> a = b) ->
+  wf_cm_state st1 -> wf_cm_state st2 ->
+  oracle_sound (bo SRight) e -> gamma_cm e st2 cs ->
+  gamma_cm e (api_glue_cm_join_fast_hc hc eq c bo st1 st2) cs.
+Proof.
+  intros hc eq e c bo st1 st2 cs Hhc Heq Hw1 Hw2 Ho Hg. unfold api_glue_cm_join_fast_hc.
+  destruct (eq st1 st2) eqn:E.
+  - rewrite (Heq st1 st2 E). exact Hg.
+  - exact (cm_join_hc_sound_r hc e c bo st1 st2 cs Hhc Hw1 Hw2 Ho Hg).
+Qed.
+
+Theorem api_glue_cm_widen_fast_hc_sound_l : forall hc eq e c bo hints st1 st2 cs,
+  cm_hc_spec hc -> wf_cm_state st1 -> wf_cm_state st2 ->
+  oracle_sound (bo SLeft) e -> gamma_cm e st1 cs ->
+  gamma_cm e (api_glue_cm_widen_fast_hc hc eq c bo hints st1 st2) cs.
+Proof.
+  intros hc eq e c bo hints st1 st2 cs Hhc Hw1 Hw2 Ho Hg. unfold api_glue_cm_widen_fast_hc.
+  destruct (eq st1 st2);
+    [exact Hg | exact (cm_widen_hc_sound_l hc e c bo hints st1 st2 cs Hhc Hw1 Hw2 Ho Hg)].
+Qed.
+
+Theorem api_glue_cm_widen_fast_hc_sound_r : forall hc eq e c bo hints st1 st2 cs,
+  cm_hc_spec hc -> (forall a b, eq a b = true -> a = b) ->
+  wf_cm_state st1 -> wf_cm_state st2 ->
+  oracle_sound (bo SRight) e -> gamma_cm e st2 cs ->
+  gamma_cm e (api_glue_cm_widen_fast_hc hc eq c bo hints st1 st2) cs.
+Proof.
+  intros hc eq e c bo hints st1 st2 cs Hhc Heq Hw1 Hw2 Ho Hg. unfold api_glue_cm_widen_fast_hc.
+  destruct (eq st1 st2) eqn:E.
+  - rewrite (Heq st1 st2 E). exact Hg.
+  - exact (cm_widen_hc_sound_r hc e c bo hints st1 st2 cs Hhc Hw1 Hw2 Ho Hg).
+Qed.
+
+Theorem api_glue_cm_narrow_fast_hc_sound : forall hc eq e st1 st2 cs,
+  cm_hc_spec hc -> wf_cm_state st1 -> wf_cm_state st2 ->
+  gamma_cm e st1 cs -> gamma_cm e st2 cs ->
+  gamma_cm e (api_glue_cm_narrow_fast_hc hc eq st1 st2) cs.
+Proof.
+  intros hc eq e st1 st2 cs Hhc Hw1 Hw2 Hg1 Hg2. unfold api_glue_cm_narrow_fast_hc.
+  destruct (eq st1 st2); [exact Hg1 | exact (cm_narrow_hc_sound hc e st1 st2 cs Hhc Hw1 Hw2 Hg1 Hg2)].
+Qed.

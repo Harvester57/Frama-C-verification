@@ -509,13 +509,6 @@ Proof.
   - apply itv_top_sound.
 Qed.
 
-(** Total option-wrapped view for the negative-witness totality spec. *)
-Definition co_eval_exp_opt (o : oracle) (ex : bexp) : option IvalSpec.itv :=
-  Some (co_eval_exp o ex).
-
-Theorem co_eval_exp_total : forall o ex, co_eval_exp_opt o ex <> None.
-Proof. intros o ex. discriminate. Qed.
-
 (** ------------------------------------------------------------------------- *)
 (** 5. Exported unsigned wraparound guard and guarded bound/incr extraction   *)
 (** ------------------------------------------------------------------------- *)

@@ -13,16 +13,15 @@ From MultidimGlueVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of MultidimGlueVerified.      *)
-(** BoundExp (7), CellLocation (8), CellMemory (83), MultidimDomain (31),     *)
-(** MultidimGlueApi (0), MultidimGlueCompCertBridge (10),                     *)
-(** NegativeWitnesses (18) = 157 theorems.                                    *)
+(** BoundExp (6), CellLocation (8), CellMemory (83), MultidimDomain (31),     *)
+(** MultidimGlueApi (5), MultidimGlueCompCertBridge (10),                     *)
+(** NegativeWitnesses (18) = 161 theorems.                                    *)
 (** ========================================================================= *)
 
-(* BoundExp (7 theorems) *)
+(* BoundExp (6 theorems) *)
 Print Assumptions BoundExp.be_vars_sound.
 Print Assumptions BoundExp.be_linearity_sound.
 Print Assumptions BoundExp.co_eval_exp_sound.
-Print Assumptions BoundExp.co_eval_exp_total.
 Print Assumptions BoundExp.guard_no_wrap_sound.
 Print Assumptions BoundExp.bound_of_exp_guarded_sound.
 Print Assumptions BoundExp.incr_of_exp_guarded_sound.
@@ -174,6 +173,13 @@ Print Assumptions MultidimGlueCexp.md_cexp_start_call_hc_ref_inv.
 Print Assumptions MultidimGlueCexp.md_cexp_finalize_call_hc_wf.
 Print Assumptions MultidimGlueCexp.md_cexp_logic_assign_hc_wf.
 Print Assumptions MultidimGlueCexp.md_cexp_init_var_hc_wf.
+
+(* MultidimGlueApi (5 theorems) *)
+Print Assumptions MultidimGlueApi.api_glue_cm_join_fast_hc_sound_l.
+Print Assumptions MultidimGlueApi.api_glue_cm_join_fast_hc_sound_r.
+Print Assumptions MultidimGlueApi.api_glue_cm_widen_fast_hc_sound_l.
+Print Assumptions MultidimGlueApi.api_glue_cm_widen_fast_hc_sound_r.
+Print Assumptions MultidimGlueApi.api_glue_cm_narrow_fast_hc_sound.
 
 (* MultidimGlueCompCertBridge (10 theorems) *)
 Print Assumptions MultidimGlueCompCertBridge.bridge_glue_store_other_base.
@@ -466,4 +472,8 @@ Extraction "multidim_glue_rocq.ml"
   MultidimGlueApi.api_glue_cexp_finalize_call_hc
   MultidimGlueApi.api_glue_cexp_logic_assign_hc
   MultidimGlueApi.api_glue_cexp_init_var_hc
-  MultidimGlueApi.api_glue_cexp_init_var_type_hc.
+  MultidimGlueApi.api_glue_cexp_init_var_type_hc
+  MultidimGlueApi.api_glue_cm_join_fast_hc
+  MultidimGlueApi.api_glue_cm_widen_fast_hc
+  MultidimGlueApi.api_glue_cm_narrow_fast_hc
+  MultidimGlueApi.api_glue_cexp_cloc_of_mem_opt.
