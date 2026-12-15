@@ -6511,3 +6511,78 @@ The positive run of offsetmap-verified finds a witness for it: for instance with
 stating the loadbytes of block 2 of om_pool_Z8 and the storebytes of those bytes, both from the
 c99_mem_oracle.c buffer, or with block 2 first among the source blocks.
 """
+[[no_witness]]
+id = "model-wider-loads-and-stores-need-a-block-the-pool-lacks"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+report = "ledger/review/positive/model-verified.json"
+statements = [
+  "ModelCompCertBridge.compcert_load_int16unsigned_m_find_sound",
+  "ModelCompCertBridge.compcert_load_int16signed_m_find_sound",
+  "ModelCompCertBridge.compcert_load_int32_m_find_sound",
+  "ModelCompCertBridge.compcert_load_int64_m_find_sound",
+  "ModelCompCertBridge.compcert_store_int64_m_add_binding_sound",
+]
+what = """
+Each needs a CompCert block of at least 2, 4 or 8 bytes holding the loaded or stored value, an
+environment whose base covers those bytes (match_env ties every readable byte to the base's validity)
+and a location of size 16, 32 or 64. Every block of ModelPool.v has 1 byte (the oracle's 1-byte
+cases, c99_model_oracle.c), so no value of the pool makes the premises hold; the search ran Rocq out of
+memory (allocation failure) before it ended. That does not show that the premises cannot hold
+together: a wider block with its environment and location would be expected to satisfy them.
+"""
+closes_when = """
+ModelPool.v gains a block of 8 bytes, an environment whose base covers it and the locations of sizes 16,
+32 and 64, taken from the wider cases of the oracle, and the positive run of model-verified finds a
+witness for each.
+"""
+
+[[no_witness]]
+id = "model-zone-intersection-search-cannot-choose-the-shared-bit"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+report = "ledger/review/positive/model-verified.json"
+statements = [
+  "MemoryZone.z_intersects_sound",
+  "MemoryZone.z_valid_intersects_sound",
+  "ModelApi.api_z_valid_intersects_sound",
+]
+what = """
+The premise `exists b p, gamma_zone z1 b p /\\ gamma_zone z2 b p` (with valid_bit env b p in the other
+two, MemoryZone.v:1165-1168 and 1227-1230) holds for two equal zones with a member, which the pool has;
+but the search closes a premise that is itself an existential only with eexists and its closing
+tactics, which do not choose the shared base and bit. Not found is a limit of the search here, not a
+sign that the premises cannot hold together.
+"""
+closes_when = """
+ModelPool.v states, for one of its zones, a base and bit in it (a lemma registered in specreview_sat),
+or the search chooses the witnesses of an existential premise from the pools, and the positive run of
+model-verified finds a witness for the three statements.
+"""
+
+[[no_witness]]
+id = "model-search-ran-out-of-memory-or-time"
+logged = 2026-12-15
+phase = "5"
+stage = "model-verified"
+report = "ledger/review/positive/model-verified.json"
+statements = [
+  "LmapModel.m_merge_sound_frame",
+  "LmapModel.m_add_indeterminate_binding_sound_top_size",
+  "ModelCompCertBridge.compcert_loadbytes_m_find_endian_sound",
+  "ModelCompCertBridge.compcert_loadbytes_fragment_flag_sound",
+]
+what = """
+The search ran Rocq out of memory (allocation failure; m_merge_sound_frame and the two loadbytes
+statements) or out of time (60 s; m_add_indeterminate_binding_sound_top_size). Neither shows that the
+premises cannot hold together. compcert_loadbytes_m_find_endian_sound had a witness in a run made
+before ModelPool.v kept vm_compute off goals that quantify over a variable their body depends on: its
+premises do hold together, and the guard sends its search down a path that runs out of memory.
+"""
+closes_when = """
+The positive run of model-verified finds a witness for each: for instance once the computation that
+runs out of memory is found (trace the goals given to vm_compute, as for m_filter_base_sound) and kept
+from the search, or the time limit is raised for the statement that timed out.
+"""
