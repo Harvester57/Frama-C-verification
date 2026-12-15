@@ -146,7 +146,7 @@
     },
     "api_is_same_behavior": {
      "calls": {
-      "analysis_default": 10221,
+      "analysis_default": 10222,
       "analysis_test_module": 227
      },
      "class": "A1",
