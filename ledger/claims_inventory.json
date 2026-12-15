@@ -6535,7 +6535,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "d13185f9c8"
+   "value": "74a15368dd"
   },
   "liveness.coverage.frama_c": {
    "formula": "`frama_c` field",
@@ -6559,7 +6559,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "5a23839fbd03"
+   "value": "268b3eb20d3d"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -6577,7 +6577,7 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 49
+   "value": 48
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
@@ -6655,7 +6655,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "d13185f9c8"
+   "value": "74a15368dd"
   },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",
@@ -13036,7 +13036,7 @@
    "recorded": "counted"
   },
   "*-verified/**/*.md": {
-   "figures": 9081,
+   "figures": 9154,
    "files": 114,
    "flagged_wording": {
     "100%": 64,

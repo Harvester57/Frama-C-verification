@@ -1,5 +1,5 @@
 {
- "audited_statements": 203,
+ "audited_statements": 226,
  "image": {
   "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
   "name": "rte-rocq:local"
@@ -11,12 +11,12 @@
  ],
  "run": {
   "date": "2026-12-15",
-  "jobs": 1,
+  "jobs": 4,
   "timeout_seconds": 60
  },
  "schema_version": 1,
- "seconds": 232.1,
- "source_digest": "b165b5ca763dc22cd57997359a984a24893f6018f9df580aa6d7801f5302ed3e",
+ "seconds": 203.1,
+ "source_digest": "4b6d91e136e996dac08d613b3be32129f1d297ea808a99e2eb0b03bbdae960b5",
  "stage": "fval-verified",
  "statements": [
   {
@@ -29,7 +29,7 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalSpec.pos_infinity_sound",
    "top_level": true
   },
@@ -50,49 +50,49 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "FvalSpec.inject_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "FvalSpec.top_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "FvalSpec.top_finite_sound",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "FvalSpec.add_nan_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 5,
    "statement": "FvalSpec.add_pos_infinity_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalSpec.add_neg_infinity_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalSpec.is_finite_sound",
    "top_level": true
   },
@@ -106,35 +106,35 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalSpec.is_not_nan_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "FvalSpec.is_negative_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "FvalSpec.contains_pos_zero_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "FvalSpec.contains_neg_zero_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalSpec.contains_a_zero_sound",
    "top_level": true
   },
@@ -148,7 +148,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalSpec.contains_pos_infinity_sound",
    "top_level": true
   },
@@ -162,273 +162,273 @@
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "FvalSpec.contains_nan_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalLattice.is_included_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 3,
+   "seconds": 8,
    "statement": "FvalLattice.join_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 5,
    "statement": "FvalLattice.narrow_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 3,
+   "seconds": 7,
    "statement": "FvalLattice.widen_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalArith.neg_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalArith.abs_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 3,
    "statement": "FvalArith.floor_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalArith.ceil_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalArith.trunc_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalArith.round_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalArith.sqrt_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalArith.add_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalArith.sub_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalArith.mul_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 3,
+   "seconds": 6,
    "statement": "FvalArith.div_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalBackward.forward_comp_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalBackward.backward_comp_left_true_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 3,
+   "seconds": 5,
    "statement": "FvalBackward.backward_comp_left_false_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalBackward.backward_is_nan_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalBackward.backward_is_infinite_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalBackward.backward_is_finite_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 2,
+   "seconds": 5,
    "statement": "FvalBackward.backward_add_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalBackward.backward_sub_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCast.forward_cast_id_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCast.backward_cast_id_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 7,
+   "seconds": 18,
    "statement": "FvalCast.cast_float_to_int_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCast.forward_cast_gen_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalCast.forward_cast_s2d_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalCast.forward_cast_d2s_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCast.backward_cast_narrow_gen_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalCast.backward_cast_s2d_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalCast.backward_cast_widen_gen_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCast.backward_cast_d2s_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalCast.cast_int_to_float_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "FvalExt.is_singleton_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 2,
+   "seconds": 8,
    "statement": "FvalExt.widen_hints_single_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 3,
+   "seconds": 7,
    "statement": "FvalExt.widen_hints_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 17,
+   "seconds": 50,
    "statement": "FvalExt.fval_subdivide_sound",
    "top_level": true
   },
@@ -442,245 +442,378 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "FvalBits.bits_of_float64_list_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalApi.forward_cast_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalApi.backward_cast_sound",
    "top_level": true
   },
   {
    "outcome": "found",
-   "premises": 2,
+   "premises": 1,
    "seconds": 1,
+   "statement": "FvalApi.api_inject_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 3,
+   "seconds": 8,
+   "statement": "FvalApi.api_join_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 4,
+   "seconds": 4,
+   "statement": "FvalApi.api_narrow_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 1,
+   "statement": "FvalApi.api_contains_a_zero_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 2,
+   "statement": "FvalApi.api_contains_pos_zero_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 1,
+   "statement": "FvalApi.api_contains_neg_zero_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 1,
+   "statement": "FvalApi.api_contains_non_zero_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 1,
+   "statement": "FvalApi.api_contains_pos_infinity_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 1,
+   "statement": "FvalApi.api_contains_neg_infinity_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "no premise",
+   "premises": 0,
+   "seconds": 2,
+   "statement": "FvalApi.api_contains_nan_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 2,
+   "seconds": 4,
+   "statement": "FvalApi.api_floor_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 2,
+   "seconds": 5,
+   "statement": "FvalApi.api_ceil_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 2,
+   "seconds": 4,
+   "statement": "FvalApi.api_trunc_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 2,
+   "seconds": 4,
+   "statement": "FvalApi.api_round_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 3,
+   "seconds": 4,
+   "statement": "FvalApi.api_backward_is_finite_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 3,
+   "seconds": 4,
+   "statement": "FvalApi.api_backward_is_infinite_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 2,
+   "seconds": 4,
+   "statement": "FvalApi.api_backward_is_nan_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 1,
+   "seconds": 1,
+   "statement": "FvalApi.api_is_singleton_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 3,
+   "seconds": 7,
+   "statement": "FvalApi.api_widen_hints_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 2,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float_neg_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float_abs_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float_sqrt_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 7,
    "statement": "FvalCompCertBridge.compcert_float_add_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 3,
+   "seconds": 7,
    "statement": "FvalCompCertBridge.compcert_float_sub_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 7,
    "statement": "FvalCompCertBridge.compcert_float_mul_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 7,
    "statement": "FvalCompCertBridge.compcert_float_div_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_neg_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_abs_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float32_sqrt_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_add_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_sub_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_mul_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_div_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float_forward_comp_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 3,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float_backward_comp_left_true_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float_backward_comp_left_false_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_forward_comp_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 2,
+   "seconds": 5,
    "statement": "FvalCompCertBridge.compcert_float32_backward_comp_left_true_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_backward_comp_left_false_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 3,
+   "seconds": 5,
    "statement": "FvalCompCertBridge.compcert_float_backward_add_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 5,
    "statement": "FvalCompCertBridge.compcert_float_backward_sub_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_backward_add_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 6,
    "statement": "FvalCompCertBridge.compcert_float32_backward_sub_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float_of_single_forward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float_of_single_backward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float_to_single_forward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "FvalCompCertBridge.compcert_float_to_single_backward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_of_double_forward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_of_double_backward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 2,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_to_double_forward_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_to_double_backward_sound",
    "top_level": true
   },
@@ -694,14 +827,14 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalCompCertBridge.compcert_float_of_intu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalCompCertBridge.compcert_float_of_long_sound",
    "top_level": true
   },
@@ -715,42 +848,42 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 7,
+   "seconds": 16,
    "statement": "FvalCompCertBridge.compcert_float_to_int_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 7,
+   "seconds": 17,
    "statement": "FvalCompCertBridge.compcert_float_to_intu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 7,
+   "seconds": 17,
    "statement": "FvalCompCertBridge.compcert_float_to_long_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 6,
+   "seconds": 16,
    "statement": "FvalCompCertBridge.compcert_float_to_longu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "FvalCompCertBridge.compcert_float32_of_int_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalCompCertBridge.compcert_float32_of_intu_sound",
    "top_level": true
   },
@@ -764,49 +897,49 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "FvalCompCertBridge.compcert_float32_of_longu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 6,
+   "seconds": 15,
    "statement": "FvalCompCertBridge.compcert_float32_to_int_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 6,
+   "seconds": 14,
    "statement": "FvalCompCertBridge.compcert_float32_to_intu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 7,
+   "seconds": 15,
    "statement": "FvalCompCertBridge.compcert_float32_to_long_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 6,
+   "seconds": 16,
    "statement": "FvalCompCertBridge.compcert_float32_to_longu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float32_bits_of_float32_list_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 2,
+   "seconds": 3,
    "statement": "FvalCompCertBridge.compcert_float_bits_of_float64_list_sound",
    "top_level": true
   }
@@ -821,18 +954,18 @@
  "totals": {
   "by_outcome": {
    "error": 0,
-   "found": 109,
-   "no premise": 4,
+   "found": 127,
+   "no premise": 5,
    "not found": 0,
    "timeout": 0,
    "unsupported": 0
   },
-  "statements": 113,
-  "top_level": 113,
+  "statements": 132,
+  "top_level": 132,
   "top_level_by_outcome": {
    "error": 0,
-   "found": 109,
-   "no premise": 4,
+   "found": 127,
+   "no premise": 5,
    "not found": 0,
    "timeout": 0,
    "unsupported": 0

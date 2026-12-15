@@ -1,5 +1,5 @@
 {
- "audited_statements": 269,
+ "audited_statements": 278,
  "image": {
   "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
   "name": "rte-rocq:local"
@@ -11,12 +11,12 @@
  ],
  "run": {
   "date": "2026-12-15",
-  "jobs": 1,
+  "jobs": 4,
   "timeout_seconds": 60
  },
  "schema_version": 1,
- "seconds": 265.5,
- "source_digest": "dbd4a880e9435e67cbf77b66520d82a1dad6c5d4388587071f58c4d456c1fdb7",
+ "seconds": 81.4,
+ "source_digest": "217f6f221ae86d11da47336775f4e9a734b2f6bf19e267d39f66d9e396fb4113",
  "stage": "offsetmap-verified",
  "statements": [
   {
@@ -29,7 +29,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "IntIntervals.itv_from_ival_size_sound",
    "top_level": true
   },
@@ -43,7 +43,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "TrOffset.trim_by_validity_sound",
    "top_level": true
   },
@@ -57,7 +57,7 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_anisotropic_cast_sound",
    "top_level": true
   },
@@ -78,7 +78,7 @@
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_merge_distinct_bits_true_sound",
    "top_level": true
   },
@@ -92,7 +92,7 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_is_included_sound",
    "top_level": true
   },
@@ -106,7 +106,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_join_sound_l",
    "top_level": true
   },
@@ -120,7 +120,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_join_sound_conflated_l",
    "top_level": true
   },
@@ -134,7 +134,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_narrow_sound_val",
    "top_level": true
   },
@@ -155,14 +155,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_widen_sound_l",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_widen_sound_r",
    "top_level": true
   },
@@ -176,35 +176,35 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "VOrUninit.vou_reduce_by_initializedness_false_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "VOrUninit.vou_reduce_by_danglingness_false_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninit.vou_reduce_by_danglingness_true_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "VOrUninit.vou_remove_indeterminateness_sound",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapSpec.om_empty_sound",
    "top_level": true
   },
@@ -218,14 +218,14 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapSpec.om_create_single_word_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapSpec.om_create_isotropic_sound",
    "top_level": true
   },
@@ -239,7 +239,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapLattice.om_join_sound_l",
    "top_level": true
   },
@@ -253,42 +253,42 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapLattice.om_widen_sound_l",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapLattice.om_widen_sound_r",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapLattice.om_narrow_sound_isotropic",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "OffsetmapLattice.om_narrow_reinterpret_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapLattice.om_map_on_values_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapRead.om_find_imprecise_everywhere_sound",
    "top_level": true
   },
@@ -309,7 +309,7 @@
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapRead.om_find_sound",
    "top_level": true
   },
@@ -323,7 +323,7 @@
   {
    "outcome": "found",
    "premises": 10,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "OffsetmapWrite.om_add_weak_aligned_write_sound",
    "top_level": true
   },
@@ -337,14 +337,14 @@
   {
    "outcome": "found",
    "premises": 10,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapWrite.om_update_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 9,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapWrite.om_update_under_sound_exact",
    "top_level": true
   },
@@ -358,21 +358,21 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapSlice.om_copy_slice_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 11,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapSlice.om_paste_slice_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapApi.api_om_find_sound",
    "top_level": true
   },
@@ -393,14 +393,14 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.compcert_empty_contents_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 11,
+   "seconds": 22,
    "statement": "OffsetmapCompCertBridge.compcert_alloc_block_sound",
    "top_level": true
   },
@@ -421,28 +421,28 @@
   {
    "outcome": "found",
    "premises": 11,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.compcert_mem_store_int64_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapCompCertBridge.compcert_mem_store_other_block_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 11,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "OffsetmapCompCertBridge.c99_store_bool_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 11,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.c99_store_int8_sound",
    "top_level": true
   },
@@ -463,7 +463,7 @@
   {
    "outcome": "found",
    "premises": 11,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.c99_store_int64_sound",
    "top_level": true
   },
@@ -477,14 +477,14 @@
   {
    "outcome": "found",
    "premises": 10,
-   "seconds": 4,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.compcert_mem_loadbytes_decode_int_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 9,
-   "seconds": 10,
+   "seconds": 11,
    "statement": "OffsetmapCompCertBridge.c99_load_bool_sound",
    "top_level": true
   },
@@ -498,14 +498,14 @@
   {
    "outcome": "found",
    "premises": 9,
-   "seconds": 10,
+   "seconds": 11,
    "statement": "OffsetmapCompCertBridge.c99_load_int8signed_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 9,
-   "seconds": 12,
+   "seconds": 13,
    "statement": "OffsetmapCompCertBridge.c99_load_int16unsigned_sound",
    "top_level": true
   },
@@ -519,14 +519,14 @@
   {
    "outcome": "found",
    "premises": 9,
-   "seconds": 10,
+   "seconds": 11,
    "statement": "OffsetmapCompCertBridge.c99_load_int32_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 10,
-   "seconds": 11,
+   "seconds": 10,
    "statement": "OffsetmapCompCertBridge.c99_load_int64_sound",
    "top_level": true
   },
@@ -540,7 +540,7 @@
   {
    "outcome": "found",
    "premises": 15,
-   "seconds": 4,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.compcert_mem_memcpy_sound",
    "top_level": true
   },
@@ -559,17 +559,16 @@
    "top_level": true
   },
   {
-   "outcome": "timeout",
+   "outcome": "found",
    "premises": 23,
-   "seconds": 60,
+   "seconds": 12,
    "statement": "OffsetmapCompCertBridge.compcert_undef_preserved_memcpy_sound",
-   "top_level": true,
-   "types_without_values": []
+   "top_level": true
   },
   {
    "outcome": "found",
    "premises": 12,
-   "seconds": 31,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.compcert_undef_preserved_join_sound",
    "top_level": true
   },
@@ -583,7 +582,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapCompCertBridge.compcert_param_find_slice_fold_sound",
    "top_level": true
   },
@@ -611,21 +610,21 @@
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninitFlags.vou_flags_join_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "VOrUninitFlags.vou_flags_narrow_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 1,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninitFlags.vou_flags_widen_sound",
    "top_level": true
   },
@@ -646,14 +645,14 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "VOrUninitFlags.vou_flags_reduce_by_danglingness_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "VOrUninitFlags.vou_flags_remove_indeterminateness_sound",
    "top_level": true
   },
@@ -666,8 +665,22 @@
   },
   {
    "outcome": "found",
-   "premises": 3,
+   "premises": 1,
+   "seconds": 1,
+   "statement": "VOrUninitFlags.vou_flags_uninitialized_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "no premise",
+   "premises": 0,
    "seconds": 0,
+   "statement": "VOrUninitFlags.vou_flags_top_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 3,
+   "seconds": 1,
    "statement": "IntIntervalsExt.itv_from_ival_size_ext_sound",
    "top_level": true
   },
@@ -702,7 +715,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapParam.om_is_included_node_step_sound",
    "top_level": true
   },
@@ -730,7 +743,7 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapParamOps.om_merge_node_join_sound",
    "top_level": true
   },
@@ -744,14 +757,14 @@
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapParamOps.om_merge_node_narrow_reinterpret_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 8,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "OffsetmapParamOps.om_merge_node_narrow_generic_sound",
    "top_level": true
   },
@@ -765,7 +778,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "OffsetmapParamOps.om_paste_slice_plan_sound",
    "top_level": true
   },
@@ -780,32 +793,30 @@
  "tool": {
   "tools/specreview/positive.py": "095e79de819c45759c00850f791108ab1b9c183a9af1ca2f27b7f4459d2ecc85",
   "tools/specreview/positive.toml#stages.offsetmap-verified": "7f5fea20da4c62e1548c94ac9f2ceecbc0d935811f11b84a5b4c9ef3142e2cae",
-  "tools/specreview/sat/OffsetmapPool.v": "c90bb89e0c262c70ebe5f28c8b1754dcca0810d18b69e1e46996936abfd32f34",
+  "tools/specreview/sat/OffsetmapPool.v": "3eed6344fc1c9cfd9bd66f2140f023906a21e06918337ae0cbb0038d4cb32f1a",
   "tools/specreview/sat/SpecSat.v": "47c08d1348802fb6a2d60f2348829b242915442bc36b7db36f4c99af12885f6a"
  },
  "top_level_rule": "audited by `Print Assumptions` in the stage's Extract.v, with `sound` in its name",
  "totals": {
   "by_outcome": {
    "error": 0,
-   "found": 103,
-   "no premise": 4,
+   "found": 105,
+   "no premise": 5,
    "not found": 0,
-   "timeout": 1,
+   "timeout": 0,
    "unsupported": 0
   },
-  "statements": 108,
-  "top_level": 108,
+  "statements": 110,
+  "top_level": 110,
   "top_level_by_outcome": {
    "error": 0,
-   "found": 103,
-   "no premise": 4,
+   "found": 105,
+   "no premise": 5,
    "not found": 0,
-   "timeout": 1,
+   "timeout": 0,
    "unsupported": 0
   },
-  "top_level_with_premises_and_no_witness": [
-   "OffsetmapCompCertBridge.compcert_undef_preserved_memcpy_sound"
-  ],
+  "top_level_with_premises_and_no_witness": [],
   "types_without_values": {}
  },
  "values_from": "offsetmap-verified/diff/diff_probe.ml: the sample offsetmaps, values, flags, validities, offsets and interval sets of its suites; offsetmap-verified/diff/c99_mem_oracle.c: the 16-byte buffer and its zero fill (CompCert memories)",
