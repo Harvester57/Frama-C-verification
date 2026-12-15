@@ -61,7 +61,7 @@ index 925a996..1989306 100644
      begin
        add_write env lv tgt ;
 diff --git a/plugins/region/src/code.ml b/plugins/region/src/code.ml
-index eb4c31e..fa0f2a6 100644
+index eb4c31e..78ff219 100644
 --- a/plugins/region/src/code.ml
 +++ b/plugins/region/src/code.ml
 @@ -53,7 +53,14 @@ and add_exp (m: map) (s:stmt) (e:exp) : value =
@@ -99,7 +99,7 @@ index eb4c31e..fa0f2a6 100644
  
    | CastE(t,p) ->
      begin
-@@ -261,12 +274,114 @@ and add_block ~map ~kf ~result b =
+@@ -261,12 +274,115 @@ and add_block ~map ~kf ~result b =
  (* --- Function                                                           --- *)
  (* -------------------------------------------------------------------------- *)
  
@@ -120,13 +120,14 @@ index eb4c31e..fa0f2a6 100644
 +  | _ -> false
 +
 +let add_global_inits map =
-+  let dummy_stmt = Cil.mkEmptyStmt () in
++  (* globals have no statement: anchor their initializers on an empty one *)
++  let init_stmt = Cil.mkEmptyStmt () in
 +  Globals.Vars.iter
 +    (fun v initinfo ->
 +       match initinfo.init with
 +       | Some (CInit iv) when init_has_addr iv ->
 +         (* fix informed by a verified model (WpRegionWhy3_core, #285) *)
-+         add_init map dummy_stmt (Var v, NoOffset) iv
++         add_init map init_stmt (Var v, NoOffset) iv
 +       | _ -> ()
 +    )
 +
@@ -214,7 +215,7 @@ index eb4c31e..fa0f2a6 100644
    begin
      try
        let spec = Annotations.funspec kf in
-@@ -279,6 +394,7 @@ let compute kf =
+@@ -279,6 +395,7 @@ let compute kf =
        add_block ~map ~kf ~result decl.sbody ;
      with Kernel_function.No_Definition -> ()
    end ;

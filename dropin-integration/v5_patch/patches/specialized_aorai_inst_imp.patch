@@ -43,10 +43,10 @@ index cb2e7614f2..593661f727 100644
      let paste_decl_spec = function
        | Ext_decl decl -> if Options.continue_after_parsing () then Paste.add_global_annot [decl]
 diff --git a/plugins/acsl-importer/src/paste.ml b/plugins/acsl-importer/src/paste.ml
-index 3c58fd9d4d..8bed213d72 100644
+index 3c58fd9d4d..e1c3f41eea 100644
 --- a/plugins/acsl-importer/src/paste.ml
 +++ b/plugins/acsl-importer/src/paste.ml
-@@ -856,24 +856,36 @@ end = struct
+@@ -856,24 +856,31 @@ end = struct
  
    (** Find variables related to a code annotation. *)
    let find_var_annot ~file kf stmt ?label var =
@@ -61,12 +61,7 @@ index 3c58fd9d4d..8bed213d72 100644
 -        Block_scope stmt
 -      | Some lab ->
 -        let stmt = Kernel_function.find_label kf lab in Block_scope !stmt
-+    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
-+    let pre_excludes_locals =
-+      let g = { SP.ag_name = Z.zero; ag_vid = Z.one; ag_tu = Z.zero; ag_link = SP.LinkExtern } in
-+      let fenv = { SP.af_tu = Z.zero; af_formals = []; af_locals = [ { SP.al_name = Z.zero; al_vid = Z.of_int 2 } ]; af_c_labels = [] } in
-+      Option.equal Z.equal (SP.api_acsl_resolve_var false [ g ] fenv SP.LblPre0 Z.zero) (Some Z.one)
-     in
+-    in
 -    let vi = Globals.Syntactic_search.find_in_scope var scope in
 -    let vi = match vi with
 -      | Some vi -> vi
@@ -74,7 +69,8 @@ index 3c58fd9d4d..8bed213d72 100644
 -    in
 -    Cil.cvar_to_lvar vi
 +    match label with
-+    | Some "Pre" when pre_excludes_locals ->
++    (* fix informed by a verified model (SpecializedPlugins_core, #357) *)
++    | Some "Pre" ->
 +      find_var_funspec ~file kf var
 +    | Some "Init" ->
 +      Cil.cvar_to_lvar (find_varinfo ~file var)
@@ -100,7 +96,7 @@ index 3c58fd9d4d..8bed213d72 100644
  end
  
  (*-----------------------------------------------------------------------*)
-@@ -1176,14 +1188,17 @@ let add_funspec spec loc =
+@@ -1176,14 +1183,17 @@ let add_funspec spec loc =
  
            let is_loop () = false
            let find_macro m = MacroIndex.find_macro scope m
@@ -120,7 +116,7 @@ index 3c58fd9d4d..8bed213d72 100644
  
            let integral_cast = integral_cast
            let error = lt_error
-@@ -1206,11 +1221,18 @@ let add_funspec spec loc =
+@@ -1206,11 +1216,18 @@ let add_funspec spec loc =
        Options.debug ~level:2 ~dkey
          "Adding function specification:@.%a" Printer.pp_funspec spec;
        Annotations.add_behaviors Options.emitter kf spec_behavior;
