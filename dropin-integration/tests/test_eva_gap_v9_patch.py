@@ -83,7 +83,6 @@ EXPECTED_STAGE50_SYMBOLS = (
     "api_recursion_check_spec",
     "api_inout_assign",
     "api_inout_overwrite",
-    "api_sm_remove",
     "api_domain_mode_pretty",
     "api_rational_of_string",
     "api_numerors_rational_of_string_guard",
