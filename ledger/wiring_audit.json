@@ -1,7 +1,7 @@
 {
  "fork_checkout": {
-  "commit": "4ca31377bbb709172ed07a958423437ae527388a",
-  "origin_verified_main": "4ca31377bbb709172ed07a958423437ae527388a",
+  "commit": "2f9ec1fec387dac3f8552bd1bf9c82fcb4c300e2",
+  "origin_verified_main": "2f9ec1fec387dac3f8552bd1bf9c82fcb4c300e2",
   "tracked_changes": 0
  },
  "functions": [
@@ -21894,7 +21894,7 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Kernel_spec_core_rocq.api_ghost_check",
    "callers": [
     {
@@ -21904,7 +21904,20 @@
      "results_native": 0,
      "sites": 1,
      "value": "ks_check_ghost_write"
-    },
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_ghost_check",
+   "module": "Kernel_spec_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_v4_cores.Kernel_spec_core_rocq.api_ghost_check_term",
+   "callers": [
     {
      "file": "src/kernel/internals/typing/ghost_cfg.ml",
      "references": 1,
@@ -21917,10 +21930,10 @@
    "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
-   "function": "api_ghost_check",
+   "function": "api_ghost_check_term",
    "module": "Kernel_spec_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -26162,7 +26175,7 @@
   "typed_trees_read": 1028,
   "unreadable": []
  },
- "manifest_digest": "edf159d93200b3d5d3afca0c3569a1d6fcc06d0689740b0265e040547bcb8a1f",
+ "manifest_digest": "1aabd0f481b8d61f903dc09f74c3d2bf38ef4b60e412f63cd780500ad4cca711",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -29555,11 +29568,11 @@
    "text": "ignore (H.pt_of_list_hc intern_init zbindings)"
   }
  ],
- "taken_on": "2026-12-12",
+ "taken_on": "2026-12-15",
  "totals": {
   "call_sites": 1385,
-  "extracted_functions_applied": 1067,
-  "extracted_values_named": 1173,
+  "extracted_functions_applied": 1068,
+  "extracted_values_named": 1174,
   "flagged_sites": 200,
   "flagged_sites_by_rule": {
    "constant_arguments": 126,
@@ -36057,7 +36070,7 @@
    "core_calls": 1,
    "file": "src/kernel/internals/typing/ghost_cfg.ml",
    "has_try": false,
-   "line": 157,
+   "line": 294,
    "origin": "patched",
    "results_core": 0,
    "results_native": 2,
