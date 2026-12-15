@@ -114,9 +114,9 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 
-(* TAINT_DIFF: the 141 TaintApi values the differential harness runs (140 operations
+(* TAINT_DIFF: the 144 TaintApi values the differential harness runs (143 operations
    and the constant api_exported_ops), and IntIntervals.insert_itv, so that every root
-   of Extract.v is a root here (142 roots). *)
+   of Extract.v is a root here (145 roots). *)
 Extraction "taint_diff_rocq.ml"
   IntIntervals.insert_itv
   TaintApi.api_taint_leb
@@ -259,4 +259,7 @@ Extraction "taint_diff_rocq.ml"
   TaintApi.api_mt_apply_auto_taint_hc
   TaintApi.api_eval_taint_pred_hc
   TaintApi.api_reduce_taint_pred_hc
+  TaintApi.api_mt_assign_hc_opt
+  TaintApi.api_mt_assume_hc_opt
+  TaintApi.api_mt_logic_assign_deps_hc_opt
   TaintApi.api_exported_ops.

@@ -434,8 +434,9 @@ Definition api_reduce_taint_pred_hc (h : taint_hc_hooks) (pos : bool)
   TaintCexp.reduce_taint_pred_hc h pos p st.
 
 (** Single source of truth for the number of exported operations
-    (5 + 11 + 17 + 13 + 12 + 28 + 6 + 8 + 40 = 140). *)
-Definition api_exported_ops : Z := 140.
+    (5 + 11 + 17 + 13 + 12 + 28 + 6 + 8 + 40 + 3 = 143; the last 3, the
+    Frama-C-facing compositions, are defined at the end of this file). *)
+Definition api_exported_ops : Z := 143.
 
 (** ========================================================================= *)
 (** API-level soundness re-exports                                            *)
@@ -716,3 +717,122 @@ Theorem api_reduce_taint_pred_hc_wf : forall h p pos st,
   wf_taint_hc_hooks h -> TaintCexp.wf_taint_pred p -> wf_multi st ->
   wf_multi (api_reduce_taint_pred_hc h pos p st).
 Proof. exact TaintCexp.reduce_taint_pred_hc_wf. Qed.
+
+(** ========================================================================= *)
+(** Frama-C-facing compositions (3 operations)                                *)
+(** ========================================================================= *)
+
+(** The assignment, assumption and logic-assign transfers of the Eva adapter,
+    which takes its case as an option: [None] (no statement, or a logic assign
+    that is not an [assigns] clause) returns the state it is given, [Some] runs
+    the hash-consed transfer on the arguments it holds. They call the transfers
+    of [TaintCexp] directly, not their aliases [api_mt_assign_hc],
+    [api_mt_assume_hc] and [api_mt_logic_assign_deps_hc], so that Extract.v
+    does not extract those aliases into the module Frama-C links. *)
+Definition api_mt_assign_hc_opt (h : taint_hc_hooks) (postdom : stmt_id -> stmt_id -> bool)
+  (o : option (stmt_id * TaintDomain.lval_info * TaintDomain.deps))
+  (st : multi_taint_state) : multi_taint_state :=
+  match o with
+  | None => st
+  | Some (cur_stmt, lv, exp_deps) => TaintCexp.mt_assign_hc h postdom cur_stmt lv exp_deps st
+  end.
+
+Definition api_mt_assume_hc_opt (h : taint_hc_hooks) (postdom : stmt_id -> stmt_id -> bool)
+  (o : option (stmt_id * tzone)) (st : multi_taint_state) : multi_taint_state :=
+  match o with
+  | None => st
+  | Some (cur_stmt, exp_zone) => TaintCexp.mt_assume_hc h postdom cur_stmt exp_zone st
+  end.
+
+Definition api_mt_logic_assign_deps_hc_opt (h : taint_hc_hooks)
+  (o : option (list TaintCexp.logic_dep_item * option tzone * tzone * multi_taint_state))
+  (st : multi_taint_state) : multi_taint_state :=
+  match o with
+  | None => st
+  | Some (items, lhs_indirect_opt, dst_zone, pre_st) =>
+      TaintCexp.mt_logic_assign_deps_hc h items lhs_indirect_opt dst_zone pre_st st
+  end.
+
+Theorem api_mt_assign_hc_opt_none : forall h postdom st,
+  api_mt_assign_hc_opt h postdom None st = st.
+Proof. reflexivity. Qed.
+
+Theorem api_mt_assign_hc_opt_some : forall h postdom cur_stmt lv exp_deps st,
+  api_mt_assign_hc_opt h postdom (Some (cur_stmt, lv, exp_deps)) st =
+  api_mt_assign_hc h postdom cur_stmt lv exp_deps st.
+Proof. reflexivity. Qed.
+
+(** [TaintCexp.mt_assign_hc_eq] for each case: under well-formed hooks, state
+    and arguments, the result is that of the transfer without hash-consing,
+    and the state itself when there is no case. *)
+Theorem api_mt_assign_hc_opt_eq : forall h postdom o st,
+  wf_taint_hc_hooks h -> wf_multi st ->
+  (match o with
+   | None => True
+   | Some (_, lv, exp_deps) => TaintDomain.wf_lval_info lv /\ TaintDomain.wf_deps exp_deps
+   end) ->
+  api_mt_assign_hc_opt h postdom o st =
+  match o with
+  | None => st
+  | Some (cur_stmt, lv, exp_deps) => api_mt_assign postdom cur_stmt lv exp_deps st
+  end.
+Proof.
+  intros h postdom [[[cur_stmt lv] exp_deps] |] st Hh Hst Ho; [| reflexivity].
+  destruct Ho as [Hlv Hd].
+  exact (TaintCexp.mt_assign_hc_eq h postdom cur_stmt lv exp_deps st Hh Hst Hlv Hd).
+Qed.
+
+Theorem api_mt_assume_hc_opt_none : forall h postdom st,
+  api_mt_assume_hc_opt h postdom None st = st.
+Proof. reflexivity. Qed.
+
+Theorem api_mt_assume_hc_opt_some : forall h postdom cur_stmt exp_zone st,
+  api_mt_assume_hc_opt h postdom (Some (cur_stmt, exp_zone)) st =
+  api_mt_assume_hc h postdom cur_stmt exp_zone st.
+Proof. reflexivity. Qed.
+
+(** [TaintCexp.mt_assume_hc_eq] for each case. *)
+Theorem api_mt_assume_hc_opt_eq : forall h postdom o st,
+  wf_taint_hc_hooks h -> wf_multi st ->
+  (match o with None => True | Some (_, exp_zone) => wf_tzone exp_zone end) ->
+  api_mt_assume_hc_opt h postdom o st =
+  match o with
+  | None => st
+  | Some (cur_stmt, exp_zone) => api_mt_assume postdom cur_stmt exp_zone st
+  end.
+Proof.
+  intros h postdom [[cur_stmt exp_zone] |] st Hh Hst Ho; [| reflexivity].
+  exact (TaintCexp.mt_assume_hc_eq h postdom cur_stmt exp_zone st Hh Hst Ho).
+Qed.
+
+Theorem api_mt_logic_assign_deps_hc_opt_none : forall h st,
+  api_mt_logic_assign_deps_hc_opt h None st = st.
+Proof. reflexivity. Qed.
+
+Theorem api_mt_logic_assign_deps_hc_opt_some : forall h items lhs_indirect_opt dst_zone pre_st st,
+  api_mt_logic_assign_deps_hc_opt h (Some (items, lhs_indirect_opt, dst_zone, pre_st)) st =
+  api_mt_logic_assign_deps_hc h items lhs_indirect_opt dst_zone pre_st st.
+Proof. reflexivity. Qed.
+
+(** [TaintCexp.mt_logic_assign_deps_hc_wf] for each case: a well-formed state
+    stays well-formed, whether a logic assign runs or not. *)
+Theorem api_mt_logic_assign_deps_hc_opt_wf : forall h o st,
+  wf_taint_hc_hooks h -> wf_multi st ->
+  (match o with
+   | None => True
+   | Some (items, lhs_indirect_opt, dst_zone, pre_st) =>
+       wf_multi pre_st /\
+       (match lhs_indirect_opt with Some z => wf_tzone z | None => True end) /\
+       wf_tzone dst_zone /\
+       Forall (fun it => match it with
+                         | TaintCexp.LDAddress => True
+                         | TaintCexp.LDDirect z | TaintCexp.LDIndirect z => wf_tzone z
+                         end) items
+   end) ->
+  wf_multi (api_mt_logic_assign_deps_hc_opt h o st).
+Proof.
+  intros h [[[[items lhs_indirect_opt] dst_zone] pre_st] |] st Hh Hst Ho; [| exact Hst].
+  destruct Ho as (Hpre & Hlhs & Hdst & Hitems).
+  exact (TaintCexp.mt_logic_assign_deps_hc_wf h items lhs_indirect_opt dst_zone pre_st st
+           Hh Hpre Hst Hlhs Hdst Hitems).
+Qed.

@@ -2642,20 +2642,6 @@ let api_mt_filter_hc =
 let api_mt_reuse_hc =
   mt_reuse_hc
 
-(** val api_mt_assign_hc :
-    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info ->
-    deps -> multi_taint_state -> multi_taint_state **)
-
-let api_mt_assign_hc =
-  mt_assign_hc
-
-(** val api_mt_assume_hc :
-    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone ->
-    multi_taint_state -> multi_taint_state **)
-
-let api_mt_assume_hc =
-  mt_assume_hc
-
 (** val api_mt_start_call_hc :
     taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone ->
     (tzone * deps) list -> multi_taint_state -> multi_taint_state **)
@@ -2720,13 +2706,6 @@ let api_mt_assign_interference_hc =
 let api_mt_assume_interference_hc =
   mt_assume_interference_hc
 
-(** val api_mt_logic_assign_deps_hc :
-    taint_hc_hooks -> logic_dep_item list -> tzone option -> tzone ->
-    multi_taint_state -> multi_taint_state -> multi_taint_state **)
-
-let api_mt_logic_assign_deps_hc =
-  mt_logic_assign_deps_hc
-
 (** val api_join_auto_target : auto_target -> auto_target -> auto_target **)
 
 let api_join_auto_target =
@@ -2751,3 +2730,40 @@ let api_eval_taint_pred_hc =
 
 let api_reduce_taint_pred_hc =
   reduce_taint_pred_hc
+
+(** val api_mt_assign_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) ->
+    ((stmt_id * lval_info) * deps) option -> multi_taint_state ->
+    multi_taint_state **)
+
+let api_mt_assign_hc_opt h postdom o st =
+  match o with
+  | Some p ->
+    let (p0, exp_deps) = p in
+    let (cur_stmt, lv) = p0 in mt_assign_hc h postdom cur_stmt lv exp_deps st
+  | None -> st
+
+(** val api_mt_assume_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> (stmt_id * tzone) option
+    -> multi_taint_state -> multi_taint_state **)
+
+let api_mt_assume_hc_opt h postdom o st =
+  match o with
+  | Some p ->
+    let (cur_stmt, exp_zone) = p in
+    mt_assume_hc h postdom cur_stmt exp_zone st
+  | None -> st
+
+(** val api_mt_logic_assign_deps_hc_opt :
+    taint_hc_hooks -> (((logic_dep_item list * tzone
+    option) * tzone) * multi_taint_state) option -> multi_taint_state ->
+    multi_taint_state **)
+
+let api_mt_logic_assign_deps_hc_opt h o st =
+  match o with
+  | Some p ->
+    let (p0, pre_st) = p in
+    let (p1, dst_zone) = p0 in
+    let (items, lhs_indirect_opt) = p1 in
+    mt_logic_assign_deps_hc h items lhs_indirect_opt dst_zone pre_st st
+  | None -> st

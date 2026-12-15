@@ -1642,7 +1642,21 @@ let run_part_e_operation_checks ~seed ~cases =
     in
     with_hooks "reference" "api_mt_logic_assign_deps_hc" (fun h ->
       T.api_mt_logic_assign_deps_hc h items lhs_opt lv.T.lv_data m1 m2
-      = T.api_mt_logic_assign from_zones lhs_indirect lv.T.lv_data m1 m2)
+      = T.api_mt_logic_assign from_zones lhs_indirect lv.T.lv_data m1 m2);
+
+    (* ---- the transfers of the adapter, which take their case as an option:
+       without a case the state is returned, with one the transfer without
+       hash-consing runs (the _opt_eq theorems of TaintApi.v) ---- *)
+    with_hooks "reference" "api_mt_assign_hc_opt" (fun h ->
+      T.api_mt_assign_hc_opt h pd None m1 = m1
+      && T.api_mt_assign_hc_opt h pd (Some ((stmt, lv), d)) m1 = T.api_mt_assign pd stmt lv d m1);
+    with_hooks "reference" "api_mt_assume_hc_opt" (fun h ->
+      T.api_mt_assume_hc_opt h pd None m1 = m1
+      && T.api_mt_assume_hc_opt h pd (Some (stmt, z1)) m1 = T.api_mt_assume pd stmt z1 m1);
+    with_hooks "reference" "api_mt_logic_assign_deps_hc_opt" (fun h ->
+      T.api_mt_logic_assign_deps_hc_opt h None m2 = m2
+      && T.api_mt_logic_assign_deps_hc_opt h (Some (((items, lhs_opt), lv.T.lv_data), m1)) m2
+         = T.api_mt_logic_assign from_zones lhs_indirect lv.T.lv_data m1 m2)
   done;
   !control_differs
 

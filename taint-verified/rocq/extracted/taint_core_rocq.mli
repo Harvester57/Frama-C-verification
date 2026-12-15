@@ -847,14 +847,6 @@ val api_mt_reuse_hc :
   taint_hc_hooks -> base_id0 list -> multi_taint_state -> multi_taint_state ->
   multi_taint_state
 
-val api_mt_assign_hc :
-  taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info ->
-  deps -> multi_taint_state -> multi_taint_state
-
-val api_mt_assume_hc :
-  taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone ->
-  multi_taint_state -> multi_taint_state
-
 val api_mt_start_call_hc :
   taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone ->
   (tzone * deps) list -> multi_taint_state -> multi_taint_state
@@ -892,10 +884,6 @@ val api_mt_assume_interference_hc :
   taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone ->
   multi_taint_state -> bool
 
-val api_mt_logic_assign_deps_hc :
-  taint_hc_hooks -> logic_dep_item list -> tzone option -> tzone ->
-  multi_taint_state -> multi_taint_state -> multi_taint_state
-
 val api_join_auto_target : auto_target -> auto_target -> auto_target
 
 val api_mt_apply_auto_taint_hc :
@@ -907,4 +895,18 @@ val api_eval_taint_pred_hc :
 
 val api_reduce_taint_pred_hc :
   taint_hc_hooks -> bool -> taint_pred -> multi_taint_state ->
+  multi_taint_state
+
+val api_mt_assign_hc_opt :
+  taint_hc_hooks -> (stmt_id -> stmt_id -> bool) ->
+  ((stmt_id * lval_info) * deps) option -> multi_taint_state ->
+  multi_taint_state
+
+val api_mt_assume_hc_opt :
+  taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> (stmt_id * tzone) option
+  -> multi_taint_state -> multi_taint_state
+
+val api_mt_logic_assign_deps_hc_opt :
+  taint_hc_hooks -> (((logic_dep_item list * tzone
+  option) * tzone) * multi_taint_state) option -> multi_taint_state ->
   multi_taint_state

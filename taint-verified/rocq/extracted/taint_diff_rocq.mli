@@ -1677,3 +1677,17 @@ val api_reduce_taint_pred_hc :
   multi_taint_state
 
 val api_exported_ops : Zarith_shim.z
+
+val api_mt_assign_hc_opt :
+  taint_hc_hooks -> (stmt_id -> stmt_id -> bool) ->
+  ((stmt_id * lval_info) * deps) option -> multi_taint_state ->
+  multi_taint_state
+
+val api_mt_assume_hc_opt :
+  taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> (stmt_id * tzone) option
+  -> multi_taint_state -> multi_taint_state
+
+val api_mt_logic_assign_deps_hc_opt :
+  taint_hc_hooks -> (((logic_dep_item list * tzone
+  option) * tzone) * multi_taint_state) option -> multi_taint_state ->
+  multi_taint_state

@@ -187,16 +187,21 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_mt_apply_auto_taint_hc",
     "api_eval_taint_pred_hc",
     "api_reduce_taint_pred_hc",
+    # Frama-C-facing compositions (3): the transfers of the adapter, whose case is an option
+    "api_mt_assign_hc_opt",
+    "api_mt_assume_hc_opt",
+    "api_mt_logic_assign_deps_hc_opt",
 )
 
-# The values of the extracted module that a Frama-C file names (dropin-integration/eva_plugins/verified_taint/
-# verified_taint.ml with the overlay of dropin-integration/engine_patch/verified-taint-overlay.patch, the engine
-# hooks of dropin-integration/engine_patch/verified-engine.patch, and the glue probe
+# The roots of rocq/Extract.v, extracted to taint_core_rocq.ml: the 42 values of the extracted module that a
+# Frama-C file names (dropin-integration/eva_plugins/verified_taint/verified_taint.ml with the overlay of
+# dropin-integration/engine_patch/verified-taint-overlay.patch, the engine hooks of
+# dropin-integration/engine_patch/verified-engine.patch, and the glue probe
 # dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/v4_v6_engine_glue_probe.ml, which the assessment of
-# the verified fork compiles): the roots of rocq/Extract.v, extracted to taint_core_rocq.ml. insert_itv is IntIntervals.insert_itv (OffsetmapVerified). rocq/ExtractDiff.v extracts
-# taint_diff_rocq.ml under the same directives: its 142 roots are IntIntervals.insert_itv, the 140 operations of
-# REQUIRED_TAINT_OPS that the differential harness runs and api_exported_ops, so every root of Extract.v is one of
-# them.
+# the verified fork compiles). insert_itv is IntIntervals.insert_itv (OffsetmapVerified).
+# rocq/ExtractDiff.v extracts taint_diff_rocq.ml under the same directives: its 145 roots are
+# IntIntervals.insert_itv, the 143 operations of REQUIRED_TAINT_OPS that the differential harness runs and
+# api_exported_ops, so every root of Extract.v is one of them.
 FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "insert_itv",
     "api_z_bottom",
@@ -224,8 +229,6 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_mt_is_included_hc",
     "api_mt_filter_hc",
     "api_mt_reuse_hc",
-    "api_mt_assign_hc",
-    "api_mt_assume_hc",
     "api_mt_start_call_hc",
     "api_mt_finalize_call_hc",
     "api_mt_start_recursive_call_hc",
@@ -235,11 +238,13 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_mt_acsl_taint_hc",
     "api_mt_assign_interference_hc",
     "api_mt_assume_interference_hc",
-    "api_mt_logic_assign_deps_hc",
     "api_join_auto_target",
     "api_mt_apply_auto_taint_hc",
     "api_eval_taint_pred_hc",
     "api_reduce_taint_pred_hc",
+    "api_mt_assign_hc_opt",
+    "api_mt_assume_hc_opt",
+    "api_mt_logic_assign_deps_hc_opt",
 )
 
 EXTRACTED_MODULES: tuple[str, ...] = ("taint_core_rocq", "taint_diff_rocq")
@@ -446,7 +451,7 @@ def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> 
     core = _extraction_roots("Extract.v")
     diff = _extraction_roots("ExtractDiff.v")
     assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 42
-    assert len(diff) == len(set(diff)) == len(REQUIRED_TAINT_OPS) + 2 == 142
+    assert len(diff) == len(set(diff)) == len(REQUIRED_TAINT_OPS) + 2 == 145
     # insert_itv is IntIntervals.insert_itv; every other Frama-C-facing value is a TaintApi operation that the
     # harness module extracts too.
     assert [name for name in FRAMA_C_FACING_VALUES if not name.startswith("api_")] == ["insert_itv"]
@@ -660,9 +665,9 @@ def test_rocq_report_passes_six_gates() -> None:
     assert all(status == "refuted" for status in rep["negative_witnesses"].values())
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
     assert rep["compcert_bridge"]["bridge_theorem_count"] >= 25
-    # The roots of ExtractDiff.v: the 140 operations, api_exported_ops and IntIntervals.insert_itv.
-    assert rep["exported_operations_count"] == len(REQUIRED_TAINT_OPS) + 2 == 142
-    assert rep["diff_harness_operations"] == len(REQUIRED_TAINT_OPS) + 2 == 142
+    # The roots of ExtractDiff.v: the 143 operations, api_exported_ops and IntIntervals.insert_itv.
+    assert rep["exported_operations_count"] == len(REQUIRED_TAINT_OPS) + 2 == 145
+    assert rep["diff_harness_operations"] == len(REQUIRED_TAINT_OPS) + 2 == 145
     assert rep["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 42
     assert rep["extraction_directives_identical"] is True
     assert rep["extraction_directive_count"] == len(_extraction_directives("Extract.v")) > 0
@@ -703,7 +708,7 @@ def test_engine_hooks_exported_with_soundness_theorems() -> None:
     ):
         assert re.search(rf"^Theorem {thm} ", api, flags=re.MULTILINE)
         assert f"Print Assumptions TaintApi.{thm}." in extract
-    assert "Definition api_exported_ops : Z := 140." in api
+    assert "Definition api_exported_ops : Z := 143." in api
     assert "Admitted" not in hooks
 
 

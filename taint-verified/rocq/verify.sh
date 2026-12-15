@@ -508,11 +508,6 @@ TAINT_CORE_SIG = """module type TAINT_CORE = sig
   val api_mt_filter_hc : taint_hc_hooks -> base_id0 list -> multi_taint_state -> multi_taint_state
   val api_mt_reuse_hc :
     taint_hc_hooks -> base_id0 list -> multi_taint_state -> multi_taint_state -> multi_taint_state
-  val api_mt_assign_hc :
-    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps -> multi_taint_state ->
-    multi_taint_state
-  val api_mt_assume_hc :
-    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> multi_taint_state -> multi_taint_state
   val api_mt_start_call_hc :
     taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> (tzone * deps) list ->
     multi_taint_state -> multi_taint_state
@@ -532,17 +527,23 @@ TAINT_CORE_SIG = """module type TAINT_CORE = sig
     multi_taint_state -> bool * bool
   val api_mt_assume_interference_hc :
     taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> multi_taint_state -> bool
-  val api_mt_logic_assign_deps_hc :
-    taint_hc_hooks -> logic_dep_item list -> tzone option -> tzone -> multi_taint_state -> multi_taint_state ->
-    multi_taint_state
   val api_join_auto_target : auto_target -> auto_target -> auto_target
   val api_mt_apply_auto_taint_hc :
     taint_hc_hooks -> model_env -> taint_ns -> auto_target -> multi_taint_state -> multi_taint_state
   val api_eval_taint_pred_hc : taint_hc_hooks -> multi_taint_state -> taint_pred -> taint_truth
   val api_reduce_taint_pred_hc : taint_hc_hooks -> bool -> taint_pred -> multi_taint_state -> multi_taint_state
+  val api_mt_assign_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> ((stmt_id * lval_info) * deps) option ->
+    multi_taint_state -> multi_taint_state
+  val api_mt_assume_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> (stmt_id * tzone) option -> multi_taint_state ->
+    multi_taint_state
+  val api_mt_logic_assign_deps_hc_opt :
+    taint_hc_hooks -> (((logic_dep_item list * tzone option) * tzone) * multi_taint_state) option ->
+    multi_taint_state -> multi_taint_state
 end
 
-(* What Frama-C links: the 42 values of Extract.v. *)
+(* What Frama-C links: the 42 roots of Extract.v. *)
 module Core_check : TAINT_CORE = Taint_core_rocq
 """
 
@@ -578,7 +579,8 @@ api_mt_start_recursive_call_hc api_mt_finalize_recursive_call_hc api_mt_enter_sc
 api_mt_leave_scope_hc api_mt_acsl_taint_hc api_mt_acsl_untaint_hc api_mt_logic_assign_hc
 api_mt_auto_taint_buf_hc api_mt_assign_interference_hc api_mt_assume_interference_hc
 api_mt_logic_assign_deps_hc api_join_auto_target api_mt_apply_auto_taint_hc api_eval_taint_pred_hc
-api_reduce_taint_pred_hc api_exported_ops
+api_reduce_taint_pred_hc api_mt_assign_hc_opt api_mt_assume_hc_opt api_mt_logic_assign_deps_hc_opt
+api_exported_ops
 """.split()
 
 SMOKE = r"""

@@ -232,7 +232,7 @@ Print Assumptions TaintCexp.mt_apply_auto_taint_hc_wf.
 Print Assumptions TaintCexp.eval_taint_leaf_sound.
 Print Assumptions TaintCexp.reduce_taint_pred_hc_wf.
 Print Assumptions TaintCexp.tzone_of_map_hc_wf.
-(* TaintApi.v (23 theorems) *)
+(* TaintApi.v (32 theorems) *)
 Print Assumptions TaintApi.api_ts_join_sound.
 Print Assumptions TaintApi.api_ts_is_included_sound.
 Print Assumptions TaintApi.api_mt_is_tainted_sound.
@@ -256,6 +256,15 @@ Print Assumptions TaintApi.api_ts_partition_merge_assign_sound.
 Print Assumptions TaintApi.api_mt_join_hc_eq.
 Print Assumptions TaintApi.api_mt_is_included_hc_eq.
 Print Assumptions TaintApi.api_reduce_taint_pred_hc_wf.
+Print Assumptions TaintApi.api_mt_assign_hc_opt_none.
+Print Assumptions TaintApi.api_mt_assign_hc_opt_some.
+Print Assumptions TaintApi.api_mt_assign_hc_opt_eq.
+Print Assumptions TaintApi.api_mt_assume_hc_opt_none.
+Print Assumptions TaintApi.api_mt_assume_hc_opt_some.
+Print Assumptions TaintApi.api_mt_assume_hc_opt_eq.
+Print Assumptions TaintApi.api_mt_logic_assign_deps_hc_opt_none.
+Print Assumptions TaintApi.api_mt_logic_assign_deps_hc_opt_some.
+Print Assumptions TaintApi.api_mt_logic_assign_deps_hc_opt_wf.
 (* TaintCompCertBridge.v (25 theorems) *)
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_byte_agree.
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_temp_agree.
@@ -404,18 +413,20 @@ Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 
 (* TAINT_CORE: the 42 values of the extracted module that a Frama-C file names
-   (dropin-integration/eva_plugins/verified_taint/verified_taint.ml with the overlay of
-   dropin-integration/engine_patch/verified-taint-overlay.patch, the Eva engine hooks
-   of dropin-integration/engine_patch/verified-engine.patch, and the glue probe
+   (dropin-integration/eva_plugins/verified_taint/verified_taint.ml with the
+   overlay of dropin-integration/engine_patch/verified-taint-overlay.patch, the
+   Eva engine hooks of dropin-integration/engine_patch/verified-engine.patch,
+   and the glue probe
    dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/v4_v6_engine_glue_probe.ml,
-   which the assessment of the verified fork compiles): 41 TaintApi operations and
-   IntIntervals.insert_itv (OffsetmapVerified), which the adapter calls to build interval
-   lists. The differential harness links taint_diff_rocq.ml, extracted by ExtractDiff.v
-   under the same directives, which names every root of this file and adds the 100
-   values no Frama-C file names (142 roots): the lattice, map, zone, state and
-   transfer operations without hash-consing, the _upstream models, the engine-hook
-   and hash-consed operations no Frama-C file calls, and the constant
-   api_exported_ops. *)
+   which the assessment of the verified fork compiles): 41 TaintApi operations
+   and IntIntervals.insert_itv (OffsetmapVerified), which the adapter calls to
+   build interval lists. The differential harness links taint_diff_rocq.ml,
+   extracted by ExtractDiff.v under the same directives, which names every root
+   of this file and adds the 103 values no Frama-C file names (145 roots): the
+   lattice, map, zone, state and transfer operations without hash-consing, the
+   _upstream models, the engine-hook and hash-consed operations no Frama-C file
+   calls (including the un-optioned aliases api_mt_assign_hc, api_mt_assume_hc
+   and api_mt_logic_assign_deps_hc), and the constant api_exported_ops. *)
 Extraction "taint_core_rocq.ml"
   IntIntervals.insert_itv
   TaintApi.api_z_bottom
@@ -443,8 +454,6 @@ Extraction "taint_core_rocq.ml"
   TaintApi.api_mt_is_included_hc
   TaintApi.api_mt_filter_hc
   TaintApi.api_mt_reuse_hc
-  TaintApi.api_mt_assign_hc
-  TaintApi.api_mt_assume_hc
   TaintApi.api_mt_start_call_hc
   TaintApi.api_mt_finalize_call_hc
   TaintApi.api_mt_start_recursive_call_hc
@@ -454,8 +463,10 @@ Extraction "taint_core_rocq.ml"
   TaintApi.api_mt_acsl_taint_hc
   TaintApi.api_mt_assign_interference_hc
   TaintApi.api_mt_assume_interference_hc
-  TaintApi.api_mt_logic_assign_deps_hc
   TaintApi.api_join_auto_target
   TaintApi.api_mt_apply_auto_taint_hc
   TaintApi.api_eval_taint_pred_hc
-  TaintApi.api_reduce_taint_pred_hc.
+  TaintApi.api_reduce_taint_pred_hc
+  TaintApi.api_mt_assign_hc_opt
+  TaintApi.api_mt_assume_hc_opt
+  TaintApi.api_mt_logic_assign_deps_hc_opt.

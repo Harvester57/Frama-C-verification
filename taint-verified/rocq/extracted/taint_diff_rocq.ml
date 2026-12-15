@@ -4890,6 +4890,43 @@ let api_reduce_taint_pred_hc =
 (** val api_exported_ops : Zarith_shim.z **)
 
 let api_exported_ops =
-  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
     (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
     Zarith_shim.z_one)))))))
+
+(** val api_mt_assign_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) ->
+    ((stmt_id * lval_info) * deps) option -> multi_taint_state ->
+    multi_taint_state **)
+
+let api_mt_assign_hc_opt h postdom o st =
+  match o with
+  | Some p ->
+    let (p0, exp_deps) = p in
+    let (cur_stmt, lv) = p0 in mt_assign_hc h postdom cur_stmt lv exp_deps st
+  | None -> st
+
+(** val api_mt_assume_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> (stmt_id * tzone) option
+    -> multi_taint_state -> multi_taint_state **)
+
+let api_mt_assume_hc_opt h postdom o st =
+  match o with
+  | Some p ->
+    let (cur_stmt, exp_zone) = p in
+    mt_assume_hc h postdom cur_stmt exp_zone st
+  | None -> st
+
+(** val api_mt_logic_assign_deps_hc_opt :
+    taint_hc_hooks -> (((logic_dep_item list * tzone
+    option) * tzone) * multi_taint_state) option -> multi_taint_state ->
+    multi_taint_state **)
+
+let api_mt_logic_assign_deps_hc_opt h o st =
+  match o with
+  | Some p ->
+    let (p0, pre_st) = p in
+    let (p1, dst_zone) = p0 in
+    let (items, lhs_indirect_opt) = p1 in
+    mt_logic_assign_deps_hc h items lhs_indirect_opt dst_zone pre_st st
+  | None -> st

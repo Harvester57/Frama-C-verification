@@ -1,6 +1,6 @@
 # verified-taint: adapter notes
 
-Adapter: [`./verified_taint.ml`](./verified_taint.ml) (shrunk `1,014 -> 513` LoC, `-49.4%`), registered as `verified-taint` (priority 6, same as native `taint`), over the Stage D `HptmapVerified`-backed `Taint_core` + `TaintCexp` ([`../../../taint-verified/rocq/extracted/taint_core_rocq.mli`](../../../taint-verified/rocq/extracted/taint_core_rocq.mli), `277` audited theorems including `42` in `TaintZone.v` and `31` in `TaintCexp.v`, API in [`../../../taint-verified/rocq/TaintApi.v`](../../../taint-verified/rocq/TaintApi.v)). Reproducers: [`../../reproducers/taint/cases.json`](../../reproducers/taint/cases.json).
+Adapter: [`./verified_taint.ml`](./verified_taint.ml) (shrunk `1,014 -> 517` LoC, `-49.0%`), registered as `verified-taint` (priority 6, same as native `taint`), over the Stage D `HptmapVerified`-backed `Taint_core` + `TaintCexp` ([`../../../taint-verified/rocq/extracted/taint_core_rocq.mli`](../../../taint-verified/rocq/extracted/taint_core_rocq.mli), `296` audited theorems including `42` in `TaintZone.v` and `31` in `TaintCexp.v`, API in [`../../../taint-verified/rocq/TaintApi.v`](../../../taint-verified/rocq/TaintApi.v)). Reproducers: [`../../reproducers/taint/cases.json`](../../reproducers/taint/cases.json).
 
 Stage D `Hptmap_core` migration (`tzone`, `stmt_set := pset`, `MTMap (ptree single_taint_state)`) wires weak hash-consing via [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml) (`Make_ptree_hc`, `Make_weak_val`) into `taint_hc_hooks` with O(1) `(==)` subtree sharing (`api_mt_join_hc` + `api_mt_is_included_hc`, 2,000 iters: `N=64` `6.37ms -> 0.96ms` `6.6x`, `N=256` `30.18ms -> 0.96ms` `31.4x`, `N=512` `63.27ms -> 0.97ms` `65.4x`). Secure-flow interference, logic-assign dependency folding, auto-taint target lattice, and Kleene 3-valued ACSL `\tainted*` evaluation/reduction are delegated to `TaintCexp.v`. Compatible with [`../../engine_patch/verified-taint-overlay.patch`](../../engine_patch/verified-taint-overlay.patch) via `C.api_mt_all_assumes`.
 
@@ -109,8 +109,6 @@ The wiring audit (`tools/ledger/wiring_audit.ml`) follows every result of a valu
 
 - `itvs_of`, `zone_of_mz`, `mz_of_tzone`: converters between Frama-C's intervals and zones and the core's.
 - `pretty_state`, `show_expr`: printers.
-- `assign`, `assume`: without a statement position the state is unchanged.
-- `logic_assign`: a missing assigns clause, `\frees` and `\allocates` leave the state unchanged.
 - `interpret_taint_extension`, `interpret_taint_logic`: ACSL `taint` extensions and `\tainted*` predicates; a term that cannot be evaluated is ignored with a warning, and the hook returns Frama-C's abstraction unchanged when the cvalue or the taint domain is absent.
 - The `let () =` block added by the engine overlay patch (`../../engine_patch/verified-taint-overlay.patch`) registers `api_mt_all_assumes` as the assume probe of the patched trace partitioning.
 - `is_included` answers true without calling the core when the two states are equal (`a == b`): inclusion is reflexive.
