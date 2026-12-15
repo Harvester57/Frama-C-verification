@@ -283,99 +283,42 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* HPTMAP_CORE: verified Patricia map & set operations + negative-witness models. *)
+(* HPTMAP_CORE: the operations that Frama-C's Hptmap and Hptset functors call
+   (src/lib/utils/hptmap.ml, patched by dropin-integration/hptmap_kernel_patch/).
+   The pure variants, the set operations, decode_key and the models of the
+   upstream defects are extracted by ExtractDiff.v for the differential harness. *)
 Extraction "hptmap_core_rocq.ml"
   HptKeyBits.encode_key
-  HptKeyBits.decode_key
-  HptTree.pt_empty
   HptTree.pt_is_empty
-  HptTree.pt_singleton
   HptTree.pt_singleton_hc
   HptTree.pt_is_singleton
   HptTree.pt_find
   HptTree.pt_mem
-  HptTree.pt_add
   HptTree.pt_add_hc
-  HptTree.pt_remove
   HptTree.pt_remove_hc
-  HptTree.pt_replace
   HptTree.pt_replace_hc
   HptTreeOps.pt_min_binding
   HptTreeOps.pt_max_binding
-  HptTreeOps.pt_filter
   HptTreeOps.pt_filter_hc
-  HptTreeOps.pt_filter_map
   HptTreeOps.pt_filter_map_hc
   HptTreeOps.pt_map
   HptTreeOps.pt_map_hc
   HptTreeOps.pt_mapi
-  HptTreeOps.pt_mapi_hc
   HptTreeOps.pt_fold
   HptTreeOps.pt_fold_rev
   HptTreeOps.pt_cardinal
-  HptTreeOps.pt_to_list
-  HptTreeOps.pt_of_list
   HptTreeOps.pt_of_list_hc
-  HptCombine.pt_generic_merge
-  HptCombine.pt_generic_merge_hc
-  HptCombine.pt_merge
   HptCombine.pt_merge_hc
-  HptCombine.pt_join
   HptCombine.pt_join_hc
-  HptCombine.pt_generic_join
   HptCombine.pt_generic_join_hc
-  HptCombine.pt_inter
   HptCombine.pt_inter_hc
-  HptCombine.pt_diff
-  HptCombine.pt_diff_hc
-  HptCombine.pt_inter_with_shape
   HptCombine.pt_inter_with_shape_hc
-  HptCombine.pt_diff_with_shape
   HptCombine.pt_diff_with_shape_hc
-  HptCombine.pt_partition_with_shape
   HptCombine.pt_partition_with_shape_hc
-  HptPredicates.pt_widen
-  HptPredicates.pt_widen_hc
-  HptPredicates.pt_replace_key
   HptPredicates.pt_replace_key_hc
+  HptPredicates.decide_fast_inclusion
+  HptPredicates.decide_fast_intersection
   HptPredicates.pt_binary_predicate
-  HptPredicates.pt_is_included
-  HptPredicates.pt_equal
   HptPredicates.pt_compare
-  HptPredicates.pt_intersects
-  HptSet.ps_empty
-  HptSet.ps_is_empty
-  HptSet.ps_singleton
-  HptSet.ps_singleton_hc
-  HptSet.ps_is_singleton
-  HptSet.ps_mem
-  HptSet.ps_add
-  HptSet.ps_add_hc
-  HptSet.ps_remove
-  HptSet.ps_remove_hc
-  HptSet.ps_union
-  HptSet.ps_union_hc
-  HptSet.ps_inter
-  HptSet.ps_inter_hc
-  HptSet.ps_diff
-  HptSet.ps_diff_hc
-  HptSet.ps_subset
-  HptSet.ps_intersects
-  HptSet.ps_equal
-  HptSet.ps_compare
-  HptSet.ps_cardinal
-  HptSet.ps_min_elt
-  HptSet.ps_max_elt
-  HptSet.ps_filter
-  HptSet.ps_filter_hc
-  HptSet.ps_fold
-  HptSet.ps_fold_rev
-  HptSet.ps_elements
-  HptSet.ps_of_list
-  HptSet.ps_of_list_hc
   NegativeWitnesses.pt_comp_prefixes
-  NegativeWitnesses.pt_prefix_match
-  NegativeWitnesses.pt_replace_buggy
-  NegativeWitnesses.pt_replace_key_buggy
-  NegativeWitnesses.pt_initial_values_buggy
-  NegativeWitnesses.pt_pretty_prefix_match_buggy.
+  NegativeWitnesses.pt_prefix_match.

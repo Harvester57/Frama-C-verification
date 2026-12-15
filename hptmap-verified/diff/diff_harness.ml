@@ -1,5 +1,7 @@
 (* Offline differential validation harness for Hptmap_core (Stage A).
-   Compares pure extracted Hptmap_core_rocq AND weak-table hash-consed
+   Compares pure extracted Hptmap_diff_rocq (rocq/ExtractDiff.v: every
+   definition of the shipped hptmap_core_rocq.ml, verbatim, and the helpers
+   only this harness uses) AND weak-table hash-consed
    Hc_hptmap / Hc_hptmap.Set directly against real Frama-C 35.0~~dev
    Hptmap / Hptset AND OCaml stdlib Map.Make(Z) / Set.Make(Z).
 
@@ -18,7 +20,7 @@
      5. Mutation testing (8 targeted mutants, 100% caught). *)
 
 module BigZ = Z
-module Core = Hptmap_core_rocq
+module Core = Hptmap_diff_rocq
 open Frama_c_kernel
 
 module Int_val : Hc_hptmap.VAL with type t = int = struct

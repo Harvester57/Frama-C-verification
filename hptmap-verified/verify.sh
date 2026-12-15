@@ -11,8 +11,11 @@
 #   Gate 2: Clean offline Rocq 9.2 build via dune (timeout-guarded)
 #   Gate 3: Strict Print Assumptions audit on every Theorem (100% Closed)
 #   Gate 4: Extraction hygiene audit (0 Obj.magic / assert false / == / mutable refs,
-#           byte-identical to rocq/extracted/hptmap_core_rocq.{ml,mli})
-#   Gate 5: Native OCaml compilation of zarith_shim + extracted + hc_hptmap
+#           byte-identical to rocq/extracted/hptmap_{core,diff}_rocq.{ml,mli});
+#           Extract.v (what Frama-C links) and ExtractDiff.v (what the harness
+#           links) state the same directives, and every definition of
+#           hptmap_core_rocq.{ml,mli} appears verbatim in hptmap_diff_rocq.{ml,mli}
+#   Gate 5: Native OCaml compilation of zarith_shim + both extractions + hc_hptmap
 #   -> writes diff/rocq_report.json
 #
 # Phase 2 (framac-dropin-src:local):
@@ -97,6 +100,7 @@ ROCQ_FILES=(
   NegativeWitnesses.v
   HptmapApi.v
   Extract.v
+  ExtractDiff.v
 )
 
 echo "[1/6] Source hygiene: forbidden holes/axioms, ASCII/LF, <=1500 LoC, caches, zarith_shim parity..."
@@ -269,9 +273,9 @@ for fname in rocq_files:
     lems = re.findall(r"^\s*Lemma\s+([A-Za-z0-9_']+)", text, re.M)
     theorems_by_file[fname] = len(thms)
     lemmas_by_file[fname] = len(lems)
-    if fname == "Extract.v":
-        if thms:
-            sys.exit("ERROR: Extract.v must not state theorems")
+    if fname in ("Extract.v", "ExtractDiff.v"):
+        if thms or lems:
+            sys.exit(f"ERROR: {fname} must not state theorems or lemmas")
         continue
     mod = fname[:-2]
     theorems.extend(f"{mod}.{t}" for t in thms)
@@ -332,11 +336,16 @@ PY
 
 echo "[4/6] Fresh extraction hygiene audit & committed parity check..."
 EXTRACTED_ML="$(find "${BUILD_DIR}/default" -name hptmap_core_rocq.ml | head -n 1)"
+DIFF_ML="$(find "${BUILD_DIR}/default" -name hptmap_diff_rocq.ml | head -n 1)"
 if [ -z "${EXTRACTED_ML}" ] || [ ! -f "${EXTRACTED_ML%.ml}.mli" ]; then
   echo "ERROR: extraction did not produce hptmap_core_rocq.{ml,mli}" >&2
   exit 1
 fi
-python3 - /tmp/work/extract.json "${EXTRACTED_ML}" "${EXTRACTED_ML%.ml}.mli" <<'PY'
+if [ -z "${DIFF_ML}" ] || [ ! -f "${DIFF_ML%.ml}.mli" ]; then
+  echo "ERROR: extraction did not produce hptmap_diff_rocq.{ml,mli}" >&2
+  exit 1
+fi
+python3 - /tmp/work/extract.json "${EXTRACTED_ML}" "${EXTRACTED_ML%.ml}.mli" "${DIFF_ML}" "${DIFF_ML%.ml}.mli" <<'PY'
 import hashlib, json, pathlib, re, sys
 
 sha = {}
@@ -344,6 +353,8 @@ loc = {}
 for src_s, dst_s in [
     (sys.argv[2], "extracted/hptmap_core_rocq.ml"),
     (sys.argv[3], "extracted/hptmap_core_rocq.mli"),
+    (sys.argv[4], "extracted/hptmap_diff_rocq.ml"),
+    (sys.argv[5], "extracted/hptmap_diff_rocq.mli"),
 ]:
     fresh = pathlib.Path(src_s).read_bytes()
     dst = pathlib.Path(dst_s)
@@ -371,21 +382,65 @@ for src_s, dst_s in [
     loc[dst_s] = len(text.splitlines())
 
 extras = sorted(p.name for p in pathlib.Path("extracted").iterdir()
-                if p.name not in ("hptmap_core_rocq.ml", "hptmap_core_rocq.mli"))
+                if p.name not in ("hptmap_core_rocq.ml", "hptmap_core_rocq.mli",
+                                  "hptmap_diff_rocq.ml", "hptmap_diff_rocq.mli"))
 if extras:
     sys.exit(f"ERROR: unexpected files in extracted/: {extras}")
 
+def strip_coq_comments(text: str) -> str:
+    out = []
+    i, n, depth = 0, len(text), 0
+    while i < n:
+        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            depth += 1
+            i += 2
+        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+# The harness links hptmap_diff_rocq, Frama-C links hptmap_core_rocq: both come from
+# the same directives, and every definition Frama-C links is one the harness runs.
+def directives(name: str) -> list[str]:
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+def blocks(text: str) -> list[str]:
+    return [b.strip("\n") for b in text.split("\n\n") if b.strip()]
+
+shared = {}
+for ext in ("ml", "mli"):
+    core = blocks(pathlib.Path(f"extracted/hptmap_core_rocq.{ext}").read_text(encoding="utf-8"))
+    diff = set(blocks(pathlib.Path(f"extracted/hptmap_diff_rocq.{ext}").read_text(encoding="utf-8")))
+    missing = [b.splitlines()[0] for b in core if b not in diff]
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of hptmap_core_rocq.{ext} are not in hptmap_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+
 pathlib.Path(sys.argv[1]).write_text(
-    json.dumps({"sha256": sha, "loc": loc}) + "\n",
+    json.dumps({"sha256": sha, "loc": loc, "directives": len(core_directives),
+                "core_blocks_in_diff_module": shared}) + "\n",
     encoding="utf-8", newline="\n",
 )
 print("  OK: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, byte-identical to committed extracted/.")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of hptmap_core_rocq found verbatim in hptmap_diff_rocq.")
 PY
 
 echo "[5/6] Native OCaml compilation of zarith_shim + extracted Hptmap_core + hc_hptmap..."
 COMP_DIR="/tmp/work/compile_check"
 mkdir -p "${COMP_DIR}"
 cp -f zarith_shim.ml extracted/hptmap_core_rocq.mli extracted/hptmap_core_rocq.ml \
+      extracted/hptmap_diff_rocq.mli extracted/hptmap_diff_rocq.ml \
       /tmp/work/diff/hc_hptmap.mli /tmp/work/diff/hc_hptmap.ml "${COMP_DIR}/"
 cat > "${COMP_DIR}/smoke.ml" <<'ML'
 module Int_val : Hc_hptmap.VAL with type t = int = struct
@@ -410,8 +465,9 @@ ML
   cd "${COMP_DIR}"
   ocamlfind ocamlopt -package zarith -c zarith_shim.ml
   ocamlfind ocamlopt -package zarith -w -a -c hptmap_core_rocq.mli hptmap_core_rocq.ml
+  ocamlfind ocamlopt -package zarith -w -a -c hptmap_diff_rocq.mli hptmap_diff_rocq.ml
   ocamlfind ocamlopt -package zarith -w +a-4-9-26-27-32..42-44-45-69-70 -c hc_hptmap.mli hc_hptmap.ml
-  ocamlfind ocamlopt -package zarith -linkpkg zarith_shim.cmx hptmap_core_rocq.cmx hc_hptmap.cmx smoke.ml -o smoke
+  ocamlfind ocamlopt -package zarith -linkpkg zarith_shim.cmx hptmap_diff_rocq.cmx hc_hptmap.cmx smoke.ml -o smoke
   ./smoke
 )
 
@@ -449,6 +505,9 @@ report = {
     "shim_sha256": holes["shim_sha256"],
     "extracted_sha256": extract["sha256"],
     "extracted_loc": extract["loc"],
+    "extraction_directives_identical": True,
+    "extraction_directive_count": extract["directives"],
+    "core_blocks_in_diff_module": extract["core_blocks_in_diff_module"],
     "rocq_file_count": holes["files"],
     "rocq_loc_by_file": holes["loc_by_file"],
     "rocq_total_loc": sum(holes["loc_by_file"].values()),
@@ -489,8 +548,8 @@ WORK="/tmp/work/build_diff"
 mkdir -p "${WORK}"
 
 cp /tmp/work/rocq/zarith_shim.ml \
-   /tmp/work/rocq/extracted/hptmap_core_rocq.mli \
-   /tmp/work/rocq/extracted/hptmap_core_rocq.ml \
+   /tmp/work/rocq/extracted/hptmap_diff_rocq.mli \
+   /tmp/work/rocq/extracted/hptmap_diff_rocq.ml \
    /tmp/work/diff/hc_hptmap.mli \
    /tmp/work/diff/hc_hptmap.ml \
    /tmp/work/diff/diff_harness.ml \
@@ -502,12 +561,12 @@ OCAML_WARN="+a-4-9-26-27-32..42-44-45-69-70"
 echo "[6/6] Compiling & running Frama-C 35.0~~dev differential harness and scaling microbenchmark..."
 cd "${WORK}"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml
-ocamlfind ocamlopt -package zarith -w -a -c hptmap_core_rocq.mli hptmap_core_rocq.ml
+ocamlfind ocamlopt -package zarith -w -a -c hptmap_diff_rocq.mli hptmap_diff_rocq.ml
 ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -c hc_hptmap.mli hc_hptmap.ml
 ocamlfind ocamlopt -package frama-c.kernel,zarith -w "${OCAML_WARN}" -linkpkg \
-  zarith_shim.cmx hptmap_core_rocq.cmx hc_hptmap.cmx diff_harness.ml -o diff_harness
+  zarith_shim.cmx hptmap_diff_rocq.cmx hc_hptmap.cmx diff_harness.ml -o diff_harness
 ocamlfind ocamlopt -package unix,frama-c.kernel,zarith -w "${OCAML_WARN}" -linkpkg \
-  zarith_shim.cmx hptmap_core_rocq.cmx hc_hptmap.cmx bench_scaling.ml -o bench_scaling
+  zarith_shim.cmx hptmap_diff_rocq.cmx hc_hptmap.cmx bench_scaling.ml -o bench_scaling
 
 DIFF_SEED="${DIFF_SEED:-42}" DIFF_REPORT_OUT="/tmp/work/diff_report.json" ./diff_harness
 BENCH_REPORT_OUT="/tmp/work/bench_report.json" ./bench_scaling

@@ -1,6 +1,6 @@
-(* Hash-consed OCaml adapter over verified pure Rocq Hptmap_core_rocq.
+(* Hash-consed OCaml adapter over verified pure Rocq Hptmap_diff_rocq.
    Maintains weak-table canonical node sharing and passes physical equality
-   (==) (or unique-tag equality) as fast_eq into pure Hptmap_core_rocq
+   (==) (or unique-tag equality) as fast_eq into pure Hptmap_diff_rocq
    combinators. Fully type-safe and GC-safe (Weak.Make + Ephemeron). *)
 
 module type VAL = sig
@@ -20,7 +20,7 @@ type hc_stats = {
 
 module Make (V : VAL) : sig
   type v = V.t
-  type t = v Hptmap_core_rocq.ptree
+  type t = v Hptmap_diff_rocq.ptree
 
   val intern : t -> t
   val phys_equal : t -> t -> bool
@@ -54,8 +54,8 @@ module Make (V : VAL) : sig
   val merge :
     idempotent:bool ->
     decide_both:(Z.t -> v -> v -> v option) ->
-    decide_left:v Hptmap_core_rocq.homo_empty_action ->
-    decide_right:v Hptmap_core_rocq.homo_empty_action ->
+    decide_left:v Hptmap_diff_rocq.homo_empty_action ->
+    decide_right:v Hptmap_diff_rocq.homo_empty_action ->
     t -> t -> t
 
   val join : (Z.t -> v -> v -> v) -> t -> t -> t
@@ -65,16 +65,16 @@ module Make (V : VAL) : sig
     t -> t -> t
   val inter : (Z.t -> v -> v -> v option) -> t -> t -> t
   val diff : t -> t -> t
-  val inter_with_shape : 'a Hptmap_core_rocq.ptree -> t -> t
-  val diff_with_shape : 'a Hptmap_core_rocq.ptree -> t -> t
-  val partition_with_shape : 'a Hptmap_core_rocq.ptree -> t -> t * t
+  val inter_with_shape : 'a Hptmap_diff_rocq.ptree -> t -> t
+  val diff_with_shape : 'a Hptmap_diff_rocq.ptree -> t -> t
+  val partition_with_shape : 'a Hptmap_diff_rocq.ptree -> t -> t * t
   val widen : (Z.t -> v -> v -> v) -> t -> t -> t
   val replace_key :
-    (Z.t -> v -> v -> v) -> Z.t Hptmap_core_rocq.ptree -> t -> t
+    (Z.t -> v -> v -> v) -> Z.t Hptmap_diff_rocq.ptree -> t -> t
 
   val binary_predicate :
-    Hptmap_core_rocq.pred_mode ->
-    (t -> t -> Hptmap_core_rocq.fast_decision) ->
+    Hptmap_diff_rocq.pred_mode ->
+    (t -> t -> Hptmap_diff_rocq.fast_decision) ->
     (Z.t -> v -> v -> bool) ->
     (t -> bool) ->
     (t -> bool) ->
@@ -87,7 +87,7 @@ module Make (V : VAL) : sig
 end
 
 module Set : sig
-  type t = Hptmap_core_rocq.pset
+  type t = Hptmap_diff_rocq.pset
 
   val intern : t -> t
   val phys_equal : t -> t -> bool
