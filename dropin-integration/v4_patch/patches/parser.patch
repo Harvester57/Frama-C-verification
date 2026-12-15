@@ -483,7 +483,7 @@ index f7d9107db0..83194a9c71 100644
      with Failure _ -> raise Parsing.Parse_error
  }
 diff --git a/src/kernel/internals/parsing/cparser.mly b/src/kernel/internals/parsing/cparser.mly
-index e3b13397cd..210a750afb 100644
+index e3b13397cd..3e301c37ef 100644
 --- a/src/kernel/internals/parsing/cparser.mly
 +++ b/src/kernel/internals/parsing/cparser.mly
 @@ -22,6 +22,7 @@
@@ -494,7 +494,7 @@ index e3b13397cd..210a750afb 100644
  
  (* Avoid deprecated warning from Logic_ptree.location, remove this type when
     removing Logic_ptree.location. *)
-@@ -107,7 +108,49 @@ let register_symbol_class nl =
+@@ -107,7 +108,43 @@ let register_symbol_class nl =
    in
    List.iter (fun ((n, _, _, _), _) -> add n) nl
  
@@ -531,20 +531,14 @@ index e3b13397cd..210a750afb 100644
 +    (n, dt, attrs, loc)
 +
  let doDeclaration logic_spec (loc: Fileloc.t) (specs: spec_elem list) (nl: init_name list)  =
-+  let dk =
-+    if isTypedef specs then PC.DeclTypedef
-+    else if nl = [] then PC.DeclOnlyTypedef
-+    else PC.DeclFun
-+  in
-+  (match PC.api_attach_decl_spec dk (Option.map (fun _ -> Z.one) logic_spec) with
-+   | PC.Err PC.ErrDroppedSpec ->
-+     Kernel.warning ~wkey:Kernel.wkey_annot_error ~loc
-+       "Contract cannot be attached to a typedef or type declaration"
-+   | _ -> ());
++  (* fix informed by a verified model (Parser_core, #334) *)
++  if Option.is_some logic_spec && (isTypedef specs || nl = []) then
++    Kernel.warning ~wkey:Kernel.wkey_annot_error ~loc
++      "Contract cannot be attached to a typedef or type declaration";
    if isTypedef specs then begin
      TYPEDEF ((specs, List.map (fun (n, _) -> n) nl), loc)
    end else
-@@ -917,6 +960,13 @@ annotated_statement:
+@@ -917,6 +954,13 @@ annotated_statement:
  | annot_list statement { $1 @ $2 }
  ;
  
@@ -558,7 +552,7 @@ index e3b13397cd..210a750afb 100644
  else_part:
  | /* empty */ {
      let loc = Errorloc.convert_loc $sloc in
-@@ -935,6 +985,11 @@ else_part:
+@@ -935,6 +979,11 @@ else_part:
    }
  
  statement:
@@ -570,7 +564,7 @@ index e3b13397cd..210a750afb 100644
  /* GCC's Label and Statement Attributes can only happen on empty statement.
     Due to conflicts with declaration, for now we only accept a single attribute
     per statement, whereas GCC allows an attribute specifier list. */
-@@ -947,15 +1002,22 @@ statement:
+@@ -947,15 +996,22 @@ statement:
      match Logic_lexer.spec $1 with
      | Some (end_pos,spec) ->
        let loc = Fileloc.make ~start_pos:(fst $1) ~end_pos in
@@ -596,7 +590,7 @@ index e3b13397cd..210a750afb 100644
  | IF paren_comma_expression annotated_statement else_part {
      let loc = Errorloc.convert_loc $sloc in
      no_ghost [IF (smooth_expression $2, in_block $loc($3) $3, $4, loc)]
-@@ -972,8 +1034,8 @@ statement:
+@@ -972,8 +1028,8 @@ statement:
      let loc = Errorloc.convert_loc ($startpos($2), $endpos) in
      no_ghost [DOWHILE ($1, smooth_expression $5, in_block $loc($3) $3, loc)]
    }
@@ -607,7 +601,7 @@ index e3b13397cd..210a750afb 100644
      let loc = Errorloc.convert_loc ($startpos($2), $endpos) in
      no_ghost [FOR ($1, $4, $5, $7, in_block $loc($9) $9, loc)]
    }
-@@ -1050,6 +1112,10 @@ loop_annotation:
+@@ -1050,6 +1106,10 @@ loop_annotation:
  | LOOP_ANNOT { fst $1 }
  ;
  
@@ -618,7 +612,7 @@ index e3b13397cd..210a750afb 100644
  for_clause:
  | opt_expression SEMICOLON { FC_EXP $1 }
  | declaration              { FC_DECL $1 }
-@@ -1062,18 +1128,19 @@ ghost_parameter_opt:
+@@ -1062,18 +1122,19 @@ ghost_parameter_opt:
  
  ghost_parameter:
  | LGHOST parameter_list_startscope rest_par_list RPAREN RGHOST
@@ -640,7 +634,7 @@ index e3b13397cd..210a750afb 100644
      doDeclaration spec loc (fst specif) decls
    }
  | static_assert_declaration SEMICOLON
-@@ -1407,7 +1474,7 @@ rest_par_list1:
+@@ -1407,7 +1468,7 @@ rest_par_list1:
  
  
  parameter_decl: /* (* ISO 6.7.5 *) */
@@ -1153,7 +1147,7 @@ index 8b198bcbbc..36b09fe563 100644
 +    string_of_bstring (chr_vals false [] lexbuf)
  }
 diff --git a/src/kernel/internals/parsing/logic_parser.mly b/src/kernel/internals/parsing/logic_parser.mly
-index c0cd0c6c5c..678f1b1b62 100644
+index c0cd0c6c5c..6ed2c0b17e 100644
 --- a/src/kernel/internals/parsing/logic_parser.mly
 +++ b/src/kernel/internals/parsing/logic_parser.mly
 @@ -14,6 +14,19 @@
@@ -1331,20 +1325,18 @@ index c0cd0c6c5c..678f1b1b62 100644
  
    let cv_const = ("const", [])
    let cv_volatile = ("volatile", [])
-@@ -604,7 +646,11 @@ lexpr_inner:
+@@ -604,7 +646,9 @@ lexpr_inner:
  | lexpr_inner LSQUARE lexpr RSQUARE { info $sloc (PLarrget ($1, $3)) }
  | LSQUAREPIPE lexpr_list RSQUAREPIPE { info $sloc (PLlist $2) }
  | MINUS lexpr_inner %prec prec_unary_op { info $sloc (PLunop (Uminus, $2)) }
 -| PLUS  lexpr_inner %prec prec_unary_op { $2 }
 +| PLUS  lexpr_inner %prec prec_unary_op
-+    { match PC.mk_unary_plus (PC.AEVar Z.zero) with
-+      | PC.AEUnop (PC.AUPlus, _) ->
-+        info $sloc (PLbinop (info $sloc (PLconstant (IntConstant "0")), Badd, $2))
-+      | _ -> $2 }
++    { (* fix informed by a verified model (Parser_core, #341) *)
++      info $sloc (PLbinop (info $sloc (PLconstant (IntConstant "0")), Badd, $2)) }
  | TILDE lexpr_inner { info $sloc (PLunop (Ubw_not, $2)) }
  | STAR  lexpr_inner %prec prec_unary_op { info $sloc (PLunop (Ustar, $2)) }
  | AMP   lexpr_inner %prec prec_unary_op { info $sloc (PLunop (Uamp, $2)) }
-@@ -1490,9 +1536,19 @@ ne_zones:
+@@ -1490,9 +1534,18 @@ ne_zones:
  annot:
  | annotation EOF       { $1 }
  | is_acsl_spec any EOF { Aspec }
@@ -1354,9 +1346,8 @@ index c0cd0c6c5c..678f1b1b62 100644
  
 +annot_after_unknown_ext:
 +| is_acsl_spec any EOF
-+    { match PC.api_classify_acsl_annot [PC.SCExt Z.zero; PC.SCEnsures Z.one] with
-+      | PC.AKSpec _ -> Aspec
-+      | _ -> raise Unknown_ext }
++    { (* fix informed by a verified model (Parser_core, #340) *)
++      Aspec }
 +| unknown_extension SEMICOLON annot_after_unknown_ext { $3 }
 +| EOF { raise Unknown_ext }
 +;
@@ -1364,7 +1355,7 @@ index c0cd0c6c5c..678f1b1b62 100644
  // Not supported anymore
  attribute_annot:
  | identifier { $1 }
-@@ -1519,7 +1575,6 @@ annotation:
+@@ -1519,7 +1572,6 @@ annotation:
            (loc $sloc,
             "Attribute annotation '"^ $1 ^"' are not supported anymore, use regular C attributes instead."))
      }
@@ -1372,7 +1363,7 @@ index c0cd0c6c5c..678f1b1b62 100644
  ;
  
  contract_or_code_annotation:
-@@ -1827,9 +1882,26 @@ logic_def:
+@@ -1827,9 +1879,26 @@ logic_def:
      }
  /* inductive predicate definition */
  | INDUCTIVE pred = poly_id params = parameters
@@ -1400,7 +1391,7 @@ index c0cd0c6c5c..678f1b1b62 100644
        LDinductive_def(id, labels, tvars, params, cases)
      }
  | LEMMA poly_id COLON lexpr SEMICOLON
-@@ -1965,9 +2037,14 @@ indcases:
+@@ -1965,9 +2034,14 @@ indcases:
  ;
  
  

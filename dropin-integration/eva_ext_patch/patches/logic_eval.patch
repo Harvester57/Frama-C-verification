@@ -617,10 +617,10 @@ index 00c869e..70d7f0a 100644
  (* Display the message as result/warning depending on [status] *)
 diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils/eva_ext_logic_eval.ml
 new file mode 100644
-index 0000000..33ddf2a
+index 0000000..8cfb961
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-@@ -0,0 +1,369 @@
+@@ -0,0 +1,371 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -655,6 +655,8 @@ index 0000000..33ddf2a
 +  | LX.STrue -> Alarmset.True
 +  | LX.SFalse -> Alarmset.False
 +  | LX.SUnknown -> Alarmset.Unknown
++
++let le_itv_single z = { LE.min = Some z; max = Some z; rem = Z.zero; modu = Z.one }
 +
 +let le_itv_of_ival iv =
 +  let lo, hi = Ival.min_and_max iv in
@@ -818,8 +820,8 @@ index 0000000..33ddf2a
 +        Option.value ~default:LE.api_base_invalid (Hashtbl.find_opt tbl bid)
 +      in
 +      let il, ih =
-+        if ptrs = [] && empty then LE.api_itv_single Z.one, LE.api_itv_single Z.zero
-+        else LE.api_itv_single Z.zero, LE.api_itv_single Z.zero
++        if ptrs = [] && empty then le_itv_single Z.one, le_itv_single Z.zero
++        else le_itv_single Z.zero, le_itv_single Z.zero
 +      in
 +      let st =
 +        alarmset_of_le_status
@@ -875,7 +877,7 @@ index 0000000..33ddf2a
 +      in
 +      let st =
 +        LE.valid_at env_here env_lbl (kind = Locations.Write) elem_bytes ptrs
-+          (LE.api_itv_single Z.zero) (LE.api_itv_single Z.zero)
++          (le_itv_single Z.zero) (le_itv_single Z.zero)
 +      in
 +      let rocq_st = alarmset_of_le_status st in
 +      if std_status = Alarmset.False then Alarmset.False else rocq_st

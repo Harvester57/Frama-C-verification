@@ -438,13 +438,12 @@ index 8b5d2a9..0daeb64 100644
    | _ -> raise Not_found
  
  let phi_addr_of_int p =
-@@ -383,17 +396,59 @@ let range ~shift ~addrof ~sizeof = function
+@@ -383,17 +396,47 @@ let range ~shift ~addrof ~sizeof = function
    | Memory.Rrange(loc,_obj,None,None) ->
      RANGE( base (addrof loc) , Vset.range None None )
    | Memory.Rrange(loc,obj,Some a,None) ->
-+    (* Verified drop-in (WpQed_core, issue #171): preserve base offset of loc
-+       on semi-infinite ranges via Wp_qed_core_rocq.api_memaddr_range. *)
-+    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    (* fix informed by a verified model (WpQed_core, #171): preserve base
++       offset of loc on semi-infinite ranges. *)
 +    let p = addrof loc in
      let s = sizeof obj in
 -    RANGE( base (addrof loc) , Vset.range (Some (e_mul s a)) None )
@@ -452,17 +451,14 @@ index 8b5d2a9..0daeb64 100644
 +    let lo_t =
 +      match repr ofs, repr s, repr a with
 +      | Kint zofs, Kint zs, Kint za ->
-+        let ((_, lo_opt), _) =
-+          W.api_memaddr_range { W.a_base = Z.zero; W.a_offset = zofs } zs (Some za) None
-+        in
-+        Option.map e_zint lo_opt
++        if Z.leq zs Z.zero then Some e_one
++        else Some (e_zint (Z.add zofs (Z.mul za zs)))
 +      | _ -> Some (e_add ofs (e_mul s a))
 +    in
 +    RANGE( base p , Vset.range lo_t None )
    | Memory.Rrange(loc,obj,None,Some b) ->
-+    (* Verified drop-in (WpQed_core, issue #171): preserve base offset and
-+       inclusive upper bound offset + (b + 1) * s - 1 via api_memaddr_range. *)
-+    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    (* fix informed by a verified model (WpQed_core, #171): preserve base
++       offset and inclusive upper bound offset + (b + 1) * s - 1. *)
 +    let p = addrof loc in
      let s = sizeof obj in
 -    RANGE( base (addrof loc) , Vset.range None (Some (e_mul s b)) )
@@ -470,19 +466,16 @@ index 8b5d2a9..0daeb64 100644
 +    let hi_t =
 +      match repr ofs, repr s, repr b with
 +      | Kint zofs, Kint zs, Kint zb ->
-+        let ((_, _), hi_opt) =
-+          W.api_memaddr_range { W.a_base = Z.zero; W.a_offset = zofs } zs None (Some zb)
-+        in
-+        Option.map e_zint hi_opt
++        if Z.leq zs Z.zero then Some e_zero
++        else Some (e_zint (Z.sub (Z.add zofs (Z.mul (Z.succ zb) zs)) Z.one))
 +      | _ -> Some (e_sub (e_add ofs (e_mul s (e_add b e_one))) e_one)
 +    in
 +    RANGE( base p , Vset.range None hi_t )
  
  let range_set = function
    | LOC(l,n) ->
-+    (* Verified drop-in (WpQed_core, issue #171): closed range [a, a + n - 1]
-+       computed via Wp_qed_core_rocq.api_memaddr_range on concrete bounds. *)
-+    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    (* fix informed by a verified model (WpQed_core, #171): closed range
++       [a, a + n - 1] (empty [1, 0] when n <= 0). *)
      let a = offset l in
 -    let b = e_add a n in
 -    base l , Vset.range (Some a) (Some b)
@@ -490,12 +483,7 @@ index 8b5d2a9..0daeb64 100644
 +      match repr a, repr n with
 +      | Kint zofs, Kint zn ->
 +        if Z.leq zn Z.zero then (Some e_one, Some e_zero)
-+        else
-+          let ((_, lo_opt), hi_opt) =
-+            W.api_memaddr_range { W.a_base = Z.zero; W.a_offset = zofs }
-+              Z.one (Some Z.zero) (Some (Z.pred zn))
-+          in
-+          (Option.map e_zint lo_opt, Option.map e_zint hi_opt)
++        else (Some (e_zint zofs), Some (e_zint (Z.pred (Z.add zofs zn))))
 +      | _ -> (Some a, Some (e_sub (e_add a n) e_one))
 +    in
 +    base l , Vset.range lo_t hi_t
@@ -506,7 +494,7 @@ diff --git a/plugins/wp/src/MemLoader.ml b/plugins/wp/src/MemLoader.ml
 index bbdeb63..aefd96f 100644
 --- a/plugins/wp/src/MemLoader.ml
 +++ b/plugins/wp/src/MemLoader.ml
-@@ -301,13 +301,45 @@ struct
+@@ -301,13 +301,41 @@ struct
              l_cluster = cluster ;
            } ;
            let pr = F.e_lambda (d_params @ env.index_var) vm in
@@ -521,20 +509,16 @@ index bbdeb63..aefd96f 100644
 -                 F.e_apply pr (es @ ks)
 -               else
 -                 raise Not_found
-+               (* Verified drop-in (WpQed_core, issues #168 & #169): enforce
-+                  in-bounds indexing before reducing Array_*_access, checking
-+                  1D/2D fixed dimensions via Wp_qed_core_rocq.api_memloader_2d_get. *)
++               (* fix informed by a verified model (WpQed_core, #168, #169):
++                  enforce in-bounds indexing on fixed 1D/2D dimensions before
++                  reducing Array_*_access. *)
 +               if List.length ks <> nk then raise Not_found ;
-+               let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
-+               let dummy_mem (a : W.wp_addr) = a.W.a_offset in
-+               let base_p : W.wp_addr = { W.a_base = Z.zero; W.a_offset = Z.zero } in
 +               let in_bounds =
 +                 match nsz, es, ks with
 +                 | 1, _ :: s1 :: _, [k1] ->
 +                   begin match F.repr s1, F.repr k1 with
 +                   | Qed.Logic.Kint cols, Qed.Logic.Kint jk ->
-+                     Option.is_some
-+                       (W.api_memloader_2d_get dummy_mem base_p Z.one cols Z.zero jk)
++                     Z.leq Z.zero jk && Z.lt jk cols
 +                   | _ ->
 +                     F.is_true (F.e_apply pr_guard (es @ ks)) = Qed.Logic.Yes
 +                   end
@@ -542,8 +526,8 @@ index bbdeb63..aefd96f 100644
 +                   begin match F.repr s1, F.repr s2, F.repr k1, F.repr k2 with
 +                   | Qed.Logic.Kint rows, Qed.Logic.Kint cols,
 +                     Qed.Logic.Kint ik, Qed.Logic.Kint jk ->
-+                     Option.is_some
-+                       (W.api_memloader_2d_get dummy_mem base_p rows cols ik jk)
++                     Z.leq Z.zero ik && Z.lt ik rows
++                     && Z.leq Z.zero jk && Z.lt jk cols
 +                   | _ ->
 +                     F.is_true (F.e_apply pr_guard (es @ ks)) = Qed.Logic.Yes
 +                   end
@@ -818,20 +802,19 @@ index 8772ffb..2f74393 100644
  let dangling sigma = function
    | Rloc(_, l) | Rrange (l, _, _, _) ->
 diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
-index 8b2f341..0e56b22 100644
+index 8b2f341..f3ccf2c 100644
 --- a/plugins/wp/src/MemVar.ml
 +++ b/plugins/wp/src/MemVar.ml
-@@ -535,13 +535,29 @@ struct
+@@ -535,13 +535,28 @@ struct
          (fun l -> Loc l)
          (M.load sigma obj (mloc_of_path m x ofs))
  
-+  (* Verified drop-in (WpQed_core, issue #174): CREF denotes the pointee *x,
-+     which is NOT guaranteed initialized by formal pointer x; route through
-+     Wp_qed_core_rocq.api_memvar_cref_init. *)
++  (* fix informed by a verified model (WpQed_core, #174): CREF denotes the
++     pointee *x, which is NOT guaranteed initialized by formal pointer x. *)
 +  let is_always_init_mem m x =
 +    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
 +    match m with
-+    | CREF -> W.api_memvar_cref_init false
++    | CREF -> false
 +    | _ -> W.api_memvar_cref_init (Cvalues.always_initialized x)
 +
    let load_init sigma obj = function
@@ -845,16 +828,16 @@ index 8b2f341..0e56b22 100644
 +    | Val((CREF|CVAL) as m,x,ofs) ->
 +      let sinit = access_init (SINIT.value sigma x) ofs in
 +      if m = CREF then
-+        let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++        (* fix informed by a verified model (WpQed_core, #174) *)
 +        match F.repr sinit with
-+        | Qed.Logic.True -> F.e_bool (W.api_memvar_cref_init true)
-+        | Qed.Logic.False -> F.e_bool (W.api_memvar_cref_init false)
++        | Qed.Logic.True -> F.e_bool true
++        | Qed.Logic.False -> F.e_bool false
 +        | _ -> sinit
 +      else sinit
      | Loc l ->
        M.load_init sigma obj l
      | Val((CTXT _|CARR _|HEAP) as m,x,ofs) ->
-@@ -623,20 +639,44 @@ struct
+@@ -623,20 +638,41 @@ struct
        Warning.error ~source:"Reference Variable Model"
          "Uncomparable locations %a and %a" pretty a pretty b
  
@@ -863,13 +846,10 @@ index 8b2f341..0e56b22 100644
 +    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
 +    let distinct () =
 +      if ordered then
-+        (* Verified drop-in (WpQed_core, issue #173): distinct variables have
-+           unknown order under < / <= (api_memvar_loc_lt false _ _ = CmpUnknown);
-+           delegate to M.loc_lt / M.loc_leq instead of returning p_not same. *)
-+        match W.api_memvar_loc_lt false Z.zero Z.zero with
-+        | W.CmpTrue -> p_true
-+        | W.CmpFalse -> p_false
-+        | W.CmpUnknown -> lcmp (mloc_of_loc a) (mloc_of_loc b)
++        (* fix informed by a verified model (WpQed_core, #173): distinct
++           variables have unknown order under < / <=; delegate to
++           M.loc_lt / M.loc_leq instead of returning p_not same. *)
++        lcmp (mloc_of_loc a) (mloc_of_loc b)
 +      else p_not same
 +    in
      match a , b with
@@ -907,7 +887,7 @@ index 8b2f341..0e56b22 100644
  
    (* -------------------------------------------------------------------------- *)
    (* ---  Range & Offset Fits                                               --- *)
-@@ -702,8 +742,27 @@ struct
+@@ -702,8 +738,27 @@ struct
        else
          match Ctypes.get_array (fst alloc) with
          | Some( e , Some n ) when Ctypes.equal e te ->
@@ -937,7 +917,7 @@ index 8b2f341..0e56b22 100644
          | Some( _ , None ) ->
            unsized_array ()
          | _ ->
-@@ -743,10 +802,18 @@ struct
+@@ -743,10 +798,18 @@ struct
    (* varinfo *)
  
    let valid_base sigma acs mem x =
@@ -960,7 +940,7 @@ index 8b2f341..0e56b22 100644
      else
        match mem with
        | CVAL | HEAP -> p_bool (SALLOC.value sigma x)
-@@ -916,7 +983,7 @@ struct
+@@ -916,7 +979,7 @@ struct
          | Val(m,x,p) ->
            if is_heap_allocated m then
              M.initialized sigma (Rloc(obj,mloc_of_loc l))
@@ -969,7 +949,7 @@ index 8b2f341..0e56b22 100644
              try valid_offset RD (vobject m x) p
              with ShiftMismatch -> shift_mismatch l
            else
-@@ -942,7 +1009,7 @@ struct
+@@ -942,7 +1005,7 @@ struct
                let p, a, b = normalize elt p in
                let in_array = valid_range RD (vobject m x) p (elt, a, b) in
                let initialized =
@@ -978,7 +958,7 @@ index 8b2f341..0e56b22 100644
                  else initialized_range sigma elt x p a b
                in
                F.p_imply (F.p_leq a b) (p_and in_array initialized)
-@@ -1147,7 +1214,7 @@ struct
+@@ -1147,7 +1210,7 @@ struct
    (* -------------------------------------------------------------------------- *)
  
    let rec monotonic_initialized seq obj x ofs =
@@ -987,7 +967,7 @@ index 8b2f341..0e56b22 100644
      else
        match obj with
        (* Structure initialization is not monotonic *)
-@@ -1381,11 +1448,16 @@ struct
+@@ -1381,11 +1444,16 @@ struct
  
    let domain obj l =
      match l with

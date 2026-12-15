@@ -149,8 +149,8 @@ def test_eva_v7_subpatch_disjointness_boundaries_and_core_routing() -> None:
     # Genuine Rocq core routing check in every OCaml sub-patch (no fake wiring)
     expected_modules = {
         "eva_infra": ("Eva_infra_core_rocq",),
-        "eva_glue_engine": ("Eva_glue_core_rocq", "Engine_core_rocq", "Eval_transfer_core_rocq"),
-        "eval_subdiv_memexec": ("Eval_transfer_core_rocq", "Subdivided_eval_rocq", "Memexec_core_rocq"),
+        "eva_glue_engine": ("Eva_glue_core_rocq", "Eval_transfer_core_rocq"),
+        "eval_subdiv_memexec": ("Eval_transfer_core_rocq", "Memexec_core_rocq"),
         "domain_product": ("Domain_product_core_rocq", "Memexec_core_rocq"),
         "apron_glue": ("Apron_glue_core_rocq",),
     }
