@@ -1,0 +1,999 @@
+{
+  "schema_version": 1,
+  "stage": "cil-clight-bridge",
+  "group": "S3",
+  "digest_sha256": "ebed4c2d528781457055ee183a3ebdd538c98bcd0004ced362f73eb7461d2672",
+  "reviewer_note": "Read the Rocq files, glue, tests, verify.sh, README.md and TCB_AUDIT.md of cil-clight-bridge, and the upstream cil_types.ml, cil.ml and cabs2cil.ml at 9cc2d113 through git show; I did not see the first writer's reasoning and ran no Rocq, Docker or pipeline.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "CilBridgeTypes.v:341-358 lists the 17 constructors named, in that order.",
+      "evidence": []
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "CilBridgeTypes.v:360-364 has CLVar, CLDeref, CLField and CLBitfield only; no index lvalue.",
+      "evidence": []
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "CilBridgeTypes.v:403-419 has the 16 constructors named (CSSkip to CSGnuExt); CSCall takes an optional result id.",
+      "evidence": []
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "CilBridgeTypes.v:117-126 and 93-101 hold the constructors and fields named; BTfunction has an argument list and a result and nothing else.",
+      "evidence": []
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "bunop has 4 and bbinop 16 constructors (CilBridgeTypes.v:283-305); cil_expr and clight_expr use the same two types.",
+      "evidence": []
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "Line 422 carries the comment; clight_expr (425-439) has the 14 shared constructors; clight_stmt (459-474) has no GNU-extension marker and KSAssign takes two clight_expr.",
+      "evidence": []
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "Records at CilBridgeTypes.v:518-549 and 263-277 have the fields named.",
+      "evidence": []
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "ClightEmbedding.v:9 imports Ctypes, Cop and Clight from compcert.cfrontend; to_clight_expr (57-74) and cil_to_clight_expr (76-95) map each constructor to the Clight constructor of the same role.",
+      "evidence": []
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "No inductive semantics over cil_expr or cil_stmt exists in the Rocq files; the soundness statements execute cil_to_clight_stmt under ClightBigstep.exec_stmt (ValidatorSoundness.v:1115).",
+      "evidence": []
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "ClightEmbedding.v:93-94, 124 and 155-156 say what the claim says.",
+      "evidence": []
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "ClightEmbedding.v:104-110 and 135-141 build Sbuiltin EF_vload and EF_vstore with chunk_of_btype of the type.",
+      "evidence": []
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:21-25 maps every non-positive Z to xH; to_attr sets attr_alignas to None and function types get cc_default (55-70).",
+      "evidence": []
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:10 imports compcert.x86_64 Archi; the configurations at 72-77, 102-107 and 127-132 read Archi.ptr64, big_endian, align_int64 and align_float64, and differ only in cc_char_signed (true, false, false). See F7.",
+      "evidence": []
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "cfg_instr (CertifiedEvaChecker.v:27-41) has the 14 instructions; abs_val is at CertifiedEvaDomain.v:75-89 and ae_get returns AVTop on a missing id (93-97).",
+      "evidence": []
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "sym_sig (MultiTuIdExtern.v:18-24) and tu_unit (53-59) as described; id_binding names are list Z (71-74). tu_unit also has a tu_id field, which the claim does not list; nothing it says is contradicted.",
+      "evidence": []
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:127-132 return VErr for these three CIL constructors whatever the Clight term.",
+      "evidence": []
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:133-147: int and long constants compare types with btype_eqb and values with Z.eqb, float constants compare bit patterns; other pairings of a float constant are errors.",
+      "evidence": []
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:148-157 and tm_match at 54-58.",
+      "evidence": []
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:158-182.",
+      "evidence": []
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:183-188 and validate_type at 108-114 (btype_eqb, structural with volatile flags, CilBridgeTypes.v:177-202).",
+      "evidence": []
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "Read every accepting branch of validate_expr (124-189) against the two embeddings; the embedded terms differ only in temporary ids, related by tm_match.",
+      "evidence": []
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:20-27.",
+      "evidence": []
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:477-485: a conjunction for eval_expr and eval_lvalue in the same ge, e and m.",
+      "evidence": []
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:214-221.",
+      "evidence": []
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:222-227; the volatile check is on the two lvalue types only.",
+      "evidence": []
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:228-239 and 78-87. Acceptance does not require kid to occur in rhs' and does not validate sub; see F2.",
+      "evidence": []
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:89-102: KEAddrof is returned unchanged; KETemp is replaced only when Z.eqb t kid and btype_eqb ty (clight_typeof sub).",
+      "evidence": []
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:242-243 and tm_bind at 66-76.",
+      "evidence": []
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:244-251; tm_bind compares ids only, so the result temporaries' types are not compared.",
+      "evidence": []
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:252-265.",
+      "evidence": []
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:266-291 (tm_eqb on the two branch maps at 272).",
+      "evidence": []
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:292-307; the flattened-return case has no volatile check and does not require kid to occur in e2; see F2.",
+      "evidence": []
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:1111-1119.",
+      "evidence": []
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:616-631; line 628 gives True for case lists of different lengths.",
+      "evidence": []
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:633-641 (Clight evaluation of sub at 636) and 682-690 (at 685); both require validate_stmt_core tm ... = VOk tm.",
+      "evidence": []
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "CilClightNormalize.v:202-213 compose the passes named; norm_inline_retres_cil is at 108-139 (the digest cites its first part, 108-126).",
+      "evidence": []
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:1126-1134.",
+      "evidence": []
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "CertifiedEvaDomain.v:1277-1310. AVPtrBound is a further pointer form (a bounded aligned pointer into any block).",
+      "evidence": []
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "CertifiedEvaDomain.v:1312-1319. Since gamma_val AVBot is False, an AVBot entry for a positive id makes gamma_env unsatisfiable.",
+      "evidence": []
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "CertifiedEvaChecker.v:419-475 has 11 constructors (skip, set, branch true and false, branch_cmp, branch_bool, switch, bounds, load, store, extern_pure) and none for CIAlloc, CICall, CIReturn or CIReturnVoid; CStep_load also requires val_is_defined_for_btype (465), so a run that loads an undefined value has no CFG successor. cfg_reachable is the reflexive-transitive closure (477-485). See F3.",
+      "evidence": []
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:20-21; tm_bind tests Z.gtb on both ids first (CilClightValidator.v:66-68).",
+      "evidence": []
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:194-220.",
+      "evidence": []
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:279-338; no_dup_comp_ids is applied to ce1 only.",
+      "evidence": []
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:348-408 and CilClightBridgeApi.v:47-49. See F5.",
+      "evidence": []
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:343-382.",
+      "evidence": []
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:318-327 and 351-362; kf_temps does not occur in validate_function.",
+      "evidence": []
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:329-341.",
+      "evidence": []
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "MultiTuLink.v:127-194.",
+      "evidence": []
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "MultiTuLink.v:47-72 read tu_cil only; 95-108 skip ids absent from the other TU and compare CIL composites.",
+      "evidence": []
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "MultiTuIdExtern.v:115-218.",
+      "evidence": []
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "MultiTuIdExtern.v:281-322; a search of rocq/*.v finds es_effect only at its field declaration (MultiTuIdExtern.v:233).",
+      "evidence": []
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "CertifiedEvaChecker.v:62-69, 253-301 and 312-315. The node check also requires an invariant at the node's own pc, and a store also requires a UB-free stored value.",
+      "evidence": []
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "CertifiedEvaDomain.v:1138-1271: the final case (1270) returns false; it covers KEVar, KEDeref, KEAddrof, KEField, KESizeof, KEAlignof and the constant, temporary, unary and binary forms whose type is not one of the listed non-volatile types. KECast is matched for every target type (1235).",
+      "evidence": []
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:19-20 and 160-161; Extract.v:347.",
+      "evidence": []
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:471-492; Extract.v:53-54.",
+      "evidence": []
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:166-167; Extract.v:348.",
+      "evidence": []
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:897-908, 923-931 and 983-987.",
+      "evidence": []
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:172-173; Extract.v:349.",
+      "evidence": []
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:910-921, 933-941 and 989-993.",
+      "evidence": []
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:37-38; a search of rocq/*.v finds no Theorem that mentions api_error_code or bridge_error_code.",
+      "evidence": []
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:40-41; a search of rocq/*.v finds no Theorem that mentions api_error_detail or bridge_error_detail.",
+      "evidence": []
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:656-680 and 995-1007; Extract.v:58-59 and 76.",
+      "evidence": []
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:682-694 state the packed and bitfield rejections for check_composite_pair and check_fields_pair, the helpers check_composite_env_list is built from; the packed theorem tests the first composite of the pair only (683); 725-744 is the disjunction described. The acceptance-implies-equality facts check_fields_pair_eq and check_composite_pair_eq (from 1009) are Lemmas, outside the Theorem audit.",
+      "evidence": []
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:532-536, 943-947 and 963-967 have the three premises named. See F5.",
+      "evidence": []
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "MachdepLockstep.v:571-575, 953-957 and 973-977.",
+      "evidence": []
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:186-187; CilClightValidator.v:388-389 and 406-407.",
+      "evidence": []
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:582-586; the premises are acceptance and temp_env_rel.",
+      "evidence": []
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:412-414; ValidatorSoundness.v:1355-1360 with c99_expr_ub_free at 1318-1353.",
+      "evidence": []
+    },
+    {
+      "id": "C69",
+      "verdict": "imprecise",
+      "note": "validate_stmt is defined at CilClightValidator.v:310-312 as stated, and validate_stmt_core_sound is about the core. But three audited Theorems state properties of validate_stmt itself, as concrete rejection equations: validator_rejects_volatile_qualifier_drop, validator_rejects_inline_asm_gnu_ext_goto and validator_rejects_loop_continue_fold. No soundness statement about validate_stmt was found.",
+      "evidence": [
+        "cil-clight-bridge/rocq/NegativeWitnesses.v:256-258",
+        "cil-clight-bridge/rocq/NegativeWitnesses.v:337-340",
+        "cil-clight-bridge/rocq/NegativeWitnesses.v:393-398",
+        "cil-clight-bridge/rocq/Extract.v:308",
+        "cil-clight-bridge/rocq/Extract.v:314",
+        "cil-clight-bridge/rocq/Extract.v:316"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "CilClightValidator.v:451-452; Extract.v:101.",
+      "evidence": []
+    },
+    {
+      "id": "C71",
+      "verdict": "imprecise",
+      "note": "The statement at ValidatorSoundness.v:1126-1134 also has the premise outcome_result_value out (to_ctype (cf_return cf)) vres m' (line 1131), which the claim's list of premises omits; runs whose outcome has no result value at the CIL return type are outside the statement. C37, which C71 cites, does state this premise. The rest matches.",
+      "evidence": [
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:1131"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:192-194; ValidatorSoundness.v:1387-1394.",
+      "evidence": []
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "MultiTuLink.v:364-367, 378-383, 398-403, 1112-1120 and 1134-1150. The per-function part (1141-1150) uses neither the link result nor nlist_tu_align and holds for any fe, ge and e; see F6.",
+      "evidence": []
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "MultiTuIdExtern.v:386-390 and 407-411.",
+      "evidence": []
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "MultiTuIdExtern.v:448-456.",
+      "evidence": []
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "MultiTuIdExtern.v:507-519.",
+      "evidence": []
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "MultiTuIdExtern.v:619-632.",
+      "evidence": []
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:208-212; MultiTuLink.v:1180-1219. See F6.",
+      "evidence": []
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "CilClightNormalize.v:1413-1420: no premise besides the execution; the result-value equivalence is an iff for every vres and memory.",
+      "evidence": []
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "CilClightNormalize.v:1396-1399: from an execution of norm_clight_body s to one of s with the same trace, memory and outcome.",
+      "evidence": []
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "CertifiedEvaExprSound.v:619-624.",
+      "evidence": []
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "A search of rocq/*.v finds abs_expr_ub_free in Theorem premises, node-check guards and proofs, and in no Theorem conclusion.",
+      "evidence": []
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "CertifiedEvaChecker.v:1088-1094.",
+      "evidence": []
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "CertifiedEvaChecker.v:781-793, 1103-1114, 1139-1152, 1169-1183 and 1233-1247; the switch statement also gives an invariant at the selected target.",
+      "evidence": []
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "CertifiedEvaChecker.v:1202-1208.",
+      "evidence": []
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "CertifiedEvaFlowChecker.v:1117-1154; compared with the ext versions its bounds fact omits 0 < esz and its switch fact omits the target invariant.",
+      "evidence": []
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "CertifiedEvaFlowChecker.v:1258-1266.",
+      "evidence": []
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "CertifiedEvaRelCheckerSound.v:1099-1134 and 27-32; the reachability relation is cfg_reachable of CertifiedEvaChecker.v (used at 1105).",
+      "evidence": []
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "CertifiedEvaRelCheckerSound.v:1300-1314; CilClightBridgeApi.v:225-230.",
+      "evidence": []
+    },
+    {
+      "id": "C90",
+      "verdict": "imprecise",
+      "note": "The audited api_collect_addr_taken_stmt_sound (CilClightBridgeApi.v:237-239) is one direction only: absent from the result implies not stmt_has_addrof_var, which a collector returning extra ids would also satisfy. The two-way statement is the Lemma collect_addr_taken_stmt_iff (CertifiedEvaLower.v:223-224), outside the Theorem audit. The glue does not call the exported collector; it has its own OCaml collect_addr_taken_stmt.",
+      "evidence": [
+        "cil-clight-bridge/rocq/CilClightBridgeApi.v:237-239",
+        "cil-clight-bridge/rocq/CertifiedEvaLower.v:223-224",
+        "cil-clight-bridge/rocq/CertifiedEvaLower.v:255-256",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1623",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1899"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:244-246; CertifiedEvaLowerStmtSound.v:432-433, 1314-1331 and 1357-1367. The other premises include env_blocks_disjoint, mb_injective, mem_bounds_ok, lower_env_rel, no_scalar_ptr_env, no_scalar_ptr_mem and mem_concrete_outside.",
+      "evidence": []
+    },
+    {
+      "id": "C92",
+      "verdict": "imprecise",
+      "note": "Upstream typ holds tattr (cil_types.ml:295-301) and export_type reads only volatile from it (export_cil_sexp.ml:66). But the exporter also reads const from type attributes (is_type_const) to set the readonly flag of globals and symbols, and the model carries readonly flags on globals and on sym_sig.",
+      "evidence": [
+        "upstream:src/kernel/services/ast_data/cil_types.ml:295-301",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:34-39",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:900",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:980"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:96-97; CilBridgeTypes.v:103-115; export_cil_sexp.ml:62-63.",
+      "evidence": []
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:106-111 (fkind also has FFloat32 and FFloat64, which the exporter maps to f32 and f64); export_cil_sexp.ml:80.",
+      "evidence": []
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:321 (TArray with an exp option) and 324 (TFun with a variadic bool); export_cil_sexp.ml:85-95 and 103-104. An unprototyped TFun (argument list None) is exported with an empty argument list (106).",
+      "evidence": []
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:336, 354 and 361; export_cil_sexp.ml:101-109.",
+      "evidence": []
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:46-50; export_cil_sexp.ml:122-123.",
+      "evidence": []
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:69-75; export_cil_sexp.ml:127; cil_clight_validator.ml:305; the embedding sends BAnd and BOr to Cop.Oand and Cop.Oor (ClightEmbedding.v:30-31). See F8.",
+      "evidence": []
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:776 and 809; export_cil_sexp.ml:200; cil_clight_validator.ml:350.",
+      "evidence": []
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:908-920 (Index at 920); export_cil_sexp.ml:156-168.",
+      "evidence": []
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:820-841 and 782-791; export_cil_sexp.ml:196-199 and 216-221. See F9 for the value given to a character code of 128 or more.",
+      "evidence": []
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:1113-1151 and 1210-1263; export_cil_sexp.ml:398-405. User labels are not exported; a goto to one is exported as goto.",
+      "evidence": []
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:1317 and 1344-1346; export_cil_sexp.ml:242-247 and 274-278; CilBridgeTypes.v:403-404. Not established, so not a finding: upstream documents that an array CompoundInit lists a prefix and that the rest is 0-initialized (cil_types.ml:939-945), cabs2cil builds it from the given items only (cabs2cil.ml:3048), and export_local_init emits assignments for the listed items only; whether this changes a verdict depends on the Clight side and was not run.",
+      "evidence": []
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:1199-1208; export_cil_sexp.ml:354-359 and 396-397.",
+      "evidence": []
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:1308; cil_clight_validator.ml:316-322 (volatile reads hoisted into CSVolatileLoad) and 425-432 (fresh temporary plus assignment).",
+      "evidence": []
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "upstream cil_types.ml:83-97; MachdepLockstep.v:152-168, 245 and 206-208.",
+      "evidence": []
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "Extract.v:109-135 and ValidatorSoundness.v:1115-1117; a search of rocq/*.v for execinf, forever, program_behaves and Smallstep finds nothing.",
+      "evidence": []
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:1111-1117 and 1387-1394 use one fe, ge and e for both sides; MultiTuLink.v:1141-1150 quantifies over them. See F6.",
+      "evidence": []
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:616-631 and 1128; CilClightValidator.v:228-239 and 300-305. The stage records the premise (TCB_AUDIT.md:63). See F1.",
+      "evidence": []
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:32-38 proves temp_env_rel nil for any two environments, so the premise never restricts where the theorem applies.",
+      "evidence": []
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:1380-1394; MultiTuLink.v:1141-1150 and 1210-1219. c99_stmt_ub_free is the existence of one terminating run of the embedded CIL statement; no statement says that the runs of the Clight body are free of undefined behaviour.",
+      "evidence": []
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "ClightEmbedding.v:93-94, 124 and 155-156; CilClightValidator.v:127-132 and 214-219.",
+      "evidence": []
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "ValidatorSoundness.v:1389; cil_clight_validator.ml:2639-2694 (composites and globals matched by id, functions by name, unmatched ones appended), 2653-2658 (temporaries and __retres dropped) and 2676 (align_vars).",
+      "evidence": []
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "cil_clight_validator.ml:2605 calls P.parse_file on the Clight text; sym_id interns by name at 54.",
+      "evidence": []
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "cil_clight_validator.ml:466-468 build CSAssign (CLVar 0) (CESideEffectHazard ..); 2867-2870 and 2938-2941 replace validation by api_validate_expr [] hz (KEConstInt 0), which CilClightValidator.v:127-132 reject.",
+      "evidence": []
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "cil_clight_validator.ml:2855-2861 build Mk_extern_spec (..., eff, true) for catalogue names in the symbol table that no TU exports; MultiTuIdExtern.v:284-285.",
+      "evidence": []
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "MultiTuLink.v:463-507 (internal function case at 480-483) and 1036-1048. See F6.",
+      "evidence": []
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "CertifiedEvaChecker.v:419-475; cil_clight_validator.ml:1898-1904 (array, struct, union and address-taken locals), 1931-1976 (CIAlloc chain from entry_pc, body after it) and 1167-1168. See F3.",
+      "evidence": []
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "CertifiedEvaLowerStmtSound.v:1362; CertifiedEvaLower.v:764-782 give VErr for every KSCall when both lists are empty. The glue lowers with its OCaml lower_stmt (cil_clight_validator.ml:1085, 1976), treats putchar as CIExternPure (1165-1166) and calls api_check_cfg_fixpoint_rel (2009); a search of fc_certc/ finds no api_lower_clight_function; verify.sh:734-740 and tests/test_cil_clight_bridge.py:144 as stated. See F4.",
+      "evidence": []
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "CilClightBridgeApi.v:116-117; cil_clight_validator.ml:2896-2906 and 2947-2957 derive status from multi_res or prog_res only; certified_eva_results are listed beside it.",
+      "evidence": []
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "Extract.v:367-387, 404-405 and 426-428 hold the directives named; zarith_shim.ml:50-55 realize z_fdiv and z_fmod as floor division and modulo, returning 0 and the dividend for a zero divisor. verify.sh:286-303 collects names matching Theorem at line start in every Rocq file but Extract.v and requires one Print Assumptions per Theorem; Lemmas are not collected; 305-314 allow four axioms and two CompCert parameters.",
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "limitation",
+      "summary": "The function, program and multi-TU statements require no_hoisted_set on the normalized bodies. That predicate is False on the two SimplExpr flattening shapes that validate_stmt_core accepts, wherever it recurses, so for a function whose normalized bodies contain such a pair these statements have an unsatisfiable premise and say nothing about it. The stage records the premise.",
+      "evidence": [
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:616-631",
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:1128",
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:1390",
+        "cil-clight-bridge/rocq/MultiTuLink.v:1144-1146",
+        "cil-clight-bridge/rocq/CilClightValidator.v:228-239",
+        "cil-clight-bridge/rocq/CilClightValidator.v:300-305",
+        "cil-clight-bridge/TCB_AUDIT.md:63",
+        "cil-clight-bridge/README.md:173"
+      ],
+      "claims": [
+        "C34",
+        "C37",
+        "C71",
+        "C72",
+        "C109"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "spec_gap",
+      "summary": "The flattening cases accept CSAssign lv rhs against KSSeq (KSSet kid sub) (KSAssign lhs' rhs'), and CSReturn (Some e1) against KSSeq (KSSet kid sub) (KSReturn (Some e2)), without validating sub and without requiring kid to occur in rhs' or e2; inline_clight_temp then leaves the right side unchanged. Traced by reading the code, not run: with tm = nil, CIL x = 1 is accepted against Clight $5 = 1 / 0; x = 1. The CIL run assigns x; the Clight side has no execution if, as CompCert's Cop division is expected to, 1 / 0 has no Clight value (CompCert's sources were not on disk to read). The only statements on these shapes assume that sub evaluates on the Clight side, and the general theorems exclude the shapes through no_hoisted_set, so no statement constrains an accepted pair whose sub has no value. The stage's mitigation text names the two single-step theorems and not their evaluation premise.",
+      "evidence": [
+        "cil-clight-bridge/rocq/CilClightValidator.v:228-239",
+        "cil-clight-bridge/rocq/CilClightValidator.v:300-305",
+        "cil-clight-bridge/rocq/CilClightValidator.v:78-102",
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:633-641",
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:682-690",
+        "cil-clight-bridge/TCB_AUDIT.md:63"
+      ],
+      "claims": [
+        "C26",
+        "C32",
+        "C35"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "vacuity",
+      "summary": "cfg_step has no transition for CIAlloc or CICall, so cfg_reachable never passes such a node. The glue's CFG for a function with an array, struct, union or address-taken local starts with a chain of CIAlloc nodes at the entry pc and places the body after it. For such a CFG the only state reachable from the entry is the entry state itself, so check_cfg_fixpoint_rel_sound (and the ext and flow versions) say nothing about any state of the body; likewise no state after a CICall node is reachable. Example: chacha20_block has the array locals st and ws, so its CFG starts with two CIAlloc nodes (one per array local, emitted at 1970), and its entry in the committed certificate's certified_eva_results has status certified with module_dag_verified true, which the glue writes after api_check_cfg_module_rel accepts the module (2514-2545). The alloc transfer theorems (rel_transfer_alloc_sound, dlist_transfer_alloc_sound) are used by no other statement. The stage does not record this.",
+      "evidence": [
+        "cil-clight-bridge/rocq/CertifiedEvaChecker.v:419-475",
+        "cil-clight-bridge/rocq/CertifiedEvaChecker.v:477-485",
+        "cil-clight-bridge/rocq/CertifiedEvaRelCheckerSound.v:1099-1134",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1898-1904",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1931-1976",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2004-2009",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2514-2545",
+        "cil-clight-bridge/reports/certs/01_chacha20_crypto.cert.json:126",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1167-1168",
+        "cil-clight-bridge/showcase/01_chacha20_crypto/chacha20.c:35-36",
+        "cil-clight-bridge/reports/certs/01_chacha20_crypto.cert.json:158-159",
+        "cil-clight-bridge/rocq/CertifiedEvaRelTransferSound.v:1429-1439",
+        "cil-clight-bridge/rocq/CertifiedEvaListStoreSound.v:341-351"
+      ],
+      "claims": [
+        "C40",
+        "C84",
+        "C86",
+        "C88",
+        "C118",
+        "C120"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "limitation",
+      "summary": "lower_and_check_clight_safety is about the Rocq lowering lower_clight_function with no verified callees and no pure externs, under which every call fails to lower and no CIAlloc node is emitted. The glue builds the CFGs it checks with its own OCaml lower_stmt and address-taken collector, treats putchar as a pure extern, and never calls api_lower_clight_function, so that theorem does not cover the CFGs the glue checks. The stage records the OCaml lowering as part of its trusted base.",
+      "evidence": [
+        "cil-clight-bridge/rocq/CertifiedEvaLowerStmtSound.v:1357-1367",
+        "cil-clight-bridge/rocq/CertifiedEvaLower.v:764-795",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1085",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1165-1168",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1623",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1976",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2009",
+        "cil-clight-bridge/TCB_AUDIT.md:23",
+        "cil-clight-bridge/TCB_AUDIT.md:62"
+      ],
+      "claims": [
+        "C91",
+        "C119"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "spec_gap",
+      "summary": "The exported api_check_composite_env is check_composite_env_list between two comp_desc lists, and the glue runs it against a Clight-side list built from the parsed Clight text. The layout agreement theorems (sizeof, alignof and field offsets against Ctypes) take check_composite_env against a Ctypes.composite_env as premise, and that checker is not exported; no statement ties check_composite_env_list to Ctypes layouts, while TCB_AUDIT.md:10 says check_composite_env_list is proved against Ctypes.sizeof, alignof and field_offset.",
+      "evidence": [
+        "cil-clight-bridge/rocq/CilClightBridgeApi.v:47-49",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:334-338",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:348-397",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:532-536",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:631-639",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2636",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2866",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2937",
+        "cil-clight-bridge/TCB_AUDIT.md:10"
+      ],
+      "claims": [
+        "C44",
+        "C63",
+        "C64",
+        "C65"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "The link statements relate the CompCert programs ps to the TUs only through nlist_tu_align, whose clight_prog_matches_tus requires for an internal function only an exported function symbol with its id and says nothing about its body or about tu_clight. Their per-function conclusions are derived from per-TU validation alone and hold for arbitrary fe, ge and e; no statement relates the validated Clight functions to the bodies or the global environment of the linked program. TCB_AUDIT.md:14 describes these results as proved against whole-program ClightBigstep.",
+      "evidence": [
+        "cil-clight-bridge/rocq/MultiTuLink.v:463-507",
+        "cil-clight-bridge/rocq/MultiTuLink.v:1036-1048",
+        "cil-clight-bridge/rocq/MultiTuLink.v:1141-1150",
+        "cil-clight-bridge/rocq/MultiTuLink.v:1157-1159",
+        "cil-clight-bridge/rocq/MultiTuLink.v:1210-1219",
+        "cil-clight-bridge/TCB_AUDIT.md:14"
+      ],
+      "claims": [
+        "C73",
+        "C78",
+        "C108",
+        "C117"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "limitation",
+      "summary": "The aarch64 and riscv64 CompCert configurations, and every theorem stated against them, read pointer width, endianness and the 64-bit alignments from compcert.x86_64.Archi; the stage says so in its header and in a comment that the targets share these constants. No statement refers to the aarch64 or riscv64 builds of CompCert, and no copy of their Archi was available here to compare the values.",
+      "evidence": [
+        "cil-clight-bridge/rocq/MachdepLockstep.v:4",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:10",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:97-107",
+        "cil-clight-bridge/rocq/MachdepLockstep.v:127-132"
+      ],
+      "claims": [
+        "C13",
+        "C57",
+        "C59"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "fidelity",
+      "summary": "When Kernel.LogicalOperators is set, upstream keeps LAnd and LOr; the exporter writes them as and and or, the glue reads those as BAnd and BOr, and the embedding sends them to Cop.Oand and Cop.Oor. On a = 2, b = 1, upstream a && b is 1 and the model's a & b is 0; with a null p, p && *p does not read *p while the bitwise form evaluates both operands. The driver's fixed Frama-C flags do not set the option, but --framac-extra passes further flags through. No accepted CIL/Clight pair showing the difference was found; CompCert's front end is expected to turn && into a conditional, which would make the pair rejected, but CompCert's sources were not on disk to read. The stage does not record this.",
+      "evidence": [
+        "upstream:src/kernel/services/ast_data/cil_types.ml:69-75",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:127",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:305",
+        "cil-clight-bridge/rocq/ClightEmbedding.v:30-31",
+        "cil-clight-bridge/fc_certc/fc_certc.py:550-563",
+        "cil-clight-bridge/fc_certc/fc_certc.py:653"
+      ],
+      "claims": [
+        "C98"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "fidelity",
+      "summary": "Upstream turns a single character constant with code below 256 into CChr and reads a CChr with code 128 or more as the code minus 256 (charConstToInt). The exporter writes CChr c as the int constant Char.code c. For the character constant of code 255, upstream's reading is -1 and the exported value is 255. The validator compares integer constants as Z against CompCert's Clight, so the verdict depends on the value CompCert gives; this was not run. The stage does not record this.",
+      "evidence": [
+        "upstream:src/kernel/services/ast_queries/cil.ml:2547-2551",
+        "upstream:src/kernel/services/ast_queries/cil.ml:4153-4157",
+        "upstream:src/kernel/services/ast_data/cil_types.ml:831-833",
+        "upstream:src/kernel/internals/typing/cabs2cil.ml:5736-5738",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:196-197"
+      ],
+      "claims": [
+        "C101"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "digest_error",
+      "summary": "C69 says no theorem of the Rocq sources states a property of validate_stmt itself; three audited Theorems of NegativeWitnesses.v state rejection equations of validate_stmt.",
+      "evidence": [
+        "cil-clight-bridge/rocq/NegativeWitnesses.v:256-258",
+        "cil-clight-bridge/rocq/NegativeWitnesses.v:337-340",
+        "cil-clight-bridge/rocq/NegativeWitnesses.v:393-398"
+      ],
+      "claims": [
+        "C69"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "digest_error",
+      "summary": "C90 calls the audited statement of api_collect_addr_taken_stmt an exact syntactic characterisation; the audited Theorem is one direction only, and the two-way statement is an unaudited Lemma.",
+      "evidence": [
+        "cil-clight-bridge/rocq/CilClightBridgeApi.v:237-239",
+        "cil-clight-bridge/rocq/CertifiedEvaLower.v:223-224"
+      ],
+      "claims": [
+        "C90"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "digest_error",
+      "summary": "C92 says the exporter reads only volatility from the type attributes; it also reads const to set the readonly flags of globals and symbols.",
+      "evidence": [
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:34-39",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:900",
+        "cil-clight-bridge/fc_certc/export_cil_sexp.ml:980"
+      ],
+      "claims": [
+        "C92"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "digest_error",
+      "summary": "C71 lists the premises of validate_function_body_sound beyond acceptance without the outcome_result_value premise on the CIL outcome.",
+      "evidence": [
+        "cil-clight-bridge/rocq/ValidatorSoundness.v:1131"
+      ],
+      "claims": [
+        "C71"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 121,
+    "by_verdict": {
+      "upheld": 117,
+      "refuted": 0,
+      "imprecise": 4,
+      "unverifiable": 0
+    },
+    "findings": 13,
+    "findings_by_kind": {
+      "spec_gap": 3,
+      "vacuity": 1,
+      "fidelity": 2,
+      "limitation": 3,
+      "digest_error": 4
+    }
+  }
+}
