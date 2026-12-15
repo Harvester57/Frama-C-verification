@@ -7,11 +7,11 @@ From CilClightBridge Require
   CilClightNormalize CilClightValidator ValidatorSoundness MultiTuIdExtern MultiTuLink
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast
   CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
-  CertifiedEvaMemSound CertifiedEvaChecker CertifiedEvaFlowChecker
+  CertifiedEvaMemSound CertifiedEvaAllocSound CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer CertifiedEvaRelTransferSound
   CertifiedEvaListPool CertifiedEvaListTransfer CertifiedEvaListSound
   CertifiedEvaListLoadSound CertifiedEvaListStoreSound CertifiedEvaListStoreMain
-  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound
+  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound CertifiedEvaAllocWitness
   CertifiedEvaLower CertifiedEvaLowerExprSound
   CertifiedEvaLowerWitnesses CertifiedEvaLowerStmtSound
   NegativeWitnesses CilClightBridgeApi.
@@ -235,6 +235,10 @@ Print Assumptions CertifiedEvaListStoreMain.dlist_transfer_store_sound.
 Print Assumptions CertifiedEvaRelCheckerSound.check_cfg_fixpoint_rel_inductive.
 Print Assumptions CertifiedEvaRelCheckerSound.check_cfg_fixpoint_rel_sound.
 Print Assumptions CertifiedEvaRelCheckerSound.check_cfg_module_rel_sound.
+
+(* CertifiedEvaAllocWitness (2 theorems) *)
+Print Assumptions CertifiedEvaAllocWitness.positive_witness_cialloc_checker_accepts.
+Print Assumptions CertifiedEvaAllocWitness.positive_witness_cialloc_body_reachable_and_safe.
 
 (* CertifiedEvaLower (25 theorems) *)
 Print Assumptions CertifiedEvaLower.z_in_list_b_iff.
