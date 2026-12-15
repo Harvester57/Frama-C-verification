@@ -1,0 +1,1479 @@
+{
+  "schema_version": 1,
+  "stage": "gauges-verified",
+  "group": "S2",
+  "digest_sha256": "7fa1888bd3f791bf4cb4f5d51e7b2ada3f772aa1e00cb002b30ef63cdac56b7e",
+  "reviewer_note": "Second reviewer: read the digest, the stage's Rocq files (GaugesTypes, GaugesApi, GaugesCexp and NegativeWitnesses in full or nearly, GaugesTransfer, GaugesBounds, GaugesLattice and GaugesCompCertBridge in targeted ranges), Extract.v, README.md, parts of diff/diff_probe.ml and diff/diff_report.json, IvalLattice.v:471-502 of ival-verified, and upstream gauges_domain.ml, addresses.ml, ival.ml, int_val.ml and int_interval.ml at 9cc2d1137356293066ac4a708266b283c1e7453f through git show. I did not see the first writer's reasoning and ran no Rocq or Docker; behaviour comparisons are traced by hand.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "git show of the file at the pinned commit gives 1282 lines. Bounds is 40-258, MV 271-302 and MC 308-346, inc to leave_loop 547-751, Gauge 778-851 with translate_exp 979-1053, store_gauge 1057-1079 and assign 1081-1091, module D 1095-1274.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:40-258",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:271-346",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:547-751",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:778-1091",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1095-1274"
+      ]
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:1-2 names src/plugins/eva/domains/gauges/gauges_domain.ml of Frama-C 34.0~beta; at the commit the file is plugins/eva/src/domains/gauges/gauges_domain.ml. 632-634 hold the | 1 -> branch, 1057-1075 store_gauge with its assert at 1071, 549 and 741 the assert false of inc and leave_loop, 743 the identifier assert. The other WITNESS ranges (992-993, 1011-1014, 1031-1051, 964-977, 913-921, 82-91, 115-120, 670, 674, 694, 1272) also hold the code their entries describe.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:1-2",
+        "gauges-verified/rocq/NegativeWitnesses.v:40-49",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:632-634",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1057-1075",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:547-549",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:739-743"
+      ]
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:81-85 is a record of two option Z, the comment at 81 reading None as minus infinity below and plus infinity above; upstream 41-43 is Pair(Option(Z))(Option(Z)) with the same comments.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:81-88",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:40-43"
+      ]
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "Upstream 265-270: missing bases are Top, a value is an integer or a pointer to a single base; 273 MV is Hptmap.Make(Base)(Cvalue.V). GaugesTypes.v:304-321: gval is one base_id and one IvalSpec.itv, gv_of_int uses base_null. The model also keeps no small integer sets (README.md:76).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:265-273",
+        "gauges-verified/rocq/GaugesTypes.v:304-321",
+        "gauges-verified/README.md:76"
+      ]
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:31-32 alias base_id and base_null to CvalTypes, 38-40 alias amap to the ptree of HptmapVerified, 309 types gv_itv as IvalSpec.itv; the definitions are in the sibling stages.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:31-32",
+        "gauges-verified/rocq/GaugesTypes.v:38-40",
+        "gauges-verified/rocq/GaugesTypes.v:309"
+      ]
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:409-411; upstream 418 is the record { nb: Bounds.t; coeffs: MC.t } and 466-467 the variant PreciseIteration of int | MultipleIterations of multiple_iterations.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:405-411",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:418",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:466-467"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:413-417 (comment: innermost first), loop_id := Z at 27; upstream 514-516 pairs MV with a list of (Cil_datatype.Stmt, IterationInfo).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:27",
+        "gauges-verified/rocq/GaugesTypes.v:413-417",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:514-516"
+      ]
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:453-457 with the comment on the order and the zero tail; upstream 780, and Gauge.map2 at 789-792 treats a missing tail as zero.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:453-457",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:780",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:789-792"
+      ]
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:79-104: GELeaf, GEVar, GECast, GENeg and GEBin over five gbinop (GPlusA, GMinusA, GMult, GPlusPI, GMinusPI), each node with a gtyp and an option gval read at 88-91 as the value of the node. aux_gauge (987-1019) raises Untranslatable on constants, BNot/LNot and the other operators, which the leaf stands for; the glue builds api_exp_leaf there (diff_probe.ml:1611-1625).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:79-104",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:987-1019",
+        "gauges-verified/diff/diff_probe.ml:1607-1625"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:48-57: gconfig holds the two overflow flags and cfg_ptr_bits, default (true, false, 64). Upstream 1036-1038 reads Kernel.SignedOverflow and Kernel.UnsignedOverflow; the pointer width is not read there as an option but comes from classify_as_scalar (TSPtr ir, 1033-1035), as the Rocq comment at 48 says (two kernel options and the pointer width).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:48-57",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1031-1039"
+      ]
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:848-858 gdest is GDVar, GDBases or GDTop, built by the caller; tracked_variable (755-762) and loc_to_base (946-962) have no counterpart in the model, and the glue computes the destination itself (diff_probe.ml:1700-1707).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:848-858",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:755-762",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:946-962",
+        "gauges-verified/diff/diff_probe.ml:1700-1707"
+      ]
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "Upstream 30 sets IntraproceduralNonReferenced; start_call (1200-1208) starts from G.empty in both intraprocedural modes and from the caller's state in FullInterprocedural. g_start_call_hc binds into g_empty (GaugesTransfer.v:1465-1471). The mode also enters tracked_variable (757-761), left to the caller.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:30",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1200-1208",
+        "gauges-verified/rocq/GaugesTransfer.v:1465-1471"
+      ]
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "A search of GaugesApi.v finds no extract_expr, finalize_call, start_recursive_call or relate. Upstream 1187-1194, 1196-1198, 1238-1239 (Cvalue.V.top with Alarmset.all) and 1257-1260. The glue supplies extract_expr (top) and finalize_call (pre) itself (diff_probe.ml:1761, 1812).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1187-1198",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1238-1239",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1257-1260",
+        "gauges-verified/diff/diff_probe.ml:1761",
+        "gauges-verified/diff/diff_probe.ml:1812"
+      ]
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:374-381 has six fields (gh_mv_intern, gh_mv_fast_eq, gh_gv_fast_eq, gh_mc_intern, gh_mc_fast_eq, gh_gb_fast_eq); 391-394 the default with identity and constant false. Upstream 38 builds Hptmap_sig.PersistentCache names used by the MV and MC operations (for example 283, 288).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:374-394",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:38",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:282-288"
+      ]
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:35-39 are identities and 32-34 cite HptTree.wf_ptree_canonical. The file header at GaugesCexp.v:8-9 still describes canon_amap and canon_gstate as first-binding-wins deduplication with sorted keys, which no longer matches the definitions.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:32-39",
+        "gauges-verified/rocq/GaugesCexp.v:8-9"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:69-71; diff_probe.ml:1647 declares gc_state = GTop | GS of GC.gstate and 1683-1685 count the case and return GTop.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:69-71",
+        "gauges-verified/diff/diff_probe.ml:1647",
+        "gauges-verified/diff/diff_probe.ml:1683-1685"
+      ]
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:314-316 (comment: (0, z) is the integer z) and 466-471 (gc_env, gc_lams innermost first).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:314-316",
+        "gauges-verified/rocq/GaugesTypes.v:466-471"
+      ]
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:87-88; bound_le and bound_ge are IvalSpec definitions.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:87-88"
+      ]
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:318-319.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:318-319"
+      ]
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:478-481 and the comment at 473-477, which says it is not d = k * lam for one k.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:473-481"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:483-484; nb_of at 440-444 gives gb_singleton n for PreciseIteration n.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:440-444",
+        "gauges-verified/rocq/GaugesTypes.v:483-484"
+      ]
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:489-494: lams and ds are consumed together, the coefficient is hd gb_zero cs, [] [] is True whatever cs still holds, and unequal lengths are False.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:488-494"
+      ]
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:496-500.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:496-500"
+      ]
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:502-503; Forall2 forces equal lengths (used as gamma_loops_length at NegativeWitnesses.v:258).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:502-503",
+        "gauges-verified/rocq/NegativeWitnesses.v:258"
+      ]
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:505-511; coeff_of (430-438) is gb_zero for PreciseIteration and for a base without binding.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:429-447",
+        "gauges-verified/rocq/GaugesTypes.v:505-511"
+      ]
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:509-511 quantifies over bound bases only; upstream 267 holds the quoted comment.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:509-511",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:267"
+      ]
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:480-481 give True on an infinite end; GaugesTransfer.v:186 and 202 give True for GTOther; 235 gives True for GELeaf, which is then constrained by gt_oracle_ok (233) only; 901 gives True for GDTop.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:480-481",
+        "gauges-verified/rocq/GaugesTransfer.v:186",
+        "gauges-verified/rocq/GaugesTransfer.v:202",
+        "gauges-verified/rocq/GaugesTransfer.v:233-235",
+        "gauges-verified/rocq/GaugesTransfer.v:901"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "gstate (GaugesTypes.v:413-417) has no bottom; gb_narrow returns None (156-157), g_backward_loop GBBottom (GaugesTransfer.v:1137-1140), g_assume None (1390-1395, comment: None is bottom); upstream 1150 maps Some Bottom to Bottom.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:156-157",
+        "gauges-verified/rocq/GaugesTransfer.v:1137-1140",
+        "gauges-verified/rocq/GaugesTransfer.v:1384-1395",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1150"
+      ]
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:577 and 919-924; NegativeWitnesses.v:254-255 (a state with a loop and a concrete state in it imply that g_empty does not contain that concrete state); upstream 1272-1273.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:577",
+        "gauges-verified/rocq/GaugesTypes.v:919-924",
+        "gauges-verified/rocq/NegativeWitnesses.v:254-255",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1272-1273"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:580-587; upstream 521-526; GaugesCexp.v:79-83 maps GSTop to True.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:579-587",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:521-526",
+        "gauges-verified/rocq/GaugesCexp.v:79-83"
+      ]
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:232-246. A cast node has no ideal result: gt_cast_result relates the operand's value to the node's value directly (238); negation and binary nodes go through gt_neg_ideal or gt_binop_ideal and then gt_arith_result (240-245). The claim reads correctly when taken operator by operator.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:232-246"
+      ]
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:175-187 and the comment at 165-174.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:165-187"
+      ]
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:192-203: a NULL-based value is wrapped by z_cast; a non-NULL value cast to GTInt bits is kept when cfg_ptr_bits <= bits, otherwise only fst c = base_null is required (197); a cast to GTPtr wraps an absolute address.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:189-203"
+      ]
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:208-218: every ideal is an implication whose premise needs NULL-based operands (or a NULL-based second operand for MinusA and the PI operators); otherwise ci is free. Pointer minus pointer is also free.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:205-218"
+      ]
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:896-902.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:895-902"
+      ]
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:90-94 (wf_gb), 97-102 (wf_nb: a None lower end is False, a finite one is >= 0), 312 (wf_gv).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:90-102",
+        "gauges-verified/rocq/GaugesTypes.v:312"
+      ]
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:419-427 and am_wf at 74-75.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:74-75",
+        "gauges-verified/rocq/GaugesTypes.v:419-427"
+      ]
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "GaugesLattice.v:1493-1495 comment; GaugesCexp.v:73-77.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:1493-1495",
+        "gauges-verified/rocq/GaugesCexp.v:73-77"
+      ]
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:459-460; GaugesTransfer.v:59 (cfg_wf) and the gexp_wf clauses at 124-145, including the GENeg operand-type clause.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:459-460",
+        "gauges-verified/rocq/GaugesTransfer.v:59-66",
+        "gauges-verified/rocq/GaugesTransfer.v:124-145"
+      ]
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "Extract.v:150-169 audit the wf lemmas of enter_loop, inc, leave_loop, kill_bases, join, narrow, widen (and g_widen_gen_wf), 199-220 those of translate_exp, kill_list, assign, eval_var, bind_arg(s), start_call, and 106-118 those of extract/eval/store gauge, kill_base, kill_pset and top. The list leaves out that g_backward_loop_sound and g_assume_sound (Extract.v:210-211) also conclude wf_gstate of their result, which C49 and C50 state, and canon_gstate_wf (273).",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:106-118",
+        "gauges-verified/rocq/Extract.v:150-169",
+        "gauges-verified/rocq/Extract.v:199-220",
+        "gauges-verified/rocq/Extract.v:210-211"
+      ]
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:603-615: inc, leave_loop, join and widen (premise on s1), narrow (on s1), kill_bases keep NoDup; assign and assume keep loop_ids equal; GaugesLattice.v:1510-1512 needs ~ In l.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:603-615",
+        "gauges-verified/rocq/GaugesLattice.v:1510-1512"
+      ]
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:411-413, 439-441, 464-466, 544-549, 562-569 and 655-660 conclude wf_gstate_ext. For the checked join, widen, narrow, kill_bases, start_call and top_preserve_loops, Extract.v:272-296 audits only soundness or hc equations, none concluding wf_gstate_ext.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:411-413",
+        "gauges-verified/rocq/GaugesCexp.v:439-441",
+        "gauges-verified/rocq/GaugesCexp.v:464-466",
+        "gauges-verified/rocq/GaugesCexp.v:544-549",
+        "gauges-verified/rocq/GaugesCexp.v:562-569",
+        "gauges-verified/rocq/GaugesCexp.v:655-660",
+        "gauges-verified/rocq/Extract.v:272-296"
+      ]
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:19, 72, 96-97 and 121-126 are plain constructors; Extract.v:241-269 audits no statement about them.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:19",
+        "gauges-verified/rocq/GaugesApi.v:72",
+        "gauges-verified/rocq/GaugesApi.v:96-97",
+        "gauges-verified/rocq/GaugesApi.v:121-126",
+        "gauges-verified/rocq/Extract.v:241-269"
+      ]
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:230-233; Extract.v:241.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:230-233",
+        "gauges-verified/rocq/Extract.v:241"
+      ]
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:235-245.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:235-245"
+      ]
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:247-257; the premises also include wf_gstate s and gamma_gstate s cs.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:247-257"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:259-268.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:259-268"
+      ]
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:270-278; GaugesTransfer.v:1098-1100, g_eval_var is None exactly when g_extract_gauge is, with the comment that None is Cvalue.V.top.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:270-278",
+        "gauges-verified/rocq/GaugesTransfer.v:1098-1100"
+      ]
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:280-288.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:280-288"
+      ]
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:290-296; GaugesTransfer.v:1397-1400.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:290-296",
+        "gauges-verified/rocq/GaugesTransfer.v:1397-1400"
+      ]
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:298-306.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:298-306"
+      ]
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:341-349.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:341-349"
+      ]
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:351-359.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:351-359"
+      ]
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:361-369.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:361-369"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:371-381. No audited statement says when the result is Some (see F5).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:371-381"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:383-388.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:383-388"
+      ]
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:390-400.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:390-400"
+      ]
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:402-409; GaugesLattice.v:340 defines g_narrow s1 s2 := s1. The premise gamma_gstate s2 cs is unused: the proof of g_narrow_sound discards it (GaugesLattice.v:1132-1136).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:402-409",
+        "gauges-verified/rocq/GaugesLattice.v:340",
+        "gauges-verified/rocq/GaugesLattice.v:1132-1136"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:411-420.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:411-420"
+      ]
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:424-440; the instance is cex_s1, cex_s2 of GaugesLattice.v:1359-1477.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:424-440",
+        "gauges-verified/rocq/GaugesLattice.v:1453-1477"
+      ]
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:485-494; the boolean, true on re-entry (GaugesCexp.v:140-141), is in no conclusion.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:485-494",
+        "gauges-verified/rocq/GaugesCexp.v:132-144"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:496-505. On an empty stack or another innermost identifier the result is GSTop (GaugesCexp.v:90-94, 155-160), where the conclusion holds because GSTop concretises to every state (F8).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:496-505",
+        "gauges-verified/rocq/GaugesCexp.v:155-160"
+      ]
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:507-515.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:507-515"
+      ]
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:517-525.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:517-525"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:587-597.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:587-597"
+      ]
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:599-619.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:599-619"
+      ]
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:621-645; a failed g_inc or g_leave_loop gives GSTop, on which the conclusion holds trivially (F8).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:621-645",
+        "gauges-verified/rocq/GaugesCexp.v:146-160"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:647-655.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:647-655"
+      ]
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:657-669.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:657-669"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "Extract.v:25-64 audits the gb_* sound and wf lemmas; GaugesBounds.v:90-136, 184-185, 275-292 and 362-378 state membership of the concrete result.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:25-64",
+        "gauges-verified/rocq/GaugesBounds.v:90-136",
+        "gauges-verified/rocq/GaugesBounds.v:184-185",
+        "gauges-verified/rocq/GaugesBounds.v:275-292",
+        "gauges-verified/rocq/GaugesBounds.v:362-378"
+      ]
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:66, 79-80 and 230-232.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:66",
+        "gauges-verified/rocq/GaugesBounds.v:79-80",
+        "gauges-verified/rocq/GaugesBounds.v:230-232"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:410-412; gb_delta_not_pointwise (440) shows the pointwise reading fails.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:410-412",
+        "gauges-verified/rocq/GaugesBounds.v:440"
+      ]
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:450-451 and 463-464, any threshold; Extract.v:68-70.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:450-451",
+        "gauges-verified/rocq/GaugesBounds.v:463-464",
+        "gauges-verified/rocq/Extract.v:68-70"
+      ]
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:716-718.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:716-718"
+      ]
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:757-851; Extract.v:83-93.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:757-851",
+        "gauges-verified/rocq/Extract.v:83-93"
+      ]
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:967-1117; Extract.v:94-105; gauge_mul_sound concludes the integer product.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:967-1117",
+        "gauges-verified/rocq/Extract.v:94-105"
+      ]
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:1193-1195 and 1239-1242.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:1193-1195",
+        "gauges-verified/rocq/GaugesBounds.v:1239-1242"
+      ]
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "GaugesBounds.v:1371-1374, 1459-1462 and 1524-1525.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:1371-1374",
+        "gauges-verified/rocq/GaugesBounds.v:1459-1462",
+        "gauges-verified/rocq/GaugesBounds.v:1524-1525"
+      ]
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:1502-1513 and 1518-1529 (the None case needs am_find b = None).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:1502-1529"
+      ]
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:59-63, proved by reflexivity since canon_gstate is the identity.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:59-63"
+      ]
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:477-528 and 562-569; Extract.v:281-287.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:477-528",
+        "gauges-verified/rocq/GaugesCexp.v:562-569",
+        "gauges-verified/rocq/Extract.v:281-287"
+      ]
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "Extract.v:293-295; GaugesCexp.v:644-646 and 680-683 are equations between variants; 165-175 filter base_null.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:293-295",
+        "gauges-verified/rocq/GaugesCexp.v:644-646",
+        "gauges-verified/rocq/GaugesCexp.v:680-683",
+        "gauges-verified/rocq/GaugesCexp.v:165-175"
+      ]
+    },
+    {
+      "id": "C83",
+      "verdict": "imprecise",
+      "note": "The premise holds: a search of Extract.v for classify, div_towards, of_itv and eqb finds only the extraction list. The conclusion that the five operations have no statement does not hold for three of them: proved lemmas outside the audit list state their results, gb_classify_sign_spec and gb_classify_sign_zero for the sign classification, div_towards_minus_infty_pos/_neg and div_towards_plus_infty_pos/_neg for the rounding of both divisions, and gv_eqb_eq, gv_eqb_refl and gv_eqb_iff (gv_eqb is true exactly on equal values). gv_of_itv has no lemma (F9, F10).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:491-516",
+        "gauges-verified/rocq/GaugesBounds.v:518-565",
+        "gauges-verified/rocq/GaugesBounds.v:1572-1593",
+        "gauges-verified/rocq/Extract.v:25-146"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:179-208; Extract.v:221-225; GaugesTransfer.v:1771-1772. The refutations of the upstream translation and assignment are NegativeWitnesses.v:365-411, 444-458 and 499-509; api_fits_in_type has no soundness statement of its own; the unaudited lemmas gt_fits_check_null and gt_fits_check_nonnull (GaugesTransfer.v:551-571) state what a Some answer of the check implies.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:179-208",
+        "gauges-verified/rocq/Extract.v:221-225",
+        "gauges-verified/rocq/GaugesTransfer.v:1771-1772"
+      ]
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "Extract.v:272-296 names none of them; GaugesCexp.v:85-86, 125-130, 192-202 and 222-225.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:272-296",
+        "gauges-verified/rocq/GaugesCexp.v:85-86",
+        "gauges-verified/rocq/GaugesCexp.v:125-130",
+        "gauges-verified/rocq/GaugesCexp.v:192-225"
+      ]
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "The cited GaugesApi.v ranges are definitions; Extract.v:241-269 names none of them.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:19-23",
+        "gauges-verified/rocq/GaugesApi.v:72-76",
+        "gauges-verified/rocq/GaugesApi.v:96-101",
+        "gauges-verified/rocq/GaugesApi.v:119-140",
+        "gauges-verified/rocq/GaugesApi.v:156-177",
+        "gauges-verified/rocq/GaugesApi.v:197-201",
+        "gauges-verified/rocq/GaugesApi.v:531-550"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:121-128 convert with am_of_list and am_to_list; no audited statement relates them to the list.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:121-128",
+        "gauges-verified/rocq/Extract.v:241-296"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:280-296; NegativeWitnesses.v:585-600 refutes the statement without NoDup for backward_loop; g_assume calls g_backward_loop (GaugesTransfer.v:1390-1395).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:280-296",
+        "gauges-verified/rocq/NegativeWitnesses.v:585-600",
+        "gauges-verified/rocq/GaugesTransfer.v:1390-1395"
+      ]
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "The premises are as stated and None comes from the cases named (GaugesLattice.v:62-87, 185-201). Read as in C48, no statement concludes anything on concrete states for a None answer. When None occurs is partly stated: audited theorems say that g_inc is not None on a non-empty stack and g_leave_loop l is not None when l is the innermost identifier (NegativeWitnesses.v:758-774), and that join and widen are None when the identifier lists differ (282-284); the converse for join and widen is missing (F5).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:62-87",
+        "gauges-verified/rocq/GaugesLattice.v:185-201",
+        "gauges-verified/rocq/NegativeWitnesses.v:282-284",
+        "gauges-verified/rocq/NegativeWitnesses.v:758-774",
+        "gauges-verified/rocq/Extract.v:384",
+        "gauges-verified/rocq/Extract.v:411-412"
+      ]
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:88-91 and 220-233.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:88-91",
+        "gauges-verified/rocq/GaugesTransfer.v:220-233"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:19-33 (comment) and 165-203 (definitions); only the CompCert bridge relates them to an evaluator, on its fragment.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:19-33",
+        "gauges-verified/rocq/GaugesTransfer.v:165-203"
+      ]
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:130-145; upstream 999-1000 checks Gauge.neg against e.typ, the operand; GaugesCexp.v:253-255.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:130-145",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:999-1000",
+        "gauges-verified/rocq/GaugesCexp.v:253-255"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:383-389; every _hc statement of GaugesApi.v:587-669 takes wf_gauges_hc_hooks h.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:383-389",
+        "gauges-verified/rocq/GaugesApi.v:587-669"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "GaugesCompCertBridge.v:1199-1206 (also wf_gstate s and bridge_gamma); header 11-15 and 37-40.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCompCertBridge.v:1199-1206",
+        "gauges-verified/rocq/GaugesCompCertBridge.v:11-15",
+        "gauges-verified/rocq/GaugesCompCertBridge.v:37-40"
+      ]
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:130-298 follows upstream 64-256 case by case (delta, narrow with None for Bottom, mul with mul_inf, widen with threshold, classify_sign, div_towards_*, backward_nb).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:130-298",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:64-256"
+      ]
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "GaugesLattice.v:122-135 and 232-292; upstream 442-462 widens nb with Bounds.widen and no threshold, forces a None lower end to Some 0, widens coeffs with MC.widen; nb_widen uses gb_widen None (GaugesLattice.v:274-281); upstream 496-508.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:122-135",
+        "gauges-verified/rocq/GaugesLattice.v:232-292",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:442-462",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:496-508"
+      ]
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "GaugesLattice.v:57-224 and 310-324 against upstream 547-751, including the reset of joined_iter in the equal-count case (upstream 629-631, model 163) and the go-to-top branch (upstream 641-642, model 172).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:57-224",
+        "gauges-verified/rocq/GaugesLattice.v:310-324",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:547-751"
+      ]
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:336-368 against upstream 979-1053: gt_fallback at every node is aux, GENeg checks the operand's type as at 1000, the cast passes is_cast true as at 993, strict selects the extraction and the pointer guards.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:336-368",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:979-1053"
+      ]
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:40 and 131-154; GaugesLattice.v:164-168 binds (remove n2 of ct2, remove n2+1 of ct1) as (ct1, ct2) for the upstream variant, as upstream 633 does.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:40",
+        "gauges-verified/rocq/NegativeWitnesses.v:131-154",
+        "gauges-verified/rocq/GaugesLattice.v:164-168",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:632-634"
+      ]
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "Upstream 670 (join returns empty on MessyJoin) and 672-674 (List.for_all2); widen calling join_iterations without a handler is at 694, outside the cited range but cited at NegativeWitnesses.v:200-207; NegativeWitnesses.v:214-218 and 264.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:670-674",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:694",
+        "gauges-verified/rocq/NegativeWitnesses.v:200-218",
+        "gauges-verified/rocq/NegativeWitnesses.v:264"
+      ]
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:42 and 365-411; GaugesTransfer.v:306-315; upstream 1043-1050 returns g for every non-NULL base.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:42",
+        "gauges-verified/rocq/NegativeWitnesses.v:365-411",
+        "gauges-verified/rocq/GaugesTransfer.v:306-315",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1043-1050"
+      ]
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:43 and 444-458; GaugesTransfer.v:297-304; upstream 1035-1039.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:43",
+        "gauges-verified/rocq/NegativeWitnesses.v:444-458",
+        "gauges-verified/rocq/GaugesTransfer.v:297-304",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1035-1039"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:44; GaugesTransfer.v:265-282; GaugesTypes.v:589-596; upstream 964-977, Not_found -> [] at 974.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:44",
+        "gauges-verified/rocq/GaugesTransfer.v:265-282",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:964-977"
+      ]
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:45-49 and 14-18.",
+      "evidence": [
+        "gauges-verified/rocq/NegativeWitnesses.v:14-18",
+        "gauges-verified/rocq/NegativeWitnesses.v:45-49"
+      ]
+    },
+    {
+      "id": "C105",
+      "verdict": "imprecise",
+      "note": "The comment (GaugesTransfer.v:1187-1190) and code (1191-1208) are as stated, and the upstream raise holds when gather finds exactly one loop: sub_pointwise_map of values with no common base is Ival.bottom (addresses.ml:117-128) and Bounds.from_ival is Ival.min_and_max (166), which raises Error_Bottom on Bottom (ival.ml:251-252); with zero or several loops upstream answers None first (927-929). g_replace_nb is as stated. But the base mismatch is not recorded in a comment only: diff_report.json lists it as the rejected candidate cand_backward_loop_other_base and README.md:159 names it.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:1187-1208",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:166",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:926-931",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:117-128",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:251-252",
+        "gauges-verified/diff/diff_report.json:1",
+        "gauges-verified/README.md:159"
+      ]
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:645-657; upstream 764-774 and D.kill 1126-1134 (Base.to_varinfo, then remove_variables 1118-1120). An untracked base is never bound in an upstream state, so removing it changes nothing on states built from tracked variables; no differing input found.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:645-657",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:764-774",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1118-1134"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:329-336; GaugesTransfer.v:88-91; GaugesCexp.v:222-225; upstream sanitize_v 832-837 rejects a non-integer Ival, a base of variable validity and a value without a single base.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:329-336",
+        "gauges-verified/rocq/GaugesTransfer.v:88-91",
+        "gauges-verified/rocq/GaugesCexp.v:222-225",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:823-837"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:132-144 (comment and code); upstream 736-737.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:132-144",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:736-737"
+      ]
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:1384-1395 (comment); upstream 1136-1156.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:1384-1395",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1136-1156"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:599-607; upstream 876-891 (assert false at 879, assert zero at 882). The results differ on such inputs, which translation never builds (F2).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:599-607",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:876-891"
+      ]
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:615-616 answers Some [] whatever cs holds; upstream 1063 (F2).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:612-629",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1060-1067"
+      ]
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "GaugesLattice.v:284-304; upstream 702-711 (asserts at 705, 707, 710). In both, widen_l receives the stack that join_iterations built from the same s1: same length and identifiers, and no MultipleIterations of l1 turned into PreciseIteration (upstream 615-658, GaugesLattice.v:155-201). g_widen never reaches the three cases and widen_l is not exported; no differing input of an exported operation found.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:284-304",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:702-711",
+        "gauges-verified/rocq/GaugesLattice.v:155-201"
+      ]
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "GaugesLattice.v:80, 191, 299; upstream 616, 720, 917 use ==. A statement is one object with one sid and the glue passes stmt.sid (diff_probe.ml:1828-1832); no differing input found.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:80",
+        "gauges-verified/rocq/GaugesLattice.v:191",
+        "gauges-verified/rocq/GaugesLattice.v:299",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:616",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:720",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:917"
+      ]
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "GaugesTypes.v:121-122 and 410; upstream 55-56 and 554 (i+1 on int). The results differ only past the range of an OCaml int.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:121-122",
+        "gauges-verified/rocq/GaugesTypes.v:410",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:55-56",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:554"
+      ]
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "The three facts hold (upstream 282-285, GaugesBounds.v:1729-1735 and 1791-1793, GaugesLattice.v:321, 331-334). The base mismatch does not reach gv_widen from g_widen: ctj comes from the joined coefficient maps, which keep a key only when the bases agree (upstream 585-597), so MV.widen ct1 ctj sees equal bases. The empty hint list matches upstream for NULL-based values, since Addresses.widen passes no size and no hint for the NULL base and Int_interval.widen then has no threshold; it differs for other bases, where upstream passes the validity thresholds 0 and the last byte of the block. A further difference is not named: Ival.widen and Int_val.widen return the second argument when the first has at most one element, which IvalLattice.widen does not do. Inputs for both are in F1.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:282-285",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:585-597",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:308-334",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:286-287",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:365-366",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:318-330",
+        "ival-verified/rocq/IvalLattice.v:471-502"
+      ]
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "Upstream 1169-1170 applies update valuation (1161-1163, assume_exp 1136-1156) before G.assign; GaugesTransfer.v:866-883 is G.assign only (F3).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1161-1170",
+        "gauges-verified/rocq/GaugesTransfer.v:866-883"
+      ]
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "Upstream to_val (1176-1182) raises Unassignable, D.assign kills the location (1184-1185), aux reads to_v only after Untranslatable (1025-1027); GaugesTransfer.v:258-263 and 339-358 (F4).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1176-1185",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1025-1027",
+        "gauges-verified/rocq/GaugesTransfer.v:258-263",
+        "gauges-verified/rocq/GaugesTransfer.v:339-358"
+      ]
+    },
+    {
+      "id": "C118",
+      "verdict": "imprecise",
+      "note": "The description of both sides holds: upstream aux_arg (1213-1227) checks tracked_variable (1216), the initialised and not-escaping flags of a Copy argument (1220-1223; an Assign value carries no flags) and Gauge.ct, that is sanitize_v (847-849); g_bind_arg_hc stores any Some v and gauges_start_call_checked adds no check (GaugesCexp.v:215-217). But 'not recorded' overstates: the comment at GaugesTransfer.v:1441-1443 records that Some v stands for a tracked formal whose value is representable and None for the other cases, which leaves the selection to the caller; the initialisation and escaping tests are not named there, and the diff glue performs them together with the tracked test (diff_probe.ml:1798-1810). No behaviour difference of the model under that convention was found.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1213-1227",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:847-849",
+        "gauges-verified/rocq/GaugesTransfer.v:1441-1453",
+        "gauges-verified/diff/diff_probe.ml:1798-1810",
+        "gauges-verified/rocq/GaugesCexp.v:215-217"
+      ]
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "GaugesCexp.v:125-130; upstream 734.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:125-130",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:734"
+      ]
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "GaugesLattice.v:1510-1512; NegativeWitnesses.v:570-574; README.md:106.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesLattice.v:1510-1512",
+        "gauges-verified/rocq/NegativeWitnesses.v:570-574",
+        "gauges-verified/README.md:106"
+      ]
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "GaugesTransfer.v:220-246 and 895-902 are premises of the statements; GaugesTypes.v:645 leaves the tracked test to the caller.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:220-246",
+        "gauges-verified/rocq/GaugesTransfer.v:895-902",
+        "gauges-verified/rocq/GaugesTypes.v:645"
+      ]
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:599-632 conclude without wf_gstate_ext, as do gauges_join_checked_sound and gauges_widen_checked_sound (GaugesCexp.v:489-517); Extract.v:160, 166, 187, 190 audit the ingredients on g_join and g_widen (F7).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:599-632",
+        "gauges-verified/rocq/GaugesCexp.v:489-517",
+        "gauges-verified/rocq/Extract.v:160",
+        "gauges-verified/rocq/Extract.v:166",
+        "gauges-verified/rocq/Extract.v:187",
+        "gauges-verified/rocq/Extract.v:190"
+      ]
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "Extract.v:68-70 and 166-171; README.md:102 claims no convergence of widening.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:68-70",
+        "gauges-verified/rocq/Extract.v:166-171",
+        "gauges-verified/README.md:102"
+      ]
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:383-388; GaugesBounds.v:1910-1913 and 2211-2214 go from true to pointwise inclusion only; NegativeWitnesses.v:305-306. The list also omits the equations g_is_included_hc_eq and gauges_is_included_checked_hc_eq (Extract.v:195, 288) and bridge_is_included_sound (340), none of which says anything about false. GaugesApi.v:280-288 states soundness of backward_loop only.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:383-388",
+        "gauges-verified/rocq/GaugesBounds.v:1910-1913",
+        "gauges-verified/rocq/GaugesBounds.v:2211-2214",
+        "gauges-verified/rocq/NegativeWitnesses.v:305-306",
+        "gauges-verified/rocq/Extract.v:195",
+        "gauges-verified/rocq/Extract.v:288"
+      ]
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "Extract.v:2, 426-446, 448-487, 504, 525, 535, 541.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:2",
+        "gauges-verified/rocq/Extract.v:426-446",
+        "gauges-verified/rocq/Extract.v:448-487",
+        "gauges-verified/rocq/Extract.v:504",
+        "gauges-verified/rocq/Extract.v:525",
+        "gauges-verified/rocq/Extract.v:535",
+        "gauges-verified/rocq/Extract.v:541"
+      ]
+    },
+    {
+      "id": "C126",
+      "verdict": "upheld",
+      "note": "Extract.v:564 opens the extraction, 565-689 list 125 GaugesApi names from api_gb_make to api_gauges_assign_cexp_hc (counted).",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:563-689"
+      ]
+    },
+    {
+      "id": "C127",
+      "verdict": "upheld",
+      "note": "diff_probe.ml:1683-1685 and 1828-1832.",
+      "evidence": [
+        "gauges-verified/diff/diff_probe.ml:1683-1685",
+        "gauges-verified/diff/diff_probe.ml:1828-1832"
+      ]
+    },
+    {
+      "id": "C128",
+      "verdict": "upheld",
+      "note": "GaugesApi.v:485-494 and 543-545; GaugesBounds.v:270-288 state wf and membership only; Extract.v:48-51.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:485-494",
+        "gauges-verified/rocq/GaugesApi.v:543-545",
+        "gauges-verified/rocq/GaugesBounds.v:270-288",
+        "gauges-verified/rocq/Extract.v:48-51"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "MV.widen differs from upstream on singleton constant parts and on pointer values. g_widen and g_widen_upstream widen constant parts with gv_widen_idem, which calls IvalLattice.widen with an empty hint list; IvalLattice.widen tests only itv_eqb. Upstream MV.widen calls Cvalue.V.widen, that is Addresses.widen, which calls Ival.widen per base: Ival.widen and Int_val.widen return the second argument when the first has at most one element, and for a base other than NULL Addresses.widen passes the thresholds 0 and the last byte offset of the base's validity. Input: g_widen 7 s1 s2 with s1 = values {1 -> (base 0, [0..0])}, loops [(7, MultipleIterations [0..1] {})] and s2 = values {1 -> (base 0, [0..10])}, loops [(7, MultipleIterations [0..2] {})]; joined_iter is false and ctj binds 1 to [0..10]. The model widens [0..0] against [0..10] to [0..+oo]; upstream returns [0..10]. For a pointer into a 40-byte block widened from offsets [0..4] to [0..8], upstream stops at 39 and the model at +oo. Both model results contain the upstream ones (precision only). The input is reached here by a direct call of the exported operation; whether an Eva analysis produces it was not established. The comment at GaugesBounds.v:1728 presents gv_widen as Cvalue.V.widen on one base; the stage's Rocq files, README and diff report name neither difference (README.md:191 and 245 report points where the extracted domain is less precise than upstream, without a cause).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:1728-1735",
+        "gauges-verified/rocq/GaugesBounds.v:1791-1793",
+        "gauges-verified/rocq/GaugesLattice.v:310-334",
+        "gauges-verified/README.md:191",
+        "gauges-verified/README.md:245",
+        "ival-verified/rocq/IvalLattice.v:471-502",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:282-285",
+        "upstream:src/kernel/services/abstract_interp/addresses.ml:308-344",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:286-287",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:365-366",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:318-364"
+      ],
+      "claims": [
+        "C115"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "On the inputs where upstream eval_gauge and store_gauge fail an assertion, the model returns a result. g_eval_shift multiplies a coefficient facing PreciseIteration n by [n..n] and ignores coefficients beyond the loop stack, where eval_gauge asserts a zero coefficient (882) and is assert false on extra coefficients (879); g_store_coeffs_hc answers Some [] when the loops run out and drops the extra coefficients, where store_gauge is assert false (1063). Inputs: api_eval_gauge on loops [(7, PreciseIteration 3)] and gauge (gv_of_int 0, [[1..1]]) gives the value 3 while upstream fails the assertion of 882; api_store_gauge 1 (gv_of_int 0, [[1..1]]) on a state with no loop gives Some (1 bound to 0, no loop) while upstream fails at 1063. The gauges that translation builds have at most one coefficient per loop and zero facing PreciseIteration, so these inputs are reached by a direct call of the exported operations only. The concretisation ignores extra coefficients (disp_ok), so the store result is sound. README.md:79 lists g_store_gauge among the operations that return None on the source's assert paths and README.md:154 names the assertion of 1071 only; the path of 1063 returns Some, and the assertions of eval_gauge are not named in the stage's Rocq files, README or diff report.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTypes.v:599-607",
+        "gauges-verified/rocq/GaugesTypes.v:612-643",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:876-891",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1057-1067",
+        "gauges-verified/rocq/GaugesTypes.v:489-494",
+        "gauges-verified/README.md:79",
+        "gauges-verified/README.md:154"
+      ],
+      "claims": [
+        "C110",
+        "C111"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "Upstream D.assign first runs update valuation, which calls assume_exp on every lvalue the valuation marks Created or Reduced and can narrow a loop counter through backward_loop, then G.assign. g_assign models G.assign only and the diff glue's assign calls api_assign without api_assume. Input: loops [(7, MultipleIterations [0..+oo] {1 -> [1..1]})], base 1 bound to (base 0, [0..0]), and an assignment whose valuation marks the lvalue of base 1 Reduced with value [0..9]: upstream backward_loop narrows the counter of loop 7 to [0..9] (backward_nb of [1..1] and [0..9]) before storing the destination; the glue with api_assign keeps [0..+oo]. Precision only. The stage's Rocq files, README and diff report do not name the step; whether Eva builds such a valuation for an assignment was not checked by running it.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1136-1170",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:896-941",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:202-256",
+        "gauges-verified/rocq/GaugesTransfer.v:866-883",
+        "gauges-verified/diff/diff_probe.ml:1771-1780"
+      ],
+      "claims": [
+        "C116"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "fidelity",
+      "summary": "Upstream distinguishes two failures when a node is read: Untranslatable makes aux fall back to to_v of the node, and to_v raises Unassignable when the valuation has no value for the node or the value is uninitialised, escaping or bottom; Unassignable leaves translate_exp and G.assign, and D.assign kills the destination. In the model an oracle None makes the node's translation fail and the parent falls back to its own oracle; the diff glue maps an uninitialised, escaping or absent value to None. Input: x tracked, expression y + 1 with y untracked, the valuation giving y an uninitialised value and y + 1 an initialised value v: upstream kills x, the model stores the constant gauge of v for x. The model's result is the more precise one and is covered by gexp_sem; whether Eva builds such a valuation was not established. The stage's Rocq files, README and diff report do not name the Unassignable path.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1025-1027",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1176-1185",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1081-1091",
+        "gauges-verified/rocq/GaugesTransfer.v:258-263",
+        "gauges-verified/rocq/GaugesTransfer.v:339-358",
+        "gauges-verified/diff/diff_probe.ml:1596-1599",
+        "gauges-verified/diff/diff_probe.ml:1607-1613"
+      ],
+      "claims": [
+        "C117"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "spec_gap",
+      "summary": "No audited statement says when g_join or g_widen return Some: api_join_sound and api_widen_sound conclude only on Some s, and the only audited statement on the answer is that different identifier lists give None (fixed_messy_join_none_satisfies_spec). An operation that always returned None would satisfy both statements. fixed_messy_join_satisfies_spec, the fixed counterpart of the MessyJoin entry, is the same join_sound_spec g_join, conditional on Some, so on the differing stacks the entry is about it has nothing to prove. Reading join_iterations_gen_hc, None arises only from different identifiers or depths, but no theorem states the converse (results that are Some are stated for fixed instances only); for inc and leave_loop it is stated (fixed_empty_loop_stack_*_satisfies_spec).",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:371-400",
+        "gauges-verified/rocq/NegativeWitnesses.v:275-291",
+        "gauges-verified/rocq/NegativeWitnesses.v:170",
+        "gauges-verified/rocq/NegativeWitnesses.v:191",
+        "gauges-verified/rocq/NegativeWitnesses.v:758-774",
+        "gauges-verified/rocq/GaugesLattice.v:185-201",
+        "gauges-verified/rocq/GaugesLattice.v:1481",
+        "gauges-verified/rocq/Extract.v:384",
+        "gauges-verified/rocq/Extract.v:411-412"
+      ],
+      "claims": [
+        "C55",
+        "C57",
+        "C89"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "api_gauges_kill_bases_checked and its _hc variant, api_gauges_start_call_checked and its _hc variant, api_gauges_narrow_checked, api_gauges_top_preserve_loops, api_gauges_eval_var_checked and api_gauges_gv_make_checked have no audited statement on concrete values; for the kill and start_call variants only equations between the hooked and the default variant are audited. The checked kill removes base_null from the list before killing, so a statement in the form of api_kill_bases_sound would need base_null to be unbound in the state.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:272-296",
+        "gauges-verified/rocq/GaugesCexp.v:125-130",
+        "gauges-verified/rocq/GaugesCexp.v:165-178",
+        "gauges-verified/rocq/GaugesCexp.v:192-225",
+        "gauges-verified/rocq/GaugesCexp.v:644-646",
+        "gauges-verified/rocq/GaugesCexp.v:680-683"
+      ],
+      "claims": [
+        "C82",
+        "C85"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "spec_gap",
+      "summary": "No audited statement concludes wf_gstate_ext of the result of the checked join or widen (plain or hooked), narrow, kill_bases, start_call or top_preserve_loops, while the _hc statements of the next operation (inc, leave_loop, is_included, join, widen, kill_pset, assign_cexp) take wf_gstate_ext as a premise. The ingredients (g_join_wf, g_widen_wf, g_join_nodup, g_widen_nodup) are audited on the unchecked operations only, so a caller chaining the checked operations must derive it.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesApi.v:587-669",
+        "gauges-verified/rocq/GaugesCexp.v:489-517",
+        "gauges-verified/rocq/GaugesCexp.v:73-77",
+        "gauges-verified/rocq/Extract.v:160",
+        "gauges-verified/rocq/Extract.v:166",
+        "gauges-verified/rocq/Extract.v:187",
+        "gauges-verified/rocq/Extract.v:190",
+        "gauges-verified/rocq/Extract.v:272-296"
+      ],
+      "claims": [
+        "C42",
+        "C66",
+        "C122"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "limitation",
+      "summary": "The checked loop operations answer GSTop where the unchecked ones return None or where a loop is entered again (empty stack, another innermost identifier, re-entry), and GSTop concretises to every concrete state; their statements, called total, hold there because of that. The boolean returned by gauges_enter_loop_checked (true on re-entry) appears in no statement. The stage states the GSTop fallback in GaugesCexp.v's header and at the definition of gauges_enter_loop_checked.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesCexp.v:10-12",
+        "gauges-verified/rocq/GaugesCexp.v:79-94",
+        "gauges-verified/rocq/GaugesCexp.v:132-163",
+        "gauges-verified/rocq/GaugesApi.v:485-505",
+        "gauges-verified/rocq/GaugesApi.v:621-645"
+      ],
+      "claims": [
+        "C61",
+        "C62",
+        "C67",
+        "C81"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "spec_gap",
+      "summary": "Exported operations with no statement on their results in the stage's Rocq files: api_gv_of_itv, api_mc_cardinal, api_mc_to_list, and the conversions between lists and maps (am_of_list, am_to_list, GaugesTypes.v:64-72) used by api_iter_multiple, api_state_make and api_state_values (which binding wins on a repeated key is not stated). api_gb_classify_sign, the two rounding divisions and api_gv_eqb are constrained by proved lemmas that the audit list does not name, and api_fits_in_type by gt_fits_check_null and gt_fits_check_nonnull, which are likewise not audited.",
+      "evidence": [
+        "gauges-verified/rocq/Extract.v:25-146",
+        "gauges-verified/rocq/Extract.v:563-689",
+        "gauges-verified/rocq/GaugesApi.v:80",
+        "gauges-verified/rocq/GaugesApi.v:121-128",
+        "gauges-verified/rocq/GaugesApi.v:543-545",
+        "gauges-verified/rocq/GaugesTypes.v:64-72",
+        "gauges-verified/rocq/GaugesBounds.v:491-565",
+        "gauges-verified/rocq/GaugesBounds.v:1572-1593",
+        "gauges-verified/rocq/GaugesTransfer.v:551-571"
+      ],
+      "claims": [
+        "C83",
+        "C84",
+        "C86",
+        "C87",
+        "C128"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "digest_error",
+      "summary": "C83 concludes that api_gb_classify_sign, api_div_towards_minus_infty, api_div_towards_plus_infty and api_gv_eqb have no statement; proved lemmas state their results (gb_classify_sign_spec, gb_classify_sign_zero, the four div_towards lemmas, gv_eqb_iff), though none of them is in the audit list. Only api_gv_of_itv has none.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesBounds.v:491-516",
+        "gauges-verified/rocq/GaugesBounds.v:518-565",
+        "gauges-verified/rocq/GaugesBounds.v:1572-1593"
+      ],
+      "claims": [
+        "C83"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "digest_error",
+      "summary": "C105 says the base mismatch of backward_loop is recorded in a comment only; the diff report lists it as the rejected candidate cand_backward_loop_other_base and the README names it among the rejected candidates.",
+      "evidence": [
+        "gauges-verified/diff/diff_report.json:1",
+        "gauges-verified/README.md:159",
+        "gauges-verified/rocq/GaugesTransfer.v:1187-1190"
+      ],
+      "claims": [
+        "C105"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "digest_error",
+      "summary": "C118 calls the argument selection of D.start_call a candidate difference that is not recorded; the comment at GaugesTransfer.v:1441-1443 records that Some v stands for a tracked formal whose value is representable and None for the rest, which leaves the selection to the caller, and the diff glue makes the tracked, initialisation and escaping tests before calling the model. The comment does not name the initialisation and escaping tests.",
+      "evidence": [
+        "gauges-verified/rocq/GaugesTransfer.v:1441-1443",
+        "upstream:plugins/eva/src/domains/gauges/gauges_domain.ml:1213-1227",
+        "gauges-verified/diff/diff_probe.ml:1798-1810"
+      ],
+      "claims": [
+        "C118"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 128,
+    "by_verdict": {
+      "upheld": 125,
+      "refuted": 0,
+      "imprecise": 3,
+      "unverifiable": 0
+    },
+    "findings": 12,
+    "findings_by_kind": {
+      "spec_gap": 4,
+      "vacuity": 0,
+      "fidelity": 4,
+      "limitation": 1,
+      "digest_error": 3
+    }
+  }
+}
