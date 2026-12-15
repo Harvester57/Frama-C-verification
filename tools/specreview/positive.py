@@ -182,6 +182,25 @@ def source_digest(root: Path, stage: str) -> str:
     return mutate.digest_of(root, mutate.stage_files(root, stage))
 
 
+def build_siblings(root: Path, container: mutate.Container, timeout_seconds: int) -> tuple[int, str]:
+    """Build every module of the theories the stage depends on, not only those the stage reads: a pool
+    may import a module of a sibling stage (cvalue's pools use offsetmap's) that the stage never needs."""
+    targets = " ".join(
+        f"{sibling}/{Path(rel).stem}.vo"
+        for sibling in container.siblings
+        for rel in ledgerlib.tracked_files(root, f"{sibling}/rocq/*.v")
+        if Path(rel).name != "Extract.v"
+    )
+    if not targets:
+        return 0, ""
+    script = (
+        f"cd {mutate.WORKSPACE} && timeout --kill-after=10 {timeout_seconds} dune build -j {container.jobs} "
+        f"{targets} > /tmp/build-siblings.log 2>&1; code=$?; tail -c 3000 /tmp/build-siblings.log; exit $code"
+    )
+    done = container.exec(script, timeout=timeout_seconds + 120)
+    return done.returncode, mutate.text_of(done)
+
+
 def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
     rules = rules_of(root, stage_name)
     stage = mutate.Stage(root, stage_name, mutate.load_config(root))
@@ -207,6 +226,9 @@ def run(root: Path, stage_name: str, args: argparse.Namespace) -> int:
         if code != 0:
             raise SystemExit(f"the stage does not build in {container.name} (exit {code}):\n{log[-1500:]}")
         progress.say(f"stage built in {seconds} s")
+        code, log = build_siblings(root, container, args.baseline_timeout)
+        if code != 0:
+            raise SystemExit(f"the theories the stage depends on do not build in {container.name}:\n{log[-1500:]}")
         container.exec(f"rm -rf {mutate.GRID_WORKSPACE} && mkdir -p {mutate.GRID_WORKSPACE}", root=True)
         container.exec(f"chmod 777 {mutate.GRID_WORKSPACE}", root=True)
         for name in [GENERIC, *[f"{pool}.v" for pool in pools_of(rules)]]:
