@@ -2493,6 +2493,559 @@ stated over api_lm_filter_base_step as the api_*_sound re-exports of ModelApi.v 
 api_lm_filter_base_step leaves the exported operations.
 """
 
+[[followup]]
+id = "fval-api-inject-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.inject"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["1f13800dee9f"]
+what = """
+FvalApi.inject (FvalApi.v:42-45) is exported (Extract.v:486) and is a wrapper of FvalSpec.inject, but no
+statement names it: inject_wf, inject_sound and inject_bottom_spec (SPEC_DIGEST C40) are about
+FvalSpec.inject, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So
+its body replaced by `Bottom` (1f13800dee9f) builds with every proof unchanged: on inject Double false
+(+0) 1.0 it returns the empty set instead of [+0,1.0]. The report computes no difference (the stage has
+no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `FvalApi.inject p has_nan lo hi = Bottom <-> (flt_is_nan lo = true or flt_is_nan hi
+= true or flt_lt hi lo)`, a corollary of FvalSpec.inject_bottom_spec by unfolding FvalApi.inject, as
+FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or FvalApi.inject leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-is-included-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.is_included"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["3827689b6f55", "b303d660efa3"]
+what = """
+FvalApi.is_included (FvalApi.v:53-54) is exported (Extract.v:489) and is a wrapper of
+FvalLattice.is_included, but no statement names it: is_included_sound and is_included_complete
+(SPEC_DIGEST C42) are about FvalLattice.is_included, and only the wrappers that FvalApi.v and
+FvalCompCertBridge.v restate are covered. So its body replaced by `true` (3827689b6f55) or by `false`
+(b303d660efa3) builds with every proof unchanged: the first reports [+0,1.0] included in [2.0,3.0], the
+second reports [+0,1.0] not included in itself. The report computes no difference (the stage has no
+grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v1 -> wf v2 -> (FvalApi.is_included v1 v2 = true <-> forall x, gamma v1 x ->
+gamma v2 x)`, a corollary of FvalLattice.is_included_sound and is_included_complete by unfolding
+FvalApi.is_included, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.is_included leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-join-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.join"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["c6a44a942e38", "e9c5fc71efb7"]
+what = """
+FvalApi.join (FvalApi.v:56-58) is exported (Extract.v:490) and is a wrapper of FvalLattice.join, but no
+statement names it: join_wf and join_sound (SPEC_DIGEST C43) are about FvalLattice.join, and only the
+wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v1`
+(c6a44a942e38) or by `v2` (e9c5fc71efb7) builds with every proof unchanged: on [+0,+0] and [1.0,1.0]
+they return [+0,+0] and [1.0,1.0], each missing a value of the other argument. The report computes no
+difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v1 -> wf v2 -> (gamma v1 x or gamma v2 x) -> gamma (FvalApi.join v1 v2) x`, a
+corollary of FvalLattice.join_sound by unfolding FvalApi.join, as FvalCompCertBridge.v does for
+FvalApi.abs and the other operations it names. Or FvalApi.join leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-narrow-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.narrow"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["94d00ebd356b"]
+what = """
+FvalApi.narrow (FvalApi.v:60-62) is exported (Extract.v:491) and is a wrapper of FvalLattice.narrow, but
+no statement names it: narrow_wf, narrow_sound and narrow_complete (SPEC_DIGEST C44) are about
+FvalLattice.narrow, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered.
+So its body replaced by `Bottom` (94d00ebd356b) builds with every proof unchanged: narrow [+0,1.0]
+[+0,1.0] returns the empty set instead of [+0,1.0]. The report computes no difference (the stage has no
+grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v1 -> wf v2 -> gamma v1 x -> gamma v2 x -> exists v, FvalApi.narrow v1 v2 =
+Value v and gamma v x`, a corollary of FvalLattice.narrow_sound by unfolding FvalApi.narrow, as
+FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or FvalApi.narrow leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-widen-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.widen"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["b9c4e6daabfa", "d4476861f659"]
+what = """
+FvalApi.widen (FvalApi.v:64-66) is exported (Extract.v:492) and is a wrapper of FvalLattice.widen, but
+no statement names it: widen_wf and widen_sound (SPEC_DIGEST C45) are about FvalLattice.widen, and only
+the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v1`
+(b9c4e6daabfa) or by `v2` (d4476861f659) builds with every proof unchanged: widen Double nil [+0,+0]
+[+0,1.0] returns [+0,+0], which lacks 1.0, and widen Double nil [+0,1.0] [2.0,3.0] returns [2.0,3.0],
+which lacks +0; on included arguments the second does no widening, which no statement rules out (review
+finding F5). The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v1 -> wf v2 -> (gamma v1 x or gamma v2 x) -> gamma (FvalApi.widen p hints v1
+v2) x`, a corollary of FvalLattice.widen_sound by unfolding FvalApi.widen, as FvalCompCertBridge.v does
+for FvalApi.abs and the other operations it names. Or FvalApi.widen leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-a-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_a_zero"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["b4d95e9bac9f", "f42280cd37e2"]
+what = """
+FvalApi.contains_a_zero (FvalApi.v:80-81) is exported (Extract.v:497) and is a wrapper of
+FvalSpec.contains_a_zero, but no statement names it: contains_a_zero_sound (SPEC_DIGEST C48) are about
+FvalSpec.contains_a_zero, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate are
+covered. So its body replaced by `true` (b4d95e9bac9f) or by `false` (f42280cd37e2) builds with every
+proof unchanged: the first reports [1.0,2.0] as holding a zero, the second reports [+0,+0] as holding
+none. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.contains_a_zero v = true <-> (gamma v (flt_neg_zero default_prec
+default_emax) or gamma v (flt_pos_zero default_prec default_emax)))`, a corollary of
+FvalSpec.contains_a_zero_sound by unfolding FvalApi.contains_a_zero, as FvalCompCertBridge.v does for
+FvalApi.abs and the other operations it names. Or FvalApi.contains_a_zero leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-pos-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_pos_zero"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["31b5b3a64fb1", "b415aea3e728"]
+what = """
+FvalApi.contains_pos_zero (FvalApi.v:83-84) is exported (Extract.v:498) and is a wrapper of
+FvalSpec.contains_pos_zero, but no statement names it: contains_pos_zero_sound (SPEC_DIGEST C48) are
+about FvalSpec.contains_pos_zero, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate
+are covered. So its body replaced by `true` (31b5b3a64fb1) or by `false` (b415aea3e728) builds with
+every proof unchanged: the first reports [-0,-0] as holding +0, the second reports [+0,+0] as not
+holding it. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.contains_pos_zero v = true <-> gamma v (flt_pos_zero default_prec
+default_emax))`, a corollary of FvalSpec.contains_pos_zero_sound by unfolding FvalApi.contains_pos_zero,
+as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.contains_pos_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-neg-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_neg_zero"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["9e1ab7d17463", "b97dbb9e5657"]
+what = """
+FvalApi.contains_neg_zero (FvalApi.v:86-87) is exported (Extract.v:499) and is a wrapper of
+FvalSpec.contains_neg_zero, but no statement names it: contains_neg_zero_sound (SPEC_DIGEST C48) are
+about FvalSpec.contains_neg_zero, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate
+are covered. So its body replaced by `false` (9e1ab7d17463) or by `true` (b97dbb9e5657) builds with
+every proof unchanged: the first reports [-0,-0] as not holding -0, the second reports [+0,+0] as
+holding it. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.contains_neg_zero v = true <-> gamma v (flt_neg_zero default_prec
+default_emax))`, a corollary of FvalSpec.contains_neg_zero_sound by unfolding FvalApi.contains_neg_zero,
+as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.contains_neg_zero leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-non-zero-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_non_zero"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["13f2bc440f58", "ebaf01fd48a7"]
+what = """
+FvalApi.contains_non_zero (FvalApi.v:89-90) is exported (Extract.v:500) and is a wrapper of
+FvalSpec.contains_non_zero, but no statement names it: contains_non_zero_sound (SPEC_DIGEST C48) are
+about FvalSpec.contains_non_zero, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate
+are covered. So its body replaced by `false` (13f2bc440f58) or by `true` (ebaf01fd48a7) builds with
+every proof unchanged: the first reports [1.0,2.0] as holding no non-zero float, the second reports
+[-0,+0] as holding one. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.contains_non_zero v = true <-> exists x, gamma v x and x <>
+flt_neg_zero default_prec default_emax and x <> flt_pos_zero default_prec default_emax)`, a corollary of
+FvalSpec.contains_non_zero_sound by unfolding FvalApi.contains_non_zero, as FvalCompCertBridge.v does
+for FvalApi.abs and the other operations it names. Or FvalApi.contains_non_zero leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-pos-infinity-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_pos_infinity"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["0609a292f417", "87660e8823f3"]
+what = """
+FvalApi.contains_pos_infinity (FvalApi.v:92-93) is exported (Extract.v:501) and is a wrapper of
+FvalSpec.contains_pos_infinity, but no statement names it: contains_pos_infinity_sound (SPEC_DIGEST C48)
+are about FvalSpec.contains_pos_infinity, and only the wrappers that FvalApi.v and FvalCompCertBridge.v
+restate are covered. So its body replaced by `false` (0609a292f417) or by `true` (87660e8823f3) builds
+with every proof unchanged: the first reports [+0,+inf] as not holding +inf, the second reports [+0,1.0]
+as holding it. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.contains_pos_infinity v = true <-> gamma v (flt_pos_inf
+default_prec default_emax))`, a corollary of FvalSpec.contains_pos_infinity_sound by unfolding
+FvalApi.contains_pos_infinity, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it
+names. Or FvalApi.contains_pos_infinity leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-neg-infinity-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_neg_infinity"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["464093de7f4c", "7934f2fc519a"]
+what = """
+FvalApi.contains_neg_infinity (FvalApi.v:95-96) is exported (Extract.v:502) and is a wrapper of
+FvalSpec.contains_neg_infinity, but no statement names it: contains_neg_infinity_sound (SPEC_DIGEST C48)
+are about FvalSpec.contains_neg_infinity, and only the wrappers that FvalApi.v and FvalCompCertBridge.v
+restate are covered. So its body replaced by `true` (464093de7f4c) or by `false` (7934f2fc519a) builds
+with every proof unchanged: the first reports [+0,1.0] as holding -inf, the second reports [-inf,+0] as
+not holding it. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.contains_neg_infinity v = true <-> gamma v (flt_neg_inf
+default_prec default_emax))`, a corollary of FvalSpec.contains_neg_infinity_sound by unfolding
+FvalApi.contains_neg_infinity, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it
+names. Or FvalApi.contains_neg_infinity leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-contains-nan-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.contains_nan"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["1b5f0f1340ba", "92c6c7979150"]
+what = """
+FvalApi.contains_nan (FvalApi.v:98-99) is exported (Extract.v:503) and is a wrapper of
+FvalSpec.contains_nan, but no statement names it: contains_nan_sound (SPEC_DIGEST C48) are about
+FvalSpec.contains_nan, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate are
+covered. So its body replaced by `false` (1b5f0f1340ba) or by `true` (92c6c7979150) builds with every
+proof unchanged: the first reports FNaN as holding no NaN, the second reports [+0,1.0] as holding one.
+The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `FvalApi.contains_nan v = true <-> gamma v (flt_nan default_prec default_emax)`, a
+corollary of FvalSpec.contains_nan_sound by unfolding FvalApi.contains_nan, as FvalCompCertBridge.v does
+for FvalApi.abs and the other operations it names. Or FvalApi.contains_nan leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "fval-api-floor-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.floor"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["0ce764e51a60"]
+what = """
+FvalApi.floor (FvalApi.v:133-135) is exported (Extract.v:511) and is a wrapper of FvalArith.floor, but
+no statement names it: floor_wf and floor_sound (SPEC_DIGEST C50) are about FvalArith.floor, and only
+the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v`
+(0ce764e51a60) builds with every proof unchanged: floor Double [0.5,0.5] returns [0.5,0.5] instead of
+[+0,+0], missing flt_floor 0.5 = +0. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> gamma v x -> gamma (FvalApi.floor p v) (flt_floor (prec_of p) (emax_of p)
+(prec_of_gt_1 p) (prec_of_lt_emax p) x)`, a corollary of FvalArith.floor_sound by unfolding
+FvalApi.floor, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.floor leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-ceil-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.ceil"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["40f4008bc132"]
+what = """
+FvalApi.ceil (FvalApi.v:137-139) is exported (Extract.v:512) and is a wrapper of FvalArith.ceil, but no
+statement names it: ceil_wf and ceil_sound (SPEC_DIGEST C50) are about FvalArith.ceil, and only the
+wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v`
+(40f4008bc132) builds with every proof unchanged: ceil Double [0.5,0.5] returns [0.5,0.5] instead of
+[1.0,1.0], missing flt_ceil 0.5 = 1.0. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> gamma v x -> gamma (FvalApi.ceil p v) (flt_ceil (prec_of p) (emax_of p)
+(prec_of_gt_1 p) (prec_of_lt_emax p) x)`, a corollary of FvalArith.ceil_sound by unfolding FvalApi.ceil,
+as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or FvalApi.ceil leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-trunc-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.trunc"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["31c5176bbd19"]
+what = """
+FvalApi.trunc (FvalApi.v:141-143) is exported (Extract.v:513) and is a wrapper of FvalArith.trunc, but
+no statement names it: trunc_wf and trunc_sound (SPEC_DIGEST C50) are about FvalArith.trunc, and only
+the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v`
+(31c5176bbd19) builds with every proof unchanged: trunc Double [0.5,0.5] returns [0.5,0.5] instead of
+[+0,+0], missing flt_trunc 0.5 = +0. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> gamma v x -> gamma (FvalApi.trunc p v) (flt_trunc (prec_of p) (emax_of p)
+(prec_of_gt_1 p) (prec_of_lt_emax p) x)`, a corollary of FvalArith.trunc_sound by unfolding
+FvalApi.trunc, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.trunc leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-round-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.round"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["e26dbb2060d0"]
+what = """
+FvalApi.round (FvalApi.v:145-147) is exported (Extract.v:514) and is a wrapper of FvalArith.round, but
+no statement names it: round_wf and round_sound (SPEC_DIGEST C50) are about FvalArith.round, and only
+the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v`
+(e26dbb2060d0) builds with every proof unchanged: round Double [0.5,0.5] returns [0.5,0.5] instead of
+[1.0,1.0], missing flt_round 0.5 = 1.0. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> gamma v x -> gamma (FvalApi.round p v) (flt_round (prec_of p) (emax_of p)
+(prec_of_gt_1 p) (prec_of_lt_emax p) x)`, a corollary of FvalArith.round_sound by unfolding
+FvalApi.round, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.round leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-backward-is-finite-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.backward_is_finite"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["b592edfdf25f"]
+what = """
+FvalApi.backward_is_finite (FvalApi.v:169-173) is exported (Extract.v:518) and is a wrapper of
+FvalBackward.backward_is_finite, but no statement names it: backward_is_finite_wf and
+backward_is_finite_sound (SPEC_DIGEST C56) are about FvalBackward.backward_is_finite, and only the
+wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `Bottom`
+(b592edfdf25f) builds with every proof unchanged: backward_is_finite Double true [+0,1.0] returns the
+empty set, though every element is finite. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> gamma v x -> flt_is_finite x = positive -> exists v',
+FvalApi.backward_is_finite p positive v = Value v' and gamma v' x`, a corollary of
+FvalBackward.backward_is_finite_sound by unfolding FvalApi.backward_is_finite, as FvalCompCertBridge.v
+does for FvalApi.abs and the other operations it names. Or FvalApi.backward_is_finite leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "fval-api-backward-is-infinite-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.backward_is_infinite"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["2691d1222c6b"]
+what = """
+FvalApi.backward_is_infinite (FvalApi.v:175-179) is exported (Extract.v:519) and is a wrapper of
+FvalBackward.backward_is_infinite, but no statement names it: backward_is_infinite_wf and
+backward_is_infinite_sound (SPEC_DIGEST C56) are about FvalBackward.backward_is_infinite, and only the
+wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `Bottom`
+(2691d1222c6b) builds with every proof unchanged: backward_is_infinite Double true [+0,+inf] returns the
+empty set, though +inf is in the value. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> gamma v x -> flt_is_inf x = positive -> exists v',
+FvalApi.backward_is_infinite p positive v = Value v' and gamma v' x`, a corollary of
+FvalBackward.backward_is_infinite_sound by unfolding FvalApi.backward_is_infinite, as
+FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or
+FvalApi.backward_is_infinite leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-backward-is-nan-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.backward_is_nan"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["b734c6444329"]
+what = """
+FvalApi.backward_is_nan (FvalApi.v:181-184) is exported (Extract.v:520) and is a wrapper of
+FvalBackward.backward_is_nan, but no statement names it: backward_is_nan_wf and backward_is_nan_sound
+(SPEC_DIGEST C56) are about FvalBackward.backward_is_nan, and only the wrappers that FvalApi.v and
+FvalCompCertBridge.v restate are covered. So its body replaced by `Bottom` (b734c6444329) builds with
+every proof unchanged: backward_is_nan true FNaN returns the empty set instead of Value FNaN. The report
+computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `gamma v x -> flt_is_nan x = positive -> exists v', FvalApi.backward_is_nan
+positive v = Value v' and gamma v' x`, a corollary of FvalBackward.backward_is_nan_sound by unfolding
+FvalApi.backward_is_nan, as FvalCompCertBridge.v does for FvalApi.abs and the other operations it names.
+Or FvalApi.backward_is_nan leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-is-singleton-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.is_singleton"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["2f88956104e7", "f0b29dee46ea"]
+what = """
+FvalApi.is_singleton (FvalApi.v:299-300) is exported (Extract.v:527) and is a wrapper of
+FvalExt.is_singleton, but no statement names it: is_singleton_sound (SPEC_DIGEST C62) are about
+FvalExt.is_singleton, and only the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered.
+So its body replaced by `true` (2f88956104e7) or by `false` (f0b29dee46ea) builds with every proof
+unchanged: the first reports [+0,1.0] as one float, the second reports [1.0,1.0] as more than one. The
+report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v -> (FvalApi.is_singleton v = true <-> exists x, forall y, gamma v y <-> y =
+x)`, a corollary of FvalExt.is_singleton_sound by unfolding FvalApi.is_singleton, as
+FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or FvalApi.is_singleton
+leaves the exported operations.
+"""
+
+[[followup]]
+id = "fval-api-next-float-frama-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.next_float_frama"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["1bb2c8b3dd18"]
+what = """
+FvalApi.next_float_frama (FvalApi.v:310-313) is exported (Extract.v:530) and is a wrapper of
+FvalExt.flt_next_frama, but no statement names it: flt_next_frama_finite_gt, flt_next_frama_adjacent and
+the point equations of FvalExt.v:166-228 (SPEC_DIGEST C64) are about FvalExt.flt_next_frama, and only
+the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `x`
+(1bb2c8b3dd18) builds with every proof unchanged: next_float_frama Double 1.0 returns 1.0 instead of 1.0
++ 2^-52. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `flt_is_finite x = true -> flt_lt x (FvalApi.next_float_frama p x)`, a corollary of
+FvalExt.flt_next_frama_finite_gt by unfolding FvalApi.next_float_frama, as FvalCompCertBridge.v does for
+FvalApi.abs and the other operations it names. Or FvalApi.next_float_frama leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "fval-api-prev-float-frama-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.prev_float_frama"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["3fc0c0284149"]
+what = """
+FvalApi.prev_float_frama (FvalApi.v:315-318) is exported (Extract.v:531) and is a wrapper of
+FvalExt.flt_prev_frama, but no statement names it: flt_prev_frama_finite_lt, flt_prev_frama_adjacent and
+the point equations of FvalExt.v:174-228 (SPEC_DIGEST C64) are about FvalExt.flt_prev_frama, and only
+the wrappers that FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `x`
+(3fc0c0284149) builds with every proof unchanged: prev_float_frama Double 1.0 returns 1.0 instead of 1.0
+- 2^-53. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `flt_is_finite x = true -> flt_lt (FvalApi.prev_float_frama p x) x`, a corollary of
+FvalExt.flt_prev_frama_finite_lt by unfolding FvalApi.prev_float_frama, as FvalCompCertBridge.v does for
+FvalApi.abs and the other operations it names. Or FvalApi.prev_float_frama leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "fval-api-widen-hints-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "fval-verified"
+definition = "FvalApi.widen_hints"
+report = "ledger/review/mutation/fval-verified.json"
+survivors = ["ce79bad39e91", "96d83cec8848"]
+what = """
+FvalApi.widen_hints (FvalApi.v:320-323) is exported (Extract.v:532) and is a wrapper of
+FvalExt.widen_hints, but no statement names it: widen_hints_wf, widen_hints_sound and
+widen_hints_included (SPEC_DIGEST C65) are about FvalExt.widen_hints, and only the wrappers that
+FvalApi.v and FvalCompCertBridge.v restate are covered. So its body replaced by `v1` (ce79bad39e91) or
+by `v2` (96d83cec8848) builds with every proof unchanged: widen_hints Double nil [+0,+0] [+0,1.0]
+returns [+0,+0], which lacks 1.0, and widen_hints Double nil [+0,1.0] [2.0,3.0] returns [2.0,3.0], which
+lacks +0. The report computes no difference (the stage has no grid).
+"""
+closes_when = """
+A statement of fval-verified fails on the mutants, and the mutation run of fval-verified reports them
+killed: for instance `wf v1 -> wf v2 -> (gamma v1 x or gamma v2 x) -> gamma (FvalApi.widen_hints p hints
+v1 v2) x`, a corollary of FvalExt.widen_hints_sound by unfolding FvalApi.widen_hints, as
+FvalCompCertBridge.v does for FvalApi.abs and the other operations it names. Or FvalApi.widen_hints
+leaves the exported operations.
+"""
+
 # Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
 # (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
 # one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the

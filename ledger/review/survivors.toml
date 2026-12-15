@@ -5455,3 +5455,1162 @@ mutant an MMap without the binding of b.
 # ===================================================================================================
 # Follow-ups of the spec_gap survivors
 # ===================================================================================================
+
+# Review of the 48 survivors of ledger/review/mutation/fval-verified.json that the run left without an
+# explanation (alignment plan Phase 5, step 2): the union of soundness_breaking_survivors_without_an_
+# explanation (16), other_survivors_without_an_explanation (18, the constant class) and
+# argument_survivors_not_compared (14). Read from fval-verified/rocq/*.v, Extract.v,
+# fval-verified/SPEC_DIGEST.md and ledger/review/fval-verified.json; nothing was built or run.
+# Values are written [lo,hi] for FItv lo hi false; floats are binary64 (Double: prec 53, emax 1024)
+# unless Single is named; +0 and -0 are the two zeros, -0 < +0 in flt_total_compare (FvalFloat.v:316-350).
+#
+# Facts used by several entries:
+# - The exported operations are the FvalApi identifiers of Extract.v:481-535 (SPEC_DIGEST C6). Each is a
+#   wrapper of a definition of another file (FvalSpec, FvalLattice, FvalArith, FvalBackward, FvalCast,
+#   FvalExt, FvalBits) at fixed precision arguments; forward_cast and backward_cast dispatch over four. The statements the digest lists for an export
+#   (C40-C67) are about the wrapped definition. Statements that name FvalApi identifiers exist only in
+#   FvalApi.v (forward_cast, backward_cast, lines 254-293) and FvalCompCertBridge.v (abs, add, sub, mul,
+#   div, neg, sqrt, forward_comp, backward_comp_left_true/false, backward_add/sub, forward_cast,
+#   backward_cast, cast_int_to_float, cast_float_to_int, subdivide, bits_of_float32_list,
+#   bits_of_float64_list). A mutant of any other wrapper changes an extracted operation that no statement
+#   reads. Neither the digest nor its review records this; the 35 FvalApi entries below are that case.
+# - subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+#   (FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+#   mid = b; the pieces are [b,mid] and [flt_next mid, e].
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.inject
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "1f13800dee9f"
+definition = "FvalApi.inject"
+verdict = "spec_gap"
+reason = """
+FvalApi.inject p has_nan lo hi is FvalSpec.inject (prec_of p) (emax_of p) has_nan lo hi
+(FvalApi.v:42-45), exported (Extract.v:486); the mutant returns Bottom on every input. inject_wf,
+inject_sound and inject_bottom_spec (FvalSpec.v:263-296, SPEC_DIGEST C40) are about FvalSpec.inject,
+which the mutant leaves unchanged, and no statement names FvalApi.inject (statements name FvalApi
+identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which
+does not name this one). inject_bottom_spec says the result is Bottom only when a bound is NaN or hi <
+lo; the mutant returns Bottom on every ordered pair of non-NaN bounds, where the original returns a
+value that holds floats. Bottom is the empty set, so every value is dropped.
+"""
+input = """
+inject Double false (+0) 1.0. Neither bound is NaN and flt_leb +0 1.0 = true, so the original returns
+Value [+0,1.0] (FvalSpec.v:73-77), which holds 0.5. Mutant: Bottom.
+"""
+followup = "fval-api-inject-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.is_included
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "3827689b6f55"
+definition = "FvalApi.is_included"
+verdict = "spec_gap"
+reason = """
+FvalApi.is_included v1 v2 is FvalLattice.is_included default_prec default_emax v1 v2 (FvalApi.v:53-54),
+exported (Extract.v:489); the mutant answers true for every pair. is_included_sound and
+is_included_complete (FvalLattice.v:19-41, SPEC_DIGEST C42) make the original exact on wf values (true
+exactly when gamma v1 is a subset of gamma v2), but they are about FvalLattice.is_included and no
+statement names FvalApi.is_included (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). True on a
+pair that is not included is a wrong exact answer: a client that stops iterating on inclusion would stop
+on a value that does not cover the next.
+"""
+input = """
+is_included [+0,1.0] [2.0,3.0], both wf. Original: flt_leb 2.0 +0 = false, so false
+(FvalLattice.v:8-17). Mutant: true, though +0 is in the first value and not in the second.
+"""
+followup = "fval-api-is-included-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "b303d660efa3"
+definition = "FvalApi.is_included"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 3827689b6f55 (FvalApi.v:53-54, Extract.v:489); the mutant answers false for every pair.
+is_included_complete (FvalLattice.v:37-41, SPEC_DIGEST C42) requires true when gamma v1 is a subset of
+gamma v2, but it is about FvalLattice.is_included; no statement names FvalApi.is_included (statements
+name FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast, and in
+FvalCompCertBridge.v, which does not name this one). False on included values is a wrong exact answer:
+every inclusion test of a client fails, including the one that ends an iteration.
+"""
+input = """
+is_included [+0,1.0] [+0,1.0]. Original: flt_leb +0 +0, flt_leb 1.0 1.0 and (negb false or false) are
+all true, so true. Mutant: false.
+"""
+followup = "fval-api-is-included-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.join
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "c6a44a942e38"
+definition = "FvalApi.join"
+verdict = "spec_gap"
+reason = """
+FvalApi.join v1 v2 is FvalLattice.join default_prec default_emax v1 v2 (FvalApi.v:56-58), exported
+(Extract.v:490); the mutant returns v1. join_sound (FvalLattice.v:88-91, SPEC_DIGEST C43) requires the
+result to hold every x of v1 or of v2, but it is about FvalLattice.join and no statement names
+FvalApi.join (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast,
+and in FvalCompCertBridge.v, which does not name this one). Returning v1 drops the values of v2 that v1
+lacks, so the result is not an over-approximation of the union. The report puts the operator `arg` in
+the precision class; here the argument is smaller than the join, not larger.
+"""
+input = """
+join [+0,+0] [1.0,1.0]. Original: FItv (flt_min +0 1.0) (flt_max +0 1.0) false = [+0,1.0]. Mutant:
+[+0,+0], which lacks 1.0, a value of the second argument.
+"""
+followup = "fval-api-join-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "e9c5fc71efb7"
+definition = "FvalApi.join"
+verdict = "spec_gap"
+reason = """
+Same wrapper as c6a44a942e38 (FvalApi.v:56-58, Extract.v:490); the mutant returns v2. join_sound
+(FvalLattice.v:88-91, SPEC_DIGEST C43) is about FvalLattice.join and no statement names FvalApi.join
+(statements name FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast, and in
+FvalCompCertBridge.v, which does not name this one). Returning v2 drops the values of v1 that v2 lacks.
+"""
+input = """
+join [+0,+0] [1.0,1.0]. Original: [+0,1.0]. Mutant: [1.0,1.0], which lacks +0, a value of the first
+argument.
+"""
+followup = "fval-api-join-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.narrow
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "94d00ebd356b"
+definition = "FvalApi.narrow"
+verdict = "spec_gap"
+reason = """
+FvalApi.narrow v1 v2 is FvalLattice.narrow default_prec default_emax v1 v2 (FvalApi.v:60-62), exported
+(Extract.v:491); the mutant returns Bottom. narrow_sound (FvalLattice.v:164-168, SPEC_DIGEST C44)
+requires a Value holding every x of both arguments, but it is about FvalLattice.narrow and no statement
+names FvalApi.narrow (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). Bottom on two values with a
+common element drops that element.
+"""
+input = """
+narrow [+0,1.0] [+0,1.0]. Original: lo = flt_max +0 +0 = +0, hi = flt_min 1.0 1.0 = 1.0, flt_leb +0 1.0
+= true, so Value [+0,1.0] (FvalLattice.v:131-143). Mutant: Bottom, though 0.5 is in both arguments.
+"""
+followup = "fval-api-narrow-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.widen
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "b9c4e6daabfa"
+definition = "FvalApi.widen"
+verdict = "spec_gap"
+reason = """
+FvalApi.widen p hints v1 v2 is FvalLattice.widen (prec_of p) (emax_of p) _ _ hints v1 v2
+(FvalApi.v:64-66), exported (Extract.v:492); the mutant returns v1. widen_sound (FvalLattice.v:420-422,
+SPEC_DIGEST C45) requires the result to hold every x of v1 or of v2, with no inclusion premise, but it
+is about FvalLattice.widen and no statement names FvalApi.widen (statements name FvalApi identifiers
+only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name
+this one). Returning v1 drops the values of v2 beyond v1, which is the growth a widening has to cover.
+"""
+input = """
+widen Double nil [+0,+0] [+0,1.0]. Original: lo_base = +0 = lo1, so lo = +0; hi_base = 1.0 differs from
+hi1 = +0, so hi = widen_up_bound nil 1.0 = max_fin (no hint, 1.0 < max_fin; FvalLattice.v:332-341):
+[+0,max_fin]. Mutant: [+0,+0], which lacks 1.0, a value of v2.
+"""
+followup = "fval-api-widen-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "d4476861f659"
+definition = "FvalApi.widen"
+verdict = "spec_gap"
+reason = """
+Same wrapper as b9c4e6daabfa (FvalApi.v:64-66, Extract.v:492); the mutant returns v2. widen_sound
+(FvalLattice.v:420-422, SPEC_DIGEST C45) has no inclusion premise, so on wf arguments where v1 is not
+included in v2 the mutant drops values of v1; and where v1 is included in v2 it is sound but does no
+widening at all, which no statement rules out either (no statement says widening terminates: C45, review
+finding F5). widen_sound is about FvalLattice.widen and no statement names FvalApi.widen (statements
+name FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast, and in
+FvalCompCertBridge.v, which does not name this one). Upstream asserts that the arguments are included
+(review finding F4); the stage's statement does not take that as a premise.
+"""
+input = """
+widen Double nil [+0,1.0] [2.0,3.0]. Original: lo = +0 (lo1 = lo_base), hi = widen_up_bound nil 3.0 =
+max_fin: [+0,max_fin]. Mutant: [2.0,3.0], which lacks +0, a value of v1. On the included pair widen
+Double nil [+0,+0] [+0,1.0] the original returns [+0,max_fin] and the mutant [+0,1.0].
+"""
+followup = "fval-api-widen-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_a_zero
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "b4d95e9bac9f"
+definition = "FvalApi.contains_a_zero"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_a_zero v is FvalSpec.contains_a_zero default_prec default_emax v (FvalApi.v:80-81),
+exported (Extract.v:497); the mutant answers true for every value. contains_a_zero_sound
+(FvalSpec.v:557-560, SPEC_DIGEST C48) makes the original exact on wf values: true exactly when gamma v
+holds -0 or +0. That statement is about FvalSpec.contains_a_zero, which the mutant leaves unchanged, and
+no statement names FvalApi.contains_a_zero (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer
+true on a value where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_a_zero [1.0,2.0]. Original: contains_neg_zero (flt_leb 1.0 -0 = false) or contains_pos_zero
+(flt_leb 1.0 +0 = false) = false (FvalSpec.v:144-161). Mutant: true, though neither zero is in
+[1.0,2.0].
+"""
+followup = "fval-api-contains-a-zero-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "f42280cd37e2"
+definition = "FvalApi.contains_a_zero"
+verdict = "spec_gap"
+reason = """
+Same wrapper as b4d95e9bac9f (FvalApi.v:80-81, Extract.v:497); the mutant answers false for every value.
+contains_a_zero_sound (FvalSpec.v:557-560, SPEC_DIGEST C48) makes the original exact on wf values (true
+exactly when gamma v holds -0 or +0), but it is about FvalSpec.contains_a_zero; no statement names
+FvalApi.contains_a_zero (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer false on a value
+where it holds is a wrong exact answer.
+"""
+input = """
+contains_a_zero [+0,+0]. Original: contains_pos_zero [+0,+0] = flt_leb +0 +0 and flt_leb +0 +0 = true,
+so true. Mutant: false, though +0 is the only element.
+"""
+followup = "fval-api-contains-a-zero-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_pos_zero
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "31b5b3a64fb1"
+definition = "FvalApi.contains_pos_zero"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_pos_zero v is FvalSpec.contains_pos_zero default_prec default_emax v (FvalApi.v:83-84),
+exported (Extract.v:498); the mutant answers true for every value. contains_pos_zero_sound
+(FvalSpec.v:535-537, SPEC_DIGEST C48) makes the original exact on wf values: true exactly when gamma v
+holds +0. That statement is about FvalSpec.contains_pos_zero, which the mutant leaves unchanged, and no
+statement names FvalApi.contains_pos_zero (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer
+true on a value where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_pos_zero [-0,-0]. Original: flt_leb -0 +0 = true and flt_leb +0 -0 = false (Gt), so false
+(FvalSpec.v:144-150). Mutant: true, though the only element is -0.
+"""
+followup = "fval-api-contains-pos-zero-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "b415aea3e728"
+definition = "FvalApi.contains_pos_zero"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 31b5b3a64fb1 (FvalApi.v:83-84, Extract.v:498); the mutant answers false for every value.
+contains_pos_zero_sound (FvalSpec.v:535-537, SPEC_DIGEST C48) makes the original exact on wf values
+(true exactly when gamma v holds +0), but it is about FvalSpec.contains_pos_zero; no statement names
+FvalApi.contains_pos_zero (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer false on a value
+where it holds is a wrong exact answer.
+"""
+input = """
+contains_pos_zero [+0,+0]. Original: true. Mutant: false, though +0 is the only element.
+"""
+followup = "fval-api-contains-pos-zero-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_neg_zero
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "9e1ab7d17463"
+definition = "FvalApi.contains_neg_zero"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_neg_zero v is FvalSpec.contains_neg_zero default_prec default_emax v (FvalApi.v:86-87),
+exported (Extract.v:499); the mutant answers false for every value. contains_neg_zero_sound
+(FvalSpec.v:546-548, SPEC_DIGEST C48) makes the original exact on wf values: true exactly when gamma v
+holds -0. That statement is about FvalSpec.contains_neg_zero, which the mutant leaves unchanged, and no
+statement names FvalApi.contains_neg_zero (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer
+false on a value where it holds is a wrong exact answer.
+"""
+input = """
+contains_neg_zero [-0,-0]. Original: flt_leb -0 -0 and flt_leb -0 -0 are true, so true
+(FvalSpec.v:152-158). Mutant: false, though -0 is the only element.
+"""
+followup = "fval-api-contains-neg-zero-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "b97dbb9e5657"
+definition = "FvalApi.contains_neg_zero"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 9e1ab7d17463 (FvalApi.v:86-87, Extract.v:499); the mutant answers true for every value.
+contains_neg_zero_sound (FvalSpec.v:546-548, SPEC_DIGEST C48) makes the original exact on wf values
+(true exactly when gamma v holds -0), but it is about FvalSpec.contains_neg_zero; no statement names
+FvalApi.contains_neg_zero (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer true on a value
+where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_neg_zero [+0,+0]. Original: flt_leb +0 -0 = false (Gt), so false. Mutant: true, though the only
+element is +0.
+"""
+followup = "fval-api-contains-neg-zero-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_non_zero
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "13f2bc440f58"
+definition = "FvalApi.contains_non_zero"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_non_zero v is FvalSpec.contains_non_zero default_prec default_emax v (FvalApi.v:89-90),
+exported (Extract.v:500); the mutant answers false for every value. contains_non_zero_sound
+(FvalSpec.v:568-571, SPEC_DIGEST C48) makes the original exact on wf values: true exactly when gamma v
+holds a float other than -0 and +0 (NaN included). That statement is about FvalSpec.contains_non_zero,
+which the mutant leaves unchanged, and no statement names FvalApi.contains_non_zero (statements name
+FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v,
+which does not name this one). The answer false on a value where it holds is a wrong exact answer.
+"""
+input = """
+contains_non_zero [1.0,2.0]. Original: flt_ltb +0 2.0 = true, so true (FvalSpec.v:163-170). Mutant:
+false, though every element is non-zero.
+"""
+followup = "fval-api-contains-non-zero-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "ebaf01fd48a7"
+definition = "FvalApi.contains_non_zero"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 13f2bc440f58 (FvalApi.v:89-90, Extract.v:500); the mutant answers true for every value.
+contains_non_zero_sound (FvalSpec.v:568-571, SPEC_DIGEST C48) makes the original exact on wf values
+(true exactly when gamma v holds a float other than -0 and +0 (NaN included)), but it is about
+FvalSpec.contains_non_zero; no statement names FvalApi.contains_non_zero (statements name FvalApi
+identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which
+does not name this one). The answer true on a value where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_non_zero [-0,+0]. Original: no NaN flag, flt_ltb -0 -0 = false and flt_ltb +0 +0 = false, so
+false: the value holds only -0 and +0. Mutant: true.
+"""
+followup = "fval-api-contains-non-zero-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_pos_infinity
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "0609a292f417"
+definition = "FvalApi.contains_pos_infinity"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_pos_infinity v is FvalSpec.contains_pos_infinity default_prec default_emax v
+(FvalApi.v:92-93), exported (Extract.v:501); the mutant answers false for every value.
+contains_pos_infinity_sound (FvalSpec.v:608-610, SPEC_DIGEST C48) makes the original exact on wf values:
+true exactly when gamma v holds +inf. That statement is about FvalSpec.contains_pos_infinity, which the
+mutant leaves unchanged, and no statement names FvalApi.contains_pos_infinity (statements name FvalApi
+identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which
+does not name this one). The answer false on a value where it holds is a wrong exact answer.
+"""
+input = """
+contains_pos_infinity [+0,+inf]. Original: flt_eqb +inf +inf = true (FvalSpec.v:172-176). Mutant: false,
+though +inf is the upper bound and in the value.
+"""
+followup = "fval-api-contains-pos-infinity-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "87660e8823f3"
+definition = "FvalApi.contains_pos_infinity"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 0609a292f417 (FvalApi.v:92-93, Extract.v:501); the mutant answers true for every value.
+contains_pos_infinity_sound (FvalSpec.v:608-610, SPEC_DIGEST C48) makes the original exact on wf values
+(true exactly when gamma v holds +inf), but it is about FvalSpec.contains_pos_infinity; no statement
+names FvalApi.contains_pos_infinity (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer
+true on a value where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_pos_infinity [+0,1.0]. Original: flt_eqb 1.0 +inf = false. Mutant: true, though the value is
+bounded by 1.0.
+"""
+followup = "fval-api-contains-pos-infinity-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_neg_infinity
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "464093de7f4c"
+definition = "FvalApi.contains_neg_infinity"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_neg_infinity v is FvalSpec.contains_neg_infinity default_prec default_emax v
+(FvalApi.v:95-96), exported (Extract.v:502); the mutant answers true for every value.
+contains_neg_infinity_sound (FvalSpec.v:621-623, SPEC_DIGEST C48) makes the original exact on wf values:
+true exactly when gamma v holds -inf. That statement is about FvalSpec.contains_neg_infinity, which the
+mutant leaves unchanged, and no statement names FvalApi.contains_neg_infinity (statements name FvalApi
+identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which
+does not name this one). The answer true on a value where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_neg_infinity [+0,1.0]. Original: flt_eqb +0 -inf = false (FvalSpec.v:178-182). Mutant: true,
+though the value is bounded below by +0.
+"""
+followup = "fval-api-contains-neg-infinity-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "7934f2fc519a"
+definition = "FvalApi.contains_neg_infinity"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 464093de7f4c (FvalApi.v:95-96, Extract.v:502); the mutant answers false for every value.
+contains_neg_infinity_sound (FvalSpec.v:621-623, SPEC_DIGEST C48) makes the original exact on wf values
+(true exactly when gamma v holds -inf), but it is about FvalSpec.contains_neg_infinity; no statement
+names FvalApi.contains_neg_infinity (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer
+false on a value where it holds is a wrong exact answer.
+"""
+input = """
+contains_neg_infinity [-inf,+0]. Original: flt_eqb -inf -inf = true. Mutant: false, though -inf is in
+the value.
+"""
+followup = "fval-api-contains-neg-infinity-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.contains_nan
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "1b5f0f1340ba"
+definition = "FvalApi.contains_nan"
+verdict = "spec_gap"
+reason = """
+FvalApi.contains_nan v is FvalSpec.contains_nan default_prec default_emax v (FvalApi.v:98-99), exported
+(Extract.v:503); the mutant answers false for every value. contains_nan_sound (FvalSpec.v:634-635,
+SPEC_DIGEST C48) makes the original exact on every value: true exactly when gamma v holds NaN. That
+statement is about FvalSpec.contains_nan, which the mutant leaves unchanged, and no statement names
+FvalApi.contains_nan (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer false on a value
+where it holds is a wrong exact answer.
+"""
+input = """
+contains_nan FNaN. Original: true (FvalSpec.v:184-188); gamma FNaN holds exactly the NaN. Mutant: false.
+"""
+followup = "fval-api-contains-nan-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "92c6c7979150"
+definition = "FvalApi.contains_nan"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 1b5f0f1340ba (FvalApi.v:98-99, Extract.v:503); the mutant answers true for every value.
+contains_nan_sound (FvalSpec.v:634-635, SPEC_DIGEST C48) makes the original exact on every value (true
+exactly when gamma v holds NaN), but it is about FvalSpec.contains_nan; no statement names
+FvalApi.contains_nan (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). The answer true on a value
+where it does not hold is a wrong exact answer.
+"""
+input = """
+contains_nan [+0,1.0] (NaN flag false). Original: false. Mutant: true, though gamma [+0,1.0] holds no
+NaN.
+"""
+followup = "fval-api-contains-nan-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.floor
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "0ce764e51a60"
+definition = "FvalApi.floor"
+verdict = "spec_gap"
+reason = """
+FvalApi.floor p v is FvalArith.floor (prec_of p) (emax_of p) _ _ v (FvalApi.v:133-135), exported
+(Extract.v:511); the mutant returns v unchanged. floor_sound (FvalArith.v:249-251, SPEC_DIGEST C50)
+requires the result to hold flt_floor x for every x of v, but it is about FvalArith.floor and no
+statement names FvalApi.floor (statements name FvalApi identifiers only in FvalApi.v, for forward_cast
+and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The identity misses the
+rounded value of every float that is not an integer. Review finding F7 notes that flt_floor is related
+to no real-valued rounding; on 0.5 the value below is the one C's floor gives as well.
+"""
+input = """
+floor Double [0.5,0.5]. 0.5 is B754_finite false (2^52) (-53); flt_round_integral IRM_Floor computes d =
+2^53, q = 0, r = 2^52, and s = false and q = 0, so q' = 0 and the result is +0 (FvalFloat.v:1334-1356).
+Original: [+0,+0] (FvalArith.v:200-207). Mutant: [0.5,0.5], which lacks +0.
+"""
+followup = "fval-api-floor-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.ceil
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "40f4008bc132"
+definition = "FvalApi.ceil"
+verdict = "spec_gap"
+reason = """
+FvalApi.ceil p v is FvalArith.ceil (prec_of p) (emax_of p) _ _ v (FvalApi.v:137-139), exported
+(Extract.v:512); the mutant returns v unchanged. ceil_sound (FvalArith.v:258-260, SPEC_DIGEST C50)
+requires the result to hold flt_ceil x for every x of v, but it is about FvalArith.ceil and no statement
+names FvalApi.ceil (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). The identity misses the
+rounded value of every float that is not an integer. Review finding F7 notes that flt_ceil is related to
+no real-valued rounding; on 0.5 the value below is the one C's ceil gives as well.
+"""
+input = """
+ceil Double [0.5,0.5]. 0.5 is B754_finite false (2^52) (-53); flt_round_integral IRM_Ceil computes d =
+2^53, q = 0, r = 2^52, and s = false and r = 2^52 <> 0, so q' = q + 1 = 1 and the result is 1.0
+(FvalFloat.v:1334-1356). Original: [1.0,1.0] (FvalArith.v:200-207). Mutant: [0.5,0.5], which lacks 1.0.
+"""
+followup = "fval-api-ceil-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.trunc
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "31c5176bbd19"
+definition = "FvalApi.trunc"
+verdict = "spec_gap"
+reason = """
+FvalApi.trunc p v is FvalArith.trunc (prec_of p) (emax_of p) _ _ v (FvalApi.v:141-143), exported
+(Extract.v:513); the mutant returns v unchanged. trunc_sound (FvalArith.v:267-269, SPEC_DIGEST C50)
+requires the result to hold flt_trunc x for every x of v, but it is about FvalArith.trunc and no
+statement names FvalApi.trunc (statements name FvalApi identifiers only in FvalApi.v, for forward_cast
+and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The identity misses the
+rounded value of every float that is not an integer. Review finding F7 notes that flt_trunc is related
+to no real-valued rounding; on 0.5 the value below is the one C's trunc gives as well.
+"""
+input = """
+trunc Double [0.5,0.5]. 0.5 is B754_finite false (2^52) (-53); flt_round_integral IRM_Trunc computes d =
+2^53, q = 0, r = 2^52, and q' = q = 0 and the result is +0 (FvalFloat.v:1334-1356). Original: [+0,+0]
+(FvalArith.v:200-207). Mutant: [0.5,0.5], which lacks +0.
+"""
+followup = "fval-api-trunc-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.round
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "e26dbb2060d0"
+definition = "FvalApi.round"
+verdict = "spec_gap"
+reason = """
+FvalApi.round p v is FvalArith.round (prec_of p) (emax_of p) _ _ v (FvalApi.v:145-147), exported
+(Extract.v:514); the mutant returns v unchanged. round_sound (FvalArith.v:276-278, SPEC_DIGEST C50)
+requires the result to hold flt_round x for every x of v, but it is about FvalArith.round and no
+statement names FvalApi.round (statements name FvalApi identifiers only in FvalApi.v, for forward_cast
+and backward_cast, and in FvalCompCertBridge.v, which does not name this one). The identity misses the
+rounded value of every float that is not an integer. Review finding F7 notes that flt_round is related
+to no real-valued rounding; on 0.5 the value below is the one C's round gives as well.
+"""
+input = """
+round Double [0.5,0.5]. 0.5 is B754_finite false (2^52) (-53); flt_round_integral IRM_Round computes d =
+2^53, q = 0, r = 2^52, and d = 2^53 <= 2 * r = 2^53, so q' = q + 1 = 1 and the result is 1.0
+(FvalFloat.v:1334-1356). Original: [1.0,1.0] (FvalArith.v:200-207). Mutant: [0.5,0.5], which lacks 1.0.
+"""
+followup = "fval-api-round-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.backward_is_finite
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "b592edfdf25f"
+definition = "FvalApi.backward_is_finite"
+verdict = "spec_gap"
+reason = """
+FvalApi.backward_is_finite p positive v is FvalBackward.backward_is_finite (prec_of p) (emax_of p) _ _
+positive v (FvalApi.v:169-173), exported (Extract.v:518); the mutant returns Bottom.
+backward_is_finite_sound (FvalBackward.v:1174-1177, SPEC_DIGEST C56) requires a Value holding every x of
+v whose finiteness is `positive`, but it is about FvalBackward.backward_is_finite and no statement names
+the wrapper (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast,
+and in FvalCompCertBridge.v, which does not name this one). Bottom drops those x: a client reducing v
+under "x is finite" would treat a reachable branch as dead.
+"""
+input = """
+backward_is_finite Double true [+0,1.0]. Original: narrow (top_finite) [+0,1.0] = Value [+0,1.0]
+(FvalBackward.v:1073-1079, FvalLattice.v:131-143). Mutant: Bottom, though 1.0 is finite and in v.
+"""
+followup = "fval-api-backward-is-finite-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.backward_is_infinite
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "2691d1222c6b"
+definition = "FvalApi.backward_is_infinite"
+verdict = "spec_gap"
+reason = """
+FvalApi.backward_is_infinite p positive v is FvalBackward.backward_is_infinite (prec_of p) (emax_of p) _
+_ positive v (FvalApi.v:175-179), exported (Extract.v:519); the mutant returns Bottom.
+backward_is_infinite_sound (FvalBackward.v:1124-1127, SPEC_DIGEST C56) requires a Value holding every x
+of v with flt_is_inf x = positive, but it is about FvalBackward.backward_is_infinite and no statement
+names the wrapper (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). Bottom drops those x.
+"""
+input = """
+backward_is_infinite Double true [+0,+inf]. Original: flt_is_inf +0 = false, flt_is_inf +inf = true, so
+Value [+inf,+inf] (FvalBackward.v:1057-1071). Mutant: Bottom, though +inf is in v.
+"""
+followup = "fval-api-backward-is-infinite-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.backward_is_nan
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "b734c6444329"
+definition = "FvalApi.backward_is_nan"
+verdict = "spec_gap"
+reason = """
+FvalApi.backward_is_nan positive v is FvalBackward.backward_is_nan at default_prec default_emax
+(FvalApi.v:181-184), exported (Extract.v:520); the mutant returns Bottom. backward_is_nan_sound
+(FvalBackward.v:1096-1099, SPEC_DIGEST C56) requires a Value holding every x of v with flt_is_nan x =
+positive, but it is about FvalBackward.backward_is_nan and no statement names FvalApi.backward_is_nan
+(statements name FvalApi identifiers only in FvalApi.v, for forward_cast and backward_cast, and in
+FvalCompCertBridge.v, which does not name this one). Bottom drops those x. (The two survivors of
+FvalBackward.backward_is_nan itself have entries of their own.)
+"""
+input = """
+backward_is_nan true FNaN. Original: Value FNaN (FvalBackward.v:1052). Mutant: Bottom, though the NaN of
+gamma FNaN is NaN.
+"""
+followup = "fval-api-backward-is-nan-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.is_singleton
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "2f88956104e7"
+definition = "FvalApi.is_singleton"
+verdict = "spec_gap"
+reason = """
+FvalApi.is_singleton v is FvalExt.is_singleton default_prec default_emax v (FvalApi.v:299-300), exported
+(Extract.v:527); the mutant answers true for every value. is_singleton_sound (FvalExt.v:21-24,
+SPEC_DIGEST C62) makes the original exact on wf values (true exactly when gamma v is one float), but it
+is about FvalExt.is_singleton and no statement names FvalApi.is_singleton (statements name FvalApi
+identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which
+does not name this one). True on a value with two or more floats is a wrong exact answer: a client that
+trusts it treats a set as one value.
+"""
+input = """
+is_singleton [+0,1.0]. Original: flt_eqb +0 1.0 = false, so false (FvalExt.v:15-19). Mutant: true.
+"""
+followup = "fval-api-is-singleton-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "f0b29dee46ea"
+definition = "FvalApi.is_singleton"
+verdict = "spec_gap"
+reason = """
+Same wrapper as 2f88956104e7 (FvalApi.v:299-300, Extract.v:527); the mutant answers false for every
+value. is_singleton_sound (FvalExt.v:21-24, SPEC_DIGEST C62) requires true when gamma v is one float,
+but it is about FvalExt.is_singleton; no statement names FvalApi.is_singleton (statements name FvalApi
+identifiers only in FvalApi.v, for forward_cast and backward_cast, and in FvalCompCertBridge.v, which
+does not name this one). False on a singleton is a wrong exact answer.
+"""
+input = """
+is_singleton [1.0,1.0]. Original: flt_eqb 1.0 1.0 = true and negb false = true, so true. Mutant: false.
+"""
+followup = "fval-api-is-singleton-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.next_float_frama
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "1bb2c8b3dd18"
+definition = "FvalApi.next_float_frama"
+verdict = "spec_gap"
+reason = """
+FvalApi.next_float_frama p x is FvalExt.flt_next_frama (prec_of p) (emax_of p) _ _ x
+(FvalApi.v:310-313), exported (Extract.v:530); the mutant returns x. flt_next_frama_finite_gt and
+flt_next_frama_adjacent (FvalExt.v:230-271, SPEC_DIGEST C64) say the original returns the least float
+above a finite x, but they are about FvalExt.flt_next_frama and no statement names
+FvalApi.next_float_frama (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). On every finite x the
+identity is a wrong exact answer.
+"""
+input = """
+next_float_frama Double 1.0. Original: 1.0 is not infinite, so flt_next_ieee 1.0 = flt_next 1.0 = 1.0 +
+2^-52 (FvalExt.v:156-159, FvalFloat.v:994-1011). Mutant: 1.0.
+"""
+followup = "fval-api-next-float-frama-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.prev_float_frama
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "3fc0c0284149"
+definition = "FvalApi.prev_float_frama"
+verdict = "spec_gap"
+reason = """
+FvalApi.prev_float_frama p x is FvalExt.flt_prev_frama (prec_of p) (emax_of p) _ _ x
+(FvalApi.v:315-318), exported (Extract.v:531); the mutant returns x. flt_prev_frama_finite_lt and
+flt_prev_frama_adjacent (FvalExt.v:279-321, SPEC_DIGEST C64) say the original returns the greatest float
+below a finite x, but they are about FvalExt.flt_prev_frama and no statement names
+FvalApi.prev_float_frama (statements name FvalApi identifiers only in FvalApi.v, for forward_cast and
+backward_cast, and in FvalCompCertBridge.v, which does not name this one). On every finite x the
+identity is a wrong exact answer.
+"""
+input = """
+prev_float_frama Double 1.0. Original: flt_prev_ieee 1.0 = flt_prev 1.0 = 1.0 - 2^-53
+(FvalExt.v:161-164, FvalFloat.v:1000-1018). Mutant: 1.0.
+"""
+followup = "fval-api-prev-float-frama-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalApi.widen_hints
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "ce79bad39e91"
+definition = "FvalApi.widen_hints"
+verdict = "spec_gap"
+reason = """
+FvalApi.widen_hints p hints v1 v2 is FvalExt.widen_hints p hints v1 v2 (FvalApi.v:320-323), exported
+(Extract.v:532); the mutant returns v1. widen_hints_sound and widen_hints_included (FvalExt.v:544-557,
+SPEC_DIGEST C65) require the result to hold both arguments, but they are about FvalExt.widen_hints and
+no statement names FvalApi.widen_hints (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one). Returning v1
+drops the values of v2 beyond v1.
+"""
+input = """
+widen_hints Double nil [+0,+0] [+0,1.0]. At Double, FvalExt.widen_hints is FvalLattice.widen
+(FvalExt.v:397-407): lo = +0, hi = widen_up_bound nil 1.0 = max_fin, so [+0,max_fin]. Mutant: [+0,+0],
+which lacks 1.0, a value of v2.
+"""
+followup = "fval-api-widen-hints-has-no-statement"
+
+[[survivor]]
+stage = "fval-verified"
+id = "96d83cec8848"
+definition = "FvalApi.widen_hints"
+verdict = "spec_gap"
+reason = """
+Same wrapper as ce79bad39e91 (FvalApi.v:320-323, Extract.v:532); the mutant returns v2.
+widen_hints_sound (FvalExt.v:544-548, SPEC_DIGEST C65) has no inclusion premise, so on wf arguments
+where v1 is not included in v2 the mutant drops values of v1; where v1 is included it does no widening,
+which no statement rules out (review finding F5). The statements are about FvalExt.widen_hints; no
+statement names FvalApi.widen_hints (statements name FvalApi identifiers only in FvalApi.v, for
+forward_cast and backward_cast, and in FvalCompCertBridge.v, which does not name this one).
+"""
+input = """
+widen_hints Double nil [+0,1.0] [2.0,3.0]. Original (FvalLattice.widen at Double): lo = +0, hi =
+widen_up_bound nil 3.0 = max_fin, so [+0,max_fin]. Mutant: [2.0,3.0], which lacks +0, a value of v1.
+"""
+followup = "fval-api-widen-hints-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# FvalBackward.backward_is_nan
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "2c042ea8f12c"
+definition = "FvalBackward.backward_is_nan"
+verdict = "precision_only"
+reason = """
+The mutated site is FvalBackward.v:1052, the FNaN arm of backward_is_nan: `if positive then Value FNaN
+else Bottom` becomes `Value FNaN`. Only positive = false changes: the original returns Bottom (FNaN
+holds no float that is not NaN), the mutant Value FNaN. backward_is_nan_sound (FvalBackward.v:1096-1099,
+SPEC_DIGEST C56) asks for a Value holding every x of v with flt_is_nan x = positive; for v = FNaN and
+positive = false there is no such x, so any result is sound, and backward_is_nan_wf holds since FNaN is
+wf. The result grows from the empty set to the one NaN: precision only (review finding F5: the backward
+operators are only required to keep the satisfying x). backward_is_nan is used only by
+FvalApi.backward_is_nan (FvalApi.v:184).
+"""
+input = """
+backward_is_nan false FNaN. Original: Bottom. Mutant: Value FNaN.
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "33fe1186f716"
+definition = "FvalBackward.backward_is_nan"
+verdict = "precision_only"
+reason = """
+The mutated site is FvalBackward.v:1053, the arm FItv b e false: `if positive then Bottom else Value
+(FItv b e false)` becomes `Value (FItv b e false)`. Only positive = true changes: the original returns
+Bottom (the value holds no NaN), the mutant returns the value itself. No x of FItv b e false is NaN, so
+backward_is_nan_sound (FvalBackward.v:1096-1099, SPEC_DIGEST C56) asks nothing for positive = true, and
+backward_is_nan_wf holds since the result is the wf input. The result grows from the empty set to v:
+precision only. backward_is_nan is used only by FvalApi.backward_is_nan (FvalApi.v:184).
+"""
+input = """
+backward_is_nan true [+0,1.0]. Original: Bottom. Mutant: Value [+0,1.0], under the assumption that x is
+NaN, which no element satisfies.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# FvalBits.fb32_max_int
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "bf53918ff6f0"
+definition = "FvalBits.fb32_max_int"
+verdict = "precision_only"
+reason = """
+fb32_max_int (FvalBits.v:36) is read by one computation: it is the upper bound of the positive NaN range
+of fb32_nan_ranges (FvalBits.v:80-81), which bits_of_float32_list returns for FNaN and adds for a value
+with the NaN flag (FvalBits.v:86-104). The mutant makes it 2^31 = 2147483648 instead of 2^31 - 1, so
+that range gains the one integer 2^31. No float has it as signed pattern: fb_sbits32 u is u for u < 2^31
+and u - 2^32 otherwise (FvalBits.v:54-55), at most 2^31 - 1 for 0 <= u < 2^32, and CompCert's Int.signed
+is at most 2^31 - 1 as well. So bits_of_float32_list_sound (FvalBits.v:507-510) and
+compcert_float32_bits_of_float32_list_exact (FvalCompCertBridge.v:1087-1090), exact over the patterns of
+floats (SPEC_DIGEST C67), hold unchanged, and the mutant's ranges hold every pattern of the original's
+plus 2^31: sound, one integer less precise. bits_of_float32_list_wf (FvalBits.v:428-431) bounds the
+ranges by fb32_max_int itself, the constant the mutant changes, so it moves with the mutant and cannot
+pin the value 2^31 - 1: with the original constant it would fail on the mutant's range. The Fval adapter
+returns the pairs unchanged (dropin-integration/kernel_v11_patch/patches/fval_v11.patch:141).
+"""
+input = """
+bits_of_float32_list FNaN (Single). Original: [(-8388607, -1); (2139095041, 2147483647)]. Mutant:
+[(-8388607, -1); (2139095041, 2147483648)]. The integer 2147483648 is in the mutant's ranges only; it is
+the signed 32-bit pattern of no float.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# FvalBits.fb64_max_int
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "bbc356b14851"
+definition = "FvalBits.fb64_max_int"
+verdict = "precision_only"
+reason = """
+Same reading as bf53918ff6f0 at 64 bits. fb64_max_int (FvalBits.v:44) is read by one computation, the
+upper bound of the positive NaN range of fb64_nan_ranges (FvalBits.v:83-84), used by
+bits_of_float64_list. The mutant makes it 2^63 instead of 2^63 - 1; fb_sbits64 u (FvalBits.v:57-58) is
+at most 2^63 - 1 for 0 <= u < 2^64, as is CompCert's Int64.signed, so bits_of_float64_list_sound
+(FvalBits.v:750-753) and compcert_float_bits_of_float64_list_exact (FvalCompCertBridge.v:1112-1115) hold
+unchanged and the result gains only the integer 2^63, the pattern of no float: sound, one integer less
+precise. bits_of_float64_list_wf (FvalBits.v:671-674) bounds the ranges by fb64_max_int itself and moves
+with the mutant.
+"""
+input = """
+bits_of_float64_list FNaN (Double). Original: [(-4503599627370495, -1); (9218868437227405313,
+9223372036854775807)]. Mutant: [(-4503599627370495, -1); (9218868437227405313, 9223372036854775808)].
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# FvalExt.subdiv_avg_candidate
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "9243768ce85c"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutant replaces the body of subdiv_avg_candidate by e. The guard's flt_ltb m0 e then fails, so mid =
+b on every input and the split is always [b,b] and [flt_next b, e].
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [1.0,4.0]. Not a singleton, b <> -inf, e <> +inf, flt_next 1.0 = 1.0 + 2^-52 <> 4.0.
+Original: both signs false, two = 2.0, e -DN b = 3.0, /2 = 1.5, m0 = 2.5, guard holds: pieces [1.0,2.5]
+and [2.5 + 2^-51, 4.0]. Mutant: m0 = 4.0, flt_ltb 4.0 4.0 = false, mid = 1.0: pieces [1.0,1.0] and [1.0
++ 2^-52, 4.0].
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "d45f72e73d11"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutant replaces the body of subdiv_avg_candidate by b. The guard holds (b <= b < e), so mid = b on
+every input and the split is always [b,b] and [flt_next b, e].
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [1.0,4.0]. Not a singleton, b <> -inf, e <> +inf, flt_next 1.0 = 1.0 + 2^-52 <> 4.0.
+Original: both signs false, two = 2.0, e -DN b = 3.0, /2 = 1.5, m0 = 2.5, guard holds: pieces [1.0,2.5]
+and [2.5 + 2^-51, 4.0]. Mutant: m0 = 1.0, mid = 1.0: pieces [1.0,1.0] and [1.0 + 2^-52, 4.0].
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "d816851607da"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutant drops the test `sb && negb se` of FvalExt.v:579-580 and keeps its else branch: an interval
+with a negative-sign b and a positive-sign e gets the arithmetic midpoint of the non-negative arm
+instead of -0. Same-sign intervals are unchanged.
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [-1.0,3.0]. Original: sb = true, se = false, m0 = -0; the guard holds (-1.0 <= -0 <
+3.0): pieces [-1.0,-0] and [flt_next -0, 3.0] = [+0,3.0]. Mutant: sb && se = false, so the non-negative
+arm: e -DN b = 4.0, /2 = 2.0, m0 = -1.0 + 2.0 = 1.0: pieces [-1.0,1.0] and [1.0 + 2^-52, 3.0].
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "f1fc5bd759f4"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutant turns `sb && negb se` (FvalExt.v:579) into `sb || negb se`, true whenever b has a negative
+sign or e a positive sign. That covers every same-sign wf interval, which now gets the candidate -0: for
+a positive-sign b, flt_leb b -0 is false; for a negative-sign e, flt_ltb -0 e is false; so the guard
+fails and mid = b. Mixed-sign intervals are unchanged.
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [1.0,4.0]. Not a singleton, b <> -inf, e <> +inf, flt_next 1.0 = 1.0 + 2^-52 <> 4.0.
+Original: both signs false, two = 2.0, e -DN b = 3.0, /2 = 1.5, m0 = 2.5, guard holds: pieces [1.0,2.5]
+and [2.5 + 2^-51, 4.0]. Mutant: m0 = -0, flt_leb 1.0 -0 = false, mid = 1.0: pieces [1.0,1.0] and [1.0 +
+2^-52, 4.0].
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "367047d4454d"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutated site is FvalExt.v:582: two := flt_of_Z mode_NE 2 becomes flt_of_Z mode_NE 3 = 3.0. The
+candidate is then b + (e - b)/3 (or e + (b - e)/3), rounded down, a third of the way instead of half.
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [1.0,4.0]. Not a singleton, b <> -inf, e <> +inf, flt_next 1.0 = 1.0 + 2^-52 <> 4.0.
+Original: both signs false, two = 2.0, e -DN b = 3.0, /2 = 1.5, m0 = 2.5, guard holds: pieces [1.0,2.5]
+and [2.5 + 2^-51, 4.0]. Mutant: 3.0 /DN 3.0 = 1.0, m0 = 2.0, guard holds: pieces [1.0,2.0] and [2.0 +
+2^-51, 4.0].
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "47e06d889252"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutated site is the test `sb && se` of FvalExt.v:583, replaced by its else branch: an interval whose
+bounds both have a negative sign gets b +DN ((e -DN b) /DN 2) instead of e +DN ((b -DN e) /DN 2). Both
+round the same real midpoint, through different intermediate roundings; they can differ when e - b is
+not a float, as in the input.
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [-(2^60 + 256), -200.0]; 2^60 + 256 is the float after 2^60, and floats in [2^59, 2^60)
+are 128 apart. Original (FvalExt.v:584-587): b -DN e = -(2^60 + 56) rounds down to -(2^60 + 256); /2 =
+-(2^59 + 128); e + that = -(2^59 + 328) rounds down to -(2^59 + 384). Mutant: e -DN b = 2^60 + 56 rounds
+down to 2^60; /2 = 2^59; b + 2^59 = -(2^59 + 256), exact. Both pass the guard. Original pieces [-(2^60 +
+256), -(2^59 + 384)] and [-(2^59 + 256), -200.0]; mutant pieces [-(2^60 + 256), -(2^59 + 256)] and
+[-(2^59 + 128), -200.0]. (Computed with exact rationals and rounding toward minus infinity.)
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "88200b69ca2a"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "precision_only"
+reason = """
+The mutated site is the test `sb && se` of FvalExt.v:583, replaced by its then branch: an interval whose
+bounds both have a positive sign gets e +DN ((b -DN e) /DN 2) instead of b +DN ((e -DN b) /DN 2). They
+can differ when e - b is not a float, as in the input.
+subdiv_avg_candidate (FvalExt.v:575-592) has one caller, fval_subdivide (FvalExt.v:612), whose guard
+(FvalExt.v:613-617) keeps the candidate m0 only if it is not NaN and b <= m0 < e, and otherwise takes
+mid = b; the pieces are [b,mid] and [flt_next mid, e]. On the branch of fval_subdivide that calls it
+(FvalExt.v:607-620: v = [b,e] with b <> e, b <> -inf, e <> +inf, flt_next b <> e) any candidate gives b
+<= mid < e for wf v, by the guard or as mid = b (b <= e and b <> e), and subdiv_split_properties
+(FvalExt.v:623-634) then gives wf pieces that cover v exactly, are disjoint and each hold a float the
+other lacks. So fval_subdivide_wf, _sound (exact union), _disjoint, _progress and _none_iff
+(FvalExt.v:777-820, SPEC_DIGEST C66), and compcert_float32_subdivide_exact and
+compcert_float_subdivide_exact (FvalCompCertBridge.v:1137-1155, which name FvalApi.subdivide), hold for
+the mutant. Only the split point moves: each result is still an exact partition of v, and what changes
+is the precision a client gets by analysing the two pieces apart. No statement asks for a balanced
+split, and the original's rounded-down midpoint already differs from upstream's (review finding F1,
+C99-C100).
+"""
+input = """
+subdivide Double [56.0, 2^60 + 256]; floats in [2^60, 2^61) are 256 apart and in [2^59, 2^60) 128 apart.
+Original (FvalExt.v:588-592): e -DN b = 2^60 + 200 rounds down to 2^60; /2 = 2^59; 56 + 2^59 rounds down
+to 2^59. Mutant: b -DN e = -(2^60 + 200) rounds down to -(2^60 + 256); /2 = -(2^59 + 128); e + that =
+2^59 + 128, exact. Both pass the guard. Original pieces [56.0, 2^59] and [2^59 + 128, 2^60 + 256];
+mutant pieces [56.0, 2^59 + 128] and [2^59 + 256, 2^60 + 256]. (Computed with exact rationals and
+rounding toward minus infinity.)
+"""
+
+[[survivor]]
+stage = "fval-verified"
+id = "8050f0669d55"
+definition = "FvalExt.subdiv_avg_candidate"
+verdict = "equivalent"
+reason = """
+The mutated site is the test `sb && se` of FvalExt.v:583, turned into `sb || se`; it is reached only
+when `sb && negb se` (line 579) is false. Under that, the two tests differ only for sb = false and se =
+true. Then either both bounds are not NaN, b has a positive sign and e a negative sign, so
+flt_total_compare b e = Gt (FvalFloat.v:316-350); or b is NaN (Bsign of a NaN is false, and a NaN e
+would make se false). In the first case no m0 satisfies flt_leb b m0 and flt_ltb m0 e (it would put b at
+or below m0 and m0 below e, which is below b); in the second, both arms compute m0 from a NaN operand
+(Bminus, Bdiv and Bplus of BinarySingleNaN return NaN on a NaN operand), and negb (flt_is_nan m0) fails.
+So the guard of FvalExt.v:613-617 rejects the candidate in both versions and mid = b.
+subdiv_avg_candidate has no other caller (its only other occurrence, FvalExt.v:765, is in a proof), so
+fval_subdivide, and the exported subdivide, return the same result on every input.
+"""
+input = """
+None for an exported operation. subdiv_avg_candidate itself can return different floats for b of
+positive sign and e of negative sign (b > e, a value that is not wf), but fval_subdivide discards the
+candidate there in both versions.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# FvalFloat.flt_rank
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "fval-verified"
+id = "a7fe3cb11fab"
+definition = "FvalFloat.flt_rank"
+verdict = "equivalent"
+reason = """
+The mutated site is FvalFloat.v:393, the NaN arm of flt_rank: -(flt_max_mag + 2) becomes -(flt_max_mag +
+3). Outside proofs and statements flt_rank is read by flt_ieee_rank (FvalBackward.v:11-13), which no
+computation uses, and by flt_next (FvalFloat.v:994-998) and flt_prev (FvalFloat.v:1000-1004), which
+return flt_nan for a NaN argument (lines 996 and 1002) before reading flt_rank. So the NaN arm is never
+evaluated by a computation, and every exported operation that reaches flt_rank through flt_next and
+flt_prev (next_float_frama, prev_float_frama, backward_add, backward_sub, backward_comp_left_true/false,
+backward_cast, subdivide) returns the same result on every input. (In the extraction flt_next and
+flt_prev are also realised by Float_shim.f_next and f_prev, Extract.v:402-403.)
+"""
+input = """
+None for an exported operation. The bare definition differs on a NaN argument only: flt_rank NaN is
+-(flt_max_mag prec emax + 2) in the original and -(flt_max_mag prec emax + 3) in the mutant.
+"""
