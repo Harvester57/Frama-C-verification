@@ -30,7 +30,7 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From compcert.lib Require Integers.
-From compcert.common Require Values.
+From compcert.common Require Values Memory.
 From IvalVerified Require Import IvalSpec.
 From FvalVerified Require Import FvalFloat FvalSpec.
 From OffsetmapVerified Require TrOffset.
@@ -192,6 +192,11 @@ Definition cvp_base_sets : list base_set := [BSFin [1]; BSTop; BSFin [1; 2]].
 #[export] Instance pool_cv_valid_ptr : Pool (Values.block -> Z -> bool) :=
   {| pool := [fun (_ : Values.block) (_ : Z) => false] |}.
 
+(** Memory for [compcert_val_cmplu_ptr_sound]: [om_pool_M1] allocates block 1 over [0, 16), so
+    pointers into block 1 at offsets 0..15 are valid. *)
+#[export] Instance pool_cv_cc_mem : Pool Memory.Mem.mem :=
+  {| pool := [om_pool_M1] |}.
+
 (** * Values or uninitialized (CvalOffsetmapBridge.v); the harness builds none *)
 
 (** [cvou_zero] (CvalOffsetmapBridge.v:97), [cvou_top] (:100, uninitialized and escaping),
@@ -246,8 +251,30 @@ Ltac sat_computable t ::=
   | context [flt_of_Z] => fail
   | context [Memory.Mem.store] => fail
   | context [Memory.Mem.storebytes] => fail
+  | context [Memory.Mem.loadbytes] => fail
+  | context [Memory.Mem.mem_contents] => fail
+  | context [Memory.Mem.valid_pointer] => fail
   | _ => idtac
   end.
+
+Lemma cvp_M1_valid_ptr_0 : Memory.Mem.valid_pointer om_pool_M1 1%positive 0 = true.
+Proof.
+  apply Memory.Mem.valid_pointer_nonempty_perm.
+  eapply Memory.Mem.perm_implies;
+    [ apply (Memory.Mem.perm_alloc_2 _ _ _ _ _ om_sat_M1_alloc); lia | constructor ].
+Qed.
+
+Lemma cvp_cmplu_ptr_eq_0 :
+  Values.Val.cmplu_bool (Memory.Mem.valid_pointer om_pool_M1) Integers.Ceq
+    (Values.Vptr 1%positive (Integers.Ptrofs.repr 0))
+    (Values.Vptr 1%positive (Integers.Ptrofs.repr 0)) = Some true.
+Proof.
+  unfold Values.Val.cmplu_bool; simpl.
+  destruct (Values.eq_block 1%positive 1%positive); [| contradiction].
+  change (Integers.Ptrofs.unsigned (Integers.Ptrofs.repr 0)) with 0.
+  rewrite cvp_M1_valid_ptr_0. reflexivity.
+Qed.
+#[export] Hint Resolve cvp_cmplu_ptr_eq_0 : specreview_sat.
 
 Lemma cvp_flt_of_Z_zero : forall prec emax H1 H2 m,
   flt_of_Z prec emax H1 H2 m 0 = flt_pos_zero prec emax.

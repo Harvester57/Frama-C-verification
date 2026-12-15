@@ -3121,7 +3121,7 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 49,
+    "call_counts_differing": 48,
     "functions_compared": 14198,
     "taken_on": "2026-12-15"
    },
@@ -3198,13 +3198,13 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
-    "origin_verified_main": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
+    "commit": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+    "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
-    "origin_verified_main": "d13185f9c8ebcaf4e02bcfea5ffeee6866709594",
+    "commit": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+    "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
     "tracked_changes": 0
    }
   },
@@ -3213,7 +3213,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "5a23839fbd03b4ba3e4972317b3a487e53b728dd6c609a57bf9a05108537190f",
+  "manifest_digest": "268b3eb20d3d91e0d6ae039d1b5a9db93b14cc30e921e29204012bf0b723989b",
   "measured": true,
   "reasons": {
    "A1": {

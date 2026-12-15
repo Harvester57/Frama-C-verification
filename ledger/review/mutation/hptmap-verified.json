@@ -1,12 +1,23 @@
 {
  "by_operation": {
-  "decode_key": {
+  "decide_fast_inclusion": {
    "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptKeyBits.decode_key",
-   "killed": 4,
+   "definition": "HptPredicates.decide_fast_inclusion",
+   "killed": 2,
    "least_precise_value_survives": false,
    "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 4,
+   "mutants_of_its_definition": 2,
+   "not_counted": 0,
+   "survived": 0,
+   "survivors_unexplained": []
+  },
+  "decide_fast_intersection": {
+   "compared_with_itself_on_the_grid": "not run",
+   "definition": "HptPredicates.decide_fast_intersection",
+   "killed": 2,
+   "least_precise_value_survives": false,
+   "mutants_of_definitions_it_uses": 0,
+   "mutants_of_its_definition": 2,
    "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
@@ -19,347 +30,6 @@
    "mutants_of_definitions_it_uses": 0,
    "mutants_of_its_definition": 0,
    "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_add": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_add",
-   "killed": 12,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 13,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_add_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_add_hc",
-   "killed": 11,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 12,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_cardinal": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_cardinal",
-   "killed": 2,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_compare": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_compare",
-   "killed": 1,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 0,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_diff": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_diff",
-   "killed": 26,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 26,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_diff_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_diff_hc",
-   "killed": 24,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 24,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_elements": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_elements",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 1,
-   "mutants_of_its_definition": 0,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_empty": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_empty",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_equal": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_equal",
-   "killed": 22,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 20,
-   "mutants_of_its_definition": 2,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_filter": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_filter",
-   "killed": 6,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 6,
-   "mutants_of_its_definition": 1,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_filter_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_filter_hc",
-   "killed": 5,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 5,
-   "mutants_of_its_definition": 1,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_fold": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_fold",
-   "killed": 1,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 1,
-   "mutants_of_its_definition": 1,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_fold_rev": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_fold_rev",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 1,
-   "mutants_of_its_definition": 1,
-   "not_counted": 0,
-   "survived": 2,
-   "survivors_unexplained": []
-  },
-  "ps_inter": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_inter",
-   "killed": 28,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 32,
-   "mutants_of_its_definition": 2,
-   "not_counted": 6,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_inter_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_inter_hc",
-   "killed": 26,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 28,
-   "mutants_of_its_definition": 4,
-   "not_counted": 6,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_intersects": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_intersects",
-   "killed": 18,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 16,
-   "mutants_of_its_definition": 2,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_is_empty": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_is_empty",
-   "killed": 2,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 2,
-   "not_counted": 0,
-   "survived": 2,
-   "survivors_unexplained": []
-  },
-  "ps_is_singleton": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_is_singleton",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 2,
-   "survivors_unexplained": []
-  },
-  "ps_max_elt": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_max_elt",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 2,
-   "survivors_unexplained": []
-  },
-  "ps_mem": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_mem",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_min_elt": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_min_elt",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 2,
-   "survivors_unexplained": []
-  },
-  "ps_of_list": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_of_list",
-   "killed": 11,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 13,
-   "mutants_of_its_definition": 0,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_of_list_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_of_list_hc",
-   "killed": 11,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 13,
-   "mutants_of_its_definition": 0,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_remove": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_remove",
-   "killed": 8,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 9,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_remove_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_remove_hc",
-   "killed": 6,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 8,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
-   "survived": 1,
-   "survivors_unexplained": []
-  },
-  "ps_singleton": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_singleton",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_singleton_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_singleton_hc",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_subset": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_subset",
-   "killed": 22,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 20,
-   "mutants_of_its_definition": 2,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_union": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_union",
-   "killed": 28,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 30,
-   "mutants_of_its_definition": 2,
-   "not_counted": 4,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "ps_union_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptSet.ps_union_hc",
-   "killed": 26,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 28,
-   "mutants_of_its_definition": 2,
-   "not_counted": 4,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_add": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTree.pt_add",
-   "killed": 11,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 12,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -399,12 +69,12 @@
   "pt_comp_prefixes": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "NegativeWitnesses.pt_comp_prefixes",
-   "killed": 1,
+   "killed": 8,
    "least_precise_value_survives": false,
    "mutants_of_definitions_it_uses": 0,
    "mutants_of_its_definition": 8,
    "not_counted": 0,
-   "survived": 7,
+   "survived": 0,
    "survivors_unexplained": []
   },
   "pt_compare": {
@@ -415,39 +85,6 @@
    "mutants_of_definitions_it_uses": 0,
    "mutants_of_its_definition": 2,
    "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_diff": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_diff",
-   "killed": 24,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 24,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_diff_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_diff_hc",
-   "killed": 22,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 18,
-   "mutants_of_its_definition": 6,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_diff_with_shape": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_diff_with_shape",
-   "killed": 20,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 19,
-   "mutants_of_its_definition": 1,
-   "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -462,39 +99,6 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_empty": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTree.pt_empty",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_equal": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptPredicates.pt_equal",
-   "killed": 20,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 14,
-   "mutants_of_its_definition": 6,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_filter": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_filter",
-   "killed": 5,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 5,
-   "mutants_of_its_definition": 1,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_filter_hc": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTreeOps.pt_filter_hc",
@@ -503,17 +107,6 @@
    "mutants_of_definitions_it_uses": 2,
    "mutants_of_its_definition": 3,
    "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_filter_map": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_filter_map",
-   "killed": 2,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 2,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -550,69 +143,14 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_fold_rev": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_fold_rev",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 1,
-   "not_counted": 0,
-   "survived": 1,
-   "survivors_unexplained": []
-  },
-  "pt_generic_join": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_generic_join",
-   "killed": 24,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 32,
-   "mutants_of_its_definition": 2,
-   "not_counted": 6,
-   "survived": 4,
-   "survivors_unexplained": []
-  },
   "pt_generic_join_hc": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptCombine.pt_generic_join_hc",
-   "killed": 24,
+   "killed": 26,
    "least_precise_value_survives": false,
    "mutants_of_definitions_it_uses": 26,
    "mutants_of_its_definition": 6,
    "not_counted": 6,
-   "survived": 2,
-   "survivors_unexplained": []
-  },
-  "pt_generic_merge": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_generic_merge",
-   "killed": 18,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 18,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_generic_merge_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_generic_merge_hc",
-   "killed": 18,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 10,
-   "mutants_of_its_definition": 8,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_inter": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_inter",
-   "killed": 26,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 28,
-   "mutants_of_its_definition": 2,
-   "not_counted": 4,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -627,17 +165,6 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_inter_with_shape": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_inter_with_shape",
-   "killed": 20,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 21,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_inter_with_shape_hc": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptCombine.pt_inter_with_shape_hc",
@@ -646,17 +173,6 @@
    "mutants_of_definitions_it_uses": 18,
    "mutants_of_its_definition": 3,
    "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_intersects": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptPredicates.pt_intersects",
-   "killed": 16,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 14,
-   "mutants_of_its_definition": 2,
-   "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -671,17 +187,6 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_is_included": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptPredicates.pt_is_included",
-   "killed": 20,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 16,
-   "mutants_of_its_definition": 4,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_is_singleton": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTree.pt_is_singleton",
@@ -690,17 +195,6 @@
    "mutants_of_definitions_it_uses": 0,
    "mutants_of_its_definition": 2,
    "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_join": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_join",
-   "killed": 26,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 28,
-   "mutants_of_its_definition": 2,
-   "not_counted": 4,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -748,28 +242,6 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_mapi_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_mapi_hc",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_max_binding": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_max_binding",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_mem": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTree.pt_mem",
@@ -779,17 +251,6 @@
    "mutants_of_its_definition": 0,
    "not_counted": 0,
    "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_merge": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_merge",
-   "killed": 24,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 26,
-   "mutants_of_its_definition": 2,
-   "not_counted": 2,
-   "survived": 2,
    "survivors_unexplained": []
   },
   "pt_merge_hc": {
@@ -814,34 +275,12 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_of_list": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_of_list",
-   "killed": 10,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 12,
-   "mutants_of_its_definition": 0,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_of_list_hc": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTreeOps.pt_of_list_hc",
    "killed": 10,
    "least_precise_value_survives": false,
    "mutants_of_definitions_it_uses": 12,
-   "mutants_of_its_definition": 0,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_partition_with_shape": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptCombine.pt_partition_with_shape",
-   "killed": 20,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 22,
    "mutants_of_its_definition": 0,
    "not_counted": 2,
    "survived": 0,
@@ -869,17 +308,6 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_remove": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTree.pt_remove",
-   "killed": 7,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 8,
-   "mutants_of_its_definition": 1,
-   "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_remove_hc": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTree.pt_remove_hc",
@@ -888,17 +316,6 @@
    "mutants_of_definitions_it_uses": 7,
    "mutants_of_its_definition": 1,
    "not_counted": 2,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_replace": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTree.pt_replace",
-   "killed": 13,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 16,
-   "mutants_of_its_definition": 1,
-   "not_counted": 4,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -913,17 +330,6 @@
    "survived": 0,
    "survivors_unexplained": []
   },
-  "pt_replace_key": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptPredicates.pt_replace_key",
-   "killed": 15,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 23,
-   "mutants_of_its_definition": 1,
-   "not_counted": 9,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
   "pt_replace_key_hc": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptPredicates.pt_replace_key_hc",
@@ -932,17 +338,6 @@
    "mutants_of_definitions_it_uses": 22,
    "mutants_of_its_definition": 1,
    "not_counted": 9,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_singleton": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTree.pt_singleton",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 0,
-   "mutants_of_its_definition": 0,
-   "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -956,39 +351,6 @@
    "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
-  },
-  "pt_to_list": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptTreeOps.pt_to_list",
-   "killed": 0,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 1,
-   "mutants_of_its_definition": 0,
-   "not_counted": 1,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_widen": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptPredicates.pt_widen",
-   "killed": 26,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 28,
-   "mutants_of_its_definition": 2,
-   "not_counted": 4,
-   "survived": 0,
-   "survivors_unexplained": []
-  },
-  "pt_widen_hc": {
-   "compared_with_itself_on_the_grid": "not run",
-   "definition": "HptPredicates.pt_widen_hc",
-   "killed": 24,
-   "least_precise_value_survives": false,
-   "mutants_of_definitions_it_uses": 18,
-   "mutants_of_its_definition": 10,
-   "not_counted": 4,
-   "survived": 0,
-   "survivors_unexplained": []
   }
  },
  "controls": {
@@ -998,7 +360,6 @@
    "HptCombine.v": "survived",
    "HptKeyBits.v": "survived",
    "HptPredicates.v": "survived",
-   "HptSet.v": "survived",
    "HptTree.v": "survived",
    "HptTreeOps.v": "survived",
    "NegativeWitnesses.v": "survived"
@@ -1014,42 +375,31 @@
   "stage_directory_untouched": true
  },
  "coverage": {
-  "definitions_never_mutated_by_rule": 7,
-  "definitions_reached_from_the_operations": 106,
-  "definitions_with_a_mutant_killed_or_survived": 71,
-  "definitions_with_no_mutant": 23,
-  "mutants_in_the_plan": 213,
-  "mutants_killed_or_survived": 167,
-  "mutants_run": 213,
-  "operations": 90,
+  "definitions_never_mutated_by_rule": 6,
+  "definitions_reached_from_the_operations": 47,
+  "definitions_with_a_mutant_killed_or_survived": 30,
+  "definitions_with_no_mutant": 8,
+  "mutants_in_the_plan": 122,
+  "mutants_killed_or_survived": 87,
+  "mutants_run": 122,
+  "operations": 32,
   "operations_never_mutated_by_rule": [
    "encode_key",
-   "ps_mem",
    "pt_find",
    "pt_mem"
   ],
-  "operations_with_a_mutant_of_their_own_definition_killed_or_survived": 59,
+  "operations_with_a_mutant_of_their_own_definition_killed_or_survived": 19,
   "operations_with_no_mutant_killed_or_survived_in_what_they_use": [
    "encode_key",
-   "ps_elements",
-   "ps_empty",
-   "ps_mem",
-   "ps_singleton",
-   "ps_singleton_hc",
-   "pt_empty",
    "pt_find",
    "pt_fold",
    "pt_is_singleton",
    "pt_map",
    "pt_map_hc",
    "pt_mapi",
-   "pt_mapi_hc",
-   "pt_max_binding",
    "pt_mem",
    "pt_min_binding",
-   "pt_singleton",
-   "pt_singleton_hc",
-   "pt_to_list"
+   "pt_singleton_hc"
   ],
   "sample": null
  },
@@ -1061,43 +411,27 @@
   "HptKeyBits.encode_key",
   "HptKeyBits.mask_prefix",
   "HptKeyBits.match_prefix",
-  "HptSet.ps_mem",
   "HptTree.pt_find",
   "HptTree.pt_find_aux",
   "HptTree.pt_mem"
  ],
- "definitions_reached": 106,
+ "definitions_reached": 47,
  "definitions_that_under_approximate": [],
  "definitions_whose_direction_is_that_of_what_they_wrap": {},
  "definitions_with_no_declared_direction": [],
  "definitions_with_no_mutant": [
-  "HptCombine.pt_generic_merge",
-  "HptCombine.pt_partition_with_shape",
   "HptCombine.pt_partition_with_shape_hc",
-  "HptSet.ps_cardinal",
-  "HptSet.ps_compare",
-  "HptSet.ps_elements",
-  "HptSet.ps_empty",
-  "HptSet.ps_of_list",
-  "HptSet.ps_of_list_hc",
-  "HptSet.ps_singleton",
-  "HptSet.ps_singleton_hc",
-  "HptTree.pt_empty",
-  "HptTree.pt_singleton",
   "HptTree.pt_singleton_hc",
-  "HptTreeOps.pt_filter_map",
   "HptTreeOps.pt_filter_map_hc",
   "HptTreeOps.pt_map",
   "HptTreeOps.pt_map_hc",
   "HptTreeOps.pt_mapi",
   "HptTreeOps.pt_mapi_hc",
-  "HptTreeOps.pt_of_list",
-  "HptTreeOps.pt_of_list_hc",
-  "HptTreeOps.pt_to_list"
+  "HptTreeOps.pt_of_list_hc"
  ],
  "image": {
-  "id": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2",
-  "name": "hptmap-rocq:local"
+  "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
+  "name": "rte-rocq:local"
  },
  "mutants": [
   {
@@ -1122,9 +456,7 @@
    "line": 670,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "arg",
@@ -1133,322 +465,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.0,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "93fafa67317a",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_diff"
-    }
-   ],
-   "line": 981,
-   "not_searched": [],
-   "operations": [
-    "pt_diff"
-   ],
-   "operator": "arg",
-   "original": "pt_diff_hc (fun x => x) fast_eq t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 1.2,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "d7caba1807e4",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_diff"
-    }
-   ],
-   "line": 981,
-   "not_searched": [],
-   "operations": [
-    "pt_diff"
-   ],
-   "operator": "arg",
-   "original": "pt_diff_hc (fun x => x) fast_eq t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 1.2,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "c3dcfec6dc05",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_diff_hc_spec"
-    }
-   ],
-   "line": 971,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "pt_diff",
-    "pt_diff_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_generic_merge_hc intern (fun a b => if fast_eq a b then Some Empty else None) (fun t => t) (fun _ => Empty) (fun _ _ _ => None) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "d59ec1316c8d",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_diff_hc_spec"
-    }
-   ],
-   "line": 971,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "pt_diff",
-    "pt_diff_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_generic_merge_hc intern (fun a b => if fast_eq a b then Some Empty else None) (fun t => t) (fun _ => Empty) (fun _ _ _ => None) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 1.2,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptCombine.v",
-   "id": "47cb8382f689",
-   "line": 973,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "pt_diff",
-    "pt_diff_hc"
-   ],
-   "operator": "bound",
-   "original": "Empty",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptCombine.v\", line 973, characters 49-54: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool t1 : ptree V t2 : ptree V a : ptree V b : ptree V The term \"Empty\" has type \"ptree ?V\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.succ Empty)",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptCombine.v",
-   "id": "b79d18fc16e5",
-   "line": 973,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "pt_diff",
-    "pt_diff_hc"
-   ],
-   "operator": "bound",
-   "original": "Empty",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptCombine.v\", line 973, characters 49-54: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool t1 : ptree V t2 : ptree V a : ptree V b : ptree V The term \"Empty\" has type \"ptree ?V\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.pred Empty)",
-   "searches": {},
-   "seconds": 1.2,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "1b3dd80badf6",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_diff_hc_spec"
-    }
-   ],
-   "line": 973,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "pt_diff",
-    "pt_diff_hc"
-   ],
-   "operator": "guard",
-   "original": "if fast_eq a b then Some Empty else None",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(Some Empty)",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "b606e6542fe9",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_diff_hc_spec"
-    }
-   ],
-   "line": 973,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "pt_diff",
-    "pt_diff_hc"
-   ],
-   "operator": "guard",
-   "original": "if fast_eq a b then Some Empty else None",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(None)",
-   "searches": {},
-   "seconds": 1.2,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_diff_with_shape",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "23506452e09d",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_diff_with_shape_spec"
-    }
-   ],
-   "line": 1066,
-   "not_searched": [],
-   "operations": [
-    "pt_diff_with_shape"
-   ],
-   "operator": "arg",
-   "original": "pt_diff_with_shape_hc (fun x => x) shape t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1472,12 +489,10 @@
      "statement": "pt_diff_with_shape_spec"
     }
    ],
-   "line": 1058,
+   "line": 1084,
    "not_searched": [],
    "operations": [
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc"
    ],
    "operator": "arg",
@@ -1486,58 +501,8 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.9,
    "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_generic_join",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptCombine.v",
-   "id": "67d460b3c702",
-   "line": 864,
-   "not_searched": [],
-   "operations": [
-    "pt_generic_join"
-   ],
-   "operator": "arg",
-   "original": "pt_generic_join_hc (fun x => x) fast_eq idempotent decide t1 t2",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 4.2,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_generic_join",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptCombine.v",
-   "id": "dec8a6b9f451",
-   "line": 864,
-   "not_searched": [],
-   "operations": [
-    "pt_generic_join"
-   ],
-   "operator": "arg",
-   "original": "pt_generic_join_hc (fun x => x) fast_eq idempotent decide t1 t2",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 4.2,
-   "site": 1,
    "whole": true,
    "witness_seconds": 0
   },
@@ -1548,21 +513,30 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "HptCombine.v",
    "id": "0db8d12169bf",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "HptCombine.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_generic_join_hc_spec"
+    }
+   ],
    "line": 853,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc"
    ],
    "operator": "arg",
    "original": "pt_merge_hc intern fast_eq idempotent (fun k v1 v2 => decide k (Some v1) (Some v2)) (HEA_Traversing (fun k v1 => decide k (Some v1) None)) (HEA_Traversing (fun k v2 => decide k None (Some v2))) t1 t2",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 4.7,
+   "seconds": 2.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1574,21 +548,30 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "HptCombine.v",
    "id": "0de5d6bb6549",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "HptCombine.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_generic_join_hc_spec"
+    }
+   ],
    "line": 853,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc"
    ],
    "operator": "arg",
    "original": "pt_merge_hc intern fast_eq idempotent (fun k v1 v2 => decide k (Some v1) (Some v2)) (HEA_Traversing (fun k v1 => decide k (Some v1) None)) (HEA_Traversing (fun k v2 => decide k None (Some v2))) t1 t2",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 4.5,
+   "seconds": 3.2,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -1605,7 +588,6 @@
    "line": 855,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc"
    ],
    "operator": "bound",
@@ -1615,7 +597,7 @@
    "refuted": [],
    "replacement": "(Z.succ v1)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 3.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1632,7 +614,6 @@
    "line": 855,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc"
    ],
    "operator": "bound",
@@ -1642,7 +623,7 @@
    "refuted": [],
    "replacement": "(Z.succ v2)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1659,7 +640,6 @@
    "line": 856,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc"
    ],
    "operator": "bound",
@@ -1669,7 +649,7 @@
    "refuted": [],
    "replacement": "(Z.pred v1)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1686,7 +666,6 @@
    "line": 857,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc"
    ],
    "operator": "bound",
@@ -1696,7 +675,7 @@
    "refuted": [],
    "replacement": "(Z.pred v2)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1723,32 +702,13 @@
    "line": 78,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "cmp",
    "original": "<?",
@@ -1756,7 +716,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1783,32 +743,13 @@
    "line": 82,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "cmp",
    "original": "<?",
@@ -1816,7 +757,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1843,32 +784,13 @@
    "line": 74,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "logic",
    "original": "&&",
@@ -1876,7 +798,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1903,32 +825,13 @@
    "line": 82,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "logic",
    "original": "&&",
@@ -1936,7 +839,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1963,32 +866,13 @@
    "line": 49,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "guard",
    "original": "if Z.eqb k1 k2 then match decide_both k1 v1 v2 with | None => Empty | Some c => intern (Leaf k1 c) end else join_opt_hc intern (encode_key k1) (on_left t1) (encode_key k2) (on_right t2)",
@@ -1996,7 +880,7 @@
    "refuted": [],
    "replacement": "(match decide_both k1 v1 v2 with | None => Empty | Some c => intern (Leaf k1 c) end)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 2.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2023,32 +907,13 @@
    "line": 67,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "guard",
    "original": "if match_prefix u2 p1 b1 then if Z.testbit u2 b1 then mk_branch_hc intern p1 b1 (on_left l1) (pt_generic_merge_hc r1 t2) else mk_branch_hc intern p1 b1 (pt_generic_merge_hc l1 t2) (on_left r1) else join_opt_hc intern p1 (on_left t1) u2 (on_right t2)",
@@ -2056,7 +921,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u2 b1 then mk_branch_hc intern p1 b1 (on_left l1) (pt_generic_merge_hc r1 t2) else mk_branch_hc intern p1 b1 (pt_generic_merge_hc l1 t2) (on_left r1))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 9.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2083,32 +948,13 @@
    "line": 78,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "guard",
    "original": "if (b2 <? b1) && match_prefix p2 p1 b1 then if Z.testbit p2 b1 then mk_branch_hc intern p1 b1 (on_left l1) (pt_generic_merge_hc r1 t2) else mk_branch_hc intern p1 b1 (pt_generic_merge_hc l1 t2) (on_left r1) else if (b1 <? b2) && match_prefix p1 p2 b2 then if Z.testbit p1 b2 then mk_branch_hc intern p2 b2 (on_right l2) (go2 r2) else mk_branch_hc intern p2 b2 (go2 l2) (on_right r2) else join_opt_hc ",
@@ -2116,7 +962,7 @@
    "refuted": [],
    "replacement": "(if (b1 <? b2) && match_prefix p1 p2 b2 then if Z.testbit p1 b2 then mk_branch_hc intern p2 b2 (on_right l2) (go2 r2) else mk_branch_hc intern p2 b2 (go2 l2) (on_right r2) else join_opt_hc intern p1 (on_left t1) p2 (on_right t2))",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.8,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2143,32 +989,13 @@
    "line": 83,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "guard",
    "original": "if Z.testbit p1 b2 then mk_branch_hc intern p2 b2 (on_right l2) (go2 r2) else mk_branch_hc intern p2 b2 (go2 l2) (on_right r2)",
@@ -2176,79 +1003,9 @@
    "refuted": [],
    "replacement": "(mk_branch_hc intern p2 b2 (go2 l2) (on_right r2))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.4,
    "site": 3,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_inter",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "9ffecd56ab01",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_inter"
-    }
-   ],
-   "line": 885,
-   "not_searched": [],
-   "operations": [
-    "pt_inter"
-   ],
-   "operator": "arg",
-   "original": "pt_inter_hc (fun x => x) fast_eq val_fast_eq decide t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_inter",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "c6268b200855",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_inter"
-    }
-   ],
-   "line": 885,
-   "not_searched": [],
-   "operations": [
-    "pt_inter"
-   ],
-   "operator": "arg",
-   "original": "pt_inter_hc (fun x => x) fast_eq val_fast_eq decide t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 1,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -2270,12 +1027,9 @@
      "statement": "pt_inter_hc_spec"
     }
    ],
-   "line": 873,
+   "line": 899,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "arg",
@@ -2284,7 +1038,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2308,12 +1062,9 @@
      "statement": "pt_inter_hc_spec"
     }
    ],
-   "line": 873,
+   "line": 899,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "arg",
@@ -2322,7 +1073,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.8,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2336,12 +1087,9 @@
    },
    "file": "HptCombine.v",
    "id": "87ddb19bd2e2",
-   "line": 875,
+   "line": 901,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "bound",
@@ -2351,7 +1099,7 @@
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2365,12 +1113,9 @@
    },
    "file": "HptCombine.v",
    "id": "aa855a851c59",
-   "line": 875,
+   "line": 901,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "bound",
@@ -2380,7 +1125,7 @@
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2394,22 +1139,19 @@
    },
    "file": "HptCombine.v",
    "id": "dfa6acd89849",
-   "line": 878,
+   "line": 904,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "bound",
    "original": "v1",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: line 878, characters 59-61: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool decide : Z -> V -> V -> option V t1 : ptree V t2 : ptree V k : Z v1 : V v2 : V The term \"v1\" has type \"V\" while it is expected to have type \"Z\".",
+   "reason": "the mutated definition is rejected: line 904, characters 59-61: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool decide : Z -> V -> V -> option V t1 : ptree V t2 : ptree V k : Z v1 : V v2 : V The term \"v1\" has type \"V\" while it is expected to have type \"Z\".",
    "refuted": [],
    "replacement": "(Z.succ v1)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 3.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2423,22 +1165,19 @@
    },
    "file": "HptCombine.v",
    "id": "e5d3e92690e9",
-   "line": 878,
+   "line": 904,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "bound",
    "original": "v1",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: line 878, characters 59-61: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool decide : Z -> V -> V -> option V t1 : ptree V t2 : ptree V k : Z v1 : V v2 : V The term \"v1\" has type \"V\" while it is expected to have type \"Z\".",
+   "reason": "the mutated definition is rejected: line 904, characters 59-61: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool decide : Z -> V -> V -> option V t1 : ptree V t2 : ptree V k : Z v1 : V v2 : V The term \"v1\" has type \"V\" while it is expected to have type \"Z\".",
    "refuted": [],
    "replacement": "(Z.pred v1)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.9,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -2462,12 +1201,9 @@
      "statement": "pt_inter_hc_spec"
     }
    ],
-   "line": 875,
+   "line": 901,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "guard",
@@ -2476,7 +1212,7 @@
    "refuted": [],
    "replacement": "(Some a)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 3.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2500,12 +1236,9 @@
      "statement": "pt_inter_hc_spec"
     }
    ],
-   "line": 875,
+   "line": 901,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "guard",
@@ -2514,7 +1247,7 @@
    "refuted": [],
    "replacement": "(None)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2538,12 +1271,9 @@
      "statement": "pt_inter_hc_spec"
     }
    ],
-   "line": 878,
+   "line": 904,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "guard",
@@ -2552,7 +1282,7 @@
    "refuted": [],
    "replacement": "(Some v1)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2576,12 +1306,9 @@
      "statement": "pt_inter_hc_spec"
     }
    ],
-   "line": 878,
+   "line": 904,
    "not_searched": [],
    "operations": [
-    "ps_inter",
-    "ps_inter_hc",
-    "pt_inter",
     "pt_inter_hc"
    ],
    "operator": "guard",
@@ -2590,44 +1317,9 @@
    "refuted": [],
    "replacement": "(decide k v1 v2)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.7,
    "site": 3,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_inter_with_shape",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "2ed2e48f6197",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_inter_with_shape_spec"
-    }
-   ],
-   "line": 1054,
-   "not_searched": [],
-   "operations": [
-    "pt_inter_with_shape"
-   ],
-   "operator": "arg",
-   "original": "pt_inter_with_shape_hc (fun x => x) shape t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -2649,12 +1341,10 @@
      "statement": "pt_inter_with_shape_spec"
     }
    ],
-   "line": 1046,
+   "line": 1072,
    "not_searched": [],
    "operations": [
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc"
    ],
    "operator": "arg",
@@ -2663,7 +1353,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2677,22 +1367,20 @@
    },
    "file": "HptCombine.v",
    "id": "9aefa8eb25b4",
-   "line": 1051,
+   "line": 1077,
    "not_searched": [],
    "operations": [
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc"
    ],
    "operator": "bound",
    "original": "b",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptCombine.v\", line 1051, characters 18-33: Error: In environment A : Type B : Type intern : ptree B -> ptree B shape : ptree A t : ptree B z : Z y : ?A b : Z The term \"Some (Z.succ b)\" has type \"option Z\" while it is expected to have type \"option B\".",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptCombine.v\", line 1077, characters 18-33: Error: In environment A : Type B : Type intern : ptree B -> ptree B shape : ptree A t : ptree B z : Z y : ?A b : Z The term \"Some (Z.succ b)\" has type \"option Z\" while it is expected to have type \"option B\".",
    "refuted": [],
    "replacement": "(Z.succ b)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2706,94 +1394,22 @@
    },
    "file": "HptCombine.v",
    "id": "03a7312a4333",
-   "line": 1051,
+   "line": 1077,
    "not_searched": [],
    "operations": [
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc"
    ],
    "operator": "bound",
    "original": "b",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptCombine.v\", line 1051, characters 18-33: Error: In environment A : Type B : Type intern : ptree B -> ptree B shape : ptree A t : ptree B z : Z y : ?A b : Z The term \"Some (Z.pred b)\" has type \"option Z\" while it is expected to have type \"option B\".",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptCombine.v\", line 1077, characters 18-33: Error: In environment A : Type B : Type intern : ptree B -> ptree B shape : ptree A t : ptree B z : Z y : ?A b : Z The term \"Some (Z.pred b)\" has type \"option Z\" while it is expected to have type \"option B\".",
    "refuted": [],
    "replacement": "(Z.pred b)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.8,
    "site": 1,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_join",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "783e6122eef0",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_join"
-    }
-   ],
-   "line": 763,
-   "not_searched": [],
-   "operations": [
-    "pt_join"
-   ],
-   "operator": "arg",
-   "original": "pt_join_hc (fun x => x) fast_eq val_fast_eq decide t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_join",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptCombine.v",
-   "id": "083d6d6d8010",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptCombine.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_join"
-    }
-   ],
-   "line": 763,
-   "not_searched": [],
-   "operations": [
-    "pt_join"
-   ],
-   "operator": "arg",
-   "original": "pt_join_hc (fun x => x) fast_eq val_fast_eq decide t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 1,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -2818,9 +1434,6 @@
    "line": 751,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "arg",
@@ -2829,7 +1442,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2856,9 +1469,6 @@
    "line": 751,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "arg",
@@ -2867,7 +1477,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2884,9 +1494,6 @@
    "line": 753,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "bound",
@@ -2896,7 +1503,7 @@
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2913,9 +1520,6 @@
    "line": 753,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "bound",
@@ -2925,7 +1529,7 @@
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2942,9 +1546,6 @@
    "line": 756,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "bound",
@@ -2954,7 +1555,7 @@
    "refuted": [],
    "replacement": "(Z.succ (if val_fast_eq v1 v2 then v1 else decide k v1 v2))",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 3.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2971,9 +1572,6 @@
    "line": 756,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "bound",
@@ -2983,7 +1581,7 @@
    "refuted": [],
    "replacement": "(Z.pred (if val_fast_eq v1 v2 then v1 else decide k v1 v2))",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.4,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -3010,9 +1608,6 @@
    "line": 753,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "guard",
@@ -3021,7 +1616,7 @@
    "refuted": [],
    "replacement": "(Some a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3048,9 +1643,6 @@
    "line": 753,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "guard",
@@ -3059,7 +1651,7 @@
    "refuted": [],
    "replacement": "(None)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3086,9 +1678,6 @@
    "line": 756,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "guard",
@@ -3097,7 +1686,7 @@
    "refuted": [],
    "replacement": "(v1)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -3124,9 +1713,6 @@
    "line": 756,
    "not_searched": [],
    "operations": [
-    "ps_union",
-    "ps_union_hc",
-    "pt_join",
     "pt_join_hc"
    ],
    "operator": "guard",
@@ -3135,59 +1721,9 @@
    "refuted": [],
    "replacement": "(decide k v1 v2)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.6,
    "site": 3,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_merge",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptCombine.v",
-   "id": "d230fb4cd971",
-   "line": 716,
-   "not_searched": [],
-   "operations": [
-    "pt_merge"
-   ],
-   "operator": "arg",
-   "original": "pt_merge_hc (fun x => x) fast_eq idempotent decide_both ea_left ea_right t1 t2",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 4.3,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_merge",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptCombine.v",
-   "id": "99de302cdea8",
-   "line": 716,
-   "not_searched": [],
-   "operations": [
-    "pt_merge"
-   ],
-   "operator": "arg",
-   "original": "pt_merge_hc (fun x => x) fast_eq idempotent decide_both ea_left ea_right t1 t2",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 4.1,
-   "site": 1,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -3212,9 +1748,7 @@
    "line": 704,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "arg",
@@ -3223,7 +1757,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3250,9 +1784,7 @@
    "line": 704,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "arg",
@@ -3261,7 +1793,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.8,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3288,9 +1820,7 @@
    "line": 706,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "logic",
@@ -3299,7 +1829,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 3.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3316,9 +1846,7 @@
    "line": 706,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "bound",
@@ -3328,7 +1856,7 @@
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3345,9 +1873,7 @@
    "line": 706,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "bound",
@@ -3357,7 +1883,7 @@
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3384,9 +1910,7 @@
    "line": 706,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "guard",
@@ -3395,7 +1919,7 @@
    "refuted": [],
    "replacement": "(Some a)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 3.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3422,9 +1946,7 @@
    "line": 706,
    "not_searched": [],
    "operations": [
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_merge",
     "pt_merge_hc"
    ],
    "operator": "guard",
@@ -3433,7 +1955,7 @@
    "refuted": [],
    "replacement": "(None)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 3.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3460,44 +1982,17 @@
    "line": 115,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_of_list",
     "pt_of_list_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "arg",
    "original": "Z.log2 (Z.lxor p1 p2)",
@@ -3505,7 +2000,7 @@
    "refuted": [],
    "replacement": "p1",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3532,44 +2027,17 @@
    "line": 115,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_of_list",
     "pt_of_list_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "arg",
    "original": "Z.log2 (Z.lxor p1 p2)",
@@ -3577,147 +2045,7 @@
    "refuted": [],
    "replacement": "p2",
    "searches": {},
-   "seconds": 0.6,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "decode_key",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptKeyBits.v",
-   "id": "5f629634d184",
-   "killed_by": [
-    {
-     "audited": false,
-     "file": "HptKeyBits.v",
-     "kill_kind": "statement",
-     "kind": "Lemma",
-     "statement": "decode_encode_key"
-    }
-   ],
-   "line": 19,
-   "not_searched": [],
-   "operations": [
-    "decode_key"
-   ],
-   "operator": "arg",
-   "original": "if Z.even u then Z.div2 u else - (Z.div2 u) - 1",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "u",
-   "searches": {},
-   "seconds": 0.4,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "decode_key",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptKeyBits.v",
-   "id": "2494313fae5f",
-   "killed_by": [
-    {
-     "audited": false,
-     "file": "HptKeyBits.v",
-     "kill_kind": "statement",
-     "kind": "Lemma",
-     "statement": "decode_encode_key"
-    }
-   ],
-   "line": 20,
-   "not_searched": [],
-   "operations": [
-    "decode_key"
-   ],
-   "operator": "bound",
-   "original": "1",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "2",
-   "searches": {},
-   "seconds": 0.5,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "decode_key",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptKeyBits.v",
-   "id": "98e7410ad7ff",
-   "killed_by": [
-    {
-     "audited": false,
-     "file": "HptKeyBits.v",
-     "kill_kind": "statement",
-     "kind": "Lemma",
-     "statement": "decode_encode_key"
-    }
-   ],
-   "line": 20,
-   "not_searched": [],
-   "operations": [
-    "decode_key"
-   ],
-   "operator": "guard",
-   "original": "if Z.even u then Z.div2 u else - (Z.div2 u) - 1",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(Z.div2 u)",
-   "searches": {},
-   "seconds": 0.5,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "decode_key",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptKeyBits.v",
-   "id": "f5747765253b",
-   "killed_by": [
-    {
-     "audited": false,
-     "file": "HptKeyBits.v",
-     "kill_kind": "statement",
-     "kind": "Lemma",
-     "statement": "decode_encode_key"
-    }
-   ],
-   "line": 20,
-   "not_searched": [],
-   "operations": [
-    "decode_key"
-   ],
-   "operator": "guard",
-   "original": "if Z.even u then Z.div2 u else - (Z.div2 u) - 1",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(- (Z.div2 u) - 1)",
-   "searches": {},
-   "seconds": 0.5,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3744,13 +2072,7 @@
    "line": 550,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "const",
    "original": "match mode with | Pred_Universal => andb b1 b2 | Pred_Existential => orb b1 b2 end",
@@ -3758,7 +2080,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 5.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3785,13 +2107,7 @@
    "line": 550,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "const",
    "original": "match mode with | Pred_Universal => andb b1 b2 | Pred_Existential => orb b1 b2 end",
@@ -3799,7 +2115,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 4.2,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3826,13 +2142,7 @@
    "line": 550,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "arg",
    "original": "match mode with | Pred_Universal => andb b1 b2 | Pred_Existential => orb b1 b2 end",
@@ -3840,7 +2150,7 @@
    "refuted": [],
    "replacement": "b1",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 4.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3867,13 +2177,7 @@
    "line": 550,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "arg",
    "original": "match mode with | Pred_Universal => andb b1 b2 | Pred_Existential => orb b1 b2 end",
@@ -3881,7 +2185,7 @@
    "refuted": [],
    "replacement": "b2",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 4.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3908,8 +2212,7 @@
    "line": 995,
    "not_searched": [],
    "operations": [
-    "ps_subset",
-    "pt_is_included"
+    "decide_fast_inclusion"
    ],
    "operator": "guard",
    "original": "if fast_eq t1 t2 then FD_True else match t1 with | Empty => FD_True | _ => FD_Unknown end",
@@ -3917,7 +2220,7 @@
    "refuted": [],
    "replacement": "(FD_True)",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 4.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3944,8 +2247,7 @@
    "line": 995,
    "not_searched": [],
    "operations": [
-    "ps_subset",
-    "pt_is_included"
+    "decide_fast_inclusion"
    ],
    "operator": "guard",
    "original": "if fast_eq t1 t2 then FD_True else match t1 with | Empty => FD_True | _ => FD_Unknown end",
@@ -3953,7 +2255,7 @@
    "refuted": [],
    "replacement": "(match t1 with | Empty => FD_True | _ => FD_Unknown end)",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 5.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3980,8 +2282,7 @@
    "line": 1110,
    "not_searched": [],
    "operations": [
-    "ps_intersects",
-    "pt_intersects"
+    "decide_fast_intersection"
    ],
    "operator": "guard",
    "original": "if fast_eq t1 t2 then FD_True else FD_Unknown",
@@ -3989,7 +2290,7 @@
    "refuted": [],
    "replacement": "(FD_True)",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 5.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4016,8 +2317,7 @@
    "line": 1110,
    "not_searched": [],
    "operations": [
-    "ps_intersects",
-    "pt_intersects"
+    "decide_fast_intersection"
    ],
    "operator": "guard",
    "original": "if fast_eq t1 t2 then FD_True else FD_Unknown",
@@ -4025,7 +2325,7 @@
    "refuted": [],
    "replacement": "(FD_Unknown)",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 4.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4052,7 +2352,6 @@
    "line": 493,
    "not_searched": [],
    "operations": [
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "arg",
@@ -4061,7 +2360,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 7.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4078,7 +2377,6 @@
    "line": 497,
    "not_searched": [],
    "operations": [
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "bound",
@@ -4088,7 +2386,7 @@
    "refuted": [],
    "replacement": "(Z.succ v)",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 7.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4105,7 +2403,6 @@
    "line": 497,
    "not_searched": [],
    "operations": [
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "bound",
@@ -4115,7 +2412,7 @@
    "refuted": [],
    "replacement": "(Z.pred v)",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 4.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4132,7 +2429,6 @@
    "line": 498,
    "not_searched": [],
    "operations": [
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "bound",
@@ -4142,7 +2438,7 @@
    "refuted": [],
    "replacement": "(Z.succ (combine k v0 v))",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 4.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -4159,7 +2455,6 @@
    "line": 498,
    "not_searched": [],
    "operations": [
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "bound",
@@ -4169,7 +2464,7 @@
    "refuted": [],
    "replacement": "(Z.pred (combine k v0 v))",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 4.4,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -4196,13 +2491,7 @@
    "line": 618,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "cmp",
    "original": "<?",
@@ -4210,7 +2499,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 4.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4237,13 +2526,7 @@
    "line": 622,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "cmp",
    "original": "<?",
@@ -4251,7 +2534,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 4.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4278,13 +2561,7 @@
    "line": 616,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "logic",
    "original": "&&",
@@ -4292,7 +2569,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 5.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4319,13 +2596,7 @@
    "line": 622,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "logic",
    "original": "&&",
@@ -4333,7 +2604,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 4.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4360,13 +2631,7 @@
    "line": 599,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "guard",
    "original": "if Z.eqb k1 k2 then decide_both k1 v1 v2 else combine_mode mode (decide_left t1) (decide_right t2)",
@@ -4374,7 +2639,7 @@
    "refuted": [],
    "replacement": "(decide_both k1 v1 v2)",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 4.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4401,13 +2666,7 @@
    "line": 610,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "guard",
    "original": "if match_prefix u2 p1 b1 then if Z.testbit u2 b1 then combine_mode mode (decide_left l1) (pt_binary_predicate r1 t2) else combine_mode mode (pt_binary_predicate l1 t2) (decide_left r1) else combine_mode mode (decide_left t1) (decide_right t2)",
@@ -4415,7 +2674,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u2 b1 then combine_mode mode (decide_left l1) (pt_binary_predicate r1 t2) else combine_mode mode (pt_binary_predicate l1 t2) (decide_left r1))",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 4.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4442,13 +2701,7 @@
    "line": 618,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "guard",
    "original": "if (b2 <? b1) && match_prefix p2 p1 b1 then if Z.testbit p2 b1 then combine_mode mode (decide_left l1) (pt_binary_predicate r1 t2) else combine_mode mode (pt_binary_predicate l1 t2) (decide_left r1) else if (b1 <? b2) && match_prefix p1 p2 b2 then if Z.testbit p1 b2 then combine_mode mode (decide_right l2) (go2 r2) else combine_mode mode (go2 l2) (decide_right r2) else combine_mode mode (decide_le",
@@ -4456,7 +2709,7 @@
    "refuted": [],
    "replacement": "(if (b1 <? b2) && match_prefix p1 p2 b2 then if Z.testbit p1 b2 then combine_mode mode (decide_right l2) (go2 r2) else combine_mode mode (go2 l2) (decide_right r2) else combine_mode mode (decide_left t1) (decide_right t2))",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 4.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -4483,13 +2736,7 @@
    "line": 623,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_intersects",
-    "ps_subset",
-    "pt_binary_predicate",
-    "pt_equal",
-    "pt_intersects",
-    "pt_is_included"
+    "pt_binary_predicate"
    ],
    "operator": "guard",
    "original": "if Z.testbit p1 b2 then combine_mode mode (decide_right l2) (go2 r2) else combine_mode mode (go2 l2) (decide_right r2)",
@@ -4497,7 +2744,7 @@
    "refuted": [],
    "replacement": "(combine_mode mode (go2 l2) (decide_right r2))",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 4.7,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -4514,7 +2761,6 @@
    "line": 1162,
    "not_searched": [],
    "operations": [
-    "ps_compare",
     "pt_compare"
    ],
    "operator": "guard",
@@ -4524,7 +2770,7 @@
    "refuted": [],
    "replacement": "(Eq)",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 7.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4551,7 +2797,6 @@
    "line": 1162,
    "not_searched": [],
    "operations": [
-    "ps_compare",
     "pt_compare"
    ],
    "operator": "guard",
@@ -4560,475 +2805,8 @@
    "refuted": [],
    "replacement": "(match t1, t2 with | Empty, Empty => Eq | Empty, _ => Lt | _, Empty => Gt | Leaf k1 v1, Leaf k2 v2 => match Z.compare k1 k2 with | Eq => val_cmp v1 v2 | c => c end | Leaf _ _, Branch _ _ _ _ => Lt | Branch _ _ _ _, Leaf _ _ => Gt | Branch p1 b1 l1 r1, Branch p2 b2 l2 r2 => match Z.compare p1 p2 with | Eq => match Z.compare b1 b2 with | Eq => match pt_compare fast_eq val_cmp l1 l2 with | Eq => pt_c",
    "searches": {},
-   "seconds": 2.3,
+   "seconds": 6.4,
    "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "pt_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "b73bc10594a6",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_equal_iff"
-    }
-   ],
-   "line": 1057,
-   "not_searched": [],
-   "operations": [
-    "ps_equal",
-    "pt_equal"
-   ],
-   "operator": "const",
-   "original": "pt_binary_predicate Pred_Universal (fun a b => if fast_eq a b then FD_True else FD_Unknown) (fun _ v1 v2 => if val_fast_eq v1 v2 then true else val_eq v1 v2) pt_is_empty pt_is_empty t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 1.8,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "pt_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "d93725e636ed",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_equal_iff"
-    }
-   ],
-   "line": 1057,
-   "not_searched": [],
-   "operations": [
-    "ps_equal",
-    "pt_equal"
-   ],
-   "operator": "const",
-   "original": "pt_binary_predicate Pred_Universal (fun a b => if fast_eq a b then FD_True else FD_Unknown) (fun _ v1 v2 => if val_fast_eq v1 v2 then true else val_eq v1 v2) pt_is_empty pt_is_empty t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 1.8,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "9a1dc8de2c2c",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_equal_iff"
-    }
-   ],
-   "line": 1059,
-   "not_searched": [],
-   "operations": [
-    "ps_equal",
-    "pt_equal"
-   ],
-   "operator": "guard",
-   "original": "if fast_eq a b then FD_True else FD_Unknown",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(FD_True)",
-   "searches": {},
-   "seconds": 1.9,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "ae0b1cdb76bc",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_equal_iff"
-    }
-   ],
-   "line": 1059,
-   "not_searched": [],
-   "operations": [
-    "ps_equal",
-    "pt_equal"
-   ],
-   "operator": "guard",
-   "original": "if fast_eq a b then FD_True else FD_Unknown",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(FD_Unknown)",
-   "searches": {},
-   "seconds": 1.9,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "74d7fe1716cd",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_equal_iff"
-    }
-   ],
-   "line": 1060,
-   "not_searched": [],
-   "operations": [
-    "ps_equal",
-    "pt_equal"
-   ],
-   "operator": "guard",
-   "original": "if val_fast_eq v1 v2 then true else val_eq v1 v2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(true)",
-   "searches": {},
-   "seconds": 1.9,
-   "site": 2,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "ccd23f67f3fb",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_equal_iff"
-    }
-   ],
-   "line": 1060,
-   "not_searched": [],
-   "operations": [
-    "ps_equal",
-    "pt_equal"
-   ],
-   "operator": "guard",
-   "original": "if val_fast_eq v1 v2 then true else val_eq v1 v2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(val_eq v1 v2)",
-   "searches": {},
-   "seconds": 1.7,
-   "site": 3,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "pt_intersects",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "5cedc26ef082",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_intersects_iff"
-    }
-   ],
-   "line": 1114,
-   "not_searched": [],
-   "operations": [
-    "ps_intersects",
-    "pt_intersects"
-   ],
-   "operator": "const",
-   "original": "pt_binary_predicate Pred_Existential (decide_fast_intersection fast_eq) (fun _ _ _ => true) (fun _ => false) (fun _ => false) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 1.9,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "pt_intersects",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "74db2bdb0969",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_intersects_iff"
-    }
-   ],
-   "line": 1114,
-   "not_searched": [],
-   "operations": [
-    "ps_intersects",
-    "pt_intersects"
-   ],
-   "operator": "const",
-   "original": "pt_binary_predicate Pred_Existential (decide_fast_intersection fast_eq) (fun _ _ _ => true) (fun _ => false) (fun _ => false) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 1.8,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "pt_is_included",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "de14c978795c",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_is_included_iff"
-    }
-   ],
-   "line": 1005,
-   "not_searched": [],
-   "operations": [
-    "ps_subset",
-    "pt_is_included"
-   ],
-   "operator": "const",
-   "original": "pt_binary_predicate Pred_Universal (decide_fast_inclusion fast_eq) (fun _ v1 v2 => if val_fast_eq v1 v2 then true else val_le v1 v2) pt_is_empty (fun _ => true) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 1.8,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "pt_is_included",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "3355cf63686a",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_is_included_iff"
-    }
-   ],
-   "line": 1005,
-   "not_searched": [],
-   "operations": [
-    "ps_subset",
-    "pt_is_included"
-   ],
-   "operator": "const",
-   "original": "pt_binary_predicate Pred_Universal (decide_fast_inclusion fast_eq) (fun _ v1 v2 => if val_fast_eq v1 v2 then true else val_le v1 v2) pt_is_empty (fun _ => true) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 1.7,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_is_included",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "3258aacb3b85",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_is_included_iff"
-    }
-   ],
-   "line": 1008,
-   "not_searched": [],
-   "operations": [
-    "ps_subset",
-    "pt_is_included"
-   ],
-   "operator": "guard",
-   "original": "if val_fast_eq v1 v2 then true else val_le v1 v2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(true)",
-   "searches": {},
-   "seconds": 1.6,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_is_included",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "a69ffd4e6e63",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_is_included_iff"
-    }
-   ],
-   "line": 1008,
-   "not_searched": [],
-   "operations": [
-    "ps_subset",
-    "pt_is_included"
-   ],
-   "operator": "guard",
-   "original": "if val_fast_eq v1 v2 then true else val_le v1 v2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(val_le v1 v2)",
-   "searches": {},
-   "seconds": 1.7,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_replace_key",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "a8f1cc9d8bd8",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_replace_key"
-    }
-   ],
-   "line": 511,
-   "not_searched": [],
-   "operations": [
-    "pt_replace_key"
-   ],
-   "operator": "arg",
-   "original": "pt_replace_key_hc (fun x => x) decide shape t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 1.4,
-   "site": 0,
    "whole": true,
    "witness_seconds": 0
   },
@@ -5054,7 +2832,6 @@
    "line": 503,
    "not_searched": [],
    "operations": [
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "arg",
@@ -5063,1555 +2840,8 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 4.2,
    "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "ec2de4b23077",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptLattice.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_upper_l"
-    }
-   ],
-   "line": 24,
-   "not_searched": [],
-   "operations": [
-    "pt_widen"
-   ],
-   "operator": "arg",
-   "original": "pt_widen_hc (fun x => x) fast_eq val_fast_eq widen_val t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 2.8,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "3c5b368d5967",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptLattice.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_upper_l"
-    }
-   ],
-   "line": 24,
-   "not_searched": [],
-   "operations": [
-    "pt_widen"
-   ],
-   "operator": "arg",
-   "original": "pt_widen_hc (fun x => x) fast_eq val_fast_eq widen_val t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 2.5,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "75f88b300501",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_hc_spec"
-    }
-   ],
-   "line": 12,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_generic_merge_hc intern (fun a b => if fast_eq a b then Some a else None) (fun t => t) (fun t => t) (fun k v1 v2 => Some (if val_fast_eq v1 v2 then v1 else widen_val k v1 v2)) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t1",
-   "searches": {},
-   "seconds": 1.9,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "d1b993348ad9",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_hc_spec"
-    }
-   ],
-   "line": 12,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_generic_merge_hc intern (fun a b => if fast_eq a b then Some a else None) (fun t => t) (fun t => t) (fun k v1 v2 => Some (if val_fast_eq v1 v2 then v1 else widen_val k v1 v2)) t1 t2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t2",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptPredicates.v",
-   "id": "75522d967d41",
-   "line": 14,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "bound",
-   "original": "a",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: e 14, characters 49-50: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool widen_val : Z -> V -> V -> V t1 : ptree V t2 : ptree V a : ptree V b : ptree V The term \"a\" has type \"ptree V\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.succ a)",
-   "searches": {},
-   "seconds": 0.5,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptPredicates.v",
-   "id": "a890ff166446",
-   "line": 14,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "bound",
-   "original": "a",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: e 14, characters 49-50: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool widen_val : Z -> V -> V -> V t1 : ptree V t2 : ptree V a : ptree V b : ptree V The term \"a\" has type \"ptree V\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.pred a)",
-   "searches": {},
-   "seconds": 0.3,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptPredicates.v",
-   "id": "2382205743f5",
-   "line": 17,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "bound",
-   "original": "(if val_fast_eq v1 v2 then v1 else widen_val k v1 v2)",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: s.v\", line 17, characters 60-62: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool widen_val : Z -> V -> V -> V t1 : ptree V t2 : ptree V k : Z v1 : V v2 : V The term \"v1\" has type \"V\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.succ (if val_fast_eq v1 v2 then v1 else widen_val k v1 v2))",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 2,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptPredicates.v",
-   "id": "a6915ba7761f",
-   "line": 17,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "bound",
-   "original": "(if val_fast_eq v1 v2 then v1 else widen_val k v1 v2)",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: s.v\", line 17, characters 60-62: Error: In environment V : Type intern : ptree V -> ptree V fast_eq : ptree V -> ptree V -> bool val_fast_eq : V -> V -> bool widen_val : Z -> V -> V -> V t1 : ptree V t2 : ptree V k : Z v1 : V v2 : V The term \"v1\" has type \"V\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.pred (if val_fast_eq v1 v2 then v1 else widen_val k v1 v2))",
-   "searches": {},
-   "seconds": 0.3,
-   "site": 3,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "930bae987ae9",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_hc_spec"
-    }
-   ],
-   "line": 14,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "guard",
-   "original": "if fast_eq a b then Some a else None",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(Some a)",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "22adb5603040",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_hc_spec"
-    }
-   ],
-   "line": 14,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "guard",
-   "original": "if fast_eq a b then Some a else None",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(None)",
-   "searches": {},
-   "seconds": 0.4,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "4cc45f3896b6",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_hc_spec"
-    }
-   ],
-   "line": 17,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "guard",
-   "original": "if val_fast_eq v1 v2 then v1 else widen_val k v1 v2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(v1)",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 2,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_widen_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptPredicates.v",
-   "id": "7e58366e3d84",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptPredicates.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "pt_widen_hc_spec"
-    }
-   ],
-   "line": 17,
-   "not_searched": [],
-   "operations": [
-    "pt_widen",
-    "pt_widen_hc"
-   ],
-   "operator": "guard",
-   "original": "if val_fast_eq v1 v2 then v1 else widen_val k v1 v2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "(widen_val k v1 v2)",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 3,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_add",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "3ebc83fe6f1d",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_add"
-    }
-   ],
-   "line": 28,
-   "not_searched": [],
-   "operations": [
-    "ps_add"
-   ],
-   "operator": "arg",
-   "original": "pt_add k tt s",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_add_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "92f9558f3e3d",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_of_list"
-    }
-   ],
-   "line": 27,
-   "not_searched": [],
-   "operations": [
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_add_hc intern k tt s",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_diff",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "c806450ae488",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_diff"
-    }
-   ],
-   "line": 50,
-   "not_searched": [],
-   "operations": [
-    "ps_diff"
-   ],
-   "operator": "arg",
-   "original": "ps_diff_hc (fun x => x) fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s1",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_diff",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "5558e51e1a85",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_diff"
-    }
-   ],
-   "line": 50,
-   "not_searched": [],
-   "operations": [
-    "ps_diff"
-   ],
-   "operator": "arg",
-   "original": "ps_diff_hc (fun x => x) fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s2",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "476c951d716e",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_diff"
-    }
-   ],
-   "line": 47,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_diff_hc intern fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s1",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_diff_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "317c9bcfb1a5",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_diff"
-    }
-   ],
-   "line": 47,
-   "not_searched": [],
-   "operations": [
-    "ps_diff",
-    "ps_diff_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_diff_hc intern fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s2",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "930bf60d4741",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "ps_equal_iff"
-    }
-   ],
-   "line": 59,
-   "not_searched": [],
-   "operations": [
-    "ps_equal"
-   ],
-   "operator": "const",
-   "original": "pt_equal fast_eq (fun _ _ => true) (fun _ _ => true) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_equal",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "d4a7dd83f3ef",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "ps_equal_iff"
-    }
-   ],
-   "line": 59,
-   "not_searched": [],
-   "operations": [
-    "ps_equal"
-   ],
-   "operator": "const",
-   "original": "pt_equal fast_eq (fun _ _ => true) (fun _ _ => true) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_filter",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "76dea2fdd92e",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_filter"
-    }
-   ],
-   "line": 82,
-   "not_searched": [],
-   "operations": [
-    "ps_filter"
-   ],
-   "operator": "arg",
-   "original": "ps_filter_hc (fun x => x) pred s",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_filter_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "4e2d8f4d27dd",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_filter"
-    }
-   ],
-   "line": 79,
-   "not_searched": [],
-   "operations": [
-    "ps_filter",
-    "ps_filter_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_filter_hc intern (fun k _ => pred k) s",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_fold",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "d03db1aad51a",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_filter"
-    }
-   ],
-   "line": 85,
-   "not_searched": [],
-   "operations": [
-    "ps_fold"
-   ],
-   "operator": "arg",
-   "original": "pt_fold (fun k _ a => f k a) s acc",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "acc",
-   "searches": {},
-   "seconds": 0.3,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_fold_rev",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "5592c326b6f7",
-   "line": 88,
-   "not_searched": [],
-   "operations": [
-    "ps_fold_rev"
-   ],
-   "operator": "arg",
-   "original": "pt_fold_rev (fun k _ a => f k a) s acc",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "acc",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_inter",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "ba7bf61f5c9d",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_inter"
-    }
-   ],
-   "line": 43,
-   "not_searched": [],
-   "operations": [
-    "ps_inter"
-   ],
-   "operator": "arg",
-   "original": "ps_inter_hc (fun x => x) fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s1",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_inter",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "899efb96595d",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_inter"
-    }
-   ],
-   "line": 43,
-   "not_searched": [],
-   "operations": [
-    "ps_inter"
-   ],
-   "operator": "arg",
-   "original": "ps_inter_hc (fun x => x) fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s2",
-   "searches": {},
-   "seconds": 0.4,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_inter_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "26f16273119b",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_inter"
-    }
-   ],
-   "line": 40,
-   "not_searched": [],
-   "operations": [
-    "ps_inter",
-    "ps_inter_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_inter_hc intern fast_eq (fun _ _ => true) (fun _ _ _ => Some tt) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s1",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_inter_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "84ae3a3eb24b",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_inter"
-    }
-   ],
-   "line": 40,
-   "not_searched": [],
-   "operations": [
-    "ps_inter",
-    "ps_inter_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_inter_hc intern fast_eq (fun _ _ => true) (fun _ _ _ => Some tt) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s2",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_inter_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "6944fb67380f",
-   "line": 41,
-   "not_searched": [],
-   "operations": [
-    "ps_inter",
-    "ps_inter_hc"
-   ],
-   "operator": "bound",
-   "original": "tt",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptSet.v\", line 41, characters 74-76: Error: In environment intern : pset -> pset fast_eq : pset -> pset -> bool s1 : pset s2 : pset z : Z u : unit u0 : unit The term \"tt\" has type \"unit\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.succ tt)",
-   "searches": {},
-   "seconds": 0.5,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_inter_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "2c38dcd138fa",
-   "line": 41,
-   "not_searched": [],
-   "operations": [
-    "ps_inter",
-    "ps_inter_hc"
-   ],
-   "operator": "bound",
-   "original": "tt",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptSet.v\", line 41, characters 74-76: Error: In environment intern : pset -> pset fast_eq : pset -> pset -> bool s1 : pset s2 : pset z : Z u : unit u0 : unit The term \"tt\" has type \"unit\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.pred tt)",
-   "searches": {},
-   "seconds": 0.4,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_intersects",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "cb98c4fc09a1",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "ps_intersects_iff"
-    }
-   ],
-   "line": 56,
-   "not_searched": [],
-   "operations": [
-    "ps_intersects"
-   ],
-   "operator": "const",
-   "original": "pt_intersects fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_intersects",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "1da1fd34400a",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "ps_intersects_iff"
-    }
-   ],
-   "line": 56,
-   "not_searched": [],
-   "operations": [
-    "ps_intersects"
-   ],
-   "operator": "const",
-   "original": "pt_intersects fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_is_empty",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "e322fd77c31a",
-   "line": 16,
-   "not_searched": [],
-   "operations": [
-    "ps_is_empty"
-   ],
-   "operator": "const",
-   "original": "pt_is_empty s",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 3.2,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_is_empty",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "1a3e279cc190",
-   "line": 16,
-   "not_searched": [],
-   "operations": [
-    "ps_is_empty"
-   ],
-   "operator": "const",
-   "original": "pt_is_empty s",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 0.8,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_is_singleton",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "1981f63bd9d5",
-   "line": 22,
-   "not_searched": [],
-   "operations": [
-    "ps_is_singleton"
-   ],
-   "operator": "bound",
-   "original": "k",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "(Z.succ k)",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_is_singleton",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "e581d05c8845",
-   "line": 22,
-   "not_searched": [],
-   "operations": [
-    "ps_is_singleton"
-   ],
-   "operator": "bound",
-   "original": "k",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "(Z.pred k)",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_max_elt",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "01a82040e449",
-   "line": 75,
-   "not_searched": [],
-   "operations": [
-    "ps_max_elt"
-   ],
-   "operator": "bound",
-   "original": "k",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "(Z.succ k)",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_max_elt",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "7d7df4ec1b3a",
-   "line": 75,
-   "not_searched": [],
-   "operations": [
-    "ps_max_elt"
-   ],
-   "operator": "bound",
-   "original": "k",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "(Z.pred k)",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_min_elt",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "c2172ff68763",
-   "line": 69,
-   "not_searched": [],
-   "operations": [
-    "ps_min_elt"
-   ],
-   "operator": "bound",
-   "original": "k",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "(Z.succ k)",
-   "searches": {},
-   "seconds": 1.2,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_min_elt",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "c18389c69316",
-   "line": 69,
-   "not_searched": [],
-   "operations": [
-    "ps_min_elt"
-   ],
-   "operator": "bound",
-   "original": "k",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "(Z.pred k)",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_remove",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "5c79c26bb6bd",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_remove"
-    }
-   ],
-   "line": 30,
-   "not_searched": [],
-   "operations": [
-    "ps_remove"
-   ],
-   "operator": "arg",
-   "original": "pt_remove k s",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s",
-   "searches": {},
-   "seconds": 0.6,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_remove_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptSet.v",
-   "id": "4c6d91ea07c1",
-   "line": 29,
-   "not_searched": [],
-   "operations": [
-    "ps_remove_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_remove_hc intern k s",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "s",
-   "searches": {},
-   "seconds": 0.8,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_subset",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "3dcc2b2bd6a9",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "ps_subset_iff"
-    }
-   ],
-   "line": 53,
-   "not_searched": [],
-   "operations": [
-    "ps_subset"
-   ],
-   "operator": "const",
-   "original": "pt_is_included fast_eq (fun _ _ => true) (fun _ _ => true) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "true",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "constant",
-   "definition": "ps_subset",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "2d93eb8b0e12",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "ps_subset_iff"
-    }
-   ],
-   "line": 53,
-   "not_searched": [],
-   "operations": [
-    "ps_subset"
-   ],
-   "operator": "const",
-   "original": "pt_is_included fast_eq (fun _ _ => true) (fun _ _ => true) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "false",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_union",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "6c57982d9de1",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_union"
-    }
-   ],
-   "line": 36,
-   "not_searched": [],
-   "operations": [
-    "ps_union"
-   ],
-   "operator": "arg",
-   "original": "ps_union_hc (fun x => x) fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s1",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_union",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "c88c159e583a",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_union"
-    }
-   ],
-   "line": 36,
-   "not_searched": [],
-   "operations": [
-    "ps_union"
-   ],
-   "operator": "arg",
-   "original": "ps_union_hc (fun x => x) fast_eq s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s2",
-   "searches": {},
-   "seconds": 0.4,
-   "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_union_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "8b987bb96263",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_union"
-    }
-   ],
-   "line": 33,
-   "not_searched": [],
-   "operations": [
-    "ps_union",
-    "ps_union_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_join_hc intern fast_eq (fun _ _ => true) (fun _ _ _ => tt) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s1",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "ps_union_hc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptSet.v",
-   "id": "95c893041612",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptSet.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_ps_union"
-    }
-   ],
-   "line": 33,
-   "not_searched": [],
-   "operations": [
-    "ps_union",
-    "ps_union_hc"
-   ],
-   "operator": "arg",
-   "original": "pt_join_hc intern fast_eq (fun _ _ => true) (fun _ _ _ => tt) s1 s2",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "s2",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 1,
    "whole": true,
    "witness_seconds": 0
   },
@@ -6637,44 +2867,17 @@
    "line": 443,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_of_list",
     "pt_of_list_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "arg",
    "original": "let b := branch_bit p1 p2 in let p := mask_prefix p1 b in if Z.testbit p1 b then intern (Branch p b t2 t1) else intern (Branch p b t1 t2)",
@@ -6682,7 +2885,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -6709,44 +2912,17 @@
    "line": 443,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_of_list",
     "pt_of_list_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "arg",
    "original": "let b := branch_bit p1 p2 in let p := mask_prefix p1 b in if Z.testbit p1 b then intern (Branch p b t2 t1) else intern (Branch p b t1 t2)",
@@ -6754,7 +2930,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -6781,44 +2957,17 @@
    "line": 446,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_of_list",
     "pt_of_list_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "guard",
    "original": "if Z.testbit p1 b then intern (Branch p b t2 t1) else intern (Branch p b t1 t2)",
@@ -6826,7 +2975,7 @@
    "refuted": [],
    "replacement": "(intern (Branch p b t2 t1))",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6853,44 +3002,17 @@
    "line": 446,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_of_list",
     "pt_of_list_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "guard",
    "original": "if Z.testbit p1 b then intern (Branch p b t2 t1) else intern (Branch p b t1 t2)",
@@ -6898,7 +3020,7 @@
    "refuted": [],
    "replacement": "(intern (Branch p b t1 t2))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6925,32 +3047,13 @@
    "line": 451,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "arg",
    "original": "match t1, t2 with | Empty, _ => t2 | _, Empty => t1 | _, _ => join_ne_hc intern p1 t1 p2 t2 end",
@@ -6958,7 +3061,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 4.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -6985,32 +3088,13 @@
    "line": 451,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
-    "pt_partition_with_shape_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_partition_with_shape_hc"
    ],
    "operator": "arg",
    "original": "match t1, t2 with | Empty, _ => t2 | _, Empty => t1 | _, _ => join_ne_hc intern p1 t1 p2 t2 end",
@@ -7018,7 +3102,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 4.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -7045,46 +3129,18 @@
    "line": 432,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_filter",
-    "ps_filter_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_remove",
-    "ps_remove_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_filter",
     "pt_filter_hc",
-    "pt_filter_map",
     "pt_filter_map_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_remove",
     "pt_remove_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "arg",
    "original": "match l, r with | Empty, _ => r | _, Empty => l | _, _ => intern (Branch p b l r) end",
@@ -7092,7 +3148,7 @@
    "refuted": [],
    "replacement": "l",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7119,46 +3175,18 @@
    "line": 432,
    "not_searched": [],
    "operations": [
-    "ps_diff",
-    "ps_diff_hc",
-    "ps_filter",
-    "ps_filter_hc",
-    "ps_inter",
-    "ps_inter_hc",
-    "ps_remove",
-    "ps_remove_hc",
-    "ps_union",
-    "ps_union_hc",
-    "pt_diff",
-    "pt_diff_hc",
-    "pt_diff_with_shape",
     "pt_diff_with_shape_hc",
-    "pt_filter",
     "pt_filter_hc",
-    "pt_filter_map",
     "pt_filter_map_hc",
-    "pt_generic_join",
     "pt_generic_join_hc",
-    "pt_generic_merge",
-    "pt_generic_merge_hc",
-    "pt_inter",
     "pt_inter_hc",
-    "pt_inter_with_shape",
     "pt_inter_with_shape_hc",
-    "pt_join",
     "pt_join_hc",
-    "pt_merge",
     "pt_merge_hc",
-    "pt_partition_with_shape",
     "pt_partition_with_shape_hc",
-    "pt_remove",
     "pt_remove_hc",
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
-    "pt_replace_key_hc",
-    "pt_widen",
-    "pt_widen_hc"
+    "pt_replace_key_hc"
    ],
    "operator": "arg",
    "original": "match l, r with | Empty, _ => r | _, Empty => l | _, _ => intern (Branch p b l r) end",
@@ -7166,44 +3194,8 @@
    "refuted": [],
    "replacement": "r",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.6,
    "site": 1,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_add",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptTree.v",
-   "id": "f4fc23a748bf",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptTree.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_add"
-    }
-   ],
-   "line": 632,
-   "not_searched": [],
-   "operations": [
-    "ps_add",
-    "pt_add"
-   ],
-   "operator": "arg",
-   "original": "pt_add_hc (fun x => x) k v t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 0,
    "whole": true,
    "witness_seconds": 0
   },
@@ -7219,13 +3211,7 @@
    "line": 614,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_of_list",
     "pt_of_list_hc"
    ],
    "operator": "arg",
@@ -7235,7 +3221,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7262,13 +3248,7 @@
    "line": 618,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_of_list",
     "pt_of_list_hc"
    ],
    "operator": "guard",
@@ -7277,7 +3257,7 @@
    "refuted": [],
    "replacement": "(intern (Leaf k v))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7304,13 +3284,7 @@
    "line": 621,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_of_list",
     "pt_of_list_hc"
    ],
    "operator": "guard",
@@ -7319,7 +3293,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u b then intern (Branch p b l (pt_add_aux intern k u v r)) else intern (Branch p b (pt_add_aux intern k u v l) r))",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7336,13 +3310,7 @@
    "line": 621,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_of_list",
     "pt_of_list_hc"
    ],
    "operator": "guard",
@@ -7352,7 +3320,7 @@
    "refuted": [],
    "replacement": "(join_ne_hc intern u (intern (Leaf k v)) p t)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -7379,13 +3347,7 @@
    "line": 622,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_of_list",
     "pt_of_list_hc"
    ],
    "operator": "guard",
@@ -7394,7 +3356,7 @@
    "refuted": [],
    "replacement": "(intern (Branch p b (pt_add_aux intern k u v l) r))",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.7,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -7421,13 +3383,7 @@
    "line": 629,
    "not_searched": [],
    "operations": [
-    "ps_add",
-    "ps_add_hc",
-    "ps_of_list",
-    "ps_of_list_hc",
-    "pt_add",
     "pt_add_hc",
-    "pt_of_list",
     "pt_of_list_hc"
    ],
    "operator": "arg",
@@ -7436,7 +3392,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7463,12 +3419,7 @@
    "line": 65,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_is_empty",
-    "ps_subset",
-    "pt_equal",
-    "pt_is_empty",
-    "pt_is_included"
+    "pt_is_empty"
    ],
    "operator": "const",
    "original": "match t with | Empty => true | _ => false end",
@@ -7476,7 +3427,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 3.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7503,12 +3454,7 @@
    "line": 65,
    "not_searched": [],
    "operations": [
-    "ps_equal",
-    "ps_is_empty",
-    "ps_subset",
-    "pt_equal",
-    "pt_is_empty",
-    "pt_is_included"
+    "pt_is_empty"
    ],
    "operator": "const",
    "original": "match t with | Empty => true | _ => false end",
@@ -7516,7 +3462,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 3.2,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -7533,7 +3479,6 @@
    "line": 80,
    "not_searched": [],
    "operations": [
-    "ps_is_singleton",
     "pt_is_singleton"
    ],
    "operator": "bound",
@@ -7543,7 +3488,7 @@
    "refuted": [],
    "replacement": "(Z.succ (k, v))",
    "searches": {},
-   "seconds": 0.5,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7560,7 +3505,6 @@
    "line": 80,
    "not_searched": [],
    "operations": [
-    "ps_is_singleton",
     "pt_is_singleton"
    ],
    "operator": "bound",
@@ -7570,45 +3514,9 @@
    "refuted": [],
    "replacement": "(Z.pred (k, v))",
    "searches": {},
-   "seconds": 0.5,
+   "seconds": 1.2,
    "site": 1,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_remove",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptTree.v",
-   "id": "bfcc6e280632",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptTree.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_remove"
-    }
-   ],
-   "line": 774,
-   "not_searched": [],
-   "operations": [
-    "ps_remove",
-    "pt_remove"
-   ],
-   "operator": "arg",
-   "original": "pt_remove_hc (fun x => x) k t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 1.1,
-   "site": 0,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -7623,9 +3531,6 @@
    "line": 758,
    "not_searched": [],
    "operations": [
-    "ps_remove",
-    "ps_remove_hc",
-    "pt_remove",
     "pt_remove_hc"
    ],
    "operator": "arg",
@@ -7635,7 +3540,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7662,9 +3567,6 @@
    "line": 761,
    "not_searched": [],
    "operations": [
-    "ps_remove",
-    "ps_remove_hc",
-    "pt_remove",
     "pt_remove_hc"
    ],
    "operator": "guard",
@@ -7673,7 +3575,7 @@
    "refuted": [],
    "replacement": "(Empty)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7700,9 +3602,6 @@
    "line": 763,
    "not_searched": [],
    "operations": [
-    "ps_remove",
-    "ps_remove_hc",
-    "pt_remove",
     "pt_remove_hc"
    ],
    "operator": "guard",
@@ -7711,7 +3610,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u b then mk_branch_hc intern p b l (pt_remove_aux intern k u r) else mk_branch_hc intern p b (pt_remove_aux intern k u l) r)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7728,9 +3627,6 @@
    "line": 763,
    "not_searched": [],
    "operations": [
-    "ps_remove",
-    "ps_remove_hc",
-    "pt_remove",
     "pt_remove_hc"
    ],
    "operator": "guard",
@@ -7740,7 +3636,7 @@
    "refuted": [],
    "replacement": "(t)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -7767,9 +3663,6 @@
    "line": 764,
    "not_searched": [],
    "operations": [
-    "ps_remove",
-    "ps_remove_hc",
-    "pt_remove",
     "pt_remove_hc"
    ],
    "operator": "guard",
@@ -7778,7 +3671,7 @@
    "refuted": [],
    "replacement": "(mk_branch_hc intern p b (pt_remove_aux intern k u l) r)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.5,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -7805,9 +3698,6 @@
    "line": 771,
    "not_searched": [],
    "operations": [
-    "ps_remove",
-    "ps_remove_hc",
-    "pt_remove",
     "pt_remove_hc"
    ],
    "operator": "arg",
@@ -7816,42 +3706,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.0,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_replace",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptTree.v",
-   "id": "747bfab2ae32",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptTree.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_replace"
-    }
-   ],
-   "line": 921,
-   "not_searched": [],
-   "operations": [
-    "pt_replace"
-   ],
-   "operator": "arg",
-   "original": "pt_replace_hc (fun x => x) f k t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7868,9 +3723,7 @@
    "line": 886,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "arg",
@@ -7880,7 +3733,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7897,9 +3750,7 @@
    "line": 895,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "bound",
@@ -7909,7 +3760,7 @@
    "refuted": [],
    "replacement": "(Z.succ v')",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7926,9 +3777,7 @@
    "line": 895,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "bound",
@@ -7938,7 +3787,7 @@
    "refuted": [],
    "replacement": "(Z.pred v')",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7965,9 +3814,7 @@
    "line": 894,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "guard",
@@ -7976,7 +3823,7 @@
    "refuted": [],
    "replacement": "(match f (Some v') with | None => Empty | Some v => intern (Leaf k v) end)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8003,9 +3850,7 @@
    "line": 905,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "guard",
@@ -8014,7 +3859,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u b then mk_branch_hc intern p b l (pt_replace_aux intern f k u r) else mk_branch_hc intern p b (pt_replace_aux intern f k u l) r)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8031,9 +3876,7 @@
    "line": 905,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "guard",
@@ -8043,7 +3886,7 @@
    "refuted": [],
    "replacement": "(match f None with | None => t | Some v => join_ne_hc intern u (intern (Leaf k v)) p t end)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.5,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -8070,9 +3913,7 @@
    "line": 906,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "guard",
@@ -8081,7 +3922,7 @@
    "refuted": [],
    "replacement": "(mk_branch_hc intern p b (pt_replace_aux intern f k u l) r)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.2,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -8108,9 +3949,7 @@
    "line": 917,
    "not_searched": [],
    "operations": [
-    "pt_replace",
     "pt_replace_hc",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "arg",
@@ -8119,7 +3958,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8146,7 +3985,6 @@
    "line": 282,
    "not_searched": [],
    "operations": [
-    "ps_cardinal",
     "pt_cardinal"
    ],
    "operator": "bound",
@@ -8155,7 +3993,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8182,7 +4020,6 @@
    "line": 283,
    "not_searched": [],
    "operations": [
-    "ps_cardinal",
     "pt_cardinal"
    ],
    "operator": "bound",
@@ -8191,44 +4028,9 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.5,
    "site": 1,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_filter",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "errors_outside_statements": [],
-   "file": "HptTreeOps.v",
-   "id": "be7dab2abfec",
-   "killed_by": [
-    {
-     "audited": true,
-     "file": "HptTreeOps.v",
-     "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "wf_pt_filter"
-    }
-   ],
-   "line": 37,
-   "not_searched": [],
-   "operations": [
-    "pt_filter"
-   ],
-   "operator": "arg",
-   "original": "pt_filter_hc (fun x => x) pred t",
-   "outcome": "killed",
-   "refuted": [],
-   "replacement": "t",
-   "searches": {},
-   "seconds": 0.7,
-   "site": 0,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -8243,9 +4045,6 @@
    "line": 27,
    "not_searched": [],
    "operations": [
-    "ps_filter",
-    "ps_filter_hc",
-    "pt_filter",
     "pt_filter_hc"
    ],
    "operator": "arg",
@@ -8255,7 +4054,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 3.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8282,9 +4081,6 @@
    "line": 30,
    "not_searched": [],
    "operations": [
-    "ps_filter",
-    "ps_filter_hc",
-    "pt_filter",
     "pt_filter_hc"
    ],
    "operator": "guard",
@@ -8293,7 +4089,7 @@
    "refuted": [],
    "replacement": "(t)",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 2.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8320,9 +4116,6 @@
    "line": 30,
    "not_searched": [],
    "operations": [
-    "ps_filter",
-    "ps_filter_hc",
-    "pt_filter",
     "pt_filter_hc"
    ],
    "operator": "guard",
@@ -8331,7 +4124,7 @@
    "refuted": [],
    "replacement": "(Empty)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8348,9 +4141,7 @@
    "line": 266,
    "not_searched": [],
    "operations": [
-    "ps_fold",
     "pt_fold",
-    "pt_replace_key",
     "pt_replace_key_hc"
    ],
    "operator": "arg",
@@ -8360,89 +4151,9 @@
    "refuted": [],
    "replacement": "acc",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_fold_rev",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptTreeOps.v",
-   "id": "94fb73d814e4",
-   "line": 273,
-   "not_searched": [],
-   "operations": [
-    "ps_fold_rev",
-    "pt_fold_rev"
-   ],
-   "operator": "arg",
-   "original": "match t with | Empty => acc | Leaf k v => f k v acc | Branch _ _ l r => pt_fold_rev f l (pt_fold_rev f r acc) end",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "acc",
-   "searches": {},
-   "seconds": 5.4,
-   "site": 0,
-   "whole": true,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_max_binding",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptTreeOps.v",
-   "id": "443a3b88a69d",
-   "line": 297,
-   "not_searched": [],
-   "operations": [
-    "ps_max_elt",
-    "pt_max_binding"
-   ],
-   "operator": "bound",
-   "original": "(k, v)",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptTreeOps.v\", line 297, characters 29-35: Error: In environment pt_max_binding : forall V : Type, ptree V -> option (Z * V) V : Type t : ptree V k : Z v : V The term \"(k, v)\" has type \"(Z * V)%type\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.succ (k, v))",
-   "searches": {},
-   "seconds": 0.8,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_max_binding",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptTreeOps.v",
-   "id": "4126a671e9e4",
-   "line": 297,
-   "not_searched": [],
-   "operations": [
-    "ps_max_elt",
-    "pt_max_binding"
-   ],
-   "operator": "bound",
-   "original": "(k, v)",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptTreeOps.v\", line 297, characters 29-35: Error: In environment pt_max_binding : forall V : Type, ptree V -> option (Z * V) V : Type t : ptree V k : Z v : V The term \"(k, v)\" has type \"(Z * V)%type\" while it is expected to have type \"Z\".",
-   "refuted": [],
-   "replacement": "(Z.pred (k, v))",
-   "searches": {},
-   "seconds": 0.9,
-   "site": 1,
-   "whole": false,
    "witness_seconds": 0
   },
   {
@@ -8457,7 +4168,6 @@
    "line": 290,
    "not_searched": [],
    "operations": [
-    "ps_min_elt",
     "pt_min_binding"
    ],
    "operator": "bound",
@@ -8467,7 +4177,7 @@
    "refuted": [],
    "replacement": "(Z.succ (k, v))",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8484,7 +4194,6 @@
    "line": 290,
    "not_searched": [],
    "operations": [
-    "ps_min_elt",
     "pt_min_binding"
    ],
    "operator": "bound",
@@ -8494,36 +4203,9 @@
    "refuted": [],
    "replacement": "(Z.pred (k, v))",
    "searches": {},
-   "seconds": 0.5,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_to_list_acc",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "HptTreeOps.v",
-   "id": "35c5fff09b5f",
-   "line": 301,
-   "not_searched": [],
-   "operations": [
-    "ps_elements",
-    "pt_to_list"
-   ],
-   "operator": "arg",
-   "original": "match t with | Empty => acc | Leaf k v => (k, v) :: acc | Branch _ _ l r => pt_to_list_acc l (pt_to_list_acc r acc) end",
-   "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptTreeOps.v\", line 301, characters 0-92: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/HptTreeOps.v\", line 371, characters 4-22: Error: Found no subterm matching \"pt_to_list_acc t1 ?M1511\" in the current goal.",
-   "refuted": [],
-   "replacement": "acc",
-   "searches": {},
-   "seconds": 0.8,
-   "site": 0,
-   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -8533,8 +4215,18 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "NegativeWitnesses.v",
    "id": "3b496ba7f49c",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
+   ],
    "line": 233,
    "not_searched": [],
    "operations": [
@@ -8542,9 +4234,79 @@
    ],
    "operator": "cmp",
    "original": "<?",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "<=?",
+   "searches": {},
+   "seconds": 1.3,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_comp_prefixes",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "0cd2a45a47af",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
+   ],
+   "line": 234,
+   "not_searched": [],
+   "operations": [
+    "pt_comp_prefixes"
+   ],
+   "operator": "cmp",
+   "original": "<?",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "<=?",
+   "searches": {},
+   "seconds": 1.5,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_comp_prefixes",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "78f4ef720a18",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
+   ],
+   "line": 232,
+   "not_searched": [],
+   "operations": [
+    "pt_comp_prefixes"
+   ],
+   "operator": "logic",
+   "original": "&&",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "||",
    "searches": {},
    "seconds": 1.1,
    "site": 0,
@@ -8558,70 +4320,30 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "NegativeWitnesses.v",
-   "id": "0cd2a45a47af",
-   "line": 234,
-   "not_searched": [],
-   "operations": [
-    "pt_comp_prefixes"
+   "id": "b0e438d6e3f5",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
    ],
-   "operator": "cmp",
-   "original": "<?",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "<=?",
-   "searches": {},
-   "seconds": 1.0,
-   "site": 1,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_comp_prefixes",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "NegativeWitnesses.v",
-   "id": "78f4ef720a18",
-   "line": 232,
+   "line": 234,
    "not_searched": [],
    "operations": [
     "pt_comp_prefixes"
    ],
    "operator": "logic",
    "original": "&&",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "||",
    "searches": {},
    "seconds": 1.2,
-   "site": 0,
-   "whole": false,
-   "witness_seconds": 0
-  },
-  {
-   "class": "soundness-breaking",
-   "definition": "pt_comp_prefixes",
-   "difference": {
-    "reason": "the stage has no grid: nothing was compared",
-    "verdict": "not_computed"
-   },
-   "file": "NegativeWitnesses.v",
-   "id": "b0e438d6e3f5",
-   "line": 234,
-   "not_searched": [],
-   "operations": [
-    "pt_comp_prefixes"
-   ],
-   "operator": "logic",
-   "original": "&&",
-   "outcome": "survived",
-   "refuted": [],
-   "replacement": "||",
-   "searches": {},
-   "seconds": 1.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8656,7 +4378,7 @@
    "refuted": [],
    "replacement": "(Prefix_Leaf k1)",
    "searches": {},
-   "seconds": 4.8,
+   "seconds": 11.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8668,8 +4390,18 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "NegativeWitnesses.v",
    "id": "a80bb31a0eb2",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
+   ],
    "line": 230,
    "not_searched": [],
    "operations": [
@@ -8677,11 +4409,11 @@
    ],
    "operator": "guard",
    "original": "if match_prefix (encode_key k2) p1 b1 then Prefix_Leaf k2 else Prefix_Empty",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "(Prefix_Leaf k2)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 11.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8693,8 +4425,18 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "NegativeWitnesses.v",
    "id": "536f0e14949e",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
+   ],
    "line": 232,
    "not_searched": [],
    "operations": [
@@ -8702,11 +4444,11 @@
    ],
    "operator": "guard",
    "original": "if Z.eqb b1 b2 && Z.eqb p1 p2 then Prefix_Branch p1 b1 else if (b2 <? b1) && match_prefix p2 p1 b1 then Prefix_Branch p2 b2 else if (b1 <? b2) && match_prefix p1 p2 b2 then Prefix_Branch p1 b1 else Prefix_Empty",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "(if (b2 <? b1) && match_prefix p2 p1 b1 then Prefix_Branch p2 b2 else if (b1 <? b2) && match_prefix p1 p2 b2 then Prefix_Branch p1 b1 else Prefix_Empty)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -8718,8 +4460,18 @@
     "reason": "the stage has no grid: nothing was compared",
     "verdict": "not_computed"
    },
+   "errors_outside_statements": [],
    "file": "NegativeWitnesses.v",
    "id": "ba5d103d8bae",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_comp_prefixes_match_iff"
+    }
+   ],
    "line": 234,
    "not_searched": [],
    "operations": [
@@ -8727,11 +4479,11 @@
    ],
    "operator": "guard",
    "original": "if (b1 <? b2) && match_prefix p1 p2 b2 then Prefix_Branch p1 b1 else Prefix_Empty",
-   "outcome": "survived",
+   "outcome": "killed",
    "refuted": [],
    "replacement": "(Prefix_Empty)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.2,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -8766,7 +4518,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8801,32 +4553,31 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.0,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
   }
  ],
  "mutants_by_file": {
-  "HptCombine.v": 64,
-  "HptKeyBits.v": 6,
-  "HptPredicates.v": 49,
-  "HptSet.v": 36,
-  "HptTree.v": 35,
-  "HptTreeOps.v": 13,
+  "HptCombine.v": 46,
+  "HptKeyBits.v": 2,
+  "HptPredicates.v": 24,
+  "HptTree.v": 32,
+  "HptTreeOps.v": 8,
   "NegativeWitnesses.v": 10
  },
  "mutants_by_operator": {
-  "arg": 77,
-  "bound": 45,
+  "arg": 31,
+  "bound": 28,
   "cmp": 6,
-  "const": 20,
-  "guard": 58,
+  "const": 6,
+  "guard": 44,
   "logic": 7
  },
- "mutants_selected": 213,
+ "mutants_selected": 122,
  "note": "Generated by tools/specreview/mutate.py run. One run in one image; see `controls` and `coverage` before reading any count.",
- "operations": 90,
+ "operations": 32,
  "operations_not_found_as_a_definition": [],
  "operators": {
   "arg": "the body is replaced by an argument of the result type",
@@ -8839,7 +4590,7 @@
   "top": "the body is replaced by the least precise value of the result type"
  },
  "partial": false,
- "plan_digest": "eb512fd1a9e41b8026fe38271698020ff40bb13ebb7a8d768725151f189bc3ba",
+ "plan_digest": "9870ccc19c65434de46c2a9afbb2699fdb654a3464096cc68124d3075a9a3e14",
  "rules_naming_no_definition": [],
  "run": {
   "build_jobs_per_container": 4,
@@ -8848,49 +4599,48 @@
   "docker_host_memory_bytes": 37848911872,
   "generated_file_memory_limit_kb": 2097152,
   "phase_seconds": {
-   "baseline_builds": 9.3,
-   "comment_only_controls": 18.8,
-   "full_rebuilds": 6.8,
-   "rebuilds": 281.7
+   "baseline_builds": 9.8,
+   "comment_only_controls": 30.6,
+   "full_rebuilds": 9.5,
+   "rebuilds": 209.2
   },
   "rebuild_seconds": {
-   "count": 213,
-   "max": 5.4,
-   "median": 1.1,
-   "total": 260.5
+   "count": 122,
+   "max": 11.2,
+   "median": 2.8,
+   "total": 384.4
   },
   "rebuild_seconds_after_a_comment_only_edit": {
-   "HptCombine.v": 6.9,
-   "HptKeyBits.v": 1.9,
-   "HptPredicates.v": 2.6,
-   "HptSet.v": 2.4,
-   "HptTree.v": 1.5,
-   "HptTreeOps.v": 1.6,
-   "NegativeWitnesses.v": 1.3
+   "HptCombine.v": 9.7,
+   "HptKeyBits.v": 2.5,
+   "HptPredicates.v": 3.7,
+   "HptTree.v": 5.3,
+   "HptTreeOps.v": 4.5,
+   "NegativeWitnesses.v": 3.8
   },
   "rebuild_seconds_of_the_whole_stage": [
-   6.6
+   9.2,
+   9.3
   ],
   "rebuild_timeout_seconds": {
    "HptCombine.v": 120,
    "HptKeyBits.v": 120,
    "HptPredicates.v": 120,
-   "HptSet.v": 120,
    "HptTree.v": 120,
    "HptTreeOps.v": 120,
    "NegativeWitnesses.v": 120
   },
-  "seconds": 317,
+  "seconds": 259,
   "witness_file_exit_codes": {},
-  "witness_files_at_once": 4,
+  "witness_files_at_once": 8,
   "witness_seconds": {
    "count": 0
   },
   "witness_timeout_seconds": 60,
-  "workers": 1
+  "workers": 2
  },
- "selection_digest": "eb512fd1a9e41b8026fe38271698020ff40bb13ebb7a8d768725151f189bc3ba",
- "source_digest": "98b2fc90856283e3a46836c2b15a5d1a37866d064a6ab5f8f4f7d0eac5748b58",
+ "selection_digest": "9870ccc19c65434de46c2a9afbb2699fdb654a3464096cc68124d3075a9a3e14",
+ "source_digest": "5ca659028a2fa9555b7e8c566714c688e64e751689d18f3381e95b8de0b9b306",
  "stage": "hptmap-verified",
  "tool": {
   "tools/specreview/mutate.py": "8d43d1e634e0ed57726af8610918a99e38e6d24400e3156db03af2c5273581d1",
@@ -8900,185 +4650,41 @@
   "argument_survivors_not_compared": [],
   "by_class": {
    "constant": {
-    "killed": 18,
-    "survived": 2
+    "killed": 6,
+    "survived": 0
    },
    "soundness-breaking": {
-    "killed": 125,
-    "survived": 22
+    "killed": 81,
+    "survived": 0
    }
   },
-  "counted": 167,
+  "counted": 87,
   "difference_from_the_original": {
    "killed": {
-    "not_computed": 143
+    "not_computed": 87
    },
-   "survived": {
-    "not_computed": 24
-   }
+   "survived": {}
   },
-  "killed": 143,
+  "killed": 87,
   "killed_and_refuting_a_statement_about_concrete_values_on_the_grid": 0,
   "killed_and_refuting_an_audited_statement_on_the_grid": 0,
   "killed_only_by_closed_statements_or_unfolding_lemmas": 2,
-  "killed_with_an_audited_statement_among_the_first_failures": 112,
-  "mutants": 213,
+  "killed_with_an_audited_statement_among_the_first_failures": 60,
+  "mutants": 122,
   "mutants_with_an_operation_that_does_not_compute_in_rocq": 0,
-  "other_survivors_without_an_explanation": [
-   "1a3e279cc190",
-   "e322fd77c31a"
-  ],
+  "other_survivors_without_an_explanation": [],
   "outcomes": {
-   "invalid": 46,
-   "killed": 143,
-   "survived": 24
+   "invalid": 35,
+   "killed": 87
   },
-  "soundness_breaking_survivors": [
-   "01a82040e449",
-   "0cd2a45a47af",
-   "0db8d12169bf",
-   "0de5d6bb6549",
-   "1981f63bd9d5",
-   "3b496ba7f49c",
-   "4c6d91ea07c1",
-   "536f0e14949e",
-   "5592c326b6f7",
-   "67d460b3c702",
-   "78f4ef720a18",
-   "7d7df4ec1b3a",
-   "94fb73d814e4",
-   "99de302cdea8",
-   "a80bb31a0eb2",
-   "b0e438d6e3f5",
-   "ba5d103d8bae",
-   "c18389c69316",
-   "c2172ff68763",
-   "d230fb4cd971",
-   "dec8a6b9f451",
-   "e581d05c8845"
-  ],
-  "soundness_breaking_survivors_without_an_explanation": [
-   "01a82040e449",
-   "0cd2a45a47af",
-   "0db8d12169bf",
-   "0de5d6bb6549",
-   "1981f63bd9d5",
-   "3b496ba7f49c",
-   "4c6d91ea07c1",
-   "536f0e14949e",
-   "5592c326b6f7",
-   "67d460b3c702",
-   "78f4ef720a18",
-   "7d7df4ec1b3a",
-   "94fb73d814e4",
-   "99de302cdea8",
-   "a80bb31a0eb2",
-   "b0e438d6e3f5",
-   "ba5d103d8bae",
-   "c18389c69316",
-   "c2172ff68763",
-   "d230fb4cd971",
-   "dec8a6b9f451",
-   "e581d05c8845"
-  ],
+  "soundness_breaking_survivors": [],
+  "soundness_breaking_survivors_without_an_explanation": [],
   "statement_searches": {},
   "statements_not_searched": [],
-  "survived": 24,
-  "survivors_not_classified": [
-   "01a82040e449",
-   "0cd2a45a47af",
-   "0db8d12169bf",
-   "0de5d6bb6549",
-   "1981f63bd9d5",
-   "1a3e279cc190",
-   "3b496ba7f49c",
-   "4c6d91ea07c1",
-   "536f0e14949e",
-   "5592c326b6f7",
-   "67d460b3c702",
-   "78f4ef720a18",
-   "7d7df4ec1b3a",
-   "94fb73d814e4",
-   "99de302cdea8",
-   "a80bb31a0eb2",
-   "b0e438d6e3f5",
-   "ba5d103d8bae",
-   "c18389c69316",
-   "c2172ff68763",
-   "d230fb4cd971",
-   "dec8a6b9f451",
-   "e322fd77c31a",
-   "e581d05c8845"
-  ],
+  "survived": 0,
+  "survivors_not_classified": [],
   "survivors_refuting_an_audited_statement_on_the_grid": 0,
-  "survivors_that_replace_the_whole_body": [
-   {
-    "body": "t1",
-    "definition": "pt_generic_join",
-    "file": "HptCombine.v",
-    "operator": "arg"
-   },
-   {
-    "body": "t2",
-    "definition": "pt_generic_join",
-    "file": "HptCombine.v",
-    "operator": "arg"
-   },
-   {
-    "body": "t1",
-    "definition": "pt_generic_join_hc",
-    "file": "HptCombine.v",
-    "operator": "arg"
-   },
-   {
-    "body": "t2",
-    "definition": "pt_generic_join_hc",
-    "file": "HptCombine.v",
-    "operator": "arg"
-   },
-   {
-    "body": "t1",
-    "definition": "pt_merge",
-    "file": "HptCombine.v",
-    "operator": "arg"
-   },
-   {
-    "body": "t2",
-    "definition": "pt_merge",
-    "file": "HptCombine.v",
-    "operator": "arg"
-   },
-   {
-    "body": "acc",
-    "definition": "ps_fold_rev",
-    "file": "HptSet.v",
-    "operator": "arg"
-   },
-   {
-    "body": "true",
-    "definition": "ps_is_empty",
-    "file": "HptSet.v",
-    "operator": "const"
-   },
-   {
-    "body": "false",
-    "definition": "ps_is_empty",
-    "file": "HptSet.v",
-    "operator": "const"
-   },
-   {
-    "body": "s",
-    "definition": "ps_remove_hc",
-    "file": "HptSet.v",
-    "operator": "arg"
-   },
-   {
-    "body": "acc",
-    "definition": "pt_fold_rev",
-    "file": "HptTreeOps.v",
-    "operator": "arg"
-   }
-  ],
+  "survivors_that_replace_the_whole_body": [],
   "survivors_unexplained": [],
   "witness_files_not_finished": []
  },

@@ -183,8 +183,10 @@ Definition om_pool_S_i64 : Mem.mem :=
 Definition om_pool_S2_u8 : Mem.mem :=
   om_pool_store Mint8unsigned om_pool_Z8 2%positive (Vint (Int.repr 0)).
 
-(** The 8 bytes of a 64-bit 0, as [Mem.loadbytes] reads them back from [om_pool_Z8]. *)
+(** The 8 bytes of a 64-bit 0, as [Mem.loadbytes] reads them back from [om_pool_Z8], and 8
+    undefined bytes, as [Mem.loadbytes] reads them back from block 2 of [om_pool_Z8]. *)
 Definition om_pool_bytes8 : list memval := encode_val Mint64 (Vlong (Int64.repr 0)).
+Definition om_pool_undef8 : list memval := repeat Undef 8%nat.
 
 Definition om_pool_SB : Mem.mem :=
   match Mem.storebytes om_pool_Z8 1%positive 0 om_pool_bytes8 with
@@ -192,21 +194,31 @@ Definition om_pool_SB : Mem.mem :=
   | None => om_pool_Z8
   end.
 
-#[export] Instance om_pool_memvals : Pool (list memval) | 5 := {| pool := [om_pool_bytes8; []] |}.
+Definition om_pool_SB_u8 : Mem.mem :=
+  match Mem.storebytes om_pool_Z8 1%positive 0 om_pool_undef8 with
+  | Some m => m
+  | None => om_pool_Z8
+  end.
+
+#[export] Instance om_pool_memvals : Pool (list memval) | 5 :=
+  {| pool := [om_pool_bytes8; om_pool_undef8; []] |}.
 
 (** One list for [Mem.mem] and [Mem.mem'], in the same order. *)
 Definition om_pool_mems : list Mem.mem :=
   [om_pool_Z8; om_pool_S_u8; om_pool_S_bool; om_pool_S_u16; om_pool_S_i32; om_pool_S_i64;
-   om_pool_SB; om_pool_S2_u8].
+   om_pool_SB; om_pool_SB_u8; om_pool_S2_u8].
 #[export] Instance om_pool_cc_mem : Pool Mem.mem | 5 := {| pool := om_pool_mems |}.
 
-(** [Mem.store] and [Mem.storebytes] do not reduce under [vm_compute] (see Part C): normalizing a premise
-    that holds one leaves the memory's proofs in a stuck term, which the closing tactics then take apart
+(** [Mem.store], [Mem.storebytes], [Mem.loadbytes] and [Mem.mem_contents] do not reduce under
+    [vm_compute] on memories built with [Mem.store] (see Part C): normalizing a premise that holds
+    one leaves the memory's proofs in a stuck term, which the closing tactics then take apart
     without bound. Such a premise is closed by the lemmas of Part C, never by computation. *)
 Ltac sat_computable t ::=
   lazymatch t with
   | context [Mem.store] => fail
   | context [Mem.storebytes] => fail
+  | context [Mem.loadbytes] => fail
+  | context [Mem.mem_contents] => fail
   | _ => idtac
   end.
 #[export] Instance om_pool_cc_mem_prime : Pool Mem.mem' | 5 := {| pool := om_pool_mems |}.
@@ -661,3 +673,36 @@ Proof.
   rewrite E. reflexivity.
 Qed.
 #[export] Hint Resolve om_sat_SB_storebytes : specreview_sat.
+
+Local Transparent Mem.loadbytes.
+
+Lemma om_sat_Z8_b2_loadbytes8 :
+  Mem.loadbytes om_pool_Z8 2%positive 0 8 = Some om_pool_undef8.
+Proof.
+  assert (Hrp : Mem.range_perm om_pool_Z8 2%positive 0 (0 + 8) Cur Readable).
+  { intros q Hq.
+    apply (proj1 (om_sat_Z8_va2 Mint64 Readable ltac:(simpl; lia))). simpl. lia. }
+  unfold Mem.loadbytes.
+  match goal with
+  | |- context [Mem.range_perm_dec ?a ?b ?c ?d ?e ?f] =>
+      destruct (Mem.range_perm_dec a b c d e f) as [_ | Hn]
+  end.
+  - f_equal. change (Z.to_nat 8) with 8%nat.
+    unfold om_pool_undef8. simpl Mem.getN.
+    repeat rewrite om_sat_Z8_block2_undef. reflexivity.
+  - exfalso. exact (Hn Hrp).
+Qed.
+#[export] Hint Resolve om_sat_Z8_b2_loadbytes8 : specreview_sat.
+
+Lemma om_sat_SB_u8_storebytes :
+  Mem.storebytes om_pool_Z8 1%positive 0 om_pool_undef8 = Some om_pool_SB_u8.
+Proof.
+  assert (Hrp : Mem.range_perm om_pool_Z8 1%positive 0 (0 + Z.of_nat (length om_pool_undef8))
+                  Cur Writable).
+  { intros q Hq. change (Z.of_nat (length om_pool_undef8)) with 8 in Hq.
+    apply (proj1 (om_sat_Z8_va Mint64 Writable ltac:(simpl; lia))). simpl. lia. }
+  unfold om_pool_SB_u8.
+  destruct (Mem.range_perm_storebytes om_pool_Z8 1%positive 0 om_pool_undef8 Hrp) as [m' E].
+  rewrite E. reflexivity.
+Qed.
+#[export] Hint Resolve om_sat_SB_u8_storebytes : specreview_sat.

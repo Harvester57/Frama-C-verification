@@ -12,10 +12,14 @@ not be read from a file is not written.
 
 ## 1. What the stage models
 
-- [C1] Extract.v extracts a single OCaml file `offsetmap_core_rocq.ml` from 117 identifiers, grouped by
-  comments as Int_Intervals (15), Tr_offset (3), V_Or_Uninitialized (23), Offsetmap (25), a flag-only
-  V_Or_Uninitialized API (23), extended Int_Intervals/Tr_offset (8) and a parametric node algebra (20).
-  `offsetmap-verified/rocq/Extract.v:421-545`
+- [C1] `Extract.v` extracts `offsetmap_core_rocq.ml` from 55 Frama-C-called identifiers, grouped by
+  comments as Int_Intervals (9), Tr_offset (1), the flag-only V_Or_Uninitialized API (23), extended
+  Int_Intervals/Tr_offset (6) and the parametric node algebra (16). `ExtractDiff.v` extracts
+  `offsetmap_diff_rocq.ml` for the differential harness under the same directives from all 117
+  identifiers, adding the 62 operations no Frama-C file calls (grouped as Int_Intervals (15),
+  Tr_offset (3), V_Or_Uninitialized (23), Offsetmap (25), the flag-only V_Or_Uninitialized API (23),
+  extended Int_Intervals/Tr_offset (8) and the parametric node algebra (20)).
+  `offsetmap-verified/rocq/Extract.v:442-502` `offsetmap-verified/rocq/ExtractDiff.v:122-246`
 - [C2] The modelled upstream code is the Offsetmap functor of offsetmap.ml (find, update, update_under,
   paste_slice, join, narrow, widen), the Int_Intervals code of the same file (diff, from_ival_size),
   Tr_offset.trim_by_validity and Cvalue.V_Or_Uninitialized; for example om_find corresponds to find,
@@ -151,7 +155,7 @@ not be read from a file is not written.
   `vou_v_sem_canon` (with `wf_vou_canon`). Only the canonical one has an audited `v_sem_laws` proof,
   `vou_v_sem_canon_laws`.
   `offsetmap-verified/rocq/OffsetmapParamInst.v:38-44` `offsetmap-verified/rocq/OffsetmapParamInst.v:282-290`
-  `offsetmap-verified/rocq/Extract.v:314`
+  `offsetmap-verified/rocq/Extract.v:323`
 - [C31] The CompCert bridge concretises CompCert block contents through `mem_of_contents`, in
   `gamma_om_contents` and `gamma_om_mem`.
   `offsetmap-verified/rocq/OffsetmapCompCertBridge.v:59-72`
@@ -197,7 +201,7 @@ not be read from a file is not written.
   - `TrOverlap`: bounds within `validity_bounds`.
   `trim_by_validity_wf` proves that `trim_by_validity` returns a well-formed result when the ival is
   well formed.
-  `offsetmap-verified/rocq/TrOffset.v:61-75` `offsetmap-verified/rocq/TrOffset.v:186-188`
+  `offsetmap-verified/rocq/TrOffset.v:61-75` `offsetmap-verified/rocq/TrOffset.v:209-211`
 - [C40] The parametric layer's canonical invariant `wf_v_scalar_canon` additionally forbids
   `VInt (Some 0) (Some 0)`; `wf_vou_canon` lifts it to `v_or_uninit`.
   `offsetmap-verified/rocq/OffsetmapParamInst.v:97-105`
@@ -261,9 +265,12 @@ beyond well-formedness.
   result comes from some `o` in the ival).
   `offsetmap-verified/rocq/IntIntervals.v:935-939` `offsetmap-verified/rocq/IntIntervals.v:963-966`
 - [C52] `is_weak_validity`: none (no `Print Assumptions` line names it). `size_from_validity`:
-  `size_from_validity_nonneg` and `size_from_validity_bounds`, which relate the result to
-  `validity_bounds`, not to memory.
-  `offsetmap-verified/rocq/Extract.v:43-51` `offsetmap-verified/rocq/TrOffset.v:112-113` `offsetmap-verified/rocq/TrOffset.v:122-126`
+  `size_from_validity_nonneg`, `size_from_validity_bounds`, `size_from_validity_empty`
+  (`size_from_validity VEmpty = Value 0`, exact equation) and `size_from_validity_exact`
+  (`size_from_validity val = Value sz -> validity_bounds val = Some (vmin, vmax) -> sz = vmax + 1`,
+  exact equation), which relate the result to `VEmpty` and `validity_bounds`, not to memory.
+  `offsetmap-verified/rocq/Extract.v:43-53` `offsetmap-verified/rocq/TrOffset.v:112-113`
+  `offsetmap-verified/rocq/TrOffset.v:122-126` `offsetmap-verified/rocq/TrOffset.v:141-150`
 - [C53] `trim_by_validity`:
   - equations for `VInvalid`, `VEmpty` and `IBot`, each giving `TrInvalid`;
   - `trim_by_validity_sound`, an over-approximation of the accessed offsets: `o` in the ival with
@@ -271,16 +278,16 @@ beyond well-formedness.
   - `trim_by_validity_bounds_preserved`: every covered offset is a valid access;
   - `trim_by_validity_non_overlap_complete`: when the result is not `TrOverlap`, every covered offset
     is in the ival.
-  `offsetmap-verified/rocq/TrOffset.v:141-156` `offsetmap-verified/rocq/TrOffset.v:226-230`
-  `offsetmap-verified/rocq/TrOffset.v:260-263` `offsetmap-verified/rocq/TrOffset.v:279-283`
+  `offsetmap-verified/rocq/TrOffset.v:164-179` `offsetmap-verified/rocq/TrOffset.v:249-253`
+  `offsetmap-verified/rocq/TrOffset.v:283-286` `offsetmap-verified/rocq/TrOffset.v:302-306`
 - [C54] `vou_bottom`, `vou_uninitialized`, `vou_zero`, `vou_top`, `vou_singleton`, `vou_of_ival`:
   well-formedness only (`*_wf`). `vou_merge_neutral_element` has no theorem of its own; it is defined as
   `vou_zero`.
-  `offsetmap-verified/rocq/Extract.v:54-59` `offsetmap-verified/rocq/VOrUninit.v:166`
+  `offsetmap-verified/rocq/Extract.v:56-61` `offsetmap-verified/rocq/VOrUninit.v:166`
 - [C55] `vou_is_bottom`: `vou_is_bottom_empty` and `vou_is_bottom_empty_conflated` (a true answer means
   an empty gamma, premise `0 < w`). `vou_is_isotropic`: none.
   `offsetmap-verified/rocq/VOrUninit.v:341-342` `offsetmap-verified/rocq/VOrUninit.v:352-353`
-  `offsetmap-verified/rocq/Extract.v:60-61`
+  `offsetmap-verified/rocq/Extract.v:62-63`
 - [C56] `vou_topify`, `vou_anisotropic_cast`: `vou_topify_sound` and `vou_anisotropic_cast_sound`,
   over-approximations with no premise.
   `offsetmap-verified/rocq/VOrUninit.v:375-376` `offsetmap-verified/rocq/VOrUninit.v:392-393`
@@ -289,7 +296,7 @@ beyond well-formedness.
   `offsetmap-verified/rocq/VOrUninit.v:470-474`
 - [C58] `vou_shift_bits`: only `vou_shift_bits_wf` (well-formedness only). No audited statement of
   `VOrUninit` relates it to concrete words.
-  `offsetmap-verified/rocq/VOrUninit.v:601-602` `offsetmap-verified/rocq/Extract.v:69`
+  `offsetmap-verified/rocq/VOrUninit.v:601-602` `offsetmap-verified/rocq/Extract.v:71`
 - [C59] `vou_merge_distinct_bits`: `vou_merge_distinct_bits_false_sound` and
   `vou_merge_distinct_bits_true_sound`, over-approximations of a word assembled from two disjoint bit
   masks `P1`/`P2`. A premise requires each operand that is bottom to own at least one bit of its mask.
@@ -365,7 +372,7 @@ beyond well-formedness.
   `offsetmap-verified/rocq/OffsetmapLattice.v:1936-1941`
 - [C75] `om_narrow_reinterpret`: `om_narrow_reinterpret_sound`, an over-approximation of the
   intersection with a `Value` result, plus wf and size statements; premise `om_size m1 = om_size m2`.
-  `offsetmap-verified/rocq/OffsetmapLattice.v:2443-2446` `offsetmap-verified/rocq/Extract.v:133-135`
+  `offsetmap-verified/rocq/OffsetmapLattice.v:2443-2446` `offsetmap-verified/rocq/Extract.v:135-137`
 - [C76] `om_map_on_values`: wf, size and `om_map_on_values_sound`, an over-approximation that requires
   `f` to preserve `wf_vou` and to over-approximate `gamma_v` at every width `w > 0`.
   `offsetmap-verified/rocq/OffsetmapLattice.v:2520-2525`
@@ -400,7 +407,7 @@ beyond well-formedness.
   limited to `exact = true`, non-weak validity and `trim_by_validity = TrSet [o]`. No audited statement
   has an under-approximation shape.
   `offsetmap-verified/rocq/OffsetmapWrite.v:1210-1212` `offsetmap-verified/rocq/NegativeWitnesses.v:186-195`
-  `offsetmap-verified/rocq/Extract.v:162-164`
+  `offsetmap-verified/rocq/Extract.v:164-166`
 - [C83] `om_update_imprecise_everywhere`: wf, and `om_update_imprecise_everywhere_sound`, which concludes
   that both `M` and `mem_write_slice M o w cw` are in the result's gamma, with premise
   `valid_access validity o w`.
@@ -431,11 +438,16 @@ beyond well-formedness.
   - `vou_flags_is_bottom` and `vou_flags_cardinal_zero_or_one` have only projection equations;
   - `vou_flags_is_included` has refl, trans, antisym, an exact equation `vou_flags_is_included_iff`
     against `gamma_flags_bit`, and a projection equation that assumes `vou_is_bottom v1 = false`;
-  - `vou_flags_bottom`, `vou_flags_uninitialized` and `vou_flags_top` appear in no theorem.
+  - `vou_flags_uninitialized` has the projection equation `vou_flags_uninitialized_proj` and
+    `vou_flags_uninitialized_sound` (all-`CB_uninit` words satisfy `gamma_flags_word`);
+  - `vou_flags_top` has the projection equation `vou_flags_top_proj` and `vou_flags_top_sound`
+    (every concrete word satisfies `gamma_flags_word`);
+  - `vou_flags_bottom` appears in no theorem.
   `offsetmap-verified/rocq/VOrUninitFlags.v:103-110` `offsetmap-verified/rocq/VOrUninitFlags.v:130-133`
   `offsetmap-verified/rocq/VOrUninitFlags.v:160-162` `offsetmap-verified/rocq/VOrUninitFlags.v:285-311`
-  `offsetmap-verified/rocq/VOrUninitFlags.v:52-54` `offsetmap-verified/rocq/Extract.v:226-230`
-  `offsetmap-verified/rocq/Extract.v:244-256`
+  `offsetmap-verified/rocq/VOrUninitFlags.v:417-439`
+  `offsetmap-verified/rocq/VOrUninitFlags.v:52-54` `offsetmap-verified/rocq/Extract.v:228-232`
+  `offsetmap-verified/rocq/Extract.v:246-262`
 - [C88] IntIntervalsExt operations:
   - `ival_in_to_ext`: no theorem of its own; the equation `trim_by_validity_ext_compat` states that
     `trim_by_validity_ext (ival_in_to_ext iv)` equals `trim_by_validity iv` (lines 329-331);
@@ -455,23 +467,24 @@ beyond well-formedness.
     line names; both are called by `om_extract_and_stitch_step`, so they are covered only through
     `om_extract_and_stitch_sound`;
   - `om_extract_and_stitch_step` is called by the stitch loop and is likewise covered only through
-    `om_extract_and_stitch_sound`;
-  - `om_normalize_rem_modu` is used by no other definition or theorem in the `.v` files.
-  `offsetmap-verified/rocq/OffsetmapParam.v:46-69` `offsetmap-verified/rocq/OffsetmapParam.v:738-752`
-  `offsetmap-verified/rocq/OffsetmapParam.v:763` `offsetmap-verified/rocq/OffsetmapParam.v:419-420`
-  `offsetmap-verified/rocq/Extract.v:280-295`
+    `om_extract_and_stitch_sound`.
+  `offsetmap-verified/rocq/OffsetmapParam.v:46-69` `offsetmap-verified/rocq/OffsetmapParam.v:747-761`
+  `offsetmap-verified/rocq/OffsetmapParam.v:772` `offsetmap-verified/rocq/Extract.v:286-302`
 - [C91] Parametric functions with audited statements:
   - `om_realign`: five arithmetic statements;
   - `om_is_above`: zero_l/zero_r/adjacent_antisym;
+  - `om_normalize_rem_modu`: `om_normalize_rem_modu_spec` (exact equation returning `(0, 1)` when
+    `v_iso v = true` and `(rem, modu)` otherwise);
   - `om_copy_node_params` and `om_subspan_params`: `*_spec`;
   - `om_are_mergeable_nodes`: `om_are_mergeable_nodes_sound`.
-  `offsetmap-verified/rocq/OffsetmapParam.v:281-341` `offsetmap-verified/rocq/OffsetmapParam.v:432-440`
-  `offsetmap-verified/rocq/OffsetmapParam.v:468-478` `offsetmap-verified/rocq/OffsetmapParam.v:494-504`
+  `offsetmap-verified/rocq/OffsetmapParam.v:281-341` `offsetmap-verified/rocq/OffsetmapParam.v:422-424`
+  `offsetmap-verified/rocq/OffsetmapParam.v:441-449`
+  `offsetmap-verified/rocq/OffsetmapParam.v:477-487` `offsetmap-verified/rocq/OffsetmapParam.v:503-513`
 - [C92] `om_is_included_node_step` (refl/trans_same_span/sound), `om_extract_and_stitch` (sound) and
   `om_find_slice_fold` (sound) take `v_sem_laws ops sem` as a premise; the soundness shapes are
   over-approximations stated through `gamma_param_span`.
-  `offsetmap-verified/rocq/OffsetmapParam.v:588-593` `offsetmap-verified/rocq/OffsetmapParam.v:1064-1079`
-  `offsetmap-verified/rocq/OffsetmapParam.v:1204-1213`
+  `offsetmap-verified/rocq/OffsetmapParam.v:597-602` `offsetmap-verified/rocq/OffsetmapParam.v:1073-1089`
+  `offsetmap-verified/rocq/OffsetmapParam.v:1213-1222`
 - [C93] `om_merge_node_generic` and `om_merge_node_decision` have no theorem of their own. They are
   covered through `om_merge_node_upper_sound`, `om_merge_node_join_sound`,
   `om_merge_node_narrow_reinterpret_sound` and `om_merge_node_narrow_generic_sound`, which assume
@@ -490,11 +503,14 @@ beyond well-formedness.
   ival and is a valid access).
   `offsetmap-verified/rocq/OffsetmapParamOps.v:796-797` `offsetmap-verified/rocq/OffsetmapParamOps.v:803-806`
   `offsetmap-verified/rocq/OffsetmapParamOps.v:818-823`
-- [C96] `om_copy_slice_plan`: `om_copy_slice_plan_sound`. `om_paste_slice_plan`: `_bottom_safe`,
-  `_invalid_bottom` and `_sound`. These are statements about plans (offset parameters), not about
-  offsetmap values.
+- [C96] `om_copy_slice_plan`: `om_copy_slice_plan_sound` and `om_copy_slice_plan_zero` (exact equation
+  returning `CopyEmpty` at size 0 for non-invalid validity and non-empty offsets). `om_paste_slice_plan`:
+  `_bottom_safe`, `_invalid_bottom`, `_sound` and `om_paste_slice_plan_exact_flag` (exact equation
+  `e = exact && negb (is_weak_validity validity)` on `PasteExactOffsets`/`PasteExactStride`). These are
+  statements about plans (offset parameters), not about offsetmap values.
   `offsetmap-verified/rocq/OffsetmapParamOps.v:862-868` `offsetmap-verified/rocq/OffsetmapParamOps.v:946-947`
   `offsetmap-verified/rocq/OffsetmapParamOps.v:952-953` `offsetmap-verified/rocq/OffsetmapParamOps.v:969-974`
+  `offsetmap-verified/rocq/OffsetmapParamOps.v:1010-1029` `offsetmap-verified/rocq/Extract.v:315-320`
 - [C97] No `.v` file of the stage opens a `Section` or declares a `Variable`, `Hypothesis`, `Context`,
   `Parameter` or `Axiom` (a line-start search found none). Parametricity is by explicit arguments, such
   as the `v_ops` record, and the assumptions of the parametric layer are explicit premises such as
@@ -504,7 +520,7 @@ beyond well-formedness.
   offsetmap gammas. `compcert_mem_store_int_sound` restricts the chunk to bool/int8/int16/int32, and
   `c99_load_int32_sound` is one of the load statements that the header allows to depend on 4
   Stdlib.Reals axioms.
-  `offsetmap-verified/rocq/Extract.v:193-223` `offsetmap-verified/rocq/OffsetmapCompCertBridge.v:636-649`
+  `offsetmap-verified/rocq/Extract.v:195-225` `offsetmap-verified/rocq/OffsetmapCompCertBridge.v:636-649`
   `offsetmap-verified/rocq/OffsetmapCompCertBridge.v:1078-1087` `offsetmap-verified/rocq/Extract.v:11-15`
 
 ## 5. Fidelity to upstream
@@ -658,7 +674,7 @@ beyond well-formedness.
   - the parametric `om_are_mergeable_nodes` keeps that disjunct;
   - canonical list forms can therefore split where upstream merges.
   `offsetmap-verified/rocq/OffsetmapSpec.v:49-53` `upstream:src/kernel/services/abstract_interp/offsetmap.ml:567-572`
-  `offsetmap-verified/rocq/OffsetmapParam.v:485-492`
+  `offsetmap-verified/rocq/OffsetmapParam.v:494-501`
 - [C123] Candidate: `om_is_same_value` is a `forallb` over all slices and can be true for a map of
   several slices; upstream `is_same_value` returns false for any tree that is not a single node.
   `offsetmap-verified/rocq/OffsetmapSpec.v:147-148` `upstream:src/kernel/services/abstract_interp/offsetmap.ml:1901-1905`
@@ -718,7 +734,7 @@ beyond well-formedness.
 - [C134] No audited statement shows that `om_update_under` under-approximates. A caller using it for
   reduction must rely on `om_update_under_overlap_unchanged` and the single-offset over-approximation
   alone.
-  `offsetmap-verified/rocq/OffsetmapWrite.v:1210-1227` `offsetmap-verified/rocq/Extract.v:162-164`
+  `offsetmap-verified/rocq/OffsetmapWrite.v:1210-1227` `offsetmap-verified/rocq/Extract.v:164-166`
 - [C135] Weak writes are only partly covered:
   - `om_update` is stated to keep the old memory only when `exact = false` or the validity is weak,
     although its `TrInterval` path writes weakly in every case;
@@ -736,12 +752,12 @@ beyond well-formedness.
 - [C138] `om_update` takes `le` but its body never uses it, and the written word is placed by bit index
   alone. Only the soundness statement, through `gamma_v le`, ties `le` to the encoding of `v`.
   `offsetmap-verified/rocq/OffsetmapWrite.v:949-968` `offsetmap-verified/rocq/OffsetmapApi.v:162-171`
-- [C139] Extraction realises the number types:
+- [C139] Extraction realises the number types (shared identically by `Extract.v` and `ExtractDiff.v`):
   - `positive`, `Z` and `N` become `Zarith_shim.z`, with constructors and case functions mapped to shim
     functions (for example `Zneg` to `z_opp`, `Zpos` to the identity);
   - `nat` becomes OCaml `int`, with successor `Stdlib.succ`;
   - `comparison` becomes `int`.
-  `offsetmap-verified/rocq/Extract.v:323-343`
+  `offsetmap-verified/rocq/Extract.v:332-352` `offsetmap-verified/rocq/ExtractDiff.v:24-44`
 - [C140] `Extract Inlined Constant` realises Z, Pos and N functions by shim functions, among them:
   - `Z.div` and `Z.modulo` by `z_fdiv` and `z_fmod`;
   - `Z.div2` by a shift;
@@ -749,17 +765,20 @@ beyond well-formedness.
   - `Pos.div2` by `max 1 (a asr 1)`;
   - `N.sub` by `max 0 (a - b)`.
   Their agreement with the Rocq definitions rests on `Zarith_shim`, which these sources do not contain.
-  `offsetmap-verified/rocq/Extract.v:345-419`
+  `offsetmap-verified/rocq/Extract.v:354-428` `offsetmap-verified/rocq/ExtractDiff.v:46-120`
 - [C141] `Init.Nat.add` is realised as OCaml `(+)` on `int`, and loop fuel comes from `Z.to_nat` of a
   step count bounded by 256 or 1000 (or `256%nat` literal fuel). No statement bounds these ints apart from
   those caps.
-  `offsetmap-verified/rocq/Extract.v:417` `offsetmap-verified/rocq/OffsetmapWrite.v:959-961`
+  `offsetmap-verified/rocq/Extract.v:426` `offsetmap-verified/rocq/OffsetmapWrite.v:959-961`
   `offsetmap-verified/rocq/OffsetmapRead.v:269` `offsetmap-verified/rocq/OffsetmapRead.v:773-774`
 - [C142] Comments in Extract.v disagree with the lines that follow them:
   - the header says 26 CompCert theorems, but 31 `Print Assumptions` lines follow;
-  - it says 25 VOrUninitFlags theorems, but 31 lines follow;
+  - it says 25 VOrUninitFlags theorems, but 35 lines follow;
+  - it says 16 OffsetmapParam theorems, but 17 lines follow;
+  - it says 14 OffsetmapParamOps theorems, but 16 lines follow;
   - the header's "19 discrete" plus "7 Mem.load" totals 26.
-  `offsetmap-verified/rocq/Extract.v:192-223` `offsetmap-verified/rocq/Extract.v:225-256`
+  `offsetmap-verified/rocq/Extract.v:194-225` `offsetmap-verified/rocq/Extract.v:227-262`
+  `offsetmap-verified/rocq/Extract.v:285-302` `offsetmap-verified/rocq/Extract.v:304-320`
   `offsetmap-verified/rocq/Extract.v:11-15`
 - [C143] Statements a reader might expect that are absent:
   - no precision or exactness statement for `om_find` on a singleton offset;
@@ -767,7 +786,7 @@ beyond well-formedness.
   - no algebraic laws (commutativity, idempotence) for `om_join`;
   - no statement for `om_add` outside the four shapes of [C80].
   The audited list for these operations is only what [C60], [C72], [C73], [C77] and [C80] cite.
-  `offsetmap-verified/rocq/Extract.v:119-166`
+  `offsetmap-verified/rocq/Extract.v:121-168`
 - [C144] The model's `VInt` gamma does not bound `n` to `w` bits ([C18]), and the CompCert bridge maps
   every `Fragment` to `CB_esc` ([C15]). Integer-overflow behaviour of stored values and pointer contents
   are therefore not distinguished by the stage's concretisation.

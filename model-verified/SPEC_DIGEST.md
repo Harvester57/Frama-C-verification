@@ -62,9 +62,12 @@ not be read from a file is not written.
   `model-verified/rocq/LmapModel.v:1772-1774` `model-verified/rocq/LmapModel.v:2295-2297`
 - [C13] Precise writes of `m_add_binding` use the constant precision level `model_plevel = 200`.
   `model-verified/rocq/LmapModel.v:27` `model-verified/rocq/LmapModel.v:1772-1774`
-- [C14] The `Extraction` command exports no counterpart of upstream `filter_by_shape`, `fold`, `iter`,
-  `cached_fold`, `cached_map`, `Cvalue.Model.uninitialize_blocks_locals` or `Cvalue.Model.cardinal_estimate`.
-  `model-verified/rocq/Extract.v:554-729` `upstream:src/kernel/services/abstract_interp/lmap.ml:625-628`
+- [C14] Extraction is split into two files under identical directives: `Extract.v` exports the 57 Frama-C-facing
+  operations called by the verified fork (`model-verified/rocq/Extract.v:619-688`), and `ExtractDiff.v` exports
+  the full 168-identifier (167-operation plus `api_exported_ops`) differential harness surface
+  (`model-verified/rocq/ExtractDiff.v:126-302`). Neither `Extraction` command exports any counterpart of upstream
+  `filter_by_shape`, `fold`, `iter`, `cached_fold`, `cached_map`, `Cvalue.Model.uninitialize_blocks_locals` or
+  `Cvalue.Model.cardinal_estimate`. `upstream:src/kernel/services/abstract_interp/lmap.ml:625-628`
   `upstream:src/kernel/services/abstract_interp/lmap.ml:749-760` `upstream:src/kernel/services/abstract_interp/cvalue.ml:1037-1052`
 
 ## 2. Concretisation
@@ -96,7 +99,7 @@ not be read from a file is not written.
 - [C23] `ab_bottom` is `ABMap []` and `ab_top` is `ABTop BSTop 0`; `ab_bottom_empty` and `loc_bottom_empty`
   state empty concretisations, `ab_top_full` and `loc_top_full` full ones on `b >= 0`; `loc_bottom` pairs
   `ab_bottom` with the size `STop`, as upstream `Locations.bottom`. `model-verified/rocq/LocationsSpec.v:660-673`
-  `model-verified/rocq/LocationsSpec.v:1196-1215` `upstream:src/kernel/services/abstract_interp/locations.ml:105-106`
+  `model-verified/rocq/LocationsSpec.v:1199-1218` `upstream:src/kernel/services/abstract_interp/locations.ml:105-106`
 - [C24] `gamma_lmb ops vle env m f` is `False` on `LMBBottom`, `True` on `LMBTop`, and on `LMBMap mm` requires,
   for every base `b >= 0` and bit `p` with `in_range env b p`, some `x` with `lmb_get ops env mm b p = Some x`
   and `vle (f b p) x`; bits outside `in_range` are unconstrained. `model-verified/rocq/LmapBitwise.v:643-645`
@@ -138,7 +141,7 @@ not be read from a file is not written.
 - [C34] Preservation of `wf_model` is stated for `m_join`, `m_widen`, `m_narrow`, `m_merge`, `m_remove_base`,
   `m_filter_base`, `m_remove_variables`, `m_replace_base`, `m_add_indeterminate_binding`, `m_add_binding`,
   `m_reduce_*` and `m_paste_offsetmap`, each under `wf_model` of its state arguments plus `wf_loc`, `wf_vou`,
-  `wf_addr` or `wf_offsetmap` where they apply, and none of these takes `wf_env`. `model-verified/rocq/Extract.v:246-296`
+  `wf_addr` or `wf_offsetmap` where they apply, and none of these takes `wf_env`. `model-verified/rocq/Extract.v:254-304`
   `model-verified/rocq/LmapModel.v:672-673` `model-verified/rocq/LmapModel.v:1833-1835` `model-verified/rocq/LmapModel.v:2360-2362`
 - [C35] `m_add_base_wf` needs the caller to supply `wf_binding env b om`, and `m_add_base_value_wf` needs
   `0 <= b`, `wf_vou v`, `0 <= size` and `size_from_validity ... = Value size`. `model-verified/rocq/LmapModel.v:1130-1131`
@@ -168,10 +171,10 @@ beyond well-formedness.
 
 - [C40] `api_bs_union`, `api_bs_inter`: `api_bs_union_wf`, `api_bs_union_sound` (exact: membership iff
   membership in either set), `api_bs_inter_wf`, `api_bs_inter_sound` (over-approximation: a base of both
-  sets is in the result); premises `wf_bs`. `model-verified/rocq/Extract.v:342-345` `model-verified/rocq/ModelApi.v:573-585`
+  sets is in the result); premises `wf_bs`. `model-verified/rocq/Extract.v:354-357` `model-verified/rocq/ModelApi.v:573-585`
 - [C41] `api_bs_included`, `api_bs_intersects`: `api_bs_included_sound` (a `true` answer transfers membership,
   premise `wf_bs s1`) and `api_bs_intersects_sound` (a common member forces `true`); no completeness
-  statement. `model-verified/rocq/Extract.v:346-347` `model-verified/rocq/ModelApi.v:587-593`
+  statement. `model-verified/rocq/Extract.v:358-359` `model-verified/rocq/ModelApi.v:587-593`
 - [C42] `api_z_bottom`, `api_z_top`, `api_z_is_bottom`, `api_z_is_top`: `z_bottom_wf`, `z_top_wf`,
   `z_bottom_empty`, `z_top_full`, `z_is_bottom_sound` with `z_is_bottom_complete` (exact on a well-formed
   `ZMap`), and `z_is_top_sound` (a `true` answer gives the full concretisation on `b >= 0`; no completeness).
@@ -187,7 +190,7 @@ beyond well-formedness.
 - [C45] `api_z_is_included`, `api_z_join`, `api_z_narrow`: `z_is_included_sound`, `z_is_included_refl`,
   `z_join_wf`, `z_join_sound` (over-approximation of the union), `z_join_included_l`, `z_narrow_wf`,
   `z_narrow_sound` (over-approximation of the intersection), re-exported as `api_z_is_included_sound` and
-  `api_z_join_sound`; all under `wf_zone`. `model-verified/rocq/Extract.v:45-51` `model-verified/rocq/Extract.v:326-327`
+  `api_z_join_sound`; all under `wf_zone`. `model-verified/rocq/Extract.v:45-51` `model-verified/rocq/Extract.v:338-339`
   `model-verified/rocq/MemoryZone.v:821-1010`
 - [C46] `api_z_diff`: `z_diff_wf`, `z_diff_sound` (a bit of `z1` outside `z2` is in the result) and
   `z_diff_reduce` (the result is within `z1`). `model-verified/rocq/Extract.v:52-54` `model-verified/rocq/MemoryZone.v:1072-1093`
@@ -195,13 +198,14 @@ beyond well-formedness.
   forces `true`), `z_intersects_map_iff` (exact on two `ZMap`), `api_valid_itvs_wf`, `api_valid_itvs_sound`
   (exact: iff `valid_bit`), `z_valid_intersects_sound` (a shared valid bit forces `true`),
   `z_valid_intersects_intersects` and `api_z_valid_intersects_sound`. `model-verified/rocq/Extract.v:55-58`
-  `model-verified/rocq/Extract.v:328` `model-verified/rocq/Extract.v:348-349` `model-verified/rocq/MemoryZone.v:1165-1248`
+  `model-verified/rocq/Extract.v:340` `model-verified/rocq/Extract.v:360-361` `model-verified/rocq/MemoryZone.v:1165-1248`
 - [C48] `api_z_filter_base`: `z_filter_base_wf`, `z_filter_base_sound`, `z_filter_base_reduce`, and the exact
   `z_filter_base_fin_iff` / `z_filter_base_map_iff`; on `ZTop BSTop` only the sound/reduce pair applies.
   `model-verified/rocq/Extract.v:59-63` `model-verified/rocq/MemoryZone.v:1275-1308`
-- [C49] `api_z_link`: `z_link_wf` and `z_link_under`, an under-approximation of the union
-  (`gamma (z_link z1 z2) -> gamma z1 \/ gamma z2`); no statement says which bits of the union are kept.
-  `model-verified/rocq/Extract.v:64-65` `model-verified/rocq/MemoryZone.v:1335-1337`
+- [C49] `api_z_link`: `z_link_wf` and `z_link_under` (re-exported as `api_z_link_under`), an under-approximation of
+  the union (`gamma (z_link z1 z2) -> gamma z1 \/ gamma z2`); no statement says which bits of the union are kept.
+  `model-verified/rocq/Extract.v:64-65` `model-verified/rocq/Extract.v:382` `model-verified/rocq/MemoryZone.v:1335-1337`
+  `model-verified/rocq/ModelApi.v:719-723`
 - [C50] `api_ab_bottom`, `api_ab_top`, `api_ab_inject`, `api_ab_add`: `ab_bottom_wf`, `ab_top_wf`,
   `ab_bottom_empty`, `ab_top_full`, `ab_inject_wf`, `ab_inject_iff` (exact), `ab_add_wf`, `ab_add_keep` and
   `ab_add_new` (over-approximation: old and added offsets stay). `model-verified/rocq/Extract.v:68-76`
@@ -212,12 +216,12 @@ beyond well-formedness.
   (two concretisations coincide and the base is not weak); no completeness and no `wf_addr` premise.
   `model-verified/rocq/Extract.v:81` `model-verified/rocq/LocationsSpec.v:828-831`
 - [C53] `api_ab_map_ival`: well-formedness only (`api_ab_map_ival_wf`, under a premise that the mapped function
-  preserves `wf_ival_in`). `model-verified/rocq/Extract.v:350` `model-verified/rocq/ModelApi.v:602-604`
+  preserves `wf_ival_in`). `model-verified/rocq/Extract.v:362` `model-verified/rocq/ModelApi.v:602-604`
 - [C54] `api_ab_of_bytes`, `api_ab_to_bytes`, `api_ab_to_bytes_under`: `ab_of_bytes_iff` and
   `api_ab_of_bytes_sound` (exact scaling by 8), `ab_of_bytes_map_exact`, `ab_to_bytes_sound`
   (over-approximation: bit offset `o` gives byte `o / 8`), `ab_to_bytes_under_sound` (under-approximation:
   a byte offset `ob` of the result comes from bit offset `8 * ob`), with `*_wf`. `model-verified/rocq/Extract.v:82-88`
-  `model-verified/rocq/Extract.v:329` `model-verified/rocq/LocationsSpec.v:866-909`
+  `model-verified/rocq/Extract.v:341` `model-verified/rocq/LocationsSpec.v:866-909`
 - [C55] `api_ab_intersects`: `ab_intersects_sound`: two well-formed addresses that both contain base `b`, at
   offsets `o1` and `o2` that need not be equal, force `true` (a shared base, not a shared offset); no
   completeness. `model-verified/rocq/Extract.v:89` `model-verified/rocq/LocationsSpec.v:944-946`
@@ -226,221 +230,274 @@ beyond well-formedness.
   `api_offset_for_validity_covers_surely` (surely valid offsets are in the bitfield result),
   `api_offset_is_in_validity_sound` and `api_is_valid_offset_sound` (a `true` answer gives
   `in_validity_surely` / `surely_valid` for every offset of the argument). `model-verified/rocq/Extract.v:90-93`
-  `model-verified/rocq/Extract.v:351-354` `model-verified/rocq/ModelApi.v:606-623`
+  `model-verified/rocq/Extract.v:363-366` `model-verified/rocq/ModelApi.v:606-623`
 - [C57] `api_loc_bottom`, `api_loc_top`, `api_loc_make`, `api_loc_addr_bytes`: `loc_bottom_wf`, `loc_top_wf`,
   `loc_bottom_empty`, `loc_top_full`, `loc_make_wf` (well-formedness only for `loc_make`),
   `loc_addr_bytes_wf` and `loc_addr_bytes_sound` (over-approximation through `o / 8`).
-  `model-verified/rocq/Extract.v:94-100` `model-verified/rocq/LocationsSpec.v:1201-1221`
+  `model-verified/rocq/Extract.v:94-100` `model-verified/rocq/LocationsSpec.v:1204-1225`
 - [C58] `api_loc_is_valid`: `loc_is_valid_sound` / `api_loc_is_valid_sound` conclude
   `surely_valid env ak n b o` for every concretisation, with premises `wf_loc` and `loc_size l = SValue n`.
-  `model-verified/rocq/Extract.v:101` `model-verified/rocq/Extract.v:330` `model-verified/rocq/LocationsSpec.v:1317-1319`
+  `model-verified/rocq/Extract.v:101` `model-verified/rocq/Extract.v:342` `model-verified/rocq/LocationsSpec.v:1320-1322`
 - [C59] `api_loc_valid_part`: `loc_valid_part_wf`, `loc_valid_part_reduce` (the result is within the input)
-  and `loc_valid_part_sound` (an offset that is `possibly_valid` at size `proj_size`, and a multiple of 8 when
-  `bitfield = false`, is kept); re-exported as `api_loc_valid_part_sound`. `model-verified/rocq/Extract.v:102-104`
-  `model-verified/rocq/Extract.v:331` `model-verified/rocq/LocationsSpec.v:1375-1379`
+  and `loc_valid_part_sound` (an offset that is `possibly_valid` at size `proj_size`, with `proj_size_top_zero`
+  for `STop`, and a multiple of 8 when `bitfield = false`, is kept); re-exported as `api_loc_valid_part_sound`.
+  `model-verified/rocq/Extract.v:102-104` `model-verified/rocq/Extract.v:119` `model-verified/rocq/Extract.v:343`
+  `model-verified/rocq/LocationsSpec.v:1196-1197` `model-verified/rocq/LocationsSpec.v:1378-1382`
 - [C60] `api_loc_cardinal_zero_or_one`, `api_loc_valid_cardinal_zero_or_one`: `loc_cardinal_zero_or_one_sound`
   and `loc_valid_cardinal_zero_or_one_sound`, soundness of a `true` answer only (uniqueness and non-weakness,
   the second restricted to `possibly_valid` concretisations). `model-verified/rocq/Extract.v:105-106`
-  `model-verified/rocq/LocationsSpec.v:1401-1404` `model-verified/rocq/LocationsSpec.v:1439-1444`
+  `model-verified/rocq/LocationsSpec.v:1404-1407` `model-verified/rocq/LocationsSpec.v:1442-1447`
 - [C61] `api_loc_filter_base`: `loc_filter_base_wf`, `loc_filter_base_sound`, `loc_filter_base_reduce`.
-  `model-verified/rocq/Extract.v:107-109` `model-verified/rocq/LocationsSpec.v:1479-1490`
+  `model-verified/rocq/Extract.v:107-109` `model-verified/rocq/LocationsSpec.v:1482-1493`
 - [C62] `api_loc_overlaps`: `loc_overlaps_sound` / `api_loc_overlaps_sound`: two accesses at one base that
   share a bit (and, with `partial`, differ in offset or size) force `true`; when a size is `STop` the
   premise on sizes is vacuous and the definition returns `true`. `model-verified/rocq/Extract.v:110`
-  `model-verified/rocq/Extract.v:332` `model-verified/rocq/LocationsSpec.v:1551-1572`
+  `model-verified/rocq/Extract.v:344` `model-verified/rocq/LocationsSpec.v:1554-1575`
 - [C63] `api_loc_enumerate_bits`, `api_loc_enumerate_valid_bits`: `*_wf` and the over-approximations
   `loc_enumerate_bits_sound` and `loc_enumerate_valid_bits_sound` (every bit `o + k`, `0 <= k < n`, of a
   concretisation, `possibly_valid` for the second, is in the zone; with `STop` every `k`).
-  `model-verified/rocq/Extract.v:111-112` `model-verified/rocq/Extract.v:115-116` `model-verified/rocq/LocationsSpec.v:1635-1638`
-  `model-verified/rocq/LocationsSpec.v:1716-1720`
+  `model-verified/rocq/Extract.v:111-112` `model-verified/rocq/Extract.v:115-116` `model-verified/rocq/LocationsSpec.v:1638-1641`
+  `model-verified/rocq/LocationsSpec.v:1719-1723`
 - [C64] `api_loc_enumerate_bits_under`, `api_loc_enumerate_valid_bits_under`: `*_wf` and
   `loc_enumerate_bits_under_sound` / `loc_enumerate_valid_bits_under_sound`, which state that a bit of the
   zone has a known size, a non-weak base and SOME concretisation `o` with `o <= p < o + n`.
-  `model-verified/rocq/Extract.v:113-114` `model-verified/rocq/Extract.v:117-118` `model-verified/rocq/LocationsSpec.v:1674-1677`
-  `model-verified/rocq/LocationsSpec.v:1758-1761`
+  `model-verified/rocq/Extract.v:113-114` `model-verified/rocq/Extract.v:117-118` `model-verified/rocq/LocationsSpec.v:1677-1680`
+  `model-verified/rocq/LocationsSpec.v:1761-1764`
 - [C65] `api_addr_to_ext`, `api_loc_to_ext`: `addr_to_ext_wf`, `addr_to_ext_gamma` (exact: iff),
-  `loc_to_ext_wf`, `loc_to_ext_gamma` (exact). `model-verified/rocq/Extract.v:121-124` `model-verified/rocq/LocationsExt.v:440-455`
+  `loc_to_ext_wf`, `loc_to_ext_gamma` (exact). `model-verified/rocq/Extract.v:122-125` `model-verified/rocq/LocationsExt.v:440-455`
 - [C66] `api_loc_is_valid_ext`, `api_loc_valid_part_ext`, `api_loc_cardinal_zero_or_one_ext`,
   `api_loc_valid_cardinal_zero_or_one_ext`, `api_loc_filter_base_ext`, `api_loc_overlaps_ext`: the
   `*_ext_sound`, `*_ext_reduce` and `*_ext_wf` statements, with the shapes of their `LocationsSpec`
-  counterparts; `api_loc_is_valid_ext_sound` concludes `surely_valid`. `model-verified/rocq/Extract.v:125-134`
-  `model-verified/rocq/Extract.v:365` `model-verified/rocq/LocationsExt.v:568-570` `model-verified/rocq/LocationsExt.v:630-634`
-  `model-verified/rocq/LocationsExt.v:771-776`
+  counterparts, each soundness statement also re-exported as `api_loc_*_ext_sound` (`api_loc_is_valid_ext_sound`
+  concludes `surely_valid`). `model-verified/rocq/Extract.v:126-135` `model-verified/rocq/Extract.v:377`
+  `model-verified/rocq/Extract.v:383-387` `model-verified/rocq/LocationsExt.v:568-570`
+  `model-verified/rocq/LocationsExt.v:630-634` `model-verified/rocq/LocationsExt.v:771-776`
+  `model-verified/rocq/ModelApi.v:725-761`
 - [C67] `api_loc_enumerate_bits_ext`, `api_loc_enumerate_valid_bits_ext`: over-approximations
   `loc_enumerate_bits_ext_sound` (re-exported as `api_loc_enumerate_bits_ext_sound`) and
-  `loc_enumerate_valid_bits_ext_sound`, plus `loc_enumerate_bits_ext_set_exact` (exact for one base with an
-  explicit offset set and `0 < n`) and `loc_enumerate_bits_ext_nonperiodic_precision` (one closed example at
-  `plevel 200`). `model-verified/rocq/Extract.v:135-136` `model-verified/rocq/Extract.v:139-144`
-  `model-verified/rocq/Extract.v:366` `model-verified/rocq/LocationsExt.v:838-841` `model-verified/rocq/LocationsExt.v:922-926`
-  `model-verified/rocq/LocationsExt.v:990-1010`
+  `loc_enumerate_valid_bits_ext_sound` (re-exported as `api_loc_enumerate_valid_bits_ext_sound`), plus
+  `loc_enumerate_bits_ext_set_exact` (exact for one base with an explicit offset set and `0 < n`) and
+  `loc_enumerate_bits_ext_nonperiodic_precision` (one closed example at `plevel 200`).
+  `model-verified/rocq/Extract.v:136-137` `model-verified/rocq/Extract.v:140-145`
+  `model-verified/rocq/Extract.v:378` `model-verified/rocq/Extract.v:389` `model-verified/rocq/LocationsExt.v:838-841`
+  `model-verified/rocq/LocationsExt.v:922-926` `model-verified/rocq/LocationsExt.v:990-1010`
+  `model-verified/rocq/ModelApi.v:770-775`
 - [C68] `api_loc_enumerate_bits_under_ext`, `api_loc_enumerate_valid_bits_under_ext`: `*_wf` and the same
-  existential shape as C64 (`exists n ... exists o, gamma_loc_ext l b o /\ o <= p < o + n`).
-  `model-verified/rocq/Extract.v:137-138` `model-verified/rocq/Extract.v:141-142` `model-verified/rocq/LocationsExt.v:876-879`
-  `model-verified/rocq/LocationsExt.v:966-969`
+  existential shape as C64 (`exists n ... exists o, gamma_loc_ext l b o /\ o <= p < o + n`), re-exported as
+  `api_loc_enumerate_bits_under_ext_sound` and `api_loc_enumerate_valid_bits_under_ext_sound`.
+  `model-verified/rocq/Extract.v:138-139` `model-verified/rocq/Extract.v:142-143` `model-verified/rocq/Extract.v:388`
+  `model-verified/rocq/Extract.v:390` `model-verified/rocq/LocationsExt.v:876-879`
+  `model-verified/rocq/LocationsExt.v:966-969` `model-verified/rocq/ModelApi.v:763-768`
+  `model-verified/rocq/ModelApi.v:777-783`
 - [C69] `api_bo_create`, `api_bo_get`, `api_bo_map`, `api_bo_add`, `api_bo_add_iset`, `api_bo_join`: wf
-  statements and the exact pointwise equations `bo_get_create`, `bo_get_map`, `bo_get_add`,
-  `bo_get_add_iset`, `bo_get_join` (`api_bo_get` has no statement of its own beyond these).
-  `model-verified/rocq/Extract.v:147-152` `model-verified/rocq/Extract.v:157-160` `model-verified/rocq/LmapBitwise.v:164-165`
-  `model-verified/rocq/LmapBitwise.v:250-255` `model-verified/rocq/LmapBitwise.v:565-567`
-- [C70] `api_bo_find_itv`, `api_bo_join_all`, `api_bo_find_iset`: over-approximations `bo_find_itv_sound`,
-  `bo_join_all_sound`, `bo_find_iset_sound`, with `itvs_memb_spec`. `model-verified/rocq/Extract.v:153-156`
-  `model-verified/rocq/LmapBitwise.v:322-385`
-- [C71] `api_bo_is_included`: `bo_is_included_sound` and `bo_is_included_refl`; the latter assumes
-  `lo_is_included` reflexive, a law that `lat_laws` does not contain. `model-verified/rocq/Extract.v:161-162`
+  statements and the exact pointwise equations `bo_get_create` (`api_bo_create_get`), `bo_get_map`
+  (`api_bo_map_get`), `bo_get_add`, `bo_get_add_iset` (`api_bo_add_iset_sound`), `bo_get_join`
+  (`api_bo_join_sound`) (`api_bo_get` has no statement of its own beyond these).
+  `model-verified/rocq/Extract.v:148-153` `model-verified/rocq/Extract.v:158-161`
+  `model-verified/rocq/Extract.v:391-392` `model-verified/rocq/Extract.v:395-396`
+  `model-verified/rocq/LmapBitwise.v:164-165` `model-verified/rocq/LmapBitwise.v:250-255`
+  `model-verified/rocq/LmapBitwise.v:565-567` `model-verified/rocq/ModelApi.v:785-792`
+  `model-verified/rocq/ModelApi.v:804-816`
+- [C70] `api_bo_find_itv`, `api_bo_join_all`, `api_bo_find_iset`: over-approximations `bo_find_itv_sound`
+  (`api_bo_find_itv_sound`), `bo_join_all_sound`, `bo_find_iset_sound` (`api_bo_find_iset_sound`), with
+  `itvs_memb_spec`. `model-verified/rocq/Extract.v:154-157` `model-verified/rocq/Extract.v:393-394`
+  `model-verified/rocq/LmapBitwise.v:322-385` `model-verified/rocq/ModelApi.v:794-802`
+- [C71] `api_bo_is_included`: `bo_is_included_sound` (`api_bo_is_included_sound`) and `bo_is_included_refl`; the
+  latter assumes `lo_is_included` reflexive, a law that `lat_laws` does not contain.
+  `model-verified/rocq/Extract.v:162-163` `model-verified/rocq/Extract.v:397`
   `model-verified/rocq/LmapBitwise.v:586-604` `model-verified/rocq/ModelTypes.v:906-917`
+  `model-verified/rocq/ModelApi.v:818-821`
 - [C72] `api_bo_is_default`, `api_bo_canon`: `api_bo_is_default_sound` (a `true` answer means every value read
-  equals `lo_default`) and `api_bo_canon_sound` (`Some bo'` implies `bo' = bo`). `model-verified/rocq/Extract.v:355-356`
+  equals `lo_default`) and `api_bo_canon_sound` (`Some bo'` implies `bo' = bo`). `model-verified/rocq/Extract.v:367-368`
   `model-verified/rocq/ModelApi.v:625-632`
 - [C73] `api_lmb_bottom`, `api_lmb_top`, `api_lmb_empty`, `api_lmb_is_bottom`, `api_lmb_is_empty`:
   `lmb_bottom_wf`, `lmb_top_wf`, `lmb_empty_wf`, `gamma_lmb_bottom`, `gamma_lmb_top`, `gamma_lmb_empty`, and the
-  exact `lmb_is_bottom_spec`, `lmb_is_empty_spec`. `model-verified/rocq/Extract.v:163-170` `model-verified/rocq/LmapBitwise.v:792-809`
+  exact `lmb_is_bottom_spec`, `lmb_is_empty_spec`. `model-verified/rocq/Extract.v:164-171` `model-verified/rocq/LmapBitwise.v:792-809`
 - [C74] `api_lmb_default_bo`, `api_lmb_find_bo`, `api_lmb_get`: `api_lmb_default_bo_wf`, `api_lmb_default_bo_sound`,
   `api_lmb_find_bo_wf` (well-formedness only for `lmb_find_bo`), the exact equations `api_lmb_get_bound` and
-  `api_lmb_get_unbound`, and `api_lmb_get_cover`. `model-verified/rocq/Extract.v:357-362` `model-verified/rocq/ModelApi.v:634-660`
+  `api_lmb_get_unbound`, and `api_lmb_get_cover`. `model-verified/rocq/Extract.v:369-374` `model-verified/rocq/ModelApi.v:634-660`
 - [C75] `api_zone_memb`, `api_loc_memb`: exact specifications `zone_memb_spec` and `loc_memb_spec` (the latter
-  under `wf_loc`, against `loc_covers`). `model-verified/rocq/Extract.v:171` `model-verified/rocq/Extract.v:193`
+  under `wf_loc`, against `loc_covers`). `model-verified/rocq/Extract.v:172` `model-verified/rocq/Extract.v:194`
   `model-verified/rocq/LmapBitwise.v:1599-1600`
 - [C76] `api_lmb_add_binding`: `lmb_add_binding_wf`, `lmb_add_binding_weak_sound` (each bit keeps an
   approximation of its old value, or lies in the zone and approximates `v`) and
   `lmb_add_binding_exact_sound` (bits of the zone approximate `v`, other bits their old value), re-exported as
   `api_lmb_add_binding_exact_sound`, plus the `bool_lmb_*` instances; premises `lat_laws`, `wf_lmb`,
-  `wf_zone` and `gamma_lmb` of the old state. `model-verified/rocq/Extract.v:172-174`
-  `model-verified/rocq/Extract.v:335` `model-verified/rocq/LmapBitwise.v:986-1013`
+  `wf_zone` and `gamma_lmb` of the old state. `model-verified/rocq/Extract.v:173-175`
+  `model-verified/rocq/Extract.v:347` `model-verified/rocq/LmapBitwise.v:986-1013`
 - [C77] `api_lmb_find`: `lmb_find_sound` (over-approximation: for a bit of the zone that is in range, the
   answer is `Some x` above the concrete value), `lmb_find_top_state`, `lmb_find_top_zone`, `lmb_find_bottom`,
-  re-exported as `api_lmb_find_sound`. `model-verified/rocq/Extract.v:175-178` `model-verified/rocq/Extract.v:333`
+  re-exported as `api_lmb_find_sound`. `model-verified/rocq/Extract.v:176-179` `model-verified/rocq/Extract.v:345`
   `model-verified/rocq/LmapBitwise.v:1074-1104`
 - [C78] `api_lmb_join`, `api_lmb_is_included`: `lmb_join_wf`, `lmb_join_sound_l`, `lmb_join_sound_r`
   (over-approximation of the union), `lmb_is_included_sound`, `lmb_is_included_refl` (needs reflexive
-  `lo_is_included`), `api_lmb_join_sound`. `model-verified/rocq/Extract.v:179-183` `model-verified/rocq/Extract.v:334`
+  `lo_is_included`), `api_lmb_join_sound`. `model-verified/rocq/Extract.v:180-184` `model-verified/rocq/Extract.v:346`
   `model-verified/rocq/LmapBitwise.v:1148-1149` `model-verified/rocq/LmapBitwise.v:1286-1329`
 - [C79] `api_lmb_add_base`, `api_lmb_remove_base`, `api_lmb_filter_base`, `api_lmb_map`: `*_wf`,
   `lmb_add_base_sound`, `lmb_remove_base_sound`, `lmb_filter_base_sound`, `lmb_map_sound`,
   `lmb_map_sound_frame`; `lmb_map_sound` requires `g` monotone and `vle (g lo_default) lo_default`.
-  `model-verified/rocq/Extract.v:184-192` `model-verified/rocq/LmapBitwise.v:1371-1384` `model-verified/rocq/LmapBitwise.v:1470-1477`
+  `model-verified/rocq/Extract.v:185-193` `model-verified/rocq/LmapBitwise.v:1371-1384` `model-verified/rocq/LmapBitwise.v:1470-1477`
 - [C80] `api_loc_zone`: well-formedness only (`loc_zone_wf`); the covering fact `loc_covers_zone` is a
-  `Lemma` and has no `Print Assumptions` line. `model-verified/rocq/Extract.v:194` `model-verified/rocq/LmapBitwise.v:1657`
+  `Lemma` and has no `Print Assumptions` line. `model-verified/rocq/Extract.v:195` `model-verified/rocq/LmapBitwise.v:1657`
   `model-verified/rocq/LmapBitwise.v:1669-1670`
 - [C81] `api_lmb_add_binding_loc`: `lmb_add_binding_loc_wf`, `lmb_add_binding_loc_weak_sound`,
   `lmb_add_binding_loc_exact_sound`, and the equations `lmb_add_binding_loc_not_exact` and
   `lmb_add_binding_loc_not_single` (the exact call equals the weak one when the location is not a single
-  non-weak target). `model-verified/rocq/Extract.v:195-199` `model-verified/rocq/LmapBitwise.v:1762-1821`
-- [C82] `api_loc_is_single`, `api_lmb_loc_exact`, `api_bool_lat_ops`: none of their own; among the audited
-  statements, `loc_is_single` and `lmb_loc_exact` occur only as the premise `... = false` of
-  `lmb_add_binding_loc_not_single` / `_not_exact` (the unaudited lemmas `lmb_loc_exact_single` and
-  `single_zone_covers` also mention them), and `bool_lat_ops` only through `bool_lat_laws`,
-  `api_bool_lat_laws`, the `bool_lmb_*` instances and two closed examples.
-  `model-verified/rocq/Extract.v:198-211` `model-verified/rocq/Extract.v:336` `model-verified/rocq/LmapBitwise.v:1690-1703`
-  `model-verified/rocq/LmapBitwise.v:1812-1821` `model-verified/rocq/LmapBitwise.v:1832-1837`
+  non-weak target). `model-verified/rocq/Extract.v:196-200` `model-verified/rocq/LmapBitwise.v:1776-1835`
+- [C82] `api_lmb_loc_exact` (exported in `Extract.v`) has the exact iff specification `lmb_loc_exact_spec` /
+  `api_lmb_loc_exact_spec` (single non-weak base with `loc_is_single = true`), in addition to appearing in
+  `lmb_add_binding_loc_not_exact` and the unaudited lemmas `lmb_loc_exact_single` and `exact_loc_unique`.
+  `api_loc_is_single` and `api_bool_lat_ops` (exported only in `ExtractDiff.v`) have no standalone theorem of
+  their own: `loc_is_single` occurs in `lmb_loc_exact_spec`, `lmb_add_binding_loc_not_single` and the unaudited
+  `lmb_loc_exact_single` / `single_zone_covers`, and `bool_lat_ops` occurs through `bool_lat_laws`,
+  `bool_incl_refl`, `api_bool_lat_laws`, the `bool_lmb_*` instances and two closed examples.
+  `model-verified/rocq/Extract.v:199-213` `model-verified/rocq/Extract.v:348` `model-verified/rocq/Extract.v:401`
+  `model-verified/rocq/Extract.v:638` `model-verified/rocq/ExtractDiff.v:215-218`
+  `model-verified/rocq/LmapBitwise.v:1690-1729` `model-verified/rocq/LmapBitwise.v:1826-1835`
+  `model-verified/rocq/LmapBitwise.v:1846-1858` `model-verified/rocq/ModelApi.v:837-841`
   `model-verified/rocq/LmapBitwiseExt.v:517-519` `model-verified/rocq/NegativeWitnesses.v:818-819`
-- [C83] `api_model_plevel` (the constant 200) and `api_exported_ops` (the constant 166): none.
-  `model-verified/rocq/Extract.v:556` `model-verified/rocq/Extract.v:648` `model-verified/rocq/ModelApi.v:211`
+  `model-verified/rocq/NegativeWitnesses.v:849-851`
+- [C83] `api_model_plevel` (the constant 200) and `api_exported_ops` (the constant 166), exported only in
+  `ExtractDiff.v` (not `Extract.v`): none. `model-verified/rocq/ExtractDiff.v:128`
+  `model-verified/rocq/ExtractDiff.v:221` `model-verified/rocq/ModelApi.v:211`
   `model-verified/rocq/ModelApi.v:443`
 - [C84] `api_vou_make_initialized`: exact equation `api_vou_make_initialized_spec` (equal to
-  `vou_remove_indeterminateness`) and `api_vou_make_initialized_wf`. `model-verified/rocq/Extract.v:363-364`
+  `vou_remove_indeterminateness`) and `api_vou_make_initialized_wf`. `model-verified/rocq/Extract.v:375-376`
   `model-verified/rocq/ModelApi.v:662-668`
 - [C85] `api_m_bottom`, `api_m_top`, `api_m_empty`, `api_m_is_reachable`, `api_m_is_top`, `api_m_is_empty`:
   `m_bottom_wf`, `m_top_wf`, `m_empty_wf`, `m_bottom_empty`, `m_top_sound`, `m_empty_gamma` (exact: every base
   described by its default), `m_is_reachable_sound` (a `false` answer gives an empty concretisation), and the
-  exact `m_is_top_spec`, `m_is_empty_spec`. `model-verified/rocq/Extract.v:237-245` `model-verified/rocq/LmapModel.v:430-458`
+  exact `m_is_top_spec`, `m_is_empty_spec`. `model-verified/rocq/Extract.v:245-253` `model-verified/rocq/LmapModel.v:430-458`
 - [C86] `api_m_find_base`, `api_m_find_base_or_default`: `m_find_base_wf`, `m_find_base_or_default_wf`,
   `m_find_base_sound`, `m_find_base_or_default_sound`: for a live base of non-`VInvalid` validity, a
-  `BLValue om` result describes its memory; the `BLTop` branch is `True`. `model-verified/rocq/Extract.v:233-236`
+  `BLValue om` result describes its memory; the `BLTop` branch is `True`. `model-verified/rocq/Extract.v:241-244`
   `model-verified/rocq/LmapModel.v:384-418`
 - [C87] `api_m_join`, `api_m_widen`: `m_join_wf`, `m_join_sound_l`, `m_join_sound_r`, `m_widen_wf`,
   `m_widen_sound_l`, `m_widen_sound_r` (over-approximation of the union under `wf_model`), re-exported as
-  `api_m_join_sound`. `model-verified/rocq/Extract.v:246-251` `model-verified/rocq/Extract.v:337` `model-verified/rocq/LmapModel.v:672-697`
+  `api_m_join_sound`. `model-verified/rocq/Extract.v:254-259` `model-verified/rocq/Extract.v:349` `model-verified/rocq/LmapModel.v:672-697`
 - [C88] `api_m_is_included`: `m_is_included_sound`, `m_is_included_refl`, `api_m_is_included_sound`.
-  `model-verified/rocq/Extract.v:252-253` `model-verified/rocq/Extract.v:338` `model-verified/rocq/LmapModel.v:726-757`
+  `model-verified/rocq/Extract.v:260-261` `model-verified/rocq/Extract.v:350` `model-verified/rocq/LmapModel.v:726-757`
 - [C89] `api_m_narrow`: `m_narrow_wf`, `m_narrow_sound` (a state in both concretisations is in the result),
   and the precision facts `m_narrow_bottom_base_dead`, `m_narrow_allocated_dropped`, `m_narrow_static_bottom`.
-  `model-verified/rocq/Extract.v:254-258` `model-verified/rocq/LmapModel.v:882-883` `model-verified/rocq/LmapModel.v:911-1003`
+  `model-verified/rocq/Extract.v:262-266` `model-verified/rocq/LmapModel.v:882-883` `model-verified/rocq/LmapModel.v:911-1003`
 - [C90] `api_m_merge`: `m_merge_wf`, `m_merge_sound_frame` (a state agreeing with `cs2` on the bases of `t` and
   with `cs1` elsewhere is in the result) and `m_merge_sound` (premise: `cs` in both concretisations).
-  `model-verified/rocq/Extract.v:259-261` `model-verified/rocq/LmapModel.v:1058-1093`
+  `model-verified/rocq/Extract.v:267-269` `model-verified/rocq/LmapModel.v:1058-1093`
 - [C91] `api_m_add_base`, `api_m_add_base_value`, `api_m_remove_base`, `api_m_filter_base`,
   `api_m_remove_variables`, `api_m_replace_base`: `*_wf` and frame-shaped `*_sound` statements over a target
   state `cs'` that agrees with `cs` outside the touched bases; the caller must supply `gamma_base` of the new
-  or default contents on `cs'`. `model-verified/rocq/Extract.v:262-273` `model-verified/rocq/LmapModel.v:1136-1140`
+  or default contents on `cs'`. `model-verified/rocq/Extract.v:270-281` `model-verified/rocq/LmapModel.v:1136-1140`
   `model-verified/rocq/LmapModel.v:1192-1196` `model-verified/rocq/LmapModel.v:1236-1241` `model-verified/rocq/LmapModel.v:1313-1324`
 - [C92] `api_m_find_indeterminate`, `api_m_find`: `m_find_indeterminate_wf`, `m_find_wf`,
   `m_find_indeterminate_sound`, `_sound_false`, `_sound_conflated`, `_sound_top_size`, `m_find_sound` and
   `api_m_find_sound`: over-approximation of the word read at one concretisation `(b, o)`, with premises
   `wf_env`, `0 <= b`, `cs_live cs b = true`, `loc_size = SValue n` (or `STop` with a width `w`),
-  `valid_access`, and for `m_find_sound` also `cword_all_bits n`. `model-verified/rocq/Extract.v:274-280`
-  `model-verified/rocq/Extract.v:339` `model-verified/rocq/LmapModel.v:1690-1760`
+  `valid_access`, and for `m_find_sound` also `cword_all_bits n`. `model-verified/rocq/Extract.v:282-288`
+  `model-verified/rocq/Extract.v:351` `model-verified/rocq/LmapModel.v:1690-1760`
 - [C93] `api_m_add_indeterminate_binding`, `api_m_add_binding`: `*_wf`, the exact equations
   `m_add_indeterminate_binding_bottom` and `m_add_indeterminate_binding_zero_size`, the over-approximations
   `m_add_indeterminate_binding_sound`, `_sound_top_size`, `m_add_binding_sound` (the state after writing a word
   `cw` with `gamma_v le n v cw` and `cword_all_bits n cw` at one concretisation is in the result),
   `api_m_add_binding_sound`, and
-  `m_add_binding_exact_two_bases_keeps_other`. `model-verified/rocq/Extract.v:281-288` `model-verified/rocq/Extract.v:340`
+  `m_add_binding_exact_two_bases_keeps_other`. `model-verified/rocq/Extract.v:289-296` `model-verified/rocq/Extract.v:352`
   `model-verified/rocq/LmapModel.v:1833-1970`
 - [C94] `api_m_reduce_indeterminate_binding`, `api_m_reduce_previous_binding`: `*_wf`, `*_sound` (a state whose
   current word at `(b, o)` is already in `gamma_v le n v` stays in the result) and
   `m_reduce_indeterminate_binding_strong` (equal to `m_add_indeterminate_binding ... true` when
-  `reduce_applies`). `model-verified/rocq/Extract.v:289-293` `model-verified/rocq/LmapModel.v:2002-2058`
+  `reduce_applies`). `model-verified/rocq/Extract.v:297-301` `model-verified/rocq/LmapModel.v:2002-2058`
 - [C95] `api_m_copy_offsetmap`, `api_m_paste_offsetmap`: `m_copy_offsetmap_wf`, `m_copy_offsetmap_sound`
   (premise `0 < n`: the copy exists, has size `n` and describes the source memory at one concretisation),
   `m_paste_offsetmap_wf`, `m_paste_offsetmap_sound`, and `m_memcpy_sound` / `api_m_memcpy_sound` (copy then
-  paste). `model-verified/rocq/Extract.v:294-298` `model-verified/rocq/Extract.v:341` `model-verified/rocq/LmapModel.v:2222-2250`
+  paste). `model-verified/rocq/Extract.v:302-306` `model-verified/rocq/Extract.v:353` `model-verified/rocq/LmapModel.v:2222-2250`
   `model-verified/rocq/LmapModel.v:2360-2432`
 - [C96] `api_lm_is_top`, `api_lm_is_bottom`, `api_lm_is_reachable`, `api_lm_is_empty_map`: exact
-  `lm_is_top_spec`, `lm_is_bottom_spec`, `lm_is_reachable_spec`, `lm_is_empty_map_spec`.
-  `model-verified/rocq/Extract.v:301-304` `model-verified/rocq/LmapParam.v:429-452`
+  `lm_is_top_spec` (`api_lm_is_top_spec`), `lm_is_bottom_spec`, `lm_is_reachable_spec`
+  (`api_lm_is_reachable_spec`), `lm_is_empty_map_spec` (`api_lm_is_empty_map_spec`).
+  `model-verified/rocq/Extract.v:309-312` `model-verified/rocq/Extract.v:413-415`
+  `model-verified/rocq/LmapParam.v:429-452` `model-verified/rocq/ModelApi.v:920-931`
 - [C97] `api_lm_join_top_bot`, `api_lm_is_included_top_bot`, `api_lm_narrow_top_bot`, `api_lm_widen_top_bot`,
-  `api_lm_merge_top_bot`: `lm_*_top_bot_sound`, conditional on caller-supplied laws of the map operation
-  (`m_join` and `m_widen` are upper bounds, `m_equal` transfers concretisation, `m_narrow` returns `Some`
-  covering every common state, `m_merge` combines the two given states). `model-verified/rocq/Extract.v:305-309`
-  `model-verified/rocq/LmapParam.v:463-518`
-- [C98] `api_lm_find_base_or_default`: `lm_find_base_or_default_sound`, conditional on caller-supplied
-  soundness of `m_find_opt` and of `default_om`. `model-verified/rocq/Extract.v:310` `model-verified/rocq/LmapParam.v:525-537`
+  `api_lm_merge_top_bot`: `lm_*_top_bot_sound` (re-exported as `api_lm_*_top_bot_sound`), conditional on
+  caller-supplied laws of the map operation (`m_join` and `m_widen` are upper bounds, `m_equal` transfers
+  concretisation, `m_narrow` returns `Some` covering every common state, `m_merge` combines the two given
+  states). `model-verified/rocq/Extract.v:313-317` `model-verified/rocq/Extract.v:416-420`
+  `model-verified/rocq/LmapParam.v:463-518` `model-verified/rocq/ModelApi.v:933-971`
+- [C98] `api_lm_find_base_or_default`: `lm_find_base_or_default_sound` / `api_lm_find_base_or_default_sound`,
+  conditional on caller-supplied soundness of `m_find_opt` and of `default_om`.
+  `model-verified/rocq/Extract.v:318` `model-verified/rocq/Extract.v:421`
+  `model-verified/rocq/LmapParam.v:525-537` `model-verified/rocq/ModelApi.v:973-986`
 - [C99] `api_lm_decide_join_base`, `api_lm_decide_widen_base`, `api_lm_decide_is_included_base`,
   `api_lm_decide_narrow_base`: `lm_decide_join_base_sound`, `lm_decide_widen_base_sound`,
-  `lm_decide_is_included_base_sound`, `lm_decide_narrow_base_sound` (and `lm_decide_combine_base_sound`),
-  with a premise that depends on the `default_contents` mode and is `True` for `DCOther` (for inclusion and
-  narrow also for `DCConstant`). `model-verified/rocq/Extract.v:311-315` `model-verified/rocq/LmapParam.v:548-566`
-  `model-verified/rocq/LmapParam.v:598-683`
+  `lm_decide_is_included_base_sound`, `lm_decide_narrow_base_sound` (re-exported as `api_lm_decide_*_base_sound`,
+  and `lm_decide_combine_base_sound`), with a premise that depends on the `default_contents` mode and is `True`
+  for `DCOther` (for inclusion and narrow also for `DCConstant`). `model-verified/rocq/Extract.v:319-323`
+  `model-verified/rocq/Extract.v:422-425` `model-verified/rocq/LmapParam.v:548-566`
+  `model-verified/rocq/LmapParam.v:598-683` `model-verified/rocq/ModelApi.v:988-1069`
 - [C100] `api_lm_add_base_step`, `api_lm_find_step`, `api_lm_copy_offsetmap_step`: `lm_add_base_step_sound`,
-  `lm_find_step_sound`, `lm_copy_offsetmap_step_sound`, each conditional on caller-supplied soundness of the
-  per-offsetmap operation. `model-verified/rocq/Extract.v:316-318` `model-verified/rocq/LmapParam.v:716-774`
+  `lm_find_step_sound`, `lm_copy_offsetmap_step_sound` (re-exported as `api_lm_*_step_sound`), each conditional
+  on caller-supplied soundness of the per-offsetmap operation. `model-verified/rocq/Extract.v:324-326`
+  `model-verified/rocq/Extract.v:426` `model-verified/rocq/Extract.v:429-430`
+  `model-verified/rocq/LmapParam.v:716-774` `model-verified/rocq/ModelApi.v:1071-1088`
+  `model-verified/rocq/ModelApi.v:1104-1124`
 - [C101] `api_lm_add_binding_step`, `api_lm_paste_offsetmap_step`: `lm_add_binding_step_sound` and
-  `lm_paste_offsetmap_step_sound` assume `base_om = Value om` and that the per-offsetmap update already
-  returns a `Value` in the target concretisation, and conclude that the step returns `(true, act)` carrying
-  it; `lm_paste_offsetmap_step_oob_preserves_bottom` / `api_lm_paste_offsetmap_step_oob_bottom` is an exact
-  equation for a `Bottom` paste. `model-verified/rocq/Extract.v:319-321` `model-verified/rocq/Extract.v:367`
-  `model-verified/rocq/LmapParam.v:790-850`
-- [C102] `api_lm_remove_base_step`, `api_lm_filter_base_step`: none (no theorem statement names them);
-  `api_lm_finalize_binding`: only the closed example `fixed_lmap_paste_offsetmap_oob_bottom`, which evaluates
-  it once (`had_nb = false` gives `LMBottom`). `model-verified/rocq/Extract.v:706-712` `model-verified/rocq/Extract.v:446`
-  `model-verified/rocq/LmapParam.v:317-331` `model-verified/rocq/LmapParam.v:404-405` `model-verified/rocq/NegativeWitnesses.v:1157-1161`
+  `lm_paste_offsetmap_step_sound` (re-exported as `api_lm_*_step_sound`) assume `base_om = Value om` and that the
+  per-offsetmap update already returns a `Value` in the target concretisation, and conclude that the step returns
+  `(true, act)` carrying it; `lm_paste_offsetmap_step_oob_preserves_bottom` /
+  `api_lm_paste_offsetmap_step_oob_bottom` is an exact equation for a `Bottom` paste, and
+  `lm_paste_offsetmap_step_size_nonpos` / `api_lm_paste_offsetmap_step_size_nonpos` is an exact equation giving
+  `(true, LMKeep)` for `size <= 0`. `model-verified/rocq/Extract.v:327-330` `model-verified/rocq/Extract.v:379`
+  `model-verified/rocq/Extract.v:431-433` `model-verified/rocq/LmapParam.v:790-869`
+  `model-verified/rocq/ModelApi.v:1126-1165`
+- [C102] `api_lm_remove_base_step`, `api_lm_filter_base_step`, `api_lm_finalize_binding` (all exported in
+  `Extract.v`): `lm_remove_base_step_sound` / `api_lm_remove_base_step_sound` and
+  `lm_filter_base_step_sound` / `api_lm_filter_base_step_sound` (soundness conditional on caller-supplied
+  map-operation soundness), and the exact equation `lm_finalize_binding_spec` / `api_lm_finalize_binding_spec`
+  (`had_nb = true` gives `LMMap m`, `false` gives `LMBottom`), alongside the closed example
+  `fixed_lmap_paste_offsetmap_oob_bottom`. `model-verified/rocq/Extract.v:331-333`
+  `model-verified/rocq/Extract.v:427-428` `model-verified/rocq/Extract.v:434`
+  `model-verified/rocq/Extract.v:511` `model-verified/rocq/Extract.v:665-671`
+  `model-verified/rocq/LmapParam.v:317-331` `model-verified/rocq/LmapParam.v:404-405`
+  `model-verified/rocq/LmapParam.v:871-895` `model-verified/rocq/ModelApi.v:1090-1102`
+  `model-verified/rocq/ModelApi.v:1167-1169` `model-verified/rocq/NegativeWitnesses.v:1157-1161`
 - [C103] `api_bo_add_binding_ival`: `bo_add_binding_ival_wf`, `bo_add_binding_ival_sound` /
   `api_bo_add_binding_ival_sound` (for one concrete offset `o` with `valid_access val o n`, a result
   `Value bo'` exists whose bits in `[o, o + n)` approximate `v` and whose other bits approximate their old
-  value), and `bo_add_binding_ival_top_size_sound`. `model-verified/rocq/Extract.v:219-221` `model-verified/rocq/Extract.v:368`
+  value), and `bo_add_binding_ival_top_size_sound`. `model-verified/rocq/Extract.v:221-223` `model-verified/rocq/Extract.v:380`
   `model-verified/rocq/ModelApi.v:693-704` `model-verified/rocq/LmapBitwiseExt.v:273-282`
 - [C104] `api_bo_is_single_interval`, `api_bo_single_interval_value`, `api_bo_is_same_value`:
-  `bo_is_single_interval_iff` (exact), `bo_single_interval_value_sound`, `bo_is_same_value_sound`,
-  `bo_is_same_value_default_eq`, `bo_is_same_value_create`. `model-verified/rocq/Extract.v:214-218`
-  `model-verified/rocq/LmapBitwiseExt.v:39-74`
+  `bo_is_single_interval_iff` (`api_bo_is_single_interval_iff`, exact), `bo_single_interval_value_sound`
+  (`api_bo_single_interval_value_sound`), `bo_is_same_value_sound` (`api_bo_is_same_value_sound`),
+  `bo_is_same_value_default_eq`, `bo_is_same_value_create`. `model-verified/rocq/Extract.v:216-220`
+  `model-verified/rocq/Extract.v:398-400` `model-verified/rocq/LmapBitwiseExt.v:39-74`
+  `model-verified/rocq/ModelApi.v:823-835`
 - [C105] `api_lmb_join_base_step`, `api_lmb_is_included_base_step`, `api_lmb_add_binding_base_step`,
   `api_lmb_find_base_step`: `lmb_join_base_step_wf`, `lmb_join_base_step_sound` (re-exported as
   `api_lmb_join_base_step_sound`), `lmb_join_base_step_canonical_default_not_bottom` (one closed example),
-  `lmb_is_included_base_step_sound`, `lmb_add_binding_base_step_sound`, `lmb_find_base_step_sound`: pointwise
-  over-approximations per bit. `model-verified/rocq/Extract.v:222-227` `model-verified/rocq/Extract.v:369`
-  `model-verified/rocq/LmapBitwiseExt.v:423-564`
-- [C106] `api_lmb_top_bot_join`, `api_lmb_top_bot_is_included`: `lmb_top_bot_join_sound` and
-  `lmb_top_bot_is_included_sound`, conditional on caller-supplied laws of the map operation.
-  `model-verified/rocq/Extract.v:228-229` `model-verified/rocq/LmapBitwiseExt.v:577-592`
+  `lmb_is_included_base_step_sound` (`api_lmb_is_included_base_step_sound`), `lmb_add_binding_base_step_sound`
+  (`api_lmb_add_binding_base_step_sound`), `lmb_find_base_step_sound` (`api_lmb_find_base_step_sound`): pointwise
+  over-approximations per bit. `model-verified/rocq/Extract.v:224-229` `model-verified/rocq/Extract.v:381`
+  `model-verified/rocq/Extract.v:402-404` `model-verified/rocq/LmapBitwiseExt.v:423-564`
+  `model-verified/rocq/ModelApi.v:843-866`
+- [C106] `api_lmb_top_bot_join`, `api_lmb_top_bot_is_included`: `lmb_top_bot_join_sound`
+  (`api_lmb_top_bot_join_sound`) and `lmb_top_bot_is_included_sound` (`api_lmb_top_bot_is_included_sound`),
+  conditional on caller-supplied laws of the map operation. `model-verified/rocq/Extract.v:230-231`
+  `model-verified/rocq/Extract.v:407-408` `model-verified/rocq/LmapBitwiseExt.v:577-592`
+  `model-verified/rocq/ModelApi.v:877-890`
 - [C107] `api_lmb_top_bot_is_bottom`, `api_lmb_top_bot_is_empty`, `api_lmb_top_bot_add_base`,
-  `api_lmb_top_bot_remove_base`, `api_lmb_top_bot_filter_base`, `api_lmb_top_bot_map`: none (no theorem
-  statement names them or their `api_` wrappers);
-  `lmb_top_bot_remove_base` and `lmb_top_bot_filter_base` are defined as `lm_remove_base_step` and
-  `lm_filter_base_step`. `model-verified/rocq/Extract.v:722-729` `model-verified/rocq/LmapBitwiseExt.v:302-348`
+  `api_lmb_top_bot_remove_base`, `api_lmb_top_bot_filter_base`, `api_lmb_top_bot_map` (all exported in
+  `Extract.v`): exact specifications `lmb_top_bot_is_bottom_spec` / `api_lmb_top_bot_is_bottom_spec` and
+  `lmb_top_bot_is_empty_spec` / `api_lmb_top_bot_is_empty_spec` (via `lm_is_bottom_spec` /
+  `lm_is_empty_map_spec`), and soundness theorems `lmb_top_bot_add_base_sound`, `lmb_top_bot_remove_base_sound`,
+  `lmb_top_bot_filter_base_sound`, `lmb_top_bot_map_sound` (with their `api_*` re-exports), each conditional on
+  caller-supplied soundness of the underlying map operation; `lmb_top_bot_remove_base` and
+  `lmb_top_bot_filter_base` are defined as `lm_remove_base_step` and `lm_filter_base_step`.
+  `model-verified/rocq/Extract.v:232-237` `model-verified/rocq/Extract.v:405-406`
+  `model-verified/rocq/Extract.v:409-412` `model-verified/rocq/Extract.v:681-688`
+  `model-verified/rocq/LmapBitwiseExt.v:302-348` `model-verified/rocq/LmapBitwiseExt.v:599-648`
+  `model-verified/rocq/ModelApi.v:868-875` `model-verified/rocq/ModelApi.v:892-918`
 - [C108] Among the audited `LmapParam` statements, only `model_lmap_state_join_compat` and
   `model_lmap_state_merge_compat` mention `gamma_model`; the join one instantiates `m_equal` with
   `fun _ _ => false`, so the equality shortcut of `lm_join_top_bot` is not exercised by that instance.
-  `model-verified/rocq/Extract.v:322-323` `model-verified/rocq/LmapParam.v:876-907` `model-verified/rocq/LmapParam.v:112-118`
+  `model-verified/rocq/Extract.v:334-335` `model-verified/rocq/LmapParam.v:915-946` `model-verified/rocq/LmapParam.v:112-118`
 
 ## 5. Fidelity to upstream
 
@@ -551,18 +608,18 @@ beyond well-formedness.
   uses `size = max n1 n2` and requires `|o1 - o2| >= 1` (recorded as `bug_locations_overlaps_partial_prefix`).
   Its other branches follow upstream: a `STop` size gives `true` (upstream `Z_or_top.project` raises
   `Error_Top`, caught as `true`), and a Top address uses `ab_intersects` where upstream uses `intersects`.
-  `model-verified/rocq/LocationsSpec.v:1492-1496` `model-verified/rocq/LocationsSpec.v:1551-1565`
+  `model-verified/rocq/LocationsSpec.v:1495-1499` `model-verified/rocq/LocationsSpec.v:1554-1568`
   `upstream:src/kernel/services/abstract_interp/locations.ml:275-279` `upstream:src/kernel/services/abstract_interp/z_or_top.ml:18-19`
   `upstream:src/kernel/services/abstract_interp/addresses.ml:285-293`
 - [C133] Transcription: `offset_is_in_validity`, `is_valid_offset`, `loc_is_valid` and
   `loc_cardinal_zero_or_one` follow the upstream case structure (Empty, Invalid, Known/Unknown, Variable;
-  `false` on a Top size or Top address). `model-verified/rocq/LocationsSpec.v:1255-1315`
-  `model-verified/rocq/LocationsSpec.v:1395-1399` `upstream:src/kernel/services/abstract_interp/base.ml:376-396`
+  `false` on a Top size or Top address). `model-verified/rocq/LocationsSpec.v:1258-1318`
+  `model-verified/rocq/LocationsSpec.v:1398-1402` `upstream:src/kernel/services/abstract_interp/base.ml:376-396`
   `upstream:src/kernel/services/abstract_interp/locations.ml:71-77` `upstream:src/kernel/services/abstract_interp/locations.ml:109-110`
 - [C134] Transcription: `loc_enumerate_bits_under` and `loc_enumerate_valid_bits_under` give `z_bottom` for a
   Top address or a Top size and an empty interval set for a weak base, as upstream `enumerate_bits_under`,
-  `enumerate_valid_bits_under` and `interval_from_ival_under`. `model-verified/rocq/LocationsSpec.v:1654-1660`
-  `model-verified/rocq/LocationsSpec.v:1737-1744` `upstream:src/kernel/services/abstract_interp/locations.ml:172-192`
+  `enumerate_valid_bits_under` and `interval_from_ival_under`. `model-verified/rocq/LocationsSpec.v:1657-1663`
+  `model-verified/rocq/LocationsSpec.v:1740-1747` `upstream:src/kernel/services/abstract_interp/locations.ml:172-192`
   `upstream:src/kernel/services/abstract_interp/locations.ml:230-233`
 - [C135] Transcription: `lm_add_base_step` follows upstream `M.add`: `DCBottom` always sets, `DCTop` and
   `DCConstant` remove when `is_same_value`, `DCOther` removes when equal to the default.
@@ -593,7 +650,7 @@ beyond well-formedness.
   `refute_buggy_lmap_paste_size0_garbled_dst`, `refute_buggy_lmap_bitwise_is_included_fast_path`,
   `refute_buggy_lmap_bitwise_add_binding_loc_exact_imprecise`, `refute_buggy_base_offset_for_validity_bitfield_false`,
   `refute_buggy_lmap_write_empty_base`, `refute_buggy_lmap_paste_offsetmap_oob_non_bottom`, each paired with
-  `fixed_*` statements. `model-verified/rocq/Extract.v:413-446`
+  `fixed_*` statements. `model-verified/rocq/Extract.v:478-511`
 
 ## 6. Limits of what is proved
 
@@ -607,34 +664,43 @@ beyond well-formedness.
 - [C142] `loc_is_valid_sound` concludes the model predicate `surely_valid`; the CompCert bridge reaches
   permissions only through `match_env`, whose clauses assume that a surely valid 8-bit `AKRead` / `AKWrite`
   gives the `Readable` / `Writable` permission and that `Readable` gives `valid_access`.
-  `model-verified/rocq/LocationsSpec.v:1317-1319` `model-verified/rocq/ModelCompCertBridge.v:64-69`
+  `model-verified/rocq/LocationsSpec.v:1320-1322` `model-verified/rocq/ModelCompCertBridge.v:64-69`
   `model-verified/rocq/ModelCompCertBridge.v:1101-1113`
 - [C143] The CompCert bridge header makes liveness of the accessed bases an explicit hypothesis, and
   `match_cstate_le` only gives "live implies valid block" for bases `b > 0`. `model-verified/rocq/ModelCompCertBridge.v:27-31`
   `model-verified/rocq/ModelCompCertBridge.v:57-60`
 - [C144] Absent statement: no statement says that a bit of `loc_enumerate_bits_under` (or of the other
   `*_under` enumerations) is covered by EVERY concretisation of the location; the audited shape only gives
-  one covering concretisation. `model-verified/rocq/LocationsSpec.v:1674-1677` `model-verified/rocq/LocationsExt.v:876-879`
+  one covering concretisation. `model-verified/rocq/LocationsSpec.v:1677-1680` `model-verified/rocq/LocationsExt.v:876-879`
 - [C145] `lmb_add_binding_loc_exact_sound` requires, as a premise, that every in-range bit with
   `loc_memb loc b p = true` approximates `v` in the new state, and concludes `gamma_lmb` of the exact result;
   a single concrete write at one offset of a location with several offsets leaves the other covered bits
   at their old values, so it does not meet this premise and only `lmb_add_binding_loc_weak_sound` speaks
-  about it. `model-verified/rocq/LmapBitwise.v:1784-1791` `model-verified/rocq/LmapBitwise.v:1769-1775`
+  about it. `model-verified/rocq/LmapBitwise.v:1798-1805` `model-verified/rocq/LmapBitwise.v:1783-1789`
 - [C146] The "no valid target gives Bottom" facts `fixed_lmap_paste_all_invalid_unchanged_satisfies_spec` and
   `fixed_lmap_write_empty_base_satisfies_spec` are stated for one fixed input each (`wenv`/`p_dst` and
   `eenv`/`e_loc`), not for all inputs. `model-verified/rocq/NegativeWitnesses.v:622-630`
   `model-verified/rocq/NegativeWitnesses.v:1076-1082`
 - [C147] Absent statement: among the `LmapModel` audit lines, none bounds the precision of `m_join` or
   `m_widen` (for example that joining a state with itself returns it) or the termination of widening
-  sequences; `m_narrow` alone has precision facts (C89). `model-verified/rocq/Extract.v:246-258`
-- [C148] `Extract.v` realizes `positive`, `Z` and `N` as `Zarith_shim.z`, `nat` as OCaml `int` (successor
-  `Stdlib.succ`), `comparison` as `int`, and inlines the `Z` arithmetic constants as `Zarith_shim` functions
-  (`Z.div` as `z_fdiv`, `Z.modulo` as `z_fmod`). `model-verified/rocq/Extract.v:456-505`
+  sequences; `m_narrow` alone has precision facts (C89). `model-verified/rocq/Extract.v:254-266`
+- [C148] `Extract.v` (and identically `ExtractDiff.v`) realizes `positive`, `Z` and `N` as `Zarith_shim.z`,
+  `nat` as OCaml `int` (successor `Stdlib.succ`), `comparison` as `int`, and inlines the `Z` arithmetic
+  constants as `Zarith_shim` functions (`Z.div` as `z_fdiv`, `Z.modulo` as `z_fmod`).
+  `model-verified/rocq/Extract.v:521-570` `model-verified/rocq/ExtractDiff.v:28-77`
 - [C149] Helper realizations: `Z.of_N` is the identity, `Pos.sub` is `max 1 (a - b)`, `N.sub` is
-  `max 0 (a - b)`, and `Init.Nat.add` is OCaml `(+)` on machine integers; `ExtrOcamlBasic` is also imported.
-  `model-verified/rocq/Extract.v:2` `model-verified/rocq/Extract.v:515` `model-verified/rocq/Extract.v:523`
-  `model-verified/rocq/Extract.v:541` `model-verified/rocq/Extract.v:550`
-- [C150] The per-file counts in the `Extract.v` comments differ from the `Print Assumptions` lines below them:
-  "39 theorems" for 44 `ModelApi` lines (326-369), "28 theorems ... all 21 others" for 35
-  `ModelCompCertBridge` lines (375-409), and "31 theorems" for 34 `NegativeWitnesses` lines (413-446).
-  `model-verified/rocq/Extract.v:325-369` `model-verified/rocq/Extract.v:371-409` `model-verified/rocq/Extract.v:411-446`
+  `max 0 (a - b)`, and `Init.Nat.add` is OCaml `(+)` on machine integers; `ExtrOcamlBasic` is also imported
+  (with identical directives in `ExtractDiff.v`). `model-verified/rocq/Extract.v:2`
+  `model-verified/rocq/Extract.v:580` `model-verified/rocq/Extract.v:588` `model-verified/rocq/Extract.v:606`
+  `model-verified/rocq/Extract.v:615` `model-verified/rocq/ExtractDiff.v:11`
+  `model-verified/rocq/ExtractDiff.v:87` `model-verified/rocq/ExtractDiff.v:95`
+  `model-verified/rocq/ExtractDiff.v:113` `model-verified/rocq/ExtractDiff.v:122`
+- [C150] The per-file counts in the `Extract.v` comments differ from the 470 `Print Assumptions` lines below them:
+  "51 theorems" for 52 `LocationsSpec` lines (68-119), "65 theorems" for 66 `LmapBitwise` lines (148-213),
+  "16 theorems" for 22 `LmapBitwiseExt` lines (216-237), "23 theorems" for 27 `LmapParam` lines (309-335),
+  "39 theorems" for 97 `ModelApi` lines (338-434), "28 theorems ... all 21 others" for 35 `ModelCompCertBridge`
+  lines (440-474), and "31 theorems" for 34 `NegativeWitnesses` lines (478-511).
+  `model-verified/rocq/Extract.v:67-119` `model-verified/rocq/Extract.v:147-213`
+  `model-verified/rocq/Extract.v:215-237` `model-verified/rocq/Extract.v:308-335`
+  `model-verified/rocq/Extract.v:337-434` `model-verified/rocq/Extract.v:436-474`
+  `model-verified/rocq/Extract.v:476-511`

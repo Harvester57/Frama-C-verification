@@ -797,7 +797,7 @@ Proof.
   destruct m1 as [| e1 r1]; [simpl in *; right; exact Hin |].
   destruct m2 as [| e2 r2]; [simpl in *; left; exact Hin |].
   unfold CvalLattice.cv_join in Hin.
-  destruct (CvalLattice.cv_map_merge_opt (CvalLattice.iv_join sc) (e1 :: r1) (e2 :: r2))
+  destruct (CvalLattice.cv_map_merge_opt (CvalLattice.cv_lat_iv_join sc) (e1 :: r1) (e2 :: r2))
     as [rm |] eqn:Em; [| simpl in Hin; contradiction].
   cbn [aval_base_list] in *. exact (proj1 (CvalLattice.cv_map_merge_opt_keys _ _ _ _ b Em) Hin).
 Qed.

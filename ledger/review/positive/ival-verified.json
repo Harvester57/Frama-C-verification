@@ -1,5 +1,5 @@
 {
- "audited_statements": 174,
+ "audited_statements": 178,
  "image": {
   "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
   "name": "rte-rocq:local"
@@ -11,25 +11,25 @@
  ],
  "run": {
   "date": "2026-12-15",
-  "jobs": 1,
+  "jobs": 4,
   "timeout_seconds": 60
  },
  "schema_version": 1,
- "seconds": 72.6,
- "source_digest": "d8f24150fcef8ea2517eca205cc412039863fb91f2ddcad5f089d2da5a9d3e76",
+ "seconds": 47.2,
+ "source_digest": "8cd78a13e32dc08f31f30f35ec28acf6d7f61ef2cbda38de40389869545a92a1",
  "stage": "ival-verified",
  "statements": [
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "top_sound",
    "top_level": true
   },
   {
    "outcome": "no premise",
    "premises": 0,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "inject_singleton_sound",
    "top_level": true
   },
@@ -50,14 +50,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "is_included_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "join_sound",
    "top_level": true
   },
@@ -71,21 +71,21 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "widen_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "neg_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "abs_sound",
    "top_level": true
   },
@@ -106,7 +106,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "sub_sound",
    "top_level": true
   },
@@ -120,7 +120,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "mul_sound",
    "top_level": true
   },
@@ -141,7 +141,7 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "c_rem_sound",
    "top_level": true
   },
@@ -176,8 +176,15 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "backward_mult_int_left_sound",
+   "top_level": true
+  },
+  {
+   "outcome": "found",
+   "premises": 5,
+   "seconds": 1,
+   "statement": "diff_if_one_sound",
    "top_level": true
   },
   {
@@ -190,7 +197,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "bitwise_unsigned_not_sound",
    "top_level": true
   },
@@ -204,14 +211,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "bitwise_or_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "bitwise_xor_sound",
    "top_level": true
   },
@@ -225,21 +232,21 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "shift_right_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "extract_bits_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "make_or_bottom_sound",
    "top_level": true
   },
@@ -253,7 +260,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "add_under_sound",
    "top_level": true
   },
@@ -267,7 +274,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "scale_div_under_sound",
    "top_level": true
   },
@@ -281,7 +288,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "reduce_sign_sound",
    "top_level": true
   },
@@ -295,7 +302,7 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_cast_unsigned_sound",
    "top_level": true
   },
@@ -309,14 +316,14 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_zero_ext_unsigned_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_zero_ext_signed_sound",
    "top_level": true
   },
@@ -330,7 +337,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_sign_ext_unsigned_sound",
    "top_level": true
   },
@@ -344,7 +351,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_sub_unsigned_sound",
    "top_level": true
   },
@@ -358,14 +365,14 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_neg_unsigned_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "compcert_int_divu_sound",
    "top_level": true
   },
@@ -386,21 +393,21 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_add_signed_wrap_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "compcert_int_add_signed_no_overflow_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_sub_signed_wrap_sound",
    "top_level": true
   },
@@ -414,7 +421,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_mul_signed_wrap_sound",
    "top_level": true
   },
@@ -435,42 +442,42 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "compcert_int_neg_signed_no_overflow_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "compcert_int_divs_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "compcert_int_mods_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_forward_cmp_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "compcert_int_forward_cmpu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_backward_cmp_left_sound",
    "top_level": true
   },
@@ -498,14 +505,14 @@
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_not_unsigned_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_not_signed_sound",
    "top_level": true
   },
@@ -519,7 +526,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_and_signed_sound",
    "top_level": true
   },
@@ -533,7 +540,7 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_or_signed_sound",
    "top_level": true
   },
@@ -554,14 +561,14 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 0,
    "statement": "compcert_int_shl_unsigned_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 7,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_shl_signed_no_overflow_sound",
    "top_level": true
   },
@@ -575,7 +582,7 @@
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_shr_sound",
    "top_level": true
   },
@@ -603,35 +610,35 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "c99_int64_arith_signed_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 6,
-   "seconds": 2,
+   "seconds": 4,
    "statement": "c99_int64_divs_mods_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 3,
    "statement": "c99_int64_divu_modu_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "c99_int64_bitwise_shift_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 5,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "c99_int64_shr_signed_sound",
    "top_level": true
   },
@@ -645,14 +652,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "c99_int8_arith_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "c99_int8_bitwise_sound",
    "top_level": true
   },
@@ -673,35 +680,35 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "c99_int16_bitwise_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "compcert_int_scale_div_signed_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "compcert_int_scale_div_unsigned_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "compcert_int_scale_rem_signed_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_scale_rem_unsigned_sound",
    "top_level": true
   },
@@ -715,7 +722,7 @@
   {
    "outcome": "found",
    "premises": 3,
-   "seconds": 0,
+   "seconds": 1,
    "statement": "compcert_int_reduce_bit_unsigned_sound",
    "top_level": true
   },
@@ -729,14 +736,14 @@
   {
    "outcome": "found",
    "premises": 4,
-   "seconds": 0,
+   "seconds": 2,
    "statement": "compcert_int64_scale_div_rem_reduce_sound",
    "top_level": true
   },
   {
    "outcome": "found",
    "premises": 2,
-   "seconds": 1,
+   "seconds": 2,
    "statement": "compcert_int64_reduce_sign_sound",
    "top_level": true
   }
@@ -751,17 +758,17 @@
  "totals": {
   "by_outcome": {
    "error": 0,
-   "found": 100,
+   "found": 101,
    "no premise": 3,
    "not found": 0,
    "timeout": 0,
    "unsupported": 0
   },
-  "statements": 103,
-  "top_level": 103,
+  "statements": 104,
+  "top_level": 104,
   "top_level_by_outcome": {
    "error": 0,
-   "found": 100,
+   "found": 101,
    "no premise": 3,
    "not found": 0,
    "timeout": 0,

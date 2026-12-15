@@ -77823,13 +77823,13 @@
       "frama-c",
       "-version"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 20,
      "output_sha256": "66b45c43c805c5bfdfcff55ecff09e7818db2edacea421e8c01d41c54b0e3400",
-     "seconds": 0.12,
+     "seconds": 0.06,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -77842,242 +77842,13 @@
       "./diff_probe.cmxs",
       "dummy.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 39,
      "output_sha256": "924c58ee5ab615663f9a64d5701e1eec68718d4832ff9912565c11c4a62d392a",
-     "seconds": 0.66,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_3.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1687,
-     "output_sha256": "8bb17e97295442587488c72731fca3e8d0a3aee6f919cbd981559bcec7e5ad24",
-     "seconds": 1.24,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "repro_memexec_stale_reuse.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1479,
-     "output_sha256": "1351034296beb1ced6edbe26bcfe6804a1fb18fb8c4a7d0f35c5a1417e664cdc",
-     "seconds": 1.68,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_0.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1968,
-     "output_sha256": "ad16a6ab669a32dedbdbb1216e61d90ee8991ec90770646486e967ad403966f0",
-     "seconds": 1.33,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_2.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2093,
-     "output_sha256": "ba4f9c9f092afe198b6f55b2ff1637e8360e972ab25a1fe811b77b2569ab4c5b",
-     "seconds": 1.47,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-unroll-recursive-calls",
-      "2",
-      "repro_recursive_finalize_stale.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1507,
-     "output_sha256": "741036fa656b3f5fccd4715c66f434323a9df3cd345282fbd83d5f52ef62e16f",
-     "seconds": 1.52,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "repro_memexec_stale_reuse.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1298,
-     "output_sha256": "4d5b5317125eb3a1d788b10adf60a719b6979c185855c74f4c539328aa3b5150",
-     "seconds": 1.24,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_2.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2093,
-     "output_sha256": "ba4f9c9f092afe198b6f55b2ff1637e8360e972ab25a1fe811b77b2569ab4c5b",
-     "seconds": 1.3,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_5.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2261,
-     "output_sha256": "1087df3743c739a420fc6ecd2637d5fa78e2cb219e4fdb2d133b660cc8c8340f",
-     "seconds": 1.23,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_3.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1687,
-     "output_sha256": "8bb17e97295442587488c72731fca3e8d0a3aee6f919cbd981559bcec7e5ad24",
-     "seconds": 1.69,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-unroll-recursive-calls",
-      "2",
-      "repro_recursive_start_stale.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1927,
-     "output_sha256": "a869e5a870801756b9acec2101e2399dadf560d90291827a2d5c06ce009b2461",
-     "seconds": 1.62,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_1.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2021,
-     "output_sha256": "9fc8c95e5aa7e44b6bd42ca9935aa393d26be9c197afeeffbfb99869e729d8aa",
-     "seconds": 2.01,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_1.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2020,
-     "output_sha256": "25ae58a4bb9ce4ebb3c4d5f6c3e2e81bd6535d572911d4edd3370adb652381db",
-     "seconds": 1.22,
+     "seconds": 0.28,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -78090,252 +77861,13 @@
       "symbolic-locations",
       "repro_free_dangling.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1831,
      "output_sha256": "60946085de121161842d251edbd1c036a3b5d99fdd7c1c1c07ae947d1db892c5",
-     "seconds": 1.96,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_6.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2294,
-     "output_sha256": "069fa2273db79966ba85e78c14eaf24f3978c3935fcd119691fb510c402cb4de",
-     "seconds": 1.01,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "repro_free_dangling.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1977,
-     "output_sha256": "7b05c924aee3d1399db24178140f4e9bd7797089a740e1e15f4eac81ac459b40",
-     "seconds": 1.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-unroll-recursive-calls",
-      "2",
-      "repro_recursive_finalize_stale.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2044,
-     "output_sha256": "686fe41797cd33d6c594f5f2f525b01e12801ff92738ee42e1442c6a7090c177",
-     "seconds": 1.33,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "repro_memexec_stale_reuse.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1479,
-     "output_sha256": "1351034296beb1ced6edbe26bcfe6804a1fb18fb8c4a7d0f35c5a1417e664cdc",
-     "seconds": 2.52,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_1.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2020,
-     "output_sha256": "25ae58a4bb9ce4ebb3c4d5f6c3e2e81bd6535d572911d4edd3370adb652381db",
-     "seconds": 1.2,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_3.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1903,
-     "output_sha256": "852b7a0dba087bc6e326b167d23d3a93d31ecf4832ef6eb9683f3be473009773",
-     "seconds": 1.14,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_0.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1968,
-     "output_sha256": "ad16a6ab669a32dedbdbb1216e61d90ee8991ec90770646486e967ad403966f0",
-     "seconds": 0.93,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_2.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2093,
-     "output_sha256": "ba4f9c9f092afe198b6f55b2ff1637e8360e972ab25a1fe811b77b2569ab4c5b",
-     "seconds": 1.29,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_4.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2111,
-     "output_sha256": "3bd9c9c4bffd812f0977b2c27856e6c664fd8adb8f544da6b2231fb56e13e7ff",
-     "seconds": 1.0,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "repro_memexec_merge_crash.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 125,
-     "output_bytes": 6871,
-     "output_sha256": "cdf9f35d6cf2efb3b892d2a69772073ac77873ef62e6b522aef607783d5d3783",
-     "seconds": 1.89,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "repro_memexec_merge_crash.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1506,
-     "output_sha256": "db81b0c6c298b9d1ff6a0709b9f98b00f4b6ca342034b230ec46421f9fd00087",
-     "seconds": 2.34,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_5.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2269,
-     "output_sha256": "d2b2e6de2e32f10287b8a51b575dd8442928f3a33678205b8422c40ebd112687",
-     "seconds": 1.39,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_0.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2119,
-     "output_sha256": "cbac308978bfc7b34527d050582164ab401c004f142bf703e75d73b686cff3e0",
-     "seconds": 1.17,
+     "seconds": 1.04,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -78349,500 +77881,12 @@
       "-eva-no-memexec",
       "repro_memexec_merge_crash.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1491,
      "output_sha256": "b2988e5e29b604c1799c8f842ab66510e4db8452a894d471cb974b3a0e2f7626",
-     "seconds": 1.95,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-unroll-recursive-calls",
-      "2",
-      "repro_recursive_start_stale.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1969,
-     "output_sha256": "2c685bb70a38dd747058d2ea7ba5297b60c42ee60f0f48c0995d235a383a85f8",
-     "seconds": 1.28,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_4.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2111,
-     "output_sha256": "3bd9c9c4bffd812f0977b2c27856e6c664fd8adb8f544da6b2231fb56e13e7ff",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_4.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2111,
-     "output_sha256": "3bd9c9c4bffd812f0977b2c27856e6c664fd8adb8f544da6b2231fb56e13e7ff",
-     "seconds": 2.07,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_6.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2294,
-     "output_sha256": "069fa2273db79966ba85e78c14eaf24f3978c3935fcd119691fb510c402cb4de",
-     "seconds": 0.99,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_5.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2261,
-     "output_sha256": "1087df3743c739a420fc6ecd2637d5fa78e2cb219e4fdb2d133b660cc8c8340f",
-     "seconds": 0.94,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_7.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2162,
-     "output_sha256": "cab344dde183c5e51c55ace41b75f04c3e6b2e943911df47182d977576d2a93a",
-     "seconds": 1.17,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_8.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1925,
-     "output_sha256": "09d489846929cafca8552795d37c507849f3bbd9a5a668feda5693ea46cf3734",
-     "seconds": 1.18,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_9.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2588,
-     "output_sha256": "a0d22b630bf48cb5b53e68aba909fe555e4ea05d35d17cc9e3c2666598f6dc14",
-     "seconds": 0.92,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_8.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1947,
-     "output_sha256": "10ff58a96255b02fe4791aeacf847f6e98c368ee2cf49cb3ac9f5aa2df95c093",
-     "seconds": 1.03,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_8.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1925,
-     "output_sha256": "09d489846929cafca8552795d37c507849f3bbd9a5a668feda5693ea46cf3734",
-     "seconds": 1.12,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_9.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2537,
-     "output_sha256": "1823950c8854df1d5190234284f392f4d6d95ca5af7a06a4449ddaa28b368b5d",
-     "seconds": 1.15,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_7.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2162,
-     "output_sha256": "cab344dde183c5e51c55ace41b75f04c3e6b2e943911df47182d977576d2a93a",
-     "seconds": 1.28,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_10.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2476,
-     "output_sha256": "aba5e2de4dc3398c36a6f00464d14cda4464f619d612549a5ce7ec030bc316c1",
-     "seconds": 1.21,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_10.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2476,
-     "output_sha256": "aba5e2de4dc3398c36a6f00464d14cda4464f619d612549a5ce7ec030bc316c1",
-     "seconds": 1.13,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_6.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2294,
-     "output_sha256": "069fa2273db79966ba85e78c14eaf24f3978c3935fcd119691fb510c402cb4de",
-     "seconds": 1.07,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_10.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2476,
-     "output_sha256": "aba5e2de4dc3398c36a6f00464d14cda4464f619d612549a5ce7ec030bc316c1",
-     "seconds": 1.16,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_12.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2077,
-     "output_sha256": "7a2a9182742ef0fbabf91cb28655fea4fd59bf54b2c8abea6758bfa07db4664a",
-     "seconds": 1.16,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_12.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2077,
-     "output_sha256": "7a2a9182742ef0fbabf91cb28655fea4fd59bf54b2c8abea6758bfa07db4664a",
-     "seconds": 1.48,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_7.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2238,
-     "output_sha256": "8ae18264837bcd019eef00af73d6c57887ce09e037bea7b99fd9762d7b1cd789",
-     "seconds": 1.01,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_11.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2190,
-     "output_sha256": "077b548c52be7820ef293dac4e93ba256af36669e3e5ae6578ff25314b803aa2",
-     "seconds": 0.89,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_9.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2588,
-     "output_sha256": "a0d22b630bf48cb5b53e68aba909fe555e4ea05d35d17cc9e3c2666598f6dc14",
-     "seconds": 1.31,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_11.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2112,
-     "output_sha256": "bf96bf4591f783e175d8ac3444b70d519bc7708e7e51090e75a000b3423574e5",
-     "seconds": 0.98,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_13.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2079,
-     "output_sha256": "d33b2ef30eeba9e76bb58a7d9ffccb8cff5e4351cfb7e22ae577e3f3fca57b72",
-     "seconds": 0.93,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_14.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2127,
-     "output_sha256": "386f09bf3004226a43bb3b509513c7ba8f2a22f66de963f5e4affeea863bb278",
-     "seconds": 1.27,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_11.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2112,
-     "output_sha256": "bf96bf4591f783e175d8ac3444b70d519bc7708e7e51090e75a000b3423574e5",
-     "seconds": 0.98,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_12.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2075,
-     "output_sha256": "f1b0cfe3ab43b343a0375a9a7857413e36e181c2c33dcb72c80b344cb6609e6b",
      "seconds": 0.97,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -78854,160 +77898,14 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_13.c"
+      "repro_memexec_stale_reuse.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2079,
-     "output_sha256": "d33b2ef30eeba9e76bb58a7d9ffccb8cff5e4351cfb7e22ae577e3f3fca57b72",
-     "seconds": 1.12,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_13.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2087,
-     "output_sha256": "3c78b566366b9362e928931b60277f4f6657facaf0f9aa92d4893bbea714ddfe",
-     "seconds": 0.77,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_14.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2127,
-     "output_sha256": "386f09bf3004226a43bb3b509513c7ba8f2a22f66de963f5e4affeea863bb278",
-     "seconds": 1.07,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_15.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2477,
-     "output_sha256": "8c468f0fb6927365b1ee143a6af7ee99007da5fbe614a6a5cb559c5886c6d293",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_14.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2127,
-     "output_sha256": "386f09bf3004226a43bb3b509513c7ba8f2a22f66de963f5e4affeea863bb278",
-     "seconds": 0.9,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_16.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1957,
-     "output_sha256": "83dc8e5779b74c4016d9397173d006e8fab74f3079494422a06d20ee1b3c8c5a",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_15.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2448,
-     "output_sha256": "d4626f18794118742df6ec0510ac89f567329e849aa5bab882821ced373c3712",
-     "seconds": 1.21,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_15.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2448,
-     "output_sha256": "d4626f18794118742df6ec0510ac89f567329e849aa5bab882821ced373c3712",
-     "seconds": 0.82,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_16.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1974,
-     "output_sha256": "03d8c1a4ba914412cd4b6c678ffe6896dd4cd02ec8401ef76455aa02e6640387",
+     "output_bytes": 1298,
+     "output_sha256": "4d5b5317125eb3a1d788b10adf60a719b6979c185855c74f4c539328aa3b5150",
      "seconds": 1.0,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79017,18 +77915,17 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_16.c"
+      "-eva-unroll-recursive-calls",
+      "2",
+      "repro_recursive_finalize_stale.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1957,
-     "output_sha256": "83dc8e5779b74c4016d9397173d006e8fab74f3079494422a06d20ee1b3c8c5a",
-     "seconds": 0.96,
+     "output_bytes": 2044,
+     "output_sha256": "686fe41797cd33d6c594f5f2f525b01e12801ff92738ee42e1442c6a7090c177",
+     "seconds": 1.01,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79037,148 +77934,14 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_17.c"
+      "repro_memexec_stale_reuse.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1983,
-     "output_sha256": "6033222ab8251d17d3ccccc619781283a47c2ebfeba83e3184a3ca91a8697cce",
-     "seconds": 0.85,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_18.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1823,
-     "output_sha256": "03a1919846592b5a1c273686c9d8cefb327fad21fa9fe90ab77296bdbede8bf8",
-     "seconds": 0.92,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_17.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1983,
-     "output_sha256": "6033222ab8251d17d3ccccc619781283a47c2ebfeba83e3184a3ca91a8697cce",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_17.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1983,
-     "output_sha256": "6033222ab8251d17d3ccccc619781283a47c2ebfeba83e3184a3ca91a8697cce",
-     "seconds": 0.89,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_19.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2033,
-     "output_sha256": "74486c4e9cd3e912e0fa2acbd17989180c7be0a9bf526ddc030607dbea03cdc6",
-     "seconds": 0.95,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_19.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2033,
-     "output_sha256": "74486c4e9cd3e912e0fa2acbd17989180c7be0a9bf526ddc030607dbea03cdc6",
-     "seconds": 0.87,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_21.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2269,
-     "output_sha256": "e18c76b5d5e2ad0d763238b8412a36b677f1b2235593bd58b010ca7da39d48ef",
-     "seconds": 0.91,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_20.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2081,
-     "output_sha256": "c2582bf263c3928f805f37c1c5867db1d9af6c923b69597aca936e9e2bdb0041",
+     "output_bytes": 1479,
+     "output_sha256": "1351034296beb1ced6edbe26bcfe6804a1fb18fb8c4a7d0f35c5a1417e664cdc",
      "seconds": 1.03,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79190,16 +77953,17 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_21.c"
+      "-eva-unroll-recursive-calls",
+      "2",
+      "repro_recursive_finalize_stale.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2269,
-     "output_sha256": "e18c76b5d5e2ad0d763238b8412a36b677f1b2235593bd58b010ca7da39d48ef",
-     "seconds": 0.87,
+     "output_bytes": 1507,
+     "output_sha256": "741036fa656b3f5fccd4715c66f434323a9df3cd345282fbd83d5f52ef62e16f",
+     "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79208,31 +77972,18 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_21.c"
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-unroll-recursive-calls",
+      "2",
+      "repro_recursive_start_stale.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2233,
-     "output_sha256": "2fa9358c30955f2759b6195b1568b5bfd5467cfd26917fdbad5a71094c50d4f6",
-     "seconds": 0.93,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_18.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1823,
-     "output_sha256": "03a1919846592b5a1c273686c9d8cefb327fad21fa9fe90ab77296bdbede8bf8",
+     "output_bytes": 1927,
+     "output_sha256": "a869e5a870801756b9acec2101e2399dadf560d90291827a2d5c06ce009b2461",
      "seconds": 0.98,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79242,14 +77993,219 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_20.c"
+      "snip_0.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2170,
-     "output_sha256": "009a2f3ff258dcc930dd7c993747d21f973f89e3345140f99e03b0c93b8c2881",
+     "output_bytes": 2119,
+     "output_sha256": "cbac308978bfc7b34527d050582164ab401c004f142bf703e75d73b686cff3e0",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_0.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1968,
+     "output_sha256": "ad16a6ab669a32dedbdbb1216e61d90ee8991ec90770646486e967ad403966f0",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "repro_memexec_stale_reuse.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1479,
+     "output_sha256": "1351034296beb1ced6edbe26bcfe6804a1fb18fb8c4a7d0f35c5a1417e664cdc",
+     "seconds": 1.07,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "repro_free_dangling.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1977,
+     "output_sha256": "7b05c924aee3d1399db24178140f4e9bd7797089a740e1e15f4eac81ac459b40",
+     "seconds": 1.11,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "repro_memexec_merge_crash.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1506,
+     "output_sha256": "db81b0c6c298b9d1ff6a0709b9f98b00f4b6ca342034b230ec46421f9fd00087",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "repro_memexec_merge_crash.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 125,
+     "output_bytes": 6871,
+     "output_sha256": "cdf9f35d6cf2efb3b892d2a69772073ac77873ef62e6b522aef607783d5d3783",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_4.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2111,
+     "output_sha256": "3bd9c9c4bffd812f0977b2c27856e6c664fd8adb8f544da6b2231fb56e13e7ff",
+     "seconds": 0.96,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_2.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2093,
+     "output_sha256": "ba4f9c9f092afe198b6f55b2ff1637e8360e972ab25a1fe811b77b2569ab4c5b",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_3.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1687,
+     "output_sha256": "8bb17e97295442587488c72731fca3e8d0a3aee6f919cbd981559bcec7e5ad24",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_3.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1903,
+     "output_sha256": "852b7a0dba087bc6e326b167d23d3a93d31ecf4832ef6eb9683f3be473009773",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_0.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1968,
+     "output_sha256": "ad16a6ab669a32dedbdbb1216e61d90ee8991ec90770646486e967ad403966f0",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_1.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2021,
+     "output_sha256": "9fc8c95e5aa7e44b6bd42ca9935aa393d26be9c197afeeffbfb99869e729d8aa",
      "seconds": 0.93,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79262,15 +78218,70 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_18.c"
+      "snip_2.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1823,
-     "output_sha256": "03a1919846592b5a1c273686c9d8cefb327fad21fa9fe90ab77296bdbede8bf8",
-     "seconds": 1.1,
+     "output_bytes": 2093,
+     "output_sha256": "ba4f9c9f092afe198b6f55b2ff1637e8360e972ab25a1fe811b77b2569ab4c5b",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_2.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2093,
+     "output_sha256": "ba4f9c9f092afe198b6f55b2ff1637e8360e972ab25a1fe811b77b2569ab4c5b",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_4.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2111,
+     "output_sha256": "3bd9c9c4bffd812f0977b2c27856e6c664fd8adb8f544da6b2231fb56e13e7ff",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_5.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2261,
+     "output_sha256": "1087df3743c739a420fc6ecd2637d5fa78e2cb219e4fdb2d133b660cc8c8340f",
+     "seconds": 0.89,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79282,15 +78293,15 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_22.c"
+      "snip_1.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2253,
-     "output_sha256": "fa4a81b044d012ef1dc5e9176d0cc5f3564961a33ed22aea1e983af26a3bef09",
-     "seconds": 0.86,
+     "output_bytes": 2020,
+     "output_sha256": "25ae58a4bb9ce4ebb3c4d5f6c3e2e81bd6535d572911d4edd3370adb652381db",
+     "seconds": 0.97,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79301,14 +78312,741 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_22.c"
+      "snip_3.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2253,
-     "output_sha256": "fa4a81b044d012ef1dc5e9176d0cc5f3564961a33ed22aea1e983af26a3bef09",
+     "output_bytes": 1687,
+     "output_sha256": "8bb17e97295442587488c72731fca3e8d0a3aee6f919cbd981559bcec7e5ad24",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_4.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2111,
+     "output_sha256": "3bd9c9c4bffd812f0977b2c27856e6c664fd8adb8f544da6b2231fb56e13e7ff",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_1.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2020,
+     "output_sha256": "25ae58a4bb9ce4ebb3c4d5f6c3e2e81bd6535d572911d4edd3370adb652381db",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_5.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2261,
+     "output_sha256": "1087df3743c739a420fc6ecd2637d5fa78e2cb219e4fdb2d133b660cc8c8340f",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_6.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2294,
+     "output_sha256": "069fa2273db79966ba85e78c14eaf24f3978c3935fcd119691fb510c402cb4de",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_5.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2269,
+     "output_sha256": "d2b2e6de2e32f10287b8a51b575dd8442928f3a33678205b8422c40ebd112687",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-unroll-recursive-calls",
+      "2",
+      "repro_recursive_start_stale.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1969,
+     "output_sha256": "2c685bb70a38dd747058d2ea7ba5297b60c42ee60f0f48c0995d235a383a85f8",
+     "seconds": 0.83,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_6.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2294,
+     "output_sha256": "069fa2273db79966ba85e78c14eaf24f3978c3935fcd119691fb510c402cb4de",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_6.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2294,
+     "output_sha256": "069fa2273db79966ba85e78c14eaf24f3978c3935fcd119691fb510c402cb4de",
+     "seconds": 0.88,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_7.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2238,
+     "output_sha256": "8ae18264837bcd019eef00af73d6c57887ce09e037bea7b99fd9762d7b1cd789",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_8.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1925,
+     "output_sha256": "09d489846929cafca8552795d37c507849f3bbd9a5a668feda5693ea46cf3734",
+     "seconds": 0.96,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_7.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2162,
+     "output_sha256": "cab344dde183c5e51c55ace41b75f04c3e6b2e943911df47182d977576d2a93a",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_9.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2588,
+     "output_sha256": "a0d22b630bf48cb5b53e68aba909fe555e4ea05d35d17cc9e3c2666598f6dc14",
+     "seconds": 1.02,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_7.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2162,
+     "output_sha256": "cab344dde183c5e51c55ace41b75f04c3e6b2e943911df47182d977576d2a93a",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_9.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2588,
+     "output_sha256": "a0d22b630bf48cb5b53e68aba909fe555e4ea05d35d17cc9e3c2666598f6dc14",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_8.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1947,
+     "output_sha256": "10ff58a96255b02fe4791aeacf847f6e98c368ee2cf49cb3ac9f5aa2df95c093",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_10.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2476,
+     "output_sha256": "aba5e2de4dc3398c36a6f00464d14cda4464f619d612549a5ce7ec030bc316c1",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_11.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2112,
+     "output_sha256": "bf96bf4591f783e175d8ac3444b70d519bc7708e7e51090e75a000b3423574e5",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_9.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2537,
+     "output_sha256": "1823950c8854df1d5190234284f392f4d6d95ca5af7a06a4449ddaa28b368b5d",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_10.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2476,
+     "output_sha256": "aba5e2de4dc3398c36a6f00464d14cda4464f619d612549a5ce7ec030bc316c1",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_11.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2112,
+     "output_sha256": "bf96bf4591f783e175d8ac3444b70d519bc7708e7e51090e75a000b3423574e5",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_10.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2476,
+     "output_sha256": "aba5e2de4dc3398c36a6f00464d14cda4464f619d612549a5ce7ec030bc316c1",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_8.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1925,
+     "output_sha256": "09d489846929cafca8552795d37c507849f3bbd9a5a668feda5693ea46cf3734",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_12.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2077,
+     "output_sha256": "7a2a9182742ef0fbabf91cb28655fea4fd59bf54b2c8abea6758bfa07db4664a",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_12.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2075,
+     "output_sha256": "f1b0cfe3ab43b343a0375a9a7857413e36e181c2c33dcb72c80b344cb6609e6b",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_13.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2079,
+     "output_sha256": "d33b2ef30eeba9e76bb58a7d9ffccb8cff5e4351cfb7e22ae577e3f3fca57b72",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_13.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2079,
+     "output_sha256": "d33b2ef30eeba9e76bb58a7d9ffccb8cff5e4351cfb7e22ae577e3f3fca57b72",
+     "seconds": 0.96,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_12.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2077,
+     "output_sha256": "7a2a9182742ef0fbabf91cb28655fea4fd59bf54b2c8abea6758bfa07db4664a",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_13.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2087,
+     "output_sha256": "3c78b566366b9362e928931b60277f4f6657facaf0f9aa92d4893bbea714ddfe",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_11.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2190,
+     "output_sha256": "077b548c52be7820ef293dac4e93ba256af36669e3e5ae6578ff25314b803aa2",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_14.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2127,
+     "output_sha256": "386f09bf3004226a43bb3b509513c7ba8f2a22f66de963f5e4affeea863bb278",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_15.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2448,
+     "output_sha256": "d4626f18794118742df6ec0510ac89f567329e849aa5bab882821ced373c3712",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_14.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2127,
+     "output_sha256": "386f09bf3004226a43bb3b509513c7ba8f2a22f66de963f5e4affeea863bb278",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_15.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2448,
+     "output_sha256": "d4626f18794118742df6ec0510ac89f567329e849aa5bab882821ced373c3712",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_14.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2127,
+     "output_sha256": "386f09bf3004226a43bb3b509513c7ba8f2a22f66de963f5e4affeea863bb278",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_15.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2477,
+     "output_sha256": "8c468f0fb6927365b1ee143a6af7ee99007da5fbe614a6a5cb559c5886c6d293",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_16.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1957,
+     "output_sha256": "83dc8e5779b74c4016d9397173d006e8fab74f3079494422a06d20ee1b3c8c5a",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_16.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1957,
+     "output_sha256": "83dc8e5779b74c4016d9397173d006e8fab74f3079494422a06d20ee1b3c8c5a",
+     "seconds": 0.83,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_16.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1974,
+     "output_sha256": "03d8c1a4ba914412cd4b6c678ffe6896dd4cd02ec8401ef76455aa02e6640387",
+     "seconds": 0.78,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_17.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1983,
+     "output_sha256": "6033222ab8251d17d3ccccc619781283a47c2ebfeba83e3184a3ca91a8697cce",
      "seconds": 0.84,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79320,15 +79058,16 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_19.c"
+      "-eva-no-memexec",
+      "snip_17.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2033,
-     "output_sha256": "74486c4e9cd3e912e0fa2acbd17989180c7be0a9bf526ddc030607dbea03cdc6",
-     "seconds": 0.91,
+     "output_bytes": 1983,
+     "output_sha256": "6033222ab8251d17d3ccccc619781283a47c2ebfeba83e3184a3ca91a8697cce",
+     "seconds": 0.93,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79337,15 +79076,54 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_22.c"
+      "snip_17.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2343,
-     "output_sha256": "a476464ca8e5321ca71a8f40464824956bc824c8fc20e025431de3fec098933f",
-     "seconds": 0.82,
+     "output_bytes": 1983,
+     "output_sha256": "6033222ab8251d17d3ccccc619781283a47c2ebfeba83e3184a3ca91a8697cce",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_18.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1823,
+     "output_sha256": "03a1919846592b5a1c273686c9d8cefb327fad21fa9fe90ab77296bdbede8bf8",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_19.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2033,
+     "output_sha256": "74486c4e9cd3e912e0fa2acbd17989180c7be0a9bf526ddc030607dbea03cdc6",
+     "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79358,7 +79136,7 @@
       "symbolic-locations",
       "snip_20.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
@@ -79373,15 +79151,239 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_23.c"
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_18.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2105,
-     "output_sha256": "1b497c0d58409134370758cb8897f5cacf3ec3ddfca732f00d08b260b1915e1d",
-     "seconds": 1.14,
+     "output_bytes": 1823,
+     "output_sha256": "03a1919846592b5a1c273686c9d8cefb327fad21fa9fe90ab77296bdbede8bf8",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_19.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2033,
+     "output_sha256": "74486c4e9cd3e912e0fa2acbd17989180c7be0a9bf526ddc030607dbea03cdc6",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_18.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1823,
+     "output_sha256": "03a1919846592b5a1c273686c9d8cefb327fad21fa9fe90ab77296bdbede8bf8",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_19.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2033,
+     "output_sha256": "74486c4e9cd3e912e0fa2acbd17989180c7be0a9bf526ddc030607dbea03cdc6",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_20.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2170,
+     "output_sha256": "009a2f3ff258dcc930dd7c993747d21f973f89e3345140f99e03b0c93b8c2881",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_21.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2269,
+     "output_sha256": "e18c76b5d5e2ad0d763238b8412a36b677f1b2235593bd58b010ca7da39d48ef",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_21.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2269,
+     "output_sha256": "e18c76b5d5e2ad0d763238b8412a36b677f1b2235593bd58b010ca7da39d48ef",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_20.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2081,
+     "output_sha256": "c2582bf263c3928f805f37c1c5867db1d9af6c923b69597aca936e9e2bdb0041",
+     "seconds": 1.01,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_22.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2253,
+     "output_sha256": "fa4a81b044d012ef1dc5e9176d0cc5f3564961a33ed22aea1e983af26a3bef09",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_22.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2253,
+     "output_sha256": "fa4a81b044d012ef1dc5e9176d0cc5f3564961a33ed22aea1e983af26a3bef09",
+     "seconds": 0.96,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_21.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2233,
+     "output_sha256": "2fa9358c30955f2759b6195b1568b5bfd5467cfd26917fdbad5a71094c50d4f6",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_22.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2343,
+     "output_sha256": "a476464ca8e5321ca71a8f40464824956bc824c8fc20e025431de3fec098933f",
+     "seconds": 1.02,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_23.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2033,
+     "output_sha256": "8bc56d307f0d1c08bd0159dae458c13b90905def5089703e56b1c1bebb2b89a6",
+     "seconds": 1.02,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79394,7 +79396,44 @@
       "symbolic-locations",
       "snip_24.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2016,
+     "output_sha256": "be2d4c10a349eb2228a08cc8bd71980768ecd65c3c6f5fb0a1f1914fef0425ee",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_23.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2105,
+     "output_sha256": "1b497c0d58409134370758cb8897f5cacf3ec3ddfca732f00d08b260b1915e1d",
+     "seconds": 0.96,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_24.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
@@ -79411,55 +79450,15 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_23.c"
+      "snip_25.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2033,
-     "output_sha256": "8bc56d307f0d1c08bd0159dae458c13b90905def5089703e56b1c1bebb2b89a6",
-     "seconds": 0.9,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_24.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2016,
-     "output_sha256": "be2d4c10a349eb2228a08cc8bd71980768ecd65c3c6f5fb0a1f1914fef0425ee",
-     "seconds": 0.81,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_23.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2033,
-     "output_sha256": "8bc56d307f0d1c08bd0159dae458c13b90905def5089703e56b1c1bebb2b89a6",
-     "seconds": 0.81,
+     "output_bytes": 2345,
+     "output_sha256": "cdf0b7395d254faf86c928d4a7456267760dc96a6601338eb0374634851c04cf",
+     "seconds": 0.97,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79470,349 +79469,12 @@
       "-eva",
       "snip_24.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2016,
      "output_sha256": "be2d4c10a349eb2228a08cc8bd71980768ecd65c3c6f5fb0a1f1914fef0425ee",
-     "seconds": 0.77,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_25.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2345,
-     "output_sha256": "cdf0b7395d254faf86c928d4a7456267760dc96a6601338eb0374634851c04cf",
-     "seconds": 0.8,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_25.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2345,
-     "output_sha256": "cdf0b7395d254faf86c928d4a7456267760dc96a6601338eb0374634851c04cf",
-     "seconds": 0.78,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_25.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2445,
-     "output_sha256": "4ed172cc656d6f22ed8303ed3d5ae32d633b29e1e21e55149b9a21f2070dfe84",
-     "seconds": 0.92,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_26.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1886,
-     "output_sha256": "594a8a3c74345127ff7d26daf426929cc2fd7889f3c6ce016b7cafd271a9f0c7",
-     "seconds": 0.83,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_26.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1886,
-     "output_sha256": "594a8a3c74345127ff7d26daf426929cc2fd7889f3c6ce016b7cafd271a9f0c7",
-     "seconds": 0.83,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_26.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1889,
-     "output_sha256": "d83d881db19f734f14d6f7f5d5ea7dab6a7e0f3ad434ee4ae9bd0b49f6205eaa",
-     "seconds": 0.82,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_27.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2497,
-     "output_sha256": "b805c97636ddada9fa24e05244212d98eb9d1ebd9eece01f660de2f689f94fb4",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_28.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1867,
-     "output_sha256": "93b712fa1574e59e457f4f134a55b28793c1b9e5c159beb709480b2ea57edb4c",
-     "seconds": 0.92,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_27.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2513,
-     "output_sha256": "18e43a1bc115c34b5ef0b55d8eb59b7bad194dac3f4867f32cf6af2af38b471a",
-     "seconds": 0.9,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_28.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1867,
-     "output_sha256": "93b712fa1574e59e457f4f134a55b28793c1b9e5c159beb709480b2ea57edb4c",
-     "seconds": 1.06,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_27.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2497,
-     "output_sha256": "b805c97636ddada9fa24e05244212d98eb9d1ebd9eece01f660de2f689f94fb4",
-     "seconds": 0.99,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_28.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1874,
-     "output_sha256": "8199c224d254cce06ef2c52eb7fd364946f9482a3c8d49d8716d8dc4425465c1",
-     "seconds": 0.83,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_29.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2165,
-     "output_sha256": "aba2d35c040bb42ce84675c43fe9339588f963185a227ea1a968eeb1c6caab31",
-     "seconds": 0.93,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_29.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2165,
-     "output_sha256": "aba2d35c040bb42ce84675c43fe9339588f963185a227ea1a968eeb1c6caab31",
-     "seconds": 0.93,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_29.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2142,
-     "output_sha256": "014a4fd6075b663bea29a05aa716a72b577b3109f75985e2976566cca2ca45a5",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_30.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2553,
-     "output_sha256": "0d6ea25128f13da3c0fb44f8b8682b295a7bb2b8c3eb208b4dad2538fde6819c",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_30.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2505,
-     "output_sha256": "a0528b80a656aecf863995f8ca1931231ca234226d41a0a56bbbfc3b2dd277a3",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_31.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2088,
-     "output_sha256": "e4df0085dc579fab9d66fa1f7c71979f3727e7f3d4f428f3a23d12ff4704fe6a",
      "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79824,87 +79486,16 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_30.c"
+      "-eva-no-memexec",
+      "snip_25.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2553,
-     "output_sha256": "0d6ea25128f13da3c0fb44f8b8682b295a7bb2b8c3eb208b4dad2538fde6819c",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_31.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2088,
-     "output_sha256": "e4df0085dc579fab9d66fa1f7c71979f3727e7f3d4f428f3a23d12ff4704fe6a",
-     "seconds": 0.85,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_32.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2235,
-     "output_sha256": "e3b5989dbb4719de17454d7302b3628888571f5a49b803e6c0888f9fb1635c68",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_31.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2101,
-     "output_sha256": "ad70bc6e25ff2013f64e86488f7ae449d4b7e0a71c3aa0aafabc35ec4053f959",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_32.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2242,
-     "output_sha256": "b1f9868eaacb5c39d31cc4ff3937f77a13246a07b3840e5a72788d467886cc2d",
-     "seconds": 0.86,
+     "output_bytes": 2345,
+     "output_sha256": "cdf0b7395d254faf86c928d4a7456267760dc96a6601338eb0374634851c04cf",
+     "seconds": 0.9,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79916,15 +79507,32 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_32.c"
+      "snip_23.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2235,
-     "output_sha256": "e3b5989dbb4719de17454d7302b3628888571f5a49b803e6c0888f9fb1635c68",
-     "seconds": 0.89,
+     "output_bytes": 2033,
+     "output_sha256": "8bc56d307f0d1c08bd0159dae458c13b90905def5089703e56b1c1bebb2b89a6",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_25.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2445,
+     "output_sha256": "4ed172cc656d6f22ed8303ed3d5ae32d633b29e1e21e55149b9a21f2070dfe84",
+     "seconds": 0.99,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79935,14 +79543,70 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_33.c"
+      "snip_26.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2434,
-     "output_sha256": "6bb71b11f4848751340b135c9b725a69f649e08d6879e266f6809a4740f76128",
+     "output_bytes": 1886,
+     "output_sha256": "594a8a3c74345127ff7d26daf426929cc2fd7889f3c6ce016b7cafd271a9f0c7",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_26.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1886,
+     "output_sha256": "594a8a3c74345127ff7d26daf426929cc2fd7889f3c6ce016b7cafd271a9f0c7",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_26.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1889,
+     "output_sha256": "d83d881db19f734f14d6f7f5d5ea7dab6a7e0f3ad434ee4ae9bd0b49f6205eaa",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_27.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2497,
+     "output_sha256": "b805c97636ddada9fa24e05244212d98eb9d1ebd9eece01f660de2f689f94fb4",
      "seconds": 0.94,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79955,14 +79619,162 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_33.c"
+      "snip_27.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2434,
-     "output_sha256": "6bb71b11f4848751340b135c9b725a69f649e08d6879e266f6809a4740f76128",
+     "output_bytes": 2497,
+     "output_sha256": "b805c97636ddada9fa24e05244212d98eb9d1ebd9eece01f660de2f689f94fb4",
+     "seconds": 0.84,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_27.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2513,
+     "output_sha256": "18e43a1bc115c34b5ef0b55d8eb59b7bad194dac3f4867f32cf6af2af38b471a",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_28.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1874,
+     "output_sha256": "8199c224d254cce06ef2c52eb7fd364946f9482a3c8d49d8716d8dc4425465c1",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_28.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1867,
+     "output_sha256": "93b712fa1574e59e457f4f134a55b28793c1b9e5c159beb709480b2ea57edb4c",
+     "seconds": 1.04,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_28.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1867,
+     "output_sha256": "93b712fa1574e59e457f4f134a55b28793c1b9e5c159beb709480b2ea57edb4c",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_29.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2165,
+     "output_sha256": "aba2d35c040bb42ce84675c43fe9339588f963185a227ea1a968eeb1c6caab31",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_29.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2142,
+     "output_sha256": "014a4fd6075b663bea29a05aa716a72b577b3109f75985e2976566cca2ca45a5",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_29.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2165,
+     "output_sha256": "aba2d35c040bb42ce84675c43fe9339588f963185a227ea1a968eeb1c6caab31",
+     "seconds": 0.96,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_30.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2553,
+     "output_sha256": "0d6ea25128f13da3c0fb44f8b8682b295a7bb2b8c3eb208b4dad2538fde6819c",
      "seconds": 1.05,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -79974,15 +79786,16 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_34.c"
+      "-eva-no-memexec",
+      "snip_30.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1949,
-     "output_sha256": "dfa10cabc5ac902dec65ca2e0a2d83a2d9a352e93b7e7e1b57ea4d61f198e564",
-     "seconds": 0.87,
+     "output_bytes": 2553,
+     "output_sha256": "0d6ea25128f13da3c0fb44f8b8682b295a7bb2b8c3eb208b4dad2538fde6819c",
+     "seconds": 0.9,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -79994,15 +79807,15 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_34.c"
+      "snip_31.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1949,
-     "output_sha256": "dfa10cabc5ac902dec65ca2e0a2d83a2d9a352e93b7e7e1b57ea4d61f198e564",
-     "seconds": 0.93,
+     "output_bytes": 2088,
+     "output_sha256": "e4df0085dc579fab9d66fa1f7c71979f3727e7f3d4f428f3a23d12ff4704fe6a",
+     "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80011,15 +79824,15 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_34.c"
+      "snip_31.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1949,
-     "output_sha256": "dfa10cabc5ac902dec65ca2e0a2d83a2d9a352e93b7e7e1b57ea4d61f198e564",
-     "seconds": 0.84,
+     "output_bytes": 2101,
+     "output_sha256": "ad70bc6e25ff2013f64e86488f7ae449d4b7e0a71c3aa0aafabc35ec4053f959",
+     "seconds": 0.98,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80030,15 +79843,51 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_35.c"
+      "snip_31.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2527,
-     "output_sha256": "5831f30ad84c5402f6f697a2735dbd6ceb0f501a6088612a1682911d1df8c903",
-     "seconds": 0.83,
+     "output_bytes": 2088,
+     "output_sha256": "e4df0085dc579fab9d66fa1f7c71979f3727e7f3d4f428f3a23d12ff4704fe6a",
+     "seconds": 1.03,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_30.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2505,
+     "output_sha256": "a0528b80a656aecf863995f8ca1931231ca234226d41a0a56bbbfc3b2dd277a3",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_32.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2235,
+     "output_sha256": "e3b5989dbb4719de17454d7302b3628888571f5a49b803e6c0888f9fb1635c68",
+     "seconds": 0.97,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80050,15 +79899,34 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_35.c"
+      "snip_33.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2527,
-     "output_sha256": "5831f30ad84c5402f6f697a2735dbd6ceb0f501a6088612a1682911d1df8c903",
-     "seconds": 0.84,
+     "output_bytes": 2434,
+     "output_sha256": "6bb71b11f4848751340b135c9b725a69f649e08d6879e266f6809a4740f76128",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_34.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1949,
+     "output_sha256": "dfa10cabc5ac902dec65ca2e0a2d83a2d9a352e93b7e7e1b57ea4d61f198e564",
+     "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80069,13 +79937,13 @@
       "-eva",
       "snip_33.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2465,
      "output_sha256": "5bcd8466b96263bd6efb14f933a32e005ab55be5881b3be91ac2b60b98b82e3c",
-     "seconds": 0.82,
+     "seconds": 0.93,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80084,15 +79952,111 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_35.c"
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_34.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2597,
-     "output_sha256": "4e82c1f21af11f4311b06d46f34de3f764d552cd6065ea26807e9567a472cf98",
-     "seconds": 0.86,
+     "output_bytes": 1949,
+     "output_sha256": "dfa10cabc5ac902dec65ca2e0a2d83a2d9a352e93b7e7e1b57ea4d61f198e564",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_34.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1949,
+     "output_sha256": "dfa10cabc5ac902dec65ca2e0a2d83a2d9a352e93b7e7e1b57ea4d61f198e564",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_35.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2527,
+     "output_sha256": "5831f30ad84c5402f6f697a2735dbd6ceb0f501a6088612a1682911d1df8c903",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_35.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2527,
+     "output_sha256": "5831f30ad84c5402f6f697a2735dbd6ceb0f501a6088612a1682911d1df8c903",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_32.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2235,
+     "output_sha256": "e3b5989dbb4719de17454d7302b3628888571f5a49b803e6c0888f9fb1635c68",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_36.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2122,
+     "output_sha256": "0c0f0ed4a69513c3b11e8dddf9c5598953688bc6e1738af409c7b72126dc307d",
+     "seconds": 1.01,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80105,12 +80069,384 @@
       "symbolic-locations",
       "snip_36.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2052,
      "output_sha256": "8924a4c9d40c3100cdbb4cecbff65a5617a04eb9b0be7ef6a41845d0d51d328c",
+     "seconds": 1.06,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_33.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2434,
+     "output_sha256": "6bb71b11f4848751340b135c9b725a69f649e08d6879e266f6809a4740f76128",
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_36.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2052,
+     "output_sha256": "8924a4c9d40c3100cdbb4cecbff65a5617a04eb9b0be7ef6a41845d0d51d328c",
+     "seconds": 0.87,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_32.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2242,
+     "output_sha256": "b1f9868eaacb5c39d31cc4ff3937f77a13246a07b3840e5a72788d467886cc2d",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_35.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2597,
+     "output_sha256": "4e82c1f21af11f4311b06d46f34de3f764d552cd6065ea26807e9567a472cf98",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_37.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2569,
+     "output_sha256": "a3f17fc1476cab1ef14eaa2c33140fea83b1dc235ad6f4bd04c710973415cc61",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_37.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2569,
+     "output_sha256": "a3f17fc1476cab1ef14eaa2c33140fea83b1dc235ad6f4bd04c710973415cc61",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_37.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2476,
+     "output_sha256": "8e1640b3680ed8d6043f0d534e06fd42d3ac3f18a44cbb795a6b04a513148be3",
+     "seconds": 0.86,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_38.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2354,
+     "output_sha256": "399aba697214dd58016455bda7ae1ccae9938989e32b08113f27aee9b87055c0",
+     "seconds": 0.82,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_38.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2354,
+     "output_sha256": "399aba697214dd58016455bda7ae1ccae9938989e32b08113f27aee9b87055c0",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_39.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2071,
+     "output_sha256": "ce216494e1b365330734e1d08380b6339f47cd96fb11b766248865a78bb269d5",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_39.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2071,
+     "output_sha256": "ce216494e1b365330734e1d08380b6339f47cd96fb11b766248865a78bb269d5",
+     "seconds": 1.04,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_38.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2354,
+     "output_sha256": "399aba697214dd58016455bda7ae1ccae9938989e32b08113f27aee9b87055c0",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_40.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2041,
+     "output_sha256": "abde5837d265d8e257e73260493283b7814071ea4a34188c4cdfa63f3341c676",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_40.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2103,
+     "output_sha256": "0f1c557da779b9f4e7130136535ed3407113b889475dfa94d7824ed1387da2a8",
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_41.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2344,
+     "output_sha256": "190d7b2c1eee80f7509fc44f86b6f24bf6a967e807684fd943da2d774869d7a4",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_41.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2351,
+     "output_sha256": "c34b36f6502b61ed784334d22fb48c69ba80a4ee14e8093b022c101bd1ffc827",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_39.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2141,
+     "output_sha256": "cf049d1b24dc825e804efb27dc9f2b02c6d2fcfcbc7e79b581c6f1e17c997bf9",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_42.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2202,
+     "output_sha256": "c75c7edd25c0bf999d69fad52a32ba6af98e09e9377093a219d62870638d2a07",
+     "seconds": 1.02,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_42.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2202,
+     "output_sha256": "c75c7edd25c0bf999d69fad52a32ba6af98e09e9377093a219d62870638d2a07",
+     "seconds": 0.99,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_40.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2041,
+     "output_sha256": "abde5837d265d8e257e73260493283b7814071ea4a34188c4cdfa63f3341c676",
      "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -80123,347 +80459,14 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_36.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2052,
-     "output_sha256": "8924a4c9d40c3100cdbb4cecbff65a5617a04eb9b0be7ef6a41845d0d51d328c",
-     "seconds": 0.9,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_36.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2122,
-     "output_sha256": "0c0f0ed4a69513c3b11e8dddf9c5598953688bc6e1738af409c7b72126dc307d",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_37.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2569,
-     "output_sha256": "a3f17fc1476cab1ef14eaa2c33140fea83b1dc235ad6f4bd04c710973415cc61",
-     "seconds": 0.85,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_38.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2354,
-     "output_sha256": "399aba697214dd58016455bda7ae1ccae9938989e32b08113f27aee9b87055c0",
-     "seconds": 0.87,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_38.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2354,
-     "output_sha256": "399aba697214dd58016455bda7ae1ccae9938989e32b08113f27aee9b87055c0",
-     "seconds": 0.87,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_37.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2569,
-     "output_sha256": "a3f17fc1476cab1ef14eaa2c33140fea83b1dc235ad6f4bd04c710973415cc61",
-     "seconds": 0.87,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_37.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2476,
-     "output_sha256": "8e1640b3680ed8d6043f0d534e06fd42d3ac3f18a44cbb795a6b04a513148be3",
-     "seconds": 0.85,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_39.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2071,
-     "output_sha256": "ce216494e1b365330734e1d08380b6339f47cd96fb11b766248865a78bb269d5",
-     "seconds": 0.85,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_39.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2071,
-     "output_sha256": "ce216494e1b365330734e1d08380b6339f47cd96fb11b766248865a78bb269d5",
-     "seconds": 0.87,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_39.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2141,
-     "output_sha256": "cf049d1b24dc825e804efb27dc9f2b02c6d2fcfcbc7e79b581c6f1e17c997bf9",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_40.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2041,
-     "output_sha256": "abde5837d265d8e257e73260493283b7814071ea4a34188c4cdfa63f3341c676",
-     "seconds": 0.99,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_38.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2354,
-     "output_sha256": "399aba697214dd58016455bda7ae1ccae9938989e32b08113f27aee9b87055c0",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_40.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2041,
-     "output_sha256": "abde5837d265d8e257e73260493283b7814071ea4a34188c4cdfa63f3341c676",
-     "seconds": 0.93,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
       "snip_41.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2344,
      "output_sha256": "190d7b2c1eee80f7509fc44f86b6f24bf6a967e807684fd943da2d774869d7a4",
-     "seconds": 0.94,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_40.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2103,
-     "output_sha256": "0f1c557da779b9f4e7130136535ed3407113b889475dfa94d7824ed1387da2a8",
-     "seconds": 0.92,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_41.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2344,
-     "output_sha256": "190d7b2c1eee80f7509fc44f86b6f24bf6a967e807684fd943da2d774869d7a4",
-     "seconds": 0.99,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_42.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2202,
-     "output_sha256": "c75c7edd25c0bf999d69fad52a32ba6af98e09e9377093a219d62870638d2a07",
-     "seconds": 0.92,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_41.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2351,
-     "output_sha256": "c34b36f6502b61ed784334d22fb48c69ba80a4ee14e8093b022c101bd1ffc827",
-     "seconds": 0.86,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_42.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2252,
-     "output_sha256": "67a07575a2255c7150208de847954abaf8479052029a606f727ddeeba6c8a0ba",
      "seconds": 0.98,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -80475,15 +80478,16 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
+      "-eva-no-memexec",
       "snip_43.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2261,
      "output_sha256": "d25033cb06f1afa078a21e34897eab0dd9851ce7715c4000c2c4d64e667b14c3",
-     "seconds": 0.9,
+     "seconds": 0.93,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80492,18 +80496,15 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
       "snip_42.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2202,
-     "output_sha256": "c75c7edd25c0bf999d69fad52a32ba6af98e09e9377093a219d62870638d2a07",
-     "seconds": 0.89,
+     "output_bytes": 2252,
+     "output_sha256": "67a07575a2255c7150208de847954abaf8479052029a606f727ddeeba6c8a0ba",
+     "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80515,28 +80516,9 @@
       "-eva-domains",
       "symbolic-locations",
       "-eva-no-memexec",
-      "snip_43.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2261,
-     "output_sha256": "d25033cb06f1afa078a21e34897eab0dd9851ce7715c4000c2c4d64e667b14c3",
-     "seconds": 1.09,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
       "snip_44.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
@@ -80551,18 +80533,34 @@
       "frama-c",
       "-no-unicode",
       "-eva",
+      "snip_43.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2268,
+     "output_sha256": "d05b00105dd4e98c120f49a07bc01de541921a01e4a0f80b59c54b2bb014d6ea",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "-eva-no-memexec",
       "snip_44.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2401,
      "output_sha256": "933a069b02db160f94b87c478de96f574f31acd08df0d815e4905e258653ff6e",
-     "seconds": 0.87,
+     "seconds": 0.94,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80571,15 +80569,17 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "snip_44.c"
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_43.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2390,
-     "output_sha256": "69e9d0a2fb5e1f6c1f21531cc751aed443f2b0d99bd78ce8d366f09d9514b7d2",
-     "seconds": 0.91,
+     "output_bytes": 2261,
+     "output_sha256": "d25033cb06f1afa078a21e34897eab0dd9851ce7715c4000c2c4d64e667b14c3",
+     "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80592,13 +80592,13 @@
       "symbolic-locations",
       "snip_45.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2242,
      "output_sha256": "c89fef11cfc77a8b9cf8d59289059c8e828a4af6f4a567fb080a8228fc86b66f",
-     "seconds": 0.84,
+     "seconds": 0.91,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80612,13 +80612,30 @@
       "-eva-no-memexec",
       "snip_45.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2242,
      "output_sha256": "c89fef11cfc77a8b9cf8d59289059c8e828a4af6f4a567fb080a8228fc86b66f",
-     "seconds": 0.91,
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_44.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2390,
+     "output_sha256": "69e9d0a2fb5e1f6c1f21531cc751aed443f2b0d99bd78ce8d366f09d9514b7d2",
+     "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80629,13 +80646,13 @@
       "-eva",
       "snip_45.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2266,
      "output_sha256": "e8907436e5ac118b472737922c7c424b26ffe35366d1f6b084a8d97e0e0e54c0",
-     "seconds": 0.97,
+     "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80648,12 +80665,105 @@
       "symbolic-locations",
       "snip_46.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2336,
      "output_sha256": "5b81dfcfde4db4daf6da8b32d83fac19a7bde454d8a49999c54135724bc1957c",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_46.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2336,
+     "output_sha256": "5b81dfcfde4db4daf6da8b32d83fac19a7bde454d8a49999c54135724bc1957c",
+     "seconds": 0.9,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_47.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2404,
+     "output_sha256": "3951f595c53c523062ee4b012e09538cfaffbf12de799cce4f66517721a2e4b3",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_47.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2404,
+     "output_sha256": "3951f595c53c523062ee4b012e09538cfaffbf12de799cce4f66517721a2e4b3",
+     "seconds": 0.94,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_46.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2336,
+     "output_sha256": "8b6a33faa4366055203bcbaa2384ff6a272f13dbc75970fbf275b1efd27af60e",
+     "seconds": 0.88,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_47.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2404,
+     "output_sha256": "3951f595c53c523062ee4b012e09538cfaffbf12de799cce4f66517721a2e4b3",
      "seconds": 0.86,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -80665,106 +80775,15 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_46.c"
+      "snip_48.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2336,
-     "output_sha256": "5b81dfcfde4db4daf6da8b32d83fac19a7bde454d8a49999c54135724bc1957c",
-     "seconds": 0.85,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_43.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2268,
-     "output_sha256": "d05b00105dd4e98c120f49a07bc01de541921a01e4a0f80b59c54b2bb014d6ea",
-     "seconds": 0.84,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_47.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2404,
-     "output_sha256": "3951f595c53c523062ee4b012e09538cfaffbf12de799cce4f66517721a2e4b3",
-     "seconds": 1.07,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_47.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2404,
-     "output_sha256": "3951f595c53c523062ee4b012e09538cfaffbf12de799cce4f66517721a2e4b3",
-     "seconds": 1.14,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_46.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2336,
-     "output_sha256": "8b6a33faa4366055203bcbaa2384ff6a272f13dbc75970fbf275b1efd27af60e",
-     "seconds": 0.9,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_47.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2404,
-     "output_sha256": "3951f595c53c523062ee4b012e09538cfaffbf12de799cce4f66517721a2e4b3",
-     "seconds": 1.14,
+     "output_bytes": 2385,
+     "output_sha256": "d85b4f0cd9e0d9864352927611bab4257fdafbf9a2408946c666e716d4f63799",
+     "seconds": 0.88,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80778,13 +80797,13 @@
       "-eva-no-memexec",
       "snip_48.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2385,
      "output_sha256": "d85b4f0cd9e0d9864352927611bab4257fdafbf9a2408946c666e716d4f63799",
-     "seconds": 0.89,
+     "seconds": 0.88,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80795,32 +80814,13 @@
       "-eva",
       "snip_48.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2385,
      "output_sha256": "d85b4f0cd9e0d9864352927611bab4257fdafbf9a2408946c666e716d4f63799",
-     "seconds": 0.9,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_48.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2385,
-     "output_sha256": "d85b4f0cd9e0d9864352927611bab4257fdafbf9a2408946c666e716d4f63799",
-     "seconds": 0.89,
+     "seconds": 1.13,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80833,30 +80833,13 @@
       "symbolic-locations",
       "snip_49.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2202,
      "output_sha256": "d860e5323f534dc87caf3a4c2e2f60015ba1416f88ba10c3066fa3228c7c3647",
-     "seconds": 0.89,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_49.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2202,
-     "output_sha256": "d860e5323f534dc87caf3a4c2e2f60015ba1416f88ba10c3066fa3228c7c3647",
-     "seconds": 0.91,
+     "seconds": 1.02,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80867,14 +80850,32 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_50.c"
+      "-eva-no-memexec",
+      "snip_49.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 1948,
-     "output_sha256": "b72dfec148dc9c875bf905e6ae0559701ae1087304a834dfb4b867cb1d79dee2",
+     "output_bytes": 2202,
+     "output_sha256": "d860e5323f534dc87caf3a4c2e2f60015ba1416f88ba10c3066fa3228c7c3647",
+     "seconds": 1.05,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_49.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2202,
+     "output_sha256": "d860e5323f534dc87caf3a4c2e2f60015ba1416f88ba10c3066fa3228c7c3647",
      "seconds": 1.01,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -80886,53 +80887,15 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_49.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2202,
-     "output_sha256": "d860e5323f534dc87caf3a4c2e2f60015ba1416f88ba10c3066fa3228c7c3647",
-     "seconds": 0.91,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
       "snip_50.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1948,
      "output_sha256": "b72dfec148dc9c875bf905e6ae0559701ae1087304a834dfb4b867cb1d79dee2",
-     "seconds": 0.91,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_50.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1955,
-     "output_sha256": "a087372b9748bec2288e9b9d21b102cdda2688c39323be03f23ba4dc9feaf02f",
-     "seconds": 0.86,
+     "seconds": 1.08,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80943,15 +80906,16 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_51.c"
+      "-eva-no-memexec",
+      "snip_50.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2130,
-     "output_sha256": "a8a9514dd43a534c86902095112b92de14ed4fa14ed834e84093a3a40f8ddfd1",
-     "seconds": 0.91,
+     "output_bytes": 1948,
+     "output_sha256": "b72dfec148dc9c875bf905e6ae0559701ae1087304a834dfb4b867cb1d79dee2",
+     "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -80965,7 +80929,26 @@
       "-eva-no-memexec",
       "snip_51.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2130,
+     "output_sha256": "a8a9514dd43a534c86902095112b92de14ed4fa14ed834e84093a3a40f8ddfd1",
+     "seconds": 0.98,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_51.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
@@ -80982,13 +80965,13 @@
       "-eva",
       "snip_51.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2155,
      "output_sha256": "efabfeda22724cd10bac3f2d8d0c8b6a13145df5e8c2a44b7c78c63b61038257",
-     "seconds": 0.88,
+     "seconds": 0.93,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81001,13 +80984,13 @@
       "symbolic-locations",
       "snip_52.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1955,
      "output_sha256": "d44abc6d4a144bc4bf6d079a6b6c5908f5797deeecbc770d0e8d2a483523ea86",
-     "seconds": 0.86,
+     "seconds": 0.95,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81021,13 +81004,32 @@
       "-eva-no-memexec",
       "snip_52.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1955,
      "output_sha256": "d44abc6d4a144bc4bf6d079a6b6c5908f5797deeecbc770d0e8d2a483523ea86",
-     "seconds": 0.85,
+     "seconds": 0.97,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_54.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2042,
+     "output_sha256": "f30b4bf8f526109c23e7c4537a47af34fca2e2e0a64aaa68922b4a6b0637ad09",
+     "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81038,13 +81040,47 @@
       "-eva",
       "snip_52.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1970,
      "output_sha256": "5e7fbd9828fcde2fe3c75d463d593490b235f0f22e07255e0486f6a6e946e7f2",
-     "seconds": 0.85,
+     "seconds": 0.95,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_53.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2524,
+     "output_sha256": "9649a53a5903e347b82106f8a9ca9ca869606307cdafb1ad4260bb3dfd2ea7fe",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_50.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1955,
+     "output_sha256": "a087372b9748bec2288e9b9d21b102cdda2688c39323be03f23ba4dc9feaf02f",
+     "seconds": 0.97,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81055,32 +81091,16 @@
       "-eva",
       "-eva-domains",
       "symbolic-locations",
-      "snip_53.c"
+      "-eva-no-memexec",
+      "snip_54.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
-     "output_bytes": 2524,
-     "output_sha256": "9649a53a5903e347b82106f8a9ca9ca869606307cdafb1ad4260bb3dfd2ea7fe",
-     "seconds": 0.88,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_53.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2524,
-     "output_sha256": "9649a53a5903e347b82106f8a9ca9ca869606307cdafb1ad4260bb3dfd2ea7fe",
-     "seconds": 0.82,
+     "output_bytes": 2042,
+     "output_sha256": "f30b4bf8f526109c23e7c4537a47af34fca2e2e0a64aaa68922b4a6b0637ad09",
+     "seconds": 0.96,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81094,13 +81114,13 @@
       "-eva-no-memexec",
       "snip_53.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2524,
      "output_sha256": "9649a53a5903e347b82106f8a9ca9ca869606307cdafb1ad4260bb3dfd2ea7fe",
-     "seconds": 0.8,
+     "seconds": 0.93,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81111,12 +81131,221 @@
       "-eva",
       "snip_54.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2042,
      "output_sha256": "f30b4bf8f526109c23e7c4537a47af34fca2e2e0a64aaa68922b4a6b0637ad09",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_53.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2524,
+     "output_sha256": "9649a53a5903e347b82106f8a9ca9ca869606307cdafb1ad4260bb3dfd2ea7fe",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_55.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2174,
+     "output_sha256": "f8213722c53fcb1b10836ddb7df22ebf53d597f8ab4175310e0f7c3db5453ab2",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_55.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2174,
+     "output_sha256": "f8213722c53fcb1b10836ddb7df22ebf53d597f8ab4175310e0f7c3db5453ab2",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_56.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1881,
+     "output_sha256": "211cb36588a3864aba12a9b3577e2a1cff3fae14ceb375c6adfb5afebed37388",
+     "seconds": 0.92,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_55.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2195,
+     "output_sha256": "d55af8a5d7f45cf701d4cf9941b4896047a6a3c9ab33052a0dd4d36e219035d4",
+     "seconds": 0.93,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_56.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1881,
+     "output_sha256": "211cb36588a3864aba12a9b3577e2a1cff3fae14ceb375c6adfb5afebed37388",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "snip_56.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1881,
+     "output_sha256": "211cb36588a3864aba12a9b3577e2a1cff3fae14ceb375c6adfb5afebed37388",
+     "seconds": 0.91,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_57.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2336,
+     "output_sha256": "1d8397770ad7e50ebc152ecca97f12fa77ab9ea5e79a8b8b82dba912e7575273",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "snip_58.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2117,
+     "output_sha256": "21c5edf2ac7d8dfcc97e9d00107016d3e0bf3a33bb197eef05c1ea83d51c67d2",
+     "seconds": 0.87,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_57.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2336,
+     "output_sha256": "1d8397770ad7e50ebc152ecca97f12fa77ab9ea5e79a8b8b82dba912e7575273",
+     "seconds": 0.89,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "symbolic-locations",
+      "-eva-no-memexec",
+      "snip_58.c"
+     ],
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 2117,
+     "output_sha256": "21c5edf2ac7d8dfcc97e9d00107016d3e0bf3a33bb197eef05c1ea83d51c67d2",
      "seconds": 0.83,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -81126,224 +81355,15 @@
       "frama-c",
       "-no-unicode",
       "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_54.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2042,
-     "output_sha256": "f30b4bf8f526109c23e7c4537a47af34fca2e2e0a64aaa68922b4a6b0637ad09",
-     "seconds": 0.76,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_55.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2174,
-     "output_sha256": "f8213722c53fcb1b10836ddb7df22ebf53d597f8ab4175310e0f7c3db5453ab2",
-     "seconds": 0.77,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_54.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2042,
-     "output_sha256": "f30b4bf8f526109c23e7c4537a47af34fca2e2e0a64aaa68922b4a6b0637ad09",
-     "seconds": 0.84,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_55.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2174,
-     "output_sha256": "f8213722c53fcb1b10836ddb7df22ebf53d597f8ab4175310e0f7c3db5453ab2",
-     "seconds": 0.75,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_55.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2195,
-     "output_sha256": "d55af8a5d7f45cf701d4cf9941b4896047a6a3c9ab33052a0dd4d36e219035d4",
-     "seconds": 0.73,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_56.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1881,
-     "output_sha256": "211cb36588a3864aba12a9b3577e2a1cff3fae14ceb375c6adfb5afebed37388",
-     "seconds": 0.71,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_56.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1881,
-     "output_sha256": "211cb36588a3864aba12a9b3577e2a1cff3fae14ceb375c6adfb5afebed37388",
-     "seconds": 0.67,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
       "snip_57.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2336,
      "output_sha256": "1d8397770ad7e50ebc152ecca97f12fa77ab9ea5e79a8b8b82dba912e7575273",
-     "seconds": 0.66,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_56.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 1881,
-     "output_sha256": "211cb36588a3864aba12a9b3577e2a1cff3fae14ceb375c6adfb5afebed37388",
-     "seconds": 0.63,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_57.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2336,
-     "output_sha256": "1d8397770ad7e50ebc152ecca97f12fa77ab9ea5e79a8b8b82dba912e7575273",
-     "seconds": 0.48,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "snip_57.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2336,
-     "output_sha256": "1d8397770ad7e50ebc152ecca97f12fa77ab9ea5e79a8b8b82dba912e7575273",
-     "seconds": 0.41,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "snip_58.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2117,
-     "output_sha256": "21c5edf2ac7d8dfcc97e9d00107016d3e0bf3a33bb197eef05c1ea83d51c67d2",
-     "seconds": 0.39,
+     "seconds": 0.83,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81354,13 +81374,13 @@
       "-eva",
       "snip_58.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2066,
      "output_sha256": "cce16dd1dbab12bead699e2c15167ae1ed645d6b8b65bdaad29cf54ddcba1c16",
-     "seconds": 0.37,
+     "seconds": 0.78,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81373,13 +81393,13 @@
       "symbolic-locations",
       "snip_59.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2058,
      "output_sha256": "fdd0c949dc48ed57383abbe1810b4bbcd7763a0e0a2a703b372163b3c81a699a",
-     "seconds": 0.38,
+     "seconds": 0.68,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81393,33 +81413,13 @@
       "-eva-no-memexec",
       "snip_59.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2058,
      "output_sha256": "fdd0c949dc48ed57383abbe1810b4bbcd7763a0e0a2a703b372163b3c81a699a",
-     "seconds": 0.39,
-     "signal": null,
-     "streams": "stdout and stderr together"
-    },
-    {
-     "argv": [
-      "frama-c",
-      "-no-unicode",
-      "-eva",
-      "-eva-domains",
-      "symbolic-locations",
-      "-eva-no-memexec",
-      "snip_58.c"
-     ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
-     "dies_with_the_recorder": true,
-     "ended": true,
-     "exit_code": 0,
-     "output_bytes": 2117,
-     "output_sha256": "21c5edf2ac7d8dfcc97e9d00107016d3e0bf3a33bb197eef05c1ea83d51c67d2",
-     "seconds": 0.35,
+     "seconds": 0.4,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81430,13 +81430,13 @@
       "-eva",
       "snip_59.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2034,
      "output_sha256": "3417cf150f1c7c6c81c3bdf80b480138799cb3c215194c798526f81854699519",
-     "seconds": 0.34,
+     "seconds": 0.21,
      "signal": null,
      "streams": "stdout and stderr together"
     },
@@ -81450,13 +81450,13 @@
       "./diff_probe.cmxs",
       "dummy.c"
      ],
-     "cwd": "/tmp/symlocs-diff.yGQ8H5",
+     "cwd": "/tmp/symlocs-diff.Ztg6HR",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 165,
      "output_sha256": "8ac951f5980ee942494998fffc89716eb1303ebef23faa994b58e364fd239ad4",
-     "seconds": 0.26,
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     }
@@ -81465,7 +81465,7 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "21221bf5140ba23f94be95aefef3b5460747e570cf4033030e2aa39b32fae7f0",
+   "inputs": "ed4b8f566008d561a2312ebe180a3fc1b88fbf1a1cff046c31cb0e7556419e41",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",

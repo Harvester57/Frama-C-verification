@@ -182,16 +182,20 @@ not be read from a file is not written.
 - [C33] Multi-state operations with a listed `wf_multi` statement: `mt_empty`, `mt_top`, `mt_join`,
   `mt_widen`, `mt_narrow`, `mt_filter`, `mt_reuse`, `mt_start_recursive_call`,
   `mt_finalize_recursive_call`, `mt_leave_scope`, `mt_auto_taint_buf`, and in the hash-consed layer
-  `mt_logic_assign_deps_hc`, `mt_apply_auto_taint_hc` and `reduce_taint_pred_hc`.
+  `mt_logic_assign_deps_hc`, `api_mt_logic_assign_deps_hc_opt`, `mt_apply_auto_taint_hc` and
+  `reduce_taint_pred_hc`.
   `taint-verified/rocq/Extract.v:126-127` `taint-verified/rocq/Extract.v:130-132` `taint-verified/rocq/Extract.v:140`
   `taint-verified/rocq/Extract.v:142` `taint-verified/rocq/Extract.v:168-169` `taint-verified/rocq/Extract.v:172`
   `taint-verified/rocq/Extract.v:178` `taint-verified/rocq/Extract.v:229` `taint-verified/rocq/Extract.v:231`
-  `taint-verified/rocq/Extract.v:233`
+  `taint-verified/rocq/Extract.v:233` `taint-verified/rocq/Extract.v:267` `taint-verified/rocq/TaintApi.v:819-832`
 - [C34] No statement listed in `Extract.v` concludes `wf_multi` for `mt_assign`, `mt_assume`,
-  `mt_start_call`, `mt_finalize_call` or `mt_enter_scope`. The first four have only `hc_eq` equations,
-  whose premises ask `wf_multi` of the input; `mt_enter_scope` has none.
-  `taint-verified/rocq/Extract.v:217-220` `taint-verified/rocq/TaintCexp.v:558-560`
-  `taint-verified/rocq/TaintCexp.v:602-604` `taint-verified/rocq/TaintDomain.v:1362-1375`
+  `mt_start_call`, `mt_finalize_call`, `mt_enter_scope`, `api_mt_assign_hc_opt` or `api_mt_assume_hc_opt`.
+  The first four have only `hc_eq` equations, whose premises ask `wf_multi` of the input; the two `*_hc_opt`
+  wrappers have only `none`/`some`/`eq` equations with the same `wf_multi` premise; `mt_enter_scope` has
+  none.
+  `taint-verified/rocq/Extract.v:217-220` `taint-verified/rocq/Extract.v:259-264`
+  `taint-verified/rocq/TaintCexp.v:558-560` `taint-verified/rocq/TaintCexp.v:602-604`
+  `taint-verified/rocq/TaintDomain.v:1362-1375` `taint-verified/rocq/TaintApi.v:756-806`
 - [C35] `mt_remove_bases` has no `wf` statement of its own; `mt_leave_scope_wf` covers it, since
   `mt_leave_scope false vars st` is `mt_remove_bases vars st`.
   `taint-verified/rocq/TaintDomain.v:1377-1382`
@@ -204,10 +208,16 @@ For each exported operation, one line: the statement audited by `Print Assumptio
 (over-approximation, under-approximation, exact equation, well-formedness only, none), and its premises
 beyond well-formedness.
 
-- [C37] The Extraction command names 141 identifiers: 140 `api_*` operations and the constant
-  `api_exported_ops = 140`, which has no statement. "Listed" below means named by a `Print Assumptions`
-  line of `Extract.v`.
-  `taint-verified/rocq/Extract.v:406-547` `taint-verified/rocq/TaintApi.v:436-438`
+- [C37] Extraction is split across two files under identical directives: `Extract.v` extracts the 42 roots
+  that Frama-C names (`IntIntervals.insert_itv` from OffsetmapVerified and 41 `TaintApi` `api_*`
+  operations, routing `assign`, `assume` and `logic_assign` through `api_mt_assign_hc_opt`,
+  `api_mt_assume_hc_opt` and `api_mt_logic_assign_deps_hc_opt`) to `taint_core_rocq.ml`
+  (`taint-verified/rocq/Extract.v:430-472`), while `ExtractDiff.v` extracts all 145 roots
+  (`IntIntervals.insert_itv`, 143 `TaintApi` `api_*` operations and the constant `api_exported_ops = 143`,
+  which has no statement) to `taint_diff_rocq.ml` (`taint-verified/rocq/ExtractDiff.v:120-265`,
+  `taint-verified/rocq/TaintApi.v:436-439`). "Listed" below means named by a `Print Assumptions` line of
+  `Extract.v` (`taint-verified/rocq/Extract.v:12-315`; `ExtractDiff.v` audits no assumptions,
+  `taint-verified/rocq/ExtractDiff.v:6-7`).
 - [C38] `api_taint_leb`, `api_taint_eqb`, `api_taint_join`, `api_taint_meet`, `api_taint_lat_ops`: shape exact
   equation, statements on `taint_kind` (`taint_leb_spec`, `taint_leb_refl`, `taint_eqb_spec`, join commutative,
   associative and idempotent, meet commutative, a lower bound and the greatest lower bound,
@@ -264,7 +274,7 @@ beyond well-formedness.
   none, no listed statement has them as subject; the Lemmas `ss_add_in`, `ss_union_in`, `ss_inter_in` and
   `ss_included_spec` describe them but are not in the list.
   `taint-verified/rocq/TaintTypes.v:353` `taint-verified/rocq/TaintTypes.v:404` `taint-verified/rocq/TaintTypes.v:437`
-  `taint-verified/rocq/TaintTypes.v:478` `taint-verified/rocq/Extract.v:434-439`
+  `taint-verified/rocq/TaintTypes.v:478` `taint-verified/rocq/Extract.v:436` `taint-verified/rocq/ExtractDiff.v:149-154`
 - [C51] `api_ts_empty`: well-formedness and over-approximation `ts_empty_sound` (same memory, flag false; C21). `api_ts_top`:
   well-formedness and over-approximation, `ts_top_sound`, `ts_top_prov_sound`, and `ts_is_included t ts_top = true` for a
   well-formed `t`; every pair is related.
@@ -275,7 +285,7 @@ beyond well-formedness.
   formed; `ts_widen` is `ts_join` and no statement speaks of stabilisation. Re-exported as
   `api_ts_join_sound`.
   `taint-verified/rocq/TaintState.v:300-309` `taint-verified/rocq/TaintState.v:380-449`
-  `taint-verified/rocq/TaintState.v:52-53` `taint-verified/rocq/TaintApi.v:444-447`
+  `taint-verified/rocq/TaintState.v:52-53` `taint-verified/rocq/TaintApi.v:445-448`
   `taint-verified/rocq/Extract.v:92-93` `taint-verified/rocq/Extract.v:98-103`
 - [C53] `api_ts_narrow`: over-approximation under extra premises; `ts_narrow_sound` concludes `gamma_single_prov` of the narrow from: `prov`
   consistent; every Direct bit in both data zones; every Indirect bit in both control zones; and
@@ -285,7 +295,7 @@ beyond well-formedness.
 - [C54] `api_ts_is_included`: over-approximation, true implies inclusion of the relation and of the provenance relation;
   reflexive. `api_ts_intersects`: over-approximation, a bit of `ts_data` or `ts_control` that lies in `z` makes it true.
   `taint-verified/rocq/TaintState.v:498-541` `taint-verified/rocq/TaintState.v:570-574`
-  `taint-verified/rocq/TaintApi.v:450-454` `taint-verified/rocq/Extract.v:105-110`
+  `taint-verified/rocq/TaintApi.v:451-455` `taint-verified/rocq/Extract.v:105-110`
 - [C55] `api_ts_bit_taint` (over-approximation) is the subject of `gamma_single_rel_untainted_agree` and
   `gamma_single_prov_taint_le` (C24). `api_ts_is_in_tainted_scope` (shape none) appears only inside other statements,
   for example `ts_filter_assumes_active`.
@@ -320,7 +330,7 @@ beyond well-formedness.
 - [C61] `api_mt_is_tainted`: if the result is Untainted, for `names = []` or `ns` in `names`, every
   in-range bit of `z` with `b >= 0` agrees (over-approximation for the Untainted answer); no listed
   statement checks the Direct / Indirect answer against `gamma_multi_prov`.
-  `taint-verified/rocq/TaintState.v:1741-1748` `taint-verified/rocq/TaintApi.v:457-464` `taint-verified/rocq/Extract.v:144`
+  `taint-verified/rocq/TaintState.v:1741-1748` `taint-verified/rocq/TaintApi.v:458-465` `taint-verified/rocq/Extract.v:144`
 - [C62] `api_mt_taint_names_by_kind`: over-approximation of the provenance; when the result is `OTValue res` and `gamma_multi_prov` holds, a Direct
   bit of `z` puts `ns` in the direct names, an Indirect bit in the direct or indirect names. `MTTop`
   gives `OTTop`, about which nothing is stated.
@@ -351,7 +361,7 @@ beyond well-formedness.
   of `exp_zone`, a tainted call, or an assume not post-dominated by `cur_stmt`. That premise is where the
   caller ties branch divergence to the condition.
   `taint-verified/rocq/TaintDomain.v:154-155` `taint-verified/rocq/TaintDomain.v:172-180`
-  `taint-verified/rocq/TaintApi.v:467-475` `taint-verified/rocq/Extract.v:151-152`
+  `taint-verified/rocq/TaintApi.v:468-476` `taint-verified/rocq/Extract.v:151-152`
 - [C68] `api_ts_assign_aux`: over-approximation, strong (`lv_is_singleton = true`) and weak (`false`) soundness. Premises
   describe the new memories: bits outside `lv_data` unchanged, and bits of `lv_data` equal whenever
   `cd = false` and every bit of `lv_indirect`, `deps_data` and `deps_indirect` agrees before the write.
@@ -370,12 +380,12 @@ beyond well-formedness.
   `gamma_single_rel` on one swapped-argument instance.
   `taint-verified/rocq/TaintDomain.v:391-419` `taint-verified/rocq/TaintCompCertBridge.v:1452-1472`
   `taint-verified/rocq/NegativeWitnesses.v:146-149`
-  `taint-verified/rocq/Extract.v:158-159` `taint-verified/rocq/Extract.v:288`
+  `taint-verified/rocq/Extract.v:158-159` `taint-verified/rocq/Extract.v:297`
 - [C71] `api_ts_finalize_call`: well-formedness and over-approximation, `ts_finalize_call_sound`: if `post` relates the memories
   with flag `false`, and `cd = true` implies `pre` in a tainted scope, the result relates them with `cd`.
   `refute_buggy_taint_recursive_addr_taken_drops_copy` proves a failure on one recursive instance.
   `taint-verified/rocq/TaintDomain.v:439-449` `taint-verified/rocq/NegativeWitnesses.v:174-177`
-  `taint-verified/rocq/Extract.v:160-161` `taint-verified/rocq/Extract.v:290`
+  `taint-verified/rocq/Extract.v:160-161` `taint-verified/rocq/Extract.v:299`
 - [C72] `api_ts_rename_bases`: well-formedness and over-approximation, with premises: non-negative substitution
   pairs; the renamed memories copy each source into its destination; sources that are not destinations
   agree; other bases unchanged.
@@ -392,19 +402,26 @@ beyond well-formedness.
   bases equal the post-call memories.
   `taint-verified/rocq/TaintDomain.v:923-925` `taint-verified/rocq/TaintDomain.v:935-954` `taint-verified/rocq/Extract.v:166-167`
 - [C75] `api_mt_assign`, `api_mt_assume`, `api_mt_start_call`, `api_mt_finalize_call`: exact equation with
-  the pure form (`hc_eq`) only; no well-formedness and no relational statement.
+  the pure form (`hc_eq`) only; no well-formedness and no relational statement. The Frama-C-facing wrappers
+  `api_mt_assign_hc_opt` and `api_mt_assume_hc_opt` (`taint-verified/rocq/TaintApi.v:732-745`, extracted in
+  `taint-verified/rocq/Extract.v:470-471` in place of `api_mt_assign_hc` and `api_mt_assume_hc`) return `st`
+  on `None` and call `TaintCexp.mt_assign_hc`/`mt_assume_hc` on `Some`; their listed statements are exact
+  equations only (`*_none`, `*_some` and `*_eq`, equating them with `api_mt_assign`/`api_mt_assume` on `Some`
+  under `wf_taint_hc_hooks` and well-formed inputs), with no well-formedness conclusion and no relational
+  statement.
   `taint-verified/rocq/TaintCexp.v:558-604` `taint-verified/rocq/Extract.v:217-220`
+  `taint-verified/rocq/TaintApi.v:756-806` `taint-verified/rocq/Extract.v:259-264`
 - [C76] `api_mt_start_recursive_call`, `api_mt_finalize_recursive_call`: well-formedness and per-namespace
   over-approximation lifting C73 and C74; for an `MTTop` input the scope premise is `True`.
   `taint-verified/rocq/TaintDomain.v:1078-1094` `taint-verified/rocq/TaintDomain.v:1191-1266`
-  `taint-verified/rocq/TaintApi.v:519-581` `taint-verified/rocq/Extract.v:168-171`
+  `taint-verified/rocq/TaintApi.v:520-582` `taint-verified/rocq/Extract.v:168-171`
 - [C77] `api_mt_enter_scope` and `api_mt_enter_scope_hc`: shape none, no listed statement mentions `mt_enter_scope` or
   `mt_enter_scope_hc`; there is no `hc_eq` equation between them.
   `taint-verified/rocq/TaintDomain.v:1362-1375` `taint-verified/rocq/TaintCexp.v:273-290`
-  `taint-verified/rocq/Extract.v:483` `taint-verified/rocq/Extract.v:534`
+  `taint-verified/rocq/ExtractDiff.v:198` `taint-verified/rocq/Extract.v:461` `taint-verified/rocq/ExtractDiff.v:249`
 - [C78] `api_mt_leave_scope`: well-formedness and over-approximation; with `is_recursive = true` the identity, sound with no
   premise; with `false`, sound when every in-range bit of the removed variables agrees.
-  `taint-verified/rocq/TaintDomain.v:1381-1404` `taint-verified/rocq/TaintApi.v:506-509` `taint-verified/rocq/Extract.v:172-174`
+  `taint-verified/rocq/TaintDomain.v:1381-1404` `taint-verified/rocq/TaintApi.v:507-510` `taint-verified/rocq/Extract.v:172-174`
 - [C79] `api_ts_acsl_taint`: well-formedness and over-approximation, if the new memories equal the old ones outside
   `over_z` the result relates them (over-approximation; bits of `over_z` may change freely).
   `api_ts_acsl_untaint`: well-formedness only; no listed relational statement.
@@ -419,7 +436,7 @@ beyond well-formedness.
   memories, `cur_st` relates the current memories with `cd`, and each bit is unchanged or in `dst_zone`
   and equal when `cd = false`, the bits of `lhs_indirect` agree in the pre-state memories, and the bits of
   every `from_zones` element agree there. `api_mt_logic_assign`: exact equation with the pure form (`hc_eq`) only.
-  `taint-verified/rocq/TaintDomain.v:1648-1673` `taint-verified/rocq/TaintApi.v:488-503`
+  `taint-verified/rocq/TaintDomain.v:1648-1673` `taint-verified/rocq/TaintApi.v:489-504`
   `taint-verified/rocq/TaintCexp.v:710-714` `taint-verified/rocq/Extract.v:182-183` `taint-verified/rocq/Extract.v:225`
 - [C82] `api_ts_auto_taint_buf`, `api_mt_auto_taint_buf`: well-formedness and a covering statement, for a
   base `b >= 0` of known size `sz` every bit `0 <= p < sz` is in `ts_data` of the result (for the multi
@@ -433,7 +450,7 @@ beyond well-formedness.
   `api_ts_is_included_upstream`, `api_ts_start_call_upstream`, `api_ts_logic_assign_upstream`,
   `api_ts_auto_taint_buf_upstream`: shape none; their only listed statements are `refute_buggy_*`
   theorems, each on one concrete instance.
-  `taint-verified/rocq/Extract.v:493-498` `taint-verified/rocq/NegativeWitnesses.v:106-108`
+  `taint-verified/rocq/ExtractDiff.v:208-213` `taint-verified/rocq/NegativeWitnesses.v:106-108`
   `taint-verified/rocq/NegativeWitnesses.v:226-227` `taint-verified/rocq/NegativeWitnesses.v:247-250`
   `taint-verified/rocq/NegativeWitnesses.v:277-278` `taint-verified/rocq/NegativeWitnesses.v:296-299`
   `taint-verified/rocq/NegativeWitnesses.v:336-338` `taint-verified/rocq/NegativeWitnesses.v:354-356`
@@ -452,12 +469,12 @@ beyond well-formedness.
 - [C86] `api_ts_partition_merge_assign`: over-approximation, weak and strong, with premises: the merged state relates
   `m1 m2 cd`; `cd = true` implies a tainted call or an assume of the merged state not post-dominated by
   `cur`; and the description of the new memories of C68.
-  `taint-verified/rocq/TaintEngineHooks.v:427-475` `taint-verified/rocq/TaintApi.v:684-702`
+  `taint-verified/rocq/TaintEngineHooks.v:427-475` `taint-verified/rocq/TaintApi.v:685-703`
   `taint-verified/rocq/Extract.v:199-200`
 - [C87] `api_ts_slevel_postdom_fixed`: exact equation, it equals `ts_assign` on `ts_join st_f st_t` with the
   joined target zones and `lv_is_singleton = false`; plus one positive instance.
   `taint-verified/rocq/TaintEngineHooks.v:496-501` `taint-verified/rocq/NegativeWitnesses.v:411-414`
-  `taint-verified/rocq/Extract.v:202` `taint-verified/rocq/Extract.v:306`
+  `taint-verified/rocq/Extract.v:202` `taint-verified/rocq/Extract.v:315`
 - [C88] Shape none: `api_mk_taint_hc_hooks` (record constructor), `api_tz_to_list` (`None` on `TZTop`),
   `api_ss_elements`, `api_mt_all_assumes` (`[]` on `MTTop`), `api_mt_bindings`: no listed statement has
   them as subject; `ss_elements` appears in `partitions_must_merge_if_scope_closed`.
@@ -480,7 +497,7 @@ beyond well-formedness.
   `api_mt_leave_scope_hc`, `api_mt_acsl_taint_hc`, `api_mt_acsl_untaint_hc`, `api_mt_logic_assign_hc` and
   `api_mt_auto_taint_buf_hc`.
   `taint-verified/rocq/Extract.v:128-129` `taint-verified/rocq/Extract.v:135` `taint-verified/rocq/Extract.v:138-139`
-  `taint-verified/rocq/Extract.v:141` `taint-verified/rocq/Extract.v:217-227` `taint-verified/rocq/TaintApi.v:705-712`
+  `taint-verified/rocq/Extract.v:141` `taint-verified/rocq/Extract.v:217-227` `taint-verified/rocq/TaintApi.v:706-713`
 - [C92] `api_mt_widen_hc`, `api_mt_is_tainted_hc`, `api_mt_assume_interference_hc`: shape none, no listed statement
   mentions them. `api_mt_assign_interference_hc`: exact equation with the pure flags computed on
   `ns_private` after filtering assumes, under the premise `tz_is_bottom pub_z = false`; nothing is stated
@@ -488,8 +505,12 @@ beyond well-formedness.
   `taint-verified/rocq/TaintApi.v:346` `taint-verified/rocq/TaintApi.v:354` `taint-verified/rocq/TaintCexp.v:789-816`
   `taint-verified/rocq/Extract.v:228`
 - [C93] `api_mt_logic_assign_deps_hc`: well-formedness only (`LDAddress` items are skipped).
-  `api_join_auto_target`: associativity only. `api_mt_apply_auto_taint_hc`: well-formedness only;
-  `AutoTop` taints `tz_top` directly in the namespace.
+  `api_mt_logic_assign_deps_hc_opt` (`taint-verified/rocq/TaintApi.v:747-754`, extracted in
+  `taint-verified/rocq/Extract.v:472` in place of `api_mt_logic_assign_deps_hc`) returns `st` on `None` and
+  delegates to `TaintCexp.mt_logic_assign_deps_hc` on `Some`: exact equations `*_none` / `*_some` and
+  `wf_multi` preservation `*_wf` only (`taint-verified/rocq/TaintApi.v:808-838`,
+  `taint-verified/rocq/Extract.v:265-267`). `api_join_auto_target`: associativity only.
+  `api_mt_apply_auto_taint_hc`: well-formedness only; `AutoTop` taints `tz_top` directly in the namespace.
   `taint-verified/rocq/TaintCexp.v:838-880` `taint-verified/rocq/TaintCexp.v:921-938` `taint-verified/rocq/Extract.v:229-231`
 - [C94] `api_eval_taint_pred_hc`: shape none for the evaluator as a whole, no listed statement for the predicate evaluator as a whole.
   `eval_taint_leaf_sound` is an over-approximation for one positive leaf evaluating to `TFalse`, for a bit of `over_z` and a
@@ -498,14 +519,14 @@ beyond well-formedness.
   `TPAnd` / `TPOr` / `TPNot`.
   `taint-verified/rocq/TaintCexp.v:1004-1024` `taint-verified/rocq/TaintCexp.v:1050-1061` `taint-verified/rocq/Extract.v:232`
 - [C95] `api_reduce_taint_pred_hc`: well-formedness only.
-  `taint-verified/rocq/TaintCexp.v:1114-1116` `taint-verified/rocq/TaintApi.v:715-717` `taint-verified/rocq/Extract.v:233`
+  `taint-verified/rocq/TaintCexp.v:1114-1116` `taint-verified/rocq/TaintApi.v:716-718` `taint-verified/rocq/Extract.v:233`
 
 ## 5. Fidelity to upstream
 
 - [C96] The stage records eight defects, named on its `WITNESS` lines: the recursive unscope, Mem_exec
   ACSL taint, `is_included`, `start_call` callee, two `logic_assign` defects, auto-taint first byte, and
   slevel one-sided branch defects. Each `refute_buggy_*` theorem is paired with a `fixed_*` theorem.
-  `taint-verified/rocq/NegativeWitnesses.v:5-12` `taint-verified/rocq/Extract.v:286-306`
+  `taint-verified/rocq/NegativeWitnesses.v:5-12` `taint-verified/rocq/Extract.v:295-315`
 - [C97] Recursive unscope: `mt_leave_scope_upstream` is `mt_remove_bases vars st`, a transcription of upstream
   `leave_scope`, which removes the variables' bases with no recursion test. Its refutation is a relational
   failure on one instance. Two further refutations target exported operations, not `_upstream` models:
@@ -613,14 +634,19 @@ beyond well-formedness.
   `ss_empty` and `false`, whereas the upstream multi `join` keeps a one-sided entry unchanged.
   `taint-verified/rocq/TaintState.v:1181-1192` `upstream:plugins/eva/src/domains/taint_domain.ml:289-297`
 - [C116] Candidate: `ts_assign` and `ts_assume` always filter assumes at a given statement, whereas upstream
-  `assign` and `assume` return the state unchanged when `Position.stmt pos` is `None`.
+  `assign` and `assume` return the state unchanged when `Position.stmt pos` is `None`; at the Frama-C-facing
+  multi-state boundary, `api_mt_assign_hc_opt` and `api_mt_assume_hc_opt` handle the `None` case by returning
+  `st` unchanged.
   `taint-verified/rocq/TaintDomain.v:142-152` `taint-verified/rocq/TaintDomain.v:230-233`
-  `upstream:plugins/eva/src/domains/taint_domain.ml:451-463`
+  `taint-verified/rocq/TaintApi.v:725-745` `upstream:plugins/eva/src/domains/taint_domain.ml:451-463`
 - [C117] Candidate: upstream `logic_assign_per_taint` returns the state unchanged when the pre-state taint
   is empty and for `Frees` / `Allocates` clauses, and skips `Address` dependencies. `ts_logic_assign` takes
   no clause kind and has no empty-taint test: with an empty `pre_st` and `cur_st` in a tainted scope it
-  still joins `dst_zone` into `ts_control`. Its comment lists the scope case as part of the fix of #45.
-  `taint-verified/rocq/TaintDomain.v:1477-1499` `upstream:plugins/eva/src/domains/taint_domain.ml:708-723`
+  still joins `dst_zone` into `ts_control`. Its comment lists the scope case as part of the fix of #45. At
+  the Frama-C-facing multi-state boundary, `api_mt_logic_assign_deps_hc_opt` returns `st` unchanged on `None`
+  (a non-`assigns` clause).
+  `taint-verified/rocq/TaintDomain.v:1477-1499` `taint-verified/rocq/TaintApi.v:725-728`
+  `taint-verified/rocq/TaintApi.v:747-754` `upstream:plugins/eva/src/domains/taint_domain.ml:708-723`
 - [C118] Candidate: upstream auto-taint picks targets by function name, counts `%` in a `scanf` format, and
   taints the result of `getchar` / `getc`; the Rocq takes the target (`AutoNone`, `AutoTop`,
   `AutoBases`) from the caller. Upstream `dont_taint_singleton` removes singleton-valued lvalues from the
@@ -653,8 +679,10 @@ beyond well-formedness.
 - [C123] Extraction: `Extract Inductive` maps `positive`, `Z` and `N` to `Zarith_shim.z`, `nat` to OCaml
   `int` and `comparison` to `int`; 72 `Extract Inlined Constant` directives send Z, Pos and N arithmetic
   to `Zarith_shim` and `Init.Nat.add` to OCaml `(+)`; there is no `Extract Constant`, and `ExtrOcamlBasic`
-  is imported. Rocq `nat` values therefore become bounded OCaml `int` values.
-  `taint-verified/rocq/Extract.v:2` `taint-verified/rocq/Extract.v:311-331` `taint-verified/rocq/Extract.v:333-404`
+  is imported. `ExtractDiff.v` repeats the same directives verbatim. Rocq `nat` values therefore become
+  bounded OCaml `int` values.
+  `taint-verified/rocq/Extract.v:2` `taint-verified/rocq/Extract.v:320-340` `taint-verified/rocq/Extract.v:342-413`
+  `taint-verified/rocq/ExtractDiff.v:22-42` `taint-verified/rocq/ExtractDiff.v:44-115`
 - [C124] The Clight bridge covers two terminating big-step executions (`exec_stmt` with an outcome);
   diverging executions are outside it. It also requires the two memories to have the same permissions and
   maps bits to bytes by `p / 8`; it imports the x86_64 `Archi`.
@@ -666,14 +694,15 @@ beyond well-formedness.
   `Sskip`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse`, `Sloop`, internal function calls and `Scall`, and
   two examples. I read the statements of the first ones and of `bridge_ni_sskip`, `bridge_ni_sset`,
   `bridge_ni_sassign_strong` and the two `Scall` theorems only.
-  `taint-verified/rocq/Extract.v:260-284` `taint-verified/rocq/TaintCompCertBridge.v:273-340`
+  `taint-verified/rocq/Extract.v:269-293` `taint-verified/rocq/TaintCompCertBridge.v:273-340`
   `taint-verified/rocq/TaintCompCertBridge.v:827-905` `taint-verified/rocq/TaintCompCertBridge.v:1403-1472`
 - [C126] Absent relational statements a reader might expect: none for `mt_assign`, `mt_assume`,
   `mt_start_call`, `mt_finalize_call`, `mt_enter_scope`, `mt_acsl_taint`, `mt_acsl_untaint`,
-  `mt_logic_assign`, `mt_widen`, `mt_narrow`, `mt_filter`, `ts_assign`, `ts_assign_loc`, `ts_acsl_untaint`,
+  `mt_logic_assign`, `api_mt_assign_hc_opt`, `api_mt_assume_hc_opt`, `api_mt_logic_assign_deps_hc_opt`,
+  `mt_widen`, `mt_narrow`, `mt_filter`, `ts_assign`, `ts_assign_loc`, `ts_acsl_untaint`,
   for the result of `ts_start_call`, and for `eval_taint_pred_hc` beyond one leaf (C60, C69, C70, C75, C77,
-  C79 to C81, C94).
-  `taint-verified/rocq/Extract.v:12-306`
+  C79 to C81, C93, C94).
+  `taint-verified/rocq/Extract.v:12-315`
 - [C127] Absent precision statements: none says that a join is least, that `tz_diff` removes the bits of
   `z2`, that `tz_narrow` is below its arguments, that `tz_intersects` true implies a common bit, or that
   widening stabilises.

@@ -35,14 +35,23 @@ not be read from a file is not written.
 - [C5] `branch_bit p1 p2` is `Z.log2 (Z.lxor p1 p2)`, the index of the highest differing bit; upstream
   `branching_bit` returns the mask of that bit, computed by or-ing right shifts of `p0 lxor p1` and taking
   `(succ v) lsr 1`. `hptmap-verified/rocq/HptKeyBits.v:115-116` `upstream:src/lib/utils/hptmap.ml:43-57`
-- [C6] The map operations exported by the `Extraction` command and named after upstream `Hptmap`
-  functions are `pt_empty`, `pt_is_empty`, `pt_singleton`, `pt_is_singleton`, `pt_find`, `pt_mem`,
-  `pt_add`, `pt_remove`, `pt_replace`, `pt_min_binding`, `pt_max_binding`, `pt_filter`, `pt_filter_map`,
-  `pt_map`, `pt_fold`, `pt_fold_rev`, `pt_cardinal`, `pt_generic_merge`, `pt_merge`, `pt_join`,
-  `pt_generic_join`, `pt_inter`, `pt_inter_with_shape`, `pt_diff_with_shape`, `pt_partition_with_shape`,
-  `pt_replace_key`, `pt_binary_predicate`, `pt_equal`, `pt_compare` and `pt_comp_prefixes`; those that
-  allocate nodes also have an `_hc` variant (`generic_merge` is an internal upstream function, not in
-  the signature). `hptmap-verified/rocq/Extract.v:287-381` `upstream:src/lib/utils/hptmap_sig.ml:38-206`
+- [C6] `Extract.v` extracts `hptmap_core_rocq.ml` from 32 Frama-C-called identifiers (`encode_key`,
+  `pt_is_empty`, `pt_singleton_hc`, `pt_is_singleton`, `pt_find`, `pt_mem`, `pt_add_hc`, `pt_remove_hc`,
+  `pt_replace_hc`, `pt_min_binding`, `pt_filter_hc`, `pt_filter_map_hc`, `pt_map`, `pt_map_hc`,
+  `pt_mapi`, `pt_fold`, `pt_cardinal`, `pt_of_list_hc`, `pt_merge_hc`, `pt_join_hc`,
+  `pt_generic_join_hc`, `pt_inter_hc`, `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`,
+  `pt_partition_with_shape_hc`, `pt_replace_key_hc`, `decide_fast_inclusion`,
+  `decide_fast_intersection`, `pt_binary_predicate`, `pt_compare`, `pt_comp_prefixes` and
+  `pt_prefix_match`); `ExtractDiff.v` extracts `hptmap_diff_rocq.ml` for the differential harness under
+  the same directives from 96 identifiers, adding the pure variants (`pt_empty`, `pt_singleton`,
+  `pt_add`, `pt_remove`, `pt_replace`, `pt_max_binding`, `pt_filter`, `pt_filter_map`, `pt_mapi_hc`,
+  `pt_fold_rev`, `pt_to_list`, `pt_of_list`, `pt_generic_merge(_hc)`, `pt_merge`, `pt_join`,
+  `pt_generic_join`, `pt_inter`, `pt_diff(_hc)`, `pt_inter_with_shape`, `pt_diff_with_shape`,
+  `pt_partition_with_shape`, `pt_widen(_hc)`, `pt_replace_key`, `pt_is_included`, `pt_equal`,
+  `pt_intersects`), `decode_key`, the set operations `ps_*`, and the four `*_buggy` defect models
+  (`generic_merge` is an internal upstream function, not in the signature).
+  `hptmap-verified/rocq/Extract.v:293-325` `hptmap-verified/rocq/ExtractDiff.v:158-254`
+  `upstream:src/lib/utils/hptmap_sig.ml:38-206`
   `upstream:src/lib/utils/hptmap_sig.ml:210-375` `upstream:src/lib/utils/hptmap.ml:1038`
 - [C7] The set operations `ps_*` model upstream `Hptset.Make`: `pset` is `ptree unit` and every `ps_*`
   operation is defined from a `pt_*` operation, as upstream `Hptset` instantiates `Hptmap.Make` with
@@ -61,10 +70,12 @@ not be read from a file is not written.
   tag with a compositional boolean in every non-empty node.
   `hptmap-verified/rocq/HptCombine.v:699-709` `hptmap-verified/rocq/HptCombine.v:747-757`
   `upstream:src/lib/utils/hptmap.ml:80-96` `upstream:src/lib/utils/hptmap.ml:345-412`
-- [C11] The export list contains no identifier named after upstream `iter`, `for_all`, `exists`,
+- [C11] `Extract.v` contains no identifier named after upstream `iter`, `for_all`, `exists`,
   `find_check_missing`, `find_key`, `to_seq`, `cached_fold`, `fold2_join_heterogeneous`,
   `symmetric_binary_predicate`, `on_singleton`, `cached_map`, `endo_map`, `pretty_prefix`,
-  `find_prefix` or `clear_caches`. `hptmap-verified/rocq/Extract.v:287-381`
+  `find_prefix` or `clear_caches`; `ExtractDiff.v` likewise omits all of them except
+  `pt_pretty_prefix_match_buggy`, which models only the match test inside `pretty_prefix`.
+  `hptmap-verified/rocq/Extract.v:293-325` `hptmap-verified/rocq/ExtractDiff.v:158-254`
   `upstream:src/lib/utils/hptmap_sig.ml:61-206` `upstream:src/lib/utils/hptmap_sig.ml:259-375`
   `upstream:src/lib/utils/hptmap.ml:979-995`
 - [C12] Rocq generalises the value types: `pt_mapi`, `pt_map` and `pt_filter_map` map `ptree A` to
@@ -138,13 +149,14 @@ not be read from a file is not written.
   `hptmap-verified/rocq/Extract.v:28-34` `hptmap-verified/rocq/Extract.v:40-41`
   `hptmap-verified/rocq/Extract.v:51-52`
 - [C31] Preservation is also stated, as a conjunct of the lookup statement, for `pt_generic_merge_hc`,
-  `pt_merge_hc`, `pt_join_hc`, `pt_inter_hc`, `pt_diff_hc`, `pt_widen_hc`, `pt_inter_with_shape` and
-  `pt_diff_with_shape`, and separately for `pt_join`, `pt_inter` and `pt_diff`.
+  `pt_merge_hc`, `pt_join_hc`, `pt_generic_join_hc`, `pt_inter_hc`, `pt_diff_hc`, `pt_widen_hc`,
+  `pt_inter_with_shape` and `pt_diff_with_shape`, and separately for `pt_join`, `pt_inter` and `pt_diff`.
   `hptmap-verified/rocq/HptCombine.v:315-316` `hptmap-verified/rocq/HptCombine.v:725-726`
-  `hptmap-verified/rocq/HptCombine.v:773-774` `hptmap-verified/rocq/HptCombine.v:895-896`
-  `hptmap-verified/rocq/HptCombine.v:988-989` `hptmap-verified/rocq/HptPredicates.v:33-34`
-  `hptmap-verified/rocq/HptCombine.v:1077-1079` `hptmap-verified/rocq/HptCombine.v:1100-1102`
-  `hptmap-verified/rocq/Extract.v:58` `hptmap-verified/rocq/Extract.v:61` `hptmap-verified/rocq/Extract.v:64`
+  `hptmap-verified/rocq/HptCombine.v:773-774` `hptmap-verified/rocq/HptCombine.v:873-874`
+  `hptmap-verified/rocq/HptCombine.v:921-922` `hptmap-verified/rocq/HptCombine.v:1014-1015`
+  `hptmap-verified/rocq/HptPredicates.v:33-34`
+  `hptmap-verified/rocq/HptCombine.v:1103-1105` `hptmap-verified/rocq/HptCombine.v:1126-1128`
+  `hptmap-verified/rocq/Extract.v:58` `hptmap-verified/rocq/Extract.v:62` `hptmap-verified/rocq/Extract.v:65`
 - [C32] For sets, preservation is stated for `ps_empty`, `ps_singleton`, `ps_add`, `ps_remove`,
   `ps_filter`, `ps_of_list`, `ps_union`, `ps_inter` and `ps_diff` (non-`_hc` forms only).
   `hptmap-verified/rocq/HptSet.v:127-145` `hptmap-verified/rocq/HptSet.v:184-187`
@@ -177,7 +189,7 @@ of `Extract.v`; nothing was built for this digest.
 - [C36] `encode_key`, `decode_key`: no audited statement (no `HptKeyBits` name is listed); the unaudited
   lemmas `encode_key_nonneg`, `decode_encode_key`, `encode_decode_key` (for `0 <= u`) and
   `encode_key_inj` relate them. `hptmap-verified/rocq/HptKeyBits.v:22-79`
-  `hptmap-verified/rocq/Extract.v:14-143`
+  `hptmap-verified/rocq/Extract.v:14-146`
 - [C37] `pt_empty`, `pt_singleton`: `wf_pt_empty`, `pt_find_empty`, `wf_pt_singleton` and
   `pt_find_singleton`, exact equations, no premise; `pt_singleton_hc` has no statement.
   `hptmap-verified/rocq/HptTreeOps.v:323-334` `hptmap-verified/rocq/HptTree.v:71-73`
@@ -245,94 +257,104 @@ of `Extract.v`; nothing was built for this digest.
   the bindings, `Some (decide k v1 v2)` on shared keys), premises `fast_eq` and `val_fast_eq` soundness
   and `forall k v, decide k v v = v`. `hptmap-verified/rocq/HptCombine.v:766-781`
   `hptmap-verified/rocq/HptCombine.v:817-843` `hptmap-verified/rocq/Extract.v:57-59`
-- [C53] `pt_generic_join`, `pt_generic_join_hc`: no audited statement; they are defined as
-  `pt_merge_hc` with `HEA_Traversing` actions, so `pt_merge_hc_spec` applies only after unfolding.
-  `hptmap-verified/rocq/HptCombine.v:849-865`
+- [C53] `pt_generic_join_hc`: `pt_generic_join_hc_spec`, well-formedness and exact equation
+  `pt_find k (pt_generic_join_hc ... t1 t2) = match pt_find k t1, pt_find k t2 with None, None => None | o1, o2 => decide k o1 o2 end`,
+  premises `intern = id`, `fast_eq` soundness and
+  `idempotent = true -> forall k v, decide k (Some v) (Some v) = Some v`. `pt_generic_join` (non-`_hc`)
+  has no statement naming it and is defined as `pt_generic_join_hc (fun x => x)`.
+  `hptmap-verified/rocq/HptCombine.v:849-879` `hptmap-verified/rocq/Extract.v:60`
 - [C54] `pt_inter`, `pt_inter_hc`: `pt_inter_hc_spec`, `wf_pt_inter`, `pt_find_inter`, exact equation
   (`decide k v1 v2` when both are bound, `None` otherwise), premises `fast_eq` and `val_fast_eq` soundness
-  and `forall k v, decide k v v = Some v`. `hptmap-verified/rocq/HptCombine.v:888-901`
-  `hptmap-verified/rocq/HptCombine.v:937-961` `hptmap-verified/rocq/Extract.v:60-62`
+  and `forall k v, decide k v v = Some v`. `hptmap-verified/rocq/HptCombine.v:914-927`
+  `hptmap-verified/rocq/HptCombine.v:963-987` `hptmap-verified/rocq/Extract.v:61-63`
 - [C55] `pt_diff`, `pt_diff_hc`: `pt_diff_hc_spec`, `wf_pt_diff`, `pt_find_diff`, exact equation
   (`None` where `t2` binds `k`, else `pt_find k t1`), premise `fast_eq` soundness only.
-  `hptmap-verified/rocq/HptCombine.v:984-994` `hptmap-verified/rocq/HptCombine.v:1023-1037`
-  `hptmap-verified/rocq/Extract.v:63-65`
+  `hptmap-verified/rocq/HptCombine.v:1010-1020` `hptmap-verified/rocq/HptCombine.v:1049-1063`
+  `hptmap-verified/rocq/Extract.v:64-66`
 - [C56] `pt_inter_with_shape`, `pt_diff_with_shape`: `pt_inter_with_shape_spec` /
   `pt_diff_with_shape_spec`, well-formedness and exact equation, no premise beyond `wf` of both inputs;
   `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`, `pt_partition_with_shape` and
   `pt_partition_with_shape_hc` have no statement.
-  `hptmap-verified/rocq/HptCombine.v:1077-1081` `hptmap-verified/rocq/HptCombine.v:1100-1104`
-  `hptmap-verified/rocq/HptCombine.v:1045-1075` `hptmap-verified/rocq/Extract.v:66-67`
+  `hptmap-verified/rocq/HptCombine.v:1103-1107` `hptmap-verified/rocq/HptCombine.v:1126-1130`
+  `hptmap-verified/rocq/HptCombine.v:1071-1101` `hptmap-verified/rocq/Extract.v:67-68`
 - [C57] `pt_widen_hc`: `pt_widen_hc_spec`, well-formedness and a lookup statement that is exact on keys
   bound on one side only and a disjunction on shared keys (`Some (widen_val k v1 v2)`, or `v1 = v2` and
   `Some v1`), premises `fast_eq` and `val_fast_eq` soundness, no idempotence premise.
-  `hptmap-verified/rocq/HptPredicates.v:27-43` `hptmap-verified/rocq/Extract.v:68`
+  `hptmap-verified/rocq/HptPredicates.v:27-43` `hptmap-verified/rocq/Extract.v:69`
 - [C58] `pt_widen`: no lookup statement names it; `pt_widen_upper_l` / `pt_widen_upper_r` state that
   `t1` (resp. `t2`) is included in `pt_widen ... t1 t2`, premises `fast_eq` and `val_fast_eq` soundness,
   `val_le` reflexive and `val_le v1 (widen_val k v1 v2)` (resp. `v2`), and `wf_ptree` of both inputs.
   `hptmap-verified/rocq/HptLattice.v:419-454`
-  `hptmap-verified/rocq/Extract.v:93-94`
+  `hptmap-verified/rocq/Extract.v:94-95`
 - [C59] `pt_replace_key`, `pt_replace_key_hc`: `wf_pt_replace_key(_hc)`, well-formedness only; no
   statement gives the lookups of the result, and the statements have no premise on `shape` or `t`.
-  `hptmap-verified/rocq/HptPredicates.v:514-534` `hptmap-verified/rocq/Extract.v:69-70`
+  `hptmap-verified/rocq/HptPredicates.v:514-534` `hptmap-verified/rocq/Extract.v:70-71`
 - [C60] `pt_binary_predicate`: `pt_binary_predicate_spec`, `pt_binary_predicate t1 t2 = true <-> pred_point_spec ...`,
   under premises that `decide_left` / `decide_right` characterise the universal or existential predicate
   on every well-formed tree and that `FD_True` / `FD_False` from `decide_fast` imply / refute it.
   `hptmap-verified/rocq/HptPredicates.v:735-754` `hptmap-verified/rocq/HptPredicates.v:556-579`
-  `hptmap-verified/rocq/Extract.v:71`
+  `hptmap-verified/rocq/Extract.v:72`
 - [C61] `pt_is_included`: `pt_is_included_iff`, result `true` iff every binding `k |-> v1` of `t1` has a
   binding `k |-> v2` in `t2` with `val_le v1 v2 = true`, premises `fast_eq` / `val_fast_eq` soundness and
   `val_le` reflexive; the order laws `pt_is_included_refl`, `_antisym`, `_trans`, `_empty` are also
-  listed. `hptmap-verified/rocq/HptPredicates.v:1013-1023` `hptmap-verified/rocq/HptLattice.v:15-90`
-  `hptmap-verified/rocq/Extract.v:72` `hptmap-verified/rocq/Extract.v:75-78`
+  listed; its exported helper `decide_fast_inclusion` has no standalone statement and is unfolded inside
+  `pt_is_included_iff`. `hptmap-verified/rocq/HptPredicates.v:1013-1023`
+  `hptmap-verified/rocq/HptPredicates.v:993-999` `hptmap-verified/rocq/HptLattice.v:15-90`
+  `hptmap-verified/rocq/Extract.v:73` `hptmap-verified/rocq/Extract.v:76-79`
 - [C62] `pt_equal`: `pt_equal_iff`, result `true` iff `t1 = t2` (Rocq equality), premises `fast_eq` and
   `val_fast_eq` soundness and `val_eq v1 v2 = true <-> v1 = v2`; `pt_intersects`: `pt_intersects_iff`, result `true` iff some key is
-  bound in both trees, premise `fast_eq` soundness. `hptmap-verified/rocq/HptPredicates.v:1065-1073`
-  `hptmap-verified/rocq/HptPredicates.v:1122-1127` `hptmap-verified/rocq/Extract.v:73-74`
+  bound in both trees, premise `fast_eq` soundness (its exported helper `decide_fast_intersection` has no
+  standalone statement and is unfolded inside `pt_intersects_iff`). `hptmap-verified/rocq/HptPredicates.v:1065-1073`
+  `hptmap-verified/rocq/HptPredicates.v:1105-1127` `hptmap-verified/rocq/Extract.v:74-75`
 - [C63] `pt_compare`: `pt_compare_eq_iff`, `pt_compare_antisym`, `pt_compare_trans`, order laws only
   (`Eq` iff equal trees, antisymmetry, transitivity of `Lt`), premises `fast_eq` soundness and
   properties of `val_cmp`; no statement relates
   the order to lookups or to upstream `compare`. `hptmap-verified/rocq/HptLattice.v:556-621`
-  `hptmap-verified/rocq/Extract.v:98-100`
+  `hptmap-verified/rocq/Extract.v:99-101`
 - [C64] Lattice laws listed for `pt_join` (`_comm`, `_assoc`, `_idem`, `_empty_l`, `_empty_r`,
   `_upper_l`, `_upper_r`, `_lub`), `pt_inter` (`_comm`, `_assoc`, `_idem`, `_lower_l`, `_lower_r`, `_glb`)
   and `pt_diff` (`_self_empty`, `_disjoint`, `_included`) are Rocq equalities or inclusions derived from
   the lookup equations, each with extra premises on `decide` or `val_le`.
   `hptmap-verified/rocq/HptLattice.v:99-415` `hptmap-verified/rocq/HptLattice.v:471-506`
-  `hptmap-verified/rocq/Extract.v:79-92` `hptmap-verified/rocq/Extract.v:95-97`
+  `hptmap-verified/rocq/Extract.v:80-93` `hptmap-verified/rocq/Extract.v:96-98`
 - [C65] `ps_empty`, `ps_singleton`, `ps_add`, `ps_remove`, `ps_filter`: `wf_ps_*` and `ps_mem_*`, exact
   boolean equations (`ps_mem_add` is `orb (k' =? k) (ps_mem k' s)`, `ps_mem_remove` is
   `andb (negb (k' =? k)) (ps_mem k' s)`); premise `wf_pset s` for add, remove and filter.
-  `hptmap-verified/rocq/HptSet.v:127-182` `hptmap-verified/rocq/Extract.v:102-112`
+  `hptmap-verified/rocq/HptSet.v:127-182` `hptmap-verified/rocq/Extract.v:103-113`
 - [C66] `ps_union`, `ps_inter`, `ps_diff`: `wf_ps_*` and `ps_mem_*` (`orb`, `andb`, `andb .. (negb ..)`),
   premise `fast_eq` soundness; `ps_union` and `ps_inter` also have `_comm`, `_assoc`, `_idem`.
   `hptmap-verified/rocq/HptSet.v:184-246` `hptmap-verified/rocq/HptSet.v:304-358`
-  `hptmap-verified/rocq/Extract.v:113-118` `hptmap-verified/rocq/Extract.v:123-128`
+  `hptmap-verified/rocq/Extract.v:114-119` `hptmap-verified/rocq/Extract.v:124-129`
 - [C67] `ps_subset`, `ps_intersects`, `ps_equal`: `ps_subset_iff` (inclusion of members),
   `ps_intersects_iff` (a common member), `ps_equal_iff` (`s1 = s2`), plus `ps_subset_refl`, `_antisym`,
   `_trans`; each has the premises `fast_eq` soundness and `wf_pset` of its inputs.
   `hptmap-verified/rocq/HptSet.v:248-287` `hptmap-verified/rocq/HptSet.v:360-386`
-  `hptmap-verified/rocq/Extract.v:119-121` `hptmap-verified/rocq/Extract.v:129-131`
+  `hptmap-verified/rocq/Extract.v:120-122` `hptmap-verified/rocq/Extract.v:130-132`
 - [C68] `ps_elements`: `ps_elements_In_iff`, membership only, premise `wf_pset s`; no statement gives
   the order of the list. `ps_of_list`: `wf_ps_of_list`, well-formedness only; no statement gives its
   members. `hptmap-verified/rocq/HptSet.v:289-291` `hptmap-verified/rocq/HptSet.v:142`
-  `hptmap-verified/rocq/Extract.v:107` `hptmap-verified/rocq/Extract.v:122`
+  `hptmap-verified/rocq/Extract.v:108` `hptmap-verified/rocq/Extract.v:123`
 - [C69] `ps_mem`: defined as `pt_mem`; the audited `wf_pset_canonical` states that two well-formed sets
   with the same `ps_mem` are equal. `hptmap-verified/rocq/HptSet.v:26` `hptmap-verified/rocq/HptSet.v:114-117`
-  `hptmap-verified/rocq/Extract.v:101`
+  `hptmap-verified/rocq/Extract.v:102`
 - [C70] Set operations with no statement: `ps_is_empty`, `ps_is_singleton`, `ps_compare`, `ps_cardinal`,
   `ps_min_elt`, `ps_max_elt`, `ps_fold`, `ps_fold_rev`, and every `ps_*_hc` variant (`ps_singleton_hc`,
   `ps_add_hc`, `ps_remove_hc`, `ps_union_hc`, `ps_inter_hc`, `ps_diff_hc`, `ps_filter_hc`, `ps_of_list_hc`).
   `hptmap-verified/rocq/HptSet.v:16-24` `hptmap-verified/rocq/HptSet.v:62-98`
-  `hptmap-verified/rocq/Extract.v:101-131`
-- [C71] `pt_comp_prefixes`, `pt_prefix_match`: only `fixed_hptmap_prefix_match_satisfies_spec` (closed
-  computation on two singletons with key 1) and `companion_hptmap_pretty_prefix_values` (for two
-  singletons with the same key `k`, `pt_prefix_match k` of their prefix is `true`); no general statement.
-  `hptmap-verified/rocq/NegativeWitnesses.v:251-265` `hptmap-verified/rocq/Extract.v:142-143`
+  `hptmap-verified/rocq/Extract.v:102-132`
+- [C71] `pt_comp_prefixes`, `pt_prefix_match`: `pt_comp_prefixes_match_iff` (exact boolean equation
+  `pt_prefix_match k (pt_comp_prefixes t1 t2) = (pt_prefix_match k (pt_root_prefix t1) && pt_prefix_match k (pt_root_prefix t2))`
+  for any well-formed `t1`, `t2` and key `k`) and `pt_comp_prefixes_self` (`pt_comp_prefixes t t = pt_root_prefix t`
+  under `wf_ptree t`), together with `fixed_hptmap_prefix_match_satisfies_spec` (closed computation on two
+  singletons with key 1) and `companion_hptmap_pretty_prefix_values` (for two singletons with the same key `k`,
+  `pt_prefix_match k` of their prefix is `true`).
+  `hptmap-verified/rocq/NegativeWitnesses.v:251-277` `hptmap-verified/rocq/NegativeWitnesses.v:324-326`
+  `hptmap-verified/rocq/Extract.v:143-146`
 - [C72] `pt_replace_buggy`, `pt_replace_key_buggy`, `pt_initial_values_buggy`,
   `pt_pretty_prefix_match_buggy`: only the `refute_buggy_*` theorems, statements about the stage's own
   models on fixed inputs (computed values, and for HPT-01 also `~ wf_ptree`). `hptmap-verified/rocq/NegativeWitnesses.v:75-85`
   `hptmap-verified/rocq/NegativeWitnesses.v:149-154` `hptmap-verified/rocq/NegativeWitnesses.v:186-190`
-  `hptmap-verified/rocq/NegativeWitnesses.v:245-249` `hptmap-verified/rocq/Extract.v:132-141`
+  `hptmap-verified/rocq/NegativeWitnesses.v:245-249` `hptmap-verified/rocq/Extract.v:133-142`
 - [C73] Every `_hc` statement carries the premise `forall x, intern x = x`, so it says nothing about an
   `intern` that returns a different tree. `hptmap-verified/rocq/HptTree.v:726-727`
   `hptmap-verified/rocq/HptTreeOps.v:217-220` `hptmap-verified/rocq/HptCombine.v:299-301`
@@ -344,7 +366,7 @@ of `Extract.v`; nothing was built for this digest.
 - [C75] Premises that restrict the combining functions: `decide k v v = v` for `pt_join`,
   `decide k v v = Some v` for `pt_inter`, `val_le` reflexive for inclusion, `val_eq` and `val_cmp`
   reflecting Rocq equality for `pt_equal` and `pt_compare`.
-  `hptmap-verified/rocq/HptCombine.v:772` `hptmap-verified/rocq/HptCombine.v:894`
+  `hptmap-verified/rocq/HptCombine.v:772` `hptmap-verified/rocq/HptCombine.v:920`
   `hptmap-verified/rocq/HptPredicates.v:1019` `hptmap-verified/rocq/HptPredicates.v:1071`
   `hptmap-verified/rocq/HptLattice.v:560`
 - [C76] The lattice laws add premises that restrict `decide`: commutativity and associativity for
@@ -420,7 +442,7 @@ of `Extract.v`; nothing was built for this digest.
   whenever `fast_eq a b` holds and the first value whenever `val_fast_eq v1 v2` holds, where upstream
   `join` / `inter` take these shortcuts only under `~idempotent:true` and otherwise call `decide` on every
   shared key; the statements exclude the difference by requiring an idempotent `decide`.
-  `hptmap-verified/rocq/HptCombine.v:747-757` `hptmap-verified/rocq/HptCombine.v:869-879`
+  `hptmap-verified/rocq/HptCombine.v:747-757` `hptmap-verified/rocq/HptCombine.v:895-905`
   `upstream:src/lib/utils/hptmap.ml:1101` `upstream:src/lib/utils/hptmap.ml:1129`
   `upstream:src/lib/utils/hptmap.ml:1208-1228`
 - [C92] Candidate: `pt_generic_join` takes `decide : Z -> option V -> option V -> option V` and applies a
@@ -431,13 +453,13 @@ of `Extract.v`; nothing was built for this digest.
 - [C93] `pt_diff` has no counterpart in the `Hptmap` signatures; the set operation it serves,
   `Hptset.diff`, is upstream `merge` with `Neutral` / `Absorbing` and `~idempotent:false`, whereas
   `pt_diff_hc` returns `Empty` whenever `fast_eq a b` holds.
-  `hptmap-verified/rocq/HptCombine.v:969-977` `upstream:src/lib/utils/hptset.ml:188-196`
+  `hptmap-verified/rocq/HptCombine.v:995-1003` `upstream:src/lib/utils/hptset.ml:188-196`
   `upstream:src/lib/utils/hptmap_sig.ml:210-375`
 - [C94] `pt_inter_with_shape`, `pt_diff_with_shape` and `pt_partition_with_shape` are another algorithm
   than upstream: the first two are instances of `pt_generic_merge_hc` and the partition is the pair of two
   separate traversals, whereas upstream `merge_with_shape` uses `find`, `remove` and `mem`, and
   `partition_with_shape` computes both results in one traversal.
-  `hptmap-verified/rocq/HptCombine.v:1045-1075` `upstream:src/lib/utils/hptmap.ml:1232-1319`
+  `hptmap-verified/rocq/HptCombine.v:1071-1101` `upstream:src/lib/utils/hptmap.ml:1232-1319`
 - [C95] Candidate: `pt_replace_key` is another algorithm with another type: it folds `pt_add_with_hc`
   over `t` and returns a tree, whereas upstream `replace_key` partitions the map, rebuilds the
   intersection with `fold2_join_heterogeneous`, joins it with the rest and returns `bool * t`, the boolean
@@ -540,41 +562,46 @@ of `Extract.v`; nothing was built for this digest.
   rather than by the exported operations gets no statement. `hptmap-verified/rocq/HptTree.v:21-24`
   `hptmap-verified/rocq/HptTree.v:102-104`
 - [C113] Results of operations without an audited preservation statement (`pt_partition_with_shape(_hc)`,
-  `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`, `pt_generic_join(_hc)` before unfolding,
-  `pt_singleton_hc`, and the `ps_*_hc` variants) cannot be fed to a statement that assumes `wf_ptree`
-  without a further argument; `pt_filter_hc` and `pt_filter_map_hc` have unaudited lemmas with a
-  `wf_ptree` conjunct. `hptmap-verified/rocq/HptCombine.v:1045-1075`
-  `hptmap-verified/rocq/HptCombine.v:849-865` `hptmap-verified/rocq/HptSet.v:17`
+  `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`, pure `pt_generic_join` before unfolding to
+  `pt_generic_join_hc`, `pt_singleton_hc`, and the `ps_*_hc` variants) cannot be fed to a statement that
+  assumes `wf_ptree` without a further argument; `pt_filter_hc` and `pt_filter_map_hc` have unaudited
+  lemmas with a `wf_ptree` conjunct. `hptmap-verified/rocq/HptCombine.v:1071-1101`
+  `hptmap-verified/rocq/HptCombine.v:860-865` `hptmap-verified/rocq/HptSet.v:17`
   `hptmap-verified/rocq/HptSet.v:27-51` `hptmap-verified/rocq/HptSet.v:79-98`
   `hptmap-verified/rocq/HptTreeOps.v:59-68` `hptmap-verified/rocq/HptTreeOps.v:127-136`
-- [C114] `Extract.v` maps `positive`, `Z` and `N` to `Zarith_shim.z` with constructor and case functions
-  of the shim, `nat` to OCaml `int` with `Stdlib.succ`, and `comparison` to `int` with `0`, `-1`, `1`.
-  `hptmap-verified/rocq/Extract.v:149-169`
-- [C115] `Extract.v` also imports the standard extraction library `ExtrOcamlBasic`; the directives it
-  brings are not written in the stage's `.v` files, and this digest does not list them.
-  `hptmap-verified/rocq/Extract.v:2`
+- [C114] `Extract.v` (and `ExtractDiff.v` under the same directives) maps `positive`, `Z` and `N` to
+  `Zarith_shim.z` with constructor and case functions of the shim, `nat` to OCaml `int` with
+  `Stdlib.succ`, and `comparison` to `int` with `0`, `-1`, `1`.
+  `hptmap-verified/rocq/Extract.v:152-172` `hptmap-verified/rocq/ExtractDiff.v:20-40`
+- [C115] `Extract.v` (and `ExtractDiff.v`) also imports the standard extraction library `ExtrOcamlBasic`;
+  the directives it brings are not written in the stage's `.v` files, and this digest does not list them.
+  `hptmap-verified/rocq/Extract.v:2` `hptmap-verified/rocq/ExtractDiff.v:10`
 - [C116] `Extract.v` replaces by inlined OCaml the integer operations the key algebra uses, among them
   `Z.log2`, `Z.lxor`, `Z.shiftl`, `Z.shiftr`, `Z.double`, `Z.div2`, `Z.even`, `Z.eqb` and `Z.compare`, and
   `Z.testbit` by an expression that returns `false` for a negative index and otherwise tests the low bit of
   `z_shiftr a k`. No Rocq statement in the stage states that the `Zarith_shim` functions named by
   `Extract.v` compute the Rocq definitions they replace; the `.v` files only name them.
-  `hptmap-verified/rocq/Extract.v:180-185` `hptmap-verified/rocq/Extract.v:196-215`
+  `hptmap-verified/rocq/Extract.v:183-188` `hptmap-verified/rocq/Extract.v:199-218`
 - [C117] `Extract.v` realises `Pos.sub` as `max 1 (a - b)`, `N.sub` as `max 0 (a - b)`, `Z.to_pos` as
   `max 1 x` and `Init.Nat.add` as OCaml `(+)`, so `pt_cardinal` is computed with OCaml `int` addition.
-  `hptmap-verified/rocq/Extract.v:217` `hptmap-verified/rocq/Extract.v:225`
-  `hptmap-verified/rocq/Extract.v:239` `hptmap-verified/rocq/Extract.v:253`
-  `hptmap-verified/rocq/Extract.v:284`
-- [C118] The `api_*` aliases of `HptmapApi.v` are not the names in the `Extraction` command, which lists
-  the underlying definitions (`HptTree.pt_empty`, ...) for the output file `hptmap_core_rocq.ml`.
-  `hptmap-verified/rocq/HptmapApi.v:12-113` `hptmap-verified/rocq/Extract.v:287-381`
+  `hptmap-verified/rocq/Extract.v:220` `hptmap-verified/rocq/Extract.v:228`
+  `hptmap-verified/rocq/Extract.v:242` `hptmap-verified/rocq/Extract.v:256`
+  `hptmap-verified/rocq/Extract.v:286-287`
+- [C118] The `api_*` aliases of `HptmapApi.v` are not the names in either `Extraction` command:
+  `Extract.v` lists 32 underlying definitions (`HptKeyBits.encode_key`, `HptTree.pt_is_empty`, ...) for
+  `hptmap_core_rocq.ml`, and `ExtractDiff.v` lists 96 underlying definitions (`HptKeyBits.encode_key`,
+  `HptTree.pt_empty`, ...) for `hptmap_diff_rocq.ml`.
+  `hptmap-verified/rocq/HptmapApi.v:12-113` `hptmap-verified/rocq/Extract.v:293-325`
+  `hptmap-verified/rocq/ExtractDiff.v:158-254`
 - [C119] Absent from the statements: a lookup equation for `pt_replace_key`, any statement on
-  `pt_partition_with_shape`, `pt_fold_rev` and `pt_generic_join`, an order for `ps_elements`, a minimum or
-  maximum in the order of `Z`, a direct equation between `pt_cardinal` and the number of bound keys, and
-  for widening anything beyond `pt_widen_upper_l` / `pt_widen_upper_r` (both arguments included in the
-  result): no statement bounds increasing chains of `pt_widen` applications.
+  `pt_partition_with_shape`, `pt_fold_rev` and pure `pt_generic_join` (before unfolding to
+  `pt_generic_join_hc`), an order for `ps_elements`, a minimum or maximum in the order of `Z`, a direct
+  equation between `pt_cardinal` and the number of bound keys, and for widening anything beyond
+  `pt_widen_upper_l` / `pt_widen_upper_r` (both arguments included in the result): no statement bounds
+  increasing chains of `pt_widen` applications.
   `hptmap-verified/rocq/HptPredicates.v:514-534` `hptmap-verified/rocq/HptTreeOps.v:389-390`
   `hptmap-verified/rocq/HptSet.v:289-291` `hptmap-verified/rocq/HptLattice.v:419-454`
-  `hptmap-verified/rocq/Extract.v:14-143`
+  `hptmap-verified/rocq/Extract.v:14-146`
 - [C120] Absent: no statement compares an extracted or Rocq function with upstream OCaml behaviour; the
   upstream behaviours appear only as the stage's own Rocq models (`pt_replace_buggy`,
   `pt_replace_key_buggy`, `pt_initial_values_buggy`, `pt_pretty_prefix_match_buggy`) evaluated on fixed
