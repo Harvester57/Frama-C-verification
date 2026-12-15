@@ -288,3 +288,49 @@ Theorem api_bw_assume_sound : forall env le loc sz expected st cs b o,
   gamma_offsm_val le sz expected (fun p => cs_mem cs b (o + p)) ->
   gamma_bw_state env le (api_bw_assume env le loc expected st) cs.
 Proof. exact bw_assume_sound. Qed.
+
+(** ========================================================================= *)
+(** Frama-C-facing compositions                                               *)
+(** ========================================================================= *)
+
+(** Value join and narrowing that first apply the caller's equality test.
+    The right-hand join theorem asks that the test imply equality. *)
+Definition api_ov_join_fast (eq : offsm_or_top -> offsm_or_top -> bool)
+    (o1 o2 : offsm_or_top) : offsm_or_top :=
+  if eq o1 o2 then o1 else ov_join o1 o2.
+
+Definition api_ov_narrow_fast (eq : offsm_or_top -> offsm_or_top -> bool) (le : bool)
+    (o1 o2 : offsm_or_top) : or_bottom offsm_or_top :=
+  if eq o1 o2 then Value o1 else ov_narrow le o1 o2.
+
+Theorem api_ov_join_fast_sound_l : forall eq le w o1 o2 cw,
+  wf_offsm_val w o1 -> wf_offsm_val w o2 ->
+  gamma_offsm_val le w o1 cw ->
+  gamma_offsm_val le w (api_ov_join_fast eq o1 o2) cw.
+Proof.
+  intros eq le w o1 o2 cw H1 H2 Hg. unfold api_ov_join_fast.
+  destruct (eq o1 o2); [exact Hg | exact (ov_join_sound_l le w o1 o2 cw H1 H2 Hg)].
+Qed.
+
+Theorem api_ov_join_fast_sound_r : forall eq le w o1 o2 cw,
+  (forall a b, eq a b = true -> a = b) ->
+  wf_offsm_val w o1 -> wf_offsm_val w o2 ->
+  gamma_offsm_val le w o2 cw ->
+  gamma_offsm_val le w (api_ov_join_fast eq o1 o2) cw.
+Proof.
+  intros eq le w o1 o2 cw Heq H1 H2 Hg. unfold api_ov_join_fast.
+  destruct (eq o1 o2) eqn:E.
+  - rewrite (Heq o1 o2 E). exact Hg.
+  - exact (ov_join_sound_r le w o1 o2 cw H1 H2 Hg).
+Qed.
+
+Theorem api_ov_narrow_fast_sound : forall eq le w o1 o2 cw,
+  wf_offsm_val w o1 -> wf_offsm_val w o2 ->
+  gamma_offsm_val le w o1 cw -> gamma_offsm_val le w o2 cw ->
+  exists r, api_ov_narrow_fast eq le o1 o2 = Value r /\ gamma_offsm_val le w r cw.
+Proof.
+  intros eq le w o1 o2 cw H1 H2 Hg1 Hg2. unfold api_ov_narrow_fast.
+  destruct (eq o1 o2).
+  - exists o1. split; [reflexivity | exact Hg1].
+  - exact (ov_narrow_sound le w o1 o2 cw H1 H2 Hg1 Hg2).
+Qed.

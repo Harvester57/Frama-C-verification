@@ -1685,3 +1685,11 @@ val api_bw_store_size0_garbled_upstream :
   bw_state
 
 val api_exported_ops : Zarith_shim.z
+
+val api_ov_join_fast :
+  (offsm_or_top -> offsm_or_top -> bool) -> offsm_or_top -> offsm_or_top ->
+  offsm_or_top
+
+val api_ov_narrow_fast :
+  (offsm_or_top -> offsm_or_top -> bool) -> bool -> offsm_or_top ->
+  offsm_or_top -> offsm_or_top or_bottom

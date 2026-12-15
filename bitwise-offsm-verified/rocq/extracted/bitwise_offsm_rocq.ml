@@ -7914,3 +7914,17 @@ let api_bw_store_size0_garbled_upstream =
 let api_exported_ops =
   (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
     (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+
+(** val api_ov_join_fast :
+    (offsm_or_top -> offsm_or_top -> bool) -> offsm_or_top -> offsm_or_top ->
+    offsm_or_top **)
+
+let api_ov_join_fast eq o1 o2 =
+  if eq o1 o2 then o1 else ov_join o1 o2
+
+(** val api_ov_narrow_fast :
+    (offsm_or_top -> offsm_or_top -> bool) -> bool -> offsm_or_top ->
+    offsm_or_top -> offsm_or_top or_bottom **)
+
+let api_ov_narrow_fast eq le o1 o2 =
+  if eq o1 o2 then Value o1 else ov_narrow le o1 o2

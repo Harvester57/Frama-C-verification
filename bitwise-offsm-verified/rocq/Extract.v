@@ -150,7 +150,7 @@ Print Assumptions OffsmDomain.bw_start_call_wf.
 Print Assumptions OffsmDomain.bw_assume_wf.
 Print Assumptions OffsmDomain.bw_assume_sound.
 
-(* BitwiseOffsmApi.v (15 theorems) *)
+(* BitwiseOffsmApi.v (18 theorems) *)
 Print Assumptions BitwiseOffsmApi.api_ov_bnot_sound.
 Print Assumptions BitwiseOffsmApi.api_ov_shift_sound.
 Print Assumptions BitwiseOffsmApi.api_ov_cast_sound.
@@ -166,6 +166,9 @@ Print Assumptions BitwiseOffsmApi.api_bw_is_included_sound.
 Print Assumptions BitwiseOffsmApi.api_bw_store_sound.
 Print Assumptions BitwiseOffsmApi.api_bw_find_loc_sound.
 Print Assumptions BitwiseOffsmApi.api_bw_assume_sound.
+Print Assumptions BitwiseOffsmApi.api_ov_join_fast_sound_l.
+Print Assumptions BitwiseOffsmApi.api_ov_join_fast_sound_r.
+Print Assumptions BitwiseOffsmApi.api_ov_narrow_fast_sound.
 
 (* BitwiseCompCertBridge.v (15 theorems) *)
 Print Assumptions BitwiseCompCertBridge.bridge_ov_cast_unsigned_sound.
@@ -436,4 +439,6 @@ Extraction "bitwise_offsm_rocq.ml"
   BitwiseOffsmApi.api_ov_merge_mismatch_upstream
   BitwiseOffsmApi.api_ov_reduced_shift_upstream
   BitwiseOffsmApi.api_bw_store_top_size_upstream
-  BitwiseOffsmApi.api_bw_store_size0_garbled_upstream.
+  BitwiseOffsmApi.api_bw_store_size0_garbled_upstream
+  BitwiseOffsmApi.api_ov_join_fast
+  BitwiseOffsmApi.api_ov_narrow_fast.
