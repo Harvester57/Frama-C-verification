@@ -186,7 +186,32 @@ def lines_in(root: Path, rel: str, upstream: str | None) -> int | None:
     return _line_counts[key]
 
 
-def check_digest(root: Path, stage: str, fork_present: bool) -> tuple[list[str], dict[str, str], str | None]:
+def citation_problems(
+    root: Path, stage: str, claims: dict[str, str], upstream: str | None, fork_present: bool, tree: bool = True
+) -> list[str]:
+    """The citations that do not fall inside their file: those of upstream files at the digest's commit
+    (where ../frama-c-verified is present), and with `tree` those of this tree, which a later change to the
+    stage can move."""
+    problems = []
+    for claim, body in claims.items():
+        for is_upstream, rel, first, last in CITE.findall(body):
+            if (is_upstream and not fork_present) or (not is_upstream and not tree):
+                continue
+            count = lines_in(root, rel, upstream if is_upstream else None)
+            where = f"upstream:{rel}" if is_upstream else rel
+            if count is None:
+                problems.append(f"{stage} {claim}: {where} cannot be read")
+            elif int(last or first) > count or int(first) < 1:
+                problems.append(f"{stage} {claim}: {where}:{first} is outside the file ({count} lines)")
+    return problems
+
+
+def check_digest(
+    root: Path, stage: str, fork_present: bool, tree_citations: bool = True
+) -> tuple[list[str], dict[str, str], str | None]:
+    """The format of a digest and its citations. With `tree_citations` false, the citations of this tree
+    are left to the caller (tools/specreview/gate.py counts a digest whose citations the sources have moved
+    out of their files as stale)."""
     path = root / stage / DIGEST
     if not path.exists():
         return [f"{stage}: no {DIGEST}"], {}, None
@@ -208,18 +233,9 @@ def check_digest(root: Path, stage: str, fork_present: bool) -> tuple[list[str],
     if not claims:
         problems.append(f"{stage}: no claim `- [Cn] ...`")
     for claim, body in claims.items():
-        cites = CITE.findall(body)
-        if not cites:
+        if not CITE.findall(body):
             problems.append(f"{stage} {claim}: cites no file and line")
-        for is_upstream, rel, first, last in cites:
-            if is_upstream and not fork_present:
-                continue
-            count = lines_in(root, rel, upstream if is_upstream else None)
-            where = f"upstream:{rel}" if is_upstream else rel
-            if count is None:
-                problems.append(f"{stage} {claim}: {where} cannot be read")
-            elif int(last or first) > count or int(first) < 1:
-                problems.append(f"{stage} {claim}: {where}:{first} is outside the file ({count} lines)")
+    problems += citation_problems(root, stage, claims, upstream, fork_present, tree=tree_citations)
     return problems, claims, upstream
 
 

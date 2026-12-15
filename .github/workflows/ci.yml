@@ -44,15 +44,15 @@ jobs:
       - name: Specification scan is current
         if: github.ref_name == 'main' || startsWith(github.ref_name, 'align/') || startsWith(github.head_ref, 'align/')
         run: python tools/specreview/scan.py --check
-      # The records of the specification review (docs/ALIGNMENT_PLAN.md, Phase 5): each SPEC_DIGEST.md and
-      # its review agree; each survivor reading names a survivor of the committed report; each mutation and
-      # positive report is whole. A report made stale by a change to a stage, its rules or the tool must be
-      # listed in ledger/review/stale.toml on main and align/* branches (gate.py reads the branch). Open
-      # specification gaps (ledger/review/followups.toml) are recorded findings and fail nothing; the exit
-      # gate is printed, not enforced.
+      # The records of the specification review (docs/ALIGNMENT_PLAN.md, Phase 5): each SPEC_DIGEST.md keeps
+      # its format and agrees with its review; each survivor reading names a survivor of the committed
+      # report; each mutation and positive report is whole. A report or digest made stale by a change to a
+      # stage, its rules or the tool must be listed in ledger/review/stale.toml on main and align/* branches
+      # (gate.py reads the branch). mutate.py, positive.py and digest.py --check stay strict and are run by
+      # hand. Open specification gaps (ledger/review/followups.toml) are recorded findings and fail nothing;
+      # the exit gate is printed, not enforced.
       - name: Specification review records are whole
         run: |
-          python tools/specreview/digest.py --check
           python tools/specreview/gate.py --check
           python tools/specreview/gate.py
       # Every extraction directive needs a verdict, and extracted OCaml must not apply a realization that

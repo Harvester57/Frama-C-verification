@@ -1,16 +1,17 @@
-# Committed reports of the specification review that no longer match what they were made from, kept
-# until their run is made again. A mutation or positive run takes hours, so a change to a stage's sources,
-# to a stage's rules or to the tool's files does not wait for it: the change lists here, in the same
-# commit, each report of ledger/review/mutation/ and ledger/review/positive/ that it makes stale, and the
-# run made again removes the entry.
+# Committed records of the specification review that no longer match what they were made from, kept
+# until they are made again. A mutation or positive run takes hours, so a change to a stage's sources, to a
+# stage's rules or to the tool's files does not wait for it: the change lists here, in the same commit, each
+# report of ledger/review/mutation/ and ledger/review/positive/ that it makes stale, and each
+# <stage>/SPEC_DIGEST.md whose citations of this tree it moves out of their files. The run or review made
+# again removes the entry.
 #
 # `python tools/specreview/gate.py --check` reads it. On main and align/* branches (tools/ledger/testing.py,
-# enforced_here) a stale report that is not listed fails, and so does a listed report that is current; on
-# a feature branch both are printed. The exit-gate table counts a listed report as one to run again, never
-# as met. `mutate.py --check` and `positive.py --check` stay strict: they fail on every stale report.
+# enforced_here) a stale record that is not listed fails, and so does a listed record that is current; on a
+# feature branch both are printed. The exit-gate table counts a listed record as one to make again, never as
+# met. `mutate.py`, `positive.py` and `digest.py --check` stay strict: they fail on every stale record.
 #
-# Fields: report (path of the report), logged, why (what changed since the run), until (what removes the
-# entry).
+# Fields: report (path of the report or digest), logged, why (what changed since it was made), until (what
+# removes the entry).
 
 [[stale]]
 report = "ledger/review/mutation/cvalue-verified.json"

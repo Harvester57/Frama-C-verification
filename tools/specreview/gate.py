@@ -4,8 +4,9 @@
     python tools/specreview/gate.py            print the table
     python tools/specreview/gate.py --json     the same, as JSON
     python tools/specreview/gate.py --check    the survivor reviews name survivors of the committed reports,
-                                               the mutation and positive reports are whole, and each one
-                                               that is stale is listed in ledger/review/stale.toml
+                                               the mutation and positive reports and the digests are whole,
+                                               and each one that is stale is listed in
+                                               ledger/review/stale.toml
 
 Each row of the table is computed from files under ledger/review/; nothing in it is typed by hand:
 
@@ -23,13 +24,14 @@ ledger/review/followups.toml and stays on the open side of the gate, as does one
 one not read at all.
 
 A mutation or positive report is stale when the stage's sources, the tool's files or the stage's rules
-differ from those it records (`mutate.py --check` and `positive.py --check` say which). A run takes hours,
-so a change to a stage does not wait for it: the change lists the reports it makes stale in
-ledger/review/stale.toml. On `main` and `align/*` branches (tools/ledger/testing.py, `enforced_here`)
-`--check` fails on a stale report that is not listed and on a listed one that is current; on a feature
-branch it prints them. Whatever the branch, it fails on a report that is not whole: a partial run, totals
-that do not follow from its rows, a control that failed, or a survivor that refutes a proved statement.
-The table counts a stale report as one to run again, never as met.
+differ from those it records (`mutate.py --check` and `positive.py --check` say which), and a SPEC_DIGEST.md
+when a citation of this tree falls outside its file. A run takes hours, so a change to a stage does not wait
+for it: the change lists the reports and digests it makes stale in ledger/review/stale.toml. On `main` and
+`align/*` branches (tools/ledger/testing.py, `enforced_here`) `--check` fails on a stale record that is not
+listed and on a listed one that is current; on a feature branch it prints them. Whatever the branch, it
+fails on a record that is not whole: a partial run, totals that do not follow from its rows, a control that
+failed, a survivor that refutes a proved statement, a digest out of its format or apart from its review.
+The table counts a stale record as one to make again, never as met.
 """
 
 from __future__ import annotations
@@ -174,8 +176,20 @@ def positive_report_state(root: Path, rel: str, config: dict[str, Any]) -> tuple
     return stale, broken
 
 
+def digest_state(root: Path, stage: str) -> tuple[list[str], list[str]]:
+    """The same split for a SPEC_DIGEST.md and its review: its format and the pairing with the review are
+    whole or not whatever the sources; a citation of this tree that a later change has moved out of its file
+    makes it stale. Upstream citations stay with `digest.py --check`, which reads them where the fork is."""
+    broken, claims, upstream = digest.check_digest(root, stage, fork_present=False, tree_citations=False)
+    if claims:
+        broken += digest.check_review(root, stage, claims)
+    stale = digest.citation_problems(root, stage, claims, upstream, fork_present=False)
+    return stale, broken
+
+
 def report_states(root: Path) -> dict[str, tuple[list[str], list[str]]]:
-    """Every committed mutation and positive report, by path: (why it is stale, what is wrong with it)."""
+    """Every committed mutation and positive report, and every SPEC_DIGEST.md, by path: (why it is stale,
+    what is wrong with it)."""
     states: dict[str, tuple[list[str], list[str]]] = {}
     mutation_config = mutate.load_config(root)
     for path in sorted((root / MUTATION_DIR).glob("*.json")):
@@ -185,6 +199,8 @@ def report_states(root: Path) -> dict[str, tuple[list[str], list[str]]]:
     for path in sorted((root / POSITIVE_DIR).glob("*.json")):
         rel = f"{POSITIVE_DIR}/{path.name}"
         states[rel] = positive_report_state(root, rel, positive_config)
+    for stage in digest.stages():
+        states[f"{stage}/{digest.DIGEST}"] = digest_state(root, stage)
     return states
 
 
@@ -211,13 +227,13 @@ def check_reports(
         if missing:
             problems.append(f"{STALE}: the entry for {rel or '?'} has no {', '.join(missing)}")
         if rel not in states:
-            problems.append(f"{STALE}: {rel or '?'} is not a committed mutation or positive report")
+            problems.append(f"{STALE}: {rel or '?'} is not a committed report or digest of the review")
         listed[rel] = listed.get(rel, 0) + 1
     problems += [f"{STALE}: {rel} is listed {n} times" for rel, n in listed.items() if n > 1]
     drift = []
     for rel, (stale, _) in states.items():
         if stale and rel not in listed:
-            drift.append(f"{rel}: stale ({'; '.join(stale)}) and not listed in {STALE}: run it again, or list it")
+            drift.append(f"{rel}: stale ({'; '.join(stale)}) and not listed in {STALE}: make it again, or list it")
         if not stale and rel in listed:
             drift.append(f"{rel}: listed in {STALE} but current: remove the entry")
     if enforce:
@@ -230,6 +246,13 @@ def check_reports(
 def stale_reports(states: dict[str, tuple[list[str], list[str]]], directory: str) -> list[str]:
     """The stages whose committed report in `directory` is stale."""
     return sorted(Path(rel).stem for rel, (stale, _) in states.items() if stale and rel.startswith(directory + "/"))
+
+
+def stale_digests(states: dict[str, tuple[list[str], list[str]]]) -> list[str]:
+    """The stages whose SPEC_DIGEST.md is stale."""
+    return sorted(
+        rel.split("/")[0] for rel, (stale, _) in states.items() if stale and rel.endswith("/" + digest.DIGEST)
+    )
 
 
 def scan_row(root: Path) -> dict[str, Any]:
@@ -342,14 +365,14 @@ def positive_row(root: Path, states: dict[str, tuple[list[str], list[str]]]) -> 
     }
 
 
-def digest_row(root: Path) -> dict[str, Any]:
-    fork_present = (root / digest.FORK / ".git").exists()
+def digest_row(root: Path, states: dict[str, tuple[list[str], list[str]]]) -> dict[str, Any]:
+    stale = stale_digests(states)
     per_stage = {}
     incomplete = []
     for stage in digest.stages():
-        problems, claims, _ = digest.check_digest(root, stage, fork_present)
-        if claims:
-            problems += digest.check_review(root, stage, claims)
+        _, claims, _ = digest.check_digest(root, stage, fork_present=False, tree_citations=False)
+        stale_reasons, problems = states.get(f"{stage}/{digest.DIGEST}", ([], ["not checked"]))
+        problems = problems + stale_reasons
         review = load_json(root, f"{digest.REVIEW_DIR}/{stage}.json")
         if problems or review is None:
             incomplete.append(stage)
@@ -362,15 +385,16 @@ def digest_row(root: Path) -> dict[str, Any]:
         }
     return {
         "item": "SPEC_DIGEST.md reviews of the shortlist (S1, S2, S3)",
-        "value": f"{len(per_stage) - len(incomplete)} of {len(per_stage)}",
+        "value": f"{len(per_stage) - len(incomplete)} of {len(per_stage)}"
+        + (f", {len(stale)} to review again ({', '.join(stale)})" if stale else ""),
         "met": not incomplete,
-        "detail": {"incomplete": incomplete, "stages": per_stage},
+        "detail": {"incomplete": incomplete, "stale": stale, "stages": per_stage},
     }
 
 
 def table(root: Path) -> list[dict[str, Any]]:
     states = report_states(root)
-    return [scan_row(root), *mutation_rows(root, states), positive_row(root, states), digest_row(root)]
+    return [scan_row(root), *mutation_rows(root, states), positive_row(root, states), digest_row(root, states)]
 
 
 def check(root: Path) -> list[str]:
