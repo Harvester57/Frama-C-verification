@@ -7,11 +7,14 @@
     limits (smallest subnormal, largest subnormal, smallest normal, largest finite), and is put in the
     canonical form of the format; a float the format cannot represent exactly is left out. The harness
     runs the formats [Single] (24, 128) and [Double] (53, 1024), which come first among the integers;
-    the other integers are the anchors that are integers. *)
+    the other integers are the anchors that are integers. The CompCert machine integers ([Int], [Int64]) of
+    the conversions are those integers taken modulo their width, and the comparisons are the six of
+    [Integers.comparison]. *)
 
 From Stdlib Require Import ZArith List Bool.
 From Flocq Require Import Core.Core IEEE754.BinarySingleNaN.
 From Flocq Require IEEE754.Binary.
+From compcert.lib Require Integers.
 From FvalVerified Require Import FvalFloat FvalSpec.
 From SpecGrid Require Import SpecSat.
 Import ListNotations.
@@ -119,6 +122,11 @@ Definition binary_of (prec emax : Z) (x : flt prec emax) : list (Binary.binary_f
   {| pool :=
        [ 24; 128; 53; 1024; 0; 1; -1; 2; -2; 127; -128; 255; 256; 32767; -32768; 65535;
          16777215; 16777216; -16777216; -2147483648 ] |}.
+
+#[export] Instance pool_int_fval : Pool Integers.Int.int := {| pool := map Integers.Int.repr (pool Z) |}.
+#[export] Instance pool_int64_fval : Pool Integers.Int64.int := {| pool := map Integers.Int64.repr (pool Z) |}.
+#[export] Instance pool_comparison_fval : Pool Integers.comparison :=
+  {| pool := [Integers.Ceq; Integers.Cne; Integers.Clt; Integers.Cle; Integers.Cgt; Integers.Cge] |}.
 
 #[export] Instance pool_fprec : Pool fprec := {| pool := [Single; Double] |}.
 

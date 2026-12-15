@@ -4,11 +4,13 @@
     [boundary_grid] at ival-verified/diff/diff_probe.ml:876, in its order. Its [mk_itv] rounds each
     bound to the residue (diff_probe.ml, [mk_itv]); every bound below is already on its residue, so the
     values are the ones the harness runs. The integers are the harness's [anchor_points]; the CompCert
-    machine integers ([Byte], [Int], [Int64]) are the same integers, taken modulo their width. *)
+    machine integers ([Byte], the 16-bit [Short] of IvalCompCertBridge, [Int], [Int64]) are the same
+    integers, taken modulo their width, and the comparisons are the six of [Integers.comparison]. *)
 
 From Stdlib Require Import ZArith List.
 From compcert.lib Require Integers.
 From IvalVerified Require Import IvalSpec.
+From IvalVerified Require IvalCompCertBridge.
 From SpecGrid Require Import SpecSat.
 Import ListNotations.
 Open Scope Z_scope.
@@ -53,6 +55,8 @@ Definition anchor_points : list Z :=
 #[export] Instance pool_Z_anchor : Pool Z := {| pool := anchor_points |}.
 
 #[export] Instance pool_byte : Pool Integers.Byte.int := {| pool := map Integers.Byte.repr anchor_points |}.
+#[export] Instance pool_short : Pool IvalCompCertBridge.Short.int :=
+  {| pool := map IvalCompCertBridge.Short.repr anchor_points |}.
 #[export] Instance pool_int : Pool Integers.Int.int := {| pool := map Integers.Int.repr anchor_points |}.
 #[export] Instance pool_int64 : Pool Integers.Int64.int := {| pool := map Integers.Int64.repr anchor_points |}.
 
@@ -62,3 +66,6 @@ Definition anchor_points : list Z :=
 #[export] Instance pool_relation : Pool relation := {| pool := [Lt; Le; Gt; Ge; Eq; Ne] |}.
 
 #[export] Instance pool_truth : Pool truth := {| pool := [IvalSpec.True; IvalSpec.False; Unknown] |}.
+
+#[export] Instance pool_comparison : Pool Integers.comparison :=
+  {| pool := [Integers.Ceq; Integers.Cne; Integers.Clt; Integers.Cle; Integers.Cgt; Integers.Cge] |}.

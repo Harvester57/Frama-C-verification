@@ -12,8 +12,11 @@
 
     [sat_solve] proves the proposition by search. Every variable starts as a hole. The premises are
     taken in order: a premise with no hole is closed by computation and a fixed list of decision
-    tactics; an equation with holes on one side only is solved by computing the other side
-    ([f a = Value ?r]); any other premise with a hole gets a value for its first hole whose type is
+    tactics, and a premise on every value of a type ([forall v, cmp v v = Eq]) by a bounded proof
+    with the hints a stage's file registers in [specreview_sat]; an equation with holes on one side
+    only is solved by computing the other side, when that gives a constructor value within 10 seconds
+    ([f a = Value ?r]); a [Type] variable takes each value of [pool] for its sort in turn, when it is
+    met; any other premise with a hole gets a value for its first hole whose type is
     known, from [pool] for that type, in order, and a later premise that fails takes the search back to
     the next value. A hole that no premise needed gets the first value of its type. Nothing is computed
     while a hole remains in the goal. The kernel checks the values found: a witness that compiles is a
@@ -79,6 +82,28 @@ Arguments pool A {_}.
     every value of a type ([forall v, cmp v v = Eq]) about the operations its file chose. *)
 Create HintDb specreview_sat discriminated.
 
+(** A premise on every value of a type, once its functions are chosen: introduced, then closed by a
+    decision procedure, by the hints of the stage, or by a case analysis on what it matches. *)
+Ltac sat_prove :=
+  intros; cbv beta iota zeta in *;
+  first
+    [ solve [eauto 4 with specreview_sat]
+    | (repeat match goal with
+              | |- _ /\ _ => split
+              | |- _ <-> _ => split
+              | |- forall _, _ => intro
+              end;
+       cbv beta iota zeta in *;
+       solve
+         [ congruence
+         | lia
+         | (f_equal; solve [lia | congruence])
+         | eauto 4 with specreview_sat
+         | (repeat match goal with
+                   | |- context [match ?x with _ => _ end] => destruct x
+                   end;
+            solve [reflexivity | congruence | eauto 4 with specreview_sat]) ]) ].
+
 Ltac sat_close :=
   first
     [ exact I
@@ -92,10 +117,12 @@ Ltac sat_close :=
     | (left; sat_close)
     | (right; sat_close)
     | (eexists; sat_close)
-    | (intros; solve [eauto 4 with specreview_sat]) ].
+    | sat_prove ].
 
 (** The first value of [A]: for a variable that no premise reads, any value of its type will do. *)
-Ltac sat_first A := let l := eval cbv in (pool A) in lazymatch l with ?v :: _ => v end.
+(** A list of values is taken apart one head at a time ([hnf]): a value stays as its pool writes it, so
+    that [lia] or a hint still sees [Z.max] where the pool put [Z.max]. *)
+Ltac sat_first A := let l := eval hnf in (pool A) in lazymatch l with ?v :: _ => v end.
 
 (** A premise with no hole left. *)
 Ltac sat_closed :=
@@ -105,6 +132,7 @@ Ltac sat_closed :=
 
 (** The values of [l], one at a time: each is a success the search can come back to. *)
 Ltac sat_values e l :=
+  let l := eval hnf in l in
   lazymatch l with
   | ?v :: ?rest => (unify e v) + sat_values e rest
   end.
@@ -116,7 +144,7 @@ Ltac sat_pick H :=
             is_evar e;
             let A := type of e in
             tryif has_evar A then fail else
-              (let l := eval cbv in (pool A) in pose (specreview_pick := (e, l)))
+              (let l := constr:(pool A) in pose (specreview_pick := (e, l)))
         end);
   lazymatch goal with
   | x := (?e, ?l) |- _ => clear x; sat_values e l
@@ -171,11 +199,12 @@ Ltac sat_search :=
       | Prop => unshelve eexists; [sat_premise | sat_search]
       | _ =>
           tryif sat_is_sort A then
-            (let l := eval cbv in (pool A) in sat_each_type l)
+            (let l := constr:(pool A) in sat_each_type l)
           else (eexists; sat_search)
       end
   end
 with sat_each_type l :=
+  let l := eval hnf in l in
   lazymatch l with
   | ?v :: ?rest => (exists v; sat_search) + sat_each_type rest
   end.

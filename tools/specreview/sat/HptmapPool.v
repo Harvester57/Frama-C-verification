@@ -9,10 +9,11 @@
     (diff_harness.ml:561), which no Rocq function is: it stands for it by the constant [false], which
     says "not known to be equal" of every pair. The hash-consing [intern] is the identity, as the
     statements ask of it. The trees are the fixed maps of the HPT-02 case (diff_harness.ml:202-212),
-    built with the stage's own [pt_add]. *)
+    built with the stage's own [pt_add]. The functions a section of the stage takes (a tree filter, a
+    shortcut on two trees, the action on an empty side) get the constant that decides nothing. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From HptmapVerified Require Import HptKeyBits HptTree.
+From HptmapVerified Require Import HptKeyBits HptTree HptCombine HptPredicates.
 From SpecGrid Require Import SpecSat.
 Import ListNotations.
 Open Scope Z_scope.
@@ -47,10 +48,22 @@ Definition maps : list (ptree Z) :=
 #[export] Instance pool_map1 : Pool (Z -> Z) := {| pool := [fun v => v; Z.succ] |}.
 #[export] Instance pool_option_map : Pool (option Z -> option Z) := {| pool := [fun o => o] |}.
 #[export] Instance pool_pred : Pool (Z -> bool) := {| pool := [fun _ => true; Z.even] |}.
+#[export] Instance pool_tree_pred : Pool (ptree Z -> bool) := {| pool := [fun _ => true; fun _ => false] |}.
+#[export] Instance pool_fast_same : Pool (ptree Z -> ptree Z -> option (ptree Z)) :=
+  {| pool := [fun _ _ => None] |}.
+#[export] Instance pool_fast_decision : Pool (ptree Z -> ptree Z -> fast_decision) :=
+  {| pool := [fun _ _ => FD_Unknown] |}.
+#[export] Instance pool_pred_mode : Pool pred_mode := {| pool := [Pred_Universal; Pred_Existential] |}.
+#[export] Instance pool_homo_empty_action : Pool (homo_empty_action Z) :=
+  {| pool := [HEA_Neutral; HEA_Absorbing; HEA_Traversing (fun _ v => Some v)] |}.
 
 (** Well-formedness of a fixed tree, constructor by constructor; the side conditions compute. *)
 #[export] Hint Constructors wf_ptree wf_ne : specreview_sat.
-#[export] Hint Resolve Z.compare_refl : specreview_sat.
+(** The laws of the value equalities and orders above. *)
+#[export] Hint Resolve Z.compare_refl Z.eqb_eq Z.compare_eq_iff Z.leb_refl : specreview_sat.
+#[export] Hint Resolve -> Z.eqb_eq : specreview_sat.
+#[export] Hint Resolve Z.compare_antisym : specreview_sat.
+#[export] Hint Extern 1 (_ = Lt) => (rewrite Z.compare_lt_iff in *; lia) : specreview_sat.
 #[export] Hint Extern 1 (_ < _) => (vm_compute; reflexivity) : specreview_sat.
 #[export] Hint Extern 1 (_ <= _) => (vm_compute; discriminate) : specreview_sat.
 #[export] Hint Extern 1 (_ = _) => (vm_compute; reflexivity) : specreview_sat.

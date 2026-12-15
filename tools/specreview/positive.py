@@ -110,13 +110,13 @@ def is_top_level(name: str, rules: dict[str, Any]) -> bool:
 
 def source_of(header: str, pools: list[str], name: str) -> str:
     imports = " ".join(["SpecSat", *pools])
-    statement = f"(let T := type of {name} in let P := sat_of T in exact P)"
+    statement = f"(let T := type of @{name} in let P := sat_of T in exact P)"
     return "\n".join(
         [
             header.rstrip(),
             f"From SpecGrid Require Import {imports}.",
             "Goal Logic.True.",
-            f"  (let T := type of {name} in let n := sat_count T in let m := eval vm_compute in n in",
+            f"  (let T := type of @{name} in let n := sat_count T in let m := eval vm_compute in n in",
             f'   idtac "SPECREVIEW-BEGIN positive {name}" m "SPECREVIEW-END"; try sat_missing T).',
             "Abort.",
             f"Example specreview_premises_hold : ltac:{statement}.",
