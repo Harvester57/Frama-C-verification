@@ -264,13 +264,13 @@ let cloc_of_eva_lval eval_exp o (lv : Eva_ast.lval) : C.cloc option =
         (match C.api_glue_bound_of_exp_guarded o (bexp_of_exp idx) with Some b -> p, Some b | None -> ptr_e, None)
       | _ -> ptr_e, None in
     (* The bases the pointer may point to; [None] when they are unknown, for which
-       [api_glue_cexp_cloc_of_mem_opt] answers no location. *)
+       [api_glue_cexp_cloc_of_mem_raw_opt] answers no location. *)
     let entries = match eval_exp base_ptr with
       | Cvalue.V.Top _ -> None
       | Cvalue.V.Map _ as pv ->
         Some (Cvalue.V.fold_topset_ok (fun b iv acc ->
           if Ival.is_bottom iv then acc else (B.bijective_bid b, itv_of_ival iv) :: acc) pv []) in
-    C.api_glue_cexp_cloc_of_mem_opt (current_comp_env ()) base_typ_fn o (mtyp_of_typ pointed_typ)
+    C.api_glue_cexp_cloc_of_mem_raw_opt (current_comp_env ()) base_typ_fn o (mtyp_of_typ pointed_typ)
       idx_opt (raw_offset_of_eva eval_exp pointed_typ off) entries
 
 (* O(1) hash-consed Datatype & Domain *)

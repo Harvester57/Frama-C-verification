@@ -409,11 +409,11 @@ Proof. exact sl_logic_assign_dispatch_free_hc_sound. Qed.
 (** Join and widening that first apply the caller's equality test.  The
     right-hand soundness theorems ask that the test imply equal value and
     zone maps, the two maps [gamma_state] reads. *)
-Definition api_join_fast_hc (h : sl_hc_hooks) (eq : sl_state -> sl_state -> bool)
+Definition api_join_hc_fast (h : sl_hc_hooks) (eq : sl_state -> sl_state -> bool)
     (sc : Z) (s1 s2 : sl_state) : sl_state :=
   if eq s1 s2 then s1 else sl_join_hc h sc s1 s2.
 
-Definition api_widen_fast_hc (h : sl_hc_hooks) (eq : sl_state -> sl_state -> bool)
+Definition api_widen_hc_fast (h : sl_hc_hooks) (eq : sl_state -> sl_state -> bool)
     (sc : Z) (hints : list Z) (s1 s2 : sl_state) : sl_state :=
   if eq s1 s2 then s1 else sl_widen_hc h sc hints s1 s2.
 
@@ -434,41 +434,41 @@ Definition api_extract_opt (k : option sym_expr) (s : sl_state) : option aval :=
 (** The zone of every base, the representation of a top memory zone. *)
 Definition api_zone_top : zone := ZTop CvalTypes.BSTop 0.
 
-Theorem api_join_fast_hc_sound_l : forall h eq sc s1 s2 st,
+Theorem api_join_hc_fast_sound_l : forall h eq sc s1 s2 st,
   wf_sl_hc_hooks h -> wf_state sc s1 -> wf_state sc s2 ->
-  gamma_state s1 st -> gamma_state (api_join_fast_hc h eq sc s1 s2) st.
+  gamma_state s1 st -> gamma_state (api_join_hc_fast h eq sc s1 s2) st.
 Proof.
-  intros h eq sc s1 s2 st Hh H1 H2 Hg. unfold api_join_fast_hc.
+  intros h eq sc s1 s2 st Hh H1 H2 Hg. unfold api_join_hc_fast.
   destruct (eq s1 s2); [exact Hg | exact (sl_join_hc_sound_l h sc s1 s2 st Hh H1 H2 Hg)].
 Qed.
 
-Theorem api_join_fast_hc_sound_r : forall h eq sc s1 s2 st,
+Theorem api_join_hc_fast_sound_r : forall h eq sc s1 s2 st,
   wf_sl_hc_hooks h ->
   (forall a b, eq a b = true -> sl_values a = sl_values b /\ sl_zones a = sl_zones b) ->
   wf_state sc s1 -> wf_state sc s2 ->
-  gamma_state s2 st -> gamma_state (api_join_fast_hc h eq sc s1 s2) st.
+  gamma_state s2 st -> gamma_state (api_join_hc_fast h eq sc s1 s2) st.
 Proof.
-  intros h eq sc s1 s2 st Hh Heq H1 H2 Hg. unfold api_join_fast_hc.
+  intros h eq sc s1 s2 st Hh Heq H1 H2 Hg. unfold api_join_hc_fast.
   destruct (eq s1 s2) eqn:E.
   - destruct (Heq s1 s2 E) as [Hv Hz]. unfold gamma_state in *. rewrite Hv, Hz. exact Hg.
   - exact (sl_join_hc_sound_r h sc s1 s2 st Hh H1 H2 Hg).
 Qed.
 
-Theorem api_widen_fast_hc_sound_l : forall h eq sc hints s1 s2 st,
+Theorem api_widen_hc_fast_sound_l : forall h eq sc hints s1 s2 st,
   wf_sl_hc_hooks h -> wf_state sc s1 -> wf_state sc s2 ->
-  gamma_state s1 st -> gamma_state (api_widen_fast_hc h eq sc hints s1 s2) st.
+  gamma_state s1 st -> gamma_state (api_widen_hc_fast h eq sc hints s1 s2) st.
 Proof.
-  intros h eq sc hints s1 s2 st Hh H1 H2 Hg. unfold api_widen_fast_hc.
+  intros h eq sc hints s1 s2 st Hh H1 H2 Hg. unfold api_widen_hc_fast.
   destruct (eq s1 s2); [exact Hg | exact (sl_widen_hc_sound_l h sc hints s1 s2 st Hh H1 H2 Hg)].
 Qed.
 
-Theorem api_widen_fast_hc_sound_r : forall h eq sc hints s1 s2 st,
+Theorem api_widen_hc_fast_sound_r : forall h eq sc hints s1 s2 st,
   wf_sl_hc_hooks h ->
   (forall a b, eq a b = true -> sl_values a = sl_values b /\ sl_zones a = sl_zones b) ->
   wf_state sc s1 -> wf_state sc s2 ->
-  gamma_state s2 st -> gamma_state (api_widen_fast_hc h eq sc hints s1 s2) st.
+  gamma_state s2 st -> gamma_state (api_widen_hc_fast h eq sc hints s1 s2) st.
 Proof.
-  intros h eq sc hints s1 s2 st Hh Heq H1 H2 Hg. unfold api_widen_fast_hc.
+  intros h eq sc hints s1 s2 st Hh Heq H1 H2 Hg. unfold api_widen_hc_fast.
   destruct (eq s1 s2) eqn:E.
   - destruct (Heq s1 s2 E) as [Hv Hz]. unfold gamma_state in *. rewrite Hv, Hz. exact Hg.
   - exact (sl_widen_hc_sound_r h sc hints s1 s2 st Hh H1 H2 Hg).

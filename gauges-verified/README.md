@@ -67,7 +67,7 @@ There are 10 `.v` files: 8 proof files, `Extract.v` and `ExtractDiff.v`.
 | Lattice and loop lifecycle | 10 | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases`; the two other `_upstream` variants |
 | Checked adapter core (`GaugesCexp`) | 18 | `api_gauges_ext_{top,empty}`, `api_gauges_canon_state`, `api_gauges_{is_included,join,widen,narrow,enter_loop,leave_loop,inc,kill_bases,eval_var,assume,start_call,gv_make}_checked`, `api_gauges_top_preserve_loops`, `api_gauges_{translate,assign}_cexp` |
 | `HptmapVerified` parametric `*_hc` & `pset` API | 15 | `api_mk_gauges_hc_hooks`, `api_gv_eqb`, `api_mc_{cardinal,to_list}`, `api_ps_{empty,of_list_hc}`, `api_gauges_{is_included,join,widen,inc,leave_loop,kill_bases,kill_pset,start_call}_checked_hc`, `api_gauges_assign_cexp_hc` |
-| Adapter decisions | 5 | `api_gauges_{join,widen}_fast_hc`, `api_gauges_assume_list`, `api_gauges_assume_assign_hc`, `api_gauges_eval_opt_var` |
+| Adapter decisions | 5 | `api_gauges_{join,widen}_fast_hc`, `api_gauges_assume_list`, `api_gauges_assign_cexp_after_assume_hc`, `api_gauges_eval_opt_var` |
 
 Six of the 130 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
 

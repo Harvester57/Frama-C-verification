@@ -6,7 +6,7 @@
   "status": "passed",
   "gates_passed": 6,
   "gates_total": 6,
-  "build_seconds": 89.436,
+  "build_seconds": 83.347,
   "admitted_count": 0,
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "theorems_total": 179,
@@ -58,23 +58,23 @@
   "extraction": {
     "multidim_glue_rocq.ml": {
       "lines": 4752,
-      "bytes": 144934,
-      "sha256": "5e16c5ff3015a7fb43530fe2ac949acd2f31ab72ed25d6b03cfd8b34d22df40e"
+      "bytes": 144942,
+      "sha256": "2ee6c3ce16d86571c4542dc89c7da32c87cb5d612e3669c1c440aad8d4508ccd"
     },
     "multidim_glue_rocq.mli": {
       "lines": 1295,
-      "bytes": 36097,
-      "sha256": "50c175488500d18f00d8e35777b16111db0e609ddaea70bcb5710261a626b8d5"
+      "bytes": 36101,
+      "sha256": "b025e8d21a3f1857fe4e63f475134cbf9e03ca829a9fc4a7c278e4c8571859ed"
     },
     "multidim_glue_diff_rocq.ml": {
       "lines": 5608,
-      "bytes": 168492,
-      "sha256": "5a550df0dadc828f0a01c61a5d40d81b7b10b6989066af8609a51b9eff071b28"
+      "bytes": 168500,
+      "sha256": "1e364b5c30b5e257b0f274e1b7a945ea86ad3742174a94b82c9d16d0d29a9afb"
     },
     "multidim_glue_diff_rocq.mli": {
       "lines": 1645,
-      "bytes": 46984,
-      "sha256": "cb99c3bb23381b83c2c6de892c4265ccac360d0478be844aa98a0e1a08e04e3c"
+      "bytes": 46988,
+      "sha256": "e5264206207be6850044a545abd9f363f855948da6c89467de5788fc0f171699"
     }
   },
   "extraction_directives_identical": true,

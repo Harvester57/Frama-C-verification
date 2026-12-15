@@ -307,11 +307,11 @@ module Domain = struct
 
   let empty () = C.api_gauges_ext_empty
   let is_included a b = a == b || C.api_gauges_is_included_checked_hc hooks a b
-  (* The equal-state shortcut is the core's: [api_gauges_join_fast_hc] returns its
+  (* The equal-state shortcut is the core's: [api_gauges_join_checked_hc_fast] returns its
      first argument when the caller's equality test holds. *)
-  let join a b = C.api_gauges_join_fast_hc hooks ( == ) a b
+  let join a b = C.api_gauges_join_checked_hc_fast hooks ( == ) a b
   let widen _kf (stmt : Cil_types.stmt) a b =
-    C.api_gauges_widen_fast_hc hooks ( == ) (Z.of_int stmt.Cil_types.sid) a b
+    C.api_gauges_widen_checked_hc_fast hooks ( == ) (Z.of_int stmt.Cil_types.sid) a b
   let narrow a b = B.to_value (C.api_gauges_narrow_checked a b)
 
   let enter_loop (stmt : Cil_types.stmt) state =
@@ -383,11 +383,11 @@ module Domain = struct
 
   let assume ~pos:_ _exp _positive = update
 
-  (* [api_gauges_assume_assign_hc] assumes the valuation's facts, then assigns;
+  (* [api_gauges_assign_cexp_after_assume_hc] assumes the valuation's facts, then assigns;
      [gauges_assign_cexp_hc] answers [GSTop] on [GSTop]. *)
   let assign ~pos:_ (lv : _ Eval.left_value) e _assigned valuation state =
     B.opt_to_bottom
-      (C.api_gauges_assume_assign_hc hooks (current_config ()) state (valuation_facts valuation)
+      (C.api_gauges_assign_cexp_after_assume_hc hooks (current_config ()) state (valuation_facts valuation)
          (dest_of_ploc lv.Eval.lloc lv.Eval.lval.Eva_ast.typ) (cexp_of_exp valuation e))
 
   let start_call ~pos:_ (call : _ Eval.call) _recursion _valuation _state =

@@ -214,8 +214,8 @@ REQUIRED_SYMLOC_OPS: tuple[str, ...] = (
     "api_values_sorted",
     # 5 decisions the verified-symbolic-locs adapter took natively: join/widen shortcut, float kind of a
     # key, extraction of an optional key, the top zone
-    "api_join_fast_hc",
-    "api_widen_fast_hc",
+    "api_join_hc_fast",
+    "api_widen_hc_fast",
     "api_expr_fkind",
     "api_extract_opt",
     "api_zone_top",
@@ -257,8 +257,8 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_lower_clval",
     "api_zone_of_bit_entries",
     "api_values_sorted",
-    "api_join_fast_hc",
-    "api_widen_fast_hc",
+    "api_join_hc_fast",
+    "api_widen_hc_fast",
     "api_expr_fkind",
     "api_extract_opt",
     "api_zone_top",

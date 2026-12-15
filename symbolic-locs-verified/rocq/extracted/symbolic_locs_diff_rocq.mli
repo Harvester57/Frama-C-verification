@@ -1312,11 +1312,11 @@ val api_state_hash : sl_state -> Zarith_shim.z
 
 val api_values_sorted : sl_state -> (sym_expr * cval) list
 
-val api_join_fast_hc :
+val api_join_hc_fast :
   sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> sl_state
   -> sl_state -> sl_state
 
-val api_widen_fast_hc :
+val api_widen_hc_fast :
   sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z ->
   Zarith_shim.z list -> sl_state -> sl_state -> sl_state
 

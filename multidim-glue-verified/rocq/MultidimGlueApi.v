@@ -267,7 +267,7 @@ Definition api_glue_cm_narrow_fast_hc (hc : cm_hc) (eq : cm_state -> cm_state ->
 
 (** [api_glue_cexp_cloc_of_mem_raw] for a pointer whose bases may be unknown:
     [None] (no location) when they are. *)
-Definition api_glue_cexp_cloc_of_mem_opt (cenv : comp_env) (btf : base_id -> option mtyp)
+Definition api_glue_cexp_cloc_of_mem_raw_opt (cenv : comp_env) (btf : base_id -> option mtyp)
     (o : oracle) (ty : mtyp) (idx : option mbound) (off : md_raw_offset)
     (entries : option (list (base_id * option IvalSpec.itv))) : option cloc :=
   match entries with

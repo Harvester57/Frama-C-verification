@@ -4743,10 +4743,10 @@ let api_glue_cm_widen_fast_hc hc eq c bo hints st1 st2 =
 let api_glue_cm_narrow_fast_hc hc eq st1 st2 =
   if eq st1 st2 then st1 else cm_narrow_hc hc st1 st2
 
-(** val api_glue_cexp_cloc_of_mem_opt :
+(** val api_glue_cexp_cloc_of_mem_raw_opt :
     comp_env -> (base_id0 -> mtyp option) -> oracle -> mtyp -> mbound option
     -> md_raw_offset -> (base_id0*itv option) list option -> cloc option **)
 
-let api_glue_cexp_cloc_of_mem_opt cenv btf o ty idx off = function
+let api_glue_cexp_cloc_of_mem_raw_opt cenv btf o ty idx off = function
 | Some es -> md_cexp_cloc_of_mem_raw cenv btf o ty idx off es
 | None -> None

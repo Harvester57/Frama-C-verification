@@ -346,8 +346,8 @@ Extraction "symbolic_locs_diff_rocq.ml"
   SymLocApi.api_state_eqb
   SymLocApi.api_state_hash
   SymLocApi.api_values_sorted
-  SymLocApi.api_join_fast_hc
-  SymLocApi.api_widen_fast_hc
+  SymLocApi.api_join_hc_fast
+  SymLocApi.api_widen_hc_fast
   SymLocApi.api_expr_fkind
   SymLocApi.api_extract_opt
   SymLocApi.api_zone_top.

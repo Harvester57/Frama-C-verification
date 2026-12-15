@@ -333,10 +333,10 @@ module Domain = struct
   let top = C.api_top
   let empty () = C.api_empty
   let is_included a b = equal_state a b || C.api_is_included_hc hc a b
-  (* The equal-state shortcut is the core's: [api_join_fast_hc] returns its first
+  (* The equal-state shortcut is the core's: [api_join_hc_fast] returns its first
      argument when [equal_state] (same value and zone maps) holds. *)
-  let join a b = C.api_join_fast_hc hc equal_state (sc ()) a b
-  let widen _kf _stmt a b = C.api_widen_fast_hc hc equal_state (sc ()) [] a b
+  let join a b = C.api_join_hc_fast hc equal_state (sc ()) a b
+  let widen _kf _stmt a b = C.api_widen_hc_fast hc equal_state (sc ()) [] a b
   let narrow a b = B.to_value (C.api_narrow a b)
   let initialize_variable _ _ ~initialized:_ _ state = state
   let initialize_variable_using_type _ _ state = state

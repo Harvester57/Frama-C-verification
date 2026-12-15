@@ -613,9 +613,9 @@ SYMBOLIC_LOCS_CORE_SIG = """module type SYMBOLIC_LOCS_CORE = sig
   val api_zone_of_bit_entries :
     (Zarith_shim.z * (Zarith_shim.z * Zarith_shim.z) list option) list -> zone
   val api_values_sorted : sl_state -> (sym_expr * cval) list
-  val api_join_fast_hc :
+  val api_join_hc_fast :
     sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> sl_state -> sl_state -> sl_state
-  val api_widen_fast_hc :
+  val api_widen_hc_fast :
     sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> Zarith_shim.z list -> sl_state ->
     sl_state -> sl_state
   val api_expr_fkind : sym_expr -> bool option
@@ -670,7 +670,7 @@ api_overwrite_hc api_start_call_hc api_finalize_call_hc api_filter_hc
 api_rebuild_hc api_reuse_hc api_lower_cexp_tagged api_lower_cexp
 api_lower_clval_tagged api_lower_clval api_zone_of_bit_entries api_state_cmp
 api_state_eqb api_state_hash api_values_sorted
-api_join_fast_hc api_widen_fast_hc api_expr_fkind api_extract_opt api_zone_top
+api_join_hc_fast api_widen_hc_fast api_expr_fkind api_extract_opt api_zone_top
 """.split()
 
 SMOKE = r"""

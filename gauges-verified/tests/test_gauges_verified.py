@@ -213,10 +213,10 @@ REQUIRED_GAUGES_OPS: tuple[str, ...] = (
     "api_gauges_assign_cexp_hc",
     # 5 decisions the verified-gauges adapter took natively: join/widen shortcut, assume list,
     # assume-then-assign, optional-variable lookup
-    "api_gauges_join_fast_hc",
-    "api_gauges_widen_fast_hc",
+    "api_gauges_join_checked_hc_fast",
+    "api_gauges_widen_checked_hc_fast",
     "api_gauges_assume_list",
-    "api_gauges_assume_assign_hc",
+    "api_gauges_assign_cexp_after_assume_hc",
     "api_gauges_eval_opt_var",
 )
 
@@ -257,10 +257,10 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_gauges_kill_bases_checked_hc",
     "api_gauges_kill_pset_checked_hc",
     "api_gauges_start_call_checked_hc",
-    "api_gauges_join_fast_hc",
-    "api_gauges_widen_fast_hc",
+    "api_gauges_join_checked_hc_fast",
+    "api_gauges_widen_checked_hc_fast",
     "api_gauges_assume_list",
-    "api_gauges_assume_assign_hc",
+    "api_gauges_assign_cexp_after_assume_hc",
     "api_gauges_eval_opt_var",
 )
 

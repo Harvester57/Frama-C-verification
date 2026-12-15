@@ -638,13 +638,13 @@ GAUGES_CORE_SIG = """module type GAUGES_CORE = sig
   val api_gauges_kill_bases_checked_hc : gauges_hc_hooks -> base_id0 list -> gstate_ext -> gstate_ext
   val api_gauges_kill_pset_checked_hc : gauges_hc_hooks -> pset -> gstate_ext -> gstate_ext
   val api_gauges_start_call_checked_hc : gauges_hc_hooks -> (base_id0 * gval option) list -> gstate_ext
-  val api_gauges_join_fast_hc :
+  val api_gauges_join_checked_hc_fast :
     gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> gstate_ext -> gstate_ext -> gstate_ext
-  val api_gauges_widen_fast_hc :
+  val api_gauges_widen_checked_hc_fast :
     gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> loop_id -> gstate_ext -> gstate_ext ->
     gstate_ext
   val api_gauges_assume_list : gstate_ext -> (base_id0 * gval) list -> gstate_ext option
-  val api_gauges_assume_assign_hc :
+  val api_gauges_assign_cexp_after_assume_hc :
     gauges_hc_hooks -> gconfig -> gstate_ext -> (base_id0 * gval) list -> gdest -> gauge_cexp ->
     gstate_ext option
   val api_gauges_eval_opt_var : gstate_ext -> base_id0 option -> gval option
@@ -689,8 +689,8 @@ api_gauges_is_included_checked_hc api_gauges_join_checked_hc api_gauges_widen_ch
 api_gauges_inc_checked_hc api_gauges_leave_loop_checked_hc
 api_gauges_kill_bases_checked_hc api_gauges_kill_pset_checked_hc
 api_gauges_start_call_checked_hc api_gauges_assign_cexp_hc
-api_gauges_join_fast_hc api_gauges_widen_fast_hc api_gauges_assume_list
-api_gauges_assume_assign_hc api_gauges_eval_opt_var
+api_gauges_join_checked_hc_fast api_gauges_widen_checked_hc_fast api_gauges_assume_list
+api_gauges_assign_cexp_after_assume_hc api_gauges_eval_opt_var
 """.split()
 
 SMOKE = r"""

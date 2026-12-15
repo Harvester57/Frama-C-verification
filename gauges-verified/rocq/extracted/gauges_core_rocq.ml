@@ -2736,18 +2736,18 @@ let api_gauges_kill_pset_checked_hc =
 let api_gauges_start_call_checked_hc =
   gauges_start_call_checked_hc
 
-(** val api_gauges_join_fast_hc :
+(** val api_gauges_join_checked_hc_fast :
     gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> gstate_ext ->
     gstate_ext -> gstate_ext **)
 
-let api_gauges_join_fast_hc h eq s1 s2 =
+let api_gauges_join_checked_hc_fast h eq s1 s2 =
   if eq s1 s2 then s1 else gauges_join_checked_hc h s1 s2
 
-(** val api_gauges_widen_fast_hc :
+(** val api_gauges_widen_checked_hc_fast :
     gauges_hc_hooks -> (gstate_ext -> gstate_ext -> bool) -> loop_id ->
     gstate_ext -> gstate_ext -> gstate_ext **)
 
-let api_gauges_widen_fast_hc h eq stmt s1 s2 =
+let api_gauges_widen_checked_hc_fast h eq stmt s1 s2 =
   if eq s1 s2 then s1 else gauges_widen_checked_hc h stmt s1 s2
 
 (** val gauges_assume_list :
@@ -2767,11 +2767,11 @@ let rec gauges_assume_list s = function
 let api_gauges_assume_list =
   gauges_assume_list
 
-(** val api_gauges_assume_assign_hc :
+(** val api_gauges_assign_cexp_after_assume_hc :
     gauges_hc_hooks -> gconfig -> gstate_ext -> (base_id0 * gval) list ->
     gdest -> gauge_cexp -> gstate_ext option **)
 
-let api_gauges_assume_assign_hc h cfg s facts d ce =
+let api_gauges_assign_cexp_after_assume_hc h cfg s facts d ce =
   match gauges_assume_list s facts with
   | Some s' -> Some (gauges_assign_cexp_hc h cfg s' d ce)
   | None -> None

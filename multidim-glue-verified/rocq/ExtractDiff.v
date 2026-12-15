@@ -285,4 +285,4 @@ Extraction "multidim_glue_diff_rocq.ml"
   MultidimGlueApi.api_glue_cm_join_fast_hc
   MultidimGlueApi.api_glue_cm_widen_fast_hc
   MultidimGlueApi.api_glue_cm_narrow_fast_hc
-  MultidimGlueApi.api_glue_cexp_cloc_of_mem_opt.
+  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw_opt.

@@ -68,7 +68,7 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "api_glue_cm_join_fast_hc",
     "api_glue_cm_widen_fast_hc",
     "api_glue_cm_narrow_fast_hc",
-    "api_glue_cexp_cloc_of_mem_opt",
+    "api_glue_cexp_cloc_of_mem_raw_opt",
 )
 
 # The MultidimApi operations (multidim-verified) that the harness module extracts, in extraction order.

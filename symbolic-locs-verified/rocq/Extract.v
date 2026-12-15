@@ -193,10 +193,10 @@ Print Assumptions SymLocApi.api_join_hc_sound_l.
 Print Assumptions SymLocApi.api_is_included_hc_sound.
 Print Assumptions SymLocApi.api_assign_lval_hc_value_sound.
 Print Assumptions SymLocApi.api_logic_assign_dispatch_free_hc_sound.
-Print Assumptions SymLocApi.api_join_fast_hc_sound_l.
-Print Assumptions SymLocApi.api_join_fast_hc_sound_r.
-Print Assumptions SymLocApi.api_widen_fast_hc_sound_l.
-Print Assumptions SymLocApi.api_widen_fast_hc_sound_r.
+Print Assumptions SymLocApi.api_join_hc_fast_sound_l.
+Print Assumptions SymLocApi.api_join_hc_fast_sound_r.
+Print Assumptions SymLocApi.api_widen_hc_fast_sound_l.
+Print Assumptions SymLocApi.api_widen_hc_fast_sound_r.
 Print Assumptions SymLocApi.api_extract_opt_sound.
 
 (* SymLocCompCertBridge (33 theorems) *)
@@ -498,8 +498,8 @@ Extraction "symbolic_locs_core_rocq.ml"
   SymLocApi.api_lower_clval
   SymLocApi.api_zone_of_bit_entries
   SymLocApi.api_values_sorted
-  SymLocApi.api_join_fast_hc
-  SymLocApi.api_widen_fast_hc
+  SymLocApi.api_join_hc_fast
+  SymLocApi.api_widen_hc_fast
   SymLocApi.api_expr_fkind
   SymLocApi.api_extract_opt
   SymLocApi.api_zone_top.
