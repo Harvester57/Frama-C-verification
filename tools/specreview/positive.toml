@@ -1,0 +1,36 @@
+# Per-stage rules of tools/specreview/positive.py.
+#
+# pool         the stage's files under tools/specreview/sat/ (values to try for its types), one name or a
+#              list, compiled and imported in that order; a stage without one is searched with the values
+#              of SpecSat.v only
+# values_from  where the pool's values come from, in the stage's differential harness
+# top_level    which audited statements the report covers: "sound" (the default: those with `sound` in
+#              their name) or "audited" (all of them, for a stage with no statement so named)
+#
+# A report is made with the rules of its own stage: adding a stage leaves the other reports current.
+
+[stages.ival-verified]
+pool = "IvalPool"
+values_from = "ival-verified/diff/diff_probe.ml: boundary_grid (intervals) and anchor_points (integers)"
+
+[stages.fval-verified]
+pool = "FvalPool"
+values_from = "fval-verified/diff/diff_probe.ml: anchor_floats (floats and integers) and fval_grid (abstract values)"
+
+# No statement of this stage has `sound` in its name: its statements are equations on `pt_find`.
+[stages.hptmap-verified]
+pool = "HptmapPool"
+top_level = "audited"
+values_from = "hptmap-verified/diff/diff_harness.ml: integer values, Int.equal and Int.compare, the combining functions of the join, merge, inter and replace_key cases, and the maps of the HPT-02 case"
+
+[stages.offsetmap-verified]
+pool = "OffsetmapPool"
+values_from = "offsetmap-verified/diff/diff_probe.ml: the sample offsetmaps, values, flags, validities, offsets and interval sets of its suites; offsetmap-verified/diff/c99_mem_oracle.c: the 16-byte buffer and its zero fill (CompCert memories)"
+
+[stages.cvalue-verified]
+pool = ["IvalPool", "FvalPool", "OffsetmapPool", "CvaluePool"]
+values_from = "cvalue-verified/diff/diff_probe.ml: the intervals, cvals, base sets, environment, relations, integer kinds, operators and types of its suites; the pools of ival-verified, fval-verified and offsetmap-verified for the types those stages own. CvaluePool.v names each value that the harness lacks and the statement or callback it is taken from"
+
+[stages.model-verified]
+pool = ["IvalPool", "FvalPool", "OffsetmapPool", "CvaluePool", "ModelPool"]
+values_from = "model-verified/diff/diff_probe.ml: the environments, states, locations, zones and maps of its suites; model-verified/diff/c99_model_oracle.c: the 1-byte blocks, their stores and storebytes (CompCert memories and states); the pools of ival-verified, fval-verified, offsetmap-verified and cvalue-verified for the types those stages own. ModelPool.v names each value that the harness lacks and the statement it is taken from"

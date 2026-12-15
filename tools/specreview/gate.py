@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""The exit gate of Phase 5 of docs/ALIGNMENT_PLAN.md, read from the committed records of the review.
+
+    python tools/specreview/gate.py            print the table
+    python tools/specreview/gate.py --json     the same, as JSON
+    python tools/specreview/gate.py --check    the survivor reviews name survivors of the committed reports
+
+Each row of the table is computed from files under ledger/review/; nothing in it is typed by hand:
+
+  scan         ledger/review/scan.json (tools/specreview/scan.py)
+  mutation     ledger/review/mutation/<stage>.json (tools/specreview/mutate.py), and the reading of each
+               survivor that the run left without an explanation, in ledger/review/survivors.toml
+  witnesses    ledger/review/positive/<stage>.json (tools/specreview/positive.py)
+  digests      <stage>/SPEC_DIGEST.md and ledger/review/<stage>.json (tools/specreview/digest.py)
+
+A survivor that the run left without an explanation counts as explained only when its reading in
+survivors.toml says the mutant changes nothing the statements admit (`equivalent`,
+`equivalent_on_the_domain`), loses precision only (`precision_only`), or is in a model of upstream code
+kept for negative witnesses (`upstream_model`). A survivor read as `spec_gap` has a follow-up in
+ledger/review/followups.toml and stays on the open side of the gate, as does one read as `undecided` and
+one not read at all.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tomllib
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ledger"))
+sys.path.insert(0, str(HERE))
+import digest  # noqa: E402
+import ledgerlib  # noqa: E402
+import mutate  # noqa: E402
+
+S1 = digest.SHORTLIST["S1"]
+# The sample of the other stages (alignment plan, Phase 5, step 2: "a 10% sample elsewhere"): the 50
+# stages less the 6 of S1 and the two kernel stages left out of the review are put in five strata, and
+# the first stage of each by SHA-256 of its name is taken. tools/specreview/tests/test_gate.py redoes it.
+SAMPLE_STRATA: dict[str, tuple[str, ...]] = {
+    "S2 domains": (
+        "octagons-verified", "gauges-verified", "equality-verified", "multidim-glue-verified",
+        "bitwise-offsm-verified", "taint-verified", "symbolic-locs-verified", "inout-sign-verified",
+    ),
+    "WP": (
+        "wp-backend-verified", "wp-gap-verified", "wp-qed-verified", "wp-region-why3-verified",
+        "wp-vc-verified",
+    ),
+    "kernel, CIL and ACSL": (
+        "cil-verified", "cil-transform-verified", "parser-verified", "init-scoping-verified",
+        "acsl-typing-verified", "logic-eval-verified", "logic-eval-ext-verified",
+    ),
+    "E-ACSL and RTE": ("eacsl-verified", "eacsl-ext-verified", "rte-verified"),
+    "other Eva stages and plugins": (
+        "apron-glue-verified", "builtins-float-verified", "builtins-mem-verified", "domain-product-verified",
+        "engine-verified", "eva-gap-verified", "eva-glue-verified", "eva-infra-verified",
+        "eval-transfer-verified", "from-pdg-slicing-verified", "memexec-verified", "mthread-verified",
+        "multidim-verified", "numerors-verified", "partitioning-verified", "rich-engine-verified",
+        "specialized-plugins-verified", "subdivided-eval-verified", "traces-verified",
+    ),
+}  # fmt: skip
+LEFT_OUT = ("kernel-spec-verified", "kernel-stdlib-aux-verified")
+SCAN = "ledger/review/scan.json"
+MUTATION_DIR = "ledger/review/mutation"
+POSITIVE_DIR = "ledger/review/positive"
+SURVIVORS = "ledger/review/survivors.toml"
+FOLLOWUPS = "ledger/review/followups.toml"
+EXPLAINED = ("equivalent", "equivalent_on_the_domain", "precision_only", "upstream_model")
+OPEN = ("spec_gap", "undecided")
+
+
+def sample() -> list[str]:
+    """The first stage of each stratum by SHA-256 of its name."""
+    import hashlib
+
+    return [min(members, key=lambda s: hashlib.sha256(s.encode()).hexdigest()) for members in SAMPLE_STRATA.values()]
+
+
+def load_json(root: Path, rel: str) -> Any:
+    path = root / rel
+    return json.loads(ledgerlib.read_text(path)) if path.exists() else None
+
+
+def survivors_to_read(report: dict[str, Any]) -> list[str]:
+    """The survivors a run left without an explanation: the set `mutate.py --check --strict` fails on."""
+    totals = mutate.totals_of(report["mutants"])
+    return sorted(
+        set(totals["survivors_unexplained"])
+        | set(totals["soundness_breaking_survivors_without_an_explanation"])
+        | set(totals["other_survivors_without_an_explanation"])
+        | set(totals["argument_survivors_not_compared"])
+    )
+
+
+def readings(root: Path) -> list[dict[str, Any]]:
+    path = root / SURVIVORS
+    return list(tomllib.loads(ledgerlib.read_text(path)).get("survivor", [])) if path.exists() else []
+
+
+def scan_row(root: Path) -> dict[str, Any]:
+    totals = load_json(root, SCAN)["totals"]
+    unclassified = sum(totals["undecided"].values())
+    return {
+        "item": "Scan: hits that no decision classifies",
+        "value": unclassified,
+        "met": unclassified == 0,
+        "detail": {
+            "stages": totals["stages"],
+            "hits": totals["hits"],
+            "decisions_by_resolution": totals["decisions_by_resolution"],
+        },
+    }
+
+
+def mutation_rows(root: Path) -> list[dict[str, Any]]:
+    read = {(r["stage"], r["id"]): r for r in readings(root)}
+    per_stage: dict[str, Any] = {}
+    missing = []
+    open_total = 0
+    for stage in S1:
+        report = load_json(root, f"{MUTATION_DIR}/{stage}.json")
+        if report is None or report.get("partial"):
+            missing.append(stage)
+            continue
+        totals = report["totals"]
+        to_read = survivors_to_read(report)
+        verdicts: dict[str, int] = {}
+        for mutant in to_read:
+            verdict = read.get((stage, mutant), {}).get("verdict", "not read")
+            verdicts[verdict] = verdicts.get(verdict, 0) + 1
+        still_open = sum(n for v, n in verdicts.items() if v not in EXPLAINED)
+        open_total += still_open
+        per_stage[stage] = {
+            "mutants": totals["mutants"],
+            "outcomes": totals["outcomes"],
+            "operations": report["coverage"]["operations"],
+            "operations_with_a_mutant_of_their_own_definition_killed_or_survived": report["coverage"][
+                "operations_with_a_mutant_of_their_own_definition_killed_or_survived"
+            ],
+            "survivors_the_run_left_without_an_explanation": len(to_read),
+            "their_readings": dict(sorted(verdicts.items())),
+            "soundness_only_operations": sorted(
+                op for op, row in report["by_operation"].items() if row["least_precise_value_survives"]
+            ),
+        }
+    samples = {}
+    for stage in sample():
+        report = load_json(root, f"{MUTATION_DIR}/{stage}.json")
+        samples[stage] = None if report is None else {
+            "mutants": report["totals"]["mutants"],
+            "outcomes": report["totals"]["outcomes"],
+            "survivors_the_run_left_without_an_explanation": len(survivors_to_read(report)),
+            "partial": bool(report.get("partial")),
+        }  # fmt: skip
+    return [
+        {
+            "item": "Mutation: a report for every S1 stage, coverage stated",
+            "value": f"{len(S1) - len(missing)} of {len(S1)}",
+            "met": not missing,
+            "detail": {"missing": missing, "stages": per_stage},
+        },
+        {
+            "item": "Mutation: S1 survivors without an explanation (not read, spec_gap or undecided)",
+            "value": f"{open_total} open" + (f", {len(missing)} stages without a report" if missing else ""),
+            "met": not missing and open_total == 0,
+            "detail": {s: per_stage[s]["their_readings"] for s in per_stage},
+        },
+        {
+            "item": "Mutation: sample of the other stages (informational)",
+            "value": f"{sum(v is not None for v in samples.values())} of {len(samples)} reports",
+            "met": None,
+            "detail": samples,
+        },
+    ]
+
+
+def positive_row(root: Path) -> dict[str, Any]:
+    per_stage = {}
+    missing = []
+    open_total = 0
+    for stage in S1:
+        report = load_json(root, f"{POSITIVE_DIR}/{stage}.json")
+        if report is None or report.get("partial"):
+            missing.append(stage)
+            continue
+        totals = report["totals"]
+        without = totals["top_level_with_premises_and_no_witness"]
+        open_total += len(without)
+        per_stage[stage] = {
+            "rule": report["top_level_rule"],
+            "top_level": totals["top_level"],
+            "by_outcome": totals["top_level_by_outcome"],
+            "with_premises_and_no_witness": len(without),
+        }
+    return {
+        "item": "Positive witnesses: S1 top-level statements with premises and no witness",
+        "value": f"{open_total} without a witness" + (f", {len(missing)} stages without a report" if missing else ""),
+        "met": not missing and open_total == 0,
+        "detail": {"missing": missing, "stages": per_stage},
+    }
+
+
+def digest_row(root: Path) -> dict[str, Any]:
+    fork_present = (root / digest.FORK / ".git").exists()
+    per_stage = {}
+    incomplete = []
+    for stage in digest.stages():
+        problems, claims, _ = digest.check_digest(root, stage, fork_present)
+        if claims:
+            problems += digest.check_review(root, stage, claims)
+        review = load_json(root, f"{digest.REVIEW_DIR}/{stage}.json")
+        if problems or review is None:
+            incomplete.append(stage)
+        per_stage[stage] = {
+            "group": digest.group_of(stage),
+            "claims": len(claims),
+            "problems": len(problems),
+            "by_verdict": None if review is None else review["totals"]["by_verdict"],
+            "findings_by_kind": None if review is None else review["totals"]["findings_by_kind"],
+        }
+    return {
+        "item": "SPEC_DIGEST.md reviews of the shortlist (S1, S2, S3)",
+        "value": f"{len(per_stage) - len(incomplete)} of {len(per_stage)}",
+        "met": not incomplete,
+        "detail": {"incomplete": incomplete, "stages": per_stage},
+    }
+
+
+def table(root: Path) -> list[dict[str, Any]]:
+    return [scan_row(root), *mutation_rows(root), positive_row(root), digest_row(root)]
+
+
+def check(root: Path) -> list[str]:
+    """Each reading names a survivor of the committed report of its stage that the run left without an
+    explanation, once; an open reading names a follow-up that lists it."""
+    problems = []
+    followups = {
+        f["id"]: f for f in tomllib.loads(ledgerlib.read_text(root / FOLLOWUPS)).get("followup", [])
+    }  # fmt: skip
+    seen = set()
+    for entry in readings(root):
+        key = (entry["stage"], entry["id"])
+        if key in seen:
+            problems.append(f"{key}: read twice")
+        seen.add(key)
+        report = load_json(root, f"{MUTATION_DIR}/{entry['stage']}.json")
+        if report is None:
+            problems.append(f"{key}: no committed report of {entry['stage']}")
+            continue
+        rows = {r["id"]: r for r in report["mutants"]}
+        if entry["id"] not in survivors_to_read(report):
+            problems.append(f"{key}: not a survivor the run left without an explanation")
+            continue
+        if rows[entry["id"]]["definition"] != entry["definition"].rpartition(".")[2]:
+            problems.append(f"{key}: the report names another definition")
+        if entry["verdict"] not in EXPLAINED + OPEN:
+            problems.append(f"{key}: verdict {entry['verdict']!r} is not one of {EXPLAINED + OPEN}")
+        if not entry.get("reason", "").strip():
+            problems.append(f"{key}: no reason")
+        if entry["verdict"] == "spec_gap":
+            followup = followups.get(entry.get("followup", ""))
+            if followup is None or entry["id"] not in followup["survivors"]:
+                problems.append(f"{key}: a spec_gap needs a follow-up that lists it")
+    return problems
+
+
+def render(rows: list[dict[str, Any]]) -> str:
+    lines = ["| Exit-gate item | Value | Status |", "| :--- | :--- | :--- |"]
+    for row in rows:
+        status = "informational" if row["met"] is None else ("MET" if row["met"] else "NOT MET")
+        lines.append(f"| {row['item']} | {row['value']} | {status} |")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    root = ledgerlib.REPO_ROOT
+    if args.check:
+        problems = check(root)
+        for problem in problems:
+            print(problem)
+        if problems:
+            return 1
+        print(f"survivor readings name current survivors: {len(readings(root))}")
+        return 0
+    rows = table(root)
+    print(ledgerlib.dump_json(rows) if args.json else render(rows))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

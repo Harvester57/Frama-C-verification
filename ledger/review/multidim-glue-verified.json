@@ -1,0 +1,1641 @@
+{
+  "schema_version": 1,
+  "stage": "multidim-glue-verified",
+  "group": "S2",
+  "digest_sha256": "da48cf1c020e51b9aabebc6dfea958d367eadd0424efca1f7ed0d75da2dcb493",
+  "reviewer_note": "Second reviewer: read the stage's Rocq sources, Extract.v, the diff harness files and README, the sibling MultidimVerified definitions the claims rely on (MultidimTypes.v, Segmentation.v, TypedMemory.v), and the upstream OCaml at 9cc2d11 through git show; I did not see the first writer's reasoning.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "Read the header comments at the four cited ranges: they name Make_Generic_Memory, Make_Generic_Domain with multidim.ml, cell_location.ml with Abstract_offset.add_index, and cell_oracle.ml with Bound.linearity and Bound.of_exp, as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:17-18",
+        "multidim-glue-verified/rocq/MultidimDomain.v:14-18",
+        "multidim-glue-verified/rocq/CellLocation.v:12-14",
+        "multidim-glue-verified/rocq/BoundExp.v:13-15"
+      ]
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "CellMemory.v:18 gives src/plugins/eva/domains/multidim/; git show of src/plugins/eva/domains/multidim/cell_memory.ml at 9cc2d11 fails (path absent), and plugins/eva/src/domains/multidim/cell_memory.ml:120 is `module Make_Generic_Memory`.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:18",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:120"
+      ]
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "multidim.ml at 9cc2d11 has 219 lines: type index at 9, name Multidim.SimplerIndex at 75, of_exp 191-201 and of_offset 203-219, no transfer function. assign (615), assume (623), start_call (626), finalize_call (639), enter/leave_scope (662-672), interpret_acsl_extension (715) and reuse (779) are in Make_Generic_Domain (470) of cell_memory.ml.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/multidim.ml:9",
+        "upstream:plugins/eva/src/domains/multidim/multidim.ml:75",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:470",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:615-672",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:715-780"
+      ]
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "cm_entry := (mem * pset) at 749, record cm_state with cm_map and cm_tracked and the comment at 781-787; upstream Map_value is the pair BaseModel x Referers (143-147), MemoryMap an Hptmap over Base.Base (154-155), state paired with Datatype.Option (Tracking) (174-176).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:749",
+        "multidim-glue-verified/rocq/CellMemory.v:781-787",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:143-147",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:154-155",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:174-176"
+      ]
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "cm_find_refs_set reads snd of the entry at key x (809-810); upstream reads the referers of Base.of_varinfo dst (253); covers_base matches on Var, Null, Absolute, CLogic_Var and Allocated (203-210); the Rocq base_id is an integer with no kind.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:809-813",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:253",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:203-210"
+      ]
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "cm_find_entry returns (tm_top, ps_empty) on a missing key (800-804) and cm_put_entry_hc removes (top, empty) (960-966); upstream find_or_top returns Map_value.top (164-165) and MemoryMap.add removes a value that is_top (168-171), top being (BaseModel.top, Referers.empty) (145-146).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:800-804",
+        "multidim-glue-verified/rocq/CellMemory.v:960-966",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:145-146",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:164-171"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "Imports at CellMemory.v:3-4; mem_vars (34-52) matches MRaw, MScalar, MStruct, MDisj, MUnion, MArray and BConst, BVar. I read the sibling definitions the digest did not: mbound BConst | BVar x c, eval_bound, oracle_sound (MultidimTypes.v:597-618) and env_incr (Segmentation.v:405-410).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3-4",
+        "multidim-glue-verified/rocq/CellMemory.v:34-52",
+        "multidim-verified/rocq/MultidimTypes.v:597-618",
+        "multidim-verified/rocq/Segmentation.v:405-410"
+      ]
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "cloc is list (base_id * option aoffset) with the comment that None is Top (114-115); upstream Cell_location.t is a Base.Map to Offset or_top (cell_location.ml:13-21). Nothing in the Rocq type forbids a repeated base.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:114-115",
+        "upstream:plugins/eva/src/domains/multidim/cell_location.ml:13-21"
+      ]
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "ityp has IUnbounded, ISigned bits, IUnsigned bits (30-33); bexp has 10 constructors (58-68); mbound is BConst c | BVar x c in the sibling (MultidimTypes.v:597-599); upstream Bound.t is Const, Exp of exp * Z, Ptroffset (segmentation.ml:92-95).",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:30-33",
+        "multidim-glue-verified/rocq/BoundExp.v:58-68",
+        "multidim-verified/rocq/MultidimTypes.v:597-599",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:92-95"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "cm_hc has eight fields (751-760) and cm_hc_id uses identity interns and fast_eq hooks returning false (762-766); the API exports filter_ps, overwrite_ps and the cexp transfers in _hc form only and the reads without hooks; cm_join_hc takes a bioracle (2911-2921) and no fast/precise choice. md_cexp_finalize_call_hc is named _hc but takes no hooks (MultidimGlueCexp.v:310).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:751-766",
+        "multidim-glue-verified/rocq/CellMemory.v:2911-2924",
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:87-90",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:426-432"
+      ]
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "cm_widen_hc takes hints : base_id -> list Z (2926-2927) where upstream calls Widen.getWidenHints kf stmt (434-436). cfg is the sibling record of three fields cfg_disj, cfg_limit, cfg_keys (TypedMemory.v:26-30); 'opaque' holds only in the sense that this stage does not inspect it, and cfg_keys has no counterpart in upstream Config (123-128).",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:362",
+        "multidim-glue-verified/rocq/CellMemory.v:2926-2927",
+        "multidim-verified/rocq/TypedMemory.v:26-30",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:123-128",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:434-436"
+      ]
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "md_raw_offset at 66-70 carries is_volatile, is_array, idx_be and an optional interval supplied by the caller; the header at 1-9 names verified_multidim.ml, which I did not read either (fork working tree).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:1-9",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:64-70"
+      ]
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "cstore := base_id -> ctree (839) and gamma_cm e st cs := forall b, gamma e (cm_find_mem st b) (cs b) (841-842).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:838-842"
+      ]
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "gamma_cm reads only cm_find_mem; wf_cm_state (789-792), ref_inv (846-847) and tracked_top_inv (1795-1796) are the only predicates on referer sets and cm_tracked.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:789-792",
+        "multidim-glue-verified/rocq/CellMemory.v:841-847",
+        "multidim-glue-verified/rocq/CellMemory.v:1795-1796"
+      ]
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "cm_top := mk_cm_state pt_empty None (794); cm_top_sound for all e cs (863-864).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:794",
+        "multidim-glue-verified/rocq/CellMemory.v:863-864"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "A grep for bottom in the stage's .v files finds only MDExtBottom in MultidimGlueCexp.v (216-236); cm_reinforce_hc, dom_assume_hc and md_cexp_assume_step_hc return option cm_state and their theorems are stated for Some results; diff_probe.ml:385-387 maps None to the input state. Upstream reinforce can return Bottom (cell_memory.ml:354-359); what the fork's adapter does with None is outside the sources I may read.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1710-1712",
+        "multidim-glue-verified/rocq/MultidimDomain.v:83-90",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:255-258",
+        "multidim-glue-verified/diff/diff_probe.ml:385-387"
+      ]
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "gamma_cm (841-842) has no clause relating e to cs; guard_no_wrap_sound concludes on eval_bound e (BVar x c) (530-534).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:841-842",
+        "multidim-glue-verified/rocq/BoundExp.v:530-534"
+      ]
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "gamma_cloc at 158-166: an element (b, None) holds for every p.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:158-166"
+      ]
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "ityp_eval (37-42): IUnbounded and ISigned are the identity, IUnsigned reduces mod 2^bits only when 0 < bits; be_eval (81-92) applies it on BENeg, BEAdd, BESub and BECast.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:35-42",
+        "multidim-glue-verified/rocq/BoundExp.v:81-92"
+      ]
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "be_eval at 81-94: BEAddrOf/BEStartOf give b plus the list sum, BEAddrDiff the difference of sums, BEOther 0.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:77-94"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "path_in_bounds (24-34): PIdx i into TArr _ (Some n) needs 0 <= i < n, TArr _ None needs 0 <= i, every other step and the empty path give True.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:24-34"
+      ]
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "co_eval_exp (451-476) as described: singleton results only when every operand projects to a singleton, o x for BEVar, IvalSpec.top for BEAddrOf, BEStartOf, BEAddrDiff, BEOther and for non-singleton operands. This is coarser than upstream default_oracle on intervals (finding F19).",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:415-416",
+        "multidim-glue-verified/rocq/BoundExp.v:451-476"
+      ]
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "wf_cm_state at 789-792 has exactly the three clauses; no clause on memories.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:789-792"
+      ]
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "ref_inv (846-847) is one-directional as stated; mem_vars (34-52) collects BVar variables of array starts and segment bounds recursively.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:34-52",
+        "multidim-glue-verified/rocq/CellMemory.v:844-847"
+      ]
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "tracked_top_inv (1795-1796) quantifies over bases with cm_covers_base = false; cm_covers_base None _ = true (815-819).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:815-819",
+        "multidim-glue-verified/rocq/CellMemory.v:1794-1796"
+      ]
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "cm_hc_spec at 768-776, cm_hc_id_spec at 778-779. A scripted scan of every Theorem whose statement names an _hc operation found only md_cexp_finalize_call_hc_wf (MultidimGlueCexp.v:329) without cm_hc_spec, so the claim holds for Theorem declarations; eight helper Lemmas on _hc operations lack it (for example cm_write_base_hc_tracked at CellMemory.v:1199), none named in Extract.v. mk_cm_hc (MultidimGlueApi.v:71-80) builds the record with no check.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:768-779",
+        "multidim-glue-verified/rocq/CellMemory.v:1199",
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:71-80",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:329-330"
+      ]
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "The CellMemory block of Extract.v names _hc_wf theorems for the listed operations and cm_top_wf, and no plain _wf theorem.",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:43-123"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "The cited Extract.v lines name _hc_ref_inv and plain _ref_inv for the listed operations, and only _hc forms for filter_ps and overwrite_ps; the theorems read take wf and ref_inv of the input.",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:47-120"
+      ]
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "cm_overwrite_ps_hc installs by_st memories through cm_write_base_hc (3323-3331), which registers mem_vars of the written memory (1158-1171); the ref_inv theorem (3366-3368) has ref_inv of on_st only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1158-1171",
+        "multidim-glue-verified/rocq/CellMemory.v:3323-3331",
+        "multidim-glue-verified/rocq/CellMemory.v:3366-3368"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "A grep of tracked_top shows it only in the definition, cm_write_base_hc_tracked_top (Lemma, 1798-1802, not in Extract.v), the two set_tracking theorems (2119-2141), Extract.v:88-89 and the bridge (205). The plain cm_set_tracking_tracked_top has premise wf only (2139-2140); The plain form takes no hooks and is proved from the _hc form with cm_hc_id_spec, so listing cm_hc_spec for the pair is read as applying to the _hc form. No theorem states tracked_top_inv of cm_top either, though it holds by C25.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1798-1802",
+        "multidim-glue-verified/rocq/CellMemory.v:2119-2141",
+        "multidim-glue-verified/rocq/Extract.v:88-89"
+      ]
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "Extract.v:126-156 names, for each of the nine dom_* operations, _hc_wf, _hc_ref_inv and plain _ref_inv, plus four soundness theorems (eva_domain_scope, memexec_reuse); 159-176 match the cexp counts given.",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:126-156",
+        "multidim-glue-verified/rocq/Extract.v:159-176"
+      ]
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "join/widen wf and ref_inv (3059-3111) and narrow wf/ref_inv (3279-3287) take wf, and ref_inv, of both operands; dom_memexec_reuse_hc_wf needs wf of both (MultidimDomain.v:335-337); cm_filter_ps_hc_wf needs wf_pset keep (2187-2189).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3059-3072",
+        "multidim-glue-verified/rocq/CellMemory.v:3284-3287",
+        "multidim-glue-verified/rocq/CellMemory.v:2187-2189",
+        "multidim-glue-verified/rocq/MultidimDomain.v:335-337"
+      ]
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "The MultidimApi names are extracted (Extract.v:362-371) and no Print Assumptions line (21-208) names a MultidimApi statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:6-7",
+        "multidim-glue-verified/rocq/Extract.v:362-371",
+        "multidim-glue-verified/rocq/Extract.v:21-208"
+      ]
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "api_glue_ityp_eval and api_glue_be_eval are aliases (MultidimGlueApi.v:31-32); no audited theorem has them as subject.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:31-32"
+      ]
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "be_vars_sound at 164-166 as stated, no other premise.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:164-166",
+        "multidim-glue-verified/rocq/Extract.v:22"
+      ]
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "be_linearity_sound (325-328) as stated; with the sibling env_incr (Segmentation.v:405-410) the Some d case gives e' x = e x + d.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:325-328",
+        "multidim-verified/rocq/Segmentation.v:405-410"
+      ]
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "co_eval_exp_sound at 478-479; co_eval_exp_opt and co_eval_exp_total at 512-517, the latter by discriminate, so it holds whatever co_eval_exp computes (finding F24).",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:478-479",
+        "multidim-glue-verified/rocq/BoundExp.v:512-517"
+      ]
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "guard_no_wrap_sound (530-534) has the four conclusions; the bridge destructs them as [_ [Hlo [Hhi _]]] (MultidimGlueCompCertBridge.v:121).",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:523-534"
+      ]
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "bound_of_exp_guarded_sound at 590-593 as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:590-593"
+      ]
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "incr_of_exp_guarded_sound at 654-659 has exactly these premises and conclusion.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:654-659"
+      ]
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "ao_in_bounds_sound at 62-66 as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:62-66"
+      ]
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "add_index_checked_sound (86-90) and add_index_checked_gamma (98-102), both with oracle_sound (88, 99).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:86-90",
+        "multidim-glue-verified/rocq/CellLocation.v:98-102"
+      ]
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "No audited theorem names cloc_empty, cloc_singleton, cloc_to_singleton, cloc_to_singleton_var, cloc_of_lval_var or cloc_of_lval_mem; cloc_of_lval_mem (250-259) gives (b, None) on unknown base type or failed translation.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:117-149",
+        "multidim-glue-verified/rocq/CellLocation.v:244-259"
+      ]
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "cloc_of_var_sound at 168-169; cloc_of_var b ty = [(b, Some (ao_of_var_address ty))] (122-123).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:168-169"
+      ]
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "cloc_bases_sound at 175-176 as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:175-176"
+      ]
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "cloc_is_singleton_sound (182-187) concludes equality of the two concretisations; cloc_is_singleton (134-138) uses negb (is_weak b) but the conclusion has no is_weak term.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:134-138",
+        "multidim-glue-verified/rocq/CellLocation.v:182-187"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "cloc_references_sound at 199-202 as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:199-202"
+      ]
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "Checked: path_in_bounds bt [] reduces to True (24-34), so p1 = [] and p2 = p satisfy the conclusion of 261-266 for every p, whatever the result offset (finding F1).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:24-34",
+        "multidim-glue-verified/rocq/CellLocation.v:261-266"
+      ]
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "bm_get None = mv_top and bm_extract None = tm_top (1502-1512); cm_get and cm_extract fold from None and return None only for an empty cloc, otherwise mv_join or tm_smash (1514-1528); no audited theorem about them.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1502-1528",
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:71-90"
+      ]
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "A grep of cm_add_references in the stage finds only the definitions (1025-1040) and the API aliases (MultidimGlueApi.v:91-94); no Theorem or Lemma mentions them (finding F4).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1025-1040",
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:91-94"
+      ]
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "mem_vars_sound (131-134) and mem_vars_tm_unify_subset (724-726) as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:131-134",
+        "multidim-glue-verified/rocq/CellMemory.v:724-726"
+      ]
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "cm_top_wf, cm_top_sound, cm_top_ref_inv at 858-867.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:858-867"
+      ]
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "Theorems at 1176-1177, 1308-1310, 1338-1339; cm_write_base_hc_mem_eq (1210) and _mem_neq (1243) are Lemmas, not in Extract.v.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1176-1177",
+        "multidim-glue-verified/rocq/CellMemory.v:1210",
+        "multidim-glue-verified/rocq/CellMemory.v:1243",
+        "multidim-glue-verified/rocq/CellMemory.v:1308-1310",
+        "multidim-glue-verified/rocq/CellMemory.v:1338-1339"
+      ]
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "API alias at MultidimGlueApi.v:98-99; cm_update_var_references_hc_sound (1417-1424) has premises cm_hc_spec, wf, oracle_sound o e, env_incr e e' x incr, ref_inv and gamma_cm e st cs; plain form at 1443-1449. The plain form takes no hooks and is proved from the _hc form with cm_hc_id_spec, so listing cm_hc_spec for the pair is read as applying to the _hc form.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:98-102",
+        "multidim-glue-verified/rocq/CellMemory.v:1417-1449"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "Only wf and ref_inv theorems for cm_update_references (1454-1496); no gamma statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1454-1496"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "cm_set_singleton_hc_sound (1852-1861) and plain form (1879-1887) are stated for [(b, Some ao)] with the listed premises. The plain form takes no hooks and is proved from the _hc form with cm_hc_id_spec, so listing cm_hc_spec for the pair is read as applying to the _hc form.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1852-1887"
+      ]
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "cm_replace_singleton_hc_sound (1903-1914) and plain form (1940-1951) as stated; the bridge applies the plain form with these premises in this order (MultidimGlueCompCertBridge.v:224-226).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1903-1951"
+      ]
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "cm_erase has wf and ref_inv theorems only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1737-1739",
+        "multidim-glue-verified/rocq/CellMemory.v:1768-1774"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "cm_reinforce wf/ref_inv stated for a Some result; nothing for None.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1741-1743",
+        "multidim-glue-verified/rocq/CellMemory.v:1776-1783"
+      ]
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "cm_segmentation_hint has wf and ref_inv only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1745-1747",
+        "multidim-glue-verified/rocq/CellMemory.v:1785-1792"
+      ]
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "cm_remove theorems at 1971, 1985, 2007; no gamma statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1971-1972",
+        "multidim-glue-verified/rocq/CellMemory.v:1985-1986",
+        "multidim-glue-verified/rocq/CellMemory.v:2007-2008"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "set_tracking theorems at 2078-2166 as stated; the soundness statements keep e and cs. The plain form takes no hooks and is proved from the _hc form with cm_hc_id_spec, so listing cm_hc_spec for the pair is read as applying to the _hc form.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2078-2166"
+      ]
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "Three _hc theorems with premise wf_pset keep (2187-2189, 2213-2215, 2247-2249); the API exports filter_ps_hc only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2187-2189",
+        "multidim-glue-verified/rocq/CellMemory.v:2213-2215",
+        "multidim-glue-verified/rocq/CellMemory.v:2247-2249"
+      ]
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "cm_is_included_hc_sound (2480-2484, with cm_hc_spec) and cm_is_included_sound (2520-2524) conclude gamma_cm e st2 cs from a true answer; nothing for false.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2480-2484",
+        "multidim-glue-verified/rocq/CellMemory.v:2520-2524"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "cm_join_hc_sound_l/_r (3113-3117, 3135-3139) and plain forms (3128-3132) take wf of both, the oracle of one side and gamma of that side. The plain form takes no hooks and is proved from the _hc form with cm_hc_id_spec, so listing cm_hc_spec for the pair is read as applying to the _hc form.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3113-3155"
+      ]
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "Widen soundness at 3157-3199 with the side oracle premises (3159, 3174, 3181, 3196), any hints function, no termination statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3157-3199"
+      ]
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "cm_narrow_hc_sound (3301-3305) needs gamma_cm of both operands.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3301-3317"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "cm_overwrite_ps_hc_sound (3448-3455) adds cm_hc_spec, wf_pset mods and wf on_st; cm_overwrite_sound (3503-3510) is the list form; premises as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3341-3393",
+        "multidim-glue-verified/rocq/CellMemory.v:3448-3455",
+        "multidim-glue-verified/rocq/CellMemory.v:3503-3510"
+      ]
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "dom_assign has wf and ref_inv theorems only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:49-77"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "dom_assume wf/ref_inv for a Some result only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:96-118"
+      ]
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "dom_start_call wf/ref_inv only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:149-168"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "dom_finalize_call wf/ref_inv only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:170-187"
+      ]
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "dom_enter_scope wf/ref_inv only; it erases with bit_uninit and no reference step (193-196), as upstream enter_scope (662-668).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:193-229"
+      ]
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "dom_leave_scope wf/ref_inv only; it folds cm_remove_hc (202-204).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:202-250"
+      ]
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "dom_array_partition wf/ref_inv only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:294-311"
+      ]
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "dom_eva_domain_scope_hc (280-281) delegates to set_tracking; soundness theorems at 313-333.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:280-284",
+        "multidim-glue-verified/rocq/MultidimDomain.v:313-333"
+      ]
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "dom_memexec_reuse_hc (286-288) is cm_overwrite_sound_op_hc; theorems at 335-367 with the overwrite premises.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimDomain.v:286-292",
+        "multidim-glue-verified/rocq/MultidimDomain.v:335-367"
+      ]
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "md_cexp_bound_bounds (28-46) and its two equations (48-62); no statement on the caller interval.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:24-62"
+      ]
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "Two rejection equations and md_cexp_aoffset_index_in_bounds (96-113); no gamma_off statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:75-113"
+      ]
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "md_itv_scale8 (119-126) appears in no theorem; the two bits_pts theorems (149-162) are structural.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:119-162"
+      ]
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "No theorem names cloc_of_var_raw, cloc_of_mem_raw, cloc_of_bases or init_var_type_hc.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:179-210",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:348-351"
+      ]
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "Two equations for the MDExtTop cases (238-244); MDExtVal and MDExtBottom results carry no statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:216-244"
+      ]
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "md_cexp_assume_step_hc wf/ref_inv for Some results.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:260-276"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "md_cexp_assign_hc wf/ref_inv only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:286-300"
+      ]
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "md_cexp_start_call_hc wf/ref_inv only (313-327).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:313-327"
+      ]
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "One wf theorem each for finalize_call, logic_assign, init_var; no ref_inv theorem for them.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:329-333",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:353-367"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "A grep of oracle_sound gives CellLocation.v:63, 88, 99, 183, 262, CellMemory.v:1420/1445, 1855/1881, 1906/1942 and the side forms at 3115-3196; be_vars_sound, be_linearity_sound and the other cloc theorems lack it; the BEVar case of co_eval_exp_sound is `apply Ho` (BoundExp.v:483).",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:478-483",
+        "multidim-glue-verified/rocq/CellLocation.v:168-202",
+        "multidim-glue-verified/rocq/CellMemory.v:1420",
+        "multidim-glue-verified/rocq/CellMemory.v:1855",
+        "multidim-glue-verified/rocq/CellMemory.v:1906",
+        "multidim-glue-verified/rocq/CellMemory.v:3115",
+        "multidim-glue-verified/rocq/CellMemory.v:3137"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "The sibling env_incr (Segmentation.v:405-410) is the other-variables clause and a match whose None branch is True; CellMemory.v:1430 and 3405-3408 use it as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1430",
+        "multidim-glue-verified/rocq/CellMemory.v:3405-3408",
+        "multidim-verified/rocq/Segmentation.v:405-410"
+      ]
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "The set/replace soundness theorems take singleton locations with Some offsets and tracked_top_inv (1852-1861, 1903-1914) (finding F8).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1852-1861",
+        "multidim-glue-verified/rocq/CellMemory.v:1903-1914"
+      ]
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "Ten bridge theorems at Extract.v:179-188; store_other_base (91-98) is about Mem.store and tree_at only; the three guard theorems (113-152) need 0 <= c < Int.modulus. Not stated by the digest: pointer_index_checked_in_bounds (170-174), copy_then_mutate and scope_then_mutate name no CompCert definition, and the header names Int.sub (line 11) though no theorem uses it (finding F3).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:1",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:11",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:91-98",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:113-152",
+        "multidim-glue-verified/rocq/Extract.v:179-188"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "Both theorems fix m_matrix_4x4 and the path [PIdx i; PIdx j] (164-187).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:164-187"
+      ]
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "copy_then_mutate (201-211) defines cs' as the store after the copy (208), needs tracked_top_inv (205) and concludes gamma_cm e' st_after cs'; scope_then_mutate (233-241) keeps cs and needs no tracked_top_inv, so 'same shape' holds loosely.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:201-211",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:233-241"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "skip_preserves: inversion gives m' = m and the gamma conjunct is the premise (259-267). memexec_replay_sound returns the premise at 274 (exact Hrel' at 286); in addition the premise at 273 is not used by the proof (282-287) (finding F2).",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:259-267",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:269-288"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "Nine WITNESS lines (12-20) and eighteen refute_/fixed_ theorems at Extract.v:191-208.",
+      "evidence": [
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:12-20",
+        "multidim-glue-verified/rocq/Extract.v:191-208"
+      ]
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "The nine models are Rocq definitions at the cited lines. Reading them against the OCaml, some differ from it on inputs the refutations do not use: be_linearity_upstream passes through BECast and maps BEOther to Some 0 even when x occurs in it, while upstream linearity raises NonLinear for a cast with non-zero coefficient and UnsupportedBoundExpression for a non-variable Lval (segmentation.ml:145-151); co_eval_exp_upstream returns top for Neg/Add/Sub/Cast; cm_overwrite_upstream installs only the modified keys; cm_narrow_upstream and cm_overwrite_upstream combine tracked sets with merge_tracked_hc, not Option.merge (finding F22).",
+      "evidence": [
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:68-75",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:318-336",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:362-374",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:254-260",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:393-396",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:145-151"
+      ]
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "fixed_memexec_stale_bounds_satisfies_spec applies cm_overwrite_sound (302-304); fixed_oracle_addrof_crash_satisfies_spec is `discriminate` on Some (379-381) and so says nothing about the values computed (finding F24).",
+      "evidence": [
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:302-304",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:379-381"
+      ]
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "co_eval_exp_upstream at 362-374 as described; default_oracle (cell_oracle.ml:19-46) const-folds then evaluates Lval via get, UnOp/BinOp/CastE via Cvalue_forward, else Self.fatal (42-45). An address difference is a BinOp whose AddrOf operands reach that branch. refute_oracle_addrof_crash uses only w_addrdiff with o_top (338, 376-377), so the coarser Neg/Add/Sub/Cast cases do not enter it.",
+      "evidence": [
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:362-377",
+        "upstream:plugins/eva/src/domains/multidim/cell_oracle.ml:22-46"
+      ]
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "Upstream overwrite (446-452) removes the modified bases from the on-map and joins with the whole by-map with decide = v2; Hptmap join keeps one-sided keys (hptmap_sig.ml:316-323). cm_overwrite_ps_hc (3323-3331) and cm_overwrite_upstream (254-260) install only modified keys. Input: mods = [], on_st {b -> m1}, by_st {b -> m2}: upstream gives m2 at b, the model m1 (finding F10).",
+      "evidence": [
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:254-260",
+        "multidim-glue-verified/rocq/CellMemory.v:3323-3331",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:446-452",
+        "upstream:src/lib/utils/hptmap_sig.ml:316-323"
+      ]
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "run_diff.sh:134-136 lists ten reproducers including union_padding.c and partition_empty_crash.c; diff_report.json lists both with reproduced true (4-6, 68-70); NegativeWitnesses.v has no WITNESS line or theorem for either (grep).",
+      "evidence": [
+        "multidim-glue-verified/diff/run_diff.sh:133-146",
+        "multidim-glue-verified/diff/diff_report.json:4-6",
+        "multidim-glue-verified/diff/diff_report.json:68-70",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:12-20"
+      ]
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "merge_tracked_hc (2883-2887) is None unless both sides are Some; upstream Option.merge (option.ml:40-42) keeps the Some side, used at cell_memory.ml:401, 432, 444, 452. Input: t1 = None, t2 = Some {a}: upstream Some {a}, the model None (finding F9).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2883-2887",
+        "upstream:src/lib/stdlib/option.ml:40-42",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:401",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:432",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:444",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:452"
+      ]
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "cm_covers_base (815-819) reads only the tracked set; upstream covers_base (203-210) depends on the base kind. Whether the difference shows depends on which bases the caller passes (the Rocq base_id has no kind, C5); not recorded as a finding.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:815-819",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:203-210"
+      ]
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "Upstream write' (310-326) unions deps into a Some tracked set (321) and calls add_references_l deps (bases loc) (326); cm_write_hc (1586-1594) keeps cm_tracked and cm_write_base_hc (1158-1171) registers mem_vars of the new memory; cm_replace_upstream (172-186) has no reference step. Input: tracked Some {b} and a write at an offset of b indexed by variable i: upstream tracks {b, i} and adds b to the referers of i; the model keeps {b} and registers only the variables of the written memory (finding F14).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:310-326",
+        "multidim-glue-verified/rocq/CellMemory.v:1154-1171",
+        "multidim-glue-verified/rocq/CellMemory.v:1586-1594",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:172-186"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "Upstream empties dst's referers when incr is None (264-272) and remove deletes the entry (361-364); cm_update_var_references_hc (1346-1354) keeps x's referer set and cm_remove_hc (1958-1966) keeps old_refs with tm_top (finding F15).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:262-272",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:361-364",
+        "multidim-glue-verified/rocq/CellMemory.v:1346-1354",
+        "multidim-glue-verified/rocq/CellMemory.v:1958-1966"
+      ]
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "Upstream (242-247) accepts dst on either side of PlusA/PlusPI and only dst on the left of MinusA/MinusPI, folding the other operand with fold_to_integer; incr_of_exp_guarded (635-652) has the same orientations but needs a literal BEConst and adds the unsigned guard. Whether a constant-foldable operand reaches the model as a non-literal bexp depends on the adapter, which I did not read; not recorded as a finding.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:234-249",
+        "multidim-glue-verified/rocq/BoundExp.v:635-652"
+      ]
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "Upstream project (366-368) is inter_with_shape plus Option.map (Tracking.inter bases); filter = project (776-777). cm_filter_ps_hc (2176-2185) keeps entries outside keep as (tm_top, refs) when refs are non-empty and keeps cm_tracked. Input: tracked Some {a, b}, keep {a}: upstream Some {a}, the model Some {a, b} (finding F11).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:366-368",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:776-777",
+        "multidim-glue-verified/rocq/CellMemory.v:2168-2185"
+      ]
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "Upstream decide_snd is false (387) and binary_predicate applies it to keys only in the second map (hptmap_sig.ml:160-164); cm_is_included_hc passes pt_all_mem_top for that side (2302-2303). Input: st1 = cm_top, st2 with b -> (tm_top, {a}) (kept, since only (top, empty) is removed): upstream false, the model true (finding F12).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:146",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:383-393",
+        "upstream:src/lib/utils/hptmap_sig.ml:160-164",
+        "multidim-glue-verified/rocq/CellMemory.v:2276-2281",
+        "multidim-glue-verified/rocq/CellMemory.v:2293-2304"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "BaseModel.narrow = fun m1 _m2 -> m1 (73) is polymorphic, so decide at 398 returns the whole v1 = (m1, r1); one-sided keys are kept by MemoryMap.join. cm_narrow_hc (2945-2954) takes m2 when tm_is_top m1. Input: st1 b -> (tm_top, {x}), st2 b -> (m, r) with m not top: upstream keeps top at b, the model m (finding F13).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2942-2954",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:73",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:395-401",
+        "upstream:src/lib/utils/hptmap_sig.ml:316-323"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "Upstream logic_assign runs update_references then erase ~weak:true (674-686); md_cexp_logic_assign_hc (336-340) goes through dom_assign_hc, which also runs cm_update_references_hc and calls cm_erase_hc with force_weak None (MultidimDomain.v:36-40). With md_cexp_cloc_of_bases (whose comment at 199-200 names logic assign) every offset is None, bm_erase gives tm_top (1557-1560). A strong erase needs a caller-built singleton cloc with a Some offset; whether the adapter passes one I could not read, so not recorded as a finding.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:674-686",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:336-340",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:199-206",
+        "multidim-glue-verified/rocq/MultidimDomain.v:40",
+        "multidim-glue-verified/rocq/CellMemory.v:1696-1704",
+        "multidim-glue-verified/rocq/CellMemory.v:1557-1560",
+        "multidim-glue-verified/rocq/CellLocation.v:134-138"
+      ]
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "Upstream initialize_variable writes Bit.numerical for Top and Bit.zero for Zero by Model.erase alone (753-763). md_cexp_init_var_hc writes bit_top = BAny BasesTop MaybeUninit, not the sibling's bit_numerical = BAny bases_empty SurelyInit (MultidimTypes.v:114-115), through dom_assign_hc, which first runs cm_update_references_hc (MultidimDomain.v:36). init_var_type writes bit_top like upstream Bit.top (772) and differs only by the reference step (finding F16).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:753-772",
+        "upstream:plugins/eva/src/domains/multidim/abstract_memory.ml:73-75",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:342-351",
+        "multidim-glue-verified/rocq/MultidimDomain.v:36",
+        "multidim-verified/rocq/MultidimTypes.v:114-115"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "Upstream assign (615-621) runs assume_valuation and builds the oracle from the valuation; md_cexp_assign_hc (279-284) tests size_is_zero then calls dom_assign_hc; the reduction is md_cexp_assume_step_hc (255-258). The difference depends on how the caller composes the two exports; not recorded as a finding.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:615-621",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:255-258",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:279-284"
+      ]
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "md_cexp_assume_reduce returns Some mv_uninit on an escaping empty narrow (248-253). I read what the digest did not: CellValue.bottom = (CvalueOrUninitialized.bottom, Value.top) (cell_memory.ml:967) with V_Or_Uninitialized.bottom = C_init_noesc V.bottom (cvalue.ml:745). The sibling has mv_bottom = mk_mval SBot SurelyInit and mv_uninit = mk_mval SBot MaybeUninit (MultidimTypes.v:433-434), and its of_bit counterpart maps BUninit to mv_uninit (438-441); on that basis mv_uninit corresponds to uninitialized = C_uninit_noesc V.bottom (cvalue.ml:751), not to upstream bottom (finding F17). The reductness and scalarity tests are left to the caller, as stated.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:567-591",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:246-253",
+        "multidim-verified/rocq/MultidimTypes.v:433-441",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:967",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:745",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:751"
+      ]
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "Upstream extract_lval tests only is_scalar (530); md_cexp_extract_lval returns MDExtTop for is_volatile (221-223). The answers coincide on a volatile variable (covers_base keeps its memory top, 205-207) and on a volatile field (of_eva_offset gives a Top offset, abstract_offset.ml:161-162, read as CellValue.top, cell_memory.ml:78-80); they can differ only on a volatile access to an object upstream tracks, which I did not pursue; not recorded as a finding.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:529-554",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:221-236",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:78-80"
+      ]
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "The comment at 302-303 records the recursion fallback; md_cexp_finalize_call_hc returns cm_top on recursion and post otherwise (310-311); upstream finalize_call assigns only with a builtin and a return variable (639-648), while dom_finalize_call_hc assigns whenever ret is Some (136-143), which depends on the caller.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:302-311",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:626-648",
+        "multidim-glue-verified/rocq/MultidimDomain.v:136-143"
+      ]
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "Upstream applies eva_domain_scope only when domain = name (741-747) and, for array_partition, registers the vars of every bound expression (733-739); dom_eva_domain_scope_hc has no domain argument (280-281) and dom_array_partition_hc keeps only bounds with bound_of_exp_guarded = Some (267-274). The bound-dropping part is a model-level difference (finding F20); the domain-name part depends on the caller.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:715-747",
+        "multidim-glue-verified/rocq/MultidimDomain.v:267-284",
+        "multidim-glue-verified/rocq/CellMemory.v:1718-1720",
+        "multidim-glue-verified/rocq/CellMemory.v:1586-1594",
+        "multidim-glue-verified/rocq/CellMemory.v:1158-1171"
+      ]
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "array_bounds returns None for an unknown size and assert_valid_index then gives Top (abstract_offset.ml:135-153); the non-array case is assert false (173). md_cexp_aoffset_of_raw returns None for a non-array (93) and, through ao_in_bounds (49), accepts TArr elem None after the lower-bound check. Input: MROIndex (TArr t None) t true (BEVar i) None (MRONoOffset t) with o i = [0, 5]: the model gives Some (AIndex ...), upstream Top (finding F21).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/abstract_offset.ml:135-153",
+        "upstream:plugins/eva/src/domains/multidim/abstract_offset.ml:158-173",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:85-93",
+        "multidim-glue-verified/rocq/CellLocation.v:36-53"
+      ]
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "Upstream of_lval (cell_location.ml:76-89) skips no base, and the Null base gets a Top offset through append_offset (63-69); md_cexp_bits_pts_go (132-147) skips base 0 and md_cexp_cloc_of_mem_raw (184-197) returns None on failure. The skip is inside the model, not left to the caller: with pointer entries [(0, iv0); (b, iv)] the model builds a one-base cloc that cloc_is_singleton can accept, while upstream's location has two bases and is_singleton (38-42) is false (finding F25).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_location.ml:38-42",
+        "upstream:plugins/eva/src/domains/multidim/cell_location.ml:63-89",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:128-147",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:184-197"
+      ]
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "be_linearity: BECast (IUnsigned _) gives None or Some 0 (235-236), any other BECast passes through (237); upstream linearity raises NonLinear for CastE or a non-Neg UnOp with non-zero coefficient (segmentation.ml:148-151). Input: be_linearity x (BECast (ISigned 8) (BEVar x)) = Some 1 in the model (finding F18).",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:235-237",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:146-151"
+      ]
+    },
+    {
+      "id": "C118",
+      "verdict": "imprecise",
+      "note": "Upstream of_exp (166-184) as described. On the Rocq side the claim omits a case: a plain BEVar x gives Some (BVar x 0) (564, and the comment at 556 'constants and variables are always exact'), so BVar is produced for a variable alone too, not only for a variable plus or minus a literal. The rest (BEConst c, either-order addition and x - c, unguarded BVar for signed/unbounded types at 569 and 575, co_eval_const otherwise) holds.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:556",
+        "multidim-glue-verified/rocq/BoundExp.v:564",
+        "multidim-glue-verified/rocq/BoundExp.v:561-578",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:166-184"
+      ]
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "cloc_to_singleton_var (140-149) needs a singleton with Some (ANoOffset t) and a compatible base_typ; upstream to_singleton_var (cell_location.ml:44-48) needs a Var base. The difference depends on the caller's base_typ for non-variable bases; not recorded as a finding.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:140-149",
+        "upstream:plugins/eva/src/domains/multidim/cell_location.ml:44-48"
+      ]
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "The cited theorems take oracle_sound, env_incr, tracked_top_inv and the by_st premise as hypotheses; no statement of the stage derives them.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1417-1424",
+        "multidim-glue-verified/rocq/CellMemory.v:1852-1861",
+        "multidim-glue-verified/rocq/CellMemory.v:3448-3455"
+      ]
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "cstore maps a base to one ctree (839); cloc_is_singleton takes is_weak (134-138); the harness passes (fun _ -> false) at diff_probe.ml:373 (also 385, 414, 427, 434).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:839",
+        "multidim-glue-verified/rocq/CellLocation.v:134-138",
+        "multidim-glue-verified/diff/diff_probe.ml:373"
+      ]
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "Extract Inductive lines 219-241 as stated.",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:219-241"
+      ]
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "Extract Inlined Constant lines 243-358 as stated, including Pos.sub as max 1 (a - b), Z.div/Z.modulo by z_fdiv/z_fmod, ediv_eucl/erem_eucl by z_ediv/z_erem and Init.Nat.add by (+).",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:243-358"
+      ]
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "The header (14-19) sums 7 + 8 + 83 + 31 + 0 + 10 + 18 = 157 and does not list MultidimGlueCexp; the file has 175 Print Assumptions lines, 18 under the MultidimGlueCexp heading (159-176).",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:14-19",
+        "multidim-glue-verified/rocq/Extract.v:21-208"
+      ]
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "Mg_simple (312-440) calls api_glue_cm_is_included, cm_join, cm_widen with (fun _ -> []), cm_get, dom_assign, dom_assume, dom_start_call, dom_enter_scope, dom_leave_scope; finalize_call returns post (416); a grep for _hc and cexp in diff_probe.ml finds none.",
+      "evidence": [
+        "multidim-glue-verified/diff/diff_probe.ml:312-440"
+      ]
+    },
+    {
+      "id": "C126",
+      "verdict": "upheld",
+      "note": "run_diff.sh:8-10 says ref_inv and gamma_cm; the random loop checks check_ref_inv only (951-952; check_ref_inv at 851-860); diff_report.json records ref_inv_failures and no gamma figure.",
+      "evidence": [
+        "multidim-glue-verified/diff/run_diff.sh:8-10",
+        "multidim-glue-verified/diff/diff_probe.ml:851-860",
+        "multidim-glue-verified/diff/diff_probe.ml:951-952",
+        "multidim-glue-verified/diff/diff_report.json:1"
+      ]
+    },
+    {
+      "id": "C127",
+      "verdict": "upheld",
+      "note": "Extract.v:126-176 has soundness theorems only for eva_domain_scope and memexec_reuse among dom_* and none for cexp transfers; join/widen soundness (3113-3199) is per operand, with no order, termination or false-answer statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:126-176",
+        "multidim-glue-verified/rocq/CellMemory.v:3113-3199"
+      ]
+    },
+    {
+      "id": "C128",
+      "verdict": "upheld",
+      "note": "Each obligation matches the cited definitions: cm_hc_spec (768-776), wf_pset keep (2187-2189), no domain argument (MultidimDomain.v:280-281), referers read under the same integer key (809-813).",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:768-776",
+        "multidim-glue-verified/rocq/CellMemory.v:2187-2189",
+        "multidim-glue-verified/rocq/MultidimDomain.v:280-281",
+        "multidim-glue-verified/rocq/CellMemory.v:809-813"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "vacuity",
+      "summary": "cloc_append_offset_checked_in_bounds concludes `exists p1 p2, p = p1 ++ p2 /\\ path_in_bounds bt p1`; path_in_bounds bt [] is True, so p1 = [] and p2 = p satisfy it for every path p. The audited statement places no constraint on the result of cloc_append_offset_checked.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellLocation.v:24-34",
+        "multidim-glue-verified/rocq/CellLocation.v:261-266",
+        "multidim-glue-verified/rocq/Extract.v:38"
+      ],
+      "claims": [
+        "C48"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "vacuity",
+      "summary": "bridge_glue_clight_skip_preserves returns its gamma_cm premise as a conjunct and runs no abstract operation (inversion of Sskip gives m' = m). bridge_glue_memexec_replay_sound returns its premise clight_store_rel ce bl m' cs' (line 274) unchanged and never uses its premise clight_store_rel ce bl m cs (line 273); the rest is dom_memexec_reuse_sound and the wf/ref_inv theorems, so no CompCert fact enters it.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:259-267",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:269-288"
+      ],
+      "claims": [
+        "C93"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "spec_gap",
+      "summary": "No bridge theorem relates a transfer of the stage to a Clight execution step: pointer_index_checked_in_bounds, copy_then_mutate and scope_then_mutate name no CompCert definition, the two pointer-index theorems are fixed to m_matrix_4x4 and a two-step path, and the two theorems that put a Clight execution or store relation next to an abstract state are those of F2. The header names Int.sub (line 11) but no theorem uses it, and the guard theorems require 0 <= c while bound_of_exp_guarded and incr_of_exp_guarded call guard_no_wrap with -c for x - c, so the subtraction case has no CompCert counterpart.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:11",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:113-152",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:170-174",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:201-211",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:233-241",
+        "multidim-glue-verified/rocq/BoundExp.v:574",
+        "multidim-glue-verified/rocq/BoundExp.v:647"
+      ],
+      "claims": [
+        "C90",
+        "C91",
+        "C92"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "spec_gap",
+      "summary": "cm_add_references, cm_add_references_hc and cm_add_references_ps_hc are exported (api_glue_cm_add_references, _hc) and no Theorem or Lemma mentions them, not even for wf_cm_state or ref_inv.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1025-1040",
+        "multidim-glue-verified/rocq/MultidimGlueApi.v:91-94"
+      ],
+      "claims": [
+        "C50"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "spec_gap",
+      "summary": "Many exported writing operations have only wf_cm_state and ref_inv statements and no statement on concrete values: cm_write_base, cm_update_references, cm_erase, cm_reinforce, cm_segmentation_hint, cm_remove, every dom_* transfer except eva_domain_scope and memexec_reuse, and every cexp transfer (finalize_call, logic_assign and init_var have a wf theorem only, init_var_type none).",
+      "evidence": [
+        "multidim-glue-verified/rocq/Extract.v:46-48",
+        "multidim-glue-verified/rocq/Extract.v:54-56",
+        "multidim-glue-verified/rocq/Extract.v:65-67",
+        "multidim-glue-verified/rocq/Extract.v:72-77",
+        "multidim-glue-verified/rocq/Extract.v:82-84",
+        "multidim-glue-verified/rocq/Extract.v:126-146",
+        "multidim-glue-verified/rocq/Extract.v:168-176"
+      ],
+      "claims": [
+        "C53",
+        "C55",
+        "C58",
+        "C59",
+        "C60",
+        "C61",
+        "C69",
+        "C70",
+        "C71",
+        "C72",
+        "C73",
+        "C74",
+        "C75",
+        "C83",
+        "C84",
+        "C85",
+        "C86",
+        "C127"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "cm_state has no bottom and no statement constrains a None result of cm_reinforce_hc, dom_assume_hc or md_cexp_assume_step_hc; the wf and ref_inv theorems are stated for Some results, and the harness keeps the input state on None.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1710-1712",
+        "multidim-glue-verified/rocq/MultidimDomain.v:83-90",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:255-258",
+        "multidim-glue-verified/diff/diff_probe.ml:385-387"
+      ],
+      "claims": [
+        "C16",
+        "C59",
+        "C70",
+        "C83"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "spec_gap",
+      "summary": "The cexp lowering helpers have structural equations only: md_cexp_bound_bounds takes the caller's interval as trusted input, md_cexp_aoffset_of_raw has no gamma_off statement on its result, md_itv_scale8 appears in no theorem, and cloc_of_var_raw, cloc_of_mem_raw, cloc_of_bases and init_var_type_hc have no statement.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:28-62",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:75-113",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:119-126",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:179-210",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:348-351"
+      ],
+      "claims": [
+        "C78",
+        "C79",
+        "C80",
+        "C81"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "limitation",
+      "summary": "The soundness statements of cm_set and cm_replace, named *_singleton_*, cover only one-element locations with a Some offset and require tracked_top_inv; tracked_top_inv is established only by the set_tracking theorems, and no theorem states that join, widen, narrow, overwrite, filter, remove or the dom_* transfers preserve it.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:1795-1796",
+        "multidim-glue-verified/rocq/CellMemory.v:1852-1861",
+        "multidim-glue-verified/rocq/CellMemory.v:1903-1914",
+        "multidim-glue-verified/rocq/CellMemory.v:2119-2141",
+        "multidim-glue-verified/rocq/Extract.v:78-81",
+        "multidim-glue-verified/rocq/Extract.v:88-89"
+      ],
+      "claims": [
+        "C30",
+        "C56",
+        "C57",
+        "C89"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "fidelity",
+      "summary": "Tracked sets: merge_tracked_hc gives None (track all) when either side is None, while upstream join, widen, narrow and overwrite use Option.merge Tracking.union, which keeps the Some side. Input: tracked None on one operand and Some {a} on the other gives None in the model and Some {a} upstream.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2883-2887",
+        "upstream:src/lib/stdlib/option.ml:40-42",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:401",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:432",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:444",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:452"
+      ],
+      "claims": [
+        "C100"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "fidelity",
+      "summary": "Overwrite (memexec reuse): cm_overwrite_ps_hc installs from by_st only the modified bases, while upstream overwrite joins the on-map, minus the modified bases, with the whole by-map using decide = v2, so every key of the by-map is installed. Input: modified = [], on_st {b -> m1}, by_st {b -> m2}: the model keeps m1 at b, upstream gives m2. The stage's own model cm_overwrite_upstream has the same restriction, so the stage does not record the difference.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:3323-3331",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:254-260",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:446-452",
+        "upstream:src/lib/utils/hptmap_sig.ml:316-323"
+      ],
+      "claims": [
+        "C98"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "fidelity",
+      "summary": "Filter/project: upstream drops the entries outside the base set and intersects a Some tracked set with it; cm_filter_ps_hc keeps entries outside keep as (tm_top, refs) when refs is non-empty and leaves cm_tracked unchanged. Input: tracked Some {a, b}, keep {a}: the model keeps Some {a, b}, upstream gives Some {a}. The comment at 2168-2169 describes the referer choice, not the difference.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2168-2185",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:366-368",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:776-777"
+      ],
+      "claims": [
+        "C105"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "fidelity",
+      "summary": "Inclusion: for keys present only in the second state upstream is_included answers false, while cm_is_included_hc answers true when every such memory is tm_top. Input: st1 = top (empty map), st2 holding b -> (tm_top, {a}) (an entry kept because its referer set is non-empty): upstream false, the model true.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2276-2281",
+        "multidim-glue-verified/rocq/CellMemory.v:2293-2304",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:383-393",
+        "upstream:src/lib/utils/hptmap_sig.ml:160-164"
+      ],
+      "claims": [
+        "C106"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "fidelity",
+      "summary": "Narrow: for a key in both states upstream keeps the first entry (BaseModel.narrow = fun m1 _m2 -> m1), while cm_narrow_hc takes m2 when m1 is tm_top (besides the recorded union of referers). Input: st1 b -> (tm_top, {x}), st2 b -> (m, r) with m not top: upstream keeps top at b, the model m. The comment at 2942-2944 describes the choice but not that it departs from upstream.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:2942-2954",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:73",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:395-401"
+      ],
+      "claims": [
+        "C107"
+      ]
+    },
+    {
+      "id": "F14",
+      "kind": "fidelity",
+      "summary": "Writes: upstream write' adds the variables referenced by the location's offsets to a Some tracked set and registers the location's bases as their referers; cm_write_hc leaves cm_tracked unchanged and cm_write_base_hc registers only the variables of the written memory. Input: tracked Some {b} and a write at an offset of b indexed by variable i: upstream tracks {b, i} and adds b to i's referers, the model keeps {b} and adds b to i's referers only if the new memory mentions i.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:310-326",
+        "multidim-glue-verified/rocq/CellMemory.v:1158-1171",
+        "multidim-glue-verified/rocq/CellMemory.v:1586-1594"
+      ],
+      "claims": [
+        "C102"
+      ]
+    },
+    {
+      "id": "F15",
+      "kind": "fidelity",
+      "summary": "Referer bookkeeping on loss of a variable: upstream update_var_references with no increment empties the referer set of dst, and remove deletes the variable's entry; cm_update_var_references_hc keeps the referer set and cm_remove_hc keeps (tm_top, old_refs). Input: x with referers {b} and increment None: upstream leaves x with no referers, the model {b}. ref_inv is one-directional, so this affects the bookkeeping, not gamma_cm.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:262-272",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:361-364",
+        "multidim-glue-verified/rocq/CellMemory.v:1346-1354",
+        "multidim-glue-verified/rocq/CellMemory.v:1958-1966"
+      ],
+      "claims": [
+        "C103"
+      ]
+    },
+    {
+      "id": "F16",
+      "kind": "fidelity",
+      "summary": "Variable initialization: for a non-zero initial value md_cexp_init_var_hc writes bit_top = BAny BasesTop MaybeUninit where upstream initialize_variable writes Bit.numerical (the sibling has bit_numerical = BAny bases_empty SurelyInit, unused here), and it runs cm_update_references_hc through dom_assign_hc, which upstream initialize_variable and initialize_variable_using_type do not. Input: is_zero = false gives MRaw bit_top in the model, upstream the numerical bit.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:342-351",
+        "multidim-glue-verified/rocq/MultidimDomain.v:36",
+        "multidim-verified/rocq/MultidimTypes.v:114-115",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:753-772",
+        "upstream:plugins/eva/src/domains/multidim/abstract_memory.ml:73-75"
+      ],
+      "claims": [
+        "C109"
+      ]
+    },
+    {
+      "id": "F17",
+      "kind": "fidelity",
+      "summary": "Assume on an escaping variable: when the narrow is empty md_cexp_assume_reduce returns mv_uninit = (SBot, MaybeUninit), while upstream writes CellValue.bottom, whose first component is V_Or_Uninitialized.bottom = C_init_noesc V.bottom. The sibling keeps the two apart: mv_bottom = (SBot, SurelyInit), and its of_bit counterpart maps BUninit to mv_uninit, so mv_uninit stands for V_Or_Uninitialized.uninitialized = C_uninit_noesc V.bottom. Input: escaping = true and mv_narrow incoming mv' = None.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:246-253",
+        "multidim-verified/rocq/MultidimTypes.v:433-441",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:578-583",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:967",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:745",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:751"
+      ],
+      "claims": [
+        "C111"
+      ]
+    },
+    {
+      "id": "F18",
+      "kind": "fidelity",
+      "summary": "Linearity through casts: be_linearity passes the coefficient through a signed or unbounded BECast, while upstream linearity raises NonLinear for a cast with a non-zero coefficient. Input: be_linearity x (BECast (ISigned 8) (BEVar x)) = Some 1. be_linearity_sound still holds because be_eval treats ISigned casts and signed overflow as the identity, which differs from C conversion to a narrower signed type; the stage's comments do not state this.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:37-42",
+        "multidim-glue-verified/rocq/BoundExp.v:235-237",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:146-151"
+      ],
+      "claims": [
+        "C19",
+        "C117"
+      ]
+    },
+    {
+      "id": "F19",
+      "kind": "fidelity",
+      "summary": "Oracle precision: co_eval_exp returns IvalSpec.top for any operation whose operands are not singletons, while upstream default_oracle evaluates unary, binary and cast nodes with the Cvalue forward functions on intervals. Input: BEAdd IUnbounded (BEVar x) (BEConst 1) with o x = [0, 10]: the model gives top, while upstream evaluates the node with Cvalue_forward.forward_binop_int on the value of x instead of returning top (the result of that function was not read). The comment at 448-450 speaks of unsupported or wrapping subexpressions only.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:448-476",
+        "upstream:plugins/eva/src/domains/multidim/cell_oracle.ml:32-41"
+      ],
+      "claims": [
+        "C22",
+        "C97"
+      ]
+    },
+    {
+      "id": "F20",
+      "kind": "fidelity",
+      "summary": "Symbolic bounds: bound_of_exp_guarded yields BVar only for a variable or a variable plus or minus a literal, otherwise a constant from singleton oracle values or None, where upstream Bound.of_exp yields Exp (e, i) for any expression that passes check_support; dom_array_partition_hc then drops the None bounds and registers referers only through the written memories, while upstream registers the location's bases as referers of the variables of every bound expression. Input: an array_partition bound BEAdd IUnbounded (BEVar x) (BEVar y) with non-singleton o x, o y is dropped by the model and kept by upstream.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:561-578",
+        "multidim-glue-verified/rocq/MultidimDomain.v:267-274",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:727-739",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:166-184"
+      ],
+      "claims": [
+        "C9",
+        "C114",
+        "C118"
+      ]
+    },
+    {
+      "id": "F21",
+      "kind": "fidelity",
+      "summary": "Arrays of unknown length: md_cexp_aoffset_of_raw, through ao_in_bounds, accepts an index into TArr elem None after checking only the lower bound, while upstream of_eva_offset returns Top when the array size is unknown. Input: MROIndex (TArr t None) t true (BEVar i) None (MRONoOffset t) with o i = [0, 5]: the model gives Some (AIndex ...), upstream Top. The comment at 72-74 does not mention unknown lengths.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:72-93",
+        "multidim-glue-verified/rocq/CellLocation.v:36-53",
+        "upstream:plugins/eva/src/domains/multidim/abstract_offset.ml:135-153",
+        "upstream:plugins/eva/src/domains/multidim/abstract_offset.ml:166-172"
+      ],
+      "claims": [
+        "C115"
+      ]
+    },
+    {
+      "id": "F22",
+      "kind": "fidelity",
+      "summary": "The stage's Rocq models of upstream differ from the OCaml on cases the refutations do not use: be_linearity_upstream passes through BECast and maps BEOther to Some 0 even when x occurs in it (upstream raises NonLinear or UnsupportedBoundExpression); co_eval_exp_upstream returns top for Neg/Add/Sub/Cast (upstream evaluates them); cm_overwrite_upstream installs only the modified keys (F10); cm_narrow_upstream and cm_overwrite_upstream combine tracked sets with merge_tracked_hc rather than Option.merge (F9). The refuting witnesses use an address difference, cm_top as by_st, and states with tracked None, so none goes through these cases.",
+      "evidence": [
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:254-260",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:283-300",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:318-338",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:362-377",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:393-416",
+        "upstream:plugins/eva/src/domains/multidim/segmentation.ml:145-151"
+      ],
+      "claims": [
+        "C95",
+        "C97"
+      ]
+    },
+    {
+      "id": "F23",
+      "kind": "digest_error",
+      "summary": "C118 says bound_of_exp_guarded produces a BVar only for a variable plus or minus a literal; it also produces BVar x 0 for a plain variable (BoundExp.v:564), as its comment at 556 says.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:556",
+        "multidim-glue-verified/rocq/BoundExp.v:564"
+      ],
+      "claims": [
+        "C118"
+      ]
+    },
+    {
+      "id": "F24",
+      "kind": "vacuity",
+      "summary": "co_eval_exp_total and fixed_oracle_addrof_crash_satisfies_spec, both audited, are proved by discriminate on a Some wrapper (co_eval_exp_opt := Some (co_eval_exp o ex)); they hold whatever co_eval_exp computes and record only that the Rocq function is total.",
+      "evidence": [
+        "multidim-glue-verified/rocq/BoundExp.v:512-517",
+        "multidim-glue-verified/rocq/NegativeWitnesses.v:379-381",
+        "multidim-glue-verified/rocq/Extract.v:25",
+        "multidim-glue-verified/rocq/Extract.v:206"
+      ],
+      "claims": [
+        "C37",
+        "C96"
+      ]
+    },
+    {
+      "id": "F25",
+      "kind": "fidelity",
+      "summary": "Dereference through a pointer that may be NULL: md_cexp_bits_pts drops base 0, so md_cexp_cloc_of_mem_raw can build a one-base cloc that cloc_is_singleton accepts (strong update), while upstream of_lval keeps the Null base with a Top offset, its location has two bases and is_singleton is false (weak update; covers_base also accepts Null). Input: pointer entries [(0, Some iv0); (b, Some iv)] with a known type for b and a singleton offset. The comment at 128-131 and md_cexp_bits_pts_no_null describe the skip, not the difference.",
+      "evidence": [
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:128-147",
+        "multidim-glue-verified/rocq/MultidimGlueCexp.v:184-197",
+        "multidim-glue-verified/rocq/CellLocation.v:134-138",
+        "upstream:plugins/eva/src/domains/multidim/cell_location.ml:38-42",
+        "upstream:plugins/eva/src/domains/multidim/cell_location.ml:63-89",
+        "upstream:plugins/eva/src/domains/multidim/cell_memory.ml:208"
+      ],
+      "claims": [
+        "C116"
+      ]
+    },
+    {
+      "id": "F26",
+      "kind": "spec_gap",
+      "summary": "No statement ties the environment to the store: gamma_cm e st cs does not relate e x to cs x, so an assignment to a bound variable is covered only in two separate parts, update_var_references (new environment, same store) and set (same environment, new store at the variable's base), and no theorem composes them; bridge_glue_copy_then_mutate, for example, changes e' and leaves the store of x unchanged.",
+      "evidence": [
+        "multidim-glue-verified/rocq/CellMemory.v:841-842",
+        "multidim-glue-verified/rocq/CellMemory.v:1417-1424",
+        "multidim-glue-verified/rocq/CellMemory.v:1852-1861",
+        "multidim-glue-verified/rocq/MultidimGlueCompCertBridge.v:201-211"
+      ],
+      "claims": [
+        "C17",
+        "C54",
+        "C92"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 128,
+    "by_verdict": {
+      "upheld": 127,
+      "refuted": 0,
+      "imprecise": 1,
+      "unverifiable": 0
+    },
+    "findings": 26,
+    "findings_by_kind": {
+      "spec_gap": 6,
+      "vacuity": 3,
+      "fidelity": 15,
+      "limitation": 1,
+      "digest_error": 1
+    }
+  }
+}

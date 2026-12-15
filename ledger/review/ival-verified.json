@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "stage": "ival-verified",
+  "group": "S1",
+  "digest_sha256": "6d34c12c5d69cb59ce3f66790eca4170062f3db37271c8ccf40983150e6ab11e",
+  "reviewer_note": "Second reviewer: read the digest, every .v file of the stage (targeted ranges of the larger ones), Extract.v, diff/diff_probe.ml (adapter, make and widen cases), the per-op entries of diff/diff_report.json, README.md, and upstream int_interval.ml, int_interval.mli, int_val.ml, ival.ml, z.ml, fc_internal_z.ml and eva_lattice_type.ml at 9cc2d1137356293066ac4a708266b283c1e7453f through git show. I did not see the first writer's reasoning and ran no Rocq or Docker; behaviour comparisons are traced by hand.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:6-11 declares itv with min, max : option Z and rem, modu : Z; upstream int_interval.ml:14-17 has the same four fields, and its comment at 11-13 reads None as an infinite bound."
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:13-18 defines or_bottom with Bottom and Value; upstream make_or_bottom (int_interval.ml:128-131) returns the polymorphic variants `Bottom and `Value."
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "Every name of the Extraction command (Extract.v:299-344) takes or returns itv, alone or inside or_bottom, option or a pair, or returns truth; no .v file defines a set or float form. int_val.ml:20-22 and ival.ml:38-41 give the upstream sums as stated."
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:20-24 defines relation and truth; Int_val.forward_comp matches Rle..Rneq at int_val.ml:552-559; diff_probe.ml:171-182 maps each constructor to one Cil_types relation and each Abstract_interp truth to one truth. The harness reaches Int_val.forward_comp through Ival.forward_comp_int (ival.ml:729-733)."
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "Each name is a Rocq definition (IvalSpec.v:360-392, IvalLattice.v:89-94, 201-213, 471-502, IvalExtended.v:93-103, 282-286, 315-326, IvalArith.v:1158-1172) with an upstream counterpart in int_interval.ml at the cited ranges (narrow = meet at 314, complement_under at 387)."
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "Every listed name is defined in IvalArith.v, IvalExtended.v or IvalReduce.v, and upstream int_interval.ml defines each between 464 (add_singleton_int) and 800 (reduce_bit)."
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "forward_comp, backward_comp_left and diff_if_one follow int_val.ml:273-298 and 547-573; shifts follow int_val.ml:499-521; extract_bits int_val.ml:637-644; bitwise not/and/or/xor int_val.ml:993-1007; backward_mult_int_left follows ival.ml:603-645."
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "IvalExtended.v:6 calls wf_bool the computable check for Int_interval.check; wf_bool is at IvalExtended.v:20-35; upstream check (int_interval.ml:102-106) calls fail, which calls Kernel.fatal (86-92), and returns unit otherwise."
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "IvalArith.v:292-293 defines sub as add t1 (neg t2); int_interval.mli:68-82 declares no sub; diff_probe.ml:210 builds the Frama-C side as Int_interval.add t1 (Int_interval.neg t2)."
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "ival.ml:43-54 shares the singletons 0..32 and top; int_interval.ml:23-82 holds compare, hash and pretty; 430-454 fold_int and to_seq; widen's size thresholds are at 322-341; Rocq widen takes hints : list Z and no size (IvalLattice.v:471)."
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "IvalBitwise.v:5-8 names Z.lnot, Z.land, Z.lor, Z.lxor, Z.shiftl and Z.shiftr; z_extract_bits is at 12-13; z_cast is defined arithmetically with Z.modulo at IvalSpec.v:108-114."
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:40-43 is exactly the conjunction of bound_le t.(min) x, bound_ge t.(max) x and Z.modulo x t.(modu) = t.(rem)."
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "bound_le and bound_ge return Logic.True on None (IvalSpec.v:28-38)."
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "top is mk_itv None None 0 1 (IvalSpec.v:360), as upstream top (int_interval.ml:19); top_sound (401-405) states gamma top x for every x and its proof rewrites with Z.mod_1_r."
+    },
+    {
+      "id": "C15",
+      "verdict": "imprecise",
+      "note": "No concretisation of or_bottom exists (the only gamma-like definitions are gamma, gamma_int_signed and gamma_int_unsigned). But Bottom also appears in a third form the claim does not list: a premise f ... = Value r, under which Bottom carries no obligation at all, as in narrow_complete, complement_under_sound, add_under_sound and every *_wf statement over a Value result.",
+      "evidence": [
+        "ival-verified/rocq/IvalLattice.v:342-345",
+        "ival-verified/rocq/IvalArith.v:1191-1194",
+        "ival-verified/rocq/IvalExtended.v:459-463",
+        "ival-verified/rocq/IvalSpec.v:40",
+        "ival-verified/rocq/IvalCompCertBridge.v:452-456"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "wf_nonempty (IvalSpec.v:189-201) gives a member of every wf itv; with min = Some 1 and max = Some 0, gamma needs 1 <= x and x <= 0 (IvalSpec.v:40-43)."
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "IvalBackward.v:585 maps Value None to Logic.True."
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "IvalBackward.v:127-131 has two implications, from True and from False; nothing is stated for Unknown."
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "IvalCompCertBridge.v:452-456 defines the two lifts as stated."
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:64-72 returns 0 and a for b = 0; ediv_eucl_spec (74-77) assumes b <> 0."
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:45-50 has exactly these five conjuncts."
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "int_interval.mli:34-38 lists min <= max, 0 <= rem < modu and congruent bounds for make; check (int_interval.ml:102-106) tests is_safe_modulo and is_safe_bound (94-100) only."
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "wf_bool tests the ordering of finite bounds at IvalExtended.v:32-35; wf_bool_iff is at 37."
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "Each of the seven statements has only wf premises on its itv arguments; scale_wf has none on f (IvalArith.v:353)."
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "Each of the ten statements has only wf premises on its itv arguments and concludes wf of a total result."
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "cast_wf (IvalArith.v:1283-1284) and bitwise_unsigned_not_wf (IvalBitwise.v:397-398) assume 1 <= size; inject_range_wf (IvalSpec.v:420-422) the ordering; make_or_bottom_wf (IvalExtended.v:47-53) 0 < m, 0 <= r < m and congruent bounds."
+    },
+    {
+      "id": "C27",
+      "verdict": "imprecise",
+      "note": "The five audited statements are as stated, but the unaudited div_generic_wf also derives wf of a Value result with no premise on its inputs, and div_range_wf derives wf of its result with no premise at all; 'five statements' undercounts the .v files.",
+      "evidence": [
+        "ival-verified/rocq/IvalArith.v:831-832",
+        "ival-verified/rocq/IvalArith.v:807-808"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "All ten have wf premises on their itv inputs and a Value (Some for subdivide) result. The unaudited diff_if_one_wf (IvalBackward.v:189-190) has the same shape."
+    },
+    {
+      "id": "C29",
+      "verdict": "imprecise",
+      "note": "Among the statements named by Print Assumptions, mem_iff is the only one over itv inputs without a wf premise (top_sound, inject_singleton_sound, inject_range_sound, make_sound and make_or_bottom_sound have no itv input). The list of unaudited exceptions omits forward_lt_sound, read next to forward_le_sound, and backward_mult_pos_left_sound, which also lack a wf premise. Remark on the last sentence: wf_bool_iff characterises wf of any record, so a caller can establish wf of a record from OCaml by evaluating wf_bool; no statement does it without that step.",
+      "evidence": [
+        "ival-verified/rocq/IvalBackward.v:86-89",
+        "ival-verified/rocq/IvalBackward.v:446",
+        "ival-verified/rocq/IvalExtended.v:37"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "The last make of int_interval.ml (826-828) builds the record with no test, after the comment that callers are expected to check; diff_probe.ml:144-145 converts through Int_interval.make."
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "Extract.v:12-13 audits top_wf and top_sound; IvalSpec.v:396-405 states them as described."
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "inject_singleton_sound is gamma (inject_singleton e) x <-> x = e (IvalSpec.v:413-414)."
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "inject_range_wf assumes ordered finite bounds; inject_range_sound is the stated iff (IvalSpec.v:420-430)."
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "make_wf concludes wf from make ... = Value t; make_sound assumes 0 < m and states the iff with x mod m = r mod m; make returns Bottom for m <= 0 (IvalSpec.v:373-379, 436-473)."
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:505-506: mem x t = true <-> gamma t x, no wf premise."
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:515-518 concludes inclusion from is_included t1 t2 = true; no statement on false was found (searched names with complete, least, iff and similar)."
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "join_sound (IvalLattice.v:148-150): gamma t1 x \\/ gamma t2 x -> gamma (join t1 t2) x."
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "narrow_sound (283-286) and narrow_complete (342-345) are as stated; with narrow_wf and wf_nonempty a Value result is nonempty, so the result is exact for the intersection."
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "widen_sound (IvalLattice.v:585-587) quantifies over every hints list and concludes membership for members of either operand."
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "neg_sound, abs_sound and add_singleton_int_sound at the cited lines are over-approximations of - x, Z.abs x and i + x under wf."
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "add_sound, sub_sound and mul_sound have only wf and membership premises."
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "scale_sound (IvalArith.v:375-376) has no premise on f; scale returns inject_singleton 0 for f = 0 (312-327)."
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "div_sound (958-961) and ediv_sound (1024-1027) assume yv <> 0 and conclude exists r, ... = Value r /\\ gamma r (op xv yv)."
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "c_rem_sound (1118-1121) assumes y <> 0 and gives a Value result containing Z.rem x y."
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "complement_under_sound (1191-1194) is as described."
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "cast_wf (1283-1284) and cast_sound (1334-1336) both assume 1 <= size; the conclusion is about z_cast size signed x."
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "Extract.v:56 audits forward_comp_sound only; its shape is IvalBackward.v:127-131."
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "backward_comp_left_sound (IvalBackward.v:301-304) assumes eval_rel op x y for some y in r and gives a Value result containing x."
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "backward_mult_int_left_wf (517-520) concludes wf t from Value (Some t); backward_mult_int_left_sound (580-587) has the three branches described."
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "bitwise_signed_not_sound (IvalBitwise.v:382-383) concerns Z.lnot x; bitwise_unsigned_not_sound (404-407) assumes 1 <= size and concerns z_cast size false (Z.lnot x)."
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "The three *_sound statements have only wf and membership premises and conclude about Z.land, Z.lor and Z.lxor."
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "shift_left_sound (1402-1405) and shift_right_sound (1681-1684) assume 0 <= y and conclude exists r, ... = Value r /\\ gamma r ...; the *_wf statements are about Value results."
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "extract_bits_sound (1795-1798) assumes 0 <= start and start <= stop."
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "wf_bool_iff (IvalExtended.v:37) is the only statement about wf_bool; every other exported operation has a membership or truth statement."
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "make_or_bottom_wf (47-53) and make_or_bottom_sound (69-78) carry 0 < m, 0 <= r < m and congruent finite bounds; the sound statement is an iff."
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "IvalExtended.v:127-134 and 175-182 state exactly these conclusions under wf t."
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "IvalExtended.v:218-221 and 261-263 as described."
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "intersects_iff (288-290): intersects t1 t2 = true <-> exists x in both."
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "link_sound (370-372): every member of link t1 t2 is in t1 or t2."
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "add_under_sound (459-463) gives x, y members with x + y = z for every z of a Value result."
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "scale_div_wf (844-845) has no premise on f; scale_div_sound (891-893) assumes f <> 0."
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "scale_div_under_sound (939-943) is as described; its f <> 0 premise excludes only a case where scale_div_under returns Bottom (IvalExtended.v:572)."
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "scale_rem_wf (1100-1101) and scale_rem_sound (1197-1199, f <> 0) as described."
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "subdivide_wf, subdivide_cover (iff), subdivide_disjoint and subdivide_none_iff (None <-> cardinal None \\/ cardinal_zero_or_one true) at the cited lines."
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "reduce_sign_exact (IvalReduce.v:55-61) is the stated iff; reduce_sign_sound (118-125) and reduce_sign_subset (131-134) follow from it."
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "reduce_bit_sound (361-368) assumes Z.testbit x i = b; reduce_bit_subset (473-476) concludes only gamma t x."
+    },
+    {
+      "id": "C67",
+      "verdict": "imprecise",
+      "note": "The listed entries are right, but the list of input-restricting premises omits those of make_or_bottom_wf and make_or_bottom_sound (0 < m, 0 <= r < m, congruent finite bounds; stated in C55) and the sign premise of reduce_sign_sound, which plays the role of reduce_bit's testbit premise.",
+      "evidence": [
+        "ival-verified/rocq/IvalExtended.v:69-78",
+        "ival-verified/rocq/IvalExtended.v:47-53",
+        "ival-verified/rocq/IvalReduce.v:121"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "A search of the .v files for Section, Hypothesis, Variable, Context, Axiom, Parameter, Conjecture, Admitted and admit found only the word Axiom in the comment at Extract.v:9; Extract.v issues Print Assumptions on 174 names (12-193). I did not run them either."
+    },
+    {
+      "id": "C69",
+      "verdict": "imprecise",
+      "note": "div_sound and ediv_sound discharge op_four_corners as stated (963, 1029), but op_four_corners is also a premise of div_range_sound, and eval_quads_wf and eval_quads_sound take the wf preservation and soundness of their function argument f as premises, so op_four_corners in div_generic_sound is not the one such premise.",
+      "evidence": [
+        "ival-verified/rocq/IvalArith.v:816-817",
+        "ival-verified/rocq/IvalBitwise.v:716-718",
+        "ival-verified/rocq/IvalBitwise.v:747-751"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "No-overflow premise at IvalCompCertBridge.v:693 (and the other *_no_overflow_sound forms), the min_signed / -1 exclusion at 763 and 782, and 0 <= Int.unsigned y < 32 at 1098, 1113, 1137, 1153 (< 64 at 1321, 1370)."
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "IvalCompCertBridge.v:902 (signed product within range) and 919 (unsigned product <= max_unsigned)."
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "IvalCompCertBridge.v:1321 is a premise of the whole six-part conjunction (1322-1329); its upper bound is introduced as _ at 1331."
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "IvalCompCertBridge.v:1099-1100 and 1326-1327 conclude about cast 32 false r and cast 64 false r of the shift_left result r."
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "join (IvalLattice.v:89-94 vs int_interval.ml:202-207), neg (503-508), add_singleton_int (464-469), add_under (486-501) and mul with ext_mul/ext_min/ext_max/ext_proj (524-550, 662-684) use the same formulas; Rocq Z.modulo agrees with upstream Z.erem for the positive moduli involved."
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "mem, min_is_lower, max_is_greater, rem_is_included, is_included, min_min, max_max (int_interval.ml:159-200), cardinal (163-166), cardinal_zero_or_one (378-381) and make_or_bottom (128-131, with checked make) match IvalSpec.v:142-166, 366-392 and IvalExtended.v:93-103."
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:183-187 and z.ml:55-62 have the same shape; Z.div and Z.ediv agree for a positive modulus."
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "div_range and div_generic (IvalArith.v:755-798) follow int_interval.ml:688-727; upstream div = div_generic Z.div and ediv = div_generic Z.ediv (729-730). Frama-C Z includes Fc_internal_z (z.ml:9), which at this commit is include Z of Zarith; Zarith's definition of Z.div itself was not read."
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "int_interval.ml:686-687 states that div_range is sound only when ymin and ymax have the same nonzero sign; div_range_sound assumes exactly this case (IvalArith.v:820)."
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "euclid_ext (IvalLattice.v:17-32) and narrow (201-213) against extended_euclidian_algorithm, compute_r_common, compute_first_common, compute_last_common and meet (int_interval.ml:223-314)."
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "abs (IvalArith.v:50-80) has the three cases of int_interval.ml:510-522; build_interval's fix_bound (118-126) gives the same bounds as rounding directly."
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "IvalArith.v:236-241 uses plain sums; int_interval.ml:471-484 rounds them; add_wf (261-277) shows congruence of the sums."
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "Upstream Int_interval.scale (552-564) has no f = 0 case (f = 0 takes the else branch with modulus 0); Int_val.scale returns zero for f = 0 (int_val.ml:424-426); diff_probe.ml:212-214 returns inject_singleton 0 for k = 0."
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "scale_div_exact_cond (IvalExtended.v:551-553) uses all_negatives and all_positives, which equal max_is_greater (Some 0) t.max and min_is_lower (Some 0) t.min (int_interval.ml:145-153, 171-182, 574-577); div_op uses Z.quot for pos = false where upstream writes Z.div (571); f = 0 gives top (556) or Bottom (572) where upstream asserts f <> 0 (567)."
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "scale_rem (IvalExtended.v:1005-1030) against int_interval.ml:607-635: f = 0 returns top where upstream asserts (608); the monotonicity test divides with div_op where upstream uses Z.div for pos = false (626)."
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "Rocq cast (IvalArith.v:1220-1245) and upstream cast (int_interval.ml:735-773) differ as described. The candidate holds as read: two_power calls two_power_of_int, which raises Z.Overflow for k above pow_exponent_limit (99999 by default, z.ml:24, 33-40), so for size > 99999 upstream raises where Rocq returns a value. Neither README.md nor the .v comments record it."
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "z_cast is Z.modulo based (IvalSpec.v:108-114); upstream Z.cast uses logand/logor/lognot (z.ml:168-178). The bridge relates z_cast to CompCert Zzero_ext/Zsign_ext (IvalCompCertBridge.v:165-191), not to the upstream formula."
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "reduce_bit (IvalReduce.v:169-203) has upstream's power, mask and bound formulas (int_interval.ml:800-824) plus the i < 0 test and z_testbit (z_testbit_eq at 149). For i above pow_exponent_limit upstream two_power_of_int raises Z.Overflow (z.ml:33-37) while Rocq returns a value. reduce_sign (IvalReduce.v:17-35) lacks the fast paths of int_interval.ml:784-798 and keeps a bound already on the retained side; Int_val.reduce_sign On keeps Z.(gt zero), i.e. x < 0 (int_val.ml:790-795)."
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "backward_mult_pos_left, backward_mult_neg_left and the Infty helpers match ival.ml:587-613; the case split matches ival.ml:615-645, and Rocq passes -1 at IvalBackward.v:383, 394 and 405 where upstream passes Z.one (645)."
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "forward_le and forward_lt (IvalBackward.v:14-44) answer True only with finite t1.max and t2.min and False only with finite t1.min and t2.max, as compare_max_min and compare_min_max (int_val.ml:525-545) do."
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "IvalBackward.v:179-187 against int_val.ml:561-573: same half-lines, pred/succ, narrow l r and diff_if_one."
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "IvalBackward.v:150-177 tests a singleton itv r; upstream tests a Set of cardinal 1 (int_val.ml:275) and has the enumeration branch at 287-295, absent in Rocq."
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "IvalBitwise.v:372-395 against int_val.ml:1000-1007."
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "IvalBitwise.v:433-441, 668-680, 845-869, 1161-1185 use shortcuts, quadrants and refine_with_mod; upstream uses the bit lattice (int_val.ml:654) and the BitwiseOperator functor up to 991."
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "IvalBitwise.v:976-977 defines bitwise_or by De Morgan; upstream has module Or (int_val.ml:725) and bitwise_or from the functor (993)."
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "IvalBitwise.v:1296-1333 and 1474-1515 against shift_aux (int_val.ml:499-521), which uses scale/scale_div on a Set count, a factor interval and mul/ediv on an Itv count, and sign information on Z.Overflow."
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "IvalBitwise.v:1755-1773 against int_val.ml:637-644."
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "IvalSpec.v:373-379; upstream checked make at int_interval.ml:108-110; Int_val.inject_interval asserts 0 <= r < modu before rounding (int_val.ml:91-99)."
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v defines the nine refute_* theorems named, each against a buggy_* definition, at 61, 105, 170, 218, 232, 246, 260, 291 and 329."
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "Compared line by line: buggy_complement_under with int_interval.ml:387-402, buggy_c_rem with 637-660 (Z.is_zero max2), buggy_backward_mult_int_left with ival.ml:615-645 (Z.one at 645), buggy_reduce_sign with 784-798, buggy_link with 209-219, buggy_subdivide with 775-782 (rounding helpers in place of build_interval)."
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "The refute_* theorems are about Rocq definitions only; refute_buggy_subdivide refutes wf_subdivide_spec (NegativeWitnesses.v:310-311, 329-340)."
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "eva_lattice_type.ml:30-31 documents link as an under-approximation of union; sound_link (NegativeWitnesses.v:277-280) states that every member of the result is in t1 or t2."
+    },
+    {
+      "id": "C102",
+      "verdict": "imprecise",
+      "note": "The witness inputs and the cited upstream lines are as stated, but reach does not depend on small_cardinal for all three. Int_val.make returns inject_singleton (a Set) for a singleton before small_cardinal is consulted, so the subdivide witness is a Set whatever its value. small_cardinal defaults to 8 (int_set.ml:13, settable): at that default [-5..0] (6 elements) is a Set, so Int_val.c_rem folds scale_rem_or_bottom instead of calling Int_interval.c_rem, while [1..10] (10 elements) stays an Itv and Int_val.reduce_sign passes it to Int_interval.reduce_sign.",
+      "evidence": [
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:76-79",
+        "upstream:src/kernel/services/abstract_interp/int_set.ml:13",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:113-121",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:484-494",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:790-795"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "The candidate holds as read. Input t1 = [0..100], t2 = [200..300] (rem 0, modu 1): Rocq forward_eq finds narrow t1 t2 = Bottom and answers False (IvalBackward.v:46-60); upstream forward_eq_int (int_val.ml:547-550) has cardinal_zero_or_one i1 false and intersects i2 i2 true for a nonempty value, so it answers Unknown. For Ne Rocq answers True, upstream Unknown. diff_report.json counts forward_comp cases where the extracted code is tighter than Frama-C, with no text naming the cause."
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "The bodies differ as stated (IvalLattice.v:476-500 vs int_interval.ml:344-363). With t1 = {None, Some 10, 0, 1}, t2 = {Some 0, Some 10, 0, 1} and hints [-5], upstream gives min Some (-5), Rocq keeps None. With no hint at or below t2.min this example gives None on both sides; with no hints at all, t1.min = Some 3 and t2.min = Some 5 give None upstream and Some 3 in Rocq. The harness runs widen only on t1 and join t1 t2 (diff_probe.ml:1325-1331), where the two coincide."
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "int_val.ml:365-372 returns t2 when equal t1 t2 or cardinal_zero_or_one t1; Rocq widen (IvalLattice.v:471-502) and Int_interval.widen have no such test; diff_probe.ml:202-204 passes ~hint only, so size defaults to 0 and thresholds = hint (int_interval.ml:318, 329-330)."
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "The candidate holds as read. Input lhs = [1..100], count singleton 2000: Rocq shift_left has ymin = 2000 > shift_cap and lhs.min >= 0, so it returns [0..+oo] (IvalBitwise.v:1305-1308); upstream shift_aux on the Set count computes scale (2^2000) lhs (int_val.ml:503), no Overflow below 99999. The cap itself is documented (IvalBitwise.v:15-17, README.md:39); the upstream threshold is not."
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "subdivide returns None for unbounded t (IvalExtended.v:1283) where upstream raises Can_not_subdiv (int_interval.ml:782); README.md:67 records the Rocq side only. wf_bool tests min <= max (IvalExtended.v:32-35) and check does not (int_interval.ml:102-106). intersects is v1 == v2 || meet <> Bottom upstream (366-367) and narrow-based in Rocq (282-286)."
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "diff_probe.ml:188-195 returns Bottom for rem outside [0, modu); Rocq make reduces r modulo m (IvalSpec.v:373-376); every make input of the harness (diff_probe.ml:1098-1107) has 0 <= rem < modu."
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "Every soundness statement over itv inputs except mem_iff assumes wf; upstream check and the exported make (int_interval.ml:102-106, 826-828) do not test min <= max. wf_bool_iff (IvalExtended.v:37) is the means a caller has to establish wf."
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "f = 0 gives top or Bottom (IvalExtended.v:556, 572), size <= 0 gives top (IvalArith.v:1221), start < 0 or stop < start gives top (IvalBitwise.v:1756); the three *_wf statements have no premise on f, start or stop; div_sound, ediv_sound and c_rem_sound assume only yv <> 0 / y <> 0 of the concrete divisor."
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "Extract.v:2 imports ExtrOcamlBasic; 200-220 map positive, Z, N to Zarith_shim.z, nat to int, comparison to int; no directive names itv, or_bottom, relation or truth."
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "Extract.v:222-249 inlines Zarith_shim functions, including Z.div => z_fdiv and Z.modulo => z_fmod (236-237), Z.quot => z_quot and Z.rem => z_rem (238-239)."
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "Extract.v:250-251 realise ediv_eucl and erem_eucl as z_ediv and z_erem; no .v statement mentions these realisations."
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "Extract.v:262 (Z.of_N identity), 270 (Pos.sub as max 1 (a - b)), 288 (N.sub as max 0 (a - b)); no .v statement relates them."
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "mem and round_up_to_r apply Z.modulo and Z.div to t.(modu) (IvalSpec.v:381-384, 183-184), realised as z_fmod and z_fdiv (Extract.v:236-237). mem_iff has no wf premise, so it does cover Rocq mem on such a record; what no statement covers is the agreement of z_fmod and z_fdiv with the Rocq operations at divisor 0."
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "IvalLattice.v:87 calls join the least upper bound; only join_sound and join_wf are stated about join."
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "No statement names widen beyond widen_wf and widen_sound; is_included_sound covers only true; forward_comp_sound says nothing of Unknown."
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "complement_under_sound, add_under_sound and scale_div_under_sound hold of Bottom; link returns t1 when its four tests fail (IvalExtended.v:315-326) and link_sound holds of t1."
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "reduce_bit_subset (IvalReduce.v:473-476) concludes only gamma t x for members of the result."
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "The FC module (diff_probe.ml:184-256) binds the 32 operations top..extract_bits; a search of diff_probe.ml and the other files of diff/ finds none of the 13 extension names; Extract.v:299-344 lists the 45 names."
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "diff_probe.ml:254-255 passes ~size:(Z.of_int 64), which Ival.extract_bits uses only on its Float branch (ival.ml:702-717); of_fc_ival (158-169) rewrites singleton results to rem 0, modu 1."
+    },
+    {
+      "id": "C122",
+      "verdict": "imprecise",
+      "note": "The four named premises are as stated: wf t is introduced as _ at IvalArith.v:1196, wf r as _ at IvalBackward.v:253, Hwf1/Hwf2 are not named after 1123, and Hi is not named in compcert_int_reduce_bit_unsigned_sound. The list is incomplete under its own criterion: the upper bound of the shift-count premise is introduced as _ at IvalCompCertBridge.v:1102, 1118, 1141, 1157, 1331 and 1374, and Hi (0 <= i < 64) is not named after 1702. Not naming a premise is also not the same as not using it when lia closes a goal: Hi in compcert_int_reduce_bit_signed_sound is not named, yet the closing lia at 1685 needs it.",
+      "evidence": [
+        "ival-verified/rocq/IvalCompCertBridge.v:1102",
+        "ival-verified/rocq/IvalCompCertBridge.v:1118",
+        "ival-verified/rocq/IvalCompCertBridge.v:1141",
+        "ival-verified/rocq/IvalCompCertBridge.v:1157",
+        "ival-verified/rocq/IvalCompCertBridge.v:1331",
+        "ival-verified/rocq/IvalCompCertBridge.v:1374",
+        "ival-verified/rocq/IvalCompCertBridge.v:1702",
+        "ival-verified/rocq/IvalCompCertBridge.v:1680-1685"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "forward_comp with Eq or Ne answers a definite truth where upstream Int_val.forward_comp answers Unknown. Rocq forward_eq answers False whenever narrow t1 t2 is Bottom; upstream forward_eq_int answers Unknown whenever intersects i2 i2 holds, which is the case for any nonempty second operand. Input t1 = [0..100], t2 = [200..300]: Eq gives False in Rocq and Unknown upstream; Ne gives True and Unknown. Both answers satisfy forward_comp_sound. The harness counts these cases as the extracted code being tighter; neither README.md nor the .v comments describe the difference.",
+      "evidence": [
+        "ival-verified/rocq/IvalBackward.v:46-60",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:547-550",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:374-376",
+        "ival-verified/diff/diff_report.json:1"
+      ],
+      "claims": [
+        "C103"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "widen chooses its base bound differently from upstream Int_interval.widen when t2's bound is not outside t1's. Rocq keeps t1.min if it equals min_min t1.min t2.min and otherwise widens from that minimum; upstream keeps t2.min if it equals t1.min and otherwise widens from t2.min. Input t1 = {None, Some 10, 0, 1}, t2 = {Some 0, Some 10, 0, 1}, hints [-5]: upstream gives [-5..10], Rocq gives [-oo..10]; with no hints, t1 = [3..10], t2 = [5..10] gives [-oo..10] upstream and [3..10] in Rocq. The two bodies differ only when a bound of t1 lies strictly outside t2's, that is when t1 is not included in t2; the harness names that inclusion as widen's precondition and calls widen only with t2 = join t1 t2, where they agree. Whether upstream callers pass other inputs was not read. The stage does not record the difference.",
+      "evidence": [
+        "ival-verified/rocq/IvalLattice.v:471-502",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:344-363",
+        "upstream:src/kernel/services/abstract_interp/int_interval.mli:24-27",
+        "ival-verified/diff/diff_probe.ml:1325-1331"
+      ],
+      "claims": [
+        "C104"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "The shifts lose precision from a least shift count above shift_cap = 1024, while upstream falls back to sign information only on Z.Overflow, which two_power_of_int raises above pow_exponent_limit (99999 by default). Input lhs = [1..100], count 2000: Rocq shift_left returns [0..+oo], upstream computes scale (2^2000) lhs, i.e. [2^2000..100*2^2000] with modulus 2^2000. The cap is documented in IvalBitwise.v and README.md as an OOM guard; the different threshold is not recorded.",
+      "evidence": [
+        "ival-verified/rocq/IvalBitwise.v:15-17",
+        "ival-verified/rocq/IvalBitwise.v:1305-1317",
+        "ival-verified/rocq/IvalBitwise.v:1492-1495",
+        "upstream:src/lib/zarith/z.ml:24-40",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:499-521",
+        "ival-verified/README.md:39"
+      ],
+      "claims": [
+        "C95",
+        "C106"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "fidelity",
+      "summary": "On inputs where upstream raises, the Rocq functions return a value: cast with size above pow_exponent_limit (Z.two_power raises Z.Overflow) and reduce_bit with i above it (two_power_of_int raises Z.Overflow); scale_div, scale_div_under and scale_rem with f = 0 (upstream assert (not (Z.is_zero f))), where Rocq returns top, Bottom and top. No statement covers these returns and the stage does not record the difference (README.md:37 states only that cast is for size >= 1).",
+      "evidence": [
+        "ival-verified/rocq/IvalArith.v:1220-1224",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:735-737",
+        "ival-verified/rocq/IvalReduce.v:169-176",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:800-803",
+        "upstream:src/lib/zarith/z.ml:24-40",
+        "ival-verified/rocq/IvalExtended.v:555-556",
+        "ival-verified/rocq/IvalExtended.v:571-572",
+        "ival-verified/rocq/IvalExtended.v:1005-1006",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:566-567",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:607-608"
+      ],
+      "claims": [
+        "C83",
+        "C84",
+        "C85",
+        "C87"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "fidelity",
+      "summary": "wf_bool is described as the computable counterpart of Int_interval.check, but it also tests min <= max, which check does not: on {min = Some 6, max = Some 5, rem = 0, modu = 1} check returns without failing and wf_bool returns false. The description at IvalExtended.v:6 does not mention it.",
+      "evidence": [
+        "ival-verified/rocq/IvalExtended.v:6",
+        "ival-verified/rocq/IvalExtended.v:32-35",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:94-106"
+      ],
+      "claims": [
+        "C8",
+        "C22",
+        "C107"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "Several operations have no statement that bounds their precision, so a trivial result satisfies every statement about them: join and widen could return top (no minimality, no stabilisation), is_included could always answer false, forward_comp could always answer Unknown, backward_mult_int_left could always answer Value None, and reduce_bit could always return Value t (reduce_bit_sound and reduce_bit_subset both hold of t).",
+      "evidence": [
+        "ival-verified/rocq/IvalLattice.v:148-150",
+        "ival-verified/rocq/IvalLattice.v:585-587",
+        "ival-verified/rocq/IvalSpec.v:515-518",
+        "ival-verified/rocq/IvalBackward.v:127-131",
+        "ival-verified/rocq/IvalBackward.v:580-587",
+        "ival-verified/rocq/IvalReduce.v:361-368",
+        "ival-verified/rocq/IvalReduce.v:473-476"
+      ],
+      "claims": [
+        "C17",
+        "C18",
+        "C36",
+        "C116",
+        "C117",
+        "C119"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "spec_gap",
+      "summary": "The under-approximating operations are not bounded from below: complement_under, add_under and scale_div_under satisfy their *_wf and *_sound statements by returning Bottom on every input, and link satisfies link_wf and link_sound by returning t1.",
+      "evidence": [
+        "ival-verified/rocq/IvalArith.v:1174-1175",
+        "ival-verified/rocq/IvalArith.v:1191-1194",
+        "ival-verified/rocq/IvalExtended.v:437-440",
+        "ival-verified/rocq/IvalExtended.v:459-463",
+        "ival-verified/rocq/IvalExtended.v:922-925",
+        "ival-verified/rocq/IvalExtended.v:939-943",
+        "ival-verified/rocq/IvalExtended.v:315-326",
+        "ival-verified/rocq/IvalExtended.v:370-372"
+      ],
+      "claims": [
+        "C45",
+        "C59",
+        "C60",
+        "C62",
+        "C118"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "spec_gap",
+      "summary": "Records that are not wf are outside every soundness statement except mem_iff, and the extracted functions receive records built in OCaml: upstream check and the exported unchecked make do not test min <= max, and the harness builds its upstream values with that make. A caller can establish wf only by evaluating wf_bool (wf_bool_iff).",
+      "evidence": [
+        "ival-verified/rocq/IvalSpec.v:45-50",
+        "ival-verified/rocq/IvalSpec.v:505-506",
+        "ival-verified/rocq/IvalExtended.v:37",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:102-106",
+        "upstream:src/kernel/services/abstract_interp/int_interval.ml:826-828",
+        "ival-verified/diff/diff_probe.ml:144-145"
+      ],
+      "claims": [
+        "C29",
+        "C30",
+        "C109"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "spec_gap",
+      "summary": "No statement in the .v files relates the extraction realisations to the Rocq definitions they replace: ediv_eucl and erem_eucl (z_ediv, z_erem, including the divisor-zero case where Rocq returns 0 and a), Z.div and Z.modulo (z_fdiv, z_fmod, including divisor 0 on a non-wf record), and the stdlib helpers such as Pos.sub and N.sub. Checks of these realisations outside the stage's sources were not read.",
+      "evidence": [
+        "ival-verified/rocq/Extract.v:236-237",
+        "ival-verified/rocq/Extract.v:250-251",
+        "ival-verified/rocq/Extract.v:262",
+        "ival-verified/rocq/Extract.v:270",
+        "ival-verified/rocq/Extract.v:288",
+        "ival-verified/rocq/IvalSpec.v:64-72"
+      ],
+      "claims": [
+        "C112",
+        "C113",
+        "C114",
+        "C115"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "limitation",
+      "summary": "Only the interval form of Int_val is modelled: there is no finite-set form, no float form and no Ival sum, so the statements say nothing about the Set branches upstream takes for small values (a singleton is always a Set through Int_val.make, and at the default small_cardinal = 8 so is any interval of at most 8 members). The stage states the absence of a finite-set form in the scope block of its README.",
+      "evidence": [
+        "ival-verified/README.md:10",
+        "ival-verified/rocq/IvalSpec.v:6-11",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:20-22",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:74-85",
+        "upstream:src/kernel/services/abstract_interp/int_set.ml:13",
+        "upstream:src/kernel/services/abstract_interp/ival.ml:38-41"
+      ],
+      "claims": [
+        "C3",
+        "C102"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "limitation",
+      "summary": "The CompCert bridge statements take C undefined-behaviour guards as premises (no signed overflow, no INT_MIN / -1, shift count below the word size, bit index below the word size), so each covers only defined C cases; several of these premises are not used by their proofs (the shift-count upper bounds introduced as _, the bit index of the unsigned reduce_bit form). The bridge header states that the guards are stated as preconditions.",
+      "evidence": [
+        "ival-verified/rocq/IvalCompCertBridge.v:7-9",
+        "ival-verified/rocq/IvalCompCertBridge.v:1096-1102",
+        "ival-verified/rocq/IvalCompCertBridge.v:1318-1331",
+        "ival-verified/rocq/IvalCompCertBridge.v:1657-1668"
+      ],
+      "claims": [
+        "C70",
+        "C72",
+        "C122"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "limitation",
+      "summary": "cast and bitwise_unsigned_not are specified only for size >= 1 (cast returns top for size <= 0, with no statement); the stage says cast is for size >= 1 in the README and in the comment above cast.",
+      "evidence": [
+        "ival-verified/rocq/IvalArith.v:1218-1221",
+        "ival-verified/rocq/IvalArith.v:1283-1284",
+        "ival-verified/rocq/IvalArith.v:1334-1336",
+        "ival-verified/README.md:37"
+      ],
+      "claims": [
+        "C46",
+        "C110"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "digest_error",
+      "summary": "Several enumerations of the digest miss items present in the sources: the forms in which Bottom appears (C15 omits the premise form), the statements deriving wf without input premises (C27 omits div_generic_wf), the unaudited statements without wf (C29 omits forward_lt_sound and backward_mult_pos_left_sound), the input-restricting premises (C67 omits make_or_bottom and reduce_sign_sound), the premises on another component (C69 omits div_range_sound and eval_quads_*), and the premises the proofs do not name (C122 omits six shift-count bounds and Hi at 1702).",
+      "evidence": [
+        "ival-verified/rocq/IvalLattice.v:342-345",
+        "ival-verified/rocq/IvalArith.v:831-832",
+        "ival-verified/rocq/IvalBackward.v:86-89",
+        "ival-verified/rocq/IvalReduce.v:121",
+        "ival-verified/rocq/IvalBitwise.v:747-751",
+        "ival-verified/rocq/IvalCompCertBridge.v:1702"
+      ],
+      "claims": [
+        "C15",
+        "C27",
+        "C29",
+        "C67",
+        "C69",
+        "C122"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 122,
+    "by_verdict": {
+      "upheld": 115,
+      "refuted": 0,
+      "imprecise": 7,
+      "unverifiable": 0
+    },
+    "findings": 13,
+    "findings_by_kind": {
+      "spec_gap": 4,
+      "vacuity": 0,
+      "fidelity": 5,
+      "limitation": 3,
+      "digest_error": 1
+    }
+  }
+}

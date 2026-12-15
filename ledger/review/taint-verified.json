@@ -1,0 +1,1596 @@
+{
+  "schema_version": 1,
+  "stage": "taint-verified",
+  "group": "S2",
+  "digest_sha256": "c7c8fb48706a001a7ebe718a540bb29f821ba9c0cb474a2b215c25816dc16456",
+  "reviewer_note": "I read the digest, the stage's Rocq sources (TaintZone, TaintTypes, TaintState, TaintDomain, TaintCexp, TaintEngineHooks, TaintApi, NegativeWitnesses, TaintCompCertBridge, Extract), diff/diff_probe.ml and README.md, and upstream taint_domain.ml and mem_exec.ml at 9cc2d113 through git show. I did not see the writer's reasoning.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "Upstream taint_state has locs_data, locs_control (Memory_zone.t), assume_stmts (Stmt.Set.t), tainted_call (bool); the Rocq record has ts_data, ts_control (tzone), ts_assumes (stmt_set), ts_tainted_call (bool).",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/taint_domain.ml:116-131",
+        "taint-verified/rocq/TaintTypes.v:518-523"
+      ]
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "tzone is TZTop bs org | TZMap (ptree int_intervals); tzone_to_zone and zone_to_tzone are defined at 190-210 and their gamma statements are listed (Extract.v:13, 16).",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:126-128",
+        "taint-verified/rocq/TaintZone.v:190-210",
+        "taint-verified/rocq/TaintZone.v:293-295",
+        "taint-verified/rocq/TaintZone.v:417-418",
+        "taint-verified/rocq/Extract.v:13",
+        "taint-verified/rocq/Extract.v:16"
+      ]
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "stmt_id := Z and stmt_set := pset; ns_default, ns_private, ns_public are 0, 1, 2; multi_taint_state is MTTop | MTMap; upstream TaintNamespace is string-keyed with find_or_empty and a Top bound.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:277-294",
+        "taint-verified/rocq/TaintTypes.v:544-546",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:258-267",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:330-334"
+      ]
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "Each listed function has a Rocq counterpart at TaintState.v:28-97 and ts_empty at TaintTypes.v:670-671. Two of them differ from upstream (ts_top flag, ts_is_included condition); see C99, C113.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:28-97",
+        "taint-verified/rocq/TaintTypes.v:670-671",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:198-240"
+      ]
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "The Rocq comments cite 358-364, 460-474, 476-488, 544-548; at the commit those lines hold filter_active_tainted_assumes, assume, start_call and finalize_call.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:100-104",
+        "taint-verified/rocq/TaintDomain.v:140-141",
+        "taint-verified/rocq/TaintDomain.v:363",
+        "taint-verified/rocq/TaintDomain.v:381",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:358-364",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:460-474",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:476-488",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:544-548"
+      ]
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "mt_assign/mt_assume/mt_start_call apply the single function with pt_map (MTTop stays MTTop); mt_finalize_call merges with ts_empty for a missing side; upstream uses mapi and merge.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1323-1360",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:605-660"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "The Rocq definitions exist at the cited lines and the upstream lines hold logic_assign_per_taint, logic_assign, enter_scope, remove_bases, leave_scope, relate, filter, overwrite/reuse, is_tainted and taint_names_by_kind.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1362-1379",
+        "taint-verified/rocq/TaintDomain.v:1488-1518",
+        "taint-verified/rocq/TaintState.v:1086-1192",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:708-805",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:1193-1236"
+      ]
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "taint_pred, eval_taint_leaf_hc, eval_taint_pred_hc, reduce_taint_pred_hc exist; ATBoth acts on both zones, ATDirect on data, ATIndirect on control, matching the name dispatch of upstream reduce_by_taint_predicate and evaluate_taint_predicate.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:971-1040",
+        "taint-verified/rocq/TaintDomain.v:1417-1448",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:1005-1069"
+      ]
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "mem_exec.ml:166 filters the input on input_bases, 183 filters outputs on all_output_bases, 222-234 calls relate, filter and reuse on a hit; the TaintEngineHooks header names the engine patch.",
+      "evidence": [
+        "upstream:plugins/eva/src/engine/mem_exec.ml:166",
+        "upstream:plugins/eva/src/engine/mem_exec.ml:183",
+        "upstream:plugins/eva/src/engine/mem_exec.ml:222-234",
+        "taint-verified/rocq/TaintEngineHooks.v:1-26",
+        "taint-verified/rocq/TaintEngineHooks.v:41-47",
+        "taint-verified/rocq/TaintEngineHooks.v:327-341"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "deps and lval_info are records passed as arguments; upstream lval_deps returns (zone, indirect, is_singleton) and assign_aux calls deps_of_exp at 424.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:23-30",
+        "taint-verified/rocq/TaintDomain.v:210-215",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:373-386",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:424"
+      ]
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "postdom is a function argument in every definition; there is no Hypothesis, Parameter or lemma about it. The comment at 100-104 gives its intended meaning only. Soundness premises mention particular values postdom cur s = false, which are conditions on the caller's input, not properties of postdom.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:100-111",
+        "taint-verified/rocq/TaintDomain.v:172-180",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:358-364"
+      ]
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "taint_lmb and tlmb_* are defined over the LmapBitwise lmb; ts_to_lmb at 707-710.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:122-159",
+        "taint-verified/rocq/TaintTypes.v:707-710"
+      ]
+    },
+    {
+      "id": "C13",
+      "verdict": "imprecise",
+      "note": "The record has the eight callbacks listed, and the api_*_hc wrappers take it, but not every _hc operation does: tz_*_hc take separate intern/feq/veq arguments, ss_*_hc take intern and feq, and tzone_of_map_hc takes intern only. The pure zone operations are the _hc ones on the identity and always-false equalities (tz_join), but the state-level pure operations (ts_join, mt_join, ts_reuse_memexec, ...) are separate definitions tied to their _hc forms by hc_eq theorems.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:570-579",
+        "taint-verified/rocq/TaintZone.v:487-499",
+        "taint-verified/rocq/TaintCexp.v:1163-1164",
+        "taint-verified/rocq/TaintState.v:31-46",
+        "taint-verified/rocq/TaintState.v:991-1006"
+      ]
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "A search of rocq/*.v finds none of these upstream names; the upstream lines hold top_query/extract_expr/extract_lval, show_expr, warn_assign_interference, dont_taint_singleton, add_call_auto_taint and interpret_taint_extension. Note: interpret_taint_extension joins the over-approximation into locs_data of each named namespace, adding missing ones; mt_acsl_taint with ATDirect has that shape, though no source names it as its counterpart.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/taint_domain.ml:673-676",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:591-594",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:439-440",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:392-402",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:552-589",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:1098-1123",
+        "taint-verified/rocq/TaintCexp.v:786-808",
+        "taint-verified/rocq/TaintCexp.v:909-927",
+        "taint-verified/rocq/TaintDomain.v:1453-1464"
+      ]
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "gamma_tzone: TZTop bs _ is bs_mem b bs for any p; TZMap m looks up pt_find and is False when unbound.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:138-146"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "tz_bottom = TZMap pt_empty, tz_top = TZTop BSTop 0; tz_bottom_empty and tz_top_full (premise 0 <= b) are listed.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:425-426",
+        "taint-verified/rocq/TaintZone.v:640",
+        "taint-verified/rocq/TaintZone.v:643",
+        "taint-verified/rocq/Extract.v:19-20"
+      ]
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "The definition is as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:604-610"
+      ]
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "gamma_single_rel uses both zones symmetrically; gamma_single_prov separates them with Direct in data and Indirect in data or control; gamma_single_prov_implies_rel is listed.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:606-609",
+        "taint-verified/rocq/TaintTypes.v:612-624",
+        "taint-verified/rocq/TaintTypes.v:626-628",
+        "taint-verified/rocq/Extract.v:80"
+      ]
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "Both relations quantify only over 0 <= b and in_range env b p.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:606",
+        "taint-verified/rocq/TaintTypes.v:614",
+        "taint-verified/rocq/TaintTypes.v:621"
+      ]
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "ts_is_in_tainted_scope is tainted_call || negb (ss_is_empty assumes) and is the only link to ctrl_diff.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:530-531",
+        "taint-verified/rocq/TaintTypes.v:610"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "ts_empty has bottom zones, empty assumes, flag false; ts_empty_sound states m m false. By the definition the relation forces agreement on all in-range bits with b >= 0 and, the scope being false, ctrl_diff = false.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:670-671",
+        "taint-verified/rocq/TaintState.v:324-325"
+      ]
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "ts_top = (tz_top, tz_top, ss_empty, true); ts_top_sound holds for every m1 m2 cd and the flag clause is discharged by tainted_call = true. See F1 for the difference with upstream top.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:28-29",
+        "taint-verified/rocq/TaintState.v:330-331",
+        "taint-verified/rocq/TaintState.v:338-340"
+      ]
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "gamma_multi_rel is True on MTTop and gamma_single_rel of mt_find_or_empty ns m otherwise; gamma_multi_prov has the same shape; mt_empty and mt_top as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:674-694",
+        "taint-verified/rocq/TaintState.v:988-989"
+      ]
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "ts_bit_taint and the two theorems are as stated and listed (Extract.v:81-82).",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:535-538",
+        "taint-verified/rocq/TaintTypes.v:639-643",
+        "taint-verified/rocq/TaintTypes.v:653-656"
+      ]
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "gamma_taint_lmb uses gamma_lmb with taint_le; tlmb_find reads Untainted on None.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:127-129",
+        "taint-verified/rocq/TaintTypes.v:135-139"
+      ]
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "mem_byte_view reads ZMap.get (p / 8) of block Z.to_pos b when 0 < b, else Undef; clight_taint_rel adds the Untainted temporaries clause and mem_same_perm.",
+      "evidence": [
+        "taint-verified/rocq/TaintCompCertBridge.v:51-53",
+        "taint-verified/rocq/TaintCompCertBridge.v:61-62",
+        "taint-verified/rocq/TaintCompCertBridge.v:266-271"
+      ]
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "wf_tzone is as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:130-136"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "wf_single is wf of both zones and wf_stmt_set; nothing about tainted_call or between the zones; wf_multi as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:525-528",
+        "taint-verified/rocq/TaintTypes.v:548-554"
+      ]
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "wf_taint_hc_hooks: three intern identities, three fast equalities implying equal pt_find, two value equalities implying equality. taint_hc_default_wf is a Lemma and is not in Extract.v.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:581-589",
+        "taint-verified/rocq/TaintTypes.v:591-598",
+        "taint-verified/rocq/Extract.v:55-85"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "wf_deps and wf_lval_info require only wf_tzone of their two zones.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:32-33",
+        "taint-verified/rocq/TaintDomain.v:217-218"
+      ]
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "Listed wf statements: zone_to_tzone_wf, tz_bottom_wf, tz_top_wf, tz_inject_wf, tz_add_wf, tz_find_wf, tz_join_wf, tz_narrow_wf, tz_diff_wf, tz_filter_base_wf, tz_of_bases_wf; tz_inject_wf and tz_add_wf take 0 <= b and wf_itvs s.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:15-18",
+        "taint-verified/rocq/Extract.v:23",
+        "taint-verified/rocq/Extract.v:26",
+        "taint-verified/rocq/Extract.v:28",
+        "taint-verified/rocq/Extract.v:31",
+        "taint-verified/rocq/Extract.v:34",
+        "taint-verified/rocq/Extract.v:37",
+        "taint-verified/rocq/Extract.v:46",
+        "taint-verified/rocq/Extract.v:51",
+        "taint-verified/rocq/TaintZone.v:662",
+        "taint-verified/rocq/TaintZone.v:702-703"
+      ]
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "Each named operation has a listed *_wf statement at the cited Extract.v lines.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:90-94",
+        "taint-verified/rocq/Extract.v:113",
+        "taint-verified/rocq/Extract.v:120-123",
+        "taint-verified/rocq/Extract.v:149-155",
+        "taint-verified/rocq/Extract.v:158-166",
+        "taint-verified/rocq/Extract.v:175-182",
+        "taint-verified/rocq/Extract.v:197"
+      ]
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "Each named operation has a listed wf statement at the cited Extract.v lines.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:126-127",
+        "taint-verified/rocq/Extract.v:130-132",
+        "taint-verified/rocq/Extract.v:140",
+        "taint-verified/rocq/Extract.v:142",
+        "taint-verified/rocq/Extract.v:168-169",
+        "taint-verified/rocq/Extract.v:172",
+        "taint-verified/rocq/Extract.v:178",
+        "taint-verified/rocq/Extract.v:229",
+        "taint-verified/rocq/Extract.v:231",
+        "taint-verified/rocq/Extract.v:233"
+      ]
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "No listed wf statement for these five; their hc_eq equations take wf_multi of the inputs as premises; mt_enter_scope appears in no theorem.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:217-220",
+        "taint-verified/rocq/TaintCexp.v:558-560",
+        "taint-verified/rocq/TaintCexp.v:602-604",
+        "taint-verified/rocq/TaintDomain.v:1362-1375"
+      ]
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "mt_leave_scope false vars st unfolds to mt_remove_bases vars st, and mt_leave_scope_wf is proved for both values of is_recursive.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1377-1390"
+      ]
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "Neither statement has a wf premise.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:446-449",
+        "taint-verified/rocq/TaintDomain.v:1393-1396"
+      ]
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "The Extraction command lists 140 api_* names and api_exported_ops, defined as 140, with no theorem about it.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:406-547",
+        "taint-verified/rocq/TaintApi.v:436-438"
+      ]
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "The listed taint_kind lattice laws are as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:69-111",
+        "taint-verified/rocq/Extract.v:55-65"
+      ]
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "Extract.v:66-72 lists only empty/top wf, join wf and sound, is_included sound and refl; tlmb_bottom, tlmb_remove_base, tlmb_filter_base (TaintTypes.v:133, 155, 158) appear in no listed statement.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:131-133",
+        "taint-verified/rocq/TaintTypes.v:155-159",
+        "taint-verified/rocq/TaintTypes.v:161-191",
+        "taint-verified/rocq/Extract.v:66-72"
+      ]
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "tlmb_find_sound and the weak/exact add_binding statements are as stated and listed.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:196-200",
+        "taint-verified/rocq/TaintTypes.v:208-267",
+        "taint-verified/rocq/Extract.v:73-79"
+      ]
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "ts_to_lmb_wf and ts_to_lmb_sound are as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:712-723",
+        "taint-verified/rocq/Extract.v:84-85"
+      ]
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "tz_inject_iff has no premise and states the equivalence as given.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:634-643",
+        "taint-verified/rocq/TaintZone.v:673-674",
+        "taint-verified/rocq/Extract.v:17-24"
+      ]
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "tz_add_map_iff covers TZMap inputs only; on TZTop the definition updates a BSFin list and leaves BSTop unchanged, with no listed statement.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:725-728",
+        "taint-verified/rocq/TaintZone.v:442-455",
+        "taint-verified/rocq/Extract.v:25-27"
+      ]
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "tz_join_sound gives membership of the union only; TZTop with TZMap gives TZTop (bs_union bs (bs_of_ptree m)).",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:816-819",
+        "taint-verified/rocq/TaintZone.v:487-496",
+        "taint-verified/rocq/Extract.v:30-32"
+      ]
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "tz_diff_sound and tz_diff_map as stated; tz_diff_hc returns z1 for a TZTop first argument.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:1067-1070",
+        "taint-verified/rocq/TaintZone.v:1098-1100",
+        "taint-verified/rocq/TaintZone.v:520-525",
+        "taint-verified/rocq/Extract.v:36-39"
+      ]
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "tz_narrow_sound gives only the lower bound; TZTop BSTop with TZMap m gives TZMap m.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:933-936",
+        "taint-verified/rocq/TaintZone.v:501-512",
+        "taint-verified/rocq/Extract.v:33-35"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "tz_is_included_sound/refl and tz_intersects_sound (common bit implies true) are the only listed statements.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:1139-1153",
+        "taint-verified/rocq/TaintZone.v:1241-1244",
+        "taint-verified/rocq/Extract.v:40-44"
+      ]
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "tz_of_bases_iff, tz_of_bases_covering, tz_of_bases_wf as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:1384-1402",
+        "taint-verified/rocq/Extract.v:50-53"
+      ]
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "tzone_memb_spec is a Lemma absent from Extract.v; tzone_memb appears inside premises of the strong-write statements.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:164-176",
+        "taint-verified/rocq/TaintState.v:686-694"
+      ]
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "The four lemmas are at the cited lines and none is in Extract.v:55-85.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:353",
+        "taint-verified/rocq/TaintTypes.v:404",
+        "taint-verified/rocq/TaintTypes.v:437",
+        "taint-verified/rocq/TaintTypes.v:478",
+        "taint-verified/rocq/Extract.v:434-439"
+      ]
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "ts_empty_wf, ts_top_wf, ts_empty_sound, ts_top_sound, ts_top_prov_sound and ts_is_included_top are listed.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:294-297",
+        "taint-verified/rocq/TaintState.v:324-340",
+        "taint-verified/rocq/TaintState.v:561-562",
+        "taint-verified/rocq/Extract.v:90-91",
+        "taint-verified/rocq/Extract.v:95-97",
+        "taint-verified/rocq/Extract.v:109"
+      ]
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "join/widen wf and sound_l/sound_r, join prov_sound_l/r; ts_widen is ts_join; api_ts_join_sound re-exports ts_join_sound_l.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:52-53",
+        "taint-verified/rocq/TaintState.v:380-449",
+        "taint-verified/rocq/TaintApi.v:444-447",
+        "taint-verified/rocq/Extract.v:92-93",
+        "taint-verified/rocq/Extract.v:98-103"
+      ]
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "ts_narrow_sound requires Direct bits in both data zones and Indirect bits in both control zones; gamma_single_prov puts Indirect bits in data or control.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:452-461",
+        "taint-verified/rocq/TaintTypes.v:623",
+        "taint-verified/rocq/Extract.v:104"
+      ]
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "ts_is_included_sound, _prov_sound, _refl and ts_intersects_sound are as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:498-541",
+        "taint-verified/rocq/TaintState.v:570-574",
+        "taint-verified/rocq/TaintApi.v:450-454",
+        "taint-verified/rocq/Extract.v:105-110"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "ts_bit_taint is the subject of the two listed theorems; ts_is_in_tainted_scope appears only in other statements such as ts_filter_assumes_active.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:81-82",
+        "taint-verified/rocq/TaintDomain.v:124-128"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "ts_write_wf, ts_write_weak_never_untaints, weak, strong and prov soundness are listed with the described premises.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:635-733",
+        "taint-verified/rocq/Extract.v:113-117"
+      ]
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "ts_remove_bases_sound premise: in-range bits of removed bases agree.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:935-939",
+        "taint-verified/rocq/Extract.v:120",
+        "taint-verified/rocq/Extract.v:124"
+      ]
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "Listed: ts_filter_memexec_wf and _hc_eq. Other mentions are zone-membership statements and instances; fixed_taint_memexec_acsl_taint_dropped_satisfies_spec uses m_zero for both memories, so only the flag clause is exercised.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:884-904",
+        "taint-verified/rocq/TaintEngineHooks.v:79-84",
+        "taint-verified/rocq/TaintEngineHooks.v:135-141",
+        "taint-verified/rocq/NegativeWitnesses.v:232-233"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "ts_reuse_memexec_sound has the stated premises; prev_out relating the outputs with flag false is an assumption.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:953-960",
+        "taint-verified/rocq/Extract.v:125"
+      ]
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "Only wf (and hc_eq for narrow) for empty, top, widen, narrow; join wf and sound_l/r; is_included sound and refl.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1290-1293",
+        "taint-verified/rocq/TaintState.v:1362-1383",
+        "taint-verified/rocq/TaintState.v:1405-1425",
+        "taint-verified/rocq/TaintState.v:1490-1514",
+        "taint-verified/rocq/Extract.v:126-137"
+      ]
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "mt_is_tainted_sound concludes m1 b p = m2 b p from an Untainted answer; no statement on Direct or Indirect answers.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1741-1748",
+        "taint-verified/rocq/TaintApi.v:457-464",
+        "taint-verified/rocq/Extract.v:144"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "mt_taint_names_by_kind_sound is as stated; MTTop gives OTTop with no statement.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1822-1829",
+        "taint-verified/rocq/TaintState.v:1129-1136",
+        "taint-verified/rocq/Extract.v:145"
+      ]
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "mt_remove_bases has only hc_eq; mt_relate returns BSFin []; mt_filter has wf and hc_eq and appears in a premise of mt_reuse_extended_key_sound.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1522-1551",
+        "taint-verified/rocq/TaintState.v:1138-1139",
+        "taint-verified/rocq/TaintEngineHooks.v:213-227",
+        "taint-verified/rocq/Extract.v:138-140"
+      ]
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "mt_reuse_sound, mt_reuse_extended_sound and mt_reuse_extended_key_sound have the described premises.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1646-1653",
+        "taint-verified/rocq/TaintEngineHooks.v:97-107",
+        "taint-verified/rocq/TaintEngineHooks.v:193-227",
+        "taint-verified/rocq/Extract.v:143",
+        "taint-verified/rocq/Extract.v:189-192"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "ts_eval_deps_sound: both flags false and the relation (any cd) give agreement on deps bits; ts_eval_deps_indirect_taint as stated; et_kind appears in no theorem.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:59-66",
+        "taint-verified/rocq/TaintDomain.v:86-90",
+        "taint-verified/rocq/TaintDomain.v:54-57",
+        "taint-verified/rocq/Extract.v:147-148"
+      ]
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "ts_filter_assumes_wf, ts_filter_assumes_active and ts_scope_kept_if_not_closing are listed.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:113-128",
+        "taint-verified/rocq/TaintEngineHooks.v:358-362",
+        "taint-verified/rocq/Extract.v:149-150",
+        "taint-verified/rocq/Extract.v:195"
+      ]
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "ts_assume_sound: memories unchanged, cd' = true requires a differing in-range bit of exp_zone, tainted_call, or an assume with postdom cur s = false.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:154-155",
+        "taint-verified/rocq/TaintDomain.v:172-180",
+        "taint-verified/rocq/TaintApi.v:467-475",
+        "taint-verified/rocq/Extract.v:151-152"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "Strong and weak ts_assign_aux soundness have the described premises; bridge_ni_sassign_strong/_weak apply them to Sassign.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:304-348",
+        "taint-verified/rocq/TaintCompCertBridge.v:867-905",
+        "taint-verified/rocq/Extract.v:153",
+        "taint-verified/rocq/Extract.v:156-157",
+        "taint-verified/rocq/Extract.v:273-274"
+      ]
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "Only ts_assign_wf, ts_assign_loc_wf and ts_assign_hc_eq are listed; ts_partition_merge_assign applies ts_assign to ts_merge_partitions of a list.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:230-262",
+        "taint-verified/rocq/TaintEngineHooks.v:335-341",
+        "taint-verified/rocq/Extract.v:154-155",
+        "taint-verified/rocq/Extract.v:208"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "Only ts_start_call_wf and ts_start_call_callee_taint_sound; the bridge uses ts_start_call in an inclusion premise; the refutation shows the result does not relate one hand-chosen memory pair (m_zero, m_diff_at 2 0).",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:391-419",
+        "taint-verified/rocq/TaintCompCertBridge.v:1452-1472",
+        "taint-verified/rocq/NegativeWitnesses.v:146-149",
+        "taint-verified/rocq/Extract.v:158-159",
+        "taint-verified/rocq/Extract.v:288"
+      ]
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "ts_finalize_call_sound is as stated; the addr-taken refutation uses ts_empty as pre and a post tainting base 3.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:439-449",
+        "taint-verified/rocq/NegativeWitnesses.v:174-177",
+        "taint-verified/rocq/Extract.v:160-161",
+        "taint-verified/rocq/Extract.v:290"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "ts_rename_bases_sound has the listed premises.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:576-596",
+        "taint-verified/rocq/Extract.v:162-163"
+      ]
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "ts_start_recursive_call_sound has the renaming, flag and formal-zone premises described.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:791-794",
+        "taint-verified/rocq/TaintDomain.v:806-838",
+        "taint-verified/rocq/Extract.v:164-165"
+      ]
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "ts_finalize_recursive_call_sound has the described premises.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:923-925",
+        "taint-verified/rocq/TaintDomain.v:935-954",
+        "taint-verified/rocq/Extract.v:166-167"
+      ]
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "Only mt_assign/assume/start_call/finalize_call _hc_eq are listed for these.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:558-604",
+        "taint-verified/rocq/Extract.v:217-220"
+      ]
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "mt_start_recursive_call_sound and mt_finalize_recursive_call_sound lift the single statements per namespace; the scope premise is a match with MTTop => True.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1078-1094",
+        "taint-verified/rocq/TaintDomain.v:1191-1266",
+        "taint-verified/rocq/TaintApi.v:519-581",
+        "taint-verified/rocq/Extract.v:168-171"
+      ]
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "Extract.v:483 and 534 name the two operations; no theorem mentions mt_enter_scope or mt_enter_scope_hc, and no hc_eq relates them.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1362-1375",
+        "taint-verified/rocq/TaintCexp.v:273-290",
+        "taint-verified/rocq/Extract.v:483",
+        "taint-verified/rocq/Extract.v:534"
+      ]
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "mt_leave_scope_recursive_sound has no premise; mt_leave_scope_nonrec_sound requires removed bits to agree.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1381-1404",
+        "taint-verified/rocq/TaintApi.v:506-509",
+        "taint-verified/rocq/Extract.v:172-174"
+      ]
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "ts_acsl_taint_sound: frame outside over_z, any kind; ts_acsl_untaint has only ts_acsl_untaint_wf and hc_eq.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1551-1552",
+        "taint-verified/rocq/TaintDomain.v:1614-1627",
+        "taint-verified/rocq/Extract.v:177",
+        "taint-verified/rocq/Extract.v:180-181",
+        "taint-verified/rocq/Extract.v:215"
+      ]
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "Only hc_eq is listed for the pure forms; reduce_taint_pred_hc on a TPLeaf is mt_acsl_taint_hc or mt_acsl_untaint_hc, so reduce_taint_pred_hc_wf gives their wf.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:667-697",
+        "taint-verified/rocq/TaintCexp.v:1035-1038",
+        "taint-verified/rocq/TaintCexp.v:1114-1116",
+        "taint-verified/rocq/Extract.v:223-224"
+      ]
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "ts_logic_assign_sound has the stated premises (pre memories are separate from current memories); mt_logic_assign has only hc_eq.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1648-1673",
+        "taint-verified/rocq/TaintApi.v:488-503",
+        "taint-verified/rocq/TaintCexp.v:710-714",
+        "taint-verified/rocq/Extract.v:182-183",
+        "taint-verified/rocq/Extract.v:225"
+      ]
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "Covering statements as stated; the only relational statement on ts_auto_taint_buf is the instance fixed_taint_auto_taint_arg_only_first_byte_satisfies_spec.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1533-1544",
+        "taint-verified/rocq/TaintDomain.v:1569-1597",
+        "taint-verified/rocq/NegativeWitnesses.v:368-370",
+        "taint-verified/rocq/Extract.v:175-176",
+        "taint-verified/rocq/Extract.v:178-179"
+      ]
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "Extract.v:493-498 export the six models; each is mentioned only by its refute_buggy_* theorem on a fixed instance.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:493-498",
+        "taint-verified/rocq/NegativeWitnesses.v:106-108",
+        "taint-verified/rocq/NegativeWitnesses.v:226-227",
+        "taint-verified/rocq/NegativeWitnesses.v:247-250",
+        "taint-verified/rocq/NegativeWitnesses.v:277-278",
+        "taint-verified/rocq/NegativeWitnesses.v:296-299",
+        "taint-verified/rocq/NegativeWitnesses.v:336-338",
+        "taint-verified/rocq/NegativeWitnesses.v:354-356"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "memexec_extend_bases_spec and ss_scope_closes_at_false_iff as stated; ts_scope_closes_at is used in ts_scope_kept_if_not_closing; mt_scope_closes_at is in no theorem and gives false on MTTop.",
+      "evidence": [
+        "taint-verified/rocq/TaintEngineHooks.v:49-51",
+        "taint-verified/rocq/TaintEngineHooks.v:343-362",
+        "taint-verified/rocq/TaintEngineHooks.v:320-325",
+        "taint-verified/rocq/Extract.v:185",
+        "taint-verified/rocq/Extract.v:194-195"
+      ]
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "partitions_must_merge_if_scope_closed and partitions_must_merge_conservative_true give conditions for true only; ts_merge_partitions_wf and _sound as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintEngineHooks.v:376-402",
+        "taint-verified/rocq/TaintEngineHooks.v:486-488",
+        "taint-verified/rocq/Extract.v:196-198",
+        "taint-verified/rocq/Extract.v:201"
+      ]
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "Both theorems have the described premises (weak with lv_is_singleton = false, strong with true).",
+      "evidence": [
+        "taint-verified/rocq/TaintEngineHooks.v:427-475",
+        "taint-verified/rocq/TaintApi.v:684-702",
+        "taint-verified/rocq/Extract.v:199-200"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "ts_slevel_postdom_fixed_is_merge is a reflexivity equation; one positive instance.",
+      "evidence": [
+        "taint-verified/rocq/TaintEngineHooks.v:496-501",
+        "taint-verified/rocq/NegativeWitnesses.v:411-414",
+        "taint-verified/rocq/Extract.v:202",
+        "taint-verified/rocq/Extract.v:306"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "The five operations are in no listed theorem except ss_elements inside partitions_must_merge_if_scope_closed; tzone_of_map_hc_wf assumes intern is the identity.",
+      "evidence": [
+        "taint-verified/rocq/TaintApi.v:301-339",
+        "taint-verified/rocq/TaintCexp.v:768-778",
+        "taint-verified/rocq/TaintCexp.v:1172-1175",
+        "taint-verified/rocq/Extract.v:234"
+      ]
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "mt_find_ns gives ts_top on MTTop and appears in mt_assign_interference_sound and eval_taint_leaf_sound.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:780-784",
+        "taint-verified/rocq/Extract.v:228",
+        "taint-verified/rocq/Extract.v:232"
+      ]
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "The tz_*_hc_eq theorems have the stated premises; the api wrappers pass the record's fields.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:684-687",
+        "taint-verified/rocq/TaintZone.v:766-771",
+        "taint-verified/rocq/TaintZone.v:867-872",
+        "taint-verified/rocq/TaintZone.v:1019-1024",
+        "taint-verified/rocq/TaintZone.v:1122-1126",
+        "taint-verified/rocq/TaintZone.v:1225-1229",
+        "taint-verified/rocq/TaintApi.v:316-328"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "Each named operation has a listed hc_eq equation under wf_taint_hc_hooks and wf inputs.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:128-129",
+        "taint-verified/rocq/Extract.v:135",
+        "taint-verified/rocq/Extract.v:138-139",
+        "taint-verified/rocq/Extract.v:141",
+        "taint-verified/rocq/Extract.v:217-227",
+        "taint-verified/rocq/TaintApi.v:705-712"
+      ]
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "No theorem mentions mt_widen_hc, mt_is_tainted_hc or mt_assume_interference_hc; mt_assign_interference_sound requires tz_is_bottom pub_z = false and is an equation on two booleans.",
+      "evidence": [
+        "taint-verified/rocq/TaintApi.v:346",
+        "taint-verified/rocq/TaintApi.v:354",
+        "taint-verified/rocq/TaintCexp.v:789-816",
+        "taint-verified/rocq/Extract.v:228"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "mt_logic_assign_deps_hc_wf, join_auto_target_assoc and mt_apply_auto_taint_hc_wf are the only statements; AutoTop calls mt_acsl_taint_hc [ns] ATDirect tz_top.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:838-880",
+        "taint-verified/rocq/TaintCexp.v:921-938",
+        "taint-verified/rocq/Extract.v:229-231"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "eval_taint_leaf_sound fixes positive = true and the answer TFalse; nothing covers other answers or connectives.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:1004-1024",
+        "taint-verified/rocq/TaintCexp.v:1050-1061",
+        "taint-verified/rocq/Extract.v:232"
+      ]
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "Only reduce_taint_pred_hc_wf (and its api re-export).",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:1114-1116",
+        "taint-verified/rocq/TaintApi.v:715-717",
+        "taint-verified/rocq/Extract.v:233"
+      ]
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "Eight WITNESS lines; each refute_buggy_* has a fixed_* partner (fixed_taint_recursive_withdrawal_restores_pre has none). The relational refutations show that the result does not relate one hand-chosen memory pair; the pair is not derived from an execution or from the input state.",
+      "evidence": [
+        "taint-verified/rocq/NegativeWitnesses.v:5-12",
+        "taint-verified/rocq/Extract.v:286-306"
+      ]
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "mt_leave_scope_upstream is mt_remove_bases vars st; upstream leave_scope calls remove_bases with no recursion test; the other two refutations apply ts_start_call and ts_finalize_call.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1721-1723",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:763-775",
+        "taint-verified/rocq/NegativeWitnesses.v:106-108",
+        "taint-verified/rocq/NegativeWitnesses.v:146-149",
+        "taint-verified/rocq/NegativeWitnesses.v:174-177"
+      ]
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "ts_filter_upstream matches upstream filter (keep listed bases, clear assumes, keep tainted_call); the refutation uses m_zero twice and fails only through the flag; memexec_unextended_key_partial_array_unsound covers the base side.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1728-1735",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:787-796",
+        "taint-verified/rocq/NegativeWitnesses.v:226-230",
+        "taint-verified/rocq/TaintEngineHooks.v:269-283"
+      ]
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "ts_is_included_upstream compares the two zones only, as upstream 233-235; the refutation is as stated.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1740-1742",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:233-235",
+        "taint-verified/rocq/NegativeWitnesses.v:247-250"
+      ]
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "ts_start_call_upstream passes tz_bottom, so the flag reduces to the scope test, as upstream start_call; the refutation is an equation on ts_tainted_call.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1747-1749",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:476-480",
+        "taint-verified/rocq/NegativeWitnesses.v:277-278"
+      ]
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "ts_logic_assign_upstream tests existsb (ts_intersects pre_st) and joins into ts_data; upstream joins loc_zone into locs_data when a Location dependency meets the state. First refutation relational with flag true, second an equation on tz_intersects of the control zone.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1756-1761",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:708-730",
+        "taint-verified/rocq/NegativeWitnesses.v:296-299",
+        "taint-verified/rocq/NegativeWitnesses.v:336-338"
+      ]
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "Upstream arg_to_zone uses Locations.make addr_bits (sizeof_pointed formal.vtype) and enumerate_valid_bits Write; the model is tz_inject buf_base [(0,7)]. The two coincide only in the case described: for an argument pointing at bit offset 64 of base 4 through a char formal, upstream would take bits 64..71 and the model bits 0..7. The comment names the char pointer case and the model is used only by the refutation, so I do not record it as a fidelity finding.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1763-1773",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:506-513"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "The cited ranges lie in assign_aux and assign; the file at the commit contains neither partition nor slevel. The model sits under the header Faithful upstream models (TaintDomain.v:1714-1716), but the upstream lines it cites do not hold the behaviour it models (two separately assigned traces joined afterwards); that behaviour belongs to the engine and I could not check it from the cited file.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1714-1716",
+        "taint-verified/rocq/TaintDomain.v:1775-1786",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:412-458",
+        "taint-verified/rocq/NegativeWitnesses.v:396-399"
+      ]
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "The comment states that no extracted operation is compared with a stock Frama-C function there.",
+      "evidence": [
+        "taint-verified/diff/diff_probe.ml:1016-1026"
+      ]
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "Field by field the same operators: join (union, ||), narrow (inter, &&), intersects (data || control), the filter keeps assumes not post-dominated, assume adds stmt when tainted and not tainted_call, finalize_call restores assumes and flag from pre. The Position None case is C116.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:41-70",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:214-230",
+        "taint-verified/rocq/TaintState.v:90-91",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:238-240",
+        "taint-verified/rocq/TaintDomain.v:105-152",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:358-364",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:460-474",
+        "taint-verified/rocq/TaintDomain.v:384-389",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:544-548"
+      ]
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "ts_eval_deps and ts_assign_aux compute the same flags as upstream; ts_write joins, diffs when singleton, or keeps, as the upstream update function; ts_start_call filters, sets the flag after the filter, empties assumes and folds assign_aux with (formal zone, bottom, true), as lval_deps of Var vi, NoOffset.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:49-52",
+        "taint-verified/rocq/TaintDomain.v:220-228",
+        "taint-verified/rocq/TaintState.v:591-610",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:426-449",
+        "taint-verified/rocq/TaintDomain.v:370-379",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:476-488",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:375-379"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "imprecise",
+      "note": "mt_join and mt_narrow match, and mt_is_included uses ts_empty for left-only keys as upstream uses find_or_empty; but the per-key comparison is ts_is_included, which adds a tainted_call/assume condition, while upstream calls LatticeSingleTaint.is_included on the zones only. Input t1 = MTMap {0 -> (bottom, bottom, {}, true)}, t2 = MTMap {}: upstream true, Rocq false. mt_is_tainted, mt_taint_names_by_kind and mt_relate match.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1073-1084",
+        "taint-verified/rocq/TaintState.v:80-84",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:233-235",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:318-327"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "mt_finalize_call merges with ts_empty and drops ts_is_empty results; upstream additionally adds the auto namespace when auto_taint () holds; with the option off the two agree.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1345-1360",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:632-660",
+        "taint-verified/rocq/TaintDomain.v:1562-1567"
+      ]
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "Both return the state when secure flow is off or no private zone is given, and join the private zone into the data of the private namespace, creating it with find_or_empty.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1362-1375",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:745-761"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "Leaf: TUnknown on a hit, TFalse otherwise, inverted when negative, TUnknown on MTTop; upstream evaluate_taint_term returns Unknown or False and evaluate_taint_predicate Unknown on Top; the And/Or/Not tables match evaluate_predicate.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:981-1024",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:1045-1096"
+      ]
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "Both differences are stated in comments and no witness exercises them.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1450-1464",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:1021-1026",
+        "taint-verified/rocq/TaintDomain.v:1501-1518",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:732-741"
+      ]
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "reduce joins over_z on an effective positive leaf; upstream joins under, which eval_term_deps sets to bottom. Input: reduce_taint_pred_hc h true (TPLeaf true [0] ATDirect z tz_bottom) on MTMap {0 -> ts_empty} with z not bottom gives data z in namespace 0, while upstream with (under, over) = (bottom, z) joins bottom and leaves the state unchanged. The comment at TaintDomain.v:1450-1452 records the use of over_z, so this is not a fidelity finding.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:1035-1038",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:1008-1018",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:991-998",
+        "taint-verified/rocq/TaintDomain.v:1450-1452"
+      ]
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "The two constants differ in the flag; no comment or witness of the stage records it. See F1 for an input where results differ.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:28-29",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:206-211"
+      ]
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "ts_reuse_memexec takes assumes and flag from cur_in; upstream reuse is the multi join of remove_bases and previous_output, whose single join unions assumes and ORs the flag. Differs as functions; see F2.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:832-839",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:800-805",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:214-218"
+      ]
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "mt_reuse maps prev_out-only entries to (data, control, ss_empty, false); upstream multi join keeps one-sided entries. See F3.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1181-1192",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:289-297"
+      ]
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "ts_assign and ts_assume take a stmt_id and always filter; upstream returns the state unchanged for None. No Rocq input represents a missing position, so whether a behaviour differs depends on the caller; I record no finding.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:142-152",
+        "taint-verified/rocq/TaintDomain.v:230-233",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:451-463"
+      ]
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "Upstream returns the state when the pre-state taint equals empty and for Frees/Allocates, and ignores Address deps. With pre_st = ts_empty, cur_st = (bottom, bottom, {7}, false), from_zones = [] and dst_zone z, ts_logic_assign joins z into ts_control, while upstream leaves the state unchanged. The comment at 1477-1487 lists the scope case as part of the #45 fix.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1477-1499",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:708-730"
+      ]
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "Upstream lists fgets, gets, fread, ... (14-38), counts % with get_formats_number (490-492), taints the return of getchar/getc (583-587), and applies dont_taint_singleton when ignore_singletons () (414-424); in Rocq these are caller inputs.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/taint_domain.ml:14-38",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:490-492",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:552-589",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:414-424",
+        "taint-verified/rocq/TaintCexp.v:909-927"
+      ]
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "wf_taint_hc_hooks is a premise of every hc_eq; the harness comment says a fast equality answering true for different maps changes results.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:581-589",
+        "taint-verified/diff/diff_probe.ml:1081-1083"
+      ]
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "These are arguments of the operations, and the soundness statements take premises on the concrete memories in their terms; the bridge derives some from Clight evaluation.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:304-319",
+        "taint-verified/rocq/TaintDomain.v:1658-1673",
+        "taint-verified/rocq/TaintCompCertBridge.v:867-905"
+      ]
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "mt_leave_scope true returns st; the recursive variants take subst and withdrawal; the non-recursive call transfers fail the C97 instances.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1377-1379",
+        "taint-verified/rocq/TaintDomain.v:776-789",
+        "taint-verified/rocq/TaintDomain.v:917-921",
+        "taint-verified/rocq/NegativeWitnesses.v:146-149"
+      ]
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "Both premises appear in ts_reuse_memexec_sound and mt_reuse_extended_sound and are not proved in the stage.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:953-960",
+        "taint-verified/rocq/TaintEngineHooks.v:97-107"
+      ]
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "Extract.v:2 imports ExtrOcamlBasic; Extract Inductive at 311-331 as stated; 72 Extract Inlined Constant lines at 333-404 (71 for Z, Pos and N names, Init.Nat.add to (+)); no Extract Constant.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:2",
+        "taint-verified/rocq/Extract.v:311-331",
+        "taint-verified/rocq/Extract.v:333-404"
+      ]
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "clight_stmt_ni quantifies over two exec_stmt runs with outcomes; the relation includes mem_same_perm; bytes are read at p / 8; Archi is imported from compcert.x86_64.",
+      "evidence": [
+        "taint-verified/rocq/TaintCompCertBridge.v:797-824",
+        "taint-verified/rocq/TaintCompCertBridge.v:33",
+        "taint-verified/rocq/TaintCompCertBridge.v:51-62"
+      ]
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "Extract.v:260-284 lists the 25 bridge theorems as described.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:260-284",
+        "taint-verified/rocq/TaintCompCertBridge.v:273-340",
+        "taint-verified/rocq/TaintCompCertBridge.v:827-905",
+        "taint-verified/rocq/TaintCompCertBridge.v:1403-1472"
+      ]
+    },
+    {
+      "id": "C126",
+      "verdict": "upheld",
+      "note": "No listed theorem concludes a relation for the named operations.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:12-306"
+      ]
+    },
+    {
+      "id": "C127",
+      "verdict": "upheld",
+      "note": "The listed zone statements give only lower bounds, the soundness of inclusion, and the common-bit direction of intersects; nothing on least joins, removal by diff, narrow upper bounds or widening.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:816-819",
+        "taint-verified/rocq/TaintZone.v:933-936",
+        "taint-verified/rocq/TaintZone.v:1067-1070",
+        "taint-verified/rocq/TaintZone.v:1241-1244"
+      ]
+    },
+    {
+      "id": "C128",
+      "verdict": "upheld",
+      "note": "gamma_multi_rel is indexed by one namespace; mt_assign_interference_sound is an equation on two booleans.",
+      "evidence": [
+        "taint-verified/rocq/TaintTypes.v:681-686",
+        "taint-verified/rocq/TaintCexp.v:810-816"
+      ]
+    },
+    {
+      "id": "C129",
+      "verdict": "upheld",
+      "note": "tz_diff_hc returns a TZTop first argument and the strong path of ts_write uses tz_diff; tz_add leaves TZTop BSTop unchanged.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:520-525",
+        "taint-verified/rocq/TaintZone.v:442-455",
+        "taint-verified/rocq/TaintState.v:591-594"
+      ]
+    },
+    {
+      "id": "C130",
+      "verdict": "upheld",
+      "note": "mt_all_assumes returns [] on MTTop and appears in no theorem.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:768-772",
+        "taint-verified/rocq/TaintEngineHooks.v:330-332"
+      ]
+    },
+    {
+      "id": "C131",
+      "verdict": "upheld",
+      "note": "The untainted-callee premise quantifies over f, both argument lists and runs from m1 and m2; the tainted-callee premise over every f, m and argument list, plus the two inclusions; optid is set Indirect.",
+      "evidence": [
+        "taint-verified/rocq/TaintCompCertBridge.v:1403-1419",
+        "taint-verified/rocq/TaintCompCertBridge.v:1452-1472"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "ts_top has ts_tainted_call = true while upstream LatticeSingleTaint.top has tainted_call = false, and the stage records no such difference. Results differ, e.g. ts_assume postdom s z ts_top with z meeting tz_top: Rocq returns ts_top with empty assumes (the flag blocks the add), upstream assume on top adds s to assume_stmts. mt_find_ns returns ts_top for MTTop, so mt_assign_interference_hc on MTTop reports the control flag true through the scope test. The flag value is what lets ts_top_sound hold for every ctrl_diff.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:28-29",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:206-211",
+        "taint-verified/rocq/TaintDomain.v:142-152",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:460-474",
+        "taint-verified/rocq/TaintCexp.v:780-802",
+        "taint-verified/rocq/TaintState.v:330-331"
+      ],
+      "claims": [
+        "C113",
+        "C22"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "ts_reuse_memexec keeps ts_assumes and ts_tainted_call of cur_in, while upstream reuse is join (remove_bases bases current_input) previous_output, whose single join unions the assume sets and ORs tainted_call. Input bases = [], cur_in = (bottom, bottom, {}, false), prev_out = (bottom, bottom, {5}, true): upstream gives assumes {5} and flag true, Rocq {} and false. No stage comment records it. In upstream Mem_exec the cached output has passed through filter, which clears assume sets, so there only a tainted_call that differs between the current input and the cached output can show the difference.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:832-839",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:800-805",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:214-218",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:787-796",
+        "upstream:plugins/eva/src/engine/mem_exec.ml:183"
+      ],
+      "claims": [
+        "C114",
+        "C59"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "mt_reuse maps a namespace present only in prev_out to (data, control, ss_empty, false), while the upstream multi join keeps a one-sided entry unchanged. Input cur_in = MTMap {}, prev_out = MTMap {0 -> (bottom, bottom, {5}, true)}: upstream keeps assumes {5} and flag true for namespace 0, Rocq gives {} and false. Not recorded by the stage. mt_reuse_sound still holds because an absent namespace of cur_in reads as ts_empty, which forces cd = false.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1181-1192",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:289-297",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:800-805",
+        "taint-verified/rocq/TaintState.v:1646-1653"
+      ],
+      "claims": [
+        "C115",
+        "C64"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "digest_error",
+      "summary": "C107 lists mt_is_included among transcriptions without difference, but its per-key comparison is the stage's ts_is_included (zones plus a tainted_call/assume condition) where upstream uses the zones-only LatticeSingleTaint.is_included; t1 = MTMap {0 -> (bottom, bottom, {}, true)}, t2 = MTMap {} gives upstream true, Rocq false. The single-state difference is the recorded #43 fix.",
+      "evidence": [
+        "taint-verified/rocq/TaintState.v:1073-1084",
+        "taint-verified/rocq/TaintState.v:80-84",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:233-235",
+        "upstream:plugins/eva/src/domains/taint_domain.ml:318-327"
+      ],
+      "claims": [
+        "C107"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "digest_error",
+      "summary": "C13 says every _hc operation takes the taint_hc_hooks record and that pure operations are the _hc ones on identity hooks. Zone-level tz_*_hc and ss_*_hc take separate callbacks, tzone_of_map_hc takes intern only, and the state-level pure operations (ts_join, mt_join, ...) are separate definitions linked by hc_eq theorems.",
+      "evidence": [
+        "taint-verified/rocq/TaintZone.v:487-499",
+        "taint-verified/rocq/TaintCexp.v:1163-1164",
+        "taint-verified/rocq/TaintState.v:31-46",
+        "taint-verified/rocq/TaintState.v:991-1006"
+      ],
+      "claims": [
+        "C13"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "spec_gap",
+      "summary": "No listed statement relates memories for the transfer functions a caller runs per statement: mt_assign, mt_assume, mt_start_call, mt_finalize_call, mt_enter_scope, mt_acsl_taint, mt_acsl_untaint and mt_logic_assign have hc_eq equations at most (mt_enter_scope none); the result of ts_start_call has only the flag statement; ts_assign has wf and hc_eq and is related to memories only through ts_partition_merge_assign_sound, on ts_merge_partitions of a list (a relation for ts_assign itself can be assembled from ts_filter_assumes_active and ts_assign_aux_*_sound but is not stated); ts_assign_loc has wf only.",
+      "evidence": [
+        "taint-verified/rocq/Extract.v:154-155",
+        "taint-verified/rocq/Extract.v:158-159",
+        "taint-verified/rocq/Extract.v:199-200",
+        "taint-verified/rocq/Extract.v:208",
+        "taint-verified/rocq/Extract.v:217-225",
+        "taint-verified/rocq/TaintDomain.v:1323-1375",
+        "taint-verified/rocq/TaintDomain.v:230-242",
+        "taint-verified/rocq/TaintEngineHooks.v:335-341"
+      ],
+      "claims": [
+        "C69",
+        "C70",
+        "C75",
+        "C77",
+        "C80",
+        "C81",
+        "C126"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "spec_gap",
+      "summary": "Untainting has no relational statement: ts_acsl_untaint and mt_acsl_untaint subtract under_z from the zones, and reduce_taint_pred_hc uses them for effectively negative leaves, but only wf and hc_eq are listed and no premise states what under_z must satisfy for the result to keep relating the memories.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1436-1448",
+        "taint-verified/rocq/TaintDomain.v:1466-1475",
+        "taint-verified/rocq/TaintCexp.v:1035-1038",
+        "taint-verified/rocq/Extract.v:180",
+        "taint-verified/rocq/Extract.v:215",
+        "taint-verified/rocq/Extract.v:224",
+        "taint-verified/rocq/Extract.v:233"
+      ],
+      "claims": [
+        "C79",
+        "C95",
+        "C126"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "spec_gap",
+      "summary": "eval_taint_pred_hc answers other than a positive leaf giving TFalse are unconstrained: a TTrue answer (TPTrue, connectives, or a negative leaf whose raw result is TFalse) has no statement relating it to memories, although a negative leaf answering TTrue expresses the same fact that eval_taint_leaf_sound states for positive leaves.",
+      "evidence": [
+        "taint-verified/rocq/TaintCexp.v:981-1024",
+        "taint-verified/rocq/TaintCexp.v:1050-1061",
+        "taint-verified/rocq/Extract.v:232"
+      ],
+      "claims": [
+        "C94"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "vacuity",
+      "summary": "The #34 pair does not exercise the base side its name refers to. Both refute_buggy_taint_memexec_acsl_taint_dropped and fixed_taint_memexec_acsl_taint_dropped_satisfies_spec use m_zero for both memories, so their memory clause holds whatever the zones are; ts_filter_memexec [2] and ts_filter_upstream [2] both drop base 1 of w34_st, and the pair separates them only by the kept assume set through the flag clause. The base side is covered elsewhere (memexec_unextended_key_partial_array_unsound, mt_reuse_extended_sound).",
+      "evidence": [
+        "taint-verified/rocq/NegativeWitnesses.v:221-236",
+        "taint-verified/rocq/TaintState.v:815-821",
+        "taint-verified/rocq/TaintDomain.v:1728-1735",
+        "taint-verified/rocq/TaintEngineHooks.v:269-283"
+      ],
+      "claims": [
+        "C58",
+        "C98"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "spec_gap",
+      "summary": "The #46 fix (indirect taint kept in ts_control instead of ts_data) is constrained only by the equations of its two witnesses on one instance. ts_logic_assign_sound concludes gamma_single_rel, which treats the two zones alike, and no listed statement concludes gamma_single_prov for ts_logic_assign, so moving the dst_zone between ts_data and ts_control would leave every listed general statement provable.",
+      "evidence": [
+        "taint-verified/rocq/TaintDomain.v:1658-1673",
+        "taint-verified/rocq/NegativeWitnesses.v:336-346",
+        "taint-verified/rocq/TaintTypes.v:604-610",
+        "taint-verified/rocq/TaintTypes.v:612-624",
+        "taint-verified/rocq/Extract.v:182-183"
+      ],
+      "claims": [
+        "C18",
+        "C81",
+        "C101"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "limitation",
+      "summary": "The exported non-recursive call transfers ts_start_call and ts_finalize_call do not relate the memories on recursive instances (swapped arguments, address-taken copy), and the stage says so with two refutations on those operations; it provides ts_start_recursive_call / ts_finalize_recursive_call and mt_leave_scope true for recursion, and leaves the choice to the caller.",
+      "evidence": [
+        "taint-verified/rocq/NegativeWitnesses.v:133-149",
+        "taint-verified/rocq/NegativeWitnesses.v:174-177",
+        "taint-verified/rocq/TaintDomain.v:776-789",
+        "taint-verified/rocq/TaintDomain.v:917-921",
+        "taint-verified/rocq/TaintDomain.v:1377-1379"
+      ],
+      "claims": [
+        "C70",
+        "C71",
+        "C97",
+        "C121"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 131,
+    "by_verdict": {
+      "upheld": 129,
+      "refuted": 0,
+      "imprecise": 2,
+      "unverifiable": 0
+    },
+    "findings": 11,
+    "findings_by_kind": {
+      "spec_gap": 4,
+      "vacuity": 1,
+      "fidelity": 3,
+      "limitation": 1,
+      "digest_error": 2
+    }
+  }
+}

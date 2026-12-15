@@ -1,0 +1,1460 @@
+{
+  "schema_version": 1,
+  "stage": "bitwise-offsm-verified",
+  "group": "S2",
+  "digest_sha256": "670303f396a0f2afe8e128e9f1a16c71942d62469a938dc29e67d9b6d76e2ccd",
+  "reviewer_note": "Read the digest; the Rocq files of the stage (BitwiseTypes, BitwiseOffsmApi, BitwiseCexp, NegativeWitnesses, Extract and BitwiseCompCertBridge whole or nearly so, OffsmValue.v and OffsmDomain.v by searched line ranges), README.md, TCB_AUDIT.md and the witness part of diff/diff_probe.ml; the imported definitions in model-verified, offsetmap-verified, cvalue-verified and ival-verified that the claims rely on; and, through git show at the upstream commit, offsm_value.ml, offsm_value.mli and offsm_domain.ml, with parts of lmap.ml, cvalue.ml, offsetmap.ml, eval_typ.ml, bit_utils.ml and base.mli. I did not see the first writer's reasoning.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1-2 and OffsmDomain.v:3-5 name the two upstream modules; at the commit offsm_value.ml:358-463 is module Offsm, 486-542 the reduced-product hook, offsm_domain.ml:77-210 module D and 212-217 its registration under the name bitwise.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1-2",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:3-5",
+        "upstream:plugins/eva/src/values/offsm_value.ml:358-463",
+        "upstream:plugins/eva/src/values/offsm_value.ml:486-542"
+      ]
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "BitwiseTypes.v:20-22 has O and Top; upstream offsm_value.ml:332 and offsm_value.mli:9 declare the same two constructors; om_eqb matches [] and s :: t (BitwiseTypes.v:65-70).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:20-22",
+        "upstream:plugins/eva/src/values/offsm_value.ml:332",
+        "upstream:plugins/eva/src/values/offsm_value.mli:9",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:9-11"
+      ]
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "slice_eqb compares the five fields (BitwiseTypes.v:58-63); bw_cmp_v_scalar matches VBot, VZero, VInt and VTop; v_scalar in offsetmap-verified/rocq/VOrUninit.v:14 has these four constructors and no float or base-relative one.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:58-63",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:408-428"
+      ]
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "bw_state at OffsmDomain.v:43-46, lookup pt_find b m at 56; upstream Memory at offsm_domain.ml:63-65 and the included lattice at 90-95.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:43-46",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:7-8",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:56",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:63-65"
+      ]
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "bw_default_offsetmap (OffsmDomain.v:48-59) reads only bi_validity. Upstream default_offsetmap (24-32) matches Var, CLogic_Var, Allocated, Null and Absolute, which are all the constructors of Base.base at this commit (upstream base.mli:37-45), so the match excludes no base.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:48-59",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:24-32",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:25-27"
+      ]
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "BitwiseTypes.v:28-46 as stated (13 binop constructors); upstream forward_unop 420-425 distinguishes Neg/LNot from BNot.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:28-31",
+        "upstream:plugins/eva/src/values/offsm_value.ml:420-425",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:33-46"
+      ]
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "scalar_type at BitwiseTypes.v:48-51, scalar_bits at OffsmValue.v:2149-2155 (32 and 64 for floats); upstream size uses Cil.bitsSizeOf (469) and forward_cast reads i_bits/i_signed (452-460).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:48-51",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2149-2155",
+        "upstream:plugins/eva/src/values/offsm_value.ml:469",
+        "upstream:plugins/eva/src/values/offsm_value.ml:452-460"
+      ]
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "prod_val at OffsmValue.v:2186-2189 pairs CvalTypes.cval with offsm_or_top; the hook at upstream 486-542 handles the CVal/Offsm pair.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2186-2189",
+        "upstream:plugins/eva/src/values/offsm_value.ml:486-542"
+      ]
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "bw_expr at OffsmDomain.v:2625-2630 has five constructors, BELval loc w sg; upstream extract_expr and extract_lval at 154-183 take Eva AST expressions and precise locations.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2625-2630",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:154-183"
+      ]
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "ov_shift takes le (OffsmValue.v:1552); upstream reads Machine.little_endian at 270, 293 and 305; Binary_cache at 135-138 and 248-260 has no Rocq counterpart; the non-_hc versions pass the identity and constant false (OffsmDomain.v:631-635, 1088-1089); bw_cexp_norm_val takes store_redundant (BitwiseCexp.v:33-39).",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:270",
+        "upstream:plugins/eva/src/values/offsm_value.ml:293",
+        "upstream:plugins/eva/src/values/offsm_value.ml:305",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1552"
+      ]
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "None of these names occurs in the Extraction command (Extract.v:328-439); api_bw_assume there is the domain assume, not the value-level assume_*. Upstream lines hold: assume_* 399-404, constant 406-411, resolve_functions 413, replace_base 414-418, update 106, start_recursive_call 145-147 (Memory.remove_variables), relate 186, initialize_variable* 203-204, logic_assign 207-209 (kill), widening hints 69-71.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/Extract.v:328-439",
+        "upstream:plugins/eva/src/values/offsm_value.ml:399-418",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:106",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:145-147"
+      ]
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "BitwiseTypes.v:129-133: Top gives True, O om applies gamma_offsetmap le om to cw masked outside [0, w).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:129-133",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:9-11"
+      ]
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "cbit_bnot matches CB_bit, CB_uninit and CB_esc (OffsmValue.v:29-34); comment at BitwiseTypes.v:126-128.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:29-34",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:126-128"
+      ]
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "gamma_offsm_int at BitwiseTypes.v:136-140, cw_of_Z_endian at 123-124; bit_pos_le_true/_false at 238-246 give k and w - 1 - k on 0 <= k < w.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:136-140",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:123-124",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:238-246"
+      ]
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "Definitions at BitwiseTypes.v:145-157. A search of every Theorem and Lemma statement of the stage finds gamma_offsm_bytes in none and cw_of_bytes only in cw_of_bytes_8bit_le and cw_of_bytes_8bit_be (283-301).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:145-157",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:283-301"
+      ]
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:71-78; the quantifier is over 0 <= b, so negative identifiers are unconstrained.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:71-78",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:28-34"
+      ]
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "bw_bottom_sound at OffsmDomain.v:234; ov_basic_copy/ov_basic_paste return or_bottom (OffsmValue.v:106-111), ov_basic_add (127-130) and ov_narrow (1909-1919) likewise.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:234",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:106-111",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:127-130",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1909-1919"
+      ]
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "bw_top_sound at OffsmDomain.v:237, gamma_offsm_val_top at BitwiseTypes.v:217, bw_empty at OffsmDomain.v:221, bw_default_vou := vou_top at BitwiseTypes.v:170, bw_empty_sound at 240-241 with wf_env and cs_static_live.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:237",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:217",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:221",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:170"
+      ]
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "Each cited branch is True or constrains nothing. The list is not exhaustive: gamma_base of a VInvalid base is also True (model-verified/rocq/ModelTypes.v:779), and the Top branch of the Clight bridge theorem concludes True (BitwiseCompCertBridge.v:483).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:131",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:74",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:392",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:47"
+      ]
+    },
+    {
+      "id": "C20",
+      "verdict": "upheld",
+      "note": "cbit_band, cbit_bor and cbit_bxor (OffsmValue.v:36-59) and the pointwise cword operators (61-64) match the description case by case.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:61-64",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:36-52",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:54-59"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "cword_shift and cword_cast at OffsmValue.v:66-94 as described; cword_shift has no test on n.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:66-94"
+      ]
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "wf_offsm_val at BitwiseTypes.v:114-118 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:114-118"
+      ]
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "wf_bw_state at OffsmDomain.v:61-69; the proof of bw_fod_wf destructs the binding as (_ & H1 & H2) and uses the two last parts (194-200); wf_binding is in model-verified/rocq/ModelTypes.v:763-765.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:61-69",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:194-200"
+      ]
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "Each cited line opens the named theorem; ov_inject_wf needs wf_vou v (OffsmValue.v:151), ov_shift_wf needs 0 <= size (1645-1648), ov_cast_wf concludes wf_offsm_val (Z.max 0 new_size) (1769-1771).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:132",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:151",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:209-210",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:767-768"
+      ]
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "ov_bitwise_wf (OffsmValue.v:1160-1164) is over ov_map2 of ov_aux_*; ov_bitwise_or/and/xor apply ov_explode first (877-884); ov_forward_binop_wf covers the composition (2084-2103).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1160-1164",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:877-884",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2084-2103"
+      ]
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "Cited lines open the named theorems with the stated premises; bw_find_loc_wf at 2557-2560 concludes wf_offsm_val sz for SValue sz with 0 < sz.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:677-678",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:740-741",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1679-1680",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2246-2247"
+      ]
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "A search of Theorem and Lemma statements finds no mention of ov_basic_copy, ov_basic_paste, ov_basic_add, ov_to_offsm, ov_reduced_unop, ov_reduced_cast, bw_extract_expr or bw_cexp_overwrite_hc; ov_reduced_binop occurs only in a witness and bw_cexp_extract_lval_fold only in two Top equations (BitwiseCexp.v:362-372). bw_extract_expr_wf_* (OffsmDomain.v:2653-2663) mention only ov_forward_*.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:106-130",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2157-2245",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:354-384",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2653-2663"
+      ]
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "Every occurrence of wf_env, wf_loc, cs_static_live and CvalTypes.wf_cval in a Theorem or Lemma statement of the stage is a premise; none is a conclusion. Cited lines hold (OffsmDomain.v:1027, 2485, 80-82; OffsmValue.v:2405).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1027",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2485",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:80-82",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2405"
+      ]
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "BitwiseOffsmApi.v:174 sets api_exported_ops to 63; the api_* definitions at 20-172 split 33/22/8; no statement names the constant.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:174",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:20-172"
+      ]
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "ov_default_wf, ov_default_size and ov_default_sound at OffsmValue.v:132-145 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:132-145"
+      ]
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:151-164; ov_inject_sound also takes wf_vou v.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:151-164"
+      ]
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:106-111; no statement names ov_basic_copy or ov_basic_paste; the proof of ov_shift_wf uses om_copy_slice_wf and om_paste_slice_wf (1663-1671); the two functions are defined in offsetmap-verified/rocq/OffsetmapSlice.v:33 and 204.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:106-111",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1663-1671"
+      ]
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "ov_basic_find_wf and ov_basic_find_sound at OffsmValue.v:209-219 with the three range premises.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:209-219"
+      ]
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:127-130 sets the flags to initialised, not escaping, and calls om_update with exact true and 200; upstream basic_add (56-62) wraps the value as initialized and updates with ~exact:true. No statement names ov_basic_add.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:127-130",
+        "upstream:plugins/eva/src/values/offsm_value.ml:56-62"
+      ]
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "ov_read_bit_sound at OffsmValue.v:385-393 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:385-393"
+      ]
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:767-788; only membership from m to ov_explode le m is stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:767-788"
+      ]
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "ov_bitwise_sound at OffsmValue.v:1319-1330, ov_forward_binop_sound at 2105-2111; ov_map2 returns None on a size mismatch (874-875) and no statement is about that result.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1319-1330",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2105-2111",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:874-875"
+      ]
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1482-1495 and BitwiseOffsmApi.v:180-183 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1482-1495",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:180-183"
+      ]
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1674-1678 and BitwiseOffsmApi.v:186-191; the branch at 1553-1554 has no statement (see F3).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1674-1678",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:186-191",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1553-1554"
+      ]
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1769-1803 and BitwiseOffsmApi.v:194-198 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1769-1803",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:194-198"
+      ]
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "ov_top is Top (OffsmValue.v:1886) and no statement names it; wf_offsm_val_top and gamma_offsm_val_top are at BitwiseTypes.v:214-218.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1886",
+        "bitwise-offsm-verified/rocq/BitwiseTypes.v:214-218"
+      ]
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1921-1936 and BitwiseOffsmApi.v:219-223 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1921-1936",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:219-223"
+      ]
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1938-1967 and BitwiseOffsmApi.v:201-210 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1938-1967",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:201-210"
+      ]
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1969-1998 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1969-1998"
+      ]
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:2000-2034 and BitwiseOffsmApi.v:213-216 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2000-2034",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:213-216"
+      ]
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "ov_forward_unop (OffsmValue.v:2036-2040) returns Top except BwBNot on O m; the sound theorem (2062-2074) covers that case only.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2062-2074",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2036-2040"
+      ]
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:2042-2048 and 2084-2111 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2084-2111",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2047"
+      ]
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "ov_forward_cast occurs in one statement, bw_extract_expr_wf_cast (OffsmDomain.v:2661-2663), for STInt to STInt; bw_cexp_forward_cast_int_sound (BitwiseCexp.v:107-121) unfolds to it with dst_is_bool = false.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2661-2663",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:107-121"
+      ]
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:2058-2060; upstream backward_* at 441-448 return Value None and Value (None, None).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2058-2060",
+        "upstream:plugins/eva/src/values/offsm_value.ml:441-448"
+      ]
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "ov_to_offsm at OffsmValue.v:2157-2164; Require at 19; no statement names it.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2157-2164",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:19"
+      ]
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:2403-2408 and BitwiseOffsmApi.v:226-231 have exactly these premises, for STInt only.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2403-2408",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:226-231"
+      ]
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "No statement mentions ov_reduced_unop or ov_reduced_cast; ov_reduced_binop occurs only in fixed_shift_strengthen_satisfies_spec (NegativeWitnesses.v:235-247), for Shiftlt of 1 by 3 at 32 bits.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2191-2245",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:235-247"
+      ]
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:2279-2287 and 2319-2327 as stated; f32_mod_bits and f64_mod_bits are 2^32 and 2^64 (cvalue-verified/rocq/IvalUnified.v:1511, 1516).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2279-2287",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2319-2327"
+      ]
+    },
+    {
+      "id": "C54",
+      "verdict": "upheld",
+      "note": "BitwiseOffsmApi.v:90-92: the body is ov_cast le old_w new_w sg m; no statement names it (see F10).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:90-92"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:223-238 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:223-238"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:240-245 and BitwiseOffsmApi.v:234-235. For a BWMap state gamma_base already requires every valid non-allocated base to be live (model-verified/rocq/ModelTypes.v:781), so the conclusion itself implies cs_static_live (see F13).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:229-245",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:234-235"
+      ]
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:677-761; only api_bw_join_sound_l is re-exported (BitwiseOffsmApi.v:238-241).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:677-761",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:238-241"
+      ]
+    },
+    {
+      "id": "C58",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:1026-1029 and BitwiseOffsmApi.v:249-252 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1026-1029",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:249-252"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:1679-1693 and BitwiseOffsmApi.v:243-246 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1679-1693",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:243-246"
+      ]
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "Lemmas at OffsmDomain.v:1958-1978. No Print Assumptions line of Extract.v names a Lemma; the OffsmDomain lines run 77-121 and continue at 143-151. The premise at 1976 concludes Logic.True, so every input satisfies it; the proof introduces it and never uses it.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1958-1978",
+        "bitwise-offsm-verified/rocq/Extract.v:77-121",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1976"
+      ]
+    },
+    {
+      "id": "C61",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:2036-2063: Lemmas about the _hc variant with the listed premises; Extract.v prints no Lemma.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2036-2063"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "bw_kill_wf (OffsmDomain.v:2246-2250) and bw_kill_sound (2362-2373) as described.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2246-2250",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2362-2373"
+      ]
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:2477-2501 and BitwiseOffsmApi.v:255-269 as described.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2477-2501",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:255-269"
+      ]
+    },
+    {
+      "id": "C64",
+      "verdict": "upheld",
+      "note": "bw_assign is bw_store (OffsmDomain.v:2405-2407); its theorems are proved by exact bw_store_wf / bw_store_sound (2503-2523).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2405-2407",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2503-2523"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:2557-2585 and BitwiseOffsmApi.v:272-278; bw_find_loc returns Top on STop (2541) and no statement covers that case.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2557-2585",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:272-278"
+      ]
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:2553-2555; no statement names bw_extract_lval.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2553-2555"
+      ]
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "bw_extract_expr at OffsmDomain.v:2641-2651; the three wf theorems at 2653-2663 do not mention it.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2641-2663"
+      ]
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "bw_assume_wf and bw_assume_sound at OffsmDomain.v:2937-2957 and BitwiseOffsmApi.v:281-289 with the listed premises.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2937-2957",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:281-289"
+      ]
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "bw_filter_base_sound (OffsmDomain.v:2732-2737) has the cs_agree_outside premise and the default premise on removed bases.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2719-2749"
+      ]
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "bw_enter_scope, bw_leave_scope and bw_finalize_call are bw_remove_variables (OffsmDomain.v:2817-2834); the theorems at 2836-2896 have the three premises.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2817-2834",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2836-2896"
+      ]
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "bw_start_call_wf at OffsmDomain.v:2898-2902; no statement about concrete states names bw_start_call.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2898-2902"
+      ]
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "The three premises appear at OffsmDomain.v:637-642 and in the sibling _hc theorems; bw_is_included_hc_sound (791-796) has the fast_eq and val_fast_eq premises and wf_env.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:637-738",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1591-1629",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:791-796"
+      ]
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "bw_kill_hc_wf (2218-2221), bw_kill_hc_sound (2271-2283), bw_store_hc_wf (2409-2412) and bw_store_hc_sound (2426-2441) each take forall t, intern t = t.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2218-2283",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2409-2441"
+      ]
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "No Theorem or Lemma names these wrappers; the non-_hc definitions pass fun t => t (2684-2685, 2716-2717, 2829-2831, 2933-2935), and bw_enter_scope, bw_leave_scope, bw_finalize_call go through bw_remove_variables (2817-2834), which does the same.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2684-2685",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2716-2717",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2829-2831",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2933-2935"
+      ]
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "OffsmDomain.v:2751-2779; bw_overwrite_hc_wf also takes the fast_eq premise.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2751-2779"
+      ]
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "Extract.v:407-412 names them and 11-13 require HptmapVerified; no statement of this stage is about them.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/Extract.v:407-412",
+        "bitwise-offsm-verified/rocq/Extract.v:11-13"
+      ]
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:25-29 and 129-139; no statement names either.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:25-29",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:129-139"
+      ]
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:41-54: the sound theorem has only the membership premise.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:41-54"
+      ]
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:61-75 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:61-75"
+      ]
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:91-121 cover STInt to STInt for both values of dst_is_bool, concluding cword_cast membership.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:91-121"
+      ]
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "Theorems at BitwiseCexp.v:158-170, 187-193, 214-220, 277-281 and 362-372. float_uses_core, int_narrows and shiftlt_keeps_native are existential (exists pv, ... = Ctor pv) and fix only the constructor; the others are plain equations.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:158-170",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:187-193",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:214-220",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:277-281"
+      ]
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:234-253 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:234-253"
+      ]
+    },
+    {
+      "id": "C83",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:287-328; exact is true at 290.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:292-328",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:287-290"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:376-384; no statement names it.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:376-384"
+      ]
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "Only the two reflexivity theorems (BitwiseCexp.v:499-511); the hash functions (484-491) have no statement.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:499-511",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:484-491"
+      ]
+    },
+    {
+      "id": "C86",
+      "verdict": "upheld",
+      "note": "Each refute theorem is at the cited lines; the #38 one is stated for every m and proved by reflexivity (NegativeWitnesses.v:137-141).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:25-29",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:61-69",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:92-112",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:137-141"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:195-200 and 254-265 as described.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:195-200",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:254-265"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "imprecise",
+      "note": "The width restrictions are as stated: cast theorems at 92-104 and 136-148, not and bitwise at 32 bits (169-226), shifts with 0 <= Int.unsigned sh < 32 (228-238), store chunks at 369-370. The opening generalisation is overstated: the float theorems relate float bit encodings, not integer operations (286-361); the two neg_zero theorems are inequalities between two offsetmaps (328-348); bridge_mem_store_le_be_union_sound is an equation on CompCert memory with no abstract operation (421-432). As an aside, not a contradiction: the load theorem, which the claim does not discuss, admits Mint64 (434-436).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCompCertBridge.v:286-289",
+        "bitwise-offsm-verified/rocq/BitwiseCompCertBridge.v:328-332",
+        "bitwise-offsm-verified/rocq/BitwiseCompCertBridge.v:421-424"
+      ]
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "BitwiseCompCertBridge.v:464-488: ty is Tint I32 Unsigned, the statement is Sassign (Evar vid) (Ebinop Oand (Etempvar xid) (Econst_int mask)), ofs = 0, and the Top branch concludes True.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCompCertBridge.v:464-488"
+      ]
+    },
+    {
+      "id": "C90",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:856-872 follow upstream 217-242 test by test; the xor result mk_slice lo hi 0 1 vou_zero (871) matches (zero, Z.one, Rel.zero) at 241.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:856-872",
+        "upstream:plugins/eva/src/values/offsm_value.ml:217-242",
+        "upstream:plugins/eva/src/values/offsm_value.ml:241"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "Both extra conjuncts are as stated (OffsmValue.v:803-806, 808-812; upstream 203-207, 214-215). vou_cardinal_zero_or_one (offsetmap-verified/rocq/VOrUninit.v:2457-2467) agrees case by case with upstream cardinal_zero_or_one (cvalue.ml:794-798), so the init/no-escape conjunct differs from upstream only on a VBot value with exactly one of the two flags off; upstream explode first rewrites such bits as initialized zero (read_bit maps bottom to Zero at 79, written at 96-97), so I found no input on which this conjunct alone changes bitwise_xor. For is_all_ones, upstream merge_list passes the longer range unsplit to aux_* (166-177), so a range with size_v <> size does reach is_all_ones; after explode an all-ones run holds 2^size_v - 1 with size_v its length (98-100), so upstream's test is false there as the Rocq one is; no differing input established.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:803-806",
+        "upstream:plugins/eva/src/values/offsm_value.ml:203-207",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:808-812",
+        "upstream:plugins/eva/src/values/offsm_value.ml:214-215"
+      ]
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "vou_bw_binop (OffsmValue.v:826-846) is as stated; upstream lift (209-212) uses V_Or_Uninitialized.map2, which takes the conjunction of the flags (upstream cvalue.ml:742-743). A differing input is given in F4.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:826-846",
+        "upstream:plugins/eva/src/values/offsm_value.ml:209-212"
+      ]
+    },
+    {
+      "id": "C93",
+      "verdict": "upheld",
+      "note": "ov_map2 at OffsmValue.v:874-875; upstream merge_list and map2 at 157-184 with the assertions at 160 and 163.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:874-875",
+        "upstream:plugins/eva/src/values/offsm_value.ml:157-184"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "Model at OffsmValue.v:2461-2462 from upstream 170-171; the fix theorem (NegativeWitnesses.v:31-36) is Z.mod_pos_bound and mentions no model function (see F9).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2461-2462",
+        "upstream:plugins/eva/src/values/offsm_value.ml:170-171",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:31-36"
+      ]
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "Upstream read_bit (70-80) applies get_v at 72 and maps bottom to Zero at 79; model at OffsmValue.v:2464-2478; fixed ov_read_bit at 249-264.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:70-80",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2464-2478",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:249-264"
+      ]
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "Upstream sign_bit/signed_default at 268-281; model at OffsmValue.v:2480-2482; fixed ov_signed_default at 1545-1550.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:268-281",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2480-2482",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1545-1550"
+      ]
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "Upstream bnot (322-327) maps V.bitwise_signed_not over all ranges; the model (OffsmValue.v:2484-2485) takes a boolean; the refutation is by reflexivity (NegativeWitnesses.v:137-141); see F9.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:322-327",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2484-2485",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:137-141"
+      ]
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "Upstream assert at 160; model at OffsmValue.v:2487-2495; ov_explode_size at 775-776; ov_forward_binop maps None to Top (2044-2046); diff_probe.ml:901 checks that both return None.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:160",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2487-2495",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:775-776",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2044-2046"
+      ]
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "Upstream store sends Top and single-interval values to kill (108-115) and has assert false at 117; the model (OffsmDomain.v:3001-3006) returns None for every STop and its comment (2998-3000) names Int_Base.project. The candidate holds on the harness input; see F5.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:108-121",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:3001-3006",
+        "bitwise-offsm-verified/diff/diff_probe.ml:911-912",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2998-3000"
+      ]
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "Upstream 520-536; model at OffsmValue.v:2497-2513 keeps cv_res; the witness (NegativeWitnesses.v:225-247) is Shiftlt of 1 by 3 at 32 bits and none covers casts.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:525-536",
+        "upstream:plugins/eva/src/values/offsm_value.ml:520-524",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2497-2513",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:225-247"
+      ]
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:204-212 returns BinopKeepNativeCval (pv_offsm p') for BwShiftlt; ov_reduced_binop strengthens at OffsmValue.v:2232-2234; comment at 199-203 (see F12).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:204-212",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2232-2234",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:199-203"
+      ]
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "The model (OffsmDomain.v:3010-3015) ignores v, the refutation (NegativeWitnesses.v:254-259) holds for every v and the harness passes B.Top (diff_probe.ml:914-915). Upstream store sends Top to kill (103-104, 111), that is Lmap add_binding, which returns Bottom when no base received a non-bottom update (upstream lmap.ml:667-669); whether a size-0 update on a Top set address does so depends on Offsetmap.update, which I did not read.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:3010-3015",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:3008-3009",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:254-259",
+        "bitwise-offsm-verified/diff/diff_probe.ml:914-915"
+      ]
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "NegativeWitnesses.v:283-309 and BitwiseOffsmApi.v:90-92 as stated; diff_probe.ml:917-922 expects bit 0 BitZero and bit 1 BitOne for 2 cast from 32 to 8 bits.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:283-284",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:90-92",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:289-293",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:300-309"
+      ]
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "For STInt to STInt both branches compute ov_cast le old_sz new_sz signed m (BitwiseCexp.v:83-85, OffsmValue.v:2050-2054); the dst_is_bool branch of bw_cexp_reduced_cast_finish is at 266-271 and only the Top equation (277-281) is stated about this function. A differing input is given in F2.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:83-85",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2050-2054",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:266-271",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:289-298"
+      ]
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "OffsmValue.v:1553-1554 returns an isotropic vou_top offsetmap for n outside [0, size) or om_size m <> size; upstream returns the default or sign-filled offsetmap at 289-290 (default is initialized zero, 17-19). See F3.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:284-290",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1553-1554"
+      ]
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "Upstream assert false at 32, 44 and 62; Rocq or_bottom at OffsmValue.v:106-130; ov_shift and ov_cast turn Bottom into an isotropic top or Top (1568-1574, 1584-1596); upstream cast returns an offsetmap (offsm_value.mli:11-13); ov_cast returns Top at 1578-1579.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:28-62",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:106-130",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1568-1574",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1584-1596"
+      ]
+    },
+    {
+      "id": "C107",
+      "verdict": "upheld",
+      "note": "The Rocq behaviour is as stated (OffsmValue.v:1895-1919) and upstream join/narrow (379-386) make no size test in this file; module Offsm has no widen. Upstream V_Offsetmap.join is documented as joining trees that cover the same range (upstream offsetmap.ml:1207-1216); I did not read what its merge or narrow_reinterpret do on unequal sizes, so no differing input is established.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1895-1919",
+        "upstream:plugins/eva/src/values/offsm_value.ml:379-386",
+        "upstream:plugins/eva/src/values/offsm_value.ml:358-463"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "Upstream constant (406-411) and extract_expr (154-155) return Top; bw_extract_expr (OffsmDomain.v:2641-2651) evaluates and injects BEConst. See F7.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:406-411",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:154-155",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2641-2651"
+      ]
+    },
+    {
+      "id": "C109",
+      "verdict": "upheld",
+      "note": "Upstream Offsm.rewrap_integer is the identity (450) and the hook (491-537) does not redefine it; bw_cexp_rewrap_integer narrows cv (BitwiseCexp.v:224-232). See F6.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:450",
+        "upstream:plugins/eva/src/values/offsm_value.ml:491-537",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:224-232"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "The hook redefines only forward_unop and forward_binop (510-537); ov_reduced_cast strengthens (OffsmValue.v:2241-2245); ov_reduced_unop returns p for BwNeg and BwLNot (2198). See F1 and F6.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:510-537",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2241-2245",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2191-2199",
+        "upstream:plugins/eva/src/values/offsm_value.ml:516"
+      ]
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "Upstream strengthen_v (477-484) returns Bottom on a bottom narrowing and the hook returns t on a Top offsetmap (503-505); ov_strengthen_v (OffsmValue.v:2174-2184) returns reinterpret 200 ty cv on Top. On a bottom narrowing it returns cv_bottom (cvalue-verified/rocq/CvalLattice.v:940-942), an empty cval rather than an absent one. See F6.",
+      "evidence": [
+        "upstream:plugins/eva/src/values/offsm_value.ml:477-484",
+        "upstream:plugins/eva/src/values/offsm_value.ml:503-508",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2174-2184"
+      ]
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "The cited lines hold. Upstream Bit_utils.is_signed_int_enum_pointer returns false for TPtr (upstream src/kernel/services/analysis/bit_utils.ml:68) and pointer_range has i_signed = false (upstream plugins/eva/src/utils/eval_typ.ml:161-163, 169), so for pointers both sides shift and cast as unsigned; I found no differing input on pointers. On a float type upstream raises Neither_Int_Nor_Enum_Nor_Pointer (bit_utils.ml:69-71) where the model uses false; C shifts do not take float operands.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2226",
+        "upstream:plugins/eva/src/values/offsm_value.ml:531",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2053",
+        "upstream:plugins/eva/src/values/offsm_value.ml:455-458"
+      ]
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "Upstream Memory.narrow returns its first argument (73) and D includes the Memory lattice (90-95); bw_narrow_hc (OffsmDomain.v:1073-1086) narrows and returns BWBottom when a static base collapses; bw_widen has no hints. See F8.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:73",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1038-1089",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:69-71",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:619-635"
+      ]
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "Upstream enter_scope (99), assume (141), finalize_call (143) and start_call (149-152, which removes variables only through start_recursive_call when recursion is Some); Rocq at OffsmDomain.v:2805-2834 and 2910-2931. See F8.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:99",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:141-152",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2817-2834",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2910-2931"
+      ]
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "The cited facts hold (upstream 108-121; OffsmDomain.v:2015-2030, 2378-2393; BitwiseCexp.v:33-39). Upstream Lmap paste_offsetmap itself replaces exact by exact && Locations.cardinal_zero_or_one of the destination (upstream lmap.ml:471), so the conjunction in bw_paste_offsetmap_hc has an upstream counterpart, and bw_cexp_store_loc_hc passes exact = true (BitwiseCexp.v:290). I did not read what upstream paste_slice does when the source size differs from the location size; no differing input established.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:108-121",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2015-2030",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2378-2393",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:33-39"
+      ]
+    },
+    {
+      "id": "C116",
+      "verdict": "imprecise",
+      "note": "Upstream find_loc at 158-165 is as stated. The description of bw_find_loc (OffsmDomain.v:2536-2551) is incomplete: besides Bottom, BWBottom, STop and a non-positive size it also returns Top on BWTop (2538) and when addr_top_all holds (2544), so 'otherwise the copied offsetmap' is not true on those inputs. The single-interval coarsening that bw_find_loc lacks is applied by bw_cexp_extract_locs_go through bw_cexp_norm_val (BitwiseCexp.v:338). See F7.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2538",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2544",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:338"
+      ]
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "BitwiseCexp.v:430-491; upstream compare and hash at 341-349 with Top hashed to 7895 at 348, the constant at BitwiseCexp.v:489.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:430-491",
+        "upstream:plugins/eva/src/values/offsm_value.ml:341-349",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:489"
+      ]
+    },
+    {
+      "id": "C118",
+      "verdict": "imprecise",
+      "note": "ov_bnot has no guard (OffsmValue.v:1447-1448), but both universal phrases are overstated. Several extracted functions test width premises: ov_shift tests size > 0, om_size m = size and the range of n (1553), ov_cast tests both sizes and om_size m = old_size (1578), bw_store_hc compares om_size src with the location size (OffsmDomain.v:2389). Not every Section 4 soundness theorem assumes the well-formedness predicates: bw_cexp_norm_val_sound has only the membership premise (BitwiseCexp.v:48-50), bw_bottom_sound and bw_top_sound have none (OffsmDomain.v:234-237).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1553",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1578",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2389",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:48-50",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:234-237"
+      ]
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "Premises at OffsmDomain.v:2579-2585 and 637-642. Not every domain theorem needs all of them; cs_static_live occurs only in bw_empty_sound and the remove_variables family.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2579-2585",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:637-642"
+      ]
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "The premise is at OffsmDomain.v:2880-2895 and cs_static_live is as described (80-82). gamma_base (model-verified/rocq/ModelTypes.v:776-783) already requires every valid non-allocated base to be live, so when the result is a BWMap the conclusion implies cs_static_live of cs' and the premise excludes nothing the conclusion admits; it restricts only for a BWTop input (bw_remove_variables keeps BWTop, OffsmDomain.v:2711-2713). The restriction comes from the model's concretisation; see F13.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2880-2895",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:80-82"
+      ]
+    },
+    {
+      "id": "C121",
+      "verdict": "imprecise",
+      "note": "ov_shift reads le, but bw_store, given as an example of an operation that places bits using le, computes without it: bw_store_hc passes le to bw_kill_hc, which binds it as _le (OffsmDomain.v:2197), and to bw_paste_offsetmap_hc, whose body never uses it (2015-2030); le occurs only in the statements about bw_store. Also, the bridge statements fix le to cc_le, defined as negb Archi.big_endian (offsetmap-verified/rocq/OffsetmapCompCertBridge.v:30), which ties le to the CompCert target configuration in those statements.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2197",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2015-2030",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2378-2393",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:30"
+      ]
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "Extract.v:214-234 and line 8 as stated.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/Extract.v:214-234",
+        "bitwise-offsm-verified/rocq/Extract.v:8"
+      ]
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "Extract.v:236-326 are Extract Inlined Constant directives on standard-library names (z_pow at 256, z_shiftl at 263, testbit expression at 264-265); none names a definition of this stage and the file states no proof about the shim.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/Extract.v:236-326"
+      ]
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "A comparison of the 167 Print Assumptions names (Extract.v:27-205) with the Theorem declarations of the seven modules gives equality and no Lemma is printed; no Axiom, Parameter, Variable, Hypothesis, Section or Admitted occurs. Comments at Extract.v:23 and BitwiseOffsmApi.v:17 as quoted; a further stale comment, Extract.v:123, announces 16 BitwiseCexp theorems where 19 are printed (124-142).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/Extract.v:27-205",
+        "bitwise-offsm-verified/rocq/Extract.v:23",
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:17"
+      ]
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "Each listed absence holds by a search of Theorem and Lemma statements; OffsmValue.v:2036-2048 return Top for the listed operators. The other precision-like statements are also single-input: the witnesses and the two neg_zero inequalities of the bridge (BitwiseCompCertBridge.v:328-348).",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2036-2048",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:235-247"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "ov_reduced_unop returns its argument p unchanged, cval and offsetmap, for BwNeg and BwLNot, and bw_cexp_reduced_unop_plan passes any operator to it and returns UnopUseCore of that result when is_pure_float is true. The upstream hook sends Neg and LNot to the reduced product's forward_unop, where the CVal component evaluates the operator and Offsm returns Top. Input: op = BwNeg, st = STInt 32 true, p = {cval {1}; offsetmap of 1}: the model returns the cval {1} and the same offsetmap, upstream the cval of -1 and Top. No statement covers ov_reduced_unop.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2191-2199",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:150-156",
+        "upstream:plugins/eva/src/values/offsm_value.ml:516",
+        "upstream:plugins/eva/src/values/offsm_value.ml:420-425"
+      ],
+      "claims": [
+        "C110",
+        "C52",
+        "C125"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "fidelity",
+      "summary": "For dst_is_bool, bw_cexp_reduced_cast_finish narrows the native cast result cv_res with the offsetmap o_res, and the offsetmap bw_cexp_forward_cast computes for a _Bool cast is ov_cast, a truncation. Input, all of them arguments of the Rocq function: cv_res = {1} (the value C gives to (_Bool)2; I did not trace which cval a caller passes), st_dst = STInt 8 false, o_res = O (ov_inject 8 (vou_singleton 2)), an 8-bit offsetmap holding 2, which is what truncating 2 to 8 bits holds. Read through find_single_fast, vou_reinterpret_unsigned, IvalArith.cast, iv_cast_int_to_int, iv_narrow and cv_map_narrow, ov_strengthen_v reads 2 back and narrows {1} with {2} to cv_bottom, so the result is CastStrengthenOnly of the empty cval (CVMap []). Upstream the hook does not redefine forward_cast, so the CVal result is kept. No statement covers this branch, and ov_strengthen_v_sound_int needs an integer that both components contain.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:84",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:262-271",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2174-2184",
+        "offsetmap-verified/rocq/OffsetmapRead.v:246-270",
+        "ival-verified/rocq/IvalArith.v:1220-1245",
+        "cvalue-verified/rocq/IvalUnified.v:967-974",
+        "cvalue-verified/rocq/CvalLattice.v:940-949",
+        "cvalue-verified/rocq/CvalLattice.v:60-63",
+        "cvalue-verified/rocq/CvalSpec.v:961",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2403-2408",
+        "upstream:plugins/eva/src/values/offsm_value.ml:510-537"
+      ],
+      "claims": [
+        "C104",
+        "C103"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "For a shift amount outside [0, size), ov_shift returns an isotropic vou_top offsetmap, whereas upstream shift returns the initialized-zero default, or the sign-filled offsetmap for a signed right shift. Input: a 32-bit offsetmap shifted left by 32, unsigned: upstream gives an initialized zero offsetmap, the model a value that may be uninitialized or escaping. ov_shift also returns vou_top when om_size m <> size, a test upstream does not make. Neither branch has a statement.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:1552-1554",
+        "upstream:plugins/eva/src/values/offsm_value.ml:283-290",
+        "upstream:plugins/eva/src/values/offsm_value.ml:17-19"
+      ],
+      "claims": [
+        "C105",
+        "C39"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "fidelity",
+      "summary": "When an operand is uninitialized or escaping, vou_bw_binop returns vou_top, whereas upstream lift applies V_Or_Uninitialized.map2, which keeps the bitwise result of the values and takes the conjunction of the flags. Input: two 2-bit offsetmaps, the first holding {0,3} with the uninitialized flag and without the escaping flag, the second holding the initialized {1,2}, operator or. Each bit of {0,3} and of {1,2} takes both values, so a read_bit that drops no value answers zero-or-one for every bit on both sides (upstream read_bit ignores the flags), neither explode rewrites the operands and both reach lift; upstream then returns the or of the values flagged uninitialized only, the model a VTop value flagged uninitialized and escaping. I did not trace the bit extraction inside upstream V_Offsetmap.find or Rocq om_find_single beyond this soundness argument.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmValue.v:826-833",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:856-860",
+        "upstream:plugins/eva/src/values/offsm_value.ml:209-212",
+        "upstream:plugins/eva/src/values/offsm_value.ml:217-222",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:742-743"
+      ],
+      "claims": [
+        "C92"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "fidelity",
+      "summary": "The #40 model bw_store_top_size_upstream returns None for every STop location and its comment calls this faithful. Upstream store sends a Top value to kill, that is Memory.add_binding, which handles a Top size through update_imprecise_everywhere and does not reach the assert false of store. The harness check of the model uses a Top value at an STop location on base 1, an input on which the upstream code shown does not reach that assert.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2998-3006",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:103-104",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:111",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:117",
+        "upstream:src/kernel/services/abstract_interp/lmap.ml:131-147",
+        "bitwise-offsm-verified/diff/diff_probe.ml:911-912"
+      ],
+      "claims": [
+        "C99"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "fidelity",
+      "summary": "The model strengthens the cval from the offsetmap where the upstream hook does not: bw_cexp_rewrap_integer narrows cv while upstream Offsm.rewrap_integer is the identity and the hook does not redefine it; ov_reduced_cast strengthens after every cast while the hook does not redefine forward_cast; on a Top offsetmap ov_strengthen_v returns reinterpret 200 ty cv while the hook returns the pair unchanged. Inputs: bw_cexp_rewrap_integer with w = 8, unsigned, cv = {1,2} and the 8-bit offsetmap of 1 returns Some {1} where upstream keeps {1,2}; ov_strengthen_v at STInt 8 false on cv = {300} and Top returns {44}, the 8-bit unsigned cast of 300 by iv_cast_int_to_int, where the hook keeps {300}.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:224-232",
+        "upstream:plugins/eva/src/values/offsm_value.ml:450",
+        "upstream:plugins/eva/src/values/offsm_value.ml:491-537",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2241-2245",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2174-2179",
+        "upstream:plugins/eva/src/values/offsm_value.ml:503-505",
+        "cvalue-verified/rocq/CvalForwardBackward.v:2322-2337",
+        "cvalue-verified/rocq/IvalUnified.v:2369-2371",
+        "cvalue-verified/rocq/IvalUnified.v:967-974"
+      ],
+      "claims": [
+        "C109",
+        "C110",
+        "C111"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "fidelity",
+      "summary": "bw_extract_expr evaluates expressions where upstream extract_expr returns Top for every expression: for BEConst 5 32 the model returns O (ov_inject 32 (vou_singleton 5)). bw_find_loc returns Top on BWBottom and on a Bottom copy where upstream find_loc propagates Bottom from copy_offsetmap, and it returns a single-slice offsetmap where upstream find_loc returns Top; the model applies that coarsening later, in bw_cexp_extract_locs_go.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2641-2651",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:154-155",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2536-2551",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:158-165",
+        "upstream:src/kernel/services/abstract_interp/lmap.ml:743-747",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:338"
+      ],
+      "claims": [
+        "C108",
+        "C116"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "fidelity",
+      "summary": "Domain operations that leave the state unchanged upstream compute in the model: upstream Memory.narrow returns its first argument, while bw_narrow returns st2 for (BWTop, st2) and narrows bound bases; upstream enter_scope and assume return the state, finalize_call returns post and start_call removes only recursion variables, while bw_enter_scope and bw_finalize_call remove variables, bw_start_call stores each formal and bw_assume pastes the expected offsetmap at a single-offset location; upstream widen passes widening hints, bw_widen none. Input: bw_enter_scope [b] on a BWMap that binds b returns a map without b, upstream the same state.",
+      "evidence": [
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:73",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:1078-1086",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:99",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:141-152",
+        "upstream:plugins/eva/src/domains/offsm_domain.ml:69-71",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2805-2834",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2910-2931"
+      ],
+      "claims": [
+        "C113",
+        "C114"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "vacuity",
+      "summary": "Two fix theorems mention no function of the model and hold whatever the fixed operation computes: fixed_merge_list_rem_satisfies_spec is Z.mod_pos_bound on an arithmetic expression, and fixed_bool_cast_satisfies_spec is about c99_bool_val and cw_of_Z_endian only. Two refutations hold by the definition of their upstream models: refute_buggy_bnot_float_crash by reflexivity for every m (the model takes the float condition as a boolean argument), and refute_buggy_domain_store_top_size_crash for every STop location.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:31-36",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:300-309",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:137-141",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2484-2485",
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:195-200",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:3001-3006"
+      ],
+      "claims": [
+        "C94",
+        "C97",
+        "C103",
+        "C86",
+        "C87"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "spec_gap",
+      "summary": "api_ov_bool_cast_fixed is ov_cast le old_w new_w sg m, a bit truncation, and the harness expects the truncation of 2 to 8 bits to keep bit 1 set; no statement relates it to c99_bool_val, while the stage README row for this witness describes a zero-versus-nonzero test.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/BitwiseOffsmApi.v:90-92",
+        "bitwise-offsm-verified/diff/diff_probe.ml:917-922",
+        "bitwise-offsm-verified/README.md:56"
+      ],
+      "claims": [
+        "C54",
+        "C103"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "spec_gap",
+      "summary": "No statement constrains: bw_extract_expr; ov_reduced_unop and ov_reduced_cast, and ov_reduced_binop beyond one input; the concrete result of bw_start_call; bw_cexp_extract_lval_fold beyond its two Top equations; bw_cexp_overwrite_hc; ov_basic_copy, ov_basic_paste, ov_basic_add, ov_to_offsm and bw_cexp_to_offsm; the None results of ov_bitwise_*; BwNeg, BwLNot, shifts, BwPlusA, BwMinusA and comparisons in ov_forward_unop/ov_forward_binop (Top); the hash functions; termination of ov_widen and bw_widen.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2641-2663",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2191-2245",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2898-2902",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:354-384",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:106-130",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2036-2048",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:484-491"
+      ],
+      "claims": [
+        "C125",
+        "C27",
+        "C32",
+        "C34",
+        "C37",
+        "C52",
+        "C67",
+        "C71",
+        "C77",
+        "C84",
+        "C85"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "limitation",
+      "summary": "The #41 fix is shown on ov_reduced_binop for Shiftlt, but bw_cexp_reduced_binop_finish keeps the native cval for BwShiftlt and passes on only the offsetmap; the stage's comment records this design and leaves the strengthening for Shiftlt to bw_cexp_rewrap_integer.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/NegativeWitnesses.v:235-247",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:199-212",
+        "bitwise-offsm-verified/rocq/BitwiseCexp.v:224-232",
+        "bitwise-offsm-verified/rocq/OffsmValue.v:2232-2234"
+      ],
+      "claims": [
+        "C101",
+        "C100"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "limitation",
+      "summary": "gamma_base requires every valid non-allocated base to be live in every concrete state of a BWMap (the imported model's comment says static bases are always live), so no concrete state in which a local or formal that left scope is dead lies in the concretisation of a BWMap. bw_leave_scope_sound and bw_finalize_call_sound therefore cover only post states in which such variables stay live, whatever their premise; the cs_static_live premise of these theorems and of bw_empty_sound restricts anything only for a BWTop state.",
+      "evidence": [
+        "model-verified/rocq/ModelTypes.v:773-783",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:80-82",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2880-2895",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:240-241"
+      ],
+      "claims": [
+        "C120",
+        "C56",
+        "C70"
+      ]
+    },
+    {
+      "id": "F14",
+      "kind": "digest_error",
+      "summary": "The digest gives bw_store as an operation that places bits and takes le; bw_store, bw_kill and bw_paste_offsetmap take le but compute without it, so their results are the same for both values of le; only the statements about them use it.",
+      "evidence": [
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2197",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2015-2030",
+        "bitwise-offsm-verified/rocq/OffsmDomain.v:2378-2397"
+      ],
+      "claims": [
+        "C121"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 125,
+    "by_verdict": {
+      "upheld": 121,
+      "refuted": 0,
+      "imprecise": 4,
+      "unverifiable": 0
+    },
+    "findings": 14,
+    "findings_by_kind": {
+      "spec_gap": 2,
+      "vacuity": 1,
+      "fidelity": 8,
+      "limitation": 2,
+      "digest_error": 1
+    }
+  }
+}
