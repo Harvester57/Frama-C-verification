@@ -15,6 +15,31 @@ import ledgerlib  # noqa: E402
 pytestmark = pytest.mark.unit
 
 FOLLOWUPS = "ledger/review/followups.toml"
+DECISIONS = "ledger/review/decisions.toml"
+SCAN = "ledger/review/scan.json"
+
+
+def test_each_source_fix_is_named_by_one_pending_decision_on_a_current_finding() -> None:
+    root = ledgerlib.REPO_ROOT
+    fixes = {entry["id"]: entry for entry in tomllib.loads(ledgerlib.read_text(root / FOLLOWUPS)).get("source_fix", [])}
+    decisions = tomllib.loads(ledgerlib.read_text(root / DECISIONS))["decision"]
+    pending = [d for d in decisions if d["resolution"] == "fix_pending"]
+    # One decision per follow-up and one follow-up per decision: when the source is fixed, both go.
+    assert sorted(d["followup"] for d in pending) == sorted(fixes)
+    found = json.loads(ledgerlib.read_text(root / SCAN))["stages"]
+    for decision in pending:
+        fix = fixes[decision["followup"]]
+        assert fix["what"].strip() and fix["change"].strip() and fix["closes_when"].strip()
+        assert (fix["stage"], fix["file"], fix["statement"], fix["scan_kind"]) == (
+            decision["stage"],
+            decision["file"],
+            decision["name"],
+            decision["kind"],
+        )
+        hits = found[decision["stage"]]["hits"]
+        assert any(
+            (h["kind"], h["file"], h["name"]) == (decision["kind"], decision["file"], decision["name"]) for h in hits
+        ), f"{fix['id']}: the scan no longer reports it; remove the decision and the follow-up"
 
 
 def test_each_followup_names_survivors_of_a_committed_report() -> None:

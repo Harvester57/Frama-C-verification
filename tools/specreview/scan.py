@@ -23,10 +23,12 @@ harmless one. What it looks for:
 
 A tautology, a default-True branch, a section hypothesis or a premise about the conclusion needs a
 decision, matched against ledger/review/decisions.toml: `limitation` (the statement says less
-than its name; the reason says what), `example` (it is an instance, not a general statement) or
-`no_issue` (the rule flagged something harmless; the reason says why). A decision that matches no
-finding is an error; a finding with no decision is counted as undecided. A finding goes away when
-the source is fixed.
+than its name; the reason says what), `example` (it is an instance, not a general statement),
+`no_issue` (the rule flagged something harmless; the reason says why) or `fix_pending` (the source
+is to be changed, by a change this branch may not make; the decision names the `[[source_fix]]`
+entry of ledger/review/followups.toml that says which). A decision that matches no finding is an
+error; a finding with no decision is counted as undecided. A finding goes away when the source is
+fixed, and its `fix_pending` decision and follow-up go with it.
 """
 
 from __future__ import annotations
@@ -44,7 +46,8 @@ import ledgerlib  # noqa: E402
 
 OUTPUT = "ledger/review/scan.json"
 DECISIONS = "ledger/review/decisions.toml"
-RESOLUTIONS = ("example", "limitation", "no_issue")
+RESOLUTIONS = ("example", "limitation", "no_issue", "fix_pending")
+FOLLOWUPS = "ledger/review/followups.toml"
 # What a decision rests on: the definition read, the statement that uses it read as well, or the use
 # taken from a read-only review of the stage.
 READ = ("definition", "definition_and_use", "definition_use_from_review")
@@ -732,10 +735,19 @@ def hit_key(stage_dir: str, hit: dict[str, Any]) -> tuple[str, str, str, str, st
     return (stage_dir, hit["kind"], hit["file"], hit["name"], hit.get("pattern", ""))
 
 
+def source_fixes(root: Path) -> dict[str, dict[str, Any]]:
+    """The `[[source_fix]]` entries of the follow-ups: a change to a stage's source that the review asks for."""
+    path = root / FOLLOWUPS
+    if not path.exists():
+        return {}
+    return {entry["id"]: entry for entry in tomllib.loads(ledgerlib.read_text(path)).get("source_fix", [])}
+
+
 def load_decisions(root: Path) -> dict[tuple[str, str, str, str, str], dict[str, str]]:
     path = root / DECISIONS
     if not path.exists():
         return {}
+    fixes = source_fixes(root)
     decisions = {}
     for entry in tomllib.loads(ledgerlib.read_text(path)).get("decision", []):
         missing = [k for k in ("stage", "kind", "file", "name", "resolution", "read", "reason") if not entry.get(k)]
@@ -750,7 +762,15 @@ def load_decisions(root: Path) -> dict[tuple[str, str, str, str, str], dict[str,
         key = (entry["stage"], entry["kind"], entry["file"], entry["name"], entry.get("pattern", ""))
         if key in decisions:
             raise SystemExit(f"{DECISIONS}: two decisions for {key}")
-        decisions[key] = {"resolution": entry["resolution"], "read": entry["read"], "reason": entry["reason"]}
+        decision = {"resolution": entry["resolution"], "read": entry["read"], "reason": entry["reason"]}
+        if (entry["resolution"] == "fix_pending") != ("followup" in entry):
+            raise SystemExit(f"{DECISIONS}: {key}: a `fix_pending` decision, and only one, names its `followup`")
+        if "followup" in entry:
+            fix = fixes.get(entry["followup"])
+            if fix is None or (fix.get("stage"), fix.get("file"), fix.get("statement")) != key[0:1] + key[2:4]:
+                raise SystemExit(f"{DECISIONS}: {key}: no `[[source_fix]]` {entry['followup']} about this statement")
+            decision["followup"] = entry["followup"]
+        decisions[key] = decision
     return decisions
 
 

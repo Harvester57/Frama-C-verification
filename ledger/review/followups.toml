@@ -28,3 +28,35 @@ A statement of ival-verified fails on both mutants, and the mutation run of ival
 killed: for instance that the result is a Value when `f <> 0` and `scale_div_exact_cond pos f t = true`.
 Or scale_div_under leaves the exported operations.
 """
+
+# Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
+# (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
+# one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the
+# scan no longer reports the statement, the decision then matches no finding and the scan fails until both
+# are removed. tools/specreview/tests/test_followups.py checks the pairing.
+
+[[source_fix]]
+id = "eacsl-ext-at-flat-index-roundtrip"
+logged = 2026-12-15
+phase = "5"
+stage = "eacsl-ext-verified"
+file = "rocq/EacslExtContract.v"
+statement = "at_flat_index_roundtrip"
+scan_kind = "tautology"
+what = """
+`at_flat_index_roundtrip : forall m n i j, at_flat_index m n i j = at_flat_index m n i j` restates
+its left side: `reflexivity` proves it whatever `at_flat_index` computes. It is audited in Extract.v and
+cited by the catalog row of #257 (ledger/catalog_rows.md, rendered into docs/DEFECT_CATALOG.md), where
+`at_flat_index_in_bounds` and `at_flat_index_injective` are the statements about the index.
+"""
+change = """
+Commit c826131 of align/phase-3-5 makes it: it removes the theorem and its `Print Assumptions` line,
+points the catalog row at the two statements above, replays the stage (`VERIFY PASSED: 6/6 gates`) and
+refreshes the stage README, TCB audit, test, rocq_report.json, ledger/replay.json and the generated
+documents. Those files are outside this branch; the commit is to be carried over on main or an align/
+branch, with a fresh replay there.
+"""
+closes_when = """
+The statement is gone from eacsl-ext-verified/rocq/EacslExtContract.v and Extract.v. The scan then
+reports no tautology, and this entry and its decision are removed in the same change.
+"""

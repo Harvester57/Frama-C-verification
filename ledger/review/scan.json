@@ -1907,7 +1907,12 @@
     {
      "audited": true,
      "clauses": 1,
-     "decision": null,
+     "decision": {
+      "followup": "eacsl-ext-at-flat-index-roundtrip",
+      "read": "definition_and_use",
+      "reason": "The statement is `at_flat_index m n i j = at_flat_index m n i j`, proved by `reflexivity`: it holds of any definition and says nothing of the index. `Print Assumptions` is run on it in `Extract.v`, and a catalog row cites it. The statements about the index are `at_flat_index_in_bounds` and `at_flat_index_injective`. The theorem is to be removed (follow-up below); this branch does not edit stage sources.",
+      "resolution": "fix_pending"
+     },
      "file": "rocq/EacslExtContract.v",
      "kind": "tautology",
      "line": 329,
@@ -9026,16 +9031,17 @@
    "default_true_branch": 103,
    "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
-   "tautology": 0
+   "tautology": 1
   },
   "decisions_by_resolution": {
    "example": 0,
+   "fix_pending": 1,
    "limitation": 27,
    "no_issue": 101
   },
   "decisions_by_what_was_read": {
    "definition": 62,
-   "definition_and_use": 31,
+   "definition_and_use": 32,
    "definition_use_from_review": 35
   },
   "default_true_branches": {
@@ -9070,7 +9076,7 @@
    "default_true_branch": 0,
    "premise_about_the_conclusion": 0,
    "section_hypothesis": 0,
-   "tautology": 1
+   "tautology": 0
   }
  }
 }

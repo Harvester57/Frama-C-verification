@@ -301,7 +301,12 @@ def test_a_decision_is_attached_and_a_decision_with_no_finding_is_refused(stage:
     assert data["totals"]["decided"] == counts(1, 1, 0, 0)
     assert data["totals"]["undecided"] == counts(0, 1, 2, 1)
     assert data["totals"]["closed_statements"] == 1 and data["totals"]["assumed_never_concluded"] == 3
-    assert data["totals"]["decisions_by_resolution"] == {"example": 1, "limitation": 1, "no_issue": 0}
+    assert data["totals"]["decisions_by_resolution"] == {
+        "example": 1,
+        "limitation": 1,
+        "no_issue": 0,
+        "fix_pending": 0,
+    }
     assert data["totals"]["decisions_by_what_was_read"] == {
         "definition": 1,
         "definition_and_use": 0,
@@ -318,6 +323,36 @@ def test_a_decision_is_attached_and_a_decision_with_no_finding_is_refused(stage:
         decisions.write_text(bad, encoding="utf-8")
         with pytest.raises(SystemExit, match="bad kind/resolution/read"):
             scan.build(stage)
+
+
+def test_a_pending_fix_names_a_source_fix_about_its_statement(stage: Path) -> None:
+    decisions = stage / scan.DECISIONS
+    decisions.parent.mkdir(parents=True)
+    pending = (
+        '[[decision]]\nstage = "s-verified"\nkind = "tautology"\nfile = "rocq/A.v"\nname = "same"\n'
+        'resolution = "fix_pending"\nread = "definition"\nreason = "read"\n{followup}\n'
+    )
+    fix = (
+        '[[source_fix]]\nid = "{id}"\nstage = "s-verified"\nfile = "rocq/A.v"\nstatement = "{name}"\n'
+        'what = "w"\nchange = "c"\ncloses_when = "x"\n'
+    )
+    followups = stage / scan.FOLLOWUPS
+    followups.write_text(fix.format(id="drop-same", name="same"), encoding="utf-8")
+    decisions.write_text(pending.format(followup='followup = "drop-same"'), encoding="utf-8")
+    data = scan.build(stage)
+    assert data["totals"]["undecided"]["tautology"] == 0
+    assert data["totals"]["decisions_by_resolution"]["fix_pending"] == 1
+    # A pending fix with no follow-up, one that names no entry, or one about another statement is refused.
+    decisions.write_text(pending.format(followup=""), encoding="utf-8")
+    with pytest.raises(SystemExit, match="names its `followup`"):
+        scan.build(stage)
+    decisions.write_text(pending.format(followup='followup = "other"'), encoding="utf-8")
+    with pytest.raises(SystemExit, match="no `\\[\\[source_fix\\]\\]`"):
+        scan.build(stage)
+    followups.write_text(fix.format(id="drop-same", name="twice"), encoding="utf-8")
+    decisions.write_text(pending.format(followup='followup = "drop-same"'), encoding="utf-8")
+    with pytest.raises(SystemExit, match="no `\\[\\[source_fix\\]\\]`"):
+        scan.build(stage)
 
 
 def test_the_committed_scan_is_current_and_counts_what_the_ledger_counts() -> None:
