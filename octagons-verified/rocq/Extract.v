@@ -537,143 +537,46 @@ Extract Inlined Constant FvalFloat.flt_conv => "Float_shim.f_conv".
 Extract Inlined Constant FvalFloat.flt_of_Z => "Float_shim.f_of_Z".
 Extract Inlined Constant FvalFloat.flt_trunc_to_Z => "(fun _ _ -> Float_shim.f_trunc_to_Z)".
 
+(* OCTAGONS_CORE: the 40 values of the extracted module that a Frama-C file names
+   (dropin-integration/eva_plugins/verified_octagon/verified_octagon.ml): 37 OctApi
+   operations, IvalSpec.make_or_bottom, OctCexp.oct_ctyp_kind and OctCexp.oct_cexp_typ.
+   The differential harness links octagons_diff_rocq.ml, extracted by ExtractDiff.v under
+   the same directives, which names every root of this file and adds the 108 OctApi
+   operations no Frama-C file names (148 roots): the scalar, diamond and state operations
+   of the differential probe, the extended-state operations without hash-consing hooks,
+   and the *_hc operations the adapter does not call. *)
 Extraction "octagons_core_rocq.ml"
-  OctApi.api_make_pair
+  IvalSpec.make_or_bottom
+  OctCexp.oct_ctyp_kind
+  OctCexp.oct_cexp_typ
   OctApi.api_ov_top
   OctApi.api_ov_is_top
-  OctApi.api_ov_kind
   OctApi.api_ov_singleton_int
-  OctApi.api_ov_range_int
-  OctApi.api_ov_singleton_float
-  OctApi.api_ov_is_included
-  OctApi.api_ov_join
   OctApi.api_ov_narrow
-  OctApi.api_ov_widen
-  OctApi.api_ov_neg
   OctApi.api_ov_add
   OctApi.api_ov_sub
-  OctApi.api_ov_apply
-  OctApi.api_diamond_top
-  OctApi.api_diamond_is_top
-  OctApi.api_diamond_make
-  OctApi.api_diamond_swap
-  OctApi.api_diamond_neg
-  OctApi.api_diamond_is_included
-  OctApi.api_diamond_join
-  OctApi.api_diamond_narrow
-  OctApi.api_diamond_widen
-  OctApi.api_diamond_from_intervals
-  OctApi.api_diamond_transitive
-  OctApi.api_oct_top
-  OctApi.api_oct_is_top
-  OctApi.api_oct_find
-  OctApi.api_itv_find
-  OctApi.api_rel_find
-  OctApi.api_dep_find
   OctApi.api_oct_related_diamonds
-  OctApi.api_oct_set_interval
-  OctApi.api_oct_narrow_interval
-  OctApi.api_oct_set_deps
-  OctApi.api_oct_add_diamond
-  OctApi.api_oct_add
-  OctApi.api_oct_is_included
-  OctApi.api_oct_join
-  OctApi.api_oct_narrow
-  OctApi.api_oct_widen
-  OctApi.api_oct_forget_var
-  OctApi.api_oct_kill_zone
-  OctApi.api_oct_kill_zones
-  OctApi.api_oct_eval_add
-  OctApi.api_oct_eval_sub
-  OctApi.api_oct_eval_cmp
-  OctApi.api_oct_infer_var_interval
-  OctApi.api_oct_assume_rel
-  OctApi.api_oct_assume_cmp
-  OctApi.api_oct_reduce_from_intervals
-  OctApi.api_oct_assign_const
-  OctApi.api_oct_assign_copy_offset
-  OctApi.api_oct_assign_self_shift
-  OctApi.api_oct_assign_unknown
-  OctApi.api_oct_assign_int_checked
   OctApi.api_ov_scale_int
   OctApi.api_omz_bottom
-  OctApi.api_omz_top
-  OctApi.api_omz_join
-  OctApi.api_omz_narrow
-  OctApi.api_omz_intersects
-  OctApi.api_omz_is_included
   OctApi.api_oct_ext_top
   OctApi.api_oct_ext_empty
-  OctApi.api_oct_ext_is_included
-  OctApi.api_oct_ext_join
-  OctApi.api_oct_ext_widen
-  OctApi.api_oct_ext_narrow
-  OctApi.api_oct_ext_remove_var
-  OctApi.api_oct_ext_register_var
-  OctApi.api_oct_ext_set_interval
-  OctApi.api_oct_ext_add_rel
-  OctApi.api_oct_ext_kill_mzone
-  OctApi.api_oct_ext_kill_varinfos
-  OctApi.api_oct_rewrite_exp
-  OctApi.api_oct_rewrite_binop
   OctApi.api_oct_make_octagons
   OctApi.api_oct_eval_cexp
-  OctApi.api_oct_assign_cexp
-  OctApi.api_oct_finalize_recursive
-  OctApi.api_oct_hc_default
   OctApi.api_mk_oct_hc_hooks
   OctApi.api_ov_eqb
   OctApi.api_diamond_eqb
   OctApi.api_bit_ranges_eqb
-  OctApi.api_omz_eqb_fast
-  OctApi.api_vdep_eqb_fast
   OctApi.api_oct_entries
-  OctApi.api_itv_entries
-  OctApi.api_ps_empty
-  OctApi.api_ps_add_hc
   OctApi.api_ps_of_list_hc
   OctApi.api_ps_elements
   OctApi.api_omz_of_list_hc
-  OctApi.api_omz_of_list
-  OctApi.api_omz_join_hc
-  OctApi.api_omz_narrow_hc
-  OctApi.api_omz_intersects_hc
-  OctApi.api_omz_is_included_hc
-  OctApi.api_oct_set_interval_hc
-  OctApi.api_oct_narrow_interval_hc
-  OctApi.api_oct_set_deps_hc
-  OctApi.api_oct_add_diamond_hc
-  OctApi.api_oct_add_hc
-  OctApi.api_oct_is_included_hc
-  OctApi.api_oct_join_hc
-  OctApi.api_oct_narrow_hc
-  OctApi.api_oct_widen_hc
-  OctApi.api_oct_forget_var_hc
-  OctApi.api_oct_kill_zone_hc
-  OctApi.api_oct_kill_zones_hc
-  OctApi.api_oct_assume_rel_hc
-  OctApi.api_oct_assume_cmp_hc
-  OctApi.api_oct_reduce_from_intervals_hc
-  OctApi.api_oct_assign_const_hc
-  OctApi.api_oct_assign_copy_offset_hc
-  OctApi.api_oct_assign_self_shift_hc
-  OctApi.api_oct_assign_unknown_hc
-  OctApi.api_oct_assign_int_checked_hc
   OctApi.api_oct_ext_is_included_hc
-  OctApi.api_oct_ext_join_hc
-  OctApi.api_oct_ext_widen_hc
-  OctApi.api_oct_ext_narrow_hc
-  OctApi.api_oct_ext_remove_var_hc
-  OctApi.api_oct_ext_register_var_hc
   OctApi.api_oct_ext_set_interval_hc
   OctApi.api_oct_ext_add_rel_hc
   OctApi.api_oct_ext_kill_mzone_hc
   OctApi.api_oct_ext_kill_varinfos_hc
   OctApi.api_oct_assign_cexp_hc
   OctApi.api_oct_finalize_recursive_hc
-  OctApi.api_oct_ext_relate_bases_hc
-  OctApi.api_oct_ext_filter_bases_hc
-  OctApi.api_oct_ext_reuse_hc
   OctApi.api_vdeps_list_find
   OctApi.api_ov_top_int
   OctApi.api_ov_zero_int
