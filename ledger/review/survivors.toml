@@ -1,0 +1,1027 @@
+# Readings of the survivors that a mutation run left without an explanation (alignment plan, Phase 5,
+# step 2), one [[survivor]] per mutant, read from the stage's sources by a reviewer of that stage.
+#
+# The survivors read are those `mutate.py --check --strict` fails on: the union of survivors_unexplained,
+# soundness_breaking_survivors_without_an_explanation, other_survivors_without_an_explanation and
+# argument_survivors_not_compared of the stage's committed report. tools/specreview/gate.py counts them,
+# and its --check (run by tools/specreview/tests/test_gate.py) ties each reading to its report.
+#
+# verdict:
+#   equivalent                the mutated definition returns what the original returns, on every input
+#   equivalent_on_the_domain  the same on every input the statements admit (their premises, wf); `input`
+#                             gives one outside where they differ
+#   precision_only            every result of the exported operations stays sound (the stage's statements
+#                             about concrete values are proved for the mutant, or the reason shows it) and
+#                             differs from the original's in precision only; `input` gives one where it does
+#   upstream_model            the definition models upstream code for negative witnesses only
+#   spec_gap                  on an admitted input the mutant returns what the original does not allow and
+#                             nothing proved rejects it; `followup` names its entry in followups.toml
+#   undecided                 the reviewer could not decide; counted as open
+# The first four explain a survivor; spec_gap and undecided leave it open on the exit gate.
+
+# Review of the 17 survivors of ledger/review/mutation/ival-verified.json that no comparison grid
+# explains (alignment plan Phase 5, step 2). Read from ival-verified/rocq/*.v and Extract.v.
+# Intervals are written [lo,hi] for mk_itv (Some lo) (Some hi) 0 1, [lo,+inf) for mk_itv (Some lo) None 0 1,
+# (-inf,hi] for mk_itv None (Some hi) 0 1 and top for mk_itv None None 0 1 (IvalSpec.v:360-364).
+# Every survivor built with its proofs unchanged, so each *_sound statement of Extract.v holds for it.
+#
+# Facts used by several entries (all on wf operands, which every statement requires):
+# - narrow t c with t.(modu) = c.(modu) = 1: euclid_ext 1 1 = (1,(0,1)), m = 1, r = 0, and
+#   round_up_to_r a 0 1 = a, round_down_to_r b 0 1 = b (IvalSpec.v:183-187), so narrow keeps the bounds
+#   (IvalLattice.v:201-213).
+# - Every result of bitwise_and_quad and bitwise_xor_quad is inject_range _ _ or top: rem 0, modu 1.
+#   join of such intervals (IvalLattice.v:89-94) has m = gcd (gcd 1 1) 0 = 1, rem 0, and bounds
+#   min_min/max_max, monotone in the bounds of its arguments. eval_quads (IvalBitwise.v:668-680) decides
+#   Bottom from n1, p1, n2, p2 only, which do not depend on the quad function.
+# - refine_with_mod base r p (IvalBitwise.v:433-441) builds cong = make None None r p independently of
+#   base. On wf operands narrow base cong is a Value: wf_nonempty (IvalSpec.v:189) gives concrete operands,
+#   the operation's soundness proof puts their result in base and in cong, and narrow_sound
+#   (IvalLattice.v:283-286) then gives a Value. Its bounds are round_up_to_r/round_down_to_r of the base
+#   bounds (monotone) and its congruence does not read the base bounds. So a base with the same
+#   congruence and wider bounds gives a result that contains the original's.
+# - bitwise_signed_not = add_singleton_int (-1) (neg t) (IvalArith.v:7-12, 192-197) maps bounds
+#   monotonically and computes rem/modu from rem/modu only; bitwise_or (IvalBitwise.v:976-977) is
+#   bitwise_signed_not (bitwise_and (bitwise_signed_not t1) (bitwise_signed_not t2)).
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBitwise.opt_min_upper
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "0683bc1529b0"
+definition = "IvalBitwise.opt_min_upper"
+verdict = "precision_only"
+reason = """
+opt_min_upper (IvalBitwise.v:469-474) is used only at IvalBitwise.v:482, as the upper bound of
+inject_range (Some 0) _ in the branch of bitwise_and_quad where both operands have a lower bound >= 0.
+The mutant returns u2 = t2.(max). Case by case: (Some a, Some b) gives b >= Z.min a b; (Some a, None)
+gives None (no upper bound) where the original gives Some a; (None, Some b) and (None, None) are
+unchanged. So that quad result keeps lower bound 0, rem 0, modu 1 and gets an upper bound at least as
+large: it contains the original's. By the facts in the header (eval_quads, join, refine_with_mod are
+monotone in the bounds of a modu-1 base on wf operands, bitwise_signed_not is monotone) the mutated
+bitwise_and and bitwise_or contain the original results on every wf input. bitwise_and_quad_sound
+(IvalBitwise.v:581-594) still holds because Z.land x y <= y for nonnegative x, y
+(land_nonneg_le_r). The mutant only loses precision.
+"""
+input = """
+bitwise_and [0,3] [0,7]. Neither operand is a singleton (IvalBitwise.v:846), so the None, None arm
+(864-868) runs. eval_quads: n1 = narrow [0,3] (-inf,-1] = Bottom (first common 0 > last common -1),
+p1 = [0,3], n2 = Bottom, p2 = [0,7]; only quad_app p1 p2 is a Value. bitwise_and_quad [0,3] [0,7]
+takes line 482: original inject_range (Some 0) (opt_min_upper (Some 3) (Some 7)) = [0,3];
+mutant inject_range (Some 0) (Some 7) = [0,7]. refine_with_mod with p = Z.min (pow2_factor 1)
+(pow2_factor 1) = 1 and r = 0 keeps the bounds.
+Original bitwise_and = [0,3]; mutant = [0,7]. Lost: 4..7, which no Z.land x y with 0 <= x <= 3 reaches.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "90b0eccb38ff"
+definition = "IvalBitwise.opt_min_upper"
+verdict = "precision_only"
+reason = """
+Same use as 0683bc1529b0 (only at IvalBitwise.v:482). The mutant returns u1 = t1.(max):
+(Some a, Some b) gives a >= Z.min a b; (None, Some b) gives None where the original gives Some b;
+the other two cases are unchanged. The quad result keeps lower bound 0, rem 0, modu 1 and gets an
+upper bound at least as large, so by the header facts bitwise_and and bitwise_or contain the original
+results on every wf input. bitwise_and_quad_sound (IvalBitwise.v:581-594) still holds because
+Z.land x y <= x for nonnegative x, y (land_nonneg_le_l). The mutant only loses precision.
+"""
+input = """
+bitwise_and [0,7] [0,3]. As in 0683bc1529b0 with the operands swapped: only quad_app p1 p2 is a
+Value, line 482: original inject_range (Some 0) (Some (Z.min 7 3)) = [0,3]; mutant
+inject_range (Some 0) (Some 7) = [0,7]; refine_with_mod with p = 1 keeps the bounds.
+Original bitwise_and = [0,3]; mutant = [0,7].
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "48fb56a39cea"
+definition = "IvalBitwise.opt_min_upper"
+verdict = "precision_only"
+reason = """
+Same use as 0683bc1529b0 (only at IvalBitwise.v:482). The mutant changes only the (Some a, Some b)
+case of IvalBitwise.v:471 to Some (Z.succ (Z.min a b)), an upper bound one larger; the other cases are
+unchanged. The quad result keeps lower bound 0, rem 0, modu 1 with a larger upper bound, so by the
+header facts bitwise_and and bitwise_or contain the original results on every wf input, and
+bitwise_and_quad_sound still holds (Z.land x y <= Z.min x y < Z.min a b + 1). Only precision is lost.
+"""
+input = """
+bitwise_and [0,7] [0,3]: only quad_app p1 p2 is a Value, line 482: original
+inject_range (Some 0) (Some (Z.min 7 3)) = [0,3]; mutant inject_range (Some 0) (Some 4) = [0,4];
+refine_with_mod with p = 1 keeps the bounds. Original bitwise_and = [0,3]; mutant = [0,4].
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "c1fec53bd524"
+definition = "IvalBitwise.opt_min_upper"
+verdict = "precision_only"
+reason = """
+Same use as 0683bc1529b0 (only at IvalBitwise.v:482). The mutant changes only the (Some a, Some b)
+case of IvalBitwise.v:471 to Some (Z.max a b) >= Z.min a b; the other cases are unchanged. The quad
+result keeps lower bound 0, rem 0, modu 1 with an upper bound at least as large, so by the header facts
+bitwise_and and bitwise_or contain the original results on every wf input, and bitwise_and_quad_sound
+still holds (Z.land x y <= x <= Z.max a b). Only precision is lost.
+"""
+input = """
+bitwise_and [0,7] [0,3]: only quad_app p1 p2 is a Value, line 482: original
+inject_range (Some 0) (Some (Z.min 7 3)) = [0,3]; mutant inject_range (Some 0) (Some (Z.max 7 3)) =
+[0,7]; refine_with_mod with p = 1 keeps the bounds. Original bitwise_and = [0,3]; mutant = [0,7].
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBitwise.extract_bits
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "081f9821eb18"
+definition = "IvalBitwise.extract_bits"
+verdict = "precision_only"
+reason = """
+extract_bits (IvalBitwise.v:1755-1773) is exported (Extract.v:299 list) and used by no other exported
+operation. The mutated arm (line 1770) is reached only when width = stop - start + 1 > shift_cap and
+shifted has both bounds with a >= 0; it returns inject_range (Some 0) (Some (Z.succ b)) instead of
+inject_range (Some 0) (Some b): same congruence (rem 0, modu 1), an upper bound one larger, so it
+contains the original's result. All other arms are unchanged. extract_bits_sound
+(IvalBitwise.v:1795-1829) still holds because the value is <= Z.shiftr x start <= b < b + 1.
+Only precision is lost.
+"""
+input = """
+extract_bits 0 1024 [0,5]. start = 0 and stop = 1024 pass the test at line 1756; width = 1025.
+shift_right [0,5] (inject_singleton 0): narrow [0,0] [0,+inf) = [0,0], ymin = ymax = 0 <= 1024, so
+shifted = shift_right_exact [0,5] 0 = [0,5] (f = 1, 1 mod 1 = 0, m' = 1, r' = 0; IvalBitwise.v:1474-1483).
+Z.leb 1025 1024 = false; min Some 0 >= 0, so line 1770:
+original inject_range (Some 0) (Some 5) = [0,5]; mutant inject_range (Some 0) (Some 6) = [0,6].
+Concrete results are (x >> 0) mod 2^1025 = x for x in [0,5]; 6 is lost precision.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "7c4c8c3de49c"
+definition = "IvalBitwise.extract_bits"
+verdict = "precision_only"
+reason = """
+Mutated arm IvalBitwise.v:1771 (width > shift_cap, shifted has both bounds, lower bound < 0):
+inject_range (Some 0) None becomes inject_range (Some (Z.pred 0)) None = [-1,+inf), which contains
+[0,+inf) with the same congruence. Other arms are unchanged; extract_bits is used by no other exported
+operation. extract_bits_sound (IvalBitwise.v:1795-1829) still holds since Z.modulo by 2^w > 0 is >= 0.
+Only precision is lost.
+"""
+input = """
+extract_bits 0 1024 [-3,5]. width = 1025; shifted = shift_right_exact [-3,5] 0 = [-3,5] (as in
+081f9821eb18). Z.leb 1025 1024 = false; min Some (-3) < 0, so line 1771:
+original inject_range (Some 0) None = [0,+inf); mutant inject_range (Some (-1)) None = [-1,+inf).
+Every concrete result (x >> 0) mod 2^1025 is >= 0; -1 is lost precision.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "a285d2cbb603"
+definition = "IvalBitwise.extract_bits"
+verdict = "precision_only"
+reason = """
+Mutated arm IvalBitwise.v:1772 (width > shift_cap, shifted has an unbounded side):
+inject_range (Some 0) None becomes inject_range (Some (Z.pred 0)) None = [-1,+inf), which contains
+[0,+inf) with the same congruence. Other arms are unchanged; extract_bits is used by no other exported
+operation, and extract_bits_sound still holds. Only precision is lost.
+"""
+input = """
+extract_bits 0 1024 top. width = 1025; shift_right top (inject_singleton 0) gives
+shift_right_exact top 0 = top (both bounds None, m' = 1, r' = 0). Z.leb 1025 1024 = false; min None,
+so line 1772: original inject_range (Some 0) None = [0,+inf); mutant [-1,+inf).
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBackward.forward_le and IvalBackward.forward_lt
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "0c7f70d7e56a"
+definition = "IvalBackward.forward_le"
+verdict = "precision_only"
+reason = """
+forward_le (IvalBackward.v:14-28) is used only by forward_comp (IvalBackward.v:62-70), for Le and for
+Ge with the operands swapped; forward_comp is exported and used by no other definition. The mutant
+replaces if Z.gtb mn1 mx2 then False else Unknown at line 25 (the arm where t1.(max) or t2.(min) is
+None) by Unknown: it answers Unknown where the original answers False, and is unchanged elsewhere.
+Unknown is above False in the stage's order. forward_comp_sound (IvalBackward.v:127-131) and the
+bridge statements compcert_int_forward_cmp_sound / compcert_int_forward_cmpu_sound
+(IvalCompCertBridge.v:853-871) constrain only the answers True and False, so the mutant stays sound
+and only loses precision.
+"""
+input = """
+forward_comp Le [5,+inf) (-inf,2]. forward_le: t1.(max) = None, so the arm at lines 23-27:
+mn1 = 5, mx2 = 2, Z.gtb 5 2 = true. Original False (exact: every x >= 5, y <= 2 has x > y);
+mutant Unknown.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "8111af4c177b"
+definition = "IvalBackward.forward_le"
+verdict = "precision_only"
+reason = """
+As 0c7f70d7e56a, at the other site: line 20, the arm where t1.(max) and t2.(min) are both bounded and
+mx1 > mn2. The mutant answers Unknown where the original answers False, unchanged elsewhere; Unknown is
+above False and forward_comp_sound (IvalBackward.v:127-131) and the bridge statements constrain only
+True and False. Only precision is lost.
+"""
+input = """
+forward_comp Le [5,6] [1,2]. forward_le: mx1 = 6, mn2 = 1, Z.leb 6 1 = false; line 20: mn1 = 5,
+mx2 = 2, Z.gtb 5 2 = true. Original False; mutant Unknown.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "5d054cacdd90"
+definition = "IvalBackward.forward_lt"
+verdict = "precision_only"
+reason = """
+forward_lt (IvalBackward.v:30-44) is used only by forward_comp (IvalBackward.v:62-70), for Lt and for
+Gt with the operands swapped. The mutant replaces if Z.geb mn1 mx2 then False else Unknown at line 41
+(the arm where t1.(max) or t2.(min) is None) by Unknown: Unknown where the original answers False,
+unchanged elsewhere. Unknown is above False; forward_comp_sound (IvalBackward.v:127-131) and the bridge
+statements (IvalCompCertBridge.v:853-871) constrain only True and False. Only precision is lost.
+"""
+input = """
+forward_comp Lt [5,+inf) (-inf,5]. forward_lt: t1.(max) = None, so lines 39-43: mn1 = 5, mx2 = 5,
+Z.geb 5 5 = true. Original False (no x >= 5 is < any y <= 5); mutant Unknown.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "775880332767"
+definition = "IvalBackward.forward_lt"
+verdict = "precision_only"
+reason = """
+As 5d054cacdd90, at the other site: line 36, the arm where t1.(max) and t2.(min) are both bounded and
+mx1 >= mn2. Unknown where the original answers False, unchanged elsewhere; Unknown is above False and
+the statements constrain only True and False. Only precision is lost.
+"""
+input = """
+forward_comp Lt [5,6] [1,2]. forward_lt: mx1 = 6, mn2 = 1, Z.ltb 6 1 = false; line 36: mn1 = 5,
+mx2 = 2, Z.geb 5 2 = true. Original False; mutant Unknown.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBitwise.shift_cap
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "3f6b21e457e0"
+definition = "IvalBitwise.shift_cap"
+verdict = "precision_only"
+reason = """
+Read as precision_only, not spec_gap: the soundness statements of the three operations that read the
+cap (shift_left_sound, shift_right_sound, extract_bits_sound) are about concrete values and are proved
+for the mutant, so it stays sound; it changes precision only, here in the other direction (it gains
+some). The cap is a cost and precision parameter that the statements leave free (SPEC_DIGEST.md C106).
+shift_cap (IvalBitwise.v:17) is read by shift_left (lines 1305, 1324), shift_right (1492-1494, 1501)
+and extract_bits (1765, and through shift_right at 1760). The mutant raises it from 1024 to 1025.
+Results change only at a count or width of 1025 and, in shift_right, in the bounds Z.shiftr _ shift_cap
+for counts >= 1026. At each such site the mutated result is contained in the original's:
+- shift_left, ymin = 1025: the original's sign-only interval (lines 1306-1317, modu 1) becomes
+  scale 2^1025 lhs (ymax = 1025) or mul lhs [2^1025, _] (IvalArith.v:554-567), whose bounds have the
+  sign the sign-only arm states. ymin <= 1024, ymax = 1025: mul by [2^ymin,2^1025] instead of
+  [2^ymin,+inf), same congruence (rem 0, modu 2^ymin) and corner products inside the original's.
+- shift_right, ymin = 1025: shift_right_exact or Z.shiftr by ymin instead of Z.shiftr by 1024;
+  ymin >= 1026: Z.shiftr by 1025 instead of 1024, a lower bound >= and an upper bound <= the original's;
+  ymax = 1025: the arm at line 1502-1504 instead of 1506-1508, again inside.
+- extract_bits, width = 1025: cast 1025 false shifted, inside [0, 2^1025 - 1] and inside [0,b] when the
+  lower bound is >= 0, instead of [0,b] or [0,+inf).
+So the mutant never loses precision; it gains some, and it stays sound: shift_left_sound,
+shift_right_sound, extract_bits_sound and their wf statements build unchanged (they use only
+0 <= shift_cap, e.g. unfold shift_cap; lia at IvalBitwise.v:1647, 1726). It is a spec gap by the
+letter of the rule, not a soundness defect: on an admitted input the mutated result misses integers the
+original's result keeps, and no statement fixes the cap. SPEC_DIGEST.md C106 records that the cap is
+the stage's own choice (upstream falls back to signs on Z.Overflow above pow_exponent_limit).
+"""
+input = """
+shift_left (inject_singleton 1) (inject_singleton 1025). narrow [1025,1025] [0,+inf) = [1025,1025]
+(rem 0, modu 1); lhs is not the zero singleton; ymin = 1025.
+Original: Z.gtb 1025 1024 = true, lhs.(min) = Some 1 >= 0 (line 1308): Value [0,+inf).
+Mutant: Z.gtb 1025 1025 = false, fmin = 2^1025, ymax = 1025 = ymin (line 1322):
+Value (scale (2^1025) [1,1]) = Value (mk_itv (Some (2^1025)) (Some (2^1025)) 0 (2^1025)).
+The concrete result Z.shiftl 1 1025 = 2^1025 is in both; the mutant misses 0, 1, ... which the
+original keeps. The other operations move the same way:
+shift_right [2^1030,2^1030] (inject_singleton 1025): original [0, Z.shiftr 2^1030 1024] = [0,64];
+mutant shift_right_exact _ 1025 = [32,32] (1 mod 2^1025 <> 0, so inject_range).
+extract_bits 0 1024 [-3,5]: original [0,+inf) (line 1771); mutant cast 1025 false [-3,5] =
+best_effort [0, 2^1025 - 1] (high blocks -1 and 0 differ, m = gcd 2^1025 1 = 1).
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBitwise.bitwise_and_quad
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "909737e758aa"
+definition = "IvalBitwise.bitwise_and_quad"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalBitwise.v:492, inject_range (Some 0) (Some b2) in the arm of bitwise_and_quad
+where both operands are bounded, a1 < 0, a2 >= 0 and not both upper bounds are negative. The mutant
+gives inject_range (Some (Z.pred 0)) (Some b2) = [-1,b2], which contains [0,b2] with the same
+congruence (rem 0, modu 1). bitwise_and_quad is used only through eval_quads by bitwise_and
+(IvalBitwise.v:852, 860, 865) and so by bitwise_or. By the header facts both exported operations
+contain the original results on every wf input; bitwise_and_quad_sound still holds since
+0 <= Z.land x y. Only precision is lost.
+"""
+input = """
+bitwise_and [-4,-1] [0,3]. Not singletons: None, None arm. eval_quads: n1 = [-4,-1], p1 = Bottom,
+n2 = Bottom, p2 = [0,3]; only quad_app n1 p2 is a Value. bitwise_and_quad [-4,-1] [0,3]: a1 = -4,
+a2 = 0, Z.geb -4 0 = false; b1 = -1, b2 = 3, Z.ltb -1 0 && Z.ltb 3 0 = false; Z.geb a1 0 = false;
+Z.geb a2 0 = true, line 492: original [0,3]; mutant [-1,3]. refine_with_mod with p = 1, r = 0 keeps
+the bounds. Original bitwise_and = [0,3]; mutant = [-1,3]. Z.land x y with y >= 0 is >= 0, so -1 is
+lost precision.
+"""
+
+[[survivor]]
+stage = "ival-verified"
+id = "be46d5d30cd3"
+definition = "IvalBitwise.bitwise_and_quad"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalBitwise.v:522, inject_range None (Some (Z.min b1 b2)) in the arm where neither
+operand has a lower bound and both upper bounds are negative. The mutant gives Some (Z.max b1 b2) >=
+Z.min b1 b2: same congruence (rem 0, modu 1), a larger upper bound, so it contains the original's.
+Used only through eval_quads by bitwise_and and so by bitwise_or; by the header facts both contain the
+original results on every wf input. bitwise_and_quad_sound still holds since Z.land x y <= x and
+<= y for negative x, y. Only precision is lost.
+"""
+input = """
+bitwise_and (-inf,-2] (-inf,-5]. Not singletons: None, None arm. eval_quads: n1 = (-inf,-2],
+p1 = Bottom (first common 0 > last common -2), n2 = (-inf,-5], p2 = Bottom; only quad_app n1 n2 is a
+Value. bitwise_and_quad (-inf,-2] (-inf,-5]: both mins None, line 519 arm; b1 = -2, b2 = -5 both
+< 0, line 522: original inject_range None (Some (-5)) = (-inf,-5]; mutant (-inf,-2]. refine_with_mod
+with p = 1 keeps the bounds. Original bitwise_and = (-inf,-5]; mutant = (-inf,-2]. Z.land x y <= y <= -5,
+so -4..-2 are lost precision.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBitwise.shift_left
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "97b2c219cf72"
+definition = "IvalBitwise.shift_left"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalBitwise.v:1315, the arm of shift_left where the least admitted count ymin
+exceeds shift_cap, lhs.(min) = None and lhs.(max) = Some b: if Z.leb b 0 then
+Value (inject_range None (Some 0)) else Value top becomes Value top, which contains (-inf,0]. Other
+arms are unchanged; shift_left is exported and used by no other exported operation.
+shift_left_sound (IvalBitwise.v:1402-1405: exists r, shift_left lhs rhs = Value r with Z.shiftl x y
+in r) and shift_left_wf (IvalBitwise.v:1368) hold for top. Only precision is lost.
+"""
+input = """
+shift_left (-inf,-1] (inject_singleton 1025). narrow [1025,1025] [0,+inf) = [1025,1025]; lhs is not a
+singleton; ymin = 1025, Z.gtb 1025 1024 = true; lhs.(min) = None, lhs.(max) = Some (-1) (line 1314),
+Z.leb (-1) 0 = true. Original Value (-inf,0]; mutant Value top. Every x <= -1 shifted left by 1025 is
+<= 0; 1 is lost precision.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalLattice.euclid_ext_aux
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "b9500b79d002"
+definition = "IvalLattice.euclid_ext_aux"
+verdict = "equivalent"
+reason = """
+Judged on the exported operations: the helper's own value differs, every exported operation's does not.
+The mutant changes the base case (IvalLattice.v:20) from (a, (1, 0)) to (a, (1, 1)), so euclid_ext
+returns other Bezout coefficients, e.g. euclid_ext 2 3 = (1,(-1,1)) originally and (1,(2,-1)) mutated,
+euclid_ext 1 1 = (1,(0,1)) and (1,(1,0)). g is unchanged (it is the a of the base case). euclid_ext is
+not extracted by name (Extract.v:299 list) and its only use is narrow (IvalLattice.v:201-213), which
+discards v and uses u only in x0 = r1 + u * (diff / g) * m1 and then r = x0 mod (Z.lcm m1 m2); mn, mx
+and the result depend on x0 only through r. For every input (wf or not), with m1 = t1.(modu) and
+m2 = t2.(modu):
+- m2 <= 0: euclid_ext returns at once (a, (1, _)), so u = 1 in both.
+- m2 > 0, m1 = 0: x0 = r1 + k1 * 0 = r1 in both.
+- m2 > 0, m1 <> 0: every recursive call has b >= 0 (r = a mod b with b > 0), so the base case has
+  b = 0 and 1 * a + v0 * 0 = a holds for v0 = 0 and v0 = 1; the step (g,(v, u - q * v)) keeps
+  u * a + v * b = g (a = b * q + r). So u and u' are both Bezout coefficients of m1, m2 for the same
+  g = gcd m1 m2 > 0: (u - u') * (m1 / g) = (v' - v) * (m2 / g) with m1 / g, m2 / g coprime, so m2 / g
+  divides u - u', and x0 - x0' = (u - u') * (diff / g) * m1 is a multiple of m1 * m2 / g = +/- Z.lcm m1 m2
+  (diff / g is exact: the branch requires diff mod g = 0). Hence r is the same.
+So narrow returns the same value on every input, and so do backward_comp_left, bitwise_and, bitwise_or,
+bitwise_xor, extract_bits, forward_comp, intersects, shift_left, shift_right and every other exported
+operation that reaches euclid_ext through narrow. euclid_ext_aux_spec (IvalLattice.v:46-75) holds for the
+mutant because its premise 0 <= b forces b = 0 in the base case.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# IvalBitwise.bitwise_xor_quad
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "ival-verified"
+id = "e88b418913cb"
+definition = "IvalBitwise.bitwise_xor_quad"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalBitwise.v:1021, the lower bound Some (- m - 1) of the arm where both operands
+are bounded, b1 < 0 and a2 >= 0 (m = bit_mask (Z.max (- a1 - 1) b2)). The mutant gives
+Some (Z.pred (- m - 1)), one lower: same congruence (rem 0, modu 1), contains [- m - 1, -1].
+bitwise_xor_quad is used only through eval_quads by bitwise_xor (IvalBitwise.v:1168, 1176, 1181); by
+the header facts bitwise_xor contains the original result on every wf input, and bitwise_xor_quad_sound
+(IvalBitwise.v:1070) still holds for the wider bound. Only precision is lost.
+"""
+input = """
+bitwise_xor [-4,-1] [0,3]. Not singletons: None, None arm (IvalBitwise.v:1180-1184). eval_quads:
+n1 = [-4,-1], p1 = Bottom, n2 = Bottom, p2 = [0,3]; only quad_app n1 p2 is a Value.
+bitwise_xor_quad [-4,-1] [0,3]: a1 = -4, b1 = -1, a2 = 0, b2 = 3; Z.geb -4 0 = false;
+Z.ltb -1 0 && Z.ltb 3 0 = false; Z.geb -4 0 = false; Z.ltb -1 0 && Z.geb 0 0 = true, line 1020-1021:
+m = bit_mask (Z.max 3 3) = 2^(Z.log2 3 + 1) - 1 = 3. Original inject_range (Some (-4)) (Some (-1)) =
+[-4,-1]; mutant [-5,-1]. refine_with_mod with p = 1, r = 0 keeps the bounds.
+Original bitwise_xor = [-4,-1]; mutant = [-5,-1]. Z.lxor x y for -4 <= x <= -1 and 0 <= y <= 3 changes
+only the two low bits of x, so it stays in [-4,-1]; -5 is lost precision.
+"""
+
+# ---------------------------------------------------------------------------------------------------
+# Follow-ups for the new spec gaps
+# ---------------------------------------------------------------------------------------------------
+
+# Review of the 24 survivors of ledger/review/mutation/hptmap-verified.json (alignment plan Phase 5, step 2).
+# Read from hptmap-verified/rocq/*.v, Extract.v, SPEC_DIGEST.md and ledger/review/hptmap-verified.json.
+# Trees are written with their constructors; keys are indexed on encode_key k (2k for k >= 0,
+# HptKeyBits.v:16-17), so encode_key 0 = 0, 1 = 2, 2 = 4, 3 = 6, 4 = 8, 8 = 16, 12 = 24.
+
+# ---------------------------------------------------------------------------------------------------
+# HptSet.ps_is_empty
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "e322fd77c31a"
+definition = "HptSet.ps_is_empty"
+verdict = "spec_gap"
+reason = """
+ps_is_empty s is pt_is_empty s (HptSet.v:16); the mutant returns true for every set. No statement
+names ps_is_empty: the statements of HptSet.v (lines 105-391) are about ps_mem, wf_pset and the
+union, inter, diff, subset, intersects, equal and elements operations, and pt_is_empty_iff
+(HptTreeOps.v:345-347) is about pt_is_empty, which the mutant leaves unchanged (SPEC_DIGEST C70,
+review finding F5). ps_is_empty is extracted (Extract.v:347) and is the is_empty of the set adapter
+(diff/hc_hptmap.ml:203).
+"""
+input = """
+s = ps_singleton 0 = Leaf 0 tt (HptSet.v:18, HptTree.v:75-76), well formed by wf_ps_singleton.
+Original: ps_is_empty s = pt_is_empty (Leaf 0 tt) = false (HptTree.v:66-68, arm `_ => false`).
+Mutant: true. A set with one member is reported empty.
+"""
+followup = "hptmap-ps-is-empty-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "1a3e279cc190"
+definition = "HptSet.ps_is_empty"
+verdict = "spec_gap"
+reason = """
+ps_is_empty s is pt_is_empty s (HptSet.v:16); the mutant returns false for every set. No statement
+names ps_is_empty (SPEC_DIGEST C70, review finding F5); pt_is_empty_iff (HptTreeOps.v:345-347) is
+about pt_is_empty, unchanged. Extracted (Extract.v:347), the is_empty of the set adapter
+(diff/hc_hptmap.ml:203).
+"""
+input = """
+s = ps_empty = Empty (HptSet.v:15, HptTree.v:63), well formed by wf_ps_empty.
+Original: pt_is_empty Empty = true (HptTree.v:67). Mutant: false. The empty set is reported non-empty.
+"""
+followup = "hptmap-ps-is-empty-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptSet.ps_is_singleton
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "1981f63bd9d5"
+definition = "HptSet.ps_is_singleton"
+verdict = "spec_gap"
+reason = """
+ps_is_singleton returns the key of pt_is_singleton s (HptSet.v:20-24). The operator `bound` rewrites
+the returned `Some k` of line 22 into `Some (Z.succ k)` (a rewrite of the pattern would not build).
+No statement names ps_is_singleton (SPEC_DIGEST C70, review finding F5); pt_is_singleton_iff
+(HptTreeOps.v:360-362) is about pt_is_singleton, unchanged. Extracted (Extract.v:350), the
+is_singleton of the set adapter (diff/hc_hptmap.ml:205); the differential harness compares it with
+upstream (diff/diff_harness.ml:443), but that run is not a statement of the stage.
+"""
+input = """
+s = ps_singleton 5 = Leaf 5 tt, well formed by wf_ps_singleton. pt_is_singleton (Leaf 5 tt) =
+Some (5, tt) (HptTree.v:80). Original: Some 5. Mutant: Some (Z.succ 5) = Some 6, a key that is not
+in s (ps_mem 6 s = Z.eqb 6 5 = false by ps_mem_singleton).
+"""
+followup = "hptmap-ps-is-singleton-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "e581d05c8845"
+definition = "HptSet.ps_is_singleton"
+verdict = "spec_gap"
+reason = """
+Same site as 1981f63bd9d5: the returned `Some k` of HptSet.v:22 becomes `Some (Z.pred k)`. No
+statement names ps_is_singleton (SPEC_DIGEST C70, review finding F5); pt_is_singleton_iff
+(HptTreeOps.v:360-362) is about pt_is_singleton, unchanged. Extracted (Extract.v:350).
+"""
+input = """
+s = ps_singleton 5 = Leaf 5 tt, well formed. pt_is_singleton (Leaf 5 tt) = Some (5, tt)
+(HptTree.v:80). Original: Some 5. Mutant: Some (Z.pred 5) = Some 4, not a member of s.
+"""
+followup = "hptmap-ps-is-singleton-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptSet.ps_min_elt
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "c2172ff68763"
+definition = "HptSet.ps_min_elt"
+verdict = "spec_gap"
+reason = """
+ps_min_elt returns the key of pt_min_binding s (HptSet.v:67-71); the mutant returns `Some (Z.succ k)`
+on line 69. No statement names ps_min_elt (SPEC_DIGEST C70, C119, review finding F5);
+pt_min_binding_spec (HptTreeOps.v:480-487) is about pt_min_binding, unchanged. Extracted
+(Extract.v:367), the min_elt of the set adapter (diff/hc_hptmap.ml:217).
+"""
+input = """
+s = ps_singleton 5 = Leaf 5 tt, well formed. pt_min_binding (Leaf 5 tt) = Some (5, tt)
+(HptTreeOps.v:290). Original: Some 5. Mutant: Some 6, not a member of s.
+Also s = ps_add 0 (ps_singleton 1): pt_add_aux id 0 0 tt (Leaf 1 tt) = join_ne_hc id 0 (Leaf 0 tt)
+2 (Leaf 1 tt) = Branch 0 1 (Leaf 0 tt) (Leaf 1 tt) (HptTree.v:617-619, 442-448: branch_bit 0 2 = 1,
+mask_prefix 0 1 = 0, Z.testbit 0 1 = false). pt_min_binding goes left (HptTreeOps.v:291) to
+Some (0, tt). Original: Some 0. Mutant: Some 1, a member but not the least one.
+"""
+followup = "hptmap-ps-min-elt-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "c18389c69316"
+definition = "HptSet.ps_min_elt"
+verdict = "spec_gap"
+reason = """
+Same site as c2172ff68763: the returned `Some k` of HptSet.v:69 becomes `Some (Z.pred k)`. No
+statement names ps_min_elt (SPEC_DIGEST C70, review finding F5); pt_min_binding_spec
+(HptTreeOps.v:480-487) is about pt_min_binding, unchanged. Extracted (Extract.v:367).
+"""
+input = """
+s = ps_singleton 5 = Leaf 5 tt, well formed. pt_min_binding (Leaf 5 tt) = Some (5, tt)
+(HptTreeOps.v:290). Original: Some 5. Mutant: Some 4, not a member of s.
+"""
+followup = "hptmap-ps-min-elt-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptSet.ps_max_elt
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "01a82040e449"
+definition = "HptSet.ps_max_elt"
+verdict = "spec_gap"
+reason = """
+ps_max_elt returns the key of pt_max_binding s (HptSet.v:73-77); the mutant returns `Some (Z.succ k)`
+on line 75. No statement names ps_max_elt (SPEC_DIGEST C70, C119, review finding F5);
+pt_max_binding_spec (HptTreeOps.v:515-522) is about pt_max_binding, unchanged. Extracted
+(Extract.v:368), the max_elt of the set adapter (diff/hc_hptmap.ml:218).
+"""
+input = """
+s = ps_singleton 5 = Leaf 5 tt, well formed. pt_max_binding (Leaf 5 tt) = Some (5, tt)
+(HptTreeOps.v:297). Original: Some 5. Mutant: Some 6, not a member of s.
+"""
+followup = "hptmap-ps-max-elt-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "7d7df4ec1b3a"
+definition = "HptSet.ps_max_elt"
+verdict = "spec_gap"
+reason = """
+Same site as 01a82040e449: the returned `Some k` of HptSet.v:75 becomes `Some (Z.pred k)`. No
+statement names ps_max_elt (SPEC_DIGEST C70, review finding F5); pt_max_binding_spec
+(HptTreeOps.v:515-522) is about pt_max_binding, unchanged. Extracted (Extract.v:368).
+"""
+input = """
+s = ps_singleton 5 = Leaf 5 tt, well formed. pt_max_binding (Leaf 5 tt) = Some (5, tt)
+(HptTreeOps.v:297). Original: Some 5. Mutant: Some 4, not a member of s.
+Also s = ps_add 0 (ps_singleton 1) = Branch 0 1 (Leaf 0 tt) (Leaf 1 tt) (computed in the entry of
+c2172ff68763): pt_max_binding goes right (HptTreeOps.v:298) to Some (1, tt). Original: Some 1.
+Mutant: Some 0, a member but not the greatest one.
+"""
+followup = "hptmap-ps-max-elt-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptSet.ps_remove_hc
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "4c6d91ea07c1"
+definition = "HptSet.ps_remove_hc"
+verdict = "spec_gap"
+reason = """
+ps_remove_hc intern k s is pt_remove_hc intern k s (HptSet.v:29); the mutant returns s unchanged.
+wf_pt_remove_hc and pt_find_remove_hc (HptTree.v:849-869) are about pt_remove_hc, unchanged;
+wf_ps_remove and ps_mem_remove (HptSet.v:136-137, 165-172) are about ps_remove, which is pt_remove
+(HptSet.v:30), not ps_remove_hc. No statement names ps_remove_hc (SPEC_DIGEST C70, review finding F5).
+Extracted (Extract.v:355), the remove of the set adapter (diff/hc_hptmap.ml:208).
+"""
+input = """
+intern = fun x => x (meets the premise `forall x, intern x = x` of pt_find_remove_hc), k = 0,
+s = ps_singleton 0 = Leaf 0 tt, well formed.
+Original: pt_remove_hc id 0 (Leaf 0 tt) = pt_remove_aux id 0 (encode_key 0 = 0) (Leaf 0 tt) = Empty,
+since Z.eqb 0 0 = true (HptTree.v:761, 770-772). Mutant: Leaf 0 tt. ps_mem 0 of the result is false
+for the original and true for the mutant: the removed key is still there.
+"""
+followup = "hptmap-ps-remove-hc-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptSet.ps_fold_rev
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "5592c326b6f7"
+definition = "HptSet.ps_fold_rev"
+verdict = "spec_gap"
+reason = """
+ps_fold_rev f s acc is pt_fold_rev (fun k _ a => f k a) s acc (HptSet.v:88-89); the mutant ignores
+f and s and returns acc. No statement names ps_fold_rev, nor pt_fold_rev (SPEC_DIGEST C45, C70, C119;
+review C45 and finding F5: pt_fold_rev appears only in definitions). Extracted (Extract.v:372), the
+fold_rev of the set adapter (diff/hc_hptmap.ml:221).
+"""
+input = """
+A = list Z, f = fun k a => k :: a, s = ps_singleton 0 = Leaf 0 tt, acc = [].
+Original: pt_fold_rev g (Leaf 0 tt) [] with g = fun k _ a => f k a is g 0 tt [] = f 0 [] = [0]
+(HptTreeOps.v:276). Mutant: [].
+"""
+followup = "hptmap-ps-fold-rev-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptTreeOps.pt_fold_rev
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "94fb73d814e4"
+definition = "HptTreeOps.pt_fold_rev"
+verdict = "spec_gap"
+reason = """
+The whole body of the Fixpoint pt_fold_rev (HptTreeOps.v:273-278) becomes acc, so the fold applies
+f to no binding. No statement names pt_fold_rev (SPEC_DIGEST C45, C119; review C45 and finding F5);
+pt_fold_to_list (HptTreeOps.v:398-400) is about pt_fold only. pt_fold_rev is extracted
+(Extract.v:314), is the fold_rev of the map adapter (diff/hc_hptmap.ml:147), and ps_fold_rev is
+defined from it (HptSet.v:89), so the mutant also empties every set fold_rev.
+"""
+input = """
+V = Z, A = list (Z * Z), f = fun k v a => (k, v) :: a, t = pt_singleton 0 10 = Leaf 0 10 (well
+formed by wf_pt_singleton), acc = [].
+Original: pt_fold_rev f (Leaf 0 10) [] = f 0 10 [] = [(0, 10)] (HptTreeOps.v:276). Mutant: [].
+"""
+followup = "hptmap-pt-fold-rev-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptCombine.pt_generic_join_hc
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "0db8d12169bf"
+definition = "HptCombine.pt_generic_join_hc"
+verdict = "spec_gap"
+reason = """
+pt_generic_join_hc is pt_merge_hc with decide applied to (Some v1) (Some v2) on shared keys and
+HEA_Traversing actions on the keys of one side (HptCombine.v:849-858); the mutant returns t1. No
+statement names pt_generic_join_hc or pt_generic_join (SPEC_DIGEST C53, C119; review C53 and finding
+F5); pt_merge_hc_spec (HptCombine.v:719-729) is about pt_merge_hc, which the mutant leaves unchanged.
+Extracted (Extract.v:326) and the generic_join of the map adapter (diff/hc_hptmap.ml:160); the hook
+table of the hptmap kernel patch (ledger/hooks.json:1510-1514) lists it as what the patch is meant to
+call for upstream generic_join.
+"""
+input = """
+V = Z, intern = fun x => x, fast_eq = fun _ _ => false, idempotent = false,
+decide = fun _ o1 o2 => match o1, o2 with Some a, Some b => Some (a + b) | Some a, None => Some a
+| None, o => o end, t1 = pt_singleton 0 10 = Leaf 0 10, t2 = pt_singleton 0 20 = Leaf 0 20 (both
+well formed). These meet the premises of pt_merge_hc_spec: intern is the identity, fast_eq is never
+true, idempotent is false.
+Original: pt_merge_hc id fast_eq false (fun k v1 v2 => decide k (Some v1) (Some v2)) ... t1 t2 is
+pt_generic_merge_hc id fs ... t1 t2 (HptCombine.v:705-709) with fs a b = if false && fast_eq a b then
+Some a else None = None; Leaf/Leaf case (HptCombine.v:48-53): Z.eqb 0 0 = true, decide_both 0 10 20 =
+decide 0 (Some 10) (Some 20) = Some 30, result intern (Leaf 0 30) = Leaf 0 30, as pt_merge_hc_spec
+states once unfolded. Mutant: Leaf 0 10. pt_find 0 of the result: Some 30 against Some 10.
+"""
+followup = "hptmap-pt-generic-join-hc-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "0de5d6bb6549"
+definition = "HptCombine.pt_generic_join_hc"
+verdict = "spec_gap"
+reason = """
+Same site as 0db8d12169bf (HptCombine.v:849-858); the mutant returns t2. No statement names
+pt_generic_join_hc (SPEC_DIGEST C53, review finding F5); pt_merge_hc_spec is about the unchanged
+pt_merge_hc. Extracted (Extract.v:326), used by diff/hc_hptmap.ml:160.
+"""
+input = """
+The input of 0db8d12169bf: intern = fun x => x, fast_eq = fun _ _ => false, idempotent = false,
+decide sums two present values and keeps a single one, t1 = Leaf 0 10, t2 = Leaf 0 20.
+Original: Leaf 0 30 (computed in the entry of 0db8d12169bf). Mutant: Leaf 0 20. pt_find 0: Some 30
+against Some 20.
+"""
+followup = "hptmap-pt-generic-join-hc-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptCombine.pt_generic_join
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "67d460b3c702"
+definition = "HptCombine.pt_generic_join"
+verdict = "spec_gap"
+reason = """
+pt_generic_join is pt_generic_join_hc (fun x => x) (HptCombine.v:860-865); the mutant returns t1. No
+statement names pt_generic_join (SPEC_DIGEST C53, C119; review C53 and finding F5). Extracted
+(Extract.v:325); the differential harness calls it (diff/diff_harness.ml:579).
+"""
+input = """
+V = Z, fast_eq = fun _ _ => false, idempotent = false, decide = fun _ o1 o2 => match o1, o2 with
+Some a, Some b => Some (a + b) | Some a, None => Some a | None, o => o end, t1 = Leaf 0 10,
+t2 = Leaf 0 20 (singletons, well formed).
+Original: pt_generic_join_hc (fun x => x) fast_eq false decide t1 t2 = Leaf 0 30 (through
+pt_merge_hc and the Leaf/Leaf case of pt_generic_merge_hc, HptCombine.v:48-53, decide 0 (Some 10)
+(Some 20) = Some 30). Mutant: Leaf 0 10. pt_find 0: Some 30 against Some 10.
+"""
+followup = "hptmap-pt-generic-join-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "dec8a6b9f451"
+definition = "HptCombine.pt_generic_join"
+verdict = "spec_gap"
+reason = """
+Same site as 67d460b3c702 (HptCombine.v:860-865); the mutant returns t2. No statement names
+pt_generic_join (SPEC_DIGEST C53, review finding F5). Extracted (Extract.v:325).
+"""
+input = """
+The input of 67d460b3c702 (t1 = Leaf 0 10, t2 = Leaf 0 20, decide summing two present values,
+fast_eq never true, idempotent = false). Original: Leaf 0 30. Mutant: Leaf 0 20. pt_find 0: Some 30
+against Some 20.
+"""
+followup = "hptmap-pt-generic-join-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# HptCombine.pt_merge
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "d230fb4cd971"
+definition = "HptCombine.pt_merge"
+verdict = "spec_gap"
+reason = """
+pt_merge is pt_merge_hc (fun x => x) (HptCombine.v:711-717); the mutant returns t1. No statement
+names pt_merge (SPEC_DIGEST C50; review C50, C113 and finding F5); pt_merge_hc_spec
+(HptCombine.v:719-729) is about pt_merge_hc, unchanged. Extracted (Extract.v:321); the differential
+harness calls it (diff/diff_harness.ml:591, 622).
+"""
+input = """
+V = Z, fast_eq = fun _ _ => false, idempotent = false, decide_both = fun _ v1 v2 => Some (v1 + v2),
+ea_left = ea_right = HEA_Neutral, t1 = pt_singleton 0 10 = Leaf 0 10, t2 = pt_singleton 0 20 =
+Leaf 0 20 (well formed; the premises of pt_merge_hc_spec hold at intern = fun x => x).
+Original: pt_merge_hc id ... t1 t2 = pt_generic_merge_hc id fs ... t1 t2 (HptCombine.v:705-709) with
+fs returning None (idempotent is false); Leaf/Leaf case (HptCombine.v:48-53): Z.eqb 0 0 = true,
+decide_both 0 10 20 = Some 30, result Leaf 0 30, which is merge_spec ... 0 (Some 10) (Some 20) =
+Some 30 of pt_merge_hc_spec. Mutant: Leaf 0 10. pt_find 0: Some 30 against Some 10.
+"""
+followup = "hptmap-pt-merge-has-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "99de302cdea8"
+definition = "HptCombine.pt_merge"
+verdict = "spec_gap"
+reason = """
+Same site as d230fb4cd971 (HptCombine.v:711-717); the mutant returns t2. No statement names pt_merge
+(SPEC_DIGEST C50, review finding F5); pt_merge_hc_spec is about the unchanged pt_merge_hc. Extracted
+(Extract.v:321).
+"""
+input = """
+The input of d230fb4cd971 (t1 = Leaf 0 10, t2 = Leaf 0 20, decide_both summing, HEA_Neutral on both
+sides, fast_eq never true, idempotent = false). Original: Leaf 0 30. Mutant: Leaf 0 20. pt_find 0:
+Some 30 against Some 20.
+"""
+followup = "hptmap-pt-merge-has-no-statement"
+
+# ---------------------------------------------------------------------------------------------------
+# NegativeWitnesses.pt_comp_prefixes
+#
+# Not an upstream model: it is extracted (Extract.v:376) as a stage operation, the hook table of the
+# hptmap kernel patch (ledger/hooks.json:1505-1509) lists it as what the patch is meant to call for
+# upstream comp_prefixes, its name does not match the upstream-model pattern
+# `upstream|buggy` of tools/ledger/ledgerlib.py:178, the differential harness records it as
+# HPT-04_verified (diff/diff_harness.ml:344-349), and the HPT-04 negative witness
+# refute_buggy_hptmap_pretty_prefix (NegativeWitnesses.v:245-249) uses only
+# pt_pretty_prefix_match_buggy. Its only statements, fixed_hptmap_prefix_match_satisfies_spec
+# (NegativeWitnesses.v:251-257) and companion_hptmap_pretty_prefix_values (NegativeWitnesses.v:259-265),
+# are about two singletons with the same key (Leaf/Leaf case, lines 225-226), as SPEC_DIGEST C71 and
+# review finding F6 say.
+#
+# Well-formed trees used below, built by audited operations (wf_pt_add, wf_pt_singleton) and expanded
+# with pt_add_aux (HptTree.v:613-626) and join_ne_hc (HptTree.v:442-448):
+#   TA = pt_add 0 10 (pt_singleton 1 20) = Branch 0 1 (Leaf 0 10) (Leaf 1 20)
+#        (branch_bit 0 2 = Z.log2 2 = 1, mask_prefix 0 1 = 0, Z.testbit 0 1 = false)
+#   TA' = pt_add 0 11 (pt_singleton 1 21) = Branch 0 1 (Leaf 0 11) (Leaf 1 21)
+#   TB = pt_add 2 30 (pt_singleton 3 40) = Branch 4 1 (Leaf 2 30) (Leaf 3 40)
+#        (branch_bit 4 6 = Z.log2 2 = 1, mask_prefix 4 1 = Z.shiftl (Z.shiftr 4 2) 2 = 4, Z.testbit 4 1 = false)
+#   TC = pt_add 0 10 (pt_singleton 4 50) = Branch 0 3 (Leaf 0 10) (Leaf 4 50)
+#        (branch_bit 0 8 = 3, mask_prefix 0 3 = 0, Z.testbit 0 3 = false)
+#   TD = pt_add 8 10 (pt_singleton 12 20) = Branch 16 3 (Leaf 8 10) (Leaf 12 20)
+#        (branch_bit 16 24 = Z.log2 8 = 3, mask_prefix 16 3 = Z.shiftl (Z.shiftr 16 4) 4 = 16,
+#         Z.testbit 16 3 = false)
+# ---------------------------------------------------------------------------------------------------
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "a80bb31a0eb2"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "spec_gap"
+reason = """
+In the Branch/Leaf case (NegativeWitnesses.v:229-230) the test `match_prefix (encode_key k2) p1 b1`
+is dropped and the mutant always returns Prefix_Leaf k2. The two statements naming pt_comp_prefixes,
+fixed_hptmap_prefix_match_satisfies_spec (NegativeWitnesses.v:251-257) and
+companion_hptmap_pretty_prefix_values (NegativeWitnesses.v:259-265), take two singletons with the same
+key, the Leaf/Leaf case of lines 225-226 (SPEC_DIGEST C71, review finding F6).
+pt_comp_prefixes is a stage operation, not an upstream model kept for a negative witness: it is
+extracted (Extract.v:376) and the report counts it among the operations; its name does not match the
+upstream-model pattern `upstream|buggy` of tools/ledger/ledgerlib.py:178; the hook table of the hptmap
+kernel patch (ledger/hooks.json:1505-1509) lists it as what the patch is meant to call for upstream
+comp_prefixes; the differential harness records it as HPT-04_verified (diff/diff_harness.ml:344-349);
+and the HPT-04 negative witness refute_buggy_hptmap_pretty_prefix (NegativeWitnesses.v:245-249) uses
+only pt_pretty_prefix_match_buggy, while the statements that name pt_comp_prefixes are the fixed and
+companion ones.
+"""
+input = """
+t1 = TA = pt_add 0 10 (pt_singleton 1 20), well formed by wf_pt_add and wf_pt_singleton:
+pt_add_aux id 0 (encode_key 0 = 0) 10 (Leaf 1 20) with Z.eqb 0 1 = false is join_ne_hc id 0
+(Leaf 0 10) (encode_key 1 = 2) (Leaf 1 20) (HptTree.v:617-619); branch_bit 0 2 = Z.log2 (Z.lxor 0 2) =
+1, mask_prefix 0 1 = 0, Z.testbit 0 1 = false, so TA = Branch 0 1 (Leaf 0 10) (Leaf 1 20)
+(HptTree.v:442-448). t2 = pt_singleton 4 50 = Leaf 4 50.
+Branch/Leaf case: encode_key 4 = 8, match_prefix 8 0 1 = (mask_prefix 8 1 =? 0) =
+(Z.shiftl (Z.shiftr 8 2) 2 =? 0) = (8 =? 0) = false.
+Original: Prefix_Empty. Mutant: Prefix_Leaf 4. pt_prefix_match 4 of the result (NegativeWitnesses.v:238-243)
+is false for the original and true for the mutant, though key 4 is outside the root prefix of t1.
+"""
+followup = "hptmap-pt-comp-prefixes-branch-cases-have-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "536f0e14949e"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "spec_gap"
+reason = """
+In the Branch/Branch case (NegativeWitnesses.v:231-235) the first test `Z.eqb b1 b2 && Z.eqb p1 p2`
+and its result Prefix_Branch p1 b1 are dropped, so two trees with the same root get the result of
+the two later tests. No statement covers Branch/Branch inputs (NegativeWitnesses.v:251-265;
+SPEC_DIGEST C71, review finding F6). A stage operation, not an upstream model: the evidence is in the
+reason of a80bb31a0eb2.
+"""
+input = """
+t1 = TA = pt_add 0 10 (pt_singleton 1 20) = Branch 0 1 (Leaf 0 10) (Leaf 1 20) (computed in the input
+of a80bb31a0eb2), t2 = pt_add 0 11 (pt_singleton 1 21) = Branch 0 1 (Leaf 0 11) (Leaf 1 21) by the
+same computation; both well formed by wf_pt_add and wf_pt_singleton, and distinct (upstream
+comp_prefixes asserts t1 != t2).
+Original: (1 =? 1) && (0 =? 0) = true, Prefix_Branch 0 1.
+Mutant: (1 <? 1) && _ = false, (1 <? 1) && _ = false, Prefix_Empty.
+pt_prefix_match 0 of the result: match_prefix 0 0 1 = true for the original, false for the mutant.
+"""
+followup = "hptmap-pt-comp-prefixes-branch-cases-have-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "78f4ef720a18"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "spec_gap"
+reason = """
+The first Branch/Branch test (NegativeWitnesses.v:232) becomes `Z.eqb b1 b2 || Z.eqb p1 p2`, so two
+roots with the same bit and different prefixes are taken as equal. No statement covers Branch/Branch
+inputs (NegativeWitnesses.v:251-265; SPEC_DIGEST C71, review finding F6). A stage operation, not an
+upstream model: the evidence is in the reason of a80bb31a0eb2.
+"""
+input = """
+t1 = TA = Branch 0 1 (Leaf 0 10) (Leaf 1 20) (pt_add 0 10 (pt_singleton 1 20), input of a80bb31a0eb2).
+t2 = TB = pt_add 2 30 (pt_singleton 3 40): pt_add_aux id 2 (encode_key 2 = 4) 30 (Leaf 3 40) is
+join_ne_hc id 4 (Leaf 2 30) (encode_key 3 = 6) (Leaf 3 40) (HptTree.v:617-619); branch_bit 4 6 =
+Z.log2 2 = 1, mask_prefix 4 1 = Z.shiftl (Z.shiftr 4 2) 2 = 4, Z.testbit 4 1 = false, so
+TB = Branch 4 1 (Leaf 2 30) (Leaf 3 40) (HptTree.v:442-448). Both well formed by wf_pt_add and
+wf_pt_singleton.
+Original: (1 =? 1) && (0 =? 4) = false; (1 <? 1) && _ = false; (1 <? 1) && _ = false; Prefix_Empty.
+Mutant: (1 =? 1) || (0 =? 4) = true; Prefix_Branch 0 1, a prefix (encoded keys 0 to 3) under which
+t2 binds nothing.
+"""
+followup = "hptmap-pt-comp-prefixes-branch-cases-have-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "3b496ba7f49c"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "equivalent_on_the_domain"
+reason = """
+Line 233 (`(b2 <? b1) && match_prefix p2 p1 b1`, mutated to `b2 <=? b1`) is reached only when the
+test of line 232 is false, that is not (b1 = b2 and p1 = p2). `b2 <=? b1` and `b2 <? b1` differ only
+when b2 = b1; then p1 <> p2, and the second conjunct is match_prefix p2 p1 b1 = (mask_prefix p2 b2 =? p1)
+(HptKeyBits.v:112-113). For a well-formed Branch p2 b2 l2 r2, wf_branch requires mask_prefix p2 b2 = p2
+(HptTree.v:91), so the conjunct is (p2 =? p1) = false and both versions go on to line 234 with the
+same values. Premise: wf_ptree t2 (only the masked root prefix of t2 is used). The statements on
+pt_comp_prefixes (NegativeWitnesses.v:251-265) take singletons only.
+"""
+input = """
+Outside the premise: t1 = TB = pt_add 2 30 (pt_singleton 3 40) = Branch 4 1 (Leaf 2 30) (Leaf 3 40)
+(computed in the input of 78f4ef720a18, well formed by wf_pt_add and wf_pt_singleton),
+t2 = Branch 5 1 (Leaf 2 30) (Leaf 3 40), not well formed since mask_prefix 5 1 =
+Z.shiftl (Z.shiftr 5 2) 2 = 4 <> 5.
+Original: (1 =? 1) && (4 =? 5) = false; (1 <? 1) && _ = false; (1 <? 1) && _ = false; Prefix_Empty.
+Mutant: line 233 (1 <=? 1) && match_prefix 5 4 1 = true && (4 =? 4) = true; Prefix_Branch 5 1.
+"""
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "0cd2a45a47af"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "equivalent_on_the_domain"
+reason = """
+Line 234 (`(b1 <? b2) && match_prefix p1 p2 b2`, mutated to `b1 <=? b2`) is reached only when the
+tests of lines 232 and 233 are false. `b1 <=? b2` and `b1 <? b2` differ only when b1 = b2; then
+p1 <> p2 (line 232 is false), and the second conjunct is match_prefix p1 p2 b2 =
+(mask_prefix p1 b1 =? p2) (HptKeyBits.v:112-113). For a well-formed Branch p1 b1 l1 r1, wf_branch
+requires mask_prefix p1 b1 = p1 (HptTree.v:91), so the conjunct is (p1 =? p2) = false and both
+versions return Prefix_Empty. Premise: wf_ptree t1 (only the masked root prefix of t1 is used); the
+statements on pt_comp_prefixes (NegativeWitnesses.v:251-265) take singletons only.
+"""
+input = """
+Outside the premise: t1 = Branch 5 1 (Leaf 2 30) (Leaf 3 40), not well formed (mask_prefix 5 1 =
+Z.shiftl (Z.shiftr 5 2) 2 = 4 <> 5), t2 = TB = pt_add 2 30 (pt_singleton 3 40) =
+Branch 4 1 (Leaf 2 30) (Leaf 3 40) (computed in the input of 78f4ef720a18, well formed).
+Original: (1 =? 1) && (5 =? 4) = false; (1 <? 1) && _ = false; (1 <? 1) && _ = false; Prefix_Empty.
+Mutant: line 234 (1 <=? 1) && match_prefix 5 4 1 = true && (4 =? 4) = true; Prefix_Branch 5 1.
+"""
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "b0e438d6e3f5"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "spec_gap"
+reason = """
+The third Branch/Branch test (NegativeWitnesses.v:234) becomes `(b1 <? b2) || match_prefix p1 p2 b2`,
+so a root with a lower bit is returned even when its prefix is outside the other root's prefix. No
+statement covers Branch/Branch inputs (NegativeWitnesses.v:251-265; SPEC_DIGEST C71, review finding
+F6). A stage operation, not an upstream model: the evidence is in the reason of a80bb31a0eb2.
+"""
+input = """
+t1 = TA = Branch 0 1 (Leaf 0 10) (Leaf 1 20) (pt_add 0 10 (pt_singleton 1 20), input of a80bb31a0eb2).
+t2 = TD = pt_add 8 10 (pt_singleton 12 20): pt_add_aux id 8 (encode_key 8 = 16) 10 (Leaf 12 20) is
+join_ne_hc id 16 (Leaf 8 10) (encode_key 12 = 24) (Leaf 12 20) (HptTree.v:617-619); branch_bit 16 24 =
+Z.log2 8 = 3, mask_prefix 16 3 = Z.shiftl (Z.shiftr 16 4) 4 = 16, Z.testbit 16 3 = false, so
+TD = Branch 16 3 (Leaf 8 10) (Leaf 12 20) (HptTree.v:442-448). Both well formed by wf_pt_add and
+wf_pt_singleton.
+Original: (1 =? 3) && _ = false; (3 <? 1) && _ = false; (1 <? 3) && match_prefix 0 16 3 =
+true && (mask_prefix 0 3 =? 16) = (0 =? 16) = false; Prefix_Empty.
+Mutant: (1 <? 3) || _ = true; Prefix_Branch 0 1, though no key of t1 (encoded 0 and 2) is under the
+root prefix of t2 (encoded 16 to 31).
+"""
+followup = "hptmap-pt-comp-prefixes-branch-cases-have-no-statement"
+
+[[survivor]]
+stage = "hptmap-verified"
+id = "ba5d103d8bae"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+verdict = "spec_gap"
+reason = """
+The third Branch/Branch test and its result (NegativeWitnesses.v:234) are replaced by Prefix_Empty,
+so a tree whose root is nested in the other tree's root prefix gets no prefix. No statement covers
+Branch/Branch inputs (NegativeWitnesses.v:251-265; SPEC_DIGEST C71, review finding F6). A stage
+operation, not an upstream model: the evidence is in the reason of a80bb31a0eb2.
+"""
+input = """
+t1 = TA = Branch 0 1 (Leaf 0 10) (Leaf 1 20) (pt_add 0 10 (pt_singleton 1 20), input of a80bb31a0eb2).
+t2 = TC = pt_add 0 10 (pt_singleton 4 50): pt_add_aux id 0 (encode_key 0 = 0) 10 (Leaf 4 50) is
+join_ne_hc id 0 (Leaf 0 10) (encode_key 4 = 8) (Leaf 4 50) (HptTree.v:617-619); branch_bit 0 8 =
+Z.log2 8 = 3, mask_prefix 0 3 = 0, Z.testbit 0 3 = false, so TC = Branch 0 3 (Leaf 0 10) (Leaf 4 50)
+(HptTree.v:442-448). Both well formed by wf_pt_add and wf_pt_singleton.
+Original: (1 =? 3) && _ = false; (3 <? 1) && _ = false; (1 <? 3) && match_prefix 0 0 3 =
+true && (mask_prefix 0 3 =? 0) = true; Prefix_Branch 0 1.
+Mutant: Prefix_Empty. pt_prefix_match 0 of the result: true for the original, false for the mutant.
+"""
+followup = "hptmap-pt-comp-prefixes-branch-cases-have-no-statement"
+
+# ===================================================================================================
+# Follow-ups
+# ===================================================================================================

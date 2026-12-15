@@ -165,7 +165,7 @@ def mutation_rows(root: Path) -> list[dict[str, Any]]:
         },
         {
             "item": "Mutation: S1 survivors without an explanation (not read, spec_gap or undecided)",
-            "value": open_total + (0 if not missing else len(missing)),
+            "value": f"{open_total} open" + (f", {len(missing)} stages without a report" if missing else ""),
             "met": not missing and open_total == 0,
             "detail": {s: per_stage[s]["their_readings"] for s in per_stage},
         },
@@ -198,7 +198,7 @@ def positive_row(root: Path) -> dict[str, Any]:
         }
     return {
         "item": "Positive witnesses: S1 top-level statements with premises and no witness",
-        "value": open_total + len(missing),
+        "value": f"{open_total} without a witness" + (f", {len(missing)} stages without a report" if missing else ""),
         "met": not missing and open_total == 0,
         "detail": {"missing": missing, "stages": per_stage},
     }

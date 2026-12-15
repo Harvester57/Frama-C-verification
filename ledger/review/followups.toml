@@ -29,6 +29,259 @@ killed: for instance that the result is a Value when `f <> 0` and `scale_div_exa
 Or scale_div_under leaves the exported operations.
 """
 
+[[followup]]
+id = "hptmap-ps-is-empty-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptSet.ps_is_empty"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["e322fd77c31a", "1a3e279cc190"]
+what = """
+ps_is_empty (HptSet.v:16) is exported (Extract.v:347) and is the is_empty of the set adapter, but no
+statement names it: pt_is_empty_iff is about pt_is_empty, and no statement of HptSet.v reads
+ps_is_empty (SPEC_DIGEST C70, review finding F5). So its body replaced by `true` (e322fd77c31a) or by
+`false` (1a3e279cc190) builds with every proof unchanged. On well-formed sets the first reports
+ps_singleton 0 empty and the second reports ps_empty non-empty. The report computes no difference (the
+stage has no grid).
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance `wf_pset s -> (ps_is_empty s = true <-> forall k, ps_mem k s = false)`, a
+corollary of pt_is_empty_iff. Or ps_is_empty leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-ps-is-singleton-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptSet.ps_is_singleton"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["1981f63bd9d5", "e581d05c8845"]
+what = """
+ps_is_singleton (HptSet.v:20-24) is exported (Extract.v:350) and used by the set adapter, but no
+statement names it; pt_is_singleton_iff is about pt_is_singleton (SPEC_DIGEST C70, review finding F5).
+So the returned key may be shifted by one: on ps_singleton 5 the mutants return Some 6 (1981f63bd9d5)
+and Some 4 (e581d05c8845), keys that are not in the set, instead of Some 5.
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance `wf_pset s -> (ps_is_singleton s = Some k <-> s = ps_singleton k)`, from
+pt_is_singleton_iff. Or ps_is_singleton leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-ps-min-elt-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptSet.ps_min_elt"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["c2172ff68763", "c18389c69316"]
+what = """
+ps_min_elt (HptSet.v:67-71) is exported (Extract.v:367) and is the min_elt of the set adapter, but no
+statement names it; pt_min_binding_spec is about pt_min_binding (SPEC_DIGEST C70, C119, review finding
+F5). So the returned key may be shifted by one: on ps_singleton 5 the mutants return Some 6
+(c2172ff68763) and Some 4 (c18389c69316) instead of Some 5, and on the set {0, 1} the first returns
+Some 1, a member that is not the least.
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance, from pt_min_binding_spec, `wf_pset s -> match ps_min_elt s with None =>
+s = ps_empty | Some k => ps_mem k s = true and forall k', ps_mem k' s = true -> encode_key k <=
+encode_key k' end`. Or ps_min_elt leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-ps-max-elt-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptSet.ps_max_elt"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["01a82040e449", "7d7df4ec1b3a"]
+what = """
+ps_max_elt (HptSet.v:73-77) is exported (Extract.v:368) and is the max_elt of the set adapter, but no
+statement names it; pt_max_binding_spec is about pt_max_binding (SPEC_DIGEST C70, C119, review finding
+F5). So the returned key may be shifted by one: on ps_singleton 5 the mutants return Some 6
+(01a82040e449) and Some 4 (7d7df4ec1b3a) instead of Some 5, and on the set {0, 1} the second returns
+Some 0, a member that is not the greatest.
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance, from pt_max_binding_spec, `wf_pset s -> match ps_max_elt s with None =>
+s = ps_empty | Some k => ps_mem k s = true and forall k', ps_mem k' s = true -> encode_key k' <=
+encode_key k end`. Or ps_max_elt leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-ps-remove-hc-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptSet.ps_remove_hc"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["4c6d91ea07c1"]
+what = """
+ps_remove_hc (HptSet.v:29) is exported (Extract.v:355) and is the remove of the set adapter, but no
+statement names it: wf_ps_remove and ps_mem_remove are about ps_remove, which is defined from
+pt_remove and not from ps_remove_hc (HptSet.v:30), and pt_find_remove_hc is about pt_remove_hc
+(SPEC_DIGEST C70, review finding F5). So the body replaced by `s` builds with every proof unchanged:
+removing key 0 from ps_singleton 0 with intern = fun x => x returns the set unchanged instead of
+Empty.
+"""
+closes_when = """
+A statement of hptmap-verified fails on the mutant, and the mutation run of hptmap-verified reports it
+killed: for instance `(forall x, intern x = x) -> wf_pset s -> ps_mem k' (ps_remove_hc intern k s) =
+andb (negb (Z.eqb k' k)) (ps_mem k' s)`, from pt_find_remove_hc; or ps_remove defined as
+ps_remove_hc (fun x => x), so that ps_mem_remove reads it. Or ps_remove_hc leaves the exported
+operations.
+"""
+
+[[followup]]
+id = "hptmap-ps-fold-rev-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptSet.ps_fold_rev"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["5592c326b6f7"]
+what = """
+ps_fold_rev (HptSet.v:88-89) is exported (Extract.v:372) and is the fold_rev of the set adapter, but
+neither it nor the pt_fold_rev it calls has a statement (SPEC_DIGEST C45, C70, C119; review finding
+F5). So the body replaced by `acc` builds with every proof unchanged: folding `fun k a => k :: a` over
+ps_singleton 0 from [] returns [] instead of [0].
+"""
+closes_when = """
+A statement of hptmap-verified fails on the mutant, and the mutation run of hptmap-verified reports it
+killed: for instance `ps_fold_rev f s acc = fold_right f acc (ps_elements s)`. Or ps_fold_rev leaves
+the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-pt-fold-rev-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptTreeOps.pt_fold_rev"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["94fb73d814e4"]
+what = """
+pt_fold_rev (HptTreeOps.v:273-278) is exported (Extract.v:314) and is the fold_rev of the map adapter,
+but no statement names it; pt_fold_to_list covers pt_fold only (SPEC_DIGEST C45, C119; review C45 and
+finding F5). So its whole body replaced by `acc` builds with every proof unchanged: the fold applies
+f to no binding (pt_fold_rev f (Leaf 0 10) [] is [] instead of [(0, 10)] for f = fun k v a =>
+(k, v) :: a), and ps_fold_rev, defined from it, inherits the change.
+"""
+closes_when = """
+A statement of hptmap-verified fails on the mutant, and the mutation run of hptmap-verified reports it
+killed: for instance the mirror of pt_fold_to_list, `pt_fold_rev f t acc = fold_right (fun kv a =>
+f (fst kv) (snd kv) a) acc (pt_to_list t)`. Or pt_fold_rev leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-pt-generic-join-hc-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptCombine.pt_generic_join_hc"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["0db8d12169bf", "0de5d6bb6549"]
+what = """
+pt_generic_join_hc (HptCombine.v:849-858) is exported (Extract.v:326), is the generic_join of the map
+adapter (diff/hc_hptmap.ml:160) and is listed in the hook table of the hptmap kernel patch as what the
+patch is meant to call for upstream generic_join (ledger/hooks.json:1510-1514), but no statement names
+it: pt_merge_hc_spec applies only after unfolding (SPEC_DIGEST C53, C113, C119; review
+finding F5). So its body replaced by `t1` (0db8d12169bf) or `t2` (0de5d6bb6549) builds with every
+proof unchanged. On Leaf 0 10 and Leaf 0 20 with a decide that sums two present values, the original
+returns Leaf 0 30 and the mutants Leaf 0 10 and Leaf 0 20.
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance a pt_generic_join_hc_spec, corollary of pt_merge_hc_spec, that under
+`forall x, intern x = x`, the fast_eq premise, `idempotent = true -> forall k v, decide k (Some v)
+(Some v) = Some v` and well-formed inputs gives a well-formed result with `pt_find k (pt_generic_join_hc
+intern fast_eq idempotent decide t1 t2) = match pt_find k t1, pt_find k t2 with None, None => None
+| o1, o2 => decide k o1 o2 end`. Or pt_generic_join_hc leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-pt-generic-join-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptCombine.pt_generic_join"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["67d460b3c702", "dec8a6b9f451"]
+what = """
+pt_generic_join (HptCombine.v:860-865) is exported (Extract.v:325) and called by the differential
+harness, but no statement names it (SPEC_DIGEST C53, C119; review finding F5). So its body replaced by
+`t1` (67d460b3c702) or `t2` (dec8a6b9f451) builds with every proof unchanged. On Leaf 0 10 and
+Leaf 0 20 with a decide that sums two present values, the original returns Leaf 0 30 and the mutants
+Leaf 0 10 and Leaf 0 20.
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance the lookup equation of hptmap-pt-generic-join-hc-has-no-statement stated for
+pt_generic_join (intern = fun x => x). Or pt_generic_join leaves the exported operations.
+"""
+
+[[followup]]
+id = "hptmap-pt-merge-has-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "HptCombine.pt_merge"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["d230fb4cd971", "99de302cdea8"]
+what = """
+pt_merge (HptCombine.v:711-717) is exported (Extract.v:321) and called by the differential harness,
+but no statement names it: pt_merge_hc_spec is about pt_merge_hc (SPEC_DIGEST C50; review C50, C113
+and finding F5). So its body replaced by `t1` (d230fb4cd971) or `t2` (99de302cdea8) builds with every
+proof unchanged. On Leaf 0 10 and Leaf 0 20 with decide_both summing and HEA_Neutral on both sides,
+the original returns Leaf 0 30 and the mutants Leaf 0 10 and Leaf 0 20.
+"""
+closes_when = """
+A statement of hptmap-verified fails on both mutants, and the mutation run of hptmap-verified reports
+them killed: for instance pt_merge_hc_spec stated for pt_merge (intern = fun x => x), with
+`pt_find k (pt_merge fast_eq idempotent decide_both ea_left ea_right t1 t2) = merge_spec (hea_spec
+ea_left) (hea_spec ea_right) decide_both k (pt_find k t1) (pt_find k t2)`. Or pt_merge leaves the
+exported operations.
+"""
+
+[[followup]]
+id = "hptmap-pt-comp-prefixes-branch-cases-have-no-statement"
+logged = 2026-12-15
+phase = "5"
+stage = "hptmap-verified"
+definition = "NegativeWitnesses.pt_comp_prefixes"
+report = "ledger/review/mutation/hptmap-verified.json"
+survivors = ["a80bb31a0eb2", "536f0e14949e", "78f4ef720a18", "b0e438d6e3f5", "ba5d103d8bae"]
+what = """
+pt_comp_prefixes (NegativeWitnesses.v:222-236) is exported (Extract.v:376) as a stage operation and is
+listed in the hook table of the hptmap kernel patch as what the patch is meant to call for upstream
+comp_prefixes (ledger/hooks.json:1505-1509), but its only statements,
+fixed_hptmap_prefix_match_satisfies_spec and companion_hptmap_pretty_prefix_values, take two
+singletons with the same key (SPEC_DIGEST C71, C109; review finding F6). So five mutants of its
+Branch/Leaf and Branch/Branch cases build with every proof unchanged, each changing the result on two
+well-formed trees: a80bb31a0eb2 returns Prefix_Leaf 4 for TA = Branch 0 1 (keys 0, 1) and Leaf 4;
+536f0e14949e returns Prefix_Empty for two trees with the root of TA; 78f4ef720a18 returns
+Prefix_Branch 0 1 for TA and Branch 4 1 (keys 2, 3); b0e438d6e3f5 returns Prefix_Branch 0 1 for TA and
+Branch 16 3 (keys 8, 12); ba5d103d8bae returns Prefix_Empty for TA and Branch 0 3 (keys 0, 4), where
+the original returns Prefix_Branch 0 1. The two `<?` to `<=?` mutants 3b496ba7f49c and 0cd2a45a47af
+differ only on trees whose root prefix is not masked, outside wf_ptree, and are not listed here.
+"""
+closes_when = """
+A statement of hptmap-verified fails on the five mutants, and the mutation run of hptmap-verified
+reports them killed: for instance, for well-formed t1 and t2, (a) every k with
+`pt_prefix_match k (pt_comp_prefixes t1 t2) = true` lies under the root of t1 and under the root of t2
+(equal to the key of a Leaf root, match_prefix of a Branch root), which a80bb31a0eb2, 78f4ef720a18 and
+b0e438d6e3f5 break; and (b) when the root of one tree lies under the root of the other, the result is
+the prefix of the inner root, which 536f0e14949e and ba5d103d8bae break. Or pt_comp_prefixes leaves
+the exported operations.
+"""
+
 # Changes to the source of a stage that the scan asks for, and that the branch of the review may not make
 # (AGENTS.md Section 5: a feature branch edits no `*-verified/rocq/` file). Each one is named by exactly
 # one `fix_pending` decision of ledger/review/decisions.toml, and goes with it: once the source is fixed the
