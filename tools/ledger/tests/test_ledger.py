@@ -237,8 +237,12 @@ def test_ledger_and_generated_documents_are_current() -> None:
 
 @pytest.mark.unit
 def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> None:
-    inventory = json.loads(ledgerlib.read_text(REPO_ROOT / render_docs.INVENTORY_PATH))
-    documents = "\n".join(ledgerlib.read_text(REPO_ROOT / p) for p in render_docs.render_blocks()[0])
+    if testing.enforced_here():
+        inventory = json.loads(ledgerlib.read_text(REPO_ROOT / render_docs.INVENTORY_PATH))
+        documents = "\n".join(ledgerlib.read_text(REPO_ROOT / p) for p in render_docs.render_blocks()[0])
+    else:
+        blocks, inventory = render_docs.render_blocks()
+        documents = "\n".join(text for doc_blocks in blocks.values() for text in doc_blocks.values())
     for key, entry in inventory["generated_figures"].items():
         assert entry["source"] and entry["formula"], key
         assert entry["kind"] in ("computed", "relayed", "recorded"), key
