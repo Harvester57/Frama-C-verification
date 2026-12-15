@@ -31,12 +31,20 @@ checker and extraction rely on, and what remains outside the formal boundary.
   unbounded integers and keeping `zarith_shim.ml` identical repo-wide).
 - **Extraction hygiene**: Gate 4 of [./verify.sh](./verify.sh) checks that
   freshly extracted
-  [./rocq/extracted/hptmap_core_rocq.ml](./rocq/extracted/hptmap_core_rocq.ml)
-  and
+  [./rocq/extracted/hptmap_core_rocq.ml](./rocq/extracted/hptmap_core_rocq.ml),
   [./rocq/extracted/hptmap_core_rocq.mli](./rocq/extracted/hptmap_core_rocq.mli)
-  are byte-identical to the committed files and contain zero `Obj.magic`,
-  zero `assert false`, zero `==`, zero mutable references (`ref`, `:=`,
-  `mutable`), zero `Rdefinitions`, and zero `Classical`.
+  (from [./rocq/Extract.v](./rocq/Extract.v), linked by Frama-C),
+  [./rocq/extracted/hptmap_diff_rocq.ml](./rocq/extracted/hptmap_diff_rocq.ml)
+  and
+  [./rocq/extracted/hptmap_diff_rocq.mli](./rocq/extracted/hptmap_diff_rocq.mli)
+  (from [./rocq/ExtractDiff.v](./rocq/ExtractDiff.v), linked by the
+  differential harness) are byte-identical to the committed files and contain
+  zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references
+  (`ref`, `:=`, `mutable`), zero `Rdefinitions`, and zero `Classical`. It also
+  checks that both `.v` files state the same extraction directives and that
+  every definition of `hptmap_core_rocq.{ml,mli}` appears verbatim in
+  `hptmap_diff_rocq.{ml,mli}`, so the harness runs the definitions Frama-C
+  links.
 
 ## 2. Axiom Audit Summary
 
@@ -101,3 +109,47 @@ sharing and hash-consing as explicit pure higher-order parameters:
   reproduced live in [./diff/diff_report.json](./diff/diff_report.json) and
   formally refuted/fixed in
   [./rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v).
+
+## 5. Named Limitations of the Frama-C-Facing Surface
+
+[./rocq/Extract.v](./rocq/Extract.v) names the operations that the patched
+Frama-C `Hptmap` and `Hptset` call
+([../dropin-integration/hptmap_kernel_patch/](../dropin-integration/hptmap_kernel_patch/README.md)).
+Three cases stay outside a plain call-and-return use of an extracted function:
+
+- **`pt_max_binding` and `pt_fold_rev`**: no module under Frama-C's `src/` or
+  `plugins/` calls `Hptmap_sig`'s `max_binding` or `fold_rev`. Both are
+  extracted by [./rocq/ExtractDiff.v](./rocq/ExtractDiff.v) only, keep their
+  proofs in [./rocq/HptTreeOps.v](./rocq/HptTreeOps.v), and are run by the
+  differential harness. The adapter implements `max_binding` and `fold_rev`
+  as native traversals of the verified tree, which `Hptmap_sig` requires.
+- **`pt_comp_prefixes`**: Eva calls it through
+  `Cvalue_domain.distinct_subpart` (`plugins/eva/src/domains/cvalue/cvalue_domain.ml`,
+  used by `plugins/eva/src/partitioning/partitioning_index.ml`).
+  `Hptmap_sig.comp_prefixes : t -> t -> unit` returns the prefix that
+  `pt_comp_prefixes` computes inside the exception `Found_prefix`, so the
+  calling function returns `()` and a measurement of returned values does not
+  see the result.
+- **`pt_prefix_match`**: only `pretty_prefix` calls it, and only the
+  `debug_msg` lines of `comp_prefixes` call `pretty_prefix`. `debug_msg` prints
+  when `Hptmap.set_debug true` was called, which the kernel does for the debug
+  category `hptmap` at debug level `1` or more
+  (`src/kernel/services/plugin_entry_points/kernel.ml`); otherwise it formats
+  with `Pretty_utils.nullprintf`, which does not call the printer.
+  The default analyses therefore never reach it. With the debug category
+  enabled, an Eva run that partitions states reaches it: on the standalone
+  patched build of 2026-12-15, `frama-c prefix_debug.c -eva -eva-slevel 20
+  -kernel-msg-key hptmap -kernel-debug 1` printed the `PREF` lines of
+  `comp_prefixes`, and printed none without the last two options, for
+
+  ```c
+  int a, b, c;
+  volatile int v;
+  int main(void) {
+    for (int i = 0; i < 10; i++) {
+      if (v) a = i; else b = i;
+      c += a + b;
+    }
+    return c;
+  }
+  ```

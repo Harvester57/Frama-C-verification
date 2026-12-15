@@ -13,6 +13,9 @@
 #      (kernel + engine + non_eva + v4 + v5 + hptmap_kernel) rebuild +
 #      dune runtest src/lib + suite verification.
 #   5. Report assembly -> <output dir>/hptmap_kernel_report.json.
+#
+# The gates of phases 2 and 3 are also written, before phase 4 runs, to
+# <output dir>/hptmap_kernel_standalone_report.json.
 set -uo pipefail
 
 ROOT="$(cd "${1:?Frama-C-Verification root}" && pwd)"
@@ -118,6 +121,10 @@ run_ocaml_suite "${PAT}/suite.json"
 python3 "${REPORT}" eva-bench patched "${ROOT}" "${PAT}/eva_bench.json" \
   || fail "patched eva-bench failed"
 run_ptests patched "${PAT}"
+
+# The gates of the native and standalone phases, written before the composed phase runs.
+python3 "${REPORT}" standalone "${ROOT}" "${OUT}" "${OUT}/hptmap_kernel_standalone_report.json" \
+  || fail "standalone gates failed"
 
 # ---------------------------------------------------------------------------
 # 4. Composed 6-layer phase (Unified v5 + hptmap_kernel_patch)

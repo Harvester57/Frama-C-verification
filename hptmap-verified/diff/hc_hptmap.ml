@@ -1,11 +1,12 @@
-(* Hash-consed OCaml adapter over verified pure Rocq Hptmap_core_rocq.
+(* Hash-consed OCaml adapter over verified pure Rocq Hptmap_diff_rocq
+   (rocq/ExtractDiff.v), which contains the shipped hptmap_core_rocq.ml.
    Uses Weak.Make for canonical node sharing (fully type-safe, GC-safe) and
    Ephemeron.K1.Make for optional O(1) unique node tags. Passes physical
-   equality (==) as fast_eq into pure Hptmap_core_rocq combinators, so
+   equality (==) as fast_eq into pure Hptmap_diff_rocq combinators, so
    untouched subtrees short-circuit in O(1) while newly allocated spine
    nodes pass through intern in O(1) per node. *)
 
-module H = Hptmap_core_rocq
+module H = Hptmap_diff_rocq
 
 module type VAL = sig
   type t
