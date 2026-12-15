@@ -22,3 +22,7 @@ values_from = "fval-verified/diff/diff_probe.ml: anchor_floats (floats and integ
 pool = "HptmapPool"
 top_level = "audited"
 values_from = "hptmap-verified/diff/diff_harness.ml: integer values, Int.equal and Int.compare, the combining functions of the join, merge, inter and replace_key cases, and the maps of the HPT-02 case"
+
+[stages.offsetmap-verified]
+pool = "OffsetmapPool"
+values_from = "offsetmap-verified/diff/diff_probe.ml: the sample offsetmaps, values, flags, validities, offsets and interval sets of its suites; offsetmap-verified/diff/c99_mem_oracle.c: the 16-byte buffer and its zero fill (CompCert memories)"

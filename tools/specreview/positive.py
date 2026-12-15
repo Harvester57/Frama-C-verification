@@ -138,7 +138,9 @@ def read_result(name: str, log: str, code: int, seconds: int) -> dict[str, Any]:
         return {"outcome": outcome, "premises": premises, "seconds": seconds}
     if code in (124, 137):
         return {"outcome": "timeout", "premises": premises, "seconds": seconds} | missing
-    if "SPECREVIEW-STATED" in flat:
+    # Rocq ends with 1 on an error, here the search giving up; any other code is a crash (an allocation
+    # failure ends with 134), which is not a search that found nothing.
+    if code == 1 and "SPECREVIEW-STATED" in flat:
         return {"outcome": "not found", "premises": premises, "seconds": seconds} | missing
     return {"outcome": "error", "premises": premises, "detail": flat[-300:], "seconds": seconds} | missing
 

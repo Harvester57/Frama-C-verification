@@ -40,6 +40,9 @@ def test_a_run_is_read_from_its_marks_and_exit_code() -> None:
     row = positive.read_result("f_sound", missing, 1, 9)
     assert row["outcome"] == "not found" and row["types_without_values"] == ["Short.int"]
     assert positive.read_result("f_sound", log, 124, 60)["outcome"] == "timeout"
+    # A crash after the search began (an allocation failure ends with 134) is not a search that gave up.
+    crash = log + "\nSPECREVIEW-STATED\nFatal error: allocation failure during minor GC"
+    assert positive.read_result("f_sound", crash, 134, 25)["outcome"] == "error"
     assert positive.read_result("f_sound", log + "\nError: syntax", 1, 2)["outcome"] == "error"
     # A mark of another statement, or none, is not a reading of this one.
     assert positive.read_result("g_sound", log, 0, 1)["outcome"] == "unsupported"

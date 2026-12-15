@@ -124,11 +124,17 @@ Ltac sat_close :=
     that [lia] or a hint still sees [Z.max] where the pool put [Z.max]. *)
 Ltac sat_first A := let l := eval hnf in (pool A) in lazymatch l with ?v :: _ => v end.
 
+(** Whether [vm_compute] may be run on a premise [t]. A stage's file keeps it off premises that it
+    cannot normalize in bounded memory (a CompCert memory carries its proofs, and a store that does not
+    reduce leaves them in a stuck term) by redefining it, [Ltac sat_computable t ::= ...], to fail on
+    such a [t]. *)
+Ltac sat_computable t := idtac.
+
 (** A premise with no hole left. *)
 Ltac sat_closed :=
   solve
     [ sat_close
-    | (vm_compute; repeat split; sat_close) ].
+    | (lazymatch goal with |- ?G => sat_computable G end; vm_compute; repeat split; sat_close) ].
 
 (** The values of [l], one at a time: each is a success the search can come back to. *)
 Ltac sat_values e l :=
@@ -160,6 +166,7 @@ Ltac sat_head t := lazymatch t with ?f _ => sat_head f | _ => t end.
 (** [a = ?b] with [a] closed: [?b] is what [a] computes to, if that is a constructor applied to values.
     An [a] whose computation is stuck or runs past 10 seconds fills nothing. *)
 Ltac sat_fill a b :=
+  sat_computable a;
   let v := eval vm_compute in a in
   let h := sat_head v in
   is_constructor h; unify b v.
