@@ -6482,7 +6482,8 @@ what = """
 Each statement has the premise `Archi.ptr64 = false` (CvalCompCertBridge.v:183, 201, 224, 345, 363). The
 CompCert of the build is the x86_64 one, whose Archi.v defines `ptr64 := true` (in the image,
 compcert/x86_64/Archi.v:23), so no value makes the premises hold: on this build the five statements are
-true of nothing. Four have a 64-bit form over Val.addl and Val.subl (compcert_val_addl_ptr_long_unsigned_sound,
+true of nothing. Compiled in the image of the run (rte-rocq:local): `Archi.ptr64 = true` (vm_compute;
+reflexivity) and `~ (Archi.ptr64 = false)`. Four have a 64-bit form over Val.addl and Val.subl (compcert_val_addl_ptr_long_unsigned_sound,
 compcert_val_addl_ptr_long_signed_sound, compcert_val_subl_ptr_long_unsigned_sound,
 compcert_val_subl_same_ptr_signed_sound). The addition of an integer and a pointer
 (compcert_val_add_int_ptr_unsigned_sound) has none: no statement is about Val.addl of a long and a
@@ -6505,7 +6506,9 @@ what = """
 The statement has the premise `Val.cmpu_bool (Mem.valid_pointer m) c (Vptr b1 o1) (Vptr b2 o2) = Some
 res`. On two pointers Val.cmpu_bool is None when `Archi.ptr64` is true, as the proof itself uses
 (`destruct Archi.ptr64; [discriminate |]`, CvalCompCertBridge.v:930 and 964), and the build's CompCert
-has `ptr64 := true`. So no value makes the premises hold, and the search ran out of time. No statement
+has `ptr64 := true`; compiled in the image of the run (rte-rocq:local):
+`forall vp c b1 o1 b2 o2, Val.cmpu_bool vp c (Vptr b1 o1) (Vptr b2 o2) = None`. So no value makes the
+premises hold, and the search ran out of time. No statement
 is about the 64-bit comparison of two pointers, Val.cmplu_bool.
 """
 closes_when = """
