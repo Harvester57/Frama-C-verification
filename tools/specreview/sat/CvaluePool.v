@@ -236,6 +236,28 @@ Ltac cvp_block_map :=
 #[export] Hint Extern 1 (Forall _ _) => cvp_decide : specreview_sat.
 #[export] Hint Extern 1 (wf_block_map _) => cvp_block_map : specreview_sat.
 
+(** A float premise: [flt_of_Z] builds a Flocq float whose proof of being in range [vm_compute] cannot
+    normalize in bounded memory (the search ran out of it on [iv_cast_int_to_float_inverse_sound_f32]).
+    Such a premise is kept from computation, and is closed at the integer 0, whose float is the zero of
+    the format and carries no proof. This redefinition replaces that of OffsetmapPool.v, whose cases it
+    keeps. *)
+Ltac sat_computable t ::=
+  lazymatch t with
+  | context [flt_of_Z] => fail
+  | context [Memory.Mem.store] => fail
+  | context [Memory.Mem.storebytes] => fail
+  | _ => idtac
+  end.
+
+Lemma cvp_flt_of_Z_zero : forall prec emax H1 H2 m,
+  flt_of_Z prec emax H1 H2 m 0 = flt_pos_zero prec emax.
+Proof. reflexivity. Qed.
+
+#[export] Hint Extern 1 (gamma_ival_f32 _ (flt_of_Z _ _ _ _ _ 0%Z)) =>
+  rewrite cvp_flt_of_Z_zero; cvp_decide : specreview_sat.
+#[export] Hint Extern 1 (gamma_ival_f64 _ (flt_of_Z _ _ _ _ _ 0%Z)) =>
+  rewrite cvp_flt_of_Z_zero; cvp_decide : specreview_sat.
+
 (** * Checks
 
     Each literal above is the value the harness's call computes, each value is well formed at the
